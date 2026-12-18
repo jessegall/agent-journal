@@ -10,8 +10,8 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassMethod;
 
 /**
- * Writes the @param line of one parameter into a method's doc comment: its line takes the new type when it has one,
- * else a new line goes where the parameters' order puts it.
+ * Writes the @param line of one parameter, or the @return line, into a method's doc comment: its line takes the new
+ * type when it has one, else a new line goes where the tags' order puts it.
  */
 final class ParameterTagLine
 {
@@ -24,6 +24,16 @@ final class ParameterTagLine
      * The start of an @param line.
      */
     private const string PARAMETER_LINE = '/^\s*\*\s*@param\b/';
+
+    /**
+     * The start of an @return line.
+     */
+    private const string RETURN_LINE = '/^\s*\*\s*@return\b/';
+
+    /**
+     * The start of an @throws line.
+     */
+    private const string THROWS_LINE = '/^\s*\*\s*@throws\b/';
 
     /**
      * The start of a line of any tag but @template.
@@ -41,29 +51,17 @@ final class ParameterTagLine
     public static function typed(ClassMethod $method, string $name, string $type): string
     {
         $tag = self::tagOf($method, $name, $type);
-        $comment = $method->getDocComment();
+        $pattern = self::parameterPatternOf($name);
 
-        if ($comment === null) {
-            return "/**\n".self::INDENT."* {$tag}\n".self::INDENT.'*/';
-        }
+        return self::withTag($method, $tag, $pattern, self::positionFor(?, $method, $name));
+    }
 
-        $lines = self::linesOf($comment->getText());
-        $indent = self::indentOf($lines[count($lines) - 1]);
-        $line = "{$indent}* {$tag}";
-        $own = self::tagLineOf($lines, $name);
-
-        if ($own !== null) {
-            $lines[$own] = $line;
-
-            return implode("\n", $lines);
-        }
-
-        $added = self::hasTag($lines) ? [$line] : ["{$indent}*", $line];
-        $position = self::positionFor($lines, $method, $name);
-
-        array_splice($lines, $position, 0, $added);
-
-        return implode("\n", $lines);
+    /**
+     * The method's doc comment with the @return line giving the type, written new when the method has none.
+     */
+    public static function returnTyped(ClassMethod $method, string $type): string
+    {
+        return self::withTag($method, "@return {$type}", self::RETURN_LINE, self::returnPositionFor(...));
     }
 
     /**
@@ -80,6 +78,68 @@ final class ParameterTagLine
         $lines = self::linesOf($comment->getText());
 
         return self::tagLineOf($lines, $name) !== null;
+    }
+
+    /**
+     * The method's doc comment with the tag on the line the pattern finds, else on a new line where the position puts
+     * it among the comment's lines.
+     *
+     * @param  ClassMethod  $method
+     * @param  string  $tag
+     * @param  string  $pattern
+     * @param  callable(list<string>): int  $position
+     * @return string
+     */
+    private static function withTag(ClassMethod $method, string $tag, string $pattern, callable $position): string
+    {
+        $comment = $method->getDocComment();
+
+        if ($comment === null) {
+            return "/**\n".self::INDENT."* {$tag}\n".self::INDENT.'*/';
+        }
+
+        $lines = self::linesOf($comment->getText());
+        $indent = self::indentOf($lines[count($lines) - 1]);
+        $line = "{$indent}* {$tag}";
+        $own = self::firstLineMatching($lines, $pattern);
+
+        if ($own !== null) {
+            $lines[$own] = $line;
+
+            return implode("\n", $lines);
+        }
+
+        $added = self::hasTag($lines) ? [$line] : ["{$indent}*", $line];
+
+        array_splice($lines, $position($lines), 0, $added);
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * Where a new @return line goes: after the last @param tag, or before the first @throws line, or before the
+     * closing line.
+     *
+     * @param  list<string>  $lines
+     * @return int
+     */
+    private static function returnPositionFor(array $lines): int
+    {
+        $parameterLines = array_keys(array_filter($lines, self::isParameterLine(...)));
+
+        if ($parameterLines !== []) {
+            return self::endOfTag($lines, max($parameterLines)) + 1;
+        }
+
+        return self::firstLineMatching($lines, self::THROWS_LINE) ?? count($lines) - 1;
+    }
+
+    /**
+     * Whether the line starts an @param tag.
+     */
+    private static function isParameterLine(string $line): bool
+    {
+        return preg_match(self::PARAMETER_LINE, $line) === 1;
     }
 
     /**
@@ -165,9 +225,17 @@ final class ParameterTagLine
      */
     private static function tagLineOf(array $lines, string $name): int|null
     {
+        return self::firstLineMatching($lines, self::parameterPatternOf($name));
+    }
+
+    /**
+     * The pattern of the @param line of the parameter of the name.
+     */
+    private static function parameterPatternOf(string $name): string
+    {
         $quotedName = preg_quote($name, '/');
 
-        return self::firstLineMatching($lines, "/^\\s*\\*\\s*@param\\s[^\\n]*\\\${$quotedName}\\b/");
+        return "/^\\s*\\*\\s*@param\\s[^\\n]*\\\${$quotedName}\\b/";
     }
 
     /**

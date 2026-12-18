@@ -9,13 +9,16 @@ use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\ComplexType;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\IntersectionType;
 use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -24,6 +27,7 @@ use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\Trait_;
+use PhpParser\Node\UnionType;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -31,6 +35,7 @@ use Tests\Architecture\Support\StateQuestionReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\DocumentationComment;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeTypeReader;
 
@@ -104,7 +109,7 @@ final class StateQuestionWriter extends RefactorTool
             return;
         }
 
-        $arguments = array_map(static fn (Param $parameter): Arg => new Arg(new Variable($parameter->var->name)), $parameters);
+        $arguments = array_map(static fn (Param $parameter): Arg => new Arg(new Variable(RelationApiWriter::parameterName($parameter))), $parameters);
 
         foreach (self::readsOf($method, $name) as $read) {
             self::letReachThis($read, $method);
@@ -127,9 +132,17 @@ final class StateQuestionWriter extends RefactorTool
 
         $question->setDocComment(new Doc(self::docOf($name, $class, $method, $parameters, $assign)));
 
-        $position = array_search($method, $class->stmts, true);
+        $members = [];
 
-        array_splice($class->stmts, $position + 1, 0, [$question]);
+        foreach ($class->stmts as $member) {
+            $members[] = $member;
+
+            if ($member === $method) {
+                $members[] = $question;
+            }
+        }
+
+        $class->stmts = $members;
 
         $file->markChanged();
     }
@@ -327,9 +340,6 @@ final class StateQuestionWriter extends RefactorTool
     }
 
     /**
-     * A copy of the parameter without its default or promotion.
-     */
-    /**
      * The doc comment of the new method: its sentence, and its tags when a parameter's type is told only by the doc
      * comment of the method it comes from, or the condition proves a type with instanceof, which the tags keep.
      *
@@ -345,7 +355,7 @@ final class StateQuestionWriter extends RefactorTool
         $sentence = "/**\n     * ".self::sentenceOf($name);
         $sourceTags = DocumentationComment::parameterTypesOf($method->getDocComment()?->getText() ?? '/** */');
         $asserts = self::assertsOf($class, $assign);
-        $hasDocType = array_any($parameters, static fn (Param $parameter): bool => isset($sourceTags[$parameter->var->name]));
+        $hasDocType = array_any($parameters, static fn (Param $parameter): bool => isset($sourceTags[RelationApiWriter::parameterName($parameter)]));
 
         if ($asserts === [] && ! $hasDocType) {
             return $sentence."\n     */";
@@ -354,8 +364,8 @@ final class StateQuestionWriter extends RefactorTool
         $lines = [];
 
         foreach ($parameters as $parameter) {
-            $variable = $parameter->var->name;
-            $type = $sourceTags[$variable] ?? self::nativeTypeOf($parameter);
+            $variable = RelationApiWriter::parameterName($parameter);
+            $type = $sourceTags[$variable] ?? self::nativeTypeOf($parameter->type);
 
             $lines[] = "     * @param  {$type}  \${$variable}";
         }
@@ -370,16 +380,34 @@ final class StateQuestionWriter extends RefactorTool
     }
 
     /**
-     * The type of a parameter as written in its signature, by the name it is written with.
+     * The type as written in a signature, each class by the name it is written with, and mixed for no type.
      *
-     * @param  Param  $parameter
+     * @param  Identifier|Node\Name|ComplexType|null  $type
      * @return string
      */
-    private static function nativeTypeOf(Param $parameter): string
+    private static function nativeTypeOf(Identifier|Node\Name|ComplexType|null $type): string
     {
-        $type = $parameter->type;
+        if ($type instanceof Node\Name) {
+            return $type->getLast();
+        }
 
-        return $type instanceof Node\Name ? $type->getLast() : (string) ($type?->toString() ?? 'mixed');
+        if ($type instanceof Identifier) {
+            return $type->toString();
+        }
+
+        if ($type instanceof NullableType) {
+            return '?'.self::nativeTypeOf($type->type);
+        }
+
+        if ($type instanceof UnionType) {
+            return implode('|', array_map(self::nativeTypeOf(...), $type->types));
+        }
+
+        if ($type instanceof IntersectionType) {
+            return implode('&', array_map(self::nativeTypeOf(...), $type->types));
+        }
+
+        return 'mixed';
     }
 
     /**
@@ -461,9 +489,12 @@ final class StateQuestionWriter extends RefactorTool
         return $value instanceof Variable && is_string($value->name) ? '$'.$value->name : null;
     }
 
+    /**
+     * A copy of the parameter without its default or promotion.
+     */
     private static function copyOf(Param $parameter): Param
     {
-        return new Param(new Variable($parameter->var->name), null, $parameter->type);
+        return new Param(new Variable(RelationApiWriter::parameterName($parameter)), null, $parameter->type);
     }
 
     /**

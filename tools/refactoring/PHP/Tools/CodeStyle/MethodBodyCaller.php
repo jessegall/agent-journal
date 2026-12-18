@@ -60,7 +60,7 @@ final class MethodBodyCaller extends RefactorTool
     {
         $first = $run->statements[0];
         $parent = $first->getAttribute('parent');
-        $position = array_search($first, $parent->stmts, true);
+        $position = array_search($first, array_values($parent->stmts), true);
 
         if ($position === false) {
             return;

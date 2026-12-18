@@ -96,7 +96,7 @@ final class TernaryReturnWriter extends RefactorTool
         $otherwise->setAttribute('comments', []);
 
         foreach ($container->getSubNodeNames() as $property) {
-            $position = is_array($container->$property) ? array_search($return, $container->$property, true) : false;
+            $position = is_array($container->$property) ? array_search($return, array_values($container->$property), true) : false;
 
             if ($position !== false) {
                 array_splice($container->$property, $position, 1, [$early, $otherwise]);

@@ -65,7 +65,7 @@ final class OptionConditionWriter extends RefactorTool
     private static function writeCondition(TreeFile $file, SureOptionFilter $filter): void
     {
         $parent = $filter->statement->getAttribute('parent');
-        $position = array_search($filter->statement, $parent->stmts, true);
+        $position = array_search($filter->statement, array_values($parent->stmts), true);
 
         if ($position === false) {
             return;

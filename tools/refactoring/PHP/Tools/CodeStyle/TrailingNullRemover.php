@@ -66,6 +66,10 @@ final class TrailingNullRemover extends RefactorTool
     private function dropCallerNulls(CodebaseTree $tree): void
     {
         foreach ($tree->nodesOf(CallLike::class, 'null', self::endsWithNull(...)) as [$file, $call]) {
+            if (! $call instanceof Expr\New_ && ! $call instanceof Expr\StaticCall && ! $call instanceof MethodCall) {
+                continue;
+            }
+
             $method = self::calledMethod($tree, $call);
 
             if ($method !== null && self::dropTrailingNulls($call, $method)) {
@@ -325,7 +329,7 @@ final class TrailingNullRemover extends RefactorTool
      * Drops the call's last arguments while each is a null without a comment its parameter defaults to; answers whether
      * it dropped any.
      */
-    private static function dropTrailingNulls(CallLike $call, ClassMethod $method): bool
+    private static function dropTrailingNulls(Expr\New_|Expr\StaticCall|MethodCall $call, ClassMethod $method): bool
     {
         $arguments = $call->getArgs();
 

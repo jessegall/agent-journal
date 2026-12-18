@@ -373,7 +373,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         ];
 
         return match (true) {
-            isset($opposites[$condition::class]) => new $opposites[$condition::class]($condition->left, $condition->right),
+            $condition instanceof BinaryOp && isset($opposites[$condition::class]) => new $opposites[$condition::class]($condition->left, $condition->right),
             // Both sides turned around, so the condition reads plainly: not (a and b) is (not a) or (not b).
             $condition instanceof BinaryOp\BooleanAnd => new BinaryOp\BooleanOr(self::negated($condition->left), self::negated($condition->right)),
             $condition instanceof BinaryOp\BooleanOr => new BinaryOp\BooleanAnd(self::negated($condition->left), self::negated($condition->right)),

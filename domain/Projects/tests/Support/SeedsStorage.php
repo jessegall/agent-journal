@@ -75,7 +75,9 @@ trait SeedsStorage
      */
     private function volumeStorage(Project $project, string $name): ProjectStorage
     {
-        return ProjectStorage::create($project, CreateProjectStorage::of(StorageType::Volume, $name));
+        $data = CreateProjectStorage::of(StorageType::Volume, $name);
+
+        return $this->seedAsCommand(static fn (): ProjectStorage => ProjectStorage::create($project, $data));
     }
 
     /**

@@ -8,6 +8,7 @@ use Override;
 use PhpParser\Modifiers;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
@@ -70,7 +71,7 @@ final class ToolCommandWriter extends RefactorTool
     {
         $built = ToolCommandValidator::builtCommandOf($method);
 
-        if ($built !== null && $class->getProperty(self::PROPERTY) === null) {
+        if ($built !== null && $built->class instanceof Name && $class->getProperty(self::PROPERTY) === null) {
             $name = new ClassConstFetch($built->class, 'class');
             $item = new PropertyItem(self::PROPERTY, $name);
             $property = new Property(Modifiers::PROTECTED, [$item], type: new Identifier('string'));

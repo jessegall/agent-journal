@@ -2144,12 +2144,29 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
             return match ($function) {
                 'base_path' => $arguments === [] ? $root : "{$root}/".ltrim((string) $arguments[0], '/'),
-                'dirname' => dirname((string) $arguments[0], (int) ($arguments[1] ?? 1)),
+                'dirname' => self::parentFolderOf($arguments),
                 default => throw new UnexpectedValueException("a setting calls {$function}()"),
             };
         }
 
         throw new UnexpectedValueException('a setting is not a value it can work out');
+    }
+
+    /**
+     * The folder dirname() gives for the evaluated arguments of a setting.
+     *
+     * @param  array<mixed>  $arguments
+     * @return string
+     */
+    private static function parentFolderOf(array $arguments): string
+    {
+        $levels = (int) ($arguments[1] ?? 1);
+
+        if ($levels < 1) {
+            throw new UnexpectedValueException('a setting calls dirname() with fewer than one level');
+        }
+
+        return dirname((string) $arguments[0], $levels);
     }
 
     /**

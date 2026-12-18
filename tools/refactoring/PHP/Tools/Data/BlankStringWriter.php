@@ -15,7 +15,6 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
 use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp;
@@ -24,7 +23,6 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
-use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
@@ -48,7 +46,6 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\BlankString;
 use Tests\Architecture\Support\BlankStringPlace;
 use Tests\Architecture\Support\BlankStringReader;
-use Tests\Architecture\Support\CallTargetReader;
 use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tools\Refactoring\PHP\Support\ArgumentChange;
 use Tools\Refactoring\PHP\Support\ArgumentEdit;
@@ -64,14 +61,17 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
- * Fixes what BlankStringValidator finds where the fix is mechanical. A text parameter of a method, or a private
- * promoted property, that defaults to a blank string becomes an Option defaulting to new None(), with an @param
- * Option<string> line: its comparisons with a blank string ask the Option, Option::fromValue of it with a blank string
- * is the Option itself, the reads such a comparison guards take the text out with get(), and at every call a blank
- * argument is left out and a text that always has something in it goes into new Some(). It does so only where every
- * read and every call is followed, and moves no parameter. implode or join with blank glue loses the glue. Every blank
- * string it leaves where the rule judges is printed as "by hand: <file>:<line>: <reason>". It reads the calls of the
- * whole tree, so run it without --in. Takes no arguments.
+ * Fixes what BlankStringValidator finds where the fix is mechanical, each only where it follows every read and call:
+ * - a text parameter of a method, or a private promoted property, that defaults to a blank string becomes an Option
+ *   defaulting to new None(), and at every call a blank argument is left out and a sure text goes into new Some();
+ * - a method that returns a blank string returns an Option of its text, with the methods that only return its text;
+ * - a local given a text with a blank fallback (?? '', a ternary, getOrElse('')) keeps the Option instead;
+ * - the reads of such a text change with it: a comparison with a blank string asks the Option, and a read such a
+ *   comparison guards takes the text out with get();
+ * - getOrElse('') compared with a blank string asks the Option, str_replace() and str_ireplace() that replace with a
+ *   blank string are Str::remove(), and implode or join with blank glue loses the glue.
+ * Every blank string it leaves where the rule judges is printed as "by hand: <file>:<line>: <reason>". It reads the
+ * calls of the whole tree, so run it without --in. Takes no arguments.
  */
 final class BlankStringWriter extends RefactorTool
 {
@@ -89,18 +89,22 @@ final class BlankStringWriter extends RefactorTool
     private const string TEXT_TYPE = 'string';
 
     /**
-     * The type the @param line of a converted text gives.
+     * The type the @param or @return line of a converted text gives.
      */
     private const string OPTION_TYPE = 'Option<string>';
 
     /**
-     * The words that name a constructor, a parent and the class itself in a static call.
+     * The functions that replace a text, each with whether it tells small letters from capitals.
      */
-    private const array SPECIAL_CLASSES = [
-        'self',
-        'static',
-        'parent',
+    private const array REPLACE_FUNCTIONS = [
+        'str_replace' => true,
+        'str_ireplace' => false,
     ];
+
+    /**
+     * The method of Str that removes a text from another.
+     */
+    private const string REMOVE = 'remove';
 
     /**
      * What a person does with a blank string the tool leaves, by the place it stands in.
@@ -133,21 +137,24 @@ final class BlankStringWriter extends RefactorTool
     private TypeFamilyIndex $types;
 
     /**
-     * Every call of a method with a blank default that the tool follows, with the file it is in, by the method.
-     *
-     * @var array<string, list<array{TreeFile, New_|StaticCall|MethodCall}>>
+     * Every call of the methods the tool may change, read once per run.
      */
-    private array $calls = [];
+    private MethodCallIndex $calls;
 
     /**
-     * Why a method with a blank default has calls the tool cannot follow, by the method.
-     *
-     * @var array<string, string>
+     * Whether the tool can follow a method to every call, read from the index of the run.
      */
-    private array $untiedCalls = [];
+    private FollowedMethodChecker $checker;
 
     /**
-     * Why each blank default the tool leaves was left, by the object id of its literal.
+     * Every method of the code the rule judges that returns a text, by the method as a call names it.
+     *
+     * @var array<string, TreeMethod>
+     */
+    private array $textMethods = [];
+
+    /**
+     * Why each blank string the tool tried to fix was left, by the object id of its literal.
      *
      * @var array<int, string>
      */
@@ -163,14 +170,19 @@ final class BlankStringWriter extends RefactorTool
     {
         return [
             $this->writeOptions(...),
+            $this->writeOptionReturns(...),
+            $this->writeOptionLocals(...),
+            $this->writeOptionQuestions(...),
+            $this->writeTextRemovals(...),
             $this->dropJoinGlue(...),
             $this->listHandFixes(...),
         ];
     }
 
     /**
-     * Makes every text with a blank default an Option where its reads and calls allow it, the last parameter of a
-     * method first, so a call's arguments are left out from its end.
+     * Reads the calls of the methods the tool may change, then makes every text with a blank default an Option where
+     * its reads and calls allow it, the last parameter of a method first, so a call's arguments are left out from its
+     * end.
      */
     private function writeOptions(CodebaseTree $tree): void
     {
@@ -179,11 +191,75 @@ final class BlankStringWriter extends RefactorTool
 
         $defaults = $this->blankDefaultsIn($tree);
 
-        $this->readCalls($tree, $defaults);
+        $this->textMethods = self::textMethodsIn($tree);
+
+        $followed = array_filter($this->textMethods, FollowedMethodChecker::isFollowed(...));
+        $indexed = [
+            ...$defaults,
+            ...array_values($followed),
+        ];
+
+        $this->calls = MethodCallIndex::of($tree, $indexed);
+        $this->checker = new FollowedMethodChecker($tree, $this->types, $this->calls);
 
         foreach ($defaults as $default) {
-            $this->writeOption($tree, $default);
+            $this->writeOption($default);
         }
+    }
+
+    /**
+     * Every method of a named class in the code the rule judges that declares it returns a text, by the method as a
+     * call names it.
+     *
+     * @param  CodebaseTree  $tree
+     * @return array<string, TreeMethod>
+     */
+    private static function textMethodsIn(CodebaseTree $tree): array
+    {
+        $methods = [];
+
+        foreach ($tree->files(self::TEXT_TYPE) as $file) {
+            if (BlankStringReader::isJudged($file->path, $tree->root())) {
+                array_push($methods, ...self::textMethodsOf($file));
+            }
+        }
+
+        $targets = array_map(static fn (TreeMethod $method): string => $method->target(), $methods);
+
+        return array_combine($targets, $methods);
+    }
+
+    /**
+     * Every method of a named class in the file that declares it returns a text.
+     *
+     * @param  TreeFile  $file
+     * @return list<TreeMethod>
+     */
+    private static function textMethodsOf(TreeFile $file): array
+    {
+        $methods = [];
+
+        foreach ($file->nodesOf(ClassLike::class) as $class) {
+            $className = $class->namespacedName?->toString();
+
+            foreach ($className === null ? [] : $class->getMethods() as $method) {
+                if (self::returnsText($method)) {
+                    $methods[] = new TreeMethod($file, $class, $className, $method);
+                }
+            }
+        }
+
+        return $methods;
+    }
+
+    /**
+     * Whether the method declares it returns a text.
+     */
+    private static function returnsText(ClassMethod $method): bool
+    {
+        $type = $method->returnType;
+
+        return $type instanceof Identifier && $type->toLowerString() === self::TEXT_TYPE;
     }
 
     /**
@@ -256,202 +332,14 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * Reads every call of the methods with blank defaults: those the tool follows, and the reason a method has calls it
-     * cannot follow, read from the files that write the methods' words.
-     *
-     * @param  CodebaseTree  $tree
-     * @param  list<BlankDefault>  $defaults
-     */
-    private function readCalls(CodebaseTree $tree, array $defaults): void
-    {
-        $this->calls = [];
-        $this->untiedCalls = [];
-
-        $targets = [];
-        $byWord = [];
-
-        foreach ($defaults as $default) {
-            $targets[$default->target()] = true;
-
-            $byWord[strtolower($default->word())][] = $default;
-        }
-
-        $wordList = array_map(static fn (BlankDefault $default): string => $default->word(), $defaults);
-        $words = array_values(array_unique($wordList));
-
-        foreach ($words === [] ? [] : $tree->files($words) as $file) {
-            $tied = $this->readTiedCalls($file, $targets);
-
-            foreach ($file->find(self::isCallSite(...)) as $site) {
-                if (! isset($tied[spl_object_id($site)])) {
-                    $this->noteUntiedCall($file, $site, $targets, $byWord);
-                }
-            }
-        }
-    }
-
-    /**
-     * Keeps the calls of the file that name a method with a blank default, and gives back every call the file's classes
-     * tie to a method, by object id. A call in a trait is tied to no method, as $this there is the class that uses it.
-     *
-     * @param  TreeFile  $file
-     * @param  array<string, true>  $targets
-     * @return array<int, true>
-     */
-    private function readTiedCalls(TreeFile $file, array $targets): array
-    {
-        $tied = [];
-
-        foreach ($file->nodesOf(ClassLike::class) as $class) {
-            if ($class instanceof Trait_) {
-                continue;
-            }
-
-            foreach (CallTargetReader::callsIn($class) as [$target, $call]) {
-                if (self::classOf($call) !== $class) {
-                    continue;
-                }
-
-                $tied[spl_object_id($call)] = true;
-
-                if (isset($targets[$target])) {
-                    $this->calls[$target][] = [
-                        $file,
-                        $call,
-                    ];
-                }
-            }
-        }
-
-        return $tied;
-    }
-
-    /**
-     * Whether the node may call a method, or name one as a callable.
-     */
-    private static function isCallSite(Node $node): bool
-    {
-        $isCall = $node instanceof New_ || $node instanceof StaticCall || $node instanceof MethodCall || $node instanceof NullsafeMethodCall;
-        $isCallablePair = $node instanceof Array_ && self::isPair($node);
-
-        return $isCall || $isCallablePair || ($node instanceof String_ && str_contains($node->value, '::'));
-    }
-
-    /**
-     * Whether the array holds two items without keys, as a callable of an object or class and a method name does.
-     */
-    private static function isPair(Array_ $array): bool
-    {
-        $items = $array->items;
-
-        return count($items) === 2 && $items[0]?->key === null && $items[1]?->key === null;
-    }
-
-    /**
-     * Notes a call the classes did not tie to a method against each method with a blank default it may reach.
-     *
-     * @param  TreeFile  $file
-     * @param  Node  $site
-     * @param  array<string, true>  $targets
-     * @param  array<string, list<BlankDefault>>  $byWord
-     */
-    private function noteUntiedCall(TreeFile $file, Node $site, array $targets, array $byWord): void
-    {
-        $line = $site->getStartLine();
-        $place = "{$file->path}:{$line}";
-        $namedTarget = self::namedTargetOf($site);
-
-        if ($namedTarget !== null && isset($targets[$namedTarget])) {
-            $this->untiedCalls[$namedTarget] ??= "called outside a class it can follow at {$place}";
-
-            return;
-        }
-
-        $word = self::wordOf($site);
-        $candidates = $word === null ? [] : $byWord[$word] ?? [];
-
-        foreach ($candidates as $default) {
-            if (self::mayReach($site, $default)) {
-                $this->untiedCalls[$default->target()] ??= "called or named where the tool cannot follow it at {$place}";
-            }
-        }
-    }
-
-    /**
-     * The method a new or a static call on a named class reaches, none for any other node or a class named by self,
-     * static or parent outside a class.
-     */
-    private static function namedTargetOf(Node $site): string|null
-    {
-        $isNamedCall = ($site instanceof New_ || $site instanceof StaticCall) && $site->class instanceof Name;
-
-        if (! $isNamedCall || in_array($site->class->toLowerString(), self::SPECIAL_CLASSES, true)) {
-            return null;
-        }
-
-        $className = $site->class->getAttribute('resolvedName', $site->class)->toString();
-
-        if ($site instanceof New_) {
-            return CallTargetReader::targetOf($className, CallTargetReader::CONSTRUCTOR);
-        }
-
-        return $site->name instanceof Identifier ? CallTargetReader::targetOf($className, $site->name->toString()) : null;
-    }
-
-    /**
-     * The word in small letters of the method the node calls or names, none when it names none.
-     */
-    private static function wordOf(Node $site): string|null
-    {
-        $isMethodCall = $site instanceof MethodCall || $site instanceof NullsafeMethodCall || $site instanceof StaticCall;
-
-        return match (true) {
-            $isMethodCall && $site->name instanceof Identifier => $site->name->toLowerString(),
-            $site instanceof Array_ && $site->items[1]?->value instanceof String_ => strtolower($site->items[1]->value->value),
-            $site instanceof String_ => strtolower(Str::afterLast($site->value, '::')),
-            default => null,
-        };
-    }
-
-    /**
-     * Whether a call or name the classes did not tie may reach the method: a callable naming it, a static call on a
-     * class named by a value or written in a trait, or a call on an object written in the method's class or in a trait.
-     */
-    private static function mayReach(Node $site, BlankDefault $default): bool
-    {
-        $class = self::classOf($site);
-        $isInTrait = $class instanceof Trait_;
-
-        return match (true) {
-            $site instanceof Array_, $site instanceof String_ => true,
-            $site instanceof StaticCall => $isInTrait || ! $site->class instanceof Name,
-            default => $isInTrait || $class === $default->class,
-        };
-    }
-
-    /**
-     * The class the node is written in, none outside a class.
-     */
-    private static function classOf(Node $node): ClassLike|null
-    {
-        $parent = $node->getAttribute('parent');
-
-        while ($parent instanceof Node && ! $parent instanceof ClassLike) {
-            $parent = $parent->getAttribute('parent');
-        }
-
-        return $parent;
-    }
-
-    /**
      * Makes the text an Option with its reads and calls, or notes why it is left.
      */
-    private function writeOption(CodebaseTree $tree, BlankDefault $default): void
+    private function writeOption(BlankDefault $default): void
     {
         try {
-            $this->assertConvertible($tree, $default);
+            $this->assertConvertible($default);
 
-            $replacements = new BlankDefaultReadFinder($default)->replacements();
+            $replacements = new BlankDefaultReadFinder($default->variable())->replacements();
             $edits = $this->argumentEditsOf($default);
         } catch (BlankDefaultLeft $left) {
             $this->reasons[spl_object_id($default->literal())] = $left->getMessage();
@@ -473,23 +361,11 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Refuses a text whose method or class the tool cannot follow to every call and read.
      *
-     * @param  CodebaseTree  $tree
-     * @param  BlankDefault  $default
-     *
      * @throws BlankDefaultLeft
      */
-    private function assertConvertible(CodebaseTree $tree, BlankDefault $default): void
+    private function assertConvertible(BlankDefault $default): void
     {
-        $class = $default->class;
-        $method = $default->method;
-
-        if ($class instanceof Interface_ || $method->stmts === null) {
-            throw BlankDefaultLeft::because('a method without a body, whose implementations take the same parameter');
-        }
-
-        if ($class instanceof Trait_) {
-            throw BlankDefaultLeft::because('a method of a trait, called through the classes that use it');
-        }
+        $this->checker->assertOwnBody($default);
 
         if ($default->isConstructor() && $this->isValueClass($default->className)) {
             throw BlankDefaultLeft::because(self::valueReasonOf($default));
@@ -499,19 +375,9 @@ final class BlankStringWriter extends RefactorTool
             throw BlankDefaultLeft::because('a property read outside its class');
         }
 
-        if (! self::isFollowed($default)) {
-            throw BlankDefaultLeft::because('a public method of a class that may be extended, or one called on objects the tool cannot follow');
-        }
+        $this->checker->assertFollowed($default);
 
-        $this->assertOwnSignature($tree, $default);
-
-        $untied = $this->untiedCalls[$default->target()] ?? null;
-
-        if ($untied !== null) {
-            throw BlankDefaultLeft::because($untied);
-        }
-
-        self::assertFreeNames($default->file, [
+        FollowedMethodChecker::assertFreeNames($default->file, [
             Option::class,
             None::class,
         ]);
@@ -530,32 +396,15 @@ final class BlankStringWriter extends RefactorTool
      */
     private static function valueReasonOf(BlankDefault $default): string
     {
-        if (self::hasAttribute($default->parameter->attrGroups, 'Present')) {
+        if (FollowedMethodChecker::hasAttribute($default->parameter->attrGroups, 'Present')) {
             return 'a #[Present] text an empty form field may give';
         }
 
-        if (self::hasAttribute($default->class->attrGroups, 'TypeScript')) {
+        if (FollowedMethodChecker::hasAttribute($default->class->attrGroups, 'TypeScript')) {
             return 'a property the frontend reads as a string';
         }
 
         return 'a property of a value built from arrays and read across the code';
-    }
-
-    /**
-     * Whether one of the attribute groups holds an attribute of the short name.
-     *
-     * @param  list<AttributeGroup>  $groups
-     * @param  string  $name
-     */
-    private static function hasAttribute(array $groups, string $name): bool
-    {
-        foreach ($groups as $group) {
-            if (array_any($group->attrs, static fn (Attribute $attribute): bool => $attribute->name->getLast() === $name)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -565,78 +414,7 @@ final class BlankStringWriter extends RefactorTool
     {
         $parameter = $default->parameter;
 
-        return $parameter->isPrivate() || ($parameter->isProtected() && self::isFinal($default->class));
-    }
-
-    /**
-     * Whether every call of the method names it with its class or on $this: a private method, or a static method or the
-     * constructor of a class nothing extends.
-     */
-    private static function isFollowed(BlankDefault $default): bool
-    {
-        $method = $default->method;
-        $isMadeOrStatic = $method->isStatic() || $default->isConstructor();
-
-        return $method->isPrivate() || (self::isFinal($default->class) && $isMadeOrStatic);
-    }
-
-    /**
-     * Whether nothing can extend the class.
-     */
-    private static function isFinal(ClassLike $class): bool
-    {
-        return $class instanceof Enum_ || ($class instanceof Class_ && $class->isFinal());
-    }
-
-    /**
-     * Refuses a static method that fills in a method of a type above its class, which keeps the signature.
-     *
-     * @param  CodebaseTree  $tree
-     * @param  BlankDefault  $default
-     *
-     * @throws BlankDefaultLeft
-     */
-    private function assertOwnSignature(CodebaseTree $tree, BlankDefault $default): void
-    {
-        $method = $default->method;
-
-        if ($method->isPrivate() || $default->isConstructor()) {
-            return;
-        }
-
-        $name = $method->name->toString();
-
-        if (self::hasAttribute($method->attrGroups, 'Override')) {
-            throw BlankDefaultLeft::because('it fills in a method of a type above its class');
-        }
-
-        foreach ($this->types->ancestorsOfDeclaration($default->class) as $ancestor) {
-            if ($tree->methodOf($ancestor, $name) !== null) {
-                throw BlankDefaultLeft::because("it fills in {$ancestor}::{$name}");
-            }
-        }
-    }
-
-    /**
-     * Refuses a file that names another class by the short name of one the tool writes.
-     *
-     * @param  TreeFile  $file
-     * @param  list<class-string>  $classes
-     *
-     * @throws BlankDefaultLeft
-     */
-    private static function assertFreeNames(TreeFile $file, array $classes): void
-    {
-        $imports = $file->imports();
-
-        foreach ($classes as $class) {
-            $short = strtolower(ClassNameText::shortName($class));
-            $imported = $imports[$short] ?? $class;
-
-            if ($imported !== $class) {
-                throw BlankDefaultLeft::because("{$file->path} names {$imported} by the short name of {$class}");
-            }
-        }
+        return $parameter->isPrivate() || ($parameter->isProtected() && FollowedMethodChecker::isFinal($default->class));
     }
 
     /**
@@ -651,7 +429,7 @@ final class BlankStringWriter extends RefactorTool
     {
         $edits = [];
 
-        foreach ($this->calls[$default->target()] ?? [] as [$file, $call]) {
+        foreach ($this->calls->callsOf($default->target()) as [$file, $call]) {
             $edit = self::argumentEditOf($default, $file, $call);
 
             if ($edit !== null) {
@@ -697,7 +475,7 @@ final class BlankStringWriter extends RefactorTool
         }
 
         if (self::isSureText($argument->value)) {
-            self::assertFreeNames($file, [
+            FollowedMethodChecker::assertFreeNames($file, [
                 Some::class,
             ]);
 
@@ -723,7 +501,7 @@ final class BlankStringWriter extends RefactorTool
             return new ArgumentEdit($file, $argument, ArgumentChange::Dropped);
         }
 
-        self::assertFreeNames($file, [
+        FollowedMethodChecker::assertFreeNames($file, [
             None::class,
         ]);
 

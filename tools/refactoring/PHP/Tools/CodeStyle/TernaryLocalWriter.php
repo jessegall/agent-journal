@@ -155,7 +155,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
         $assigned->setAttribute('parent', $container);
 
         foreach ($container->getSubNodeNames() as $property) {
-            $position = is_array($container->$property) ? array_search($statement, $container->$property, true) : false;
+            $position = is_array($container->$property) ? array_search($statement, array_values($container->$property), true) : false;
 
             if ($position !== false) {
                 array_splice($container->$property, $position, 0, [$assigned]);
