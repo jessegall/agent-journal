@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
@@ -14,7 +15,6 @@ use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\TasksApi;
@@ -36,7 +36,9 @@ final class RefusalResponderTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->from('/scripts')->post(ReaderActionAddress::withoutRecord(CreateScriptCommand::class, self::BROKEN_SCRIPT))
+        $this->from('/scripts')->post(
+            ReaderActionAddress::withoutRecord(CreateScriptCommand::class, self::BROKEN_SCRIPT),
+        )
             ->assertRedirect('/scripts')
             ->assertSessionHasErrors(['source' => $this->syntaxError()]);
     }
@@ -45,10 +47,7 @@ final class RefusalResponderTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
 
         $this->post(ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Cancelled]));
 
@@ -66,10 +65,7 @@ final class RefusalResponderTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
 
         $this->post(ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Cancelled]));
 

@@ -168,6 +168,7 @@ final readonly class InstructionComposer
             InstructionSourceProvider::class,
             static fn (InstructionSourceProvider $domain): array => $domain->instructionSources(),
         );
+
         $pieces = [];
 
         foreach ([
@@ -244,6 +245,7 @@ final readonly class InstructionComposer
             InstructionFilterProvider::class,
             static fn (InstructionFilterProvider $domain): array => $domain->instructionFilters(),
         );
+
         $keys = [];
 
         foreach ($classes as $class) {
@@ -275,6 +277,7 @@ final readonly class InstructionComposer
             InstructionPlaceholderProvider::class,
             static fn (InstructionPlaceholderProvider $domain): array => $domain->instructionPlaceholders(),
         );
+
         $placeholders = [];
 
         foreach ([

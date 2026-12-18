@@ -30,7 +30,7 @@ final readonly class ActorsApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Actor::findById($id)->map(static fn(Actor $actor): ActorResource => $actor->asResource());
+        return Actor::findById($id)->map(static fn (Actor $actor): ActorResource => $actor->asResource());
     }
 
     /**
@@ -49,7 +49,7 @@ final readonly class ActorsApi implements DomainApi
      */
     public function findMany(array $ids): Collection
     {
-        return Actor::query()->findMany($ids)->map(static fn(Actor $actor): ActorResource => $actor->asResource());
+        return Actor::query()->findMany($ids)->map(static fn (Actor $actor): ActorResource => $actor->asResource());
     }
 
     // ----------[ Writes ]----------
@@ -65,8 +65,10 @@ final readonly class ActorsApi implements DomainApi
     /**
      * Gives an actor the name it goes by.
      */
-    public function update(string $actorId, UpdateActorData $data): ActorResource
+    public function update(string $actorId, string $name): ActorResource
     {
+        $data = UpdateActorData::from(['name' => $name]);
+
         return $this->commands->dispatch(new UpdateActorCommand($actorId, $data));
     }
 }

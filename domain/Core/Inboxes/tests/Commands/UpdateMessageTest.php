@@ -7,7 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\InboxesApi;
@@ -22,11 +21,13 @@ final class UpdateMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Draft']));
+        $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Draft');
 
         $this->recordEvents();
 
-        $this->dispatch(new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::from(['body' => 'Final'])));
+        $this->dispatch(
+            new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::from(['body' => 'Final'])),
+        );
 
         $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Final']);
         $this->assertRaised(MessageUpdated::class);
@@ -36,7 +37,7 @@ final class UpdateMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Mine']));
+        $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Mine');
         $command = new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::from(['body' => 'Theirs']));
 
         $this->actor();

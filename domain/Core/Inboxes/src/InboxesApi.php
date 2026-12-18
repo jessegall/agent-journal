@@ -48,6 +48,7 @@ use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Resources\UploadResource;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -226,8 +227,10 @@ final readonly class InboxesApi implements DomainApi
     /**
      * Changes the actor's own membership of the inbox.
      */
-    public function updateMember(string $inboxId, UpdateInboxMemberData $data): InboxResource
+    public function updateMember(string $inboxId, bool $isHidden): InboxResource
     {
+        $data = UpdateInboxMemberData::from(['isHidden' => $isHidden]);
+
         return $this->commands->dispatch(new UpdateInboxMemberCommand($inboxId, $data));
     }
 
@@ -619,16 +622,16 @@ final readonly class InboxesApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
-
     /**
      * Creates an inbox with the actor and the given members.
      *
-     * @param  CreateInboxData  $data
+     * @param  string  $label
      * @param  list<Actor>  $members
      * @return InboxResource
      */
-    public function create(CreateInboxData $data, array $members = []): InboxResource
+    public function create(string $label, array $members = []): InboxResource
     {
+        $data = CreateInboxData::from(['label' => $label]);
         $memberIds = array_map(static fn (Actor $member) => $member->getKey(), $members);
 
         return $this->commands->dispatch(new CreateInboxCommand($data, $memberIds));
@@ -637,8 +640,10 @@ final readonly class InboxesApi implements DomainApi
     /**
      * Updates the inbox.
      */
-    public function update(string $inboxId, UpdateInboxData $data): InboxResource
+    public function update(string $inboxId, string $label): InboxResource
     {
+        $data = UpdateInboxData::from(['label' => $label]);
+
         return $this->commands->dispatch(new UpdateInboxCommand($inboxId, $data));
     }
 
@@ -668,9 +673,15 @@ final readonly class InboxesApi implements DomainApi
 
     /**
      * Creates the actor's message in the inbox, with the files sent with it.
+     *
+     * @param  string  $inboxId
+     * @param  string  $body
+     * @param  list<UploadedFile>  $files
      */
-    public function createMessage(string $inboxId, CreateMessageData $data): MessageResource
+    public function createMessage(string $inboxId, string $body, array $files = []): MessageResource
     {
+        $data = CreateMessageData::from(['body' => $body, 'files' => $files]);
+
         return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data));
     }
 
@@ -680,11 +691,18 @@ final readonly class InboxesApi implements DomainApi
      *
      * @param  string  $inboxId
      * @param  Option<string>  $repliesToMessageId
-     * @param  CreateMessageData  $data
+     * @param  string  $body
+     * @param  list<UploadedFile>  $files
      * @return MessageResource
      */
-    public function createReply(string $inboxId, Option $repliesToMessageId, CreateMessageData $data): MessageResource
-    {
+    public function createReply(
+        string $inboxId,
+        Option $repliesToMessageId,
+        string $body,
+        array $files = [],
+    ): MessageResource {
+        $data = CreateMessageData::from(['body' => $body, 'files' => $files]);
+
         return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
     }
 
@@ -694,17 +712,19 @@ final readonly class InboxesApi implements DomainApi
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
      * @param  Option<string>  $repliesToMessageId
-     * @param  CreateMessageData  $data
+     * @param  string  $body
+     * @param  list<UploadedFile>  $files
      * @return MessageResource
      */
     public function createTurnReply(
         string $inboxId,
         RunOrigin $origin,
         Option $repliesToMessageId,
-        CreateMessageData $data,
+        string $body,
+        array $files = [],
     ): MessageResource {
+        $data = CreateMessageData::from(['body' => $body, 'files' => $files]);
         $none = None::create();
-
         $command = new CreateTurnReplyCommand(
             $inboxId,
             $origin->runId,
@@ -725,9 +745,10 @@ final readonly class InboxesApi implements DomainApi
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
      * @param  string  $turnId
-     * @param  Option<string>  $closingHookId
      * @param  bool  $answersOnly
-     * @param  CreateMessageData  $data
+     * @param  Option<string>  $closingHookId
+     * @param  string  $body
+     * @param  list<UploadedFile>  $files
      * @return Option<MessageResource>
      */
     public function finishTurn(
@@ -736,10 +757,11 @@ final readonly class InboxesApi implements DomainApi
         string $turnId,
         bool $answersOnly,
         Option $closingHookId,
-        CreateMessageData $data,
+        string $body,
+        array $files = [],
     ): Option {
+        $data = CreateMessageData::from(['body' => $body, 'files' => $files]);
         $turn = Some::create($turnId);
-
         $command = new CreateTurnReplyCommand(
             $inboxId,
             $origin->runId,
@@ -848,8 +870,10 @@ final readonly class InboxesApi implements DomainApi
     /**
      * Creates an upload in the inbox.
      */
-    public function createUpload(string $inboxId, CreateUploadData $data): UploadResource
+    public function createUpload(string $inboxId, UploadedFile $file): UploadResource
     {
+        $data = CreateUploadData::from(['file' => $file]);
+
         return $this->commands->dispatch(new CreateUploadCommand($inboxId, $data));
     }
 

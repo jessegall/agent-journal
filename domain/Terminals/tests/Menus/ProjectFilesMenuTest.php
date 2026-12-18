@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\OpenPage;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -47,10 +47,7 @@ final class ProjectFilesMenuTest extends EngineTestCase
     {
         $this->actor();
 
-        $created = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
+        $created = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
         $project = Project::query()->findOrFail($created->id);
 

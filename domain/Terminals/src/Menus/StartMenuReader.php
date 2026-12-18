@@ -180,10 +180,12 @@ final readonly class StartMenuReader
     public function revisionOf(ProjectResource $project, StartSelection $selection): string
     {
         $resolved = $this->resolved($project, $selection);
+
         $keys = array_map(
             fn (string $item): array => array_column($this->optionsOf($project, $resolved, $item), 'key'),
             self::CHOSEN_ITEMS,
         );
+
         $listed = json_encode($keys, JSON_THROW_ON_ERROR);
 
         return hash('sha256', $listed);

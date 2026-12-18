@@ -15,7 +15,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\States\ScriptHooksState;
 
@@ -37,9 +36,15 @@ final class ScriptHooksStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
+        $this->domain(ScriptsApi::class)->create(name: 'Review', source: $source);
 
-        $call = new HookCall('UserPromptSubmit', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'UserPromptSubmit',
+            ['prompt' => 'review'],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
@@ -51,24 +56,40 @@ final class ScriptHooksStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $programHooks = array_filter(HookType::cases(), static fn (HookType $hookType): bool => $hookType->isNot(HookType::WakeRequested));
+        $programHooks = array_filter(
+            HookType::cases(),
+            static fn (HookType $hookType): bool => $hookType->isNot(HookType::WakeRequested),
+        );
 
         foreach ($programHooks as $hookType) {
             $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name} AS hook\n  SEND \"{$hookType->name}\"\nEND\n";
-            $data = CreateScriptData::from(['name' => $hookType->name, 'source' => $source]);
 
-            $this->domain(ScriptsApi::class)->create($data);
+            $this->domain(ScriptsApi::class)->create(name: $hookType->name, source: $source);
         }
 
         $given = '';
 
         foreach ($programHooks as $hookType) {
-            $callCall = new HookCall($hookType->value, [], ToolType::Other, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+            $callCall = new HookCall(
+                $hookType->value,
+                [],
+                ToolType::Other,
+                toolName: new Some('Bash'),
+                shellCall: None::create(),
+                toolSummary: None::create(),
+            );
             $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $callCall));
             $given .= $response->context->getOrElse('').$response->reason->getOrElse('');
         }
 
-        $nextCall = new HookCall(HookType::ToolRequested->value, [], ToolType::Other, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+        $nextCall = new HookCall(
+            HookType::ToolRequested->value,
+            [],
+            ToolType::Other,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
         $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context->getOrElse('');
 
         foreach ($programHooks as $hookType) {

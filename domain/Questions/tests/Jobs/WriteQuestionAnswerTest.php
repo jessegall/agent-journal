@@ -7,10 +7,8 @@ namespace Domain\Questions\Tests\Jobs;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\QuestionsApi;
 
@@ -25,7 +23,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
         $chat = $this->chatOf($actor);
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres']));
+        $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres');
 
         $body = WriteQuestionAnswer::messageOf($question->number, 'Postgres');
 
@@ -44,7 +42,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres']));
+        $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres');
 
         $this->app->call([new WriteQuestionAnswer($question->id, $question->number, 'Postgres'), 'handle']);
 
@@ -58,7 +56,10 @@ final class WriteQuestionAnswerTest extends EngineTestCase
         $question = $this->question();
         $outsider = $this->newActor();
 
-        $this->asActor($outsider, fn () => $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres'])));
+        $this->asActor(
+            $outsider,
+            fn () => $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres'),
+        );
 
         $body = __('questions.jobs.write_question_answer.answer_of', [
             'name' => $outsider->name(),
@@ -76,11 +77,11 @@ final class WriteQuestionAnswerTest extends EngineTestCase
     public function test_the_answer_to_a_question_of_no_chat_is_written_nowhere(): void
     {
         $actor = $this->actor();
-        $unrelated = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $unrelated = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres']));
+        $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres');
 
         $this->assertCount(0, $this->messagesIn($unrelated->id));
     }

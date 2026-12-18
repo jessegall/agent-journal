@@ -16,7 +16,6 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
@@ -35,11 +34,21 @@ final class WeighMemoriesStateTest extends EngineTestCase
 
         $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
 
-        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$first->id], WeighMemoriesData::from(['weights' => [$first->number => 4]]))));
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(
+                new WeighMemoriesCommand([$first->id], WeighMemoriesData::from(['weights' => [$first->number => 4]])),
+            ),
+        );
 
         $afterPartial = $this->hook($agent, 'Stop')->decision;
 
-        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$second->id], WeighMemoriesData::from(['weights' => [$second->number => 4]]))));
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(
+                new WeighMemoriesCommand([$second->id], WeighMemoriesData::from(['weights' => [$second->number => 4]])),
+            ),
+        );
 
         $afterRest = $this->hook($agent, 'Stop')->decision;
 
@@ -65,10 +74,7 @@ final class WeighMemoriesStateTest extends EngineTestCase
      */
     private function remember(Actor $agent, string $text, int $weight): MemoryResource
     {
-        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
-            'text' => $text,
-            'weight' => $weight,
-        ])));
+        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(text: $text, weight: $weight));
     }
 
     /**
@@ -79,7 +85,14 @@ final class WeighMemoriesStateTest extends EngineTestCase
      */
     private function hook(Actor $agent, string $event, array $payload = []): HookResponse
     {
-        $call = new HookCall($event, $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            $event,
+            $payload,
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }

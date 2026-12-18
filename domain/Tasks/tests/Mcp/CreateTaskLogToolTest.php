@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
@@ -29,9 +29,6 @@ final class CreateTaskLogToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
     }
 }

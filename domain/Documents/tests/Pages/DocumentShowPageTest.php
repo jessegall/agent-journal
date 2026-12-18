@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Resources\DocumentResource;
@@ -73,11 +72,11 @@ final class DocumentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Domain blueprint',
-            'abstract' => 'How every domain is built.',
-            'body' => '# Domain blueprint',
-        ]));
+        return $this->domain(DocumentsApi::class)->create(
+            title: 'Domain blueprint',
+            abstract: new Some('How every domain is built.'),
+            body: new Some('# Domain blueprint'),
+        );
     }
 
     public function test_a_code_block_in_the_text_has_a_menu_that_copies_it(): void
@@ -86,11 +85,11 @@ final class DocumentShowPageTest extends EngineTestCase
 
         $code = implode("\n", ['first();', '']);
 
-        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Plan',
-            'abstract' => 'What we do next.',
-            'body' => implode("\n", ['Run this:', '', '    first();']),
-        ]));
+        $document = $this->domain(DocumentsApi::class)->create(
+            title: 'Plan',
+            abstract: new Some('What we do next.'),
+            body: implode("\n", ['Run this:', '', '    first();']),
+        );
 
         $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.textBlocks.1.code.key', "document:{$document->id}#1")
@@ -103,13 +102,13 @@ final class DocumentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Plan',
-            'abstract' => 'What we do next.',
-            'body' => 'First text.',
-        ]));
+        $document = $this->domain(DocumentsApi::class)->create(
+            title: 'Plan',
+            abstract: new Some('What we do next.'),
+            body: new Some('First text.'),
+        );
 
-        $this->domain(DocumentsApi::class)->update($document->id, UpdateDocumentData::from(['body' => 'Second text.']));
+        $this->domain(DocumentsApi::class)->update($document->id, body: 'Second text.');
 
         $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('reader.factSections.0.lines', 2)

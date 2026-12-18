@@ -10,8 +10,6 @@ use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\SwitchAgentAccountData;
-use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartSelection;
@@ -124,16 +122,12 @@ final readonly class ChooseSettingsMenuController
         $newAccount = $chosen->account->filter(self::isAccountSwitch($agent, ?));
 
         foreach ($newAccount as $accountId) {
-            $switch = SwitchAgentAccountData::from($values);
-
-            $this->agents->switchAccount($agent->id, $accountId, $switch);
+            $this->agents->switchAccount($agent->id, $accountId, ...$values);
 
             return;
         }
 
-        $update = UpdateAgentData::from($values);
-
-        $this->agents->update($agent->id, $update);
+        $this->agents->update($agent->id, ...$values);
     }
 
     /**

@@ -7,7 +7,6 @@ namespace Domain\Integrations\Tests\Pages;
 use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Pages\IntegrationTokenPage;
 use Domain\Integrations\IntegrationsApi;
@@ -41,7 +40,9 @@ final class IntegrationTokenPageTest extends EngineTestCase
         $account = IntegrationAccount::query()->forActor($actor->getKey())->forProvider('linear')->firstOrFail();
 
         $this->assertSame(self::LINEAR_LOGIN, $account->login->get());
+
         $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);
+
         $this->assertSame(IntegrationReadiness::Ready, $integrationAccount->readiness());
     }
 
@@ -51,8 +52,10 @@ final class IntegrationTokenPageTest extends EngineTestCase
         $this->fakeLinear();
 
         $agent = $this->newActor();
-        $data = new CreateIntegrationAccountData('linear', None::create());
-        $waiting = $this->asActor($agent, fn () => $this->domain(IntegrationsApi::class)->create($data));
+        $waiting = $this->asActor(
+            $agent,
+            fn () => $this->domain(IntegrationsApi::class)->create('linear', None::create()),
+        );
 
         $this->actor();
 
@@ -69,7 +72,9 @@ final class IntegrationTokenPageTest extends EngineTestCase
         $account = $this->domain(IntegrationsApi::class)->findOrFail($waiting->id);
 
         $this->assertSame($agent->getKey(), $account->actorId);
+
         $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);
+
         $this->assertSame(IntegrationReadiness::Ready, $integrationAccount->readiness());
 
         $this->withExceptionHandling()->get($address)->assertNotFound();

@@ -14,7 +14,6 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\InboxesApi;
@@ -29,8 +28,13 @@ final class FileMenuTest extends EngineTestCase
         Storage::fake('uploads');
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $upload = $this->dispatch(
+            new CreateUploadCommand(
+                $chat->id,
+                CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]),
+            ),
+        );
 
         [$primary, $related, $copy] = $this->open($upload->id, $actor)->get()->toArray()['groups'];
 
@@ -55,14 +59,22 @@ final class FileMenuTest extends EngineTestCase
         Storage::fake('uploads');
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $upload = $this->dispatch(
+            new CreateUploadCommand(
+                $chat->id,
+                CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]),
+            ),
+        );
 
         Storage::disk('uploads')->delete(Storage::disk('uploads')->allFiles());
 
         $groups = $this->open($upload->id, $actor)->get()->toArray()['groups'];
 
-        $downloads = array_filter($groups[0]['items'], static fn (array $item): bool => $item['action']['page']['isDownload']);
+        $downloads = array_filter(
+            $groups[0]['items'],
+            static fn (array $item): bool => $item['action']['page']['isDownload'],
+        );
 
         $this->assertSame([], $downloads);
     }
@@ -70,8 +82,13 @@ final class FileMenuTest extends EngineTestCase
     public function test_a_file_in_a_hidden_or_foreign_chat_gives_its_menu(): void
     {
         $member = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$member]);
-        $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
+        $upload = $this->dispatch(
+            new CreateUploadCommand(
+                $chat->id,
+                CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]),
+            ),
+        );
 
         $this->assertTrue($this->open($upload->id, $this->newActor())->isDefined());
 

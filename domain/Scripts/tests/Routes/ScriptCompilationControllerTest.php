@@ -6,7 +6,6 @@ namespace Domain\Scripts\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\ScriptCompilationController;
 use Domain\Scripts\ScriptsApi;
 
@@ -17,10 +16,10 @@ final class ScriptCompilationControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Check',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(
+            name: 'Check',
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
 
         $this->from("/scripts/{$script->id}")
             ->post('/scripts/compile', ['text' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  NOTHING\nEND\n"])

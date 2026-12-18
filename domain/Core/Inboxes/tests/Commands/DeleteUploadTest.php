@@ -8,7 +8,6 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadDeleted;
 use Domain\Core\Inboxes\InboxesApi;
@@ -24,8 +23,13 @@ final class DeleteUploadTest extends EngineTestCase
         Storage::fake('uploads');
 
         $member = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
-        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$member]);
+        $upload = $this->dispatch(
+            new CreateUploadCommand(
+                $inbox->id,
+                CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]),
+            ),
+        );
         $storedPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
 
         $this->recordEvents();

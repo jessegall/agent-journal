@@ -7,8 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -24,8 +22,8 @@ final class UpdateUploadToolTest extends EngineTestCase
 
         $member = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$member]);
-        $upload = $inboxes->createUpload($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]));
+        $inbox = $inboxes->create(label: 'Team', members: [$member]);
+        $upload = $inboxes->createUpload($inbox->id, file: UploadedFile::fake()->create('notes.txt', 2));
 
         JournalServer::tool(UpdateUploadTool::class, [
             'inbox' => $inbox->id,

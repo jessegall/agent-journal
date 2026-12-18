@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\MemoryApi;
@@ -44,7 +43,10 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         $actor = $this->actor();
         $memory = $this->memory($actor, 5);
-        $command = new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 10]]));
+        $command = new WeighMemoriesCommand(
+            [$memory->id],
+            WeighMemoriesData::from(['weights' => [$memory->number => 10]]),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseHas('memories', ['id' => $memory->id, 'weight' => 5]);
@@ -54,7 +56,10 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         $owner = $this->actor();
         $memory = $this->memory($owner, 5);
-        $command = new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 1]]));
+        $command = new WeighMemoriesCommand(
+            [$memory->id],
+            WeighMemoriesData::from(['weights' => [$memory->number => 1]]),
+        );
 
         $this->actor();
         $this->dispatch($command);
@@ -64,9 +69,9 @@ final class WeighMemoriesTest extends EngineTestCase
 
     private function memory(Actor $actor, int $weight): MemoryResource
     {
-        return $this->asActor($actor, fn () => $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
-            'text' => 'Run only the domain tests.',
-            'weight' => $weight,
-        ])));
+        return $this->asActor(
+            $actor,
+            fn () => $this->domain(MemoryApi::class)->create(text: 'Run only the domain tests.', weight: $weight),
+        );
     }
 }

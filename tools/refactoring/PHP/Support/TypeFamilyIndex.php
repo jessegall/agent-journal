@@ -63,6 +63,28 @@ final class TypeFamilyIndex
     }
 
     /**
+     * The named classes that use the trait themselves.
+     *
+     * @param  string  $trait
+     * @return list<string>
+     */
+    public function usersOf(string $trait): array
+    {
+        $users = [];
+
+        foreach ($this->tree->nodesOf(ClassLike::class, ClassNameText::shortName($trait)) as [, $type]) {
+            $name = $type->namespacedName?->toString();
+            $isUser = $name !== null && in_array($trait, self::relatedOf($type), true);
+
+            if ($isUser) {
+                $users[] = $name;
+            }
+        }
+
+        return $users;
+    }
+
+    /**
      * Every type above the declaration, anonymous classes included, all the way up.
      *
      * @param  ClassLike  $type

@@ -6,7 +6,6 @@ namespace Domain\Questions\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
@@ -59,9 +58,6 @@ final class QuestionsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
-            'title' => 'Which database?',
-            'context' => 'Postgres or SQLite.',
-        ]));
+        return $this->domain(QuestionsApi::class)->create(title: 'Which database?', context: 'Postgres or SQLite.');
     }
 }

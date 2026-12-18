@@ -8,8 +8,6 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Collection;
@@ -27,10 +25,10 @@ final class InboxShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
 
-        $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'First']));
-        $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Second']));
+        $inboxes->createMessage($inbox->id, body: 'First');
+        $inboxes->createMessage($inbox->id, body: 'Second');
 
         $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -54,17 +52,19 @@ final class InboxShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
 
         foreach (range(1, 51) as $number) {
-            $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => "Message text {$number}"]));
+            $inboxes->createMessage($inbox->id, body: "Message text {$number}");
         }
 
         $firstPage = $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('messages.items', 50)
             ->where('messages.items.0.text', 'Message text 51'));
 
-        $nextPage = $this->get("/inboxes/{$inbox->id}?messages_page=2")->assertInertia(fn (AssertableInertia $page) => $page
+        $nextPage = $this->get(
+            "/inboxes/{$inbox->id}?messages_page=2",
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->has('messages.items', 1)
             ->where('messages.items.0.text', 'Message text 1'));
 
@@ -78,7 +78,7 @@ final class InboxShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
         $address = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
 
         $this->from(route('inboxes.show', $inbox->id))->post($address, ['body' => self::GREETING])->assertRedirect();
@@ -89,7 +89,7 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_the_rename_form_gives_the_inbox_the_name_it_sends(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$actor]);
         $forms = $this->get(route('inboxes.show', $inbox->id))->inertiaProps('reader.menu.forms');
         $rename = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'inboxes.rename');
 
@@ -101,7 +101,7 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_an_empty_message_is_refused_at_its_field(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$actor]);
         $address = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
 
         $this->withExceptionHandling();

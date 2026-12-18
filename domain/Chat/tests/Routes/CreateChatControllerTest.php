@@ -15,7 +15,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Projects\ProjectsDomain;
 
@@ -40,14 +39,12 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
 
-        $profileData = CreateProfileData::from([
-            'name' => 'Reviewer',
-            'program' => 'codex',
-            'model' => 'gpt-6-luna',
-            'brief' => 'Review.',
-        ]);
-
-        $profile = $this->domain(ProfilesApi::class)->create($profileData);
+        $profile = $this->domain(ProfilesApi::class)->create(
+            name: 'Reviewer',
+            program: new CodexAccountProvider(),
+            model: 'gpt-6-luna',
+            brief: 'Review.',
+        );
 
         $response = $this->post('/chats', [
             'profile' => $profile->id,
@@ -63,7 +60,10 @@ final class CreateChatControllerTest extends EngineTestCase
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
         $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->actorId)->get()->id);
-        $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actorId], $this->domain(InboxesApi::class)->memberIdsOf($chat->id));
+        $this->assertEqualsCanonicalizing(
+            [$viewer->getKey(), $agent->actorId],
+            $this->domain(InboxesApi::class)->memberIdsOf($chat->id),
+        );
 
         $this->assertSame([
             new CodexAccountProvider()->agentDriver(),

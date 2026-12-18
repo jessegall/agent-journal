@@ -31,7 +31,7 @@ final readonly class CreateAgentHandler extends CommandHandler
     {
         $agent = Agent::create($participant, $account, $data);
 
-        $this->actors->update($agent->actor_id, $agent->actorData());
+        $this->actors->update($agent->actor_id, $agent->name);
 
         yield new PushRootStatesCommand($agent->actor_id);
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
 use Domain\Documents\Resources\DocumentResource;
@@ -34,11 +34,11 @@ final class DocumentsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Domain blueprint',
-            'abstract' => 'How every domain is built.',
-            'body' => '# Domain blueprint',
-        ]));
+        return $this->domain(DocumentsApi::class)->create(
+            title: 'Domain blueprint',
+            abstract: new Some('How every domain is built.'),
+            body: new Some('# Domain blueprint'),
+        );
     }
 
     public function test_the_page_and_its_empty_state_offer_its_new_action(): void

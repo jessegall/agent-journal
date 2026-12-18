@@ -37,6 +37,7 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Support\Collection;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Projects domain.
@@ -200,17 +201,52 @@ final readonly class ProjectsApi implements DomainApi
 
     /**
      * Creates a project for the actor and gives back its resource.
+     *
+     * @param  string  $name
+     * @param  bool  $startsChat
+     * @param  bool  $startsRepository
+     * @param  string|Optional  $remote
+     * @param  Option<string>  $folder
      */
-    public function create(CreateProjectData $data): ProjectResource
-    {
+    public function create(
+        string $name,
+        bool $startsChat = false,
+        bool $startsRepository = false,
+        string|Optional $remote = new Optional(),
+        Option $folder = new None(),
+    ): ProjectResource {
+        $data = CreateProjectData::from(
+            [
+                'name' => $name,
+                'startsChat' => $startsChat,
+                'startsRepository' => $startsRepository,
+                'remote' => $remote,
+                'folder' => $folder,
+            ],
+        );
+
         return $this->commands->dispatch(new CreateProjectCommand($data));
+    }
+
+    /**
+     * Creates a project named after the repository at the remote, to be cloned from it, and gives back its resource.
+     */
+    public function createCloned(string $remote): ProjectResource
+    {
+        return $this->commands->dispatch(new CreateProjectCommand(CreateProjectData::clonedFrom($remote)));
     }
 
     /**
      * Updates the project and gives back its resource.
      */
-    public function update(string $projectId, UpdateProjectData $data): ProjectResource
-    {
+    public function update(
+        string $projectId,
+        string|Optional $name = new Optional(),
+        string|Optional $folder = new Optional(),
+        string|Optional $remote = new Optional(),
+    ): ProjectResource {
+        $data = UpdateProjectData::from(['name' => $name, 'folder' => $folder, 'remote' => $remote]);
+
         return $this->commands->dispatch(new UpdateProjectCommand($projectId, $data));
     }
 
@@ -224,9 +260,23 @@ final readonly class ProjectsApi implements DomainApi
 
     /**
      * Links the project to the folder its link script reported.
+     *
+     * @param  string  $projectId
+     * @param  string  $code
+     * @param  string  $machine
+     * @param  string  $folder
+     * @param  Option<string>  $remote
      */
-    public function linkFolder(string $projectId, LinkProjectFolderData $data): ProjectResource
-    {
+    public function linkFolder(
+        string $projectId,
+        string $code,
+        string $machine,
+        string $folder,
+        Option $remote,
+    ): ProjectResource {
+        $data = LinkProjectFolderData::from(
+            ['code' => $code, 'machine' => $machine, 'folder' => $folder, 'remote' => $remote],
+        );
         $command = new LinkProjectFolderCommand($projectId, $data);
 
         return $this->commands->dispatch($command);

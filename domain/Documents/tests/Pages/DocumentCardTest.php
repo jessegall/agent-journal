@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\RecordCards\RecordCardReader;
-use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\DocumentCardData;
-use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\DocumentCard;
 use Domain\Documents\Models\Document;
@@ -22,13 +21,13 @@ final class DocumentCardTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Blueprint',
-            'abstract' => 'How every domain is built.',
-            'body' => '# Blueprint',
-        ]));
+        $document = $this->domain(DocumentsApi::class)->create(
+            title: 'Blueprint',
+            abstract: new Some('How every domain is built.'),
+            body: new Some('# Blueprint'),
+        );
 
-        $this->domain(DocumentsApi::class)->update($document->id, UpdateDocumentData::from(['body' => '# Blueprint, again']));
+        $this->domain(DocumentsApi::class)->update($document->id, body: '# Blueprint, again');
 
         $reference = RecordReference::to(Document::class, $document->id);
         $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];

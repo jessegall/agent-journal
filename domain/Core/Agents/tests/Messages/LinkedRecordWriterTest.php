@@ -9,7 +9,6 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Messages\LinkedRecordWriter;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(LinkedRecordWriter::class)]
@@ -18,7 +17,7 @@ final class LinkedRecordWriterTest extends EngineTestCase
     public function test_a_link_to_a_record_whose_domain_is_off_is_left_out(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()]);
+        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor()]);
         $model = $inboxes->findOrFail($inbox->id);
         $source = RecordReference::of($model)->toText();
 
@@ -32,8 +31,8 @@ final class LinkedRecordWriterTest extends EngineTestCase
     public function test_a_linked_record_of_another_actor_is_named(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()]);
-        $other = $inboxes->create(CreateInboxData::from(['label' => 'Private']), [$this->newActor()]);
+        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $other = $inboxes->create(label: 'Private', members: [$this->newActor()]);
         $model = $inboxes->findOrFail($inbox->id);
         $source = RecordReference::of($model)->toText();
         $target = RecordReference::of($inboxes->findOrFail($other->id))->toText();

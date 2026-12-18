@@ -8,7 +8,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\UpdateRepositoryPublicationData;
 use Domain\Integrations\Models\RepositoryPublication;
-use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\ProjectsApi;
 
 #[Handles(UpdateRepositoryPublicationCommand::class)]
@@ -26,7 +25,7 @@ final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
         $publication->updateWith($data);
 
         foreach ($publication->remoteAddress() as $remote) {
-            $this->projects->update($publication->project_id, UpdateProjectData::withRemote($remote));
+            $this->projects->update($publication->project_id, remote: $remote);
         }
 
         return $publication;

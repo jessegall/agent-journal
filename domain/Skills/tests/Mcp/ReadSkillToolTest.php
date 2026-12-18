@@ -8,8 +8,6 @@ use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Skills\Data\CreateSkillData;
-use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
@@ -26,11 +24,11 @@ final class ReadSkillToolTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $skill = $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => self::BODY,
-        ]));
+        $skill = $this->domain(SkillsApi::class)->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: self::BODY,
+        );
 
         JournalServer::tool(ReadSkillTool::class, ['skill' => $skill->id])->assertHasNoErrors()->assertSee(self::BODY);
 
@@ -46,15 +44,11 @@ final class ReadSkillToolTest extends EngineTestCase
         $actor = $this->actor();
         $skills = $this->domain(SkillsApi::class);
 
-        $skill = $skills->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => self::BODY,
-        ]));
+        $skill = $skills->create(name: 'Messages', description: 'Read before answering messages.', body: self::BODY);
 
         $this->app->make(AgentFileInstaller::class)->install($actor, 0);
 
-        $skills->update($skill->id, UpdateSkillData::from(['body' => self::NEWER_BODY]));
+        $skills->update($skill->id, body: self::NEWER_BODY);
 
         $reading = JournalServer::tool(ReadSkillTool::class, ['skill' => $skill->id]);
 

@@ -15,8 +15,6 @@ use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Facades\DB;
@@ -124,7 +122,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
 
-        $this->domain(InboxesApi::class)->createReply($chatId, new Some($first->id), CreateMessageData::from(['body' => 'Answer']));
+        $this->domain(InboxesApi::class)->createReply($chatId, new Some($first->id), body: 'Answer');
 
         $items = $this->entriesOf($chatId)['items'];
 
@@ -150,9 +148,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function chatWith(Actor ...$actors): string
     {
-        $data = CreateInboxData::from(['label' => 'Talk']);
-
-        return $this->domain(InboxesApi::class)->create($data, array_values($actors))->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: array_values($actors))->id;
     }
 
     /**
@@ -163,7 +159,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         foreach (self::messageTexts($count, $word) as $text) {
-            $message = $inboxes->createMessage($chatId, CreateMessageData::from(['body' => $text]));
+            $message = $inboxes->createMessage($chatId, body: $text);
         }
 
         return $message;

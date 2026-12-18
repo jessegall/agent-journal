@@ -23,4 +23,12 @@ final class CreateNotificationData extends JournalData
         #[Present, Max(64)]
         public readonly string $recipient,
     ) {}
+
+    /**
+     * A notification of the title and text for the recipient.
+     */
+    public static function of(string $title, string $text, string $recipient): self
+    {
+        return self::from(['title' => $title, 'text' => $text, 'recipient' => $recipient]);
+    }
 }

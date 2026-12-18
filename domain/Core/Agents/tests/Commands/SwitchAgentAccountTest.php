@@ -19,14 +19,11 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
@@ -135,9 +132,9 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $agent = $this->claudeAgent();
         $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $actor]);
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $actor]);
 
-        $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello.']));
+        $inboxes->createMessage($inbox->id, body: 'Hello.');
 
         $this->asActor($actor, fn () => $inboxes->read($inbox->id, $inboxes->unreadMessageIdsOf($inbox->id, $actor)));
         $this->workInRun($actor, $inbox->id);
@@ -154,7 +151,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->travel(1)->minutes();
 
-        $this->asActor($actor, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::COLOUR])));
+        $this->asActor($actor, fn () => $inboxes->createMessage($inbox->id, body: self::COLOUR));
         $this->recordSession($actor, ExecDriver::class, 'codex-1', None::create());
 
         $this->assertStringNotContainsString(self::COLOUR, $this->startOf($actor));
@@ -175,9 +172,18 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private function startOf(Actor $actor): string
     {
-        $call = new HookCall('SessionStart', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'SessionStart',
+            [],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
-        return $this->asActor($actor, fn (): string => $this->dispatch(new ListenHookCommand($actor->getKey(), $call))->context->getOrElse(''));
+        return $this->asActor(
+            $actor,
+            fn (): string => $this->dispatch(new ListenHookCommand($actor->getKey(), $call))->context->getOrElse(''),
+        );
     }
 
     /**
@@ -196,12 +202,14 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        return $this->domain(AgentsApi::class)->create(
+            $actor,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
     }
 
     /**
@@ -212,11 +220,13 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => TerminalDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        return $this->domain(AgentsApi::class)->create(
+            $actor,
+            $this->accountId(),
+            name: 'Ada',
+            driver: TerminalDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
     }
 }

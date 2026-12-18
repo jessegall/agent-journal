@@ -13,7 +13,6 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
@@ -25,7 +24,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $entries = [
@@ -38,7 +37,9 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::from(['changes' => $changes])));
 
-        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('chats.file-edits', ['inbox' => $chat->id]),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChatFileEditsPage::key())
             ->where('layout.panel.menu.key', 'panel')
             ->where('layout.panel.menu.groups.0.items.0.action.page.href', route('chats.show', ['inbox' => $chat->id]))

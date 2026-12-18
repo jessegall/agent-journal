@@ -10,7 +10,6 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\ScriptsApi;
 
@@ -23,9 +22,20 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
         $scriptId = $this->createScript('Cleared');
         $kept = $this->createScript('Kept');
 
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($scriptId), new Some($actor->getKey()), None::create(), self::valueOf('stops')));
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($scriptId), None::create(), None::create(), self::valueOf('runs')));
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($kept), None::create(), None::create(), self::valueOf('runs')));
+        $this->dispatch(
+            new SetScriptStoreValueCommand(
+                new Some($scriptId),
+                new Some($actor->getKey()),
+                None::create(),
+                self::valueOf('stops'),
+            ),
+        );
+        $this->dispatch(
+            new SetScriptStoreValueCommand(new Some($scriptId), None::create(), None::create(), self::valueOf('runs')),
+        );
+        $this->dispatch(
+            new SetScriptStoreValueCommand(new Some($kept), None::create(), None::create(), self::valueOf('runs')),
+        );
 
         $this->dispatch(new DeleteScriptStoreValuesCommand($scriptId));
 
@@ -38,12 +48,9 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
      */
     private function createScript(string $name): string
     {
-        $data = CreateScriptData::from([
-            'name' => $name,
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]);
-
-        return $this->domain(ScriptsApi::class)->create($data)->id;
+        return $this->domain(ScriptsApi::class)
+            ->create(name: $name, source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n")
+            ->id;
     }
 
     /**

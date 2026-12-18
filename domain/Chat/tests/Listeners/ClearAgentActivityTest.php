@@ -14,7 +14,6 @@ use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[ListenerTest(ClearAgentActivity::class)]
@@ -34,7 +33,7 @@ final class ClearAgentActivityTest extends EngineTestCase
             $other,
         ];
 
-        $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
         $subject = InboxSubject::of($chatId);
         $feed = $this->app->make(AgentActivityFeed::class);
         $runs = $this->app->make(DriverRunStore::class);
@@ -44,7 +43,10 @@ final class ClearAgentActivityTest extends EngineTestCase
         $secondRunId = $this->startChatRun($other, $chatId, 'other');
         $secondOrigin = new RunOrigin($secondRunId, $other->getKey(), $subject);
 
-        $feed->add(new RunOrigin($agentRunId, $agent->getKey(), $subject), ChatAgentActivityData::ofLine('call-1', $agent->getKey(), $line));
+        $feed->add(
+            new RunOrigin($agentRunId, $agent->getKey(), $subject),
+            ChatAgentActivityData::ofLine('call-1', $agent->getKey(), $line),
+        );
         $feed->add($secondOrigin, ChatAgentActivityData::ofLine('call-2', $other->getKey(), $line));
 
         $this->startChatRun($agent, $chatId, 'next');

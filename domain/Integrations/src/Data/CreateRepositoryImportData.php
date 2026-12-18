@@ -23,4 +23,12 @@ final class CreateRepositoryImportData extends JournalData
         #[Regex('/^([0-9a-f]{40}|[0-9a-f]{64})$/')]
         public readonly string $commit,
     ) {}
+
+    /**
+     * The address the repository is cloned from.
+     */
+    public function remote(): string
+    {
+        return "https://github.com/{$this->repository}.git";
+    }
 }

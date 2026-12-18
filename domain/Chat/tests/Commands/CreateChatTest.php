@@ -29,7 +29,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\ProfilesApi;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\TasksApi;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
@@ -55,7 +54,10 @@ final class CreateChatTest extends EngineTestCase
         $agent = Agent::query()->firstOrFail();
 
         $this->assertSame(self::LABEL, $chat->label);
-        $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $this->domain(InboxesApi::class)->memberIdsOf($chat->id));
+        $this->assertEqualsCanonicalizing(
+            [$viewer->getKey(), $agent->actor_id],
+            $this->domain(InboxesApi::class)->memberIdsOf($chat->id),
+        );
 
         $this->assertSame([
             new CodexAccountProvider()->agentDriver(),
@@ -86,7 +88,9 @@ final class CreateChatTest extends EngineTestCase
 
         $agentActorId = Agent::query()->firstOrFail()->actor_id;
 
-        $this->assertRaised(ChatStartedInProject::class, fn (ChatStartedInProject $event): bool => $event->agentActorId === $agentActorId
+        $this->assertRaised(ChatStartedInProject::class, fn (
+            ChatStartedInProject $event,
+        ): bool => $event->agentActorId === $agentActorId
             && $event->projectId === '01JPROJECT'
             && $event->folderMode->is(FolderMode::SeparateCopy));
     }
@@ -111,7 +115,10 @@ final class CreateChatTest extends EngineTestCase
 
         $actor = $this->actor();
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data)), ModelNotFoundException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data)),
+            ModelNotFoundException::class,
+        );
 
         $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
         $this->assertCount(0, $this->domain(InboxesApi::class)->forActor($actor));
@@ -125,14 +132,12 @@ final class CreateChatTest extends EngineTestCase
 
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $profileData = CreateProfileData::from([
-            'name' => 'Reviewer',
-            'program' => 'codex',
-            'model' => 'gpt-6-luna',
-            'brief' => 'Review.',
-        ]);
-
-        $profile = $this->domain(ProfilesApi::class)->create($profileData);
+        $profile = $this->domain(ProfilesApi::class)->create(
+            name: 'Reviewer',
+            program: new CodexAccountProvider(),
+            model: 'gpt-6-luna',
+            brief: 'Review.',
+        );
 
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($profile->id)));
 
@@ -149,14 +154,13 @@ final class CreateChatTest extends EngineTestCase
 
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $profileData = CreateProfileData::from([
-            'name' => 'Editor',
-            'program' => 'codex',
-            'model' => 'gpt-6-luna',
-            'brief' => 'Edit the script.',
-        ]);
-
-        $hidden = $this->domain(ProfilesApi::class)->createHidden('editor', $profileData);
+        $hidden = $this->domain(ProfilesApi::class)->createHidden(
+            'editor',
+            name: 'Editor',
+            program: new CodexAccountProvider(),
+            model: 'gpt-6-luna',
+            brief: 'Edit the script.',
+        );
         $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id));
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
@@ -171,14 +175,16 @@ final class CreateChatTest extends EngineTestCase
 
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => self::LABEL,
-            'brief' => 'It refuses every password.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(
+            title: self::LABEL,
+            brief: new Some('It refuses every password.'),
+        );
 
         $subject = new RecordReference('task', $task->id);
 
-        $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), new Some($subject)));
+        $created = $this->dispatch(
+            new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), new Some($subject)),
+        );
 
         $links = $this->app->make(LinkReader::class)->of($subject);
 
@@ -193,10 +199,7 @@ final class CreateChatTest extends EngineTestCase
 
         $this->account();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => self::LABEL,
-            'brief' => 'It drops.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: self::LABEL, brief: new Some('It drops.'));
 
         $this->dispatch($this->subjectChat($task->id));
 
@@ -206,7 +209,12 @@ final class CreateChatTest extends EngineTestCase
         $read = $this->app->make(MessageTextWriter::class)->textOf($message, $this->actor());
 
         $agentActorIds = $this->domain(AgentsApi::class)->actorIds();
-        $profileIds = array_unique(array_map(fn (string $actorId): string => $this->domain(ProfilesApi::class)->forAgent($actorId)->get()->id, $agentActorIds));
+        $profileIds = array_unique(
+            array_map(
+                fn (string $actorId): string => $this->domain(ProfilesApi::class)->forAgent($actorId)->get()->id,
+                $agentActorIds,
+            ),
+        );
 
         $this->assertCount(2, $agentActorIds);
         $this->assertCount(1, $profileIds);

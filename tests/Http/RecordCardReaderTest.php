@@ -13,8 +13,6 @@ use App\Http\Menus\RecordMenu;
 use App\Http\RecordCards\Exceptions\RecordCardRefused;
 use App\Http\RecordCards\RecordCardReader;
 use App\Http\RecordCards\RecordCardRegistry;
-use Domain\Questions\Data\AnswerQuestionData;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\QuestionCardData;
 use Domain\Questions\Http\QuestionCard;
 use Domain\Questions\Models\Question;
@@ -31,7 +29,7 @@ final class RecordCardReaderTest extends EngineTestCase
         $open = $this->reference('Which database?');
         $settled = $this->reference('Which cache?');
 
-        $this->domain(QuestionsApi::class)->answer($settled->id, AnswerQuestionData::from(['answer' => 'Redis']));
+        $this->domain(QuestionsApi::class)->answer($settled->id, answer: 'Redis');
 
         DB::enableQueryLog();
 
@@ -71,8 +69,9 @@ final class RecordCardReaderTest extends EngineTestCase
      */
     private function reference(string $title): RecordReference
     {
-        $data = CreateQuestionData::from(['title' => $title, 'context' => 'It matters later.']);
-
-        return RecordReference::to(Question::class, $this->domain(QuestionsApi::class)->create($data)->id);
+        return RecordReference::to(
+            Question::class,
+            $this->domain(QuestionsApi::class)->create(title: $title, context: 'It matters later.')->id,
+        );
     }
 }

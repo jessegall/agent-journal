@@ -79,19 +79,26 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Counting',
-            'source' => "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]));
+        $this->domain(ScriptsApi::class)->create(
+            name: 'Counting',
+            source: "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
 
-        $labelling = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Labelling',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]));
+        $labelling = $this->domain(ScriptsApi::class)->create(
+            name: 'Labelling',
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
 
-        $data = UpdateScriptData::from(['source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n"]);
+        $data = UpdateScriptData::from(
+            [
+                'source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+            ],
+        );
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($labelling->id, None::create(), $data)), ScriptRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateScriptCommand($labelling->id, None::create(), $data)),
+            ScriptRefused::class,
+        );
     }
 
     public function test_a_source_that_does_not_read_is_refused(): void
@@ -108,12 +115,19 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $script = $this->script();
         $started = $script->source;
-        $firstData = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"theirs\"\nEND\n"]);
-        $secondData = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"mine\"\nEND\n"]);
+        $firstData = UpdateScriptData::from(
+            ['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"theirs\"\nEND\n"],
+        );
+        $secondData = UpdateScriptData::from(
+            ['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"mine\"\nEND\n"],
+        );
 
         $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $firstData));
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $secondData)), ScriptRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $secondData)),
+            ScriptRefused::class,
+        );
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $firstData->source]);
     }
 
@@ -123,10 +137,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Review',
-            'source' => $source,
-        ]));
+        return $this->domain(ScriptsApi::class)->create(name: 'Review', source: $source);
     }
 
     public function test_somebody_but_the_creator_of_its_record_changes_it_too(): void
@@ -161,7 +172,10 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
-        $revisionReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'script_revisions'));
+        $revisionReads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'script_revisions'),
+        );
 
         $this->assertSame([], array_values($revisionReads));
     }

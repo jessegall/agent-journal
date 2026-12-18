@@ -6,7 +6,6 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
@@ -18,10 +17,10 @@ final class ScriptFlowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(
+            name: 'Review',
+            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        );
 
         $this->get(route('scripts.flow', $script->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', 'flow')

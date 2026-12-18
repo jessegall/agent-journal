@@ -6,7 +6,6 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -146,21 +145,25 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         $this->save('save', 0, ['my-kit@1']);
         $this->save('save', 1, ['search@1']);
 
-        $this->dispatch(new ArchiveToolkitEntryCommand($this->entryWithKey('my-kit')->id, ToolkitVersionData::from(['version' => 1])));
+        $this->dispatch(
+            new ArchiveToolkitEntryCommand(
+                $this->entryWithKey('my-kit')->id,
+                ToolkitVersionData::from(['version' => 1]),
+            ),
+        );
 
         $this->assertRefused(ToolkitRefused::missing([], 'my-kit@1'), 'restore', 2, [], 1);
     }
 
     public function test_a_hidden_profile_takes_no_kits(): void
     {
-        $data = CreateProfileData::from([
-            'name' => 'Merger',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Merge the work.',
-        ]);
-
-        $hidden = $this->domain(ProfilesApi::class)->createHidden('merger', $data);
+        $hidden = $this->domain(ProfilesApi::class)->createHidden(
+            'merger',
+            name: 'Merger',
+            program: 'claude',
+            model: 'sonnet',
+            brief: 'Merge the work.',
+        );
         $save = SaveToolkitSelectionData::from(['version' => 0, 'mode' => 'save', 'chosen' => [], 'preview' => '']);
 
         $this->assertThrows(
@@ -195,8 +198,12 @@ final class SaveToolkitSelectionTest extends EngineTestCase
      * @param  int  $restoreVersion
      * @return SaveToolkitSelectionData
      */
-    private function reviewed(string $mode, int $version, array $pins, int $restoreVersion = 0): SaveToolkitSelectionData
-    {
+    private function reviewed(
+        string $mode,
+        int $version,
+        array $pins,
+        int $restoreVersion = 0,
+    ): SaveToolkitSelectionData {
         $fields = [
             'version' => $version,
             'mode' => $mode,
@@ -205,7 +212,11 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         ];
 
         $chosen = array_map(EntryReferenceData::ofPin(...), $pins);
-        $review = $this->app->make(SelectionReviewer::class)->review($this->worker, SaveToolkitSelectionData::from($fields), $chosen);
+        $review = $this->app->make(SelectionReviewer::class)->review(
+            $this->worker,
+            SaveToolkitSelectionData::from($fields),
+            $chosen,
+        );
 
         return SaveToolkitSelectionData::from([...$fields, 'preview' => $review->fingerprint]);
     }
@@ -220,8 +231,13 @@ final class SaveToolkitSelectionTest extends EngineTestCase
      * @param  int  $restoreVersion
      * @return void
      */
-    private function assertRefused(ToolkitRefused $expected, string $mode, int $version, array $pins, int $restoreVersion = 0): void
-    {
+    private function assertRefused(
+        ToolkitRefused $expected,
+        string $mode,
+        int $version,
+        array $pins,
+        int $restoreVersion = 0,
+    ): void {
         try {
             $this->save($mode, $version, $pins, $restoreVersion);
         } catch (ToolkitRefused $refused) {

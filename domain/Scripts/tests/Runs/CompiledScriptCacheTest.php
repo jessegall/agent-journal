@@ -7,8 +7,6 @@ namespace Domain\Scripts\Tests\Runs;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Scripts\Data\CreateScriptData;
-use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Nodes\SendNode;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
@@ -56,7 +54,10 @@ final class CompiledScriptCacheTest extends EngineTestCase
     {
         $this->actor();
 
-        $secondProcess = new CompiledScriptCache($this->domain(Repository::class), $this->domain(ScriptRegistry::class));
+        $secondProcess = new CompiledScriptCache(
+            $this->domain(Repository::class),
+            $this->domain(ScriptRegistry::class),
+        );
 
         $this->assertSame([], $secondProcess->blocksOf(self::TRIGGER));
 
@@ -74,7 +75,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
         $cache = $this->domain(CompiledScriptCache::class);
         $before = $cache->blocksOf(self::TRIGGER);
 
-        $this->domain(ScriptsApi::class)->update($changed, UpdateScriptData::from(['source' => self::sourceOf(self::SECOND_TEXT)]));
+        $this->domain(ScriptsApi::class)->update($changed, source: self::sourceOf(self::SECOND_TEXT));
 
         $after = $cache->blocksOf(self::TRIGGER);
 
@@ -93,7 +94,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
 
         $cache->blocksOf(self::TRIGGER);
 
-        $this->domain(ScriptsApi::class)->update($scriptId, UpdateScriptData::from(['name' => 'Renamed']));
+        $this->domain(ScriptsApi::class)->update($scriptId, name: 'Renamed');
 
         $this->assertSame('Renamed', $cache->blocksOf(self::TRIGGER)[0]->scriptName);
     }
@@ -110,7 +111,10 @@ final class CompiledScriptCacheTest extends EngineTestCase
 
         $this->domain(CompiledScriptCache::class)->blocksOf(self::TRIGGER);
 
-        $revisionReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'script_revisions'));
+        $revisionReads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'script_revisions'),
+        );
 
         $this->assertCount(1, $revisionReads);
     }
@@ -134,9 +138,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
      */
     private function createScript(string $name, string $text): string
     {
-        $data = CreateScriptData::from(['name' => $name, 'source' => self::sourceOf($text)]);
-
-        return $this->domain(ScriptsApi::class)->create($data)->id;
+        return $this->domain(ScriptsApi::class)->create(name: $name, source: self::sourceOf($text))->id;
     }
 
     /**

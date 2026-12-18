@@ -18,8 +18,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
@@ -86,15 +84,13 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
-        $question = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Ready?']));
-        $answer = CreateMessageData::from(['body' => 'Yes']);
-
-        $this->asActor($agent, fn () => $inboxes->createReply($inbox->id, new Some($question->id), $answer));
+        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $question = $inboxes->createMessage($inbox->id, body: 'Ready?');
+        $this->asActor($agent, fn () => $inboxes->createReply($inbox->id, new Some($question->id), body: 'Yes'));
 
         $origin = RunOrigin::of($this->workInRun($agent, $inbox->id));
         $command = strtoupper($inbox->id);
-        $words = CreateMessageData::from(['body' => "![reply:inbox={$command},message={$question->number}] Yes"]);
+        $words = "![reply:inbox={$command},message={$question->number}] Yes";
 
         $this->asActor($agent, fn () => $inboxes->createTurnReply($inbox->id, $origin, None::create(), $words));
 
@@ -116,7 +112,14 @@ final class AgentsRootStateTest extends EngineTestCase
      */
     private function toolRequestOf(string $actorId): HookResponse
     {
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

@@ -84,6 +84,7 @@ final class JournalHookScriptTest extends EngineTestCase
         $router = "{$folder}/router.php";
 
         File::ensureDirectoryExists($folder);
+
         File::put($router, self::ROUTER);
 
         $journal = MockServer::start($router, ['REPLY' => json_encode($reply, JSON_THROW_ON_ERROR)]);

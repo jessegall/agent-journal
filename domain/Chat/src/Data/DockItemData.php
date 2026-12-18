@@ -73,6 +73,7 @@ final class DockItemData extends JournalData
         ];
 
         $pin = PageActionData::ofCommand($pinLabel, UpdateDockItemCommand::class, $item->inbox_id, $pinValues);
+
         $close = PageActionData::ofCommand(
             __('chat.dock.close_label'),
             UndockItemCommand::class,

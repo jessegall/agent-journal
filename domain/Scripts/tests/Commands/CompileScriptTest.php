@@ -12,7 +12,6 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Jobs\CompileScriptsAgain;
 use Domain\Scripts\Models\Script;
@@ -81,7 +80,10 @@ final class CompileScriptTest extends EngineTestCase
 
         $this->app->call([new CompileScriptsAgain(), 'handle']);
 
-        $scriptReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'scripts'));
+        $scriptReads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'scripts'),
+        );
 
         $this->assertSame([], $scriptReads);
     }
@@ -159,12 +161,12 @@ final class CompileScriptTest extends EngineTestCase
      */
     private function createEchoScript(): string
     {
-        $data = CreateScriptData::from([
-            'name' => 'Echo',
-            'source' => "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  ECHO \"stopped\"\nEND\n",
-        ]);
-
-        return $this->domain(ScriptsApi::class)->create($data)->id;
+        return $this->domain(ScriptsApi::class)
+            ->create(
+                name: 'Echo',
+                source: "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  ECHO \"stopped\"\nEND\n",
+            )
+            ->id;
     }
 
     /**

@@ -14,8 +14,6 @@ use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -60,7 +58,10 @@ final class MarkTurnDoneTest extends EngineTestCase
         $secondChatId = $this->chatWithAgent('Other');
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
-        $this->asActor($this->agent, fn () => $this->domain(InboxesApi::class)->createMessage($secondChatId, CreateMessageData::from(['body' => 'FYI'])));
+        $this->asActor(
+            $this->agent,
+            fn () => $this->domain(InboxesApi::class)->createMessage($secondChatId, body: 'FYI'),
+        );
         $this->replyOfTurn($runId, $secondChatId, 'Answered over there');
 
         $this->assertSame(0, $this->doneCountIn($secondChatId));
@@ -70,7 +71,10 @@ final class MarkTurnDoneTest extends EngineTestCase
     {
         $this->startChatRun($this->agent, $this->chatId);
 
-        $this->asActor($this->agent, fn () => $this->domain(InboxesApi::class)->createMessage($this->chatId, CreateMessageData::from(['body' => 'An answer'])));
+        $this->asActor(
+            $this->agent,
+            fn () => $this->domain(InboxesApi::class)->createMessage($this->chatId, body: 'An answer'),
+        );
 
         $this->assertSame(0, $this->doneCountIn($this->chatId));
     }
@@ -106,7 +110,7 @@ final class MarkTurnDoneTest extends EngineTestCase
             $this->agent,
         ];
 
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => $label]), $members)->id;
+        return $this->domain(InboxesApi::class)->create(label: $label, members: $members)->id;
     }
 
     /**
@@ -115,9 +119,11 @@ final class MarkTurnDoneTest extends EngineTestCase
     private function replyOfTurn(string $runId, string $chatId, string $body): string
     {
         $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
-        $data = CreateMessageData::from(['body' => $body]);
 
-        return $this->asActor($this->agent, fn () => $this->domain(InboxesApi::class)->createTurnReply($chatId, $origin, None::create(), $data))->id;
+        return $this->asActor(
+            $this->agent,
+            fn () => $this->domain(InboxesApi::class)->createTurnReply($chatId, $origin, None::create(), $body),
+        )->id;
     }
 
     /**

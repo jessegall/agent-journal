@@ -8,7 +8,6 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Carbon\CarbonImmutable;
-use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Mcp\Tools\IndexRemindersTool;
 use Domain\Reminders\RemindersApi;
 
@@ -23,10 +22,10 @@ final class IndexRemindersToolTest extends EngineTestCase
             'Release',
             'Callback',
         ] as $title) {
-            $this->domain(RemindersApi::class)->create(CreateReminderData::from([
-                'title' => $title,
-                'dueAt' => CarbonImmutable::parse('2026-12-24T09:00:00+00:00'),
-            ]));
+            $this->domain(RemindersApi::class)->create(
+                title: $title,
+                dueAt: CarbonImmutable::parse('2026-12-24T09:00:00+00:00'),
+            );
         }
 
         JournalServer::tool(IndexRemindersTool::class, ['page_size' => 1])

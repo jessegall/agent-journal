@@ -25,7 +25,9 @@ final class IntegrationApprovePageTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
 
-        $approval = $this->get(route('integrations.approve', $account->id))->assertInertia(fn (AssertableInertia $page) => $page
+        $approval = $this->get(
+            route('integrations.approve', $account->id),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->component('dialog/Index')
             ->where('dialog.closeHref', route('integrations.show', $account->id))
             ->where('tokenForm.reads.0.line', $this->repositoriesPurpose()))
@@ -33,6 +35,7 @@ final class IntegrationApprovePageTest extends EngineTestCase
 
         $this->post($approval['storeHref'], ['token' => 'fake-token-for-tests'])
             ->assertRedirect(route('integrations.show', $account->id));
+
         $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);
 
         $readiness = $integrationAccount->readiness();
@@ -56,6 +59,7 @@ final class IntegrationApprovePageTest extends EngineTestCase
         ]);
 
         $this->withExceptionHandling()->post($address, ['token' => 'fake-token-for-tests'])->assertForbidden();
+
         $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);
 
         $readiness = $integrationAccount->readiness();

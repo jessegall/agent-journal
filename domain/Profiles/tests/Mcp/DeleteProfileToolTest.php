@@ -7,7 +7,6 @@ namespace Domain\Profiles\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
@@ -28,11 +27,11 @@ final class DeleteProfileToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
-            'name' => 'Worker',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Write the code the task asks for.',
-        ]));
+        return $this->domain(ProfilesApi::class)->create(
+            name: 'Worker',
+            program: 'claude',
+            model: 'sonnet',
+            brief: 'Write the code the task asks for.',
+        );
     }
 }

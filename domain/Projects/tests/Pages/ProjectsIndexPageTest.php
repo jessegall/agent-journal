@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\PageMenu;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -41,15 +41,12 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $projects = $this->domain(ProjectsApi::class);
-        $linked = $projects->create(CreateProjectData::from(['name' => 'Shop']));
+        $linked = $projects->create(name: 'Shop');
         $linkedProject = Project::query()->findOrFail($linked->id);
 
         $this->sendReport($linkedProject, $this->linkOf($linkedProject)->oneTimeCode()->get());
 
-        $projects->create(CreateProjectData::from([
-            'name' => 'hello',
-            'remote' => 'https://github.com/someone/hello.git',
-        ]));
+        $projects->create(name: 'hello', remote: 'https://github.com/someone/hello.git');
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.mark', 'github')
@@ -72,7 +69,10 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.empty.title', __('projects.empty_notice.title'))
-            ->where('landing.ways', fn (Collection $ways): bool => $ways->contains('action.href', route('projects.add.folder')))
+            ->where(
+                'landing.ways',
+                fn (Collection $ways): bool => $ways->contains('action.href', route('projects.add.folder')),
+            )
             ->where('landing.sections', [])
             ->where('frame.actions.menu.actions.0.href', route('projects.unused-files')));
     }
@@ -83,15 +83,25 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $mark = "record/project:{$project->id}";
 
-        $this->get("/projects?menuTarget={$mark}&menuOpening=first")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            "/projects?menuTarget={$mark}&menuOpening=first",
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.contextMenu', $mark)
             ->missing('menuReply')
             ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
                 ->where('menuReply.opening', 'first')
                 ->where('menuReply.status', 'ready')
-                ->where('menuReply.menu.forms', fn (Collection $forms): bool => ! $forms->contains('dialog', 'projects.connect'))
+                ->where(
+                    'menuReply.menu.forms',
+                    fn (Collection $forms): bool => ! $forms->contains('dialog', 'projects.connect'),
+                )
                 ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
-                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete' && $groups->last()['items'][0]['dangerous'])));
+                ->where(
+                    'menuReply.menu.groups',
+                    fn (
+                        Collection $groups,
+                    ): bool => $groups->last()['key'] === 'delete' && $groups->last()['items'][0]['dangerous'],
+                )));
     }
 
     public function test_the_page_menu_offers_the_new_project_and_search(): void
@@ -100,14 +110,21 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $mark = 'page/'.rawurlencode('/projects');
 
-        $this->get("/projects?menuTarget={$mark}&menuOpening=first")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            "/projects?menuTarget={$mark}&menuOpening=first",
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('menuReply')
             ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
                 ->where('menuReply.status', 'ready')
                 ->where('menuReply.menu.key', PageMenu::KEY)
                 ->where('menuReply.menu.subject', '/projects')
                 ->where('menuReply.menu.groups.0.items.0.label', __('projects.actions.label'))
-                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME)));
+                ->where(
+                    'menuReply.menu.groups',
+                    fn (
+                        Collection $groups,
+                    ): bool => $groups->last()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME,
+                )));
     }
 
     public function test_a_project_s_menu_opened_on_the_page_has_the_page_menu_below_it(): void
@@ -116,21 +133,31 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $mark = "record/project:{$project->id}";
 
-        $this->get("/projects?menuTarget={$mark}&menuOpening=first&menuPage=/projects")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            "/projects?menuTarget={$mark}&menuOpening=first&menuPage=/projects",
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
                 ->where('menuReply.menu.key', 'record')
                 ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
-                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === MenuGroupData::DELETE)
-                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->slice(-2, 1)->first()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME)));
+                ->where(
+                    'menuReply.menu.groups',
+                    fn (Collection $groups): bool => $groups->last()['key'] === MenuGroupData::DELETE,
+                )
+                ->where(
+                    'menuReply.menu.groups',
+                    fn (
+                        Collection $groups,
+                    ): bool => $groups->slice(-2, 1)->first()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME,
+                )));
     }
 
     private function project(): ProjectResource
     {
         $this->actor();
 
-        return $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Agent journal',
-            'folder' => '/Users/someone/projects/agent-journal',
-        ]));
+        return $this->domain(ProjectsApi::class)->create(
+            name: 'Agent journal',
+            folder: new Some('/Users/someone/projects/agent-journal'),
+        );
     }
 }

@@ -22,7 +22,7 @@ final readonly class UpdateAgentHandler extends CommandHandler
     {
         $agent->updateWith($data);
 
-        $this->actors->update($agent->actor_id, $agent->actorData());
+        $this->actors->update($agent->actor_id, $agent->name);
 
         return $agent;
     }

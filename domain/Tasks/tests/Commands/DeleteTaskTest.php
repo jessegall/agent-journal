@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
@@ -21,7 +20,7 @@ final class DeleteTaskTest extends EngineTestCase
         $task = $this->task();
 
         $this->actor();
-        $this->domain(TasksApi::class)->createLog($task->id, CreateTaskLogData::from(['text' => 'Started.']));
+        $this->domain(TasksApi::class)->createLog($task->id, text: 'Started.');
         $this->recordEvents();
 
         $this->dispatch(new DeleteTaskCommand($task->id));
@@ -35,9 +34,6 @@ final class DeleteTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
     }
 }

@@ -12,8 +12,6 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
@@ -40,7 +38,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
 
         $this->agent = $this->agentActor();
 
-        $this->inboxId = $this->inboxes()->create(CreateInboxData::from(['label' => 'Talk']), [
+        $this->inboxId = $this->inboxes()->create(label: 'Talk', members: [
             $this->actor(),
             $this->agent,
         ])->id;
@@ -69,7 +67,10 @@ final class ReplyToMessageStateTest extends EngineTestCase
     {
         $messageId = $this->write();
 
-        $this->asActor($this->agent, fn (): mixed => $this->inboxes()->addReaction($this->inboxId, $messageId, Reaction::ThumbsUp));
+        $this->asActor(
+            $this->agent,
+            fn (): mixed => $this->inboxes()->addReaction($this->inboxId, $messageId, Reaction::ThumbsUp),
+        );
 
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
@@ -97,7 +98,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
      */
     private function write(): string
     {
-        return $this->inboxes()->createMessage($this->inboxId, CreateMessageData::from(['body' => 'Which one?']))->id;
+        return $this->inboxes()->createMessage($this->inboxId, body: 'Which one?')->id;
     }
 
     /**

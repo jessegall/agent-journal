@@ -7,7 +7,6 @@ namespace Domain\Rules\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Resources\RuleResource;
 use Domain\Rules\RulesApi;
@@ -28,6 +27,6 @@ final class DeleteRuleToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RulesApi::class)->create(CreateRuleData::from(['text' => 'Write plain English.']));
+        return $this->domain(RulesApi::class)->create(text: 'Write plain English.');
     }
 }

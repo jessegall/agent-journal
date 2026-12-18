@@ -18,7 +18,6 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(ChangedFileMenu::class)]
@@ -66,7 +65,7 @@ final class ChangedFileMenuTest extends EngineTestCase
      */
     private function changeOf(Actor $actor, int $lines): array
     {
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $entries = array_map(static fn (int $line): FileChangeEntryData => FileChangeEntryData::from([

@@ -10,7 +10,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
@@ -44,11 +43,13 @@ final class IndexAgentsToolTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
-            'driver' => TerminalDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $actor,
+            $this->accountId(),
+            driver: TerminalDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         JournalServer::tool(IndexAgentsTool::class, ['filter' => 'journal'])->assertSee('"total":1');
         JournalServer::tool(IndexAgentsTool::class, ['filter' => 'terminal'])->assertSee('"total":1');

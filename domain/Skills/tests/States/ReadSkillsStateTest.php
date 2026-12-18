@@ -18,7 +18,6 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
-use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 use Domain\Skills\States\ReadSkillsState;
 
@@ -33,12 +32,12 @@ final class ReadSkillsStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $skill = $skills->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-            'isRequired' => true,
-        ]));
+        $skill = $skills->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: '# Messages',
+            isRequired: true,
+        );
 
         $this->beginSession($agent);
 
@@ -66,11 +65,11 @@ final class ReadSkillsStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
 
-        $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-        ]));
+        $this->domain(SkillsApi::class)->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: '# Messages',
+        );
 
         $decisions = [];
 
@@ -88,12 +87,12 @@ final class ReadSkillsStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $first = $skills->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-            'isRequired' => true,
-        ]));
+        $first = $skills->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: '# Messages',
+            isRequired: true,
+        );
 
         $this->beginSession($agent);
         $this->asActor($agent, fn () => $skills->read($first->id));
@@ -112,12 +111,12 @@ final class ReadSkillsStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $first = $skills->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-            'isRequired' => true,
-        ]));
+        $first = $skills->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: '# Messages',
+            isRequired: true,
+        );
 
         $this->beginSession($agent);
 
@@ -133,7 +132,13 @@ final class ReadSkillsStateTest extends EngineTestCase
      */
     private function beginSession(Actor $agent): HookResponse
     {
-        $call = new HookCall('SessionStart', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'SessionStart',
+            ['source' => 'startup'],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }
@@ -170,7 +175,14 @@ final class ReadSkillsStateTest extends EngineTestCase
      */
     private function tool(Actor $agent, ToolType $type): HookDecision
     {
-        $call = new HookCall('PreToolUse', [], $type, toolName: new Some('Tool'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            $type,
+            toolName: new Some('Tool'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->decision;
     }

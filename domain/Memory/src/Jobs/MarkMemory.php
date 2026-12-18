@@ -9,13 +9,9 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Dto\MarkContent;
-use Domain\Chat\Dto\MarkSource;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
@@ -68,48 +64,60 @@ final readonly class MarkMemory implements DisplayOnly, Job
         foreach ($this->origin as $origin) {
             $key = self::KEYS[$this->tool];
             $id = (string) Str::ulid();
-            $source = new MarkSource($origin, self::class, $this->tool, MarkStep::Completed, $id);
+            $isWeighing = $key === self::WEIGHED;
 
-            foreach ($this->contentFor($origin, $key) as $content) {
-                $chat->mark($source, $key, $content);
+            if ($isWeighing) {
+                $chat->mark(
+                    $origin,
+                    self::class,
+                    $this->tool,
+                    $id,
+                    $key,
+                    $this->weighedPreview(),
+                );
+
+                continue;
+            }
+
+            foreach ($this->ownMemoryOf($origin) as $memory) {
+                $payload = [
+                    'number' => $memory->number,
+                    'text' => $memory->text,
+                ];
+                $preview = __('memory.mark.number', ['number' => $memory->number]);
+
+                $chat->mark(
+                    $origin,
+                    self::class,
+                    $this->tool,
+                    $id,
+                    $key,
+                    $preview,
+                    $payload,
+                );
             }
         }
     }
 
     /**
-     * What the mark shows: how many memories were weighed, or the number of the agent's memory with its text; none for
-     * a memory of another actor or one that is gone.
-     *
-     * @param  RunOrigin  $origin
-     * @param  string  $key
-     * @return Option<MarkContent>
+     * How many memories were weighed, for anyone in the chat.
      */
-    private function contentFor(RunOrigin $origin, string $key): Option
+    private function weighedPreview(): string
     {
-        $isWeighing = $key === self::WEIGHED;
+        $count = count(array_unique($this->memoryIds));
 
-        if ($isWeighing) {
-            $count = count(array_unique($this->memoryIds));
-            $preview = trans_choice('memory.mark.count', $count, ['count' => $count]);
-
-            return new Some(new MarkContent([], new Some($preview)));
-        }
-
-        return Memory::query()->whereKey($this->memoryIds)->option()
-            ->filter(static fn (Memory $memory): bool => $memory->actor_id === $origin->actorId)
-            ->map(self::contentOf(...));
+        return trans_choice('memory.mark.count', $count, ['count' => $count]);
     }
 
     /**
-     * The memory's number for anyone in the chat, and its number and text for its dialog.
+     * The memory the run's own agent saved or edited; none for a memory of another actor or one that is gone.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<Memory>
      */
-    private static function contentOf(Memory $memory): MarkContent
+    private function ownMemoryOf(RunOrigin $origin): Option
     {
-        $preview = __('memory.mark.number', ['number' => $memory->number]);
-
-        return new MarkContent([
-            'number' => $memory->number,
-            'text' => $memory->text,
-        ], new Some($preview));
+        return Memory::query()->whereKey($this->memoryIds)->option()
+            ->filter(static fn (Memory $memory): bool => $memory->actor_id === $origin->actorId);
     }
 }

@@ -11,7 +11,6 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
@@ -24,9 +23,11 @@ final class ChatSubagentsPageTest extends EngineTestCase
     public function test_a_chat_without_subagents_shows_one_empty_notice(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
-        $this->get(route('chats.subagents', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('chats.subagents', ['inbox' => $chat->id]),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChatSubagentsPage::key())
             ->has('items.agents', 0)
             ->has('items.pager'));
@@ -77,7 +78,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $host = $this->host();
         $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [
             $actor,
             $hostActor,
         ]);

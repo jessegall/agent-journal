@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
 
@@ -22,11 +22,11 @@ final class IndexDocumentsToolTest extends EngineTestCase
             'Notes',
             'Minutes',
         ] as $title) {
-            $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-                'title' => $title,
-                'abstract' => 'Notes.',
-                'body' => 'Text.',
-            ]));
+            $this->domain(DocumentsApi::class)->create(
+                title: $title,
+                abstract: new Some('Notes.'),
+                body: new Some('Text.'),
+            );
         }
 
         JournalServer::tool(IndexDocumentsTool::class, ['page_size' => 1])

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Support;
 
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 
@@ -24,14 +23,14 @@ trait SeedsProfiles
      */
     protected function profile(array $values = []): ProfileResource
     {
-        $data = CreateProfileData::from([
+        $given = [
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
             ...$values,
-        ]);
+        ];
 
-        return $this->domain(ProfilesApi::class)->create($data);
+        return $this->domain(ProfilesApi::class)->create(...$given);
     }
 }

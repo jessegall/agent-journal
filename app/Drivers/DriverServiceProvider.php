@@ -94,6 +94,7 @@ final class DriverServiceProvider extends ServiceProvider
             ActorPresenceWentOffline::class,
             RequestContainerListener::for(StopOfflineAgentContainer::class),
         );
+
         $events->listen(DriverRunStopRequested::class, RequestContainerListener::for(StopRequestedTurn::class));
 
         $this->callAfterResolving(Schedule::class, self::scheduleScratchCleaning(...));

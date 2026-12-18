@@ -20,7 +20,6 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 
 /**
@@ -107,9 +106,7 @@ final readonly class InboxTurnRunner
         $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
         foreach ($reply as $reply) {
-            $data = CreateMessageData::from(['body' => $reply->text]);
-
-            $this->inboxes->createTurnReply($inboxId, $reply->origin, $newestId, $data);
+            $this->inboxes->createTurnReply($inboxId, $reply->origin, $newestId, body: $reply->text);
         }
     }
 
@@ -221,8 +218,6 @@ final readonly class InboxTurnRunner
      */
     private function reply(string $inboxId, string $text, Option $repliedMessageId = new None()): void
     {
-        $data = CreateMessageData::from(['body' => $text]);
-
-        $this->inboxes->createReply($inboxId, $repliedMessageId, $data);
+        $this->inboxes->createReply($inboxId, $repliedMessageId, body: $text);
     }
 }

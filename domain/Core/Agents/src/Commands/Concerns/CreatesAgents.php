@@ -23,7 +23,7 @@ trait CreatesAgents
         $participant = $actors->findOrFail($created->id);
         $agent = Agent::create($participant, $account, $data);
 
-        $actors->update($agent->actor_id, $agent->actorData());
+        $actors->update($agent->actor_id, $agent->name);
 
         return $agent;
     }

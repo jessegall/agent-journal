@@ -46,17 +46,17 @@ final class MarkDialogData extends JournalData
     ) {}
 
     /**
-     * The mark opened as a list of facts.
+     * The mark opened as a list of facts, each a label and its value.
      *
      * @param  ChatMark  $mark
-     * @param  list<ChatMarkDetailData>  $facts
+     * @param  array<string, string>  $facts  each value by its label
      * @return self
      */
     public static function facts(ChatMark $mark, array $facts): self
     {
         return new self(
             $mark->id,
-            $facts,
+            ChatMarkDetailData::listOf($facts),
             None::create(),
             None::create(),
             None::create(),
@@ -94,12 +94,10 @@ final class MarkDialogData extends JournalData
      */
     public static function unavailable(ChatMark $mark): self
     {
-        $notice = ChatMarkDetailData::from([
-            'label' => __('chat.mark_dialog.unavailable_label'),
-            'value' => __('chat.mark_dialog.unavailable'),
-        ]);
+        $label = __('chat.mark_dialog.unavailable_label');
+        $notice = __('chat.mark_dialog.unavailable');
 
-        return self::facts($mark, [$notice]);
+        return self::facts($mark, [$label => $notice]);
     }
 
     /**

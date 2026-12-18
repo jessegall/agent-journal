@@ -7,7 +7,6 @@ namespace Domain\Skills\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
-use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Models\Skill;
@@ -39,7 +38,10 @@ final class UpdateSkillTest extends EngineTestCase
         $agent = $this->newActor();
         $before = Skill::query()->findOrFail($skill->id)->text_digest;
 
-        $this->asActor($agent, fn () => $this->dispatch(new UpdateSkillCommand($skill->id, new UpdateSkillData(body: self::REVISED_BODY))));
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(new UpdateSkillCommand($skill->id, new UpdateSkillData(body: self::REVISED_BODY))),
+        );
 
         $changed = Skill::query()->findOrFail($skill->id);
 
@@ -52,7 +54,10 @@ final class UpdateSkillTest extends EngineTestCase
         $skill = $this->skill();
         $writer = Skill::query()->findOrFail($skill->id)->text_actor_id->get();
 
-        $this->asActor($this->newActor(), fn () => $this->dispatch(new UpdateSkillCommand($skill->id, new UpdateSkillData(body: self::BODY))));
+        $this->asActor(
+            $this->newActor(),
+            fn () => $this->dispatch(new UpdateSkillCommand($skill->id, new UpdateSkillData(body: self::BODY))),
+        );
 
         $this->assertSame($writer, Skill::query()->findOrFail($skill->id)->text_actor_id->get());
     }
@@ -61,10 +66,10 @@ final class UpdateSkillTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => self::BODY,
-        ]));
+        return $this->domain(SkillsApi::class)->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: self::BODY,
+        );
     }
 }

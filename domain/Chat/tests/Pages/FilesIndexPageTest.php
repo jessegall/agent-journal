@@ -11,7 +11,6 @@ use App\Http\Menus\PageMenu;
 use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\UploadedFile;
@@ -27,17 +26,27 @@ final class FilesIndexPageTest extends EngineTestCase
 
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
         $stranger = $this->newActor();
-        $elsewhere = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$stranger]);
-        $notes = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
+        $notes = $this->dispatch(
+            new CreateUploadCommand(
+                $chat->id,
+                CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]),
+            ),
+        );
 
         $this->dispatch(new UpdateUploadCommand($chat->id, $notes->id));
 
         $this->travel(1)->minutes();
 
-        $plan = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('plan.pdf', 3)])));
-        $secret = CreateUploadData::from(['file' => UploadedFile::fake()->create('secret.txt', 1)]);
+        $plan = $this->dispatch(
+            new CreateUploadCommand(
+                $chat->id,
+                CreateUploadData::from(['file' => UploadedFile::fake()->create('plan.pdf', 3)]),
+            ),
+        );
+        $secret = UploadedFile::fake()->create('secret.txt', 1);
 
         $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $secret));
 
@@ -60,7 +69,7 @@ final class FilesIndexPageTest extends EngineTestCase
 
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
 
         $files = [
             UploadedFile::fake()->create('screen.png', 12, 'image/png'),
@@ -70,7 +79,7 @@ final class FilesIndexPageTest extends EngineTestCase
         ];
 
         foreach ($files as $file) {
-            $inboxes->createUpload($chat->id, CreateUploadData::from(['file' => $file]));
+            $inboxes->createUpload($chat->id, file: $file);
         }
 
         $shown = [
@@ -95,12 +104,10 @@ final class FilesIndexPageTest extends EngineTestCase
 
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
 
         for ($number = 1; $number <= 51; $number++) {
-            $data = CreateUploadData::from(['file' => UploadedFile::fake()->create("notes-{$number}.txt", 1)]);
-
-            $inboxes->createUpload($chat->id, $data);
+            $inboxes->createUpload($chat->id, file: UploadedFile::fake()->create("notes-{$number}.txt", 1));
         }
 
         $this->get(route('files.index', ['page' => 2]))->assertInertia(fn (AssertableInertia $page) => $page

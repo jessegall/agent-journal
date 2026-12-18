@@ -12,7 +12,6 @@ use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Marks\SessionDialog;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;
 
@@ -37,7 +36,7 @@ final class SessionDialogTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->newActor();
-        $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$agent])->id;
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$agent])->id;
 
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Starting']);
         $command = new CreateChatMarkCommand($chatId, $data);
@@ -51,7 +50,7 @@ final class SessionDialogTest extends EngineTestCase
     {
         $dialog = $this->read([]);
 
-        $this->assertSame(self::HOOK, $dialog->content->get()->hook);
+        $this->assertSame(self::HOOK, $dialog->content->get()->hook->get());
     }
 
     public function test_a_start_that_could_not_be_read_and_a_damaged_payload_show_only_the_summary(): void

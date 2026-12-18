@@ -109,6 +109,7 @@ final readonly class ApiModelReturnValidator extends CodeValidator
 
         foreach (array_unique($models) as $model) {
             $shortName = class_basename($model);
+
             $faults[] = "{$method->getStartLine()}\t{$apiName}::{$method->name->toString()}\t{$shortName}";
         }
 

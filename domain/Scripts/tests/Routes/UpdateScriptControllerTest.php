@@ -6,7 +6,6 @@ namespace Domain\Scripts\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
@@ -47,9 +46,6 @@ final class UpdateScriptControllerTest extends EngineTestCase
 
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Review',
-            'source' => $source,
-        ]));
+        return $this->domain(ScriptsApi::class)->create(name: 'Review', source: $source);
     }
 }

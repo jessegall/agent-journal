@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Mcp\Tools\IndexProjectsTool;
 use Domain\Projects\ProjectsApi;
 
@@ -22,10 +22,10 @@ final class IndexProjectsToolTest extends EngineTestCase
             'Website',
             'Journal',
         ] as $name) {
-            $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-                'name' => $name,
-                'folder' => '/Users/someone/projects/'.strtolower($name),
-            ]));
+            $this->domain(ProjectsApi::class)->create(
+                name: $name,
+                folder: new Some('/Users/someone/projects/'.strtolower($name)),
+            );
         }
 
         JournalServer::tool(IndexProjectsTool::class, ['page_size' => 1])

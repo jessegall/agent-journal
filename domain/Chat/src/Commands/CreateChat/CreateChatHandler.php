@@ -11,7 +11,6 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Chat\Commands\Concerns\StartsChats;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Profiles\ProfilesApi;
@@ -40,7 +39,20 @@ final readonly class CreateChatHandler extends CommandHandler
     public function handle(CreateChatCommand $command, Account $account): Generator
     {
         foreach ($command->hiddenProfile as $hidden) {
-            $this->profiles->createHidden($hidden->key, $hidden->profile);
+            $profile = $hidden->profile;
+
+            $this->profiles->createHidden(
+                $hidden->key,
+                $profile->name,
+                $profile->program,
+                $profile->model,
+                $profile->brief,
+                $profile->effort,
+                $profile->isMainAgent,
+                $profile->access,
+                $profile->requirements,
+                $profile->excludedInstructions,
+            );
         }
 
         $conversation = $this->startConversation($account, $command->accountId, $command->data);
@@ -56,9 +68,7 @@ final readonly class CreateChatHandler extends CommandHandler
         $inbox = yield from $this->linkChat($conversation, $command->data, $command->projectId, $command->subject);
 
         foreach ($command->message as $message) {
-            $data = CreateMessageData::from(['body' => $message->body, 'files' => $message->files]);
-
-            $this->inboxes->createMessage($inbox->id, $data);
+            $this->inboxes->createMessage($inbox->id, body: $message->body, files: $message->files);
         }
 
         return $inbox;

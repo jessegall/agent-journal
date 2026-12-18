@@ -7,7 +7,6 @@ namespace Domain\Notifications\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
-use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
@@ -44,10 +43,10 @@ final class NotificationShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
-            'title' => 'Task 12 is done',
-            'text' => 'The worker finished it.',
-            'recipient' => $actor->getKey(),
-        ]));
+        return $this->domain(NotificationsApi::class)->create(
+            title: 'Task 12 is done',
+            text: 'The worker finished it.',
+            recipient: $actor->getKey(),
+        );
     }
 }

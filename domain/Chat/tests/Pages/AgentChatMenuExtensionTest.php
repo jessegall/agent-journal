@@ -15,9 +15,7 @@ use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(AgentChatMenuExtension::class)]
@@ -42,7 +40,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $agent = $this->agent();
         $participant = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
 
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [
             $actor,
             $participant,
         ]);
@@ -62,7 +60,10 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
      */
     private function leadingHrefOf(string $agentId): string
     {
-        $leading = array_find($this->groupsOf($agentId), static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
+        $leading = array_find(
+            $this->groupsOf($agentId),
+            static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING,
+        );
 
         return $leading['items'][0]['action']['page']['href'];
     }
@@ -103,11 +104,13 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        return $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
     }
 }

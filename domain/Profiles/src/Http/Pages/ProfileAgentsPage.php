@@ -17,5 +17,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/profiles/{profile}/agents', 'profiles.agents')]
-#[Scoped(Agent::class, 'ofActorIds', new RecordValue(ProfileRequest::class, 'agentActorIds'))]
+#[Scoped(Agent::class, 'forActorIds', new RecordValue(ProfileRequest::class, 'agentActorIds'))]
 final class ProfileAgentsPage extends AgentsPageLayout {}

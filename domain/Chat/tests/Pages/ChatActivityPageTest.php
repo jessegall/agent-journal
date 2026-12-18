@@ -14,7 +14,6 @@ use App\Mcp\ToolLabelReader;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
@@ -27,7 +26,7 @@ final class ChatActivityPageTest extends EngineTestCase
     public function test_the_activity_panel_lists_the_journal_tools_and_subagent_attempts_newest_first(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
@@ -48,10 +47,17 @@ final class ChatActivityPageTest extends EngineTestCase
     public function test_a_journal_tool_shows_its_whole_input_and_output_like_any_other_tool(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
-        $this->finishTool($runId, 'toolu-1', ['title' => 'Fix'], ['number' => 7], 'mcp__journal__tasks_create', ToolType::Journal);
+        $this->finishTool(
+            $runId,
+            'toolu-1',
+            ['title' => 'Fix'],
+            ['number' => 7],
+            'mcp__journal__tasks_create',
+            ToolType::Journal,
+        );
 
         $this->useTool($runId, 'mcp__journal__search', ToolType::Journal, 'socket');
 
@@ -64,7 +70,7 @@ final class ChatActivityPageTest extends EngineTestCase
     public function test_a_journal_tool_that_refused_its_call_shows_as_refused_with_its_reason(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $reason = 'tasks-refused';
         $origin = new RunOrigin($runId, $actor->getKey(), InboxSubject::of($chat->id));

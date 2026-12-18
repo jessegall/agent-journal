@@ -26,7 +26,6 @@ use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Override;
@@ -68,7 +67,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
             $this->agent,
         ];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
     public function test_a_started_command_shows_its_program_and_none_of_its_arguments(): void
@@ -100,7 +99,9 @@ final class LogAgentShellSegmentTest extends EngineTestCase
 
         $this->startCommand($runId, 'npm test --filter='.self::SECRET);
 
-        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->userId === $this->owner->getKey()
+        Event::assertDispatched(ChatAgentActivityShown::class, fn (
+            ChatAgentActivityShown $shown,
+        ) => $shown->userId === $this->owner->getKey()
             && $shown->inboxId === $this->chatId
             && $shown->broadcastWith() === []);
     }
@@ -126,11 +127,20 @@ final class LogAgentShellSegmentTest extends EngineTestCase
      */
     private function startCommand(string $runId, string $command): void
     {
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some(ShellCall::requested('toolu_1', $command)), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some(ShellCall::requested('toolu_1', $command)),
+            toolSummary: None::create(),
+        );
         $request = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $command])];
 
-        $this->dispatch(new RecordShellSegmentsCommand($this->agent->getKey(), $request->id, $command, $command, $segments));
+        $this->dispatch(
+            new RecordShellSegmentsCommand($this->agent->getKey(), $request->id, $command, $command, $segments),
+        );
 
         $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,

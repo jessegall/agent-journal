@@ -26,7 +26,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Http\AgentFormFactory;
@@ -54,12 +53,14 @@ final class AgentShowPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -71,16 +72,29 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.icon', 'agents')
             ->has('reader.settings', 2)
             ->where('reader.settings.0.title', __('agents.reader_model'))
-            ->where('reader.settings.0.choices', fn (Collection $choices): bool => $choices->where('isCurrent', true)->count() === 1)
+            ->where(
+                'reader.settings.0.choices',
+                fn (Collection $choices): bool => $choices->where('isCurrent', true)->count() === 1,
+            )
             ->where('reader.settings.1.title', __('agents.reader_effort'))
-            ->where('reader.settings.1.choices', fn (Collection $choices): bool => $choices->firstWhere('isCurrent', true)['label'] === 'low'
+            ->where('reader.settings.1.choices', fn (
+                Collection $choices,
+            ): bool => $choices->firstWhere('isCurrent', true)['label'] === 'low'
                 && $choices->doesntContain('label', 'haiku'))
             ->where('reader.body', __('agents.reader.body', ['name' => 'Ada']))
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === __('agents.actions.open')
+            ->where('reader.menu.groups', fn (
+                Collection $groups,
+            ): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === __('agents.actions.open')
                 && $groups->firstWhere('key', 'related')['items'][1]['label'] === AgentFormFactory::RENAME)
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->doesntContain('key', 'comments.create'))
+            ->where(
+                'reader.menu.groups',
+                fn (Collection $groups): bool => $groups->doesntContain('key', 'comments.create'),
+            )
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null));
+            ->where(
+                'reader.menu.groups',
+                fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null,
+            ));
     }
 
     public function test_the_reader_offers_the_models_and_efforts_of_the_agents_own_program_in_its_order(): void
@@ -93,8 +107,14 @@ final class AgentShowPageTest extends EngineTestCase
         $efforts = array_map(static fn (DriverEffort $effort): string => $effort->key(), $provider->efforts());
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.settings.0.choices', fn (Collection $choices): bool => $choices->pluck('label')->all() === $models)
-            ->where('reader.settings.1.choices', fn (Collection $choices): bool => $choices->pluck('label')->all() === $efforts));
+            ->where(
+                'reader.settings.0.choices',
+                fn (Collection $choices): bool => $choices->pluck('label')->all() === $models,
+            )
+            ->where(
+                'reader.settings.1.choices',
+                fn (Collection $choices): bool => $choices->pluck('label')->all() === $efforts,
+            ));
     }
 
     public function test_a_busy_agent_offers_force_with_the_reason_it_is_busy(): void
@@ -104,15 +124,24 @@ final class AgentShowPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => TerminalDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: TerminalDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $token = DriverRun::hashOf('terminal-token');
-        $run = new CreateDriverRunCommand($participant->getKey(), 'chat', $token, TerminalDriver::class, DriverRunType::Terminal, workingFolder: None::create());
+        $run = new CreateDriverRunCommand(
+            $participant->getKey(),
+            'chat',
+            $token,
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+            workingFolder: None::create(),
+        );
 
         $this->dispatch($run);
 
@@ -122,8 +151,16 @@ final class AgentShowPageTest extends EngineTestCase
         ]);
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['label'] === __('agents.actions.force_delete'))
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] === $question));
+            ->where(
+                'reader.menu.groups',
+                fn (
+                    Collection $groups,
+                ): bool => $groups->last()['items'][0]['label'] === __('agents.actions.force_delete'),
+            )
+            ->where(
+                'reader.menu.groups',
+                fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] === $question,
+            ));
     }
 
     public function test_each_saved_session_of_the_agent_offers_start_fresh(): void
@@ -133,19 +170,24 @@ final class AgentShowPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $this->recordSession($participant, StreamJsonDriver::class, 'claude-1', None::create());
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.sessions'))
             ->where('reader.sections.0.lines.0.action.label', __('agents.reader.start_fresh'))
-            ->where('reader.sections.0.lines.0.action.confirm', __('agents.reader.start_fresh_confirm', ['program' => new ClaudeAccountProvider()->label()])));
+            ->where(
+                'reader.sections.0.lines.0.action.confirm',
+                __('agents.reader.start_fresh_confirm', ['program' => new ClaudeAccountProvider()->label()]),
+            ));
     }
 
     public function test_messages_whose_turn_gave_up_show_why_and_offer_resume(): void
@@ -155,12 +197,14 @@ final class AgentShowPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $observation = DeliveryObservation::from([
             'causeKey' => 'inbox:inbox-1:message-1',
@@ -193,19 +237,23 @@ final class AgentShowPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $this->app->make(ScratchVolumeResolver::class)->volumeOf($participant->getKey());
 
         $scratchVolumeId = ScratchVolume::query()->sole()->id;
         $dialog = "agents.files.{$scratchVolumeId}";
 
-        $this->get("/agents/{$agent->id}?record={$scratchVolumeId}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            "/agents/{$agent->id}?record={$scratchVolumeId}",
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.files'))
             ->where('reader.sections.0.lines.0.action.dialog', $dialog)
             ->where('frame.dialogs.1.name', $dialog)
@@ -227,12 +275,14 @@ final class AgentShowPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $this->app->make(AgentFileInstaller::class)->install($participant, 0);
 
@@ -255,11 +305,13 @@ final class AgentShowPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
-            'driver' => TerminalDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $actor,
+            $this->accountId(),
+            driver: TerminalDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
 
@@ -311,11 +363,13 @@ final class AgentShowPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
-            'driver' => TerminalDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $actor,
+            $this->accountId(),
+            driver: TerminalDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $this->dispatch(new RecordActorPresenceCommand($agent->actorId));
 
@@ -339,7 +393,10 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.sections.0.title', __('agents.reader.family'))
             ->where('reader.sections.0.lines.0.text', $parent->name)
             ->where('reader.settings', [])
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->firstWhere('key', 'delete')['items'] === []));
+            ->where(
+                'reader.menu.groups',
+                fn (Collection $groups): bool => $groups->firstWhere('key', 'delete')['items'] === [],
+            ));
 
         $this->get(route('agents.show', $host->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.lines.0.text', $child->familyLabel()));

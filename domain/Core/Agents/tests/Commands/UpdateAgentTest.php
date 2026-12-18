@@ -13,7 +13,6 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -90,11 +89,13 @@ final class UpdateAgentTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        return $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
     }
 }

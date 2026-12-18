@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Http\Menus;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Tests\Fixtures\MenuExtensions\PinRecordMenuExtension;
 use Tests\Fixtures\MenuExtensions\PinsDomain;
@@ -32,7 +32,10 @@ final class ContextMenuRegistryTest extends EngineTestCase
             'actor' => $actor,
         ]);
 
-        $keys = array_column($this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'], 'key');
+        $keys = array_column(
+            $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'],
+            'key',
+        );
 
         $this->assertSame(PinRecordMenuExtension::GROUP, $keys[count($keys) - 2]);
         $this->assertSame(MenuGroupData::DELETE, array_last($keys));
@@ -40,7 +43,10 @@ final class ContextMenuRegistryTest extends EngineTestCase
 
         $readerKeys = array_column($this->get("/documents/{$document->id}")->inertiaProps('reader.menu.groups'), 'key');
 
-        $this->assertSame([PinRecordMenuExtension::GROUP], array_values(array_intersect($readerKeys, [PinRecordMenuExtension::GROUP])));
+        $this->assertSame(
+            [PinRecordMenuExtension::GROUP],
+            array_values(array_intersect($readerKeys, [PinRecordMenuExtension::GROUP])),
+        );
         $this->assertSame(MenuGroupData::DELETE, array_last($readerKeys));
     }
 
@@ -55,7 +61,10 @@ final class ContextMenuRegistryTest extends EngineTestCase
             'actor' => $actor,
         ]);
 
-        $keys = array_column($this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'], 'key');
+        $keys = array_column(
+            $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'],
+            'key',
+        );
 
         $this->assertNotContains(PinRecordMenuExtension::GROUP, $keys);
     }
@@ -65,11 +74,11 @@ final class ContextMenuRegistryTest extends EngineTestCase
      */
     private function document(): object
     {
-        return $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Plan',
-            'abstract' => 'What we do next.',
-            'body' => '# Plan',
-        ]));
+        return $this->domain(DocumentsApi::class)->create(
+            title: 'Plan',
+            abstract: new Some('What we do next.'),
+            body: new Some('# Plan'),
+        );
     }
 
     /**

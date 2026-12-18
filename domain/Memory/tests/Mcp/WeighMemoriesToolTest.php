@@ -7,7 +7,6 @@ namespace Domain\Memory\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\MemoryApi;
 
@@ -19,9 +18,9 @@ final class WeighMemoriesToolTest extends EngineTestCase
         $store = $this->domain(MemoryApi::class);
         $actor = $this->actor();
 
-        $first = $store->create(CreateMemoryData::from(['text' => 'Run only the domain tests.', 'weight' => 5]));
+        $first = $store->create(text: 'Run only the domain tests.', weight: 5);
 
-        $second = $store->create(CreateMemoryData::from(['text' => 'Keep the diff small.', 'weight' => 5]));
+        $second = $store->create(text: 'Keep the diff small.', weight: 5);
 
         JournalServer::tool(WeighMemoriesTool::class, ['memories' => [
             [

@@ -8,7 +8,6 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Http\Pages\MemoryShowPage;
 use Domain\Memory\MemoryApi;
@@ -42,8 +41,13 @@ final class MemoryShowPageTest extends EngineTestCase
 
         $agentActor = $this->agentActor();
         $agent = $this->domain(AgentsApi::class)->forActor($agentActor)->get();
-        $data = CreateMemoryData::from(['text' => 'Run only the domain tests.', 'weight' => 9]);
-        $memory = $this->asActor($agentActor, fn (): MemoryResource => $this->domain(MemoryApi::class)->create($data));
+        $memory = $this->asActor(
+            $agentActor,
+            fn (): MemoryResource => $this->domain(MemoryApi::class)->create(
+                text: 'Run only the domain tests.',
+                weight: 9,
+            ),
+        );
 
         $groups = $this->get("/memories/{$memory->id}")->inertiaProps('reader.menu.groups');
         $items = array_merge(...array_column($groups, 'items'));
@@ -65,9 +69,6 @@ final class MemoryShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
-            'text' => 'Run only the domain tests.',
-            'weight' => 9,
-        ]));
+        return $this->domain(MemoryApi::class)->create(text: 'Run only the domain tests.', weight: 9);
     }
 }

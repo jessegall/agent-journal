@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -35,7 +35,9 @@ final class UpdateProjectTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6])));
+        $updated = $this->dispatch(
+            new UpdateProjectCommand($project->id, UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6])),
+        );
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL_6, $updated->name);
         $this->assertRaised(ProjectUpdated::class);
@@ -67,7 +69,10 @@ final class UpdateProjectTest extends EngineTestCase
 
         config(['journal.projects.host_folders' => false]);
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateProjectCommand($project->id, $data)), ProjectRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateProjectCommand($project->id, $data)),
+            ProjectRefused::class,
+        );
 
         $kept = Project::query()->findOrFail($project->id);
 
@@ -81,7 +86,9 @@ final class UpdateProjectTest extends EngineTestCase
 
         config(['journal.projects.host_folders' => false]);
 
-        $updated = $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6])));
+        $updated = $this->dispatch(
+            new UpdateProjectCommand($project->id, UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6])),
+        );
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL_6, $updated->name);
     }
@@ -101,7 +108,9 @@ final class UpdateProjectTest extends EngineTestCase
 
         $this->exportsFolder();
 
-        $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from(['folder' => self::NEW_FOLDER])));
+        $this->dispatch(
+            new UpdateProjectCommand($project->id, UpdateProjectData::from(['folder' => self::NEW_FOLDER])),
+        );
 
         $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
 
@@ -116,9 +125,9 @@ final class UpdateProjectTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Agent journal',
-            'folder' => '/Users/someone/projects/agent-journal',
-        ]));
+        return $this->domain(ProjectsApi::class)->create(
+            name: 'Agent journal',
+            folder: new Some('/Users/someone/projects/agent-journal'),
+        );
     }
 }

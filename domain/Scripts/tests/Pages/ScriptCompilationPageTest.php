@@ -6,7 +6,6 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
@@ -28,9 +27,18 @@ final class ScriptCompilationPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/ScriptReader')
             ->where('reader.title', 'Review')
             ->where('reader.meta', 'Script')
-            ->where('script.source', "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n")
+            ->where(
+                'script.source',
+                "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+            )
             ->where('vocabulary.keywords.0.words', 'USE')
-            ->where('vocabulary.triggers', static fn (Collection $triggers): bool => $triggers->contains('name', 'Journal.Agents.Hooks.PromptSubmitted')));
+            ->where(
+                'vocabulary.triggers',
+                static fn (Collection $triggers): bool => $triggers->contains(
+                    'name',
+                    'Journal.Agents.Hooks.PromptSubmitted',
+                ),
+            ));
     }
 
     public function test_the_editor_offers_the_words_every_enabled_domain_adds(): void
@@ -95,10 +103,10 @@ final class ScriptCompilationPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
-        ]));
+        return $this->domain(ScriptsApi::class)->create(
+            name: 'Review',
+            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        );
     }
 
     /**

@@ -7,8 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
 use Illuminate\Http\UploadedFile;
@@ -56,8 +54,8 @@ final class ReadUploadToolTest extends EngineTestCase
         Storage::fake('uploads');
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$this->actor()]);
-        $upload = $inboxes->createUpload($inbox->id, CreateUploadData::from(['file' => $file]));
+        $inbox = $inboxes->create(label: 'Team', members: [$this->actor()]);
+        $upload = $inboxes->createUpload($inbox->id, file: $file);
 
         return JournalServer::tool(ReadUploadTool::class, ['inbox' => $inbox->id, 'upload' => $upload->id]);
     }

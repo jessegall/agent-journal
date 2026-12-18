@@ -7,7 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
@@ -19,7 +18,7 @@ final class UpdateInboxMemberTest extends EngineTestCase
     public function test_the_member_hides_the_inbox_and_shows_it_again(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $this->recordEvents();
 
@@ -35,11 +34,16 @@ final class UpdateInboxMemberTest extends EngineTestCase
     public function test_an_actor_outside_the_inbox_is_refused(): void
     {
         $owner = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$owner]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner]);
         $stranger = $this->newActor();
 
         $this->expectException(InboxRefused::class);
 
-        $this->asActor($stranger, fn () => $this->dispatch(new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => true]))));
+        $this->asActor(
+            $stranger,
+            fn () => $this->dispatch(
+                new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => true])),
+            ),
+        );
     }
 }

@@ -46,9 +46,11 @@ final class AgentReaderData extends RecordReaderData
         $publication = $agent->findPublication();
         $numberInUse = $publication->flatMap(self::numberInUseOf(...));
         $inUse = $numberInUse->map(self::versionLabelOf(...));
+
         $waiting = $publication->flatMap(
             static fn (AgentPublication $publication): Option => $publication->waitingNumber($numberInUse),
         )->map(self::versionLabelOf(...));
+
         $failure = $publication->flatMap(self::deliveryFailureOf(...))->map(self::failureLabel(...));
 
         $reader = self::titled($agent->name)
@@ -170,6 +172,7 @@ final class AgentReaderData extends RecordReaderData
         }
 
         $reason = $delivery->reason->getOrElse(__('agents.reader.waiting_reason'));
+
         $action = PageActionData::ofCommand(
             __('agents.reader.resume'),
             ResumeTurnDeliveryCommand::class,

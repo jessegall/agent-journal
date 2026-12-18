@@ -11,7 +11,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -50,9 +49,7 @@ final readonly class CreateCheckoutOfNewAgent
         try {
             $this->commands->dispatch($command);
         } catch (DomainRefusal $refusal) {
-            $message = CreateMessageData::from(['body' => $refusal->getMessage()]);
-
-            $this->inboxes->createMessage($event->inboxId, $message);
+            $this->inboxes->createMessage($event->inboxId, body: $refusal->getMessage());
 
             return false;
         }

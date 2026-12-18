@@ -17,7 +17,6 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
@@ -95,7 +94,14 @@ final class ShellLineStateTest extends EngineTestCase
     public function test_a_tool_that_is_not_the_shell_is_left_as_requested(): void
     {
         $actorId = $this->claudeAgentId();
-        $call = new HookCall('PreToolUse', [], ToolType::Read, toolName: new Some('Read'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Read,
+            toolName: new Some('Read'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         $reply = $this->dispatch(new ListenHookCommand($actorId, $call));
 
@@ -106,7 +112,14 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $actorId = $this->claudeAgentId();
         $shell = ShellCall::requested('toolu_6', 'cat /work/app/notes.md');
-        $call = new HookCall('PreToolUse', ['cwd' => '/work/app'], ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            ['cwd' => '/work/app'],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some($shell),
+            toolSummary: None::create(),
+        );
 
         $reply = $this->dispatch(new ListenHookCommand($actorId, $call));
 
@@ -152,11 +165,13 @@ final class ShellLineStateTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $this->accountId(),
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         return $agent->getKey();
     }
@@ -169,7 +184,14 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $shell = ShellCall::requested(self::REUSED_DRIVER_ID, $command);
         $payload = ['tool_use_id' => self::REUSED_DRIVER_ID];
-        $call = new HookCall('PreToolUse', $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            $payload,
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some($shell),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call->withHookId($hookId)));
     }
@@ -192,7 +214,14 @@ final class ShellLineStateTest extends EngineTestCase
     private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some($shell),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

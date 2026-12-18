@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Data\LinkProjectFolderData;
+use App\Engine\Options\Some;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 
@@ -22,21 +21,17 @@ trait LinksFolders
     {
         $projects = $this->domain(ProjectsApi::class);
 
-        $created = $this->asActor($actor, fn () => $projects->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ])));
+        $created = $this->asActor(
+            $actor,
+            fn () => $projects->create(name: 'Journal', folder: new Some('/projects/journal')),
+        );
 
         $projects->createLink($created->id);
 
         $project = Project::query()->findOrFail($created->id);
         $code = $project->findLink()->get()->oneTimeCode()->get();
 
-        $projects->linkFolder($project->id, LinkProjectFolderData::from([
-            'code' => $code,
-            'machine' => 'laptop',
-            'folder' => $folder,
-        ]));
+        $projects->linkFolder($project->id, code: $code, machine: 'laptop', folder: $folder);
 
         return $project->fresh()->findLink()->get()->key()->get();
     }

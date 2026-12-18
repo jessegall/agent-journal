@@ -8,7 +8,6 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -59,9 +58,6 @@ final class AnswerQuestionTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
-            'title' => 'Which database?',
-            'context' => 'Postgres or SQLite.',
-        ]));
+        return $this->domain(QuestionsApi::class)->create(title: 'Which database?', context: 'Postgres or SQLite.');
     }
 }

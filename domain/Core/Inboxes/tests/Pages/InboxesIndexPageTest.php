@@ -6,7 +6,6 @@ namespace Domain\Core\Inboxes\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
@@ -18,9 +17,9 @@ final class InboxesIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $viewers = $inboxes->create(CreateInboxData::from(['label' => 'Mine']), [$actor]);
+        $viewers = $inboxes->create(label: 'Mine', members: [$actor]);
 
-        $inboxes->create(CreateInboxData::from(['label' => 'Not mine']));
+        $inboxes->create(label: 'Not mine');
 
         $this->get('/inboxes')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')

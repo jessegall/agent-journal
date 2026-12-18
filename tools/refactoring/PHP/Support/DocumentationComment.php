@@ -9,6 +9,7 @@ use Closure;
 use PHPStan\PhpDocParser\Ast\NodeTraverser;
 use PHPStan\PhpDocParser\Ast\NodeVisitor\CloningVisitor;
 use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocChildNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;
@@ -219,6 +220,67 @@ final class DocumentationComment
         $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
 
         return new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
+    }
+
+    /**
+     * The comment with its @param lines replaced by one per parameter in order, each with its type and the description
+     * an old line of that name had; they stand where the first old one stood, or before the first tag.
+     *
+     * @param  string  $comment
+     * @param  array<string, string>  $types  the type of each parameter, by its name without its $
+     * @return string
+     */
+    public static function withParameters(string $comment, array $types): string
+    {
+        $node = self::parse($comment);
+        $descriptions = [];
+
+        foreach ($node->getParamTagValues() as $tag) {
+            $descriptions[ltrim($tag->parameterName, '$')] = $tag->description;
+        }
+
+        $parameters = [];
+
+        foreach ($types as $name => $type) {
+            $value = new ParamTagValueNode(self::typeOf($type), false, '$'.$name, $descriptions[$name] ?? '', false);
+
+            $parameters[] = new PhpDocTagNode('@param', $value);
+        }
+
+        $children = [];
+        $isPlaced = false;
+
+        foreach ($node->children as $child) {
+            $isParameter = $child instanceof PhpDocTagNode && $child->value instanceof ParamTagValueNode;
+            $isFirstTag = $child instanceof PhpDocTagNode && ! $isPlaced;
+
+            if ($isFirstTag) {
+                array_push($children, ...$parameters);
+
+                $isPlaced = true;
+            }
+
+            if (! $isParameter) {
+                $children[] = $child;
+            }
+        }
+
+        if (! $isPlaced) {
+            array_push($children, ...$parameters);
+        }
+
+        return new Printer()->print(new PhpDocNode($children));
+    }
+
+    /**
+     * The type node of a type written as text.
+     */
+    private static function typeOf(string $type): TypeNode
+    {
+        $config = new ParserConfig([]);
+        $tokens = new TokenIterator(new Lexer($config)->tokenize($type));
+
+        return new TypeParser($config, new ConstExprParser($config))->parse($tokens);
     }
 
     /**

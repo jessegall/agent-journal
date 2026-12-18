@@ -14,7 +14,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Models\Profile;
@@ -37,7 +36,9 @@ final class UpdateProfileTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from(['model' => 'opus'])));
+        $updated = $this->dispatch(
+            new UpdateProfileCommand($profile->id, UpdateProfileData::from(['model' => 'opus'])),
+        );
 
         $this->assertSame('opus', $updated->model);
         $this->assertRaised(ProfileUpdated::class);
@@ -67,7 +68,12 @@ final class UpdateProfileTest extends EngineTestCase
         $profile = $this->profile();
         $before = Profile::query()->findOrFail($profile->id);
 
-        $this->asActor($this->newActor(), fn () => $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from(['name' => 'Builder']))));
+        $this->asActor(
+            $this->newActor(),
+            fn () => $this->dispatch(
+                new UpdateProfileCommand($profile->id, UpdateProfileData::from(['name' => 'Builder'])),
+            ),
+        );
 
         $renamed = Profile::query()->findOrFail($profile->id);
 
@@ -89,7 +95,9 @@ final class UpdateProfileTest extends EngineTestCase
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
         $this->dispatch(new AddProfileAgentCommand($other->id, $neighbour->getKey()));
-        $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])));
+        $this->dispatch(
+            new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])),
+        );
 
         $text = $this->textFor($agent);
 
@@ -104,7 +112,9 @@ final class UpdateProfileTest extends EngineTestCase
 
         $this->expectException(ValidationException::class);
 
-        $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from(['brief' => 'You are {{ agent.mood }}.'])));
+        $this->dispatch(
+            new UpdateProfileCommand($profile->id, UpdateProfileData::from(['brief' => 'You are {{ agent.mood }}.'])),
+        );
     }
 
     /**
@@ -132,12 +142,12 @@ final class UpdateProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
-            'name' => 'Worker',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => self::BRIEF,
-        ]));
+        return $this->domain(ProfilesApi::class)->create(
+            name: 'Worker',
+            program: 'claude',
+            model: 'sonnet',
+            brief: self::BRIEF,
+        );
     }
 
     /**

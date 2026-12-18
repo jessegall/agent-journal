@@ -18,7 +18,6 @@ use App\Engine\Testing\WorkingLauncher;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -26,8 +25,6 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
@@ -85,7 +82,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->agent = $this->agentActor();
 
-        $inbox = $this->inboxes()->create(CreateInboxData::from(['label' => 'Talk']), [$user, $this->agent]);
+        $inbox = $this->inboxes()->create(label: 'Talk', members: [$user, $this->agent]);
 
         $this->inboxId = $inbox->id;
     }
@@ -107,7 +104,10 @@ final class MessagesStateTest extends EngineTestCase
         $userMessageId = $this->write($this->inboxId);
         $number = $this->inboxes()->messageOf($this->inboxId, $agentMessageId)->number;
 
-        $this->asActor($this->agent, fn (): MessageResource => $this->inboxes()->addReaction($this->inboxId, $agentMessageId, Reaction::Eyes));
+        $this->asActor(
+            $this->agent,
+            fn (): MessageResource => $this->inboxes()->addReaction($this->inboxId, $agentMessageId, Reaction::Eyes),
+        );
 
         $this->inboxes()->addReaction($this->inboxId, $userMessageId, Reaction::Heart);
 
@@ -123,7 +123,10 @@ final class MessagesStateTest extends EngineTestCase
 
         $notice = __('agents.states.messages.reacted', $values);
 
-        Queue::assertPushed(ReplyToNotice::class, fn (ReplyToNotice $job): bool => $job->notice === $notice && $job->inboxId === $this->inboxId);
+        Queue::assertPushed(
+            ReplyToNotice::class,
+            fn (ReplyToNotice $job): bool => $job->notice === $notice && $job->inboxId === $this->inboxId,
+        );
     }
 
     public function test_an_agent_in_the_inbox_replies_a_message(): void
@@ -134,20 +137,22 @@ final class MessagesStateTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agentActor,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
         $prompt = self::presented($inbox->id, 1, self::QUESTION);
 
         $this->app->instance(ProgramLauncher::class, $this->programShowing(self::RECORDING, self::QUESTION, $prompt));
 
-        $question = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::QUESTION]));
+        $question = $inboxes->createMessage($inbox->id, body: self::QUESTION);
 
         $replies = $this->messagesWrittenBy($inbox->id, $agentActor->getKey());
 
@@ -173,14 +178,16 @@ final class MessagesStateTest extends EngineTestCase
 
         Queue::fake();
 
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $launcher = RecordedProgram::fromFile(
+            base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'),
+        );
 
         $this->app->instance(ProgramLauncher::class, $launcher);
 
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
 
         $this->asActor($agent, fn () => $inboxes->read($inbox->id, $inboxes->unreadMessageIdsOf($inbox->id, $agent)));
 
@@ -195,14 +202,16 @@ final class MessagesStateTest extends EngineTestCase
 
         Queue::fake();
 
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $launcher = RecordedProgram::fromFile(
+            base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'),
+        );
 
         $this->app->instance(ProgramLauncher::class, $launcher);
 
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
 
         $inboxes->delete($inbox->id);
 
@@ -217,14 +226,16 @@ final class MessagesStateTest extends EngineTestCase
 
         Queue::fake();
 
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $launcher = RecordedProgram::fromFile(
+            base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'),
+        );
 
         $this->app->instance(ProgramLauncher::class, $launcher);
 
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
 
         $inboxes->removeMember($inbox->id, $agent);
 
@@ -250,7 +261,10 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertCount(1, $launcher->starts);
         $this->assertSame([], $this->domain(InboxesApi::class)->unreadMessageIdsOf($inboxId, $agent));
 
-        $replyTargets = array_map(static fn (MessageResource $message): string => $message->repliesToMessageId->getOrElse(''), $this->messagesWrittenBy($inboxId, $agent->getKey()));
+        $replyTargets = array_map(
+            static fn (MessageResource $message): string => $message->repliesToMessageId->getOrElse(''),
+            $this->messagesWrittenBy($inboxId, $agent->getKey()),
+        );
 
         $this->assertContains($messageIds[1], $replyTargets);
 
@@ -312,10 +326,13 @@ final class MessagesStateTest extends EngineTestCase
         [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
         $user = $this->current()->actor();
-        $write = fn () => $inboxes->createMessage($inboxId, CreateMessageData::from(['body' => 'Wait']));
+        $write = fn () => $inboxes->createMessage($inboxId, body: 'Wait');
         $work = fn () => $this->asActor($user, $write);
 
-        $this->app->instance(ProgramLauncher::class, new WorkingLauncher($this->programForTwoMessages($inboxId), $work));
+        $this->app->instance(
+            ProgramLauncher::class,
+            new WorkingLauncher($this->programForTwoMessages($inboxId), $work),
+        );
 
         $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[0]), 'handle']);
 
@@ -332,7 +349,7 @@ final class MessagesStateTest extends EngineTestCase
      */
     private function write(string $inboxId, string $body = self::TEXT): string
     {
-        return $this->inboxes()->createMessage($inboxId, CreateMessageData::from(['body' => $body]))->id;
+        return $this->inboxes()->createMessage($inboxId, body: $body)->id;
     }
 
     /**
@@ -362,17 +379,19 @@ final class MessagesStateTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
-        $first = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
-        $second = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::QUESTION]));
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+        $first = $inboxes->createMessage($inbox->id, body: 'Hello');
+        $second = $inboxes->createMessage($inbox->id, body: self::QUESTION);
 
         return [
             $agent,
@@ -392,16 +411,18 @@ final class MessagesStateTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agentActor,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
-        $replied = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Which fruit?']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$user]);
+        $replied = $inboxes->createMessage($inbox->id, body: 'Which fruit?');
 
         $this->travel(1)->seconds();
 
@@ -412,9 +433,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $this->programShowing(self::REPLY_RECORDING, $quoted, $prompt));
 
-        $reply = CreateMessageData::from(['body' => self::QUESTION]);
-
-        $inboxes->createReply($inbox->id, new Some($replied->id), $reply);
+        $inboxes->createReply($inbox->id, new Some($replied->id), body: self::QUESTION);
 
         $this->assertContains('apple', $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
     }

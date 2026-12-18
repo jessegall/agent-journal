@@ -104,6 +104,7 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
             $account->id,
             ['notice' => __('agents.account.renamed')],
         );
+
         $label = __('agents.account.rename');
         $nameLabel = __('agents.account.name_label');
         $placeholder = __('agents.account.name_placeholder');

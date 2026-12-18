@@ -238,6 +238,7 @@ final readonly class ChatEntryFactory
                 $given,
                 static fn (MessageReactionResource $one): bool => $one->reaction === $reaction,
             );
+
             $isViewers = array_any(
                 $givers,
                 fn (MessageReactionResource $one): bool => $one->actorId === $this->viewerId,

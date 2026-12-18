@@ -7,7 +7,6 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Models\Project;
@@ -145,7 +144,7 @@ final class CreateProjectStorageTest extends EngineTestCase
         $this->docker = $this->agentsDocker();
 
         $projects = $this->domain(ProjectsApi::class);
-        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas']));
+        $created = $projects->create(name: 'Atlas');
 
         return Project::query()->findOrFail($created->id);
     }

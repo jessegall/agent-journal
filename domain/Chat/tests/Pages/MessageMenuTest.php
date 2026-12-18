@@ -14,8 +14,6 @@ use App\Http\Menus\MenuRequest;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
@@ -31,9 +29,9 @@ final class MessageMenuTest extends EngineTestCase
         $this->travelTo($written);
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $body = implode("\n", ['First line', '    indented', '']);
-        $message = $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => $body]));
+        $message = $this->domain(InboxesApi::class)->createMessage($chat->id, body: $body);
 
         $menu = $this->open($message->id, $actor)->get()->toArray();
         $groups = $menu['groups'];
@@ -49,8 +47,8 @@ final class MessageMenuTest extends EngineTestCase
     public function test_a_message_in_a_hidden_or_foreign_chat_gives_its_menu_and_one_that_is_gone_none(): void
     {
         $member = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$member]);
-        $message = $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
+        $message = $this->domain(InboxesApi::class)->createMessage($chat->id, body: 'Hello');
 
         $this->assertTrue($this->open($message->id, $this->newActor())->isDefined());
 
@@ -63,11 +61,13 @@ final class MessageMenuTest extends EngineTestCase
     public function test_the_menu_reply_names_the_message_and_the_conversation_sends_its_controls_once(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $message = $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $message = $this->domain(InboxesApi::class)->createMessage($chat->id, body: 'Hello');
         $target = MessageMenu::KEY.'/'.$message->id;
 
-        $this->get("/chats/{$chat->id}?menuTarget={$target}&menuOpening=first")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            "/chats/{$chat->id}?menuTarget={$target}&menuOpening=first",
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('conversation.messageControls.0.key', 'reply')
             ->where('conversation.messageControls.1.key', 'quote')
             ->where('conversation.messageControls.2.key', 'copy')

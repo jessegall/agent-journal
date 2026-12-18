@@ -54,6 +54,7 @@ final readonly class ConnectionMenuReader
             __('terminals.menus.connection.folder'),
             Icon::Terminal,
         );
+
         $programItems = array_map(self::programItemOf(...), $this->providers->all());
 
         foreach ($this->projects->connectionOf($project->id)->folder as $location) {
@@ -72,6 +73,7 @@ final readonly class ConnectionMenuReader
     private static function programItemOf(AccountProvider $provider): TerminalMenuItemData
     {
         $isHeld = Account::query()->heldFor($provider)->exists();
+
         $programItem = TerminalMenuItemData::withoutAddress(
             "program-{$provider->key()}",
             $provider->label(),

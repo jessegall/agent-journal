@@ -8,8 +8,8 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
 use Illuminate\Support\Str;
@@ -119,14 +119,14 @@ final class StartTerminalSessionRequest extends TerminalRequest
     /**
      * The new agent's name, model and effort, on the provider's terminal driver.
      */
-    public function agent(AccountProvider $provider): CreateAgentData
+    public function agent(AccountProvider $provider): TerminalAgentData
     {
         $driver = $provider->terminalDriver();
         $name = $this->string('name')->toString();
         $model = $this->string('model')->toString();
         $effort = $this->string('effort')->toString();
 
-        return CreateAgentData::from(['name' => $name, 'driver' => $driver, 'model' => $model, 'effort' => $effort]);
+        return TerminalAgentData::from(['name' => $name, 'driver' => $driver, 'model' => $model, 'effort' => $effort]);
     }
 
     /**

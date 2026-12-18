@@ -60,6 +60,7 @@ final class ProjectActionsData extends RecordActionsData
     public static function fromProject(Project $project): self
     {
         $url = route('projects.link', $project->id);
+
         $link = CreationFormData::of(
             self::LINK_DIALOG,
             __('projects.actions.link'),
@@ -332,6 +333,7 @@ final class ProjectActionsData extends RecordActionsData
             $storage->location,
             Option::fromText($storage->location),
         );
+
         $dialog = self::RECONNECT_DIALOG.$storage->id;
 
         return CreationFormData::of(

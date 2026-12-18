@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\DeleteMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -39,7 +38,10 @@ final class DeleteMessageToolTest extends EngineTestCase
     private function messageBy(Actor $writer): array
     {
         $inbox = $this->inboxWith($writer);
-        $message = $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello'])));
+        $message = $this->asActor(
+            $writer,
+            fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Hello'),
+        );
 
         return [
             $inbox,

@@ -23,7 +23,6 @@ use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\States\ScriptStopState;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -58,7 +57,7 @@ final class ScriptStopStateTest extends EngineTestCase
         $second = $this->agentActor();
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nACTOR STORE stops = 0\n\nON StopRequested AS hook\n  SET stops = stops + 1\n  IF stops IS 3\n    SEND \"".self::SAMPLE_SEEN."\"\n  END\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Third stop', 'source' => $source]));
+        $this->domain(ScriptsApi::class)->create(name: 'Third stop', source: $source);
 
         $call = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
@@ -94,7 +93,7 @@ final class ScriptStopStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested AS hook\n  FOR EACH file IN hook.changedFiles\n    IF file ENDS WITH \".php\" AND NOT (file STARTS WITH \"vendor/\")\n      SEND \"".self::LOOK_AGAIN."\"\n    END\n  END\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Look again', 'source' => $source]));
+        $this->domain(ScriptsApi::class)->create(name: 'Look again', source: $source);
 
         $runId = $this->openRunOf($agent);
 
@@ -126,7 +125,7 @@ final class ScriptStopStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested AS hook\n  FOR EACH file IN hook.changedFiles\n    SEND \"".self::LOOK_AGAIN."\"\n  END\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Look again', 'source' => $source]));
+        $this->domain(ScriptsApi::class)->create(name: 'Look again', source: $source);
 
         $this->openRunOf($agent);
 
@@ -143,7 +142,7 @@ final class ScriptStopStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested AS hook\n  SEND \"Name the tests you ran.\"\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Tests', 'source' => $source]));
+        $this->domain(ScriptsApi::class)->create(name: 'Tests', source: $source);
 
         $call = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $first = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
@@ -159,7 +158,13 @@ final class ScriptStopStateTest extends EngineTestCase
     private function openRunOf(Actor $agent): string
     {
         $workingFolder = new Some(self::RUN_FOLDER);
-        $command = new CreateDriverRunCommand($agent->getKey(), 'stop', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: $workingFolder);
+        $command = new CreateDriverRunCommand(
+            $agent->getKey(),
+            'stop',
+            DriverRun::hashOf('token'),
+            StreamJsonDriver::class,
+            workingFolder: $workingFolder,
+        );
 
         return $this->dispatch($command)->id;
     }

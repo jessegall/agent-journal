@@ -7,7 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -22,7 +21,7 @@ final class DeleteInboxTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
 
-        $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Hello');
         $this->recordEvents();
 
         $this->dispatch(new DeleteInboxCommand($inbox->id));

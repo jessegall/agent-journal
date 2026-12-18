@@ -6,6 +6,7 @@ namespace Tests\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
@@ -14,13 +15,10 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\DocumentFormFactory;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 
 #[EngineTest(RecordMenu::class)]
@@ -30,11 +28,11 @@ final class RecordMenuTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Plan',
-            'abstract' => 'What we do next.',
-            'body' => '# Plan',
-        ]));
+        $document = $this->domain(DocumentsApi::class)->create(
+            title: 'Plan',
+            abstract: new Some('What we do next.'),
+            body: new Some('# Plan'),
+        );
 
         $menu = $this->open("document:{$document->id}", $actor)->get();
         $groups = $menu->toArray()['groups'];
@@ -46,7 +44,7 @@ final class RecordMenuTest extends EngineTestCase
     public function test_an_inbox_its_member_hid_still_gives_its_menu(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Notes']), [$actor]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Notes', members: [$actor]);
 
         $this->dispatch(new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => true])));
 
@@ -56,7 +54,7 @@ final class RecordMenuTest extends EngineTestCase
     public function test_an_inbox_of_others_gives_its_menu_and_a_record_that_is_gone_none(): void
     {
         $member = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Notes']), [$member]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Notes', members: [$member]);
         $stranger = $this->newActor();
 
         $this->assertTrue($this->open("inbox:{$inbox->id}", $stranger)->isDefined());
@@ -70,8 +68,8 @@ final class RecordMenuTest extends EngineTestCase
         $actor = $this->actor();
 
         $profiles = $this->domain(ProfilesApi::class);
-        $hidden = $profiles->createHidden('editor', $this->profileData('Editor'));
-        $offered = $profiles->create($this->profileData('Worker'));
+        $hidden = $profiles->createHidden('editor', ...$this->profileData('Editor'));
+        $offered = $profiles->create(...$this->profileData('Worker'));
 
         $this->assertTrue($this->open("profile:{$hidden->id}", $actor)->isDefined());
         $this->assertTrue($this->open("profile:{$offered->id}", $actor)->isDefined());
@@ -79,15 +77,17 @@ final class RecordMenuTest extends EngineTestCase
 
     /**
      * The values of a profile of the name.
+     *
+     * @return array<string, string>
      */
-    private function profileData(string $name): CreateProfileData
+    private function profileData(string $name): array
     {
-        return CreateProfileData::from([
+        return [
             'name' => $name,
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Edit the script.',
-        ]);
+        ];
     }
 
     /**

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskUpdated;
@@ -53,9 +53,6 @@ final class UpdateTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => self::SAMPLE_FIX_THE_SOCKET,
-            'brief' => 'It drops.',
-        ]));
+        return $this->domain(TasksApi::class)->create(title: self::SAMPLE_FIX_THE_SOCKET, brief: new Some('It drops.'));
     }
 }

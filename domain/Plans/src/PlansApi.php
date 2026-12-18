@@ -6,6 +6,7 @@ namespace Domain\Plans;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -15,9 +16,11 @@ use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Plans domain.
@@ -35,7 +38,7 @@ final readonly class PlansApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Plan::findById($id)->map(static fn(Plan $plan): PlanResource => $plan->asResource());
+        return Plan::findById($id)->map(static fn (Plan $plan): PlanResource => $plan->asResource());
     }
 
     /**
@@ -47,20 +50,30 @@ final readonly class PlansApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
-
     /**
      * Creates a plan.
+     *
+     * @param  string  $title
+     * @param  Option<string>  $brief
      */
-    public function create(CreatePlanData $data): PlanResource
+    public function create(string $title, Option $brief = new None()): PlanResource
     {
+        $data = CreatePlanData::from(['title' => $title, 'brief' => $brief]);
+
         return $this->commands->dispatch(new CreatePlanCommand($data));
     }
 
     /**
      * Updates the plan.
      */
-    public function update(string $planId, UpdatePlanData $data): PlanResource
-    {
+    public function update(
+        string $planId,
+        string|Optional $title = new Optional(),
+        string|Optional $brief = new Optional(),
+        PlanStatus|Optional $status = new Optional(),
+    ): PlanResource {
+        $data = UpdatePlanData::from(['title' => $title, 'brief' => $brief, 'status' => $status]);
+
         return $this->commands->dispatch(new UpdatePlanCommand($planId, $data));
     }
 
@@ -75,8 +88,10 @@ final readonly class PlansApi implements DomainApi
     /**
      * Creates a phase in the plan.
      */
-    public function createPhase(string $planId, CreatePhaseData $data): PhaseResource
+    public function createPhase(string $planId, string $title, string $goal): PhaseResource
     {
+        $data = CreatePhaseData::from(['title' => $title, 'goal' => $goal]);
+
         return $this->commands->dispatch(new CreatePhaseCommand($planId, $data));
     }
 

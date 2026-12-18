@@ -20,8 +20,6 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[CommandTest(AssignSubagentCommand::class)]
@@ -47,8 +45,14 @@ final class AssignSubagentTest extends EngineTestCase
         ]);
 
         $this->assertSame([$parent->actorId, $child->actorId], [$assignment->parentActorId, $assignment->childActorId]);
-        $this->assertRaised(SubagentLinked::class, fn (SubagentLinked $event) => $event->parentActorId === $parent->actorId);
-        $this->assertRaised(SubagentAssigned::class, fn (SubagentAssigned $event) => $event->actorId === $child->actorId);
+        $this->assertRaised(
+            SubagentLinked::class,
+            fn (SubagentLinked $event) => $event->parentActorId === $parent->actorId,
+        );
+        $this->assertRaised(
+            SubagentAssigned::class,
+            fn (SubagentAssigned $event) => $event->actorId === $child->actorId,
+        );
     }
 
     public function test_a_repeated_request_gives_back_the_first_receipt(): void
@@ -119,14 +123,20 @@ final class AssignSubagentTest extends EngineTestCase
      * @param  Option<string>  $key
      * @return AgentAssignmentResource
      */
-    private function assign(AgentResource $parent, AgentResource $child, string $work, Option $key = new None()): AgentAssignmentResource
-    {
+    private function assign(
+        AgentResource $parent,
+        AgentResource $child,
+        string $work,
+        Option $key = new None(),
+    ): AgentAssignmentResource {
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Routes']), [$this->actor()]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => $work]));
+        $inbox = $inboxes->create(label: 'Routes', members: [$this->actor()]);
+        $message = $inboxes->createMessage($inbox->id, body: $work);
         $origin = new RunOrigin('run', $parent->actorId, self::SUBJECT);
         $data = AssignmentData::forRequest($origin, 'Reviewer', 'Routes', $work, 'read', $key);
 
-        return $this->dispatch(new AssignSubagentCommand($parent->actorId, $child->actorId, $inbox->id, $message->id, $data));
+        return $this->dispatch(
+            new AssignSubagentCommand($parent->actorId, $child->actorId, $inbox->id, $message->id, $data),
+        );
     }
 }

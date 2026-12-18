@@ -17,11 +17,8 @@ use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
@@ -34,12 +31,14 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
@@ -59,14 +58,17 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         Queue::fake();
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Run the tests');
 
         Queue::assertPushed(ReplyToMessage::class, 1);
 
         $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from([])));
 
-        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->messageId === $message->id && $job->inboxId === $inbox->id);
+        Queue::assertPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $job): bool => $job->messageId === $message->id && $job->inboxId === $inbox->id,
+        );
         Queue::assertPushed(ReplyToMessage::class, 2);
     }
 
@@ -75,19 +77,22 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $older = $inboxes->create(CreateInboxData::from(['label' => 'Older']), [$user, $agent]);
+        $older = $inboxes->create(label: 'Older', members: [$user, $agent]);
 
         Queue::fake();
 
-        $message = $inboxes->createMessage($older->id, CreateMessageData::from(['body' => 'Still there?']));
+        $message = $inboxes->createMessage($older->id, body: 'Still there?');
 
         foreach (range(1, 21) as $number) {
-            $inboxes->create(CreateInboxData::from(['label' => "Idle {$number}"]), [$user, $agent]);
+            $inboxes->create(label: "Idle {$number}", members: [$user, $agent]);
         }
 
         $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->getKey()));
 
-        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->messageId === $message->id && $job->inboxId === $older->id);
+        Queue::assertPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $job): bool => $job->messageId === $message->id && $job->inboxId === $older->id,
+        );
     }
 
     public function test_a_message_another_agent_wrote_starts_no_reply_when_commands_end(): void
@@ -95,11 +100,11 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $agent = $this->agentActor();
         $fellow = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Agents']), [$agent, $fellow]);
+        $inbox = $inboxes->create(label: 'Agents', members: [$agent, $fellow]);
 
         Queue::fake();
 
-        $this->asActor($fellow, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Done'])));
+        $this->asActor($fellow, fn () => $inboxes->createMessage($inbox->id, body: 'Done'));
 
         $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->getKey()));
 
@@ -114,12 +119,14 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         return $agent;
     }

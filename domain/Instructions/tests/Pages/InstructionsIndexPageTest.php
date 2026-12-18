@@ -10,7 +10,6 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Instructions\Http\Pages\InstructionsIndexPage;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Illuminate\Support\Collection;
@@ -29,12 +28,18 @@ final class InstructionsIndexPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('results.items.0.key', $instruction->id)
             ->where('frame.forms.0.fields.1.type', 'markdown')
-            ->where('frame.forms.0.fields.1.options', fn (Collection $options): bool => $options->contains('value', 'agent.name'))
+            ->where(
+                'frame.forms.0.fields.1.options',
+                fn (Collection $options): bool => $options->contains('value', 'agent.name'),
+            )
             ->missing('reader')
             ->where('landing.line', __('instructions.shipped.subtitle'))
             ->where('landing.sections.0.title', __('instructions.shipped.title'))
             ->where('landing.sections.0.lines.0.text', 'Access')
-            ->where('landing.sections.0.lines.0.line', fn (string $line): bool => $line !== '' && ! str_contains($line, '#'))
+            ->where(
+                'landing.sections.0.lines.0.line',
+                fn (string $line): bool => $line !== '' && ! str_contains($line, '#'),
+            )
             ->where('landing.sections.0.lines.0.href', route('instructions.built-in', 'access')));
     }
 
@@ -52,7 +57,9 @@ final class InstructionsIndexPageTest extends EngineTestCase
         $this->get("/instructions?agent={$grace->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
                 ->where('preview.agentId', $grace->getKey())
-                ->where('preview.agents', fn (Collection $agents): bool => $agents->pluck('label')->sort()->values()->all() === [
+                ->where('preview.agents', fn (
+                    Collection $agents,
+                ): bool => $agents->pluck('label')->sort()->values()->all() === [
                     'Ada',
                     'Grace',
                 ])
@@ -71,12 +78,14 @@ final class InstructionsIndexPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'name' => $name,
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $this->accountId(),
+            name: $name,
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         return $agent;
     }

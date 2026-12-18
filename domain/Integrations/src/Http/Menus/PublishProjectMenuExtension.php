@@ -79,10 +79,12 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     private static function formOf(ProjectResource $project, array $accounts): CreationFormData
     {
         $label = __('integrations.publish_form.label');
+
         $url = ReaderActionAddress::withoutRecord(
             CreateRepositoryPublicationCommand::class,
             ['project' => $project->id],
         );
+
         $accountOptions = array_map(self::accountOptionOf(...), $accounts);
         $visibilityOptions = array_map(self::visibilityOptionOf(...), RepositoryVisibility::cases());
         $name = Str::slug($project->name);

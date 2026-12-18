@@ -7,7 +7,6 @@ namespace Domain\Notifications\Tests\Pages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
 use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
@@ -47,11 +46,11 @@ final class NotificationsIndexPageTest extends EngineTestCase
 
         $other = $this->newActor();
 
-        $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
-            'title' => 'Task 12 is done',
-            'text' => 'The worker finished it.',
-            'recipient' => $other->getKey(),
-        ]));
+        $this->domain(NotificationsApi::class)->create(
+            title: 'Task 12 is done',
+            text: 'The worker finished it.',
+            recipient: $other->getKey(),
+        );
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 0)
@@ -60,10 +59,10 @@ final class NotificationsIndexPageTest extends EngineTestCase
 
     private function notification(Actor $actor): NotificationResource
     {
-        return $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
-            'title' => 'Task 12 is done',
-            'text' => 'The worker finished it.',
-            'recipient' => $actor->getKey(),
-        ]));
+        return $this->domain(NotificationsApi::class)->create(
+            title: 'Task 12 is done',
+            text: 'The worker finished it.',
+            recipient: $actor->getKey(),
+        );
     }
 }

@@ -12,10 +12,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -44,8 +41,8 @@ final class ReplyToMessageTest extends EngineTestCase
         $agentActor = $this->agentWithCopyOf($project);
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Run the tests');
 
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
 
@@ -62,8 +59,8 @@ final class ReplyToMessageTest extends EngineTestCase
         $agentActor = $this->agentWithCopyOf($project);
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Run the tests');
 
         $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id), 'handle']);
         $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, 1), 'handle']);
@@ -81,8 +78,8 @@ final class ReplyToMessageTest extends EngineTestCase
         $user = $this->actor();
         $agentActor = $this->agentWithCopyOf($this->readyProject());
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Run the tests');
 
         foreach ([
             12,
@@ -110,11 +107,14 @@ final class ReplyToMessageTest extends EngineTestCase
         $job->handle($this->app->make(CommandBus::class));
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
 
-        $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
+        $inboxes->createMessage($inbox->id, body: 'Run the tests');
 
-        $this->assertSame([ProjectRefused::emptyRepository()->getMessage()], $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
+        $this->assertSame(
+            [ProjectRefused::emptyRepository()->getMessage()],
+            $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()),
+        );
     }
 
     /**
@@ -125,16 +125,21 @@ final class ReplyToMessageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agentActor,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $data = CreateProjectCheckoutData::from(FolderMode::SeparateCopy);
 
-        $created = $this->asActor($agentActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
+        $created = $this->asActor(
+            $agentActor,
+            fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)),
+        );
 
         $this->checkoutId = $created->id;
 

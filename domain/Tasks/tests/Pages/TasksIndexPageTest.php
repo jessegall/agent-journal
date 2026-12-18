@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Resources\TaskResource;
@@ -52,10 +51,13 @@ final class TasksIndexPageTest extends EngineTestCase
         $open = $this->task();
         $blocked = $this->task();
 
-        $this->domain(TasksApi::class)->update($blocked->id, UpdateTaskData::from(TaskStatus::Blocked));
+        $this->domain(TasksApi::class)->update($blocked->id, status: TaskStatus::Blocked);
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.line', fn (string $line): bool => str_contains($line, __('tasks.landing.line.blocked', ['count' => 1])))
+            ->where(
+                'landing.line',
+                fn (string $line): bool => str_contains($line, __('tasks.landing.line.blocked', ['count' => 1])),
+            )
             ->where('landing.sections.0.title', __('tasks.landing.waiting'))
             ->where('landing.sections.0.lines.0.text', 'Fix the socket')
             ->where('landing.sections.0.lines.0.action.href', route('tasks.show', $blocked->id))
@@ -87,10 +89,7 @@ final class TasksIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
     }
 
     public function test_a_search_lists_the_tasks_that_hold_its_words(): void
@@ -98,9 +97,9 @@ final class TasksIndexPageTest extends EngineTestCase
         $actor = $this->actor();
         $tasks = $this->domain(TasksApi::class);
 
-        $socket = $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'The socket drops.']));
+        $socket = $tasks->create(title: 'Fix the socket', brief: new Some('The socket drops.'));
 
-        $tasks->create(CreateTaskData::from(['title' => 'Write the docs', 'brief' => 'Explain the setup.']));
+        $tasks->create(title: 'Write the docs', brief: new Some('Explain the setup.'));
 
         $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
@@ -114,14 +113,11 @@ final class TasksIndexPageTest extends EngineTestCase
         $actor = $this->actor();
         $tasks = $this->domain(TasksApi::class);
 
-        $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'The socket drops.']));
+        $tasks->create(title: 'Fix the socket', brief: new Some('The socket drops.'));
 
-        $written = $tasks->create(CreateTaskData::from(['title' => 'Write the docs', 'brief' => 'Explain the setup.']));
+        $written = $tasks->create(title: 'Write the docs', brief: new Some('Explain the setup.'));
 
-        $tasks->update($written->id, UpdateTaskData::from([
-            'status' => TaskStatus::Completed,
-            'outcome' => 'Written.',
-        ]));
+        $tasks->update($written->id, status: TaskStatus::Completed, outcome: 'Written.');
 
         $this->get('/tasks?filter=done')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)

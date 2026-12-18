@@ -7,8 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ToggleMessageReaction\ToggleMessageReactionCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
@@ -21,9 +19,13 @@ final class ToggleMessageReactionTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $message = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
-        $command = new ToggleMessageReactionCommand($chat->id, $message->id, MessageReactionData::from(Reaction::Party));
+        $chat = $inboxes->create(label: 'Talk', members: [$actor]);
+        $message = $inboxes->createMessage($chat->id, body: 'Hello');
+        $command = new ToggleMessageReactionCommand(
+            $chat->id,
+            $message->id,
+            MessageReactionData::from(Reaction::Party),
+        );
 
         $this->dispatch($command);
         $inbox = Inbox::query()->findOrFail($chat->id);
@@ -33,6 +35,8 @@ final class ToggleMessageReactionTest extends EngineTestCase
         $this->dispatch($command);
 
         $this->assertTrue($isGiven);
-        $this->assertFalse(Inbox::query()->findOrFail($chat->id)->getMessage($message->id)->hasReactionFrom($actor, Reaction::Party));
+        $this->assertFalse(
+            Inbox::query()->findOrFail($chat->id)->getMessage($message->id)->hasReactionFrom($actor, Reaction::Party),
+        );
     }
 }

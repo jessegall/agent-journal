@@ -12,7 +12,6 @@ use App\Engine\Publishing\Events\PublicationCompared;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 
 #[CommandTest(ComparePublicationCommand::class)]
@@ -28,7 +27,10 @@ final class ComparePublicationTest extends EngineTestCase
         $this->dispatch(new ComparePublicationCommand($actorId, 'changed'));
 
         $this->assertTrue($this->isBehind($actorId));
-        $this->assertRaised(PublicationCompared::class, static fn (PublicationCompared $event): bool => $event->isBehind);
+        $this->assertRaised(
+            PublicationCompared::class,
+            static fn (PublicationCompared $event): bool => $event->isBehind,
+        );
 
         $this->dispatch(new ComparePublicationCommand($actorId, $inUse));
 
@@ -53,11 +55,11 @@ final class ComparePublicationTest extends EngineTestCase
     {
         [$actorId] = $this->published(PublicationMode::ByHand);
 
-        $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => 'Deploy',
-            'description' => 'Read before deploying.',
-            'body' => '# Deploy',
-        ]));
+        $this->domain(SkillsApi::class)->create(
+            name: 'Deploy',
+            description: 'Read before deploying.',
+            body: '# Deploy',
+        );
 
         $this->assertTrue($this->isBehind($actorId));
     }

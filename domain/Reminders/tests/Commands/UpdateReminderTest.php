@@ -8,7 +8,6 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
-use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderUpdated;
@@ -27,7 +26,12 @@ final class UpdateReminderTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateReminderCommand($reminder->id, UpdateReminderData::from(['title' => self::SAMPLE_VALIDATE_THE_RELEASE])));
+        $updated = $this->dispatch(
+            new UpdateReminderCommand(
+                $reminder->id,
+                UpdateReminderData::from(['title' => self::SAMPLE_VALIDATE_THE_RELEASE]),
+            ),
+        );
 
         $this->assertSame(self::SAMPLE_VALIDATE_THE_RELEASE, $updated->title);
         $this->assertRaised(ReminderUpdated::class);
@@ -49,9 +53,9 @@ final class UpdateReminderTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RemindersApi::class)->create(CreateReminderData::from([
-            'title' => 'Check the release',
-            'dueAt' => CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
-        ]));
+        return $this->domain(RemindersApi::class)->create(
+            title: 'Check the release',
+            dueAt: CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
+        );
     }
 }

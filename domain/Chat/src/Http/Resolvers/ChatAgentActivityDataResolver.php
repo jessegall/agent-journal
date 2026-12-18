@@ -39,6 +39,7 @@ final readonly class ChatAgentActivityDataResolver implements PageResolver
         $inbox = $this->request->record();
         $subject = InboxSubject::of($inbox->id);
         $agent = $this->chatAgents->agentOf($inbox);
+
         $origin = $agent->flatMap(
             fn (AgentResource $found): Option => $this->runs->newestOriginOf($found->actorId, $subject),
         );

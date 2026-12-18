@@ -17,7 +17,6 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
@@ -40,11 +39,20 @@ final class MemoryMarksStateTest extends EngineTestCase
         $memory = $this->remember($agent, 'Keep the diff small.', 5);
 
         $requested = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context->getOrElse('');
-        $requestedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context->getOrElse('');
+        $requestedAgain = $this->hook(
+            $agent,
+            'UserPromptSubmit',
+            ['journal_context_percent' => 56],
+        )->context->getOrElse('');
         $held = $this->hook($agent, 'Stop')->decision;
         $passedOnce = $this->hook($agent, 'Stop', ['stop_hook_active' => true])->decision;
 
-        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 4]]))));
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(
+                new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 4]])),
+            ),
+        );
 
         $afterWeighing = $this->hook($agent, 'Stop')->decision;
 
@@ -64,7 +72,11 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
         $this->hook($agent, 'SessionStart', ['source' => 'compact']);
 
-        $askedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context->getOrElse('');
+        $askedAgain = $this->hook(
+            $agent,
+            'UserPromptSubmit',
+            ['journal_context_percent' => 55],
+        )->context->getOrElse('');
 
         $this->assertStringContainsString(self::SAMPLE_55_FULL, $askedAgain);
     }
@@ -105,10 +117,7 @@ final class MemoryMarksStateTest extends EngineTestCase
      */
     private function remember(Actor $agent, string $text, int $weight): MemoryResource
     {
-        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
-            'text' => $text,
-            'weight' => $weight,
-        ])));
+        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(text: $text, weight: $weight));
     }
 
     /**
@@ -119,7 +128,14 @@ final class MemoryMarksStateTest extends EngineTestCase
      */
     private function hook(Actor $agent, string $event, array $payload = []): HookResponse
     {
-        $call = new HookCall($event, $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            $event,
+            $payload,
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }

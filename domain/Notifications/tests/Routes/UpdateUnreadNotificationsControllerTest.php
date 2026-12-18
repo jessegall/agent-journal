@@ -6,7 +6,6 @@ namespace Domain\Notifications\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController;
 use Domain\Notifications\Models\Notification;
 use Domain\Notifications\NotificationsApi;
@@ -19,17 +18,9 @@ final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
         $actor = $this->actor();
         $notifications = $this->domain(NotificationsApi::class);
 
-        $notifications->create(CreateNotificationData::from([
-            'title' => 'Task done',
-            'text' => 'Task 7 is done.',
-            'recipient' => $actor->getKey(),
-        ]));
+        $notifications->create(title: 'Task done', text: 'Task 7 is done.', recipient: $actor->getKey());
 
-        $notifications->create(CreateNotificationData::from([
-            'title' => 'Plan done',
-            'text' => 'Plan 2 is done.',
-            'recipient' => $actor->getKey(),
-        ]));
+        $notifications->create(title: 'Plan done', text: 'Plan 2 is done.', recipient: $actor->getKey());
 
         $this->from('/notifications')->post('/notifications/unread')->assertRedirect('/notifications');
 

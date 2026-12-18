@@ -23,7 +23,6 @@ use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Override;
@@ -60,7 +59,7 @@ final class LogAgentToolCallTest extends EngineTestCase
             $this->agent,
         ];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
     public function test_a_requested_tool_notifies_the_chat_s_members_to_read_again_with_no_text(): void
@@ -71,7 +70,9 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         $this->requestTool($runId, 'Read', self::SECRET);
 
-        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->userId === $this->owner->getKey()
+        Event::assertDispatched(ChatAgentActivityShown::class, fn (
+            ChatAgentActivityShown $shown,
+        ) => $shown->userId === $this->owner->getKey()
             && $shown->inboxId === $this->chatId
             && $shown->broadcastWith() === []);
     }
@@ -86,7 +87,10 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         $this->assertSame($this->app->make(ToolLabelReader::class)->labelOf('Read'), $shown->title);
         $this->assertTrue($shown->subject->isEmpty());
-        $this->assertStringNotContainsString(self::SECRET, json_encode($this->recentOf($runId, $this->chatId), JSON_THROW_ON_ERROR));
+        $this->assertStringNotContainsString(
+            self::SECRET,
+            json_encode($this->recentOf($runId, $this->chatId), JSON_THROW_ON_ERROR),
+        );
     }
 
     public function test_a_user_outside_the_agent_s_chat_receives_nothing(): void
@@ -99,12 +103,15 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->requestTool($runId, 'Read', self::SECRET);
 
         Event::assertDispatchedTimes(ChatAgentActivityShown::class, 1);
-        Event::assertNotDispatched(ChatAgentActivityShown::class, static fn (ChatAgentActivityShown $shown): bool => $shown->userId === $outsider->getKey());
+        Event::assertNotDispatched(
+            ChatAgentActivityShown::class,
+            static fn (ChatAgentActivityShown $shown): bool => $shown->userId === $outsider->getKey(),
+        );
     }
 
     public function test_a_second_chat_of_the_same_agent_shows_nothing_of_the_first(): void
     {
-        $secondChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other talk']), [
+        $secondChatId = $this->domain(InboxesApi::class)->create(label: 'Other talk', members: [
             $this->owner,
             $this->agent,
         ])->id;
@@ -126,7 +133,10 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         $shown = $this->recentOf($runId, $this->chatId)[0];
 
-        $this->assertSame($this->app->make(ToolLabelReader::class)->labelOf('mcp__journal__tasks_create'), $shown->title);
+        $this->assertSame(
+            $this->app->make(ToolLabelReader::class)->labelOf('mcp__journal__tasks_create'),
+            $shown->title,
+        );
         $this->assertTrue($shown->subject->isEmpty());
     }
 
@@ -167,7 +177,14 @@ final class LogAgentToolCallTest extends EngineTestCase
      */
     private function requestTool(string $runId, string $tool, string|null $detail, Option $shell = new None()): void
     {
-        $call = new HookCall('PreToolUse', ['tool_use_id' => 'toolu_1'], ToolType::Other, toolName: new Some($tool), shellCall: $shell, toolSummary: Option::fromValue($detail));
+        $call = new HookCall(
+            'PreToolUse',
+            ['tool_use_id' => 'toolu_1'],
+            ToolType::Other,
+            toolName: new Some($tool),
+            shellCall: $shell,
+            toolSummary: Option::fromValue($detail),
+        );
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }

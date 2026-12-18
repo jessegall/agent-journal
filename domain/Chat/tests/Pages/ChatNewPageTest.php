@@ -21,7 +21,6 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -109,7 +108,9 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.busyFolderNote', __('chat.pages.new.form_of.busy_folder_note'))
-            ->where('form.projects', fn (Collection $projects): bool => $this->isFolderOffered($projects, $busy->id) === false
+            ->where('form.projects', fn (
+                Collection $projects,
+            ): bool => $this->isFolderOffered($projects, $busy->id) === false
                 && $this->isFolderOffered($projects, $free->id)));
     }
 
@@ -148,8 +149,14 @@ final class ChatNewPageTest extends EngineTestCase
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('form.projects', 3)
             ->where('form.projects.0.option.value', $ready->id)
-            ->where('form.projects', fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.new')))
-            ->where('form.projects', fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.github'))));
+            ->where(
+                'form.projects',
+                fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.new')),
+            )
+            ->where(
+                'form.projects',
+                fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.github')),
+            ));
     }
 
     public function test_a_local_project_can_be_chosen_and_gives_the_command_that_starts_its_chat(): void
@@ -192,9 +199,9 @@ final class ChatNewPageTest extends EngineTestCase
         $project = $this->readyProject();
         $inboxes = $this->domain(InboxesApi::class);
 
-        $inboxes->create(CreateInboxData::from(['label' => 'New chat']), [$actor]);
-        $inboxes->create(CreateInboxData::from(['label' => $project->name]), [$actor]);
-        $inboxes->create(CreateInboxData::from(['label' => "{$project->name} 2"]), [$actor]);
+        $inboxes->create(label: 'New chat', members: [$actor]);
+        $inboxes->create(label: $project->name, members: [$actor]);
+        $inboxes->create(label: "{$project->name} 2", members: [$actor]);
 
         $taken = __('chat.pages.new.chat_name_of.taken_note', ['name' => $project->name]);
 
@@ -211,12 +218,20 @@ final class ChatNewPageTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
 
-        $earlier = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Earlier']), [
+        $earlier = $this->domain(InboxesApi::class)->create(label: 'Earlier', members: [
             $user,
             $agent,
         ]);
 
-        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), $earlier->id, DriverRun::hashOf('earlier'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $agent->getKey(),
+                $earlier->id,
+                DriverRun::hashOf('earlier'),
+                driver: StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
         $this->travel(1)->minute();
         $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
 
@@ -224,10 +239,20 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->dispatch(new CreateLinkCommand(RecordReference::to(Inbox::class, $earlier->id)->toText(), $project));
 
-        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page->where('form.startedChatHref', null));
+        $this->get('/chats/new')->assertInertia(
+            fn (AssertableInertia $page) => $page->where('form.startedChatHref', null),
+        );
 
         $this->travel(1)->minute();
-        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), $earlier->id, DriverRun::hashOf('continued'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $agent->getKey(),
+                $earlier->id,
+                DriverRun::hashOf('continued'),
+                driver: StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.startedChatHref', route('chats.show', ['inbox' => $earlier->id])));

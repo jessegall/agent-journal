@@ -13,7 +13,6 @@ use App\Http\Menus\RecordMenu;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
@@ -36,7 +35,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
-        $message = $inboxes->createMessage($chat->inbox_id, CreateMessageData::from(['body' => 'Hello']));
+        $message = $inboxes->createMessage($chat->inbox_id, body: 'Hello');
 
         $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.delivery.state', MessageDelivery::Waiting->value)
@@ -46,7 +45,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($chat->agent_actor_id);
 
-        $this->asActor($agent, fn () => $inboxes->createReply($chat->inbox_id, new Some($message->id), CreateMessageData::from(['body' => 'Hi'])));
+        $this->asActor($agent, fn () => $inboxes->createReply($chat->inbox_id, new Some($message->id), body: 'Hi'));
 
         $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.delivery.state', MessageDelivery::Replied->value));
@@ -61,7 +60,10 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
         $this->assertNull($this->runWithoutItem($chat)['disabledReason']);
-        $this->assertSame(__('terminals.run_without.question'), $this->runWithoutItem($chat)['action']['page']['confirm']);
+        $this->assertSame(
+            __('terminals.run_without.question'),
+            $this->runWithoutItem($chat)['action']['page']['confirm'],
+        );
     }
 
     /**
@@ -87,6 +89,9 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
         $menu = $this->app->make(ContextMenuRegistry::class)->open($request)->get();
         $items = array_merge(...array_column($menu->toArray()['groups'], 'items'));
 
-        return array_find($items, static fn (array $item): bool => $item['label'] === __('terminals.run_without.label'));
+        return array_find(
+            $items,
+            static fn (array $item): bool => $item['label'] === __('terminals.run_without.label'),
+        );
     }
 }

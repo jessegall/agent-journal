@@ -13,11 +13,8 @@ use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
-use Domain\Skills\Data\CreateSkillData;
-use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Jobs\MarkSkillRead;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Skills\Resources\SkillResource;
@@ -64,7 +61,7 @@ final class RecordSkillReadingTest extends EngineTestCase
             $this->agent,
         ];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
     public function test_a_read_in_a_chat_run_is_marked_once_with_the_skill_s_name_and_opens_its_body(): void
@@ -94,7 +91,7 @@ final class RecordSkillReadingTest extends EngineTestCase
 
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
         $this->read($skill);
-        $this->domain(SkillsApi::class)->update($skill->id, UpdateSkillData::from(['body' => self::NEWER_BODY]));
+        $this->domain(SkillsApi::class)->update($skill->id, body: self::NEWER_BODY);
         $this->read($skill);
 
         File::deleteDirectory($root);
@@ -141,7 +138,9 @@ final class RecordSkillReadingTest extends EngineTestCase
         $this->read($skill);
 
         $this->assertDatabaseHas('skill_readers', ['skill_id' => $skill->id, 'actor_id' => $this->agent->getKey()]);
-        $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));
+        $this->get("/chats/{$this->chatId}")->assertInertia(
+            fn (AssertableInertia $page) => $page->has('entries.items', 0),
+        );
     }
 
     /**
@@ -149,11 +148,11 @@ final class RecordSkillReadingTest extends EngineTestCase
      */
     private function skill(string $body): SkillResource
     {
-        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => $body,
-        ]));
+        return $this->domain(SkillsApi::class)->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: $body,
+        );
     }
 
     /**
@@ -161,7 +160,10 @@ final class RecordSkillReadingTest extends EngineTestCase
      */
     private function read(SkillResource $skill): void
     {
-        $this->asActor($this->agent, fn () => JournalServer::tool(ReadSkillTool::class, ['skill' => $skill->id])->assertHasNoErrors());
+        $this->asActor(
+            $this->agent,
+            fn () => JournalServer::tool(ReadSkillTool::class, ['skill' => $skill->id])->assertHasNoErrors(),
+        );
     }
 
     /**

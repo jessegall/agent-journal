@@ -62,8 +62,21 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $runId = $this->startRun();
         $payload = ['tool_input' => ['token' => 'ghp_sample']];
-        $call = new HookCall('PreToolUse', $payload, ToolType::Journal, toolName: new Some('mcp__journal__integrations_create'), shellCall: None::create(), toolSummary: Some::create('Connect ghp_sample'));
-        $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, new HookResponse(HookDecision::Deny, Some::create('The token ghp_sample is wrong'))));
+        $call = new HookCall(
+            'PreToolUse',
+            $payload,
+            ToolType::Journal,
+            toolName: new Some('mcp__journal__integrations_create'),
+            shellCall: None::create(),
+            toolSummary: Some::create('Connect ghp_sample'),
+        );
+        $kept = $this->dispatch(
+            new RecordHookCallCommand(
+                $runId,
+                $call,
+                new HookResponse(HookDecision::Deny, Some::create('The token ghp_sample is wrong')),
+            ),
+        );
 
         $this->assertSame([], $kept->payload);
         $this->assertTrue($kept->detail->isEmpty());
@@ -75,7 +88,14 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $runId = $this->startRun();
         $payload = ['tool_input' => ['title' => 'Fix the socket']];
-        $call = new HookCall('PreToolUse', $payload, ToolType::Journal, toolName: new Some('mcp__journal__tasks_create'), shellCall: None::create(), toolSummary: Some::create('Fix the socket'));
+        $call = new HookCall(
+            'PreToolUse',
+            $payload,
+            ToolType::Journal,
+            toolName: new Some('mcp__journal__tasks_create'),
+            shellCall: None::create(),
+            toolSummary: Some::create('Fix the socket'),
+        );
         $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
         $this->assertSame($payload, $kept->payload);
@@ -127,6 +147,7 @@ final class RecordHookCallTest extends EngineTestCase
 
         $this->record($runId, 'UserPromptSubmit');
         $this->recordEvents();
+
         $this->dispatch(new StopDriverRunCommand($runId));
 
         $stopped = DriverRun::query()->findOrFail($runId);
@@ -166,7 +187,14 @@ final class RecordHookCallTest extends EngineTestCase
     private function startRun(DriverRunType $type = DriverRunType::Turn): string
     {
         $actorId = $this->actor()->getKey();
-        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, $type, workingFolder: None::create());
+        $command = new CreateDriverRunCommand(
+            $actorId,
+            'chat',
+            DriverRun::hashOf('token'),
+            StreamJsonDriver::class,
+            $type,
+            workingFolder: None::create(),
+        );
 
         return $this->dispatch($command)->id;
     }
@@ -191,7 +219,10 @@ final class RecordHookCallTest extends EngineTestCase
      */
     private function recordPayload(string $runId, string $name): void
     {
-        $recording = json_decode((string) file_get_contents(base_path('tests/Recordings/Hooks/claude-hooks.json')), true);
+        $recording = json_decode(
+            (string) file_get_contents(base_path('tests/Recordings/Hooks/claude-hooks.json')),
+            true,
+        );
         $call = new Claude\HookProtocol()->callOf($recording['payloads'][$name], None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));

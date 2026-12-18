@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Support;
 
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\Resources\ScriptTestRunResource;
@@ -43,10 +42,7 @@ trait SeedsScripts
      */
     protected function script(string $source = self::SOURCE): ScriptResource
     {
-        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Review',
-            'source' => $source,
-        ]));
+        return $this->domain(ScriptsApi::class)->create(name: 'Review', source: $source);
     }
 
     /**

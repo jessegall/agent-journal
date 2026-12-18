@@ -19,15 +19,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Domain\Skills\Data\CreateSkillData;
-use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
@@ -112,36 +109,43 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $skills = $this->domain(SkillsApi::class);
 
-        $edited = $skills->create(CreateSkillData::from([
-            'name' => 'Deploy',
-            'description' => 'Read before deploying.',
-            'body' => 'deploy-v1',
-        ]));
+        $edited = $skills->create(name: 'Deploy', description: 'Read before deploying.', body: 'deploy-v1');
 
-        $corrected = $skills->create(CreateSkillData::from([
-            'name' => 'Review',
-            'description' => 'Read before reviewing.',
-            'body' => 'review-v1',
-        ]));
+        $corrected = $skills->create(name: 'Review', description: 'Read before reviewing.', body: 'review-v1');
 
         $agent = $this->agentOnClaude();
         $installer = $this->app->make(AgentFileInstaller::class);
 
         $installer->install($agent, 0);
 
-        $this->asActor($agent, fn () => $skills->update($edited->id, UpdateSkillData::from(['body' => 'deploy-v2'])));
+        $this->asActor($agent, fn () => $skills->update($edited->id, body: 'deploy-v2'));
 
-        $skills->update($corrected->id, UpdateSkillData::from(['body' => 'review-v2']));
+        $skills->update($corrected->id, body: 'review-v2');
 
         $installer->install($agent, 0, PublicationMode::Automatically);
 
         $published = $this->app->make(PublishedFileReader::class);
-        $deployByItself = $this->bodyOf($published->read($agent->getKey(), PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md')));
-        $reviewByItself = $this->bodyOf($published->read($agent->getKey(), PublicationPath::of(PublicationRoot::ProgramHome, 'skills/review/SKILL.md')));
+        $deployByItself = $this->bodyOf(
+            $published->read(
+                $agent->getKey(),
+                PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md'),
+            ),
+        );
+        $reviewByItself = $this->bodyOf(
+            $published->read(
+                $agent->getKey(),
+                PublicationPath::of(PublicationRoot::ProgramHome, 'skills/review/SKILL.md'),
+            ),
+        );
 
         $installer->install($agent, 0);
 
-        $deployByHand = $this->bodyOf($published->read($agent->getKey(), PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md')));
+        $deployByHand = $this->bodyOf(
+            $published->read(
+                $agent->getKey(),
+                PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md'),
+            ),
+        );
 
         File::deleteDirectory($root);
 
@@ -160,17 +164,9 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $skills = $this->domain(SkillsApi::class);
 
-        $byAgent = $skills->create(CreateSkillData::from([
-            'name' => 'Deploy',
-            'description' => 'Read before deploying.',
-            'body' => 'deploy-v1',
-        ]));
+        $byAgent = $skills->create(name: 'Deploy', description: 'Read before deploying.', body: 'deploy-v1');
 
-        $byUser = $skills->create(CreateSkillData::from([
-            'name' => 'Review',
-            'description' => 'Read before reviewing.',
-            'body' => 'review-v1',
-        ]));
+        $byUser = $skills->create(name: 'Review', description: 'Read before reviewing.', body: 'review-v1');
 
         $agent = $this->agentOnClaude();
         $installer = $this->app->make(AgentFileInstaller::class);
@@ -225,12 +221,14 @@ final class SkillFileSourceTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $accountId, CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $accountId,
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         return $agent;
     }
@@ -257,11 +255,11 @@ final class SkillFileSourceTest extends EngineTestCase
      */
     private function skill(string $name): SkillResource
     {
-        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => $name,
-            'description' => 'Read before reviewing code.',
-            'body' => self::BODY,
-        ]));
+        return $this->domain(SkillsApi::class)->create(
+            name: $name,
+            description: 'Read before reviewing code.',
+            body: self::BODY,
+        );
     }
 
     /**
@@ -273,12 +271,14 @@ final class SkillFileSourceTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $accountId, CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $accountId,
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $project = $this->readyProject();
 

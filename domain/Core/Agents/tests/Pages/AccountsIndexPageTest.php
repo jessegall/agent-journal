@@ -21,7 +21,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\UsageData;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Inertia\Testing\AssertableInertia;
@@ -61,18 +60,35 @@ final class AccountsIndexPageTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agentActor, $accountId, CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agentActor,
+            $accountId,
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
-        $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page->missing('results.items.0.usageBar'));
+        $this->get('/accounts')->assertInertia(
+            fn (AssertableInertia $page) => $page->missing('results.items.0.usageBar'),
+        );
 
-        $command = new CreateDriverRunCommand($agentActor->getKey(), 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, DriverRunType::Turn, workingFolder: None::create());
+        $command = new CreateDriverRunCommand(
+            $agentActor->getKey(),
+            'chat',
+            DriverRun::hashOf('token'),
+            StreamJsonDriver::class,
+            DriverRunType::Turn,
+            workingFolder: None::create(),
+        );
         $runId = $this->dispatch($command)->id;
-        $call = new HookCall('PreToolUse', ['journal_context_percent' => 64], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            ['journal_context_percent' => 64],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 

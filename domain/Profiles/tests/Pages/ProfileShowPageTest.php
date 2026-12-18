@@ -49,22 +49,16 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateProfileData::from([
-            'name' => 'Writer',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Write.',
-            'access' => [
-                'tools' => [
-                    'read',
-                ],
-                'folders' => [
-                    'docs',
-                ],
+        $profile = $this->domain(
+            ProfilesApi::class,
+        )->create(name: 'Writer', program: 'claude', model: 'sonnet', brief: 'Write.', access: [
+            'tools' => [
+                'read',
+            ],
+            'folders' => [
+                'docs',
             ],
         ]);
-
-        $profile = $this->domain(ProfilesApi::class)->create($data);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.fields.3.value', 'Reading')
@@ -94,7 +88,9 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $profile = $this->profile();
 
-        $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])));
+        $this->dispatch(
+            new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])),
+        );
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('preview')
@@ -148,7 +144,7 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $actorId = $this->behindActor();
 
-        $this->dispatch(new CreateHiddenProfileCommand('checker', $this->values()));
+        $this->dispatch(new CreateHiddenProfileCommand('checker', CreateProfileData::from($this->values())));
 
         $this->domain(ProfilesApi::class)->addHiddenAgent('checker', $actorId);
 
@@ -197,20 +193,22 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesApi::class)->create($this->values());
+        return $this->domain(ProfilesApi::class)->create(...$this->values());
     }
 
     /**
      * The values of a profile with nothing but what it must have.
+     *
+     * @return array<string, string>
      */
-    private function values(): CreateProfileData
+    private function values(): array
     {
-        return CreateProfileData::from([
+        return [
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
-        ]);
+        ];
     }
 
     /**

@@ -10,12 +10,9 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Http\UploadedFile;
@@ -61,23 +58,22 @@ final class MessageTextWriterTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => $driver,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agentActor,
+            $this->accountId(),
+            name: 'Ada',
+            driver: $driver,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$this->actor(), $agentActor]);
+        $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $agentActor]);
         $file = UploadedFile::fake()->create('plan.pdf', 2, 'application/pdf');
 
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from([
-            'body' => 'Read this.',
-            'files' => [
-                $file,
-            ],
-        ]));
+        $message = $inboxes->createMessage($inbox->id, body: 'Read this.', files: [
+            $file,
+        ]);
 
         $messages = $inboxes->messagesOf($inbox->id, [$message->id]);
         $upload = $inboxes->uploadsOfMessage($inbox->id, $message->id)->firstOrFail();

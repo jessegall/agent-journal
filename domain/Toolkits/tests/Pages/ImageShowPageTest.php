@@ -8,7 +8,6 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -167,11 +166,16 @@ final class ImageShowPageTest extends EngineTestCase
 
     public function test_the_image_takes_the_whole_page_with_every_toolkit_to_add_beside_it(): void
     {
-        $this->get(route('toolkits.images.show', $this->profile->id))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('toolkits.images.show', $this->profile->id),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.isListHidden', true)
             ->missing('frame.phoneTabs')
             ->where('addable.newToolkit.dialog', 'toolkits.create')
-            ->where('addable.items', static fn ($items): bool => collect($items)->pluck('block.key')->contains('demo-kit')));
+            ->where(
+                'addable.items',
+                static fn ($items): bool => collect($items)->pluck('block.key')->contains('demo-kit'),
+            ));
     }
 
     public function test_two_toolkits_with_different_programs_under_one_name_cannot_be_saved(): void
@@ -200,7 +204,9 @@ final class ImageShowPageTest extends EngineTestCase
     {
         $this->saveKits($this->profile, 0, ['demo-kit@1']);
 
-        $actions = $this->get(route('toolkits.images.show', $this->profile->id))->inertiaProps('image.actions.menu.actions');
+        $actions = $this->get(
+            route('toolkits.images.show', $this->profile->id),
+        )->inertiaProps('image.actions.menu.actions');
 
         $this->assertSame(route('profiles.show', $this->profile->id), $actions[0]['href']);
         $this->assertTrue($actions[1]['isDangerous']);
@@ -214,12 +220,13 @@ final class ImageShowPageTest extends EngineTestCase
 
     public function test_a_hidden_profile_has_no_image_page(): void
     {
-        $hidden = $this->domain(ProfilesApi::class)->createHidden('toolkits.try', CreateProfileData::from([
-            'name' => 'Hidden',
-            'program' => 'claude',
-            'model' => 'haiku',
-            'brief' => 'Try the image.',
-        ]));
+        $hidden = $this->domain(ProfilesApi::class)->createHidden(
+            'toolkits.try',
+            name: 'Hidden',
+            program: 'claude',
+            model: 'haiku',
+            brief: 'Try the image.',
+        );
 
         $this->withExceptionHandling()->get(route('toolkits.images.show', $hidden->id))->assertNotFound();
     }

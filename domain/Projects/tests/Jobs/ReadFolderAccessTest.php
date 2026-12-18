@@ -41,9 +41,12 @@ final class ReadFolderAccessTest extends EngineTestCase
         $this->read();
 
         $this->assertSame(ProjectStorageStatus::NotChecked, $given->fresh()->status);
-        Bus::assertDispatched(InspectFolder::class, static fn (InspectFolder $job): bool => $job->storageId === $given->id);
+        Bus::assertDispatched(
+            InspectFolder::class,
+            static fn (InspectFolder $job): bool => $job->storageId === $given->id,
+        );
         $this->assertSame(ProjectStorageStatus::Refused, $refused->fresh()->status);
-        $this->assertSame(self::REFUSAL, $refused->fresh()->note);
+        $this->assertSame(self::REFUSAL, $refused->fresh()->note->get());
     }
 
     public function test_a_folder_the_server_waits_with_says_so_and_keeps_waiting(): void
@@ -58,7 +61,7 @@ final class ReadFolderAccessTest extends EngineTestCase
         $this->read();
 
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->fresh()->status);
-        $this->assertSame(__('projects.access.waiting_for_agents'), $storage->fresh()->note);
+        $this->assertSame(__('projects.access.waiting_for_agents'), $storage->fresh()->note->get());
     }
 
     public function test_the_script_s_files_are_read_once_however_many_folders_wait(): void

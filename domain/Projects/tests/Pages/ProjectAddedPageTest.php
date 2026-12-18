@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\AddProject\ProjectAddedPage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\ProjectsApi;
@@ -26,12 +26,9 @@ final class ProjectAddedPageTest extends EngineTestCase
 
         $projects = $this->domain(ProjectsApi::class);
 
-        $projects->create(CreateProjectData::from(['name' => 'Atlas', 'folder' => '/Users/someone/projects/atlas']));
+        $projects->create(name: 'Atlas', folder: new Some('/Users/someone/projects/atlas'));
 
-        $borealis = $projects->create(CreateProjectData::from([
-            'name' => 'Borealis',
-            'folder' => '/Users/someone/projects/borealis',
-        ]));
+        $borealis = $projects->create(name: 'Borealis', folder: new Some('/Users/someone/projects/borealis'));
 
         $this->get(route('projects.add.connected'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('dialog/Index')

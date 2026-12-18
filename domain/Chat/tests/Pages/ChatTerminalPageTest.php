@@ -21,7 +21,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\ChatTerminalPrompt;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
@@ -58,7 +57,14 @@ final class ChatTerminalPageTest extends EngineTestCase
 
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => "a.txt\n", 'stderr' => '']);
 
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: new Some('rm -rf /'));
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: new Some('rm -rf /'),
+        );
         $response = new HookResponse(HookDecision::Deny, new Some('Not allowed.'));
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, $response));
@@ -104,7 +110,7 @@ final class ChatTerminalPageTest extends EngineTestCase
     private function chatWithRun(): array
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         return [
             $chat->id,

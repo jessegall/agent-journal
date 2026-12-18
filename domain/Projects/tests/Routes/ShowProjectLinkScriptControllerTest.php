@@ -10,7 +10,6 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\MockServer;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -97,7 +96,10 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $linkAddress = $journal->address().'/link';
 
-        File::put("{$home}/link.sh", $this->scriptFor($linkAddress, 'http://journal.test', "file://{$home}/repository"));
+        File::put(
+            "{$home}/link.sh",
+            $this->scriptFor($linkAddress, 'http://journal.test', "file://{$home}/repository"),
+        );
 
         $result = Process::path($folder)
             ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
@@ -426,7 +428,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $actor = $this->actor();
         $projects = $this->domain(ProjectsApi::class);
 
-        $created = $projects->create(CreateProjectData::from(['name' => 'Journal', 'folder' => '/projects/journal']));
+        $created = $projects->create(name: 'Journal', folder: new Some('/projects/journal'));
 
         $projects->createLink($created->id);
 

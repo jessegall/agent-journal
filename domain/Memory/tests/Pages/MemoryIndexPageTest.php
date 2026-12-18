@@ -7,7 +7,6 @@ namespace Domain\Memory\Tests\Pages;
 use App\Engine\Domains\Navigation;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\MemoryDomain;
@@ -34,10 +33,7 @@ final class MemoryIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
-            'text' => 'Run only the domain tests.',
-            'weight' => 9,
-        ]));
+        return $this->domain(MemoryApi::class)->create(text: 'Run only the domain tests.', weight: 9);
     }
 
     public function test_only_agents_write_memories_so_the_page_offers_no_new_one_and_no_menu_leads_to_it(): void

@@ -7,7 +7,6 @@ namespace Domain\Memory\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\IndexMemoriesTool;
 use Domain\Memory\MemoryApi;
 
@@ -36,6 +35,6 @@ final class IndexMemoriesToolTest extends EngineTestCase
      */
     private function remember(string $text, int $weight): void
     {
-        $this->domain(MemoryApi::class)->create(CreateMemoryData::from(['text' => $text, 'weight' => $weight]));
+        $this->domain(MemoryApi::class)->create(text: $text, weight: $weight);
     }
 }

@@ -6,12 +6,12 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Jobs\DockNewProject;
 use Domain\Projects\ProjectsApi;
 
@@ -46,10 +46,10 @@ final class DockNewProjectTest extends EngineTestCase
      */
     private function createProject(): void
     {
-        $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/Users/someone/projects/agent-journal',
-        ]));
+        $this->domain(ProjectsApi::class)->create(
+            name: 'Journal',
+            folder: new Some('/Users/someone/projects/agent-journal'),
+        );
     }
 
     /**

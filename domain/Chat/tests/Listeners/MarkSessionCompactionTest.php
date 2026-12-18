@@ -12,7 +12,6 @@ use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkSessionCompaction;
 use Domain\Chat\Support\MarkRegistry;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -52,7 +51,7 @@ final class MarkSessionCompactionTest extends EngineTestCase
      */
     private function chat(): string
     {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()])->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
     }
 
     /**
@@ -64,7 +63,12 @@ final class MarkSessionCompactionTest extends EngineTestCase
         $run = $this->workInRun($this->current()->actor(), $chatId);
         $origin = RunOrigin::of($run);
 
-        $this->app->make(PreparedStartRegistry::class)->keep($origin, self::HOOK_ID, None::create(), $isAfterCompaction);
+        $this->app->make(PreparedStartRegistry::class)->keep(
+            $origin,
+            self::HOOK_ID,
+            None::create(),
+            $isAfterCompaction,
+        );
 
         return $origin;
     }

@@ -7,7 +7,6 @@ namespace Domain\Questions\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Events\QuestionDeleted;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
@@ -31,9 +30,6 @@ final class DeleteQuestionTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
-            'title' => 'Which database?',
-            'context' => 'Postgres or SQLite.',
-        ]));
+        return $this->domain(QuestionsApi::class)->create(title: 'Which database?', context: 'Postgres or SQLite.');
     }
 }

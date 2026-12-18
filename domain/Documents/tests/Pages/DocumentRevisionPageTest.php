@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentRevisionPage;
 use Inertia\Testing\AssertableInertia;
@@ -25,13 +24,9 @@ final class DocumentRevisionPageTest extends EngineTestCase
         $actor = $this->actor();
         $documents = $this->domain(DocumentsApi::class);
 
-        $document = $documents->create(CreateDocumentData::from([
-            'title' => 'Plan',
-            'abstract' => 'What we do next.',
-            'body' => self::FIRST_TEXT,
-        ]));
+        $document = $documents->create(title: 'Plan', abstract: new Some('What we do next.'), body: self::FIRST_TEXT);
 
-        $documents->update($document->id, UpdateDocumentData::from(['body' => self::SECOND_TEXT]));
+        $documents->update($document->id, body: self::SECOND_TEXT);
 
         $first = route('documents.revision', ['document' => $document->id, 'revision' => 1]);
         $name = $this->app->make(ActorNameReader::class)->nameOf($actor->getKey());
@@ -54,11 +49,11 @@ final class DocumentRevisionPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Plan',
-            'abstract' => 'What we do next.',
-            'body' => self::FIRST_TEXT,
-        ]));
+        $document = $this->domain(DocumentsApi::class)->create(
+            title: 'Plan',
+            abstract: new Some('What we do next.'),
+            body: self::FIRST_TEXT,
+        );
 
         $this->withExceptionHandling()->get(route('documents.revision', ['document' => $document->id, 'revision' => 9]))
             ->assertNotFound();

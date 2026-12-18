@@ -9,21 +9,16 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\CurrentRun;
-use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\AssignmentData;
-use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Dispatch\Data\DispatchAgentData;
 use Domain\Dispatch\Data\DispatchedAgentData;
 use Domain\Dispatch\Exceptions\DispatchRefused;
 use Domain\Profiles\ProfilesApi;
 use Domain\Projects\ProjectsApi;
-use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Profiles\Resources\ProfileResource;
 
 #[Handles(DispatchAgentCommand::class)]
 final readonly class DispatchAgentHandler extends CommandHandler
@@ -48,9 +43,19 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $this->profiles->requireJournalDispatch($actor->getKey());
 
-        $request = $this->requestOf($origin, $command->profileId, $data);
+        $modeKey = $data->modeKey();
+        $key = $data->key();
+        $earlierAssignment = $this->agents->previousAssignment(
+            $actor->getKey(),
+            $origin,
+            $command->profileId,
+            $data->name,
+            $data->work,
+            $modeKey,
+            $key,
+        );
 
-        foreach ($this->agents->previousAssignment($actor->getKey(), $request) as $earlier) {
+        foreach ($earlierAssignment as $earlier) {
             return $this->receiptOf($earlier, $parent);
         }
 
@@ -62,16 +67,32 @@ final readonly class DispatchAgentHandler extends CommandHandler
             ->newestFirst()
             ->option()
             ->getOrThrow(DispatchRefused::noAccount());
-
-        $start = StartConversationData::from(['label' => $data->name, 'agent' => $this->agentOf($profile, $data)]);
-        $conversation = $this->agents->startConversation($account->id, $start);
+        $conversation = $this->agents->startConversation(
+            $account->id,
+            label: $data->name,
+            driver: $profile->program->agentDriver(),
+            model: $profile->model,
+            effort: $profile->effort,
+            name: $data->name,
+        );
         $childActorId = $conversation->agentActorId;
 
         $this->profiles->addAgent($profile->id, $childActorId);
 
-        $brief = $this->inboxes->createMessage($conversation->inboxId, $request->message);
+        $brief = $this->inboxes->createMessage($conversation->inboxId, $data->work);
 
-        $this->agents->assignSubagent($actor->getKey(), $childActorId, $conversation->inboxId, $brief->id, $request);
+        $this->agents->assignSubagent(
+            $actor->getKey(),
+            $childActorId,
+            $conversation->inboxId,
+            $brief->id,
+            $origin,
+            $command->profileId,
+            $data->name,
+            $data->work,
+            $modeKey,
+            $key,
+        );
 
         $checkout = $this->projects->createSubagentCheckout(
             $origin->runId,
@@ -87,23 +108,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * The request the parent's run made, which a retry with the same inputs or key matches.
-     */
-    private function requestOf(RunOrigin $origin, string $profileId, DispatchAgentData $data): AssignmentData
-    {
-        $modeKey = $data->modeKey();
-
-        return AssignmentData::forRequest(
-            $origin,
-            $profileId,
-            $data->name,
-            $data->work,
-            $modeKey,
-            $data->key(),
-        );
-    }
-
-    /**
      * The receipt of an earlier dispatch of the same request, refused once its subagent or its folder is gone.
      */
     private function receiptOf(AgentAssignmentResource $earlier, AgentResource $parent): DispatchedAgentData
@@ -114,18 +118,5 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $child = $this->agents->forActor($childActor)->getOrThrow($gone);
 
         return DispatchedAgentData::ofEarlier($child, $parent, $checkout, $earlier->inboxId);
-    }
-
-    /**
-     * The new agent on the profile's driver, model and effort, with the name the parent gave.
-     */
-    private function agentOf(ProfileResource $profile, DispatchAgentData $data): CreateAgentData
-    {
-        return CreateAgentData::from([
-            'name' => $data->name,
-            'driver' => $profile->program->agentDriver()::key(),
-            'model' => $profile->model,
-            'effort' => $profile->effort,
-        ]);
     }
 }

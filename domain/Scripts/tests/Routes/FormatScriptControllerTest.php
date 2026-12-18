@@ -6,7 +6,6 @@ namespace Domain\Scripts\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\FormatScriptController;
 use Domain\Scripts\Language\ScriptFormatter;
 use Domain\Scripts\ScriptsApi;
@@ -18,10 +17,10 @@ final class FormatScriptControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Format',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(
+            name: 'Format',
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
 
         $typed = "ON StopRequested AS hook\n  STOP\nEND\nUSE Journal.Agents.Hooks\n";
 

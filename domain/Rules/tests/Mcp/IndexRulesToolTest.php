@@ -7,7 +7,6 @@ namespace Domain\Rules\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Mcp\Tools\IndexRulesTool;
 use Domain\Rules\RulesApi;
 
@@ -22,7 +21,7 @@ final class IndexRulesToolTest extends EngineTestCase
             'Speed',
             'Plainness',
         ] as $text) {
-            $this->domain(RulesApi::class)->create(CreateRuleData::from(['text' => $text]));
+            $this->domain(RulesApi::class)->create(text: $text);
         }
 
         JournalServer::tool(IndexRulesTool::class, ['page_size' => 1])

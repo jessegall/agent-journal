@@ -12,7 +12,6 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 
 #[EngineTest(ActorProgramReader::class)]
 final class ActorProgramReaderTest extends EngineTestCase
@@ -23,12 +22,14 @@ final class ActorProgramReaderTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $reader = $this->app->make(ActorProgramReader::class);
 
@@ -45,17 +46,15 @@ final class ActorProgramReaderTest extends EngineTestCase
         $onMachine = $actors->findOrFail($actors->create()->id);
         $agents = $this->domain(AgentsApi::class);
 
-        $agents->create($inContainer, $this->accountId(), CreateAgentData::from([
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agents->create(
+            $inContainer,
+            $this->accountId(),
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
-        $agents->create($onMachine, $this->accountId(), CreateAgentData::from([
-            'driver' => TerminalDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agents->create($onMachine, $this->accountId(), driver: TerminalDriver::class, model: 'haiku', effort: 'low');
 
         $reader = $this->app->make(ActorProgramReader::class);
 

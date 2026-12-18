@@ -7,8 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[CommandTest(ReadMessagesCommand::class)]
@@ -19,8 +17,8 @@ final class ReadMessagesTest extends EngineTestCase
         $writer = $this->newActor();
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer, $reader]);
-        $write = fn (string $body) => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => $body]));
+        $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
+        $write = fn (string $body) => $inboxes->createMessage($inbox->id, body: $body);
 
         $first = $this->asActor($writer, fn () => $write('First'));
         $second = $this->asActor($writer, fn () => $write('Second'));
@@ -37,8 +35,8 @@ final class ReadMessagesTest extends EngineTestCase
         $this->actor();
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer]);
-        $message = $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Open'])));
+        $inbox = $inboxes->create(label: 'Team', members: [$writer]);
+        $message = $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, body: 'Open'));
 
         $this->dispatch(new ReadMessagesCommand($inbox->id, [$message->id]));
 

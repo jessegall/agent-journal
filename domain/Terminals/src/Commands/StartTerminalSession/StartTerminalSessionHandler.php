@@ -21,7 +21,6 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Chat\ChatApi;
-use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
@@ -97,14 +96,16 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
         $subject = RecordReference::to(Project::class, $command->projectId);
 
-        $chatData = CreateChatData::from([
-            'label' => $command->data->name,
-            'model' => $command->data->model,
-            'effort' => $command->data->effort,
-            'driver' => $command->data->driver,
-        ]);
-
-        $inboxId = $this->chats->createChat($accountId, $chatData, None::create(), None::create(), new Some($subject));
+        $inboxId = $this->chats->createChat(
+            $accountId,
+            label: $command->data->name,
+            model: $command->data->model,
+            effort: $command->data->effort,
+            driver: $command->data->driver,
+            projectId: None::create(),
+            profileId: None::create(),
+            subject: new Some($subject),
+        );
         $agentActorId = $this->agentOf($inboxId);
 
         $createdRun = $this->commands->dispatch(new CreateDriverRunCommand(

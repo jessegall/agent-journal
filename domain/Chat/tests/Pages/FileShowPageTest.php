@@ -9,7 +9,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -126,7 +125,10 @@ final class FileShowPageTest extends EngineTestCase
         $notes = $this->upload($chat, UploadedFile::fake()->createWithContent('notes.md', 'Hello'));
         $delete = route('chats.uploads.delete', [$chat->id, $notes->id]);
         $menu = $this->get(route('files.show', $notes->id))->inertiaProps('reader.menu.groups');
-        $deleteItem = array_find(array_merge(...array_column($menu, 'items')), static fn (array $item): bool => ($item['action']['page']['href'] ?? null) === $delete);
+        $deleteItem = array_find(
+            array_merge(...array_column($menu, 'items')),
+            static fn (array $item): bool => ($item['action']['page']['href'] ?? null) === $delete,
+        );
 
         $this->assertSame(__('chat.file_actions.delete_confirm'), $deleteItem['action']['page']['confirm']);
 
@@ -144,8 +146,8 @@ final class FileShowPageTest extends EngineTestCase
 
         $stranger = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $elsewhere = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$stranger]);
-        $shared = CreateUploadData::from(['file' => UploadedFile::fake()->create('shared.txt', 1)]);
+        $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
+        $shared = UploadedFile::fake()->create('shared.txt', 1);
         $upload = $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $shared));
 
         $this->get(route('files.show', $upload->id))->assertOk();
@@ -159,7 +161,7 @@ final class FileShowPageTest extends EngineTestCase
     {
         $viewer = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer]);
     }
 
     /**

@@ -11,7 +11,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +31,7 @@ final class MarkStoppedRunTest extends EngineTestCase
         parent::setUp();
 
         $this->user = $this->actor();
-        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->user])->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->user])->id;
     }
 
     public function test_a_chat_run_requested_to_stop_draws_a_stopped_mark(): void
@@ -40,7 +39,9 @@ final class MarkStoppedRunTest extends EngineTestCase
         $actorId = $this->user->getKey();
         $runId = $this->startChatRun($this->user, $this->chatId);
 
-        $this->app->make(Dispatcher::class)->dispatch(new DriverRunStopRequested($runId, $actorId, "inbox:{$this->chatId}"));
+        $this->app->make(Dispatcher::class)->dispatch(
+            new DriverRunStopRequested($runId, $actorId, "inbox:{$this->chatId}"),
+        );
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $this->chatId,
@@ -58,14 +59,22 @@ final class MarkStoppedRunTest extends EngineTestCase
         $events->dispatch(new DriverRunStopRequested($runId, $actorId, "inbox:{$this->chatId}"));
         $events->dispatch(new DriverRunStopRequested($runId, $actorId, "inbox:{$this->chatId}"));
 
-        $this->assertSame(1, DB::table('chat_marks')->where('inbox_id', $this->chatId)->where('mark_key', MarkRegistry::STOPPED)->count());
+        $this->assertSame(
+            1,
+            DB::table('chat_marks')
+                ->where('inbox_id', $this->chatId)
+                ->where('mark_key', MarkRegistry::STOPPED)
+                ->count(),
+        );
     }
 
     public function test_a_stop_of_a_run_the_journal_does_not_know_draws_no_mark(): void
     {
         $actorId = $this->user->getKey();
 
-        $this->app->make(Dispatcher::class)->dispatch(new DriverRunStopRequested('run', $actorId, "inbox:{$this->chatId}"));
+        $this->app->make(Dispatcher::class)->dispatch(
+            new DriverRunStopRequested('run', $actorId, "inbox:{$this->chatId}"),
+        );
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
     }

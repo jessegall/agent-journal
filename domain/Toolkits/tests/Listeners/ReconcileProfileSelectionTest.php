@@ -6,7 +6,6 @@ namespace Domain\Toolkits\Tests\Listeners;
 
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
@@ -42,7 +41,7 @@ final class ReconcileProfileSelectionTest extends EngineTestCase
 
         Queue::fake();
 
-        $this->domain(ProfilesApi::class)->update($profile->id, UpdateProfileData::from(['brief' => 'Review the work.']));
+        $this->domain(ProfilesApi::class)->update($profile->id, brief: 'Review the work.');
 
         $this->assertNotRaised(ToolkitSelectionChanged::class);
         $this->assertCount(1, $this->buildsOf($profile));
@@ -74,12 +73,12 @@ final class ReconcileProfileSelectionTest extends EngineTestCase
 
         Queue::fake();
 
-        $this->domain(ProfilesApi::class)->update($profile->id, UpdateProfileData::from([
-            'program' => 'codex',
-            'model' => 'gpt-6-luna',
-        ]));
+        $this->domain(ProfilesApi::class)->update($profile->id, program: 'codex', model: 'gpt-6-luna');
 
-        Queue::assertPushed(ObserveToolkitTarget::class, static fn (ObserveToolkitTarget $job): bool => $job->providerKey === 'codex');
+        Queue::assertPushed(
+            ObserveToolkitTarget::class,
+            static fn (ObserveToolkitTarget $job): bool => $job->providerKey === 'codex',
+        );
         $this->assertSame('codex', $this->selectionOf($profile)->last_provider->get());
     }
 }

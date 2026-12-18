@@ -13,11 +13,9 @@ use App\Engine\Testing\NamedHostResolver;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
-use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
-use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\IntegrationsApi;
@@ -25,7 +23,6 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Support\IntegrationManifestReader;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Filesystem\Filesystem;
@@ -126,7 +123,9 @@ trait SeedsIntegrations
                     'updated_at' => '2026-11-20T08:30:00Z',
                 ],
             ]),
-            'api.github.com/repos/'.self::READABLE_REPOSITORY.'/commits/'.self::READABLE_BRANCH => Http::response(['sha' => self::READABLE_COMMIT]),
+            'api.github.com/repos/'.self::READABLE_REPOSITORY.'/commits/'.self::READABLE_BRANCH => Http::response(
+                ['sha' => self::READABLE_COMMIT],
+            ),
             'api.github.com/repos/'.self::READABLE_REPOSITORY => Http::response([
                 'full_name' => self::READABLE_REPOSITORY,
                 'default_branch' => self::READABLE_BRANCH,
@@ -160,7 +159,7 @@ trait SeedsIntegrations
     {
         $this->agentsDisk();
 
-        $created = $this->domain(ProjectsApi::class)->create(CreateProjectData::newRepository('Garden planner'));
+        $created = $this->domain(ProjectsApi::class)->create(name: 'Garden planner', startsRepository: true);
 
         return $this->domain(ProjectsApi::class)->findOrFail($created->id);
     }
@@ -171,7 +170,10 @@ trait SeedsIntegrations
     protected function fakeLinear(): void
     {
         Http::fake([
-            'api.linear.app/graphql' => static fn (Request $request) => str_contains((string) $request['query'], 'viewer')
+            'api.linear.app/graphql' => static fn (Request $request) => str_contains(
+                (string) $request['query'],
+                'viewer',
+            )
                 ? Http::response(['data' => ['viewer' => ['id' => 'lin-7', 'name' => self::LINEAR_LOGIN]]])
                 : Http::response(['data' => ['issues' => ['nodes' => [[
                     'title' => 'Sign in',
@@ -211,9 +213,10 @@ trait SeedsIntegrations
      */
     protected function waitingAccount(Actor $actor): IntegrationAccountResource
     {
-        $data = new CreateIntegrationAccountData(IntegrationManifestData::GITHUB, None::create());
-
-        return $this->asActor($actor, fn () => $this->domain(IntegrationsApi::class)->create($data));
+        return $this->asActor(
+            $actor,
+            fn () => $this->domain(IntegrationsApi::class)->create(IntegrationManifestData::GITHUB, None::create()),
+        );
     }
 
     /**
@@ -223,9 +226,8 @@ trait SeedsIntegrations
     {
         $waiting = $this->waitingAccount($actor);
         $code = $this->codeOf($waiting->id);
-        $data = UpdateIntegrationAccountData::from(['code' => $code, 'token' => self::FAKE_TOKEN]);
 
-        return $this->domain(IntegrationsApi::class)->update($waiting->id, $data);
+        return $this->domain(IntegrationsApi::class)->update($waiting->id, code: $code, token: self::FAKE_TOKEN);
     }
 
     /**
@@ -275,7 +277,10 @@ trait SeedsIntegrations
 
         $files->ensureDirectoryExists($folder);
 
-        $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry($this->app->make(IntegrationManifestReader::class), $folder));
+        $this->app->instance(
+            IntegrationRegistry::class,
+            new IntegrationRegistry($this->app->make(IntegrationManifestReader::class), $folder),
+        );
 
         $this->beforeApplicationDestroyed(static fn (): bool => $files->deleteDirectory($folder));
     }

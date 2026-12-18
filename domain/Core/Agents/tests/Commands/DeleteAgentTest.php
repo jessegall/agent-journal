@@ -15,7 +15,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -30,12 +29,14 @@ final class DeleteAgentTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $this->recordEvents();
 
@@ -43,7 +44,10 @@ final class DeleteAgentTest extends EngineTestCase
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
         $this->assertTrue($this->domain(ActorsApi::class)->find($participant->getKey())->isDefined());
-        $this->assertRaised(AgentDeleted::class, fn (AgentDeleted $event) => $event->actorId === $participant->getKey());
+        $this->assertRaised(
+            AgentDeleted::class,
+            fn (AgentDeleted $event) => $event->actorId === $participant->getKey(),
+        );
         $this->assertDatabaseHas('actor_frames', ['actor_id' => $participant->getKey()]);
     }
 
@@ -85,15 +89,24 @@ final class DeleteAgentTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => TerminalDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: TerminalDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $token = DriverRun::hashOf('terminal-token');
-        $run = new CreateDriverRunCommand($participant->getKey(), 'chat', $token, TerminalDriver::class, DriverRunType::Terminal, workingFolder: None::create());
+        $run = new CreateDriverRunCommand(
+            $participant->getKey(),
+            'chat',
+            $token,
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+            workingFolder: None::create(),
+        );
 
         $this->dispatch($run);
 

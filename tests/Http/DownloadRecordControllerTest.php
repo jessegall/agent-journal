@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Records\DownloadRecordController;
-use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 
@@ -31,11 +31,11 @@ final class DownloadRecordControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Release notes',
-            'abstract' => 'What changed.',
-            'body' => 'Changelog',
-        ]));
+        $document = $this->domain(DocumentsApi::class)->create(
+            title: 'Release notes',
+            abstract: new Some('What changed.'),
+            body: new Some('Changelog'),
+        );
 
         $response = $this->get(route('records.download', ['type' => 'document', 'id' => $document->id]));
 

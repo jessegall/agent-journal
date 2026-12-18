@@ -7,8 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
@@ -21,8 +19,8 @@ final class AddMessageReactionTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
         $data = MessageReactionData::from(Reaction::ThumbsUp);
 
         $this->recordEvents();
@@ -39,12 +37,15 @@ final class AddMessageReactionTest extends EngineTestCase
         $writer = $this->actor();
         $reader = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer, $reader]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
         $data = MessageReactionData::from(Reaction::ThumbsUp);
 
         $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data));
-        $this->asActor($reader, fn () => $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data)));
+        $this->asActor(
+            $reader,
+            fn () => $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data)),
+        );
 
         $this->assertDatabaseCount('message_receipts', 1);
         $this->assertDatabaseMissing('message_receipts', ['actor_id' => $reader->getKey(), 'answered_at' => null]);

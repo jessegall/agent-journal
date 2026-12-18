@@ -14,6 +14,7 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Comments domain.
@@ -31,7 +32,7 @@ final readonly class CommentsApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Comment::findById($id)->map(static fn(Comment $comment): CommentResource => $comment->asResource());
+        return Comment::findById($id)->map(static fn (Comment $comment): CommentResource => $comment->asResource());
     }
 
     /**
@@ -43,20 +44,26 @@ final readonly class CommentsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
-
     /**
      * Creates the comment.
      */
-    public function create(CreateCommentData $data): CommentResource
+    public function create(string $text, string $record): CommentResource
     {
+        $data = CreateCommentData::from(['text' => $text, 'record' => $record]);
+
         return $this->commands->dispatch(new CreateCommentCommand($data));
     }
 
     /**
      * Updates the comment.
      */
-    public function update(string $commentId, UpdateCommentData $data): CommentResource
-    {
+    public function update(
+        string $commentId,
+        string|Optional $text = new Optional(),
+        string|Optional $record = new Optional(),
+    ): CommentResource {
+        $data = UpdateCommentData::from(['text' => $text, 'record' => $record]);
+
         return $this->commands->dispatch(new UpdateCommentCommand($commentId, $data));
     }
 

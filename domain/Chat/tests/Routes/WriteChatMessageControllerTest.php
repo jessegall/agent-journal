@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
@@ -26,7 +25,9 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $chat = $this->chat();
         $actor = $this->app->make(CurrentActor::class)->actor();
 
-        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'Hello'])->assertRedirect("/chats/{$chat->id}");
+        $this->from("/chats/{$chat->id}")
+            ->post("/chats/{$chat->id}/messages", ['body' => 'Hello'])
+            ->assertRedirect("/chats/{$chat->id}");
 
         $this->assertSame(['Hello'], $this->bodiesWrittenBy($chat->id, $actor->getKey()));
     }
@@ -47,7 +48,9 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $page = $this->get("/chats/{$chat->id}");
 
-        $page->assertInertia(fn (AssertableInertia $show) => $show->where('entries.items.0.attachments.0.name', 'notes.txt'));
+        $page->assertInertia(
+            fn (AssertableInertia $show) => $show->where('entries.items.0.attachments.0.name', 'notes.txt'),
+        );
 
         $href = $page->inertiaProps('entries.items.0.attachments.0.href');
 
@@ -79,7 +82,9 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => ''])->assertSessionHasErrors('body');
+        $this->from("/chats/{$chat->id}")
+            ->post("/chats/{$chat->id}/messages", ['body' => ''])
+            ->assertSessionHasErrors('body');
     }
 
     public function test_a_reply_replies_the_message_it_names(): void
@@ -104,6 +109,6 @@ final class WriteChatMessageControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
     }
 }

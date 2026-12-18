@@ -7,8 +7,6 @@ namespace Domain\Chat\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Inertia\Testing\AssertableInertia;
@@ -34,10 +32,10 @@ final class ChatsIndexPageTest extends EngineTestCase
         $different = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$different, $viewer]);
+        $chat = $inboxes->create(label: 'Talk', members: [$different, $viewer]);
 
-        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'One'])));
-        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Two'])));
+        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, body: 'One'));
+        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, body: 'Two'));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $chat->id)
@@ -49,6 +47,6 @@ final class ChatsIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
     }
 }

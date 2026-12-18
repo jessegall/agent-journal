@@ -10,7 +10,6 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Commands\CreateSubagentCheckout\CreateSubagentCheckoutCommand;
 use Domain\Projects\Data\CreateSubagentCheckoutData;
@@ -109,7 +108,7 @@ final class CreateSubagentCheckoutTest extends EngineTestCase
      */
     private function assignmentInbox(Actor $child): string
     {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Ada']), [$child])->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Ada', members: [$child])->id;
     }
 
     /**

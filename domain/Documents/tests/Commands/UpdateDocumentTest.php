@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Enums\DocumentStatus;
@@ -27,7 +27,12 @@ final class UpdateDocumentTest extends EngineTestCase
 
         $this->actor();
 
-        $updated = $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED])));
+        $updated = $this->dispatch(
+            new UpdateDocumentCommand(
+                $document->id,
+                UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]),
+            ),
+        );
 
         $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT_REVISED, $updated->body->get());
         $this->assertRaised(DocumentUpdated::class);
@@ -56,10 +61,10 @@ final class UpdateDocumentTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Domain blueprint',
-            'abstract' => 'How every domain is built.',
-            'body' => '# Domain blueprint',
-        ]));
+        return $this->domain(DocumentsApi::class)->create(
+            title: 'Domain blueprint',
+            abstract: new Some('How every domain is built.'),
+            body: new Some('# Domain blueprint'),
+        );
     }
 }

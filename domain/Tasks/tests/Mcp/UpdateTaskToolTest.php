@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
@@ -40,9 +40,6 @@ final class UpdateTaskToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => self::SAMPLE_FIX_THE_SOCKET,
-            'brief' => 'It drops.',
-        ]));
+        return $this->domain(TasksApi::class)->create(title: self::SAMPLE_FIX_THE_SOCKET, brief: new Some('It drops.'));
     }
 }

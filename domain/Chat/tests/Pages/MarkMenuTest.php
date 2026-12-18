@@ -19,7 +19,6 @@ use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\InboxesApi;
 
@@ -34,7 +33,7 @@ final class MarkMenuTest extends EngineTestCase
     public function test_a_mark_copies_the_line_it_shows(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Reading']);
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
@@ -48,7 +47,7 @@ final class MarkMenuTest extends EngineTestCase
     public function test_an_old_mark_of_a_known_tool_reads_and_copies_as_the_tool_s_words(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $mark = $this->markOf($chat->id, ChatMarkType::Using, 'Read');
 
         $words = $this->app->make(ToolLabelReader::class)->labelOf('Read');
@@ -60,7 +59,7 @@ final class MarkMenuTest extends EngineTestCase
     public function test_an_old_mark_of_an_unknown_tool_does_not_name_it(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $mark = $this->markOf($chat->id, ChatMarkType::Using, self::SECRET);
 
         $this->assertSame(__('chat.mark_summary.unknown_tool'), $this->copiedText($mark->id, $actor));
@@ -70,7 +69,7 @@ final class MarkMenuTest extends EngineTestCase
     public function test_a_long_line_is_cut_to_its_limit_without_control_characters_and_copies_the_same(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $mark = $this->markOf($chat->id, ChatMarkType::Activity, "Saved\u{7}".str_repeat('a', 180));
 
         $shown = $this->entryText($chat->id, $mark->id);
@@ -83,7 +82,7 @@ final class MarkMenuTest extends EngineTestCase
     public function test_a_mark_in_a_hidden_or_foreign_chat_gives_its_menu(): void
     {
         $member = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$member]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Reading']);
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 

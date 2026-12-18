@@ -6,7 +6,6 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
@@ -32,10 +31,10 @@ final class ScriptsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
-        ]));
+        return $this->domain(ScriptsApi::class)->create(
+            name: 'Review',
+            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        );
     }
 
     public function test_the_page_and_its_empty_state_offer_its_new_action(): void

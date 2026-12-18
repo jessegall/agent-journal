@@ -52,6 +52,11 @@
   extends. Its helpers, its commands, its statuses and the records below a record are its own: ask its API, or let it do the
   work. A record of a domain it requires is linked by its id and a declared relation; a record of any other domain is not held at all (`ForeignUseValidator`). A state may listen to any
   event of a domain it requires and answer it with that domain's commands.
+- A domain receives and uses the objects a domain it names offers, but never makes one: no `new`, `create`, `from`,
+  `builder` or other maker of another domain's class. A domain's API therefore takes plain values (texts, numbers,
+  enums, ids, the engine's values) and builds its own Data inside; no API method takes a Data of its own domain. A state
+  may make the Data of a command it yields, and a resolver may fill a page prop in the shape another domain's component
+  takes (`ForeignMakerValidator`, `php tools/refactor api-plain-values --apply`).
 - A domain requires another one when it cannot do its work without it: a model, a command, a state or a page of its own navigation
   uses it. When only extras use it, such as a page beside another domain's page, a listener, a card or a tool, it is optional
   (`RequiredDomainUseValidator`).

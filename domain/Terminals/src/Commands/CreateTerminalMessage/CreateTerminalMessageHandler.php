@@ -71,9 +71,15 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
     private function written(CreateTerminalMessageCommand $command, Option $turn = new None()): MessageResource
     {
         foreach ($turn as $origin) {
-            return $this->inboxes->createTurnReply($command->inboxId, $origin, None::create(), $command->data);
+            return $this->inboxes->createTurnReply(
+                $command->inboxId,
+                $origin,
+                None::create(),
+                $command->data->body,
+                $command->data->files,
+            );
         }
 
-        return $this->inboxes->createMessage($command->inboxId, $command->data);
+        return $this->inboxes->createMessage($command->inboxId, $command->data->body, $command->data->files);
     }
 }

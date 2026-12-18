@@ -173,6 +173,7 @@ final readonly class ResourceShapeReader
                 $columns[] = self::columnPropertyOf($name, $type, $names);
             } elseif ($isShown && self::isSelectedValue($name, $type, $relations)) {
                 $valueType = self::shortTypeOf($type);
+
                 $columns[] = new ResourceProperty(Str::camel($name), 'Option', "Option<{$valueType}>", [Option::class]);
             }
         }
@@ -277,7 +278,11 @@ final readonly class ResourceShapeReader
      */
     private static function optionValueOf(TypeNode $type): TypeNode|null
     {
-        $isOption = $type instanceof GenericTypeNode && in_array(self::lastNameOf($type->type), self::OPTION_TYPES, true);
+        $isOption = $type instanceof GenericTypeNode && in_array(
+            self::lastNameOf($type->type),
+            self::OPTION_TYPES,
+            true,
+        );
 
         return $isOption ? $type->genericTypes[0] : null;
     }
@@ -382,8 +387,12 @@ final readonly class ResourceShapeReader
      * @param  DocNameResolver  $names
      * @return list<ResourceProperty>
      */
-    private static function relationPropertyOf(string $name, TypeNode $type, string $relation, DocNameResolver $names): array
-    {
+    private static function relationPropertyOf(
+        string $name,
+        TypeNode $type,
+        string $relation,
+        DocNameResolver $names,
+    ): array {
         $isMany = in_array($relation, self::MANY_RELATIONS, true);
         $relatedType = self::relatedTypeOf($type, $isMany);
         $model = $relatedType instanceof IdentifierTypeNode ? $names->fullNameOf($relatedType->name) : 'none';
@@ -403,7 +412,14 @@ final readonly class ResourceShapeReader
             ];
 
             return [
-                new ResourceProperty($name, 'Collection', "Collection<int, {$resourceName}>", $imports, $resourceName, $model),
+                new ResourceProperty(
+                    $name,
+                    'Collection',
+                    "Collection<int, {$resourceName}>",
+                    $imports,
+                    $resourceName,
+                    $model,
+                ),
             ];
         }
 

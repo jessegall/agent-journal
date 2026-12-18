@@ -7,7 +7,6 @@ namespace Domain\Scripts\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
@@ -47,9 +46,9 @@ final class UpdateScriptToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
-        ]));
+        return $this->domain(ScriptsApi::class)->create(
+            name: 'Review',
+            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        );
     }
 }

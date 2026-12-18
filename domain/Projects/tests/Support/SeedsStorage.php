@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
 use App\Engine\Testing\FakeSecretStorage;
@@ -16,7 +17,6 @@ use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageInspectionData;
@@ -55,13 +55,8 @@ trait SeedsStorage
     private function projectIn(string $folder): Project
     {
         $projects = $this->domain(ProjectsApi::class);
-        $values = ['name' => 'Atlas'];
-
-        if ($folder !== '') {
-            $values['folder'] = $folder;
-        }
-
-        $created = $projects->create(CreateProjectData::from($values));
+        $given = Option::fromText($folder);
+        $created = $projects->create(name: 'Atlas', folder: $given);
 
         return Project::query()->findOrFail($created->id);
     }
@@ -71,7 +66,9 @@ trait SeedsStorage
      */
     private function waitingFolder(Project $project, string $folder): ProjectStorage
     {
-        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => $folder])));
+        $this->dispatch(
+            new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => $folder])),
+        );
 
         return $project->allStorages()->sole();
     }
@@ -144,8 +141,11 @@ trait SeedsStorage
     /**
      * A separate copy of the project for the acting actor, or a worktree of it, made in its volume of the Docker and ready.
      */
-    private function readyCopy(Project $project, SeenDocker $docker, FolderMode $mode = FolderMode::SeparateCopy): ProjectStorage
-    {
+    private function readyCopy(
+        Project $project,
+        SeenDocker $docker,
+        FolderMode $mode = FolderMode::SeparateCopy,
+    ): ProjectStorage {
         Bus::fake([PrepareProjectCheckout::class]);
 
         $data = CreateProjectCheckoutData::from(['mode' => $mode]);

@@ -12,7 +12,6 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -34,7 +33,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $agentActorId = $agent->getKey();
-        $inboxId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
+        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$agent])->id;
         $event = new ChatStartedInProject($inboxId, $agentActorId, $project->id, FolderMode::SeparateCopy);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
@@ -58,7 +57,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $agent = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
+        $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
         $event = new ChatStartedInProject($inboxId, $agent->getKey(), $project->id, FolderMode::ProjectFolder);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
@@ -77,8 +76,8 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
-        $secondChatId = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$agent])->id;
+        $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
+        $secondChatId = $inboxes->create(label: 'Other', members: [$agent])->id;
         $event = new ChatStartedInProject($inboxId, $agent->getKey(), $project->id, FolderMode::SeparateCopy);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);

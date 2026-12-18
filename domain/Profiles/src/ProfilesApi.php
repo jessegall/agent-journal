@@ -6,6 +6,7 @@ namespace Domain\Profiles;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
@@ -14,11 +15,14 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Collection;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Profiles domain.
@@ -179,20 +183,82 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
-
     /**
      * Creates a profile for the actor and gives back its resource.
+     *
+     * @param  string  $name
+     * @param  AccountProvider|string  $program  the program, or its key
+     * @param  string  $model
+     * @param  string  $brief
+     * @param  string|Optional  $effort
+     * @param  bool  $isMainAgent
+     * @param  ProfileAccessData|array<string, mixed>|Optional  $access  the access, or its values
+     * @param  list<ProfileRequirementData>|Optional  $requirements
+     * @param  list<string>|Optional  $excludedInstructions
      */
-    public function create(CreateProfileData $data): ProfileResource
-    {
+    public function create(
+        string $name,
+        AccountProvider|string $program,
+        string $model,
+        string $brief,
+        string|Optional $effort = new Optional(),
+        bool $isMainAgent = false,
+        ProfileAccessData|array|Optional $access = new Optional(),
+        array|Optional $requirements = new Optional(),
+        array|Optional $excludedInstructions = new Optional(),
+    ): ProfileResource {
+        $data = CreateProfileData::of(
+            $name,
+            $program,
+            $model,
+            $brief,
+            $effort,
+            $isMainAgent,
+            $access,
+            $requirements,
+            $excludedInstructions,
+        );
+
         return $this->commands->dispatch(new CreateProfileCommand($data));
     }
 
     /**
      * Updates the profile and gives back its resource.
+     *
+     * @param  string  $profileId
+     * @param  string|Optional  $name
+     * @param  AccountProvider|string|Optional  $program  the program, or its key
+     * @param  string|Optional  $model
+     * @param  string|Optional  $effort
+     * @param  string|Optional  $brief
+     * @param  ProfileAccessData|array<string, mixed>|Optional  $access  the access, or its values
+     * @param  list<ProfileRequirementData>|Optional  $requirements
+     * @param  list<string>|Optional  $excludedInstructions
      */
-    public function update(string $profileId, UpdateProfileData $data): ProfileResource
-    {
+    public function update(
+        string $profileId,
+        string|Optional $name = new Optional(),
+        AccountProvider|string|Optional $program = new Optional(),
+        string|Optional $model = new Optional(),
+        string|Optional $effort = new Optional(),
+        string|Optional $brief = new Optional(),
+        ProfileAccessData|array|Optional $access = new Optional(),
+        array|Optional $requirements = new Optional(),
+        array|Optional $excludedInstructions = new Optional(),
+    ): ProfileResource {
+        $data = UpdateProfileData::from(
+            [
+                'name' => $name,
+                'program' => $program,
+                'model' => $model,
+                'effort' => $effort,
+                'brief' => $brief,
+                'access' => $access,
+                'requirements' => $requirements,
+                'excludedInstructions' => $excludedInstructions,
+            ],
+        );
+
         return $this->commands->dispatch(new UpdateProfileCommand($profileId, $data));
     }
 
@@ -214,9 +280,42 @@ final readonly class ProfilesApi implements DomainApi
 
     /**
      * Creates the hidden profile of the key with these values, or brings the one it has up to them.
+     *
+     * @param  string  $key
+     * @param  string  $name
+     * @param  AccountProvider|string  $program  the program, or its key
+     * @param  string  $model
+     * @param  string  $brief
+     * @param  string|Optional  $effort
+     * @param  bool  $isMainAgent
+     * @param  ProfileAccessData|array<string, mixed>|Optional  $access  the access, or its values
+     * @param  list<ProfileRequirementData>|Optional  $requirements
+     * @param  list<string>|Optional  $excludedInstructions
      */
-    public function createHidden(string $key, CreateProfileData $data): ProfileResource
-    {
+    public function createHidden(
+        string $key,
+        string $name,
+        AccountProvider|string $program,
+        string $model,
+        string $brief,
+        string|Optional $effort = new Optional(),
+        bool $isMainAgent = false,
+        ProfileAccessData|array|Optional $access = new Optional(),
+        array|Optional $requirements = new Optional(),
+        array|Optional $excludedInstructions = new Optional(),
+    ): ProfileResource {
+        $data = CreateProfileData::of(
+            $name,
+            $program,
+            $model,
+            $brief,
+            $effort,
+            $isMainAgent,
+            $access,
+            $requirements,
+            $excludedInstructions,
+        );
+
         return $this->commands->dispatch(new CreateHiddenProfileCommand($key, $data));
     }
 

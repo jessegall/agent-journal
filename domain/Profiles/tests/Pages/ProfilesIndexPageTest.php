@@ -8,7 +8,6 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\CreationOptionData;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
@@ -35,12 +34,12 @@ final class ProfilesIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
-            'name' => 'Worker',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Write the code the task asks for.',
-        ]));
+        return $this->domain(ProfilesApi::class)->create(
+            name: 'Worker',
+            program: 'claude',
+            model: 'sonnet',
+            brief: 'Write the code the task asks for.',
+        );
     }
 
     public function test_the_page_and_its_empty_state_offer_its_new_action(): void
@@ -74,6 +73,9 @@ final class ProfilesIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.fields.2.options', $models)
             ->where('frame.forms.0.fields.3.value', $providers[0]->defaultEffort()->key())
             ->where('frame.forms.0.fields.4.type', 'markdown')
-            ->where('frame.forms.0.fields.4.options', fn (Collection $options): bool => $options->contains('value', 'agent.name')));
+            ->where(
+                'frame.forms.0.fields.4.options',
+                fn (Collection $options): bool => $options->contains('value', 'agent.name'),
+            ));
     }
 }

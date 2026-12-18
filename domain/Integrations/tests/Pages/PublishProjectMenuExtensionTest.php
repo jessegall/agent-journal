@@ -16,7 +16,6 @@ use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Queue;
 
@@ -39,7 +38,10 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         $fields = collect($form['fields'])->keyBy('name');
 
         $this->assertContains(PublishProjectMenuExtension::DIALOG, array_column($menu['groups'], 'key'));
-        $this->assertSame(ReaderActionAddress::withoutRecord(CreateRepositoryPublicationCommand::class, ['project' => $project->id]), $form['url']);
+        $this->assertSame(
+            ReaderActionAddress::withoutRecord(CreateRepositoryPublicationCommand::class, ['project' => $project->id]),
+            $form['url'],
+        );
         $this->assertSame($account->id, $fields['account']['value']);
         $this->assertSame('garden-planner', $fields['name']['value']);
         $this->assertSame(RepositoryVisibility::Private->value, $fields['visibility']['value']);
@@ -54,7 +56,10 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
 
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
-        $url = ReaderActionAddress::withoutRecord(CreateRepositoryPublicationCommand::class, ['project' => $project->id]);
+        $url = ReaderActionAddress::withoutRecord(
+            CreateRepositoryPublicationCommand::class,
+            ['project' => $project->id],
+        );
 
         Queue::fake([PublishRepository::class]);
 
@@ -80,12 +85,18 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
 
         $project = $this->publishableProject();
 
-        $this->assertNotContains(PublishProjectMenuExtension::DIALOG, array_column($this->menuOf($project->id)['groups'], 'key'));
+        $this->assertNotContains(
+            PublishProjectMenuExtension::DIALOG,
+            array_column($this->menuOf($project->id)['groups'], 'key'),
+        );
 
         $this->connectedAccount($actor);
-        $this->domain(ProjectsApi::class)->update($project->id, UpdateProjectData::withRemote('https://github.com/octo-test/elsewhere.git'));
+        $this->domain(ProjectsApi::class)->update($project->id, remote: 'https://github.com/octo-test/elsewhere.git');
 
-        $this->assertNotContains(PublishProjectMenuExtension::DIALOG, array_column($this->menuOf($project->id)['groups'], 'key'));
+        $this->assertNotContains(
+            PublishProjectMenuExtension::DIALOG,
+            array_column($this->menuOf($project->id)['groups'], 'key'),
+        );
     }
 
     /**

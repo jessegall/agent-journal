@@ -59,7 +59,16 @@ trait SeedsLinks
     private function waitingProjectOf(Actor $actor, CreateProjectData $data): array
     {
         $projects = $this->domain(ProjectsApi::class);
-        $created = $this->asActor($actor, fn () => $projects->create($data));
+        $created = $this->asActor(
+            $actor,
+            fn () => $projects->create(
+                name: $data->name,
+                startsChat: $data->startsChat,
+                startsRepository: $data->startsRepository,
+                remote: $data->remote,
+                folder: $data->folder,
+            ),
+        );
 
         $projects->createLink($created->id);
 

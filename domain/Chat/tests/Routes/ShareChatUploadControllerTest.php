@@ -8,7 +8,6 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\ShareChatUploadController;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\UploadedFile;
@@ -22,7 +21,7 @@ final class ShareChatUploadControllerTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer]);
         $file = UploadedFile::fake()->create('plan.pdf', 3);
         $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => $file])));
 

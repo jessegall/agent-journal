@@ -89,6 +89,7 @@ final readonly class SingleEventValidator extends CodeValidator
 
             foreach ($fileFacts as $fact) {
                 [$line, $method, $count] = explode("\t", $fact);
+
                 $findings[] = "{$relative}:{$line}\t{$method} raises {$count} events";
             }
         }
@@ -258,7 +259,9 @@ final readonly class SingleEventValidator extends CodeValidator
      */
     private static function passRecordOf(For_|Foreach_|While_|Do_ $loop): array
     {
-        $isNamedValue = $loop instanceof Foreach_ && $loop->valueVar instanceof Variable && is_string($loop->valueVar->name);
+        $isNamedValue = $loop instanceof Foreach_ && $loop->valueVar instanceof Variable && is_string(
+            $loop->valueVar->name,
+        );
 
         return $isNamedValue ? [$loop->valueVar->name] : [];
     }

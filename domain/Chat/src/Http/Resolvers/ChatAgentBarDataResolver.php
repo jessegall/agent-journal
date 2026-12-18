@@ -100,6 +100,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         );
 
         $isWorking = $stop->isDefined();
+
         $restingLabel = self::restingLabelOf(
             $this->isStarting($inbox, $foundAgent),
             $this->isOffline($inbox, $foundAgent),

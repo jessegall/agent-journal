@@ -35,7 +35,6 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Agents\Data\AgentActionsData;
 use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
@@ -447,14 +446,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     public function toRecordReader(): RecordReaderData
     {
         return AgentReaderData::from($this);
-    }
-
-    /**
-     * The actor of the agent goes by the agent's name.
-     */
-    public function actorData(): UpdateActorData
-    {
-        return UpdateActorData::from(['name' => $this->name]);
     }
 
     /**

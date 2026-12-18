@@ -7,8 +7,8 @@ namespace Domain\Notifications\Tests\Support;
 use App\Engine\Bus;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Notifications\Events\NotificationCreated;
-use Domain\Notifications\Models\Notification;
 use Domain\Notifications\NotificationsApi;
+use Domain\Notifications\Resources\NotificationResource;
 use Illuminate\Support\Facades\Event;
 
 /**
@@ -33,7 +33,7 @@ trait ResolvesNotifications
     /**
      * The notifications created since they were recorded.
      *
-     * @return list<Notification>
+     * @return list<NotificationResource>
      */
     protected function notificationsCreated(): array
     {
@@ -54,8 +54,13 @@ trait ResolvesNotifications
      */
     protected function notificationTextsFor(string $recipientId): array
     {
-        $received = array_filter($this->notificationsCreated(), static fn (Notification $notification): bool => $notification->recipient === $recipientId);
+        $received = array_filter(
+            $this->notificationsCreated(),
+            static fn (NotificationResource $notification): bool => $notification->recipient === $recipientId,
+        );
 
-        return array_values(array_map(static fn (Notification $notification): string => $notification->text, $received));
+        return array_values(
+            array_map(static fn (NotificationResource $notification): string => $notification->text, $received),
+        );
     }
 }

@@ -17,7 +17,6 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
@@ -123,10 +122,7 @@ final class MemoryRootStateTest extends EngineTestCase
      */
     private function remember(Actor $agent, string $text, int $weight): MemoryResource
     {
-        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
-            'text' => $text,
-            'weight' => $weight,
-        ])));
+        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(text: $text, weight: $weight));
     }
 
     /**
@@ -137,7 +133,14 @@ final class MemoryRootStateTest extends EngineTestCase
      */
     private function hook(Actor $agent, string $event, array $payload = []): HookResponse
     {
-        $call = new HookCall($event, $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            $event,
+            $payload,
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }

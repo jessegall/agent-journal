@@ -12,7 +12,6 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
 
@@ -27,12 +26,14 @@ final class AgentTasksMenuExtensionTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agent = $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $request = MenuRequest::from(['key' => RecordMenu::KEY, 'subject' => "agent:{$agent->id}", 'actor' => $actor]);
         $groups = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];

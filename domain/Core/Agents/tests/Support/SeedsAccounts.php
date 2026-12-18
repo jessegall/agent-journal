@@ -11,7 +11,6 @@ use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Support\Str;
 
@@ -58,10 +57,12 @@ trait SeedsAccounts
         $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create($actor, $accountId, CreateAgentData::from([
-            'driver' => AppServerDriver::class,
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]));
+        return $this->domain(AgentsApi::class)->create(
+            $actor,
+            $accountId,
+            driver: AppServerDriver::class,
+            model: 'gpt-6-luna',
+            effort: 'low',
+        );
     }
 }

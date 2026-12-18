@@ -9,7 +9,6 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\RecordReaderData;
 use Domain\Comments\CommentsApi;
-use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Comments\Models\Comment;
@@ -41,10 +40,7 @@ final class CommentsReaderExtensionTest extends EngineTestCase
         $this->actor();
 
         foreach (range(1, self::SHOWN + 3) as $unused) {
-            $this->domain(CommentsApi::class)->create(CreateCommentData::from([
-                'text' => 'Noted.',
-                'record' => self::RECORD,
-            ]));
+            $this->domain(CommentsApi::class)->create(text: 'Noted.', record: self::RECORD);
         }
 
         $reader = $this->app->make(CommentsReaderExtension::class)

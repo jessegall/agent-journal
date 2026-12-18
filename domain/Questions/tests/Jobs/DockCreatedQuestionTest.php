@@ -11,7 +11,6 @@ use App\Http\Enums\RecordCardStatus;
 use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Jobs\DockCreatedQuestion;
@@ -36,7 +35,10 @@ final class DockCreatedQuestionTest extends EngineTestCase
             ->where('entries.items.0.card.context', $question->context)
             ->where('entries.items.0.card.status', RecordCardStatus::Waiting->value)
             ->where('entries.items.0.card.body.owner', 'Questions')
-            ->where('entries.items.0.card.answerUrl', ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id)));
+            ->where(
+                'entries.items.0.card.answerUrl',
+                ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id),
+            ));
     }
 
     public function test_a_question_that_is_deleted_leaves_a_plain_line(): void
@@ -60,26 +62,30 @@ final class DockCreatedQuestionTest extends EngineTestCase
 
         $this->question();
 
-        $other = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [$actor]);
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$actor]);
 
-        $this->get("/chats/{$other->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));
+        $this->get("/chats/{$other->id}")->assertInertia(
+            fn (AssertableInertia $page) => $page->has('entries.items', 0),
+        );
     }
 
     public function test_a_question_requested_from_no_chat_shows_nowhere(): void
     {
         $actor = $this->actor();
-        $other = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [$actor]);
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$actor]);
 
         $this->question();
 
-        $this->get("/chats/{$other->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));
+        $this->get("/chats/{$other->id}")->assertInertia(
+            fn (AssertableInertia $page) => $page->has('entries.items', 0),
+        );
     }
 
     public function test_a_question_waits_as_a_card_only_in_the_chat_of_its_mark(): void
     {
         $actor = $this->actor();
         $chat = $this->chatOf($actor);
-        $secondChat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$actor]);
+        $secondChat = $this->domain(InboxesApi::class)->create(label: 'Second', members: [$actor]);
 
         $this->question();
 
@@ -92,7 +98,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     public function test_a_question_of_no_chat_is_docked_nowhere(): void
     {
         $actor = $this->actor();
-        $other = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [$actor]);
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$actor]);
 
         $this->question();
 

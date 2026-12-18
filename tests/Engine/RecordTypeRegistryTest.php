@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
 
@@ -21,7 +21,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $resource = $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Fix it', 'brief' => '']));
+        $resource = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: new Some(''));
         $task = $this->domain(TasksApi::class)->findOrFail($resource->id);
         $types = $this->app->make(RecordTypeRegistry::class);
 
@@ -34,7 +34,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Fix it', 'brief' => '']));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: new Some(''));
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $this->assertSame("task:{$task->id}", $types->referenceOf("task:{$task->number}")->toText());
@@ -51,6 +51,9 @@ final class RecordTypeRegistryTest extends EngineTestCase
 
     public function test_an_unknown_word_is_refused(): void
     {
-        $this->assertThrows(fn () => $this->app->make(RecordTypeRegistry::class)->classOf('nothing'), RecordTypeUnknown::class);
+        $this->assertThrows(
+            fn () => $this->app->make(RecordTypeRegistry::class)->classOf('nothing'),
+            RecordTypeUnknown::class,
+        );
     }
 }

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Jobs;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Plans\Data\CreatePlanData;
-use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Jobs\UpdatePlanDock;
 use Domain\Plans\PlansApi;
@@ -25,17 +24,14 @@ final class UpdatePlanDockTest extends EngineTestCase
     {
         $firstChatId = $this->workingChat();
 
-        $planId = $this->domain(PlansApi::class)->create(CreatePlanData::from([
-            'title' => 'Dock',
-            'brief' => 'Cards.',
-        ]))->id;
+        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: new Some('Cards.'))->id;
 
-        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(PlanStatus::Started));
+        $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Started);
 
         $secondChatId = $this->dockChat();
 
         $this->workInRun($this->current()->actor(), $secondChatId);
-        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(['title' => 'Floating dock']));
+        $this->domain(PlansApi::class)->update($planId, title: 'Floating dock');
 
         $this->assertSame(1, DockItem::query()->openIn($firstChatId)->count());
         $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
@@ -54,7 +50,7 @@ final class UpdatePlanDockTest extends EngineTestCase
             ],
         ])));
 
-        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(PlanStatus::Completed));
+        $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Completed);
 
         $this->assertSame(0, DockItem::query()->openIn($inboxId)->count());
     }
@@ -64,7 +60,7 @@ final class UpdatePlanDockTest extends EngineTestCase
         $chatId = $this->workingChat();
         $planId = $this->startedPlan();
 
-        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(PlanStatus::Cancelled));
+        $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Cancelled);
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
     }
@@ -74,12 +70,9 @@ final class UpdatePlanDockTest extends EngineTestCase
      */
     private function startedPlan(): string
     {
-        $planId = $this->domain(PlansApi::class)->create(CreatePlanData::from([
-            'title' => 'Dock',
-            'brief' => 'Cards.',
-        ]))->id;
+        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: new Some('Cards.'))->id;
 
-        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(PlanStatus::Started));
+        $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Started);
 
         return $planId;
     }

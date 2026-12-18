@@ -7,7 +7,6 @@ namespace Domain\Skills\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
-use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
@@ -68,10 +67,10 @@ final class SkillShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-        ]));
+        return $this->domain(SkillsApi::class)->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: '# Messages',
+        );
     }
 }

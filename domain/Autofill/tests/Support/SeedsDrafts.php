@@ -9,7 +9,6 @@ use App\Engine\Options\Some;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Resources\DraftResource;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 
 trait SeedsDrafts
@@ -42,8 +41,6 @@ trait SeedsDrafts
      */
     private function chatIdOf(Actor $actor): string
     {
-        $data = CreateInboxData::from(['label' => 'Drafter']);
-
-        return $this->domain(InboxesApi::class)->create($data, [$actor])->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Drafter', members: [$actor])->id;
     }
 }

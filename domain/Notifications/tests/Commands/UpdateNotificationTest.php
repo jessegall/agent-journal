@@ -7,7 +7,6 @@ namespace Domain\Notifications\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
-use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Events\NotificationUpdated;
@@ -25,7 +24,12 @@ final class UpdateNotificationTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateNotificationCommand([$notification->id], UpdateNotificationData::from(['title' => self::SAMPLE_TASK_12_IS])));
+        $updated = $this->dispatch(
+            new UpdateNotificationCommand(
+                [$notification->id],
+                UpdateNotificationData::from(['title' => self::SAMPLE_TASK_12_IS]),
+            ),
+        );
 
         $this->assertSame(self::SAMPLE_TASK_12_IS, $updated[0]->title);
         $this->assertRaised(NotificationUpdated::class);
@@ -52,10 +56,10 @@ final class UpdateNotificationTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
-            'title' => 'Task 12 is done',
-            'text' => 'The worker finished it.',
-            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]));
+        return $this->domain(NotificationsApi::class)->create(
+            title: 'Task 12 is done',
+            text: 'The worker finished it.',
+            recipient: '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        );
     }
 }

@@ -15,7 +15,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
@@ -57,7 +56,10 @@ final class InstructionComposerTest extends EngineTestCase
 
     public function test_a_domain_adds_its_piece_after_the_journal_and_takes_it_away_when_it_is_off(): void
     {
-        $this->assertGreaterThan(strpos($this->textFor(), self::heading('shell')), strpos($this->textFor(), self::heading('skills')));
+        $this->assertGreaterThan(
+            strpos($this->textFor(), self::heading('shell')),
+            strpos($this->textFor(), self::heading('skills')),
+        );
 
         $domains = array_values(array_diff(config('journal.domains'), [SkillsDomain::class]));
 
@@ -75,7 +77,10 @@ final class InstructionComposerTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->agentOn(StreamJsonDriver::class);
         $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
-        $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
+        $created = $this->asActor(
+            $agent,
+            fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)),
+        );
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
@@ -99,7 +104,10 @@ final class InstructionComposerTest extends EngineTestCase
         $agent = $this->agentOn(StreamJsonDriver::class);
         $docker = $this->agentsDocker();
 
-        $this->assertStringNotContainsString(self::heading('CLAUDE.md'), $this->app->make(InstructionComposer::class)->textFor($agent));
+        $this->assertStringNotContainsString(
+            self::heading('CLAUDE.md'),
+            $this->app->make(InstructionComposer::class)->textFor($agent),
+        );
         $this->assertSame([], $docker->startedContainers);
     }
 
@@ -114,12 +122,14 @@ final class InstructionComposerTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => $driver,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $this->accountId(),
+            name: 'Ada',
+            driver: $driver,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         return $agent;
     }

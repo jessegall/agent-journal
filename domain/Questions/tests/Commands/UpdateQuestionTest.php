@@ -7,7 +7,6 @@ namespace Domain\Questions\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionUpdated;
@@ -24,7 +23,9 @@ final class UpdateQuestionTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['context' => 'SQLite.'])));
+        $updated = $this->dispatch(
+            new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['context' => 'SQLite.'])),
+        );
 
         $this->assertSame('SQLite.', $updated->context);
         $this->assertRaised(QuestionUpdated::class);
@@ -57,9 +58,6 @@ final class UpdateQuestionTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
-            'title' => 'Which database?',
-            'context' => 'Postgres or SQLite.',
-        ]));
+        return $this->domain(QuestionsApi::class)->create(title: 'Which database?', context: 'Postgres or SQLite.');
     }
 }

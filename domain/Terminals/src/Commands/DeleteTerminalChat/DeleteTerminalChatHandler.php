@@ -9,7 +9,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 
@@ -35,12 +34,12 @@ final readonly class DeleteTerminalChatHandler extends CommandHandler
 
         $terminalChat->delete();
 
-        $data = SwitchAgentAccountData::from([
-            'model' => $agent->model->key(),
-            'effort' => $agent->effort->key(),
-            'isHandover' => true,
-        ]);
-
-        $this->agents->switchAccount($agent->id, $account->id, $data);
+        $this->agents->switchAccount(
+            $agent->id,
+            $account->id,
+            model: $agent->model->key(),
+            effort: $agent->effort->key(),
+            isHandover: true,
+        );
     }
 }

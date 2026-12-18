@@ -16,7 +16,6 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
@@ -30,8 +29,17 @@ final class PublishedTextStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
-        $start = $this->dispatch(new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)));
-        $tool = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+        $start = $this->dispatch(
+            new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)),
+        );
+        $tool = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
         $next = $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
 
         $this->assertStringNotContainsString($journalText, $start->context->getOrElse(''));
@@ -45,14 +53,18 @@ final class PublishedTextStateTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'driver' => TerminalDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->domain(AgentsApi::class)->create(
+            $agent,
+            $this->accountId(),
+            driver: TerminalDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
-        $start = $this->dispatch(new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)));
+        $start = $this->dispatch(
+            new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)),
+        );
 
         $this->assertStringContainsString($journalText, $start->context->getOrElse(''));
     }

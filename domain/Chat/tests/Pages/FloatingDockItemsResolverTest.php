@@ -11,7 +11,6 @@ use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Http\Resolvers\FloatingDockItemsResolver;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
@@ -49,8 +48,7 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
     private function otherChatDockItem(): string
     {
         $stranger = $this->newActor();
-        $data = CreateInboxData::from(['label' => 'Elsewhere']);
-        $otherInboxId = $this->domain(InboxesApi::class)->create($data, [$stranger])->id;
+        $otherInboxId = $this->domain(InboxesApi::class)->create(label: 'Elsewhere', members: [$stranger])->id;
 
         return $this->asActor($stranger, fn (): string => $this->dockTask($otherInboxId)->id);
     }

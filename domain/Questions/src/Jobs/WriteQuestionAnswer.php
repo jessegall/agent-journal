@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Data\CreateMarkReplyData;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Models\Question;
@@ -37,7 +36,7 @@ final readonly class WriteQuestionAnswer implements Job
             $memberIds = $inboxes->memberIdsOf($inboxId);
 
             if (in_array($answeredBy->getKey(), $memberIds, true)) {
-                $chat->writeReply($record, CreateMarkReplyData::from(['body' => self::messageOf($this->number, $this->answer)]));
+                $chat->writeReply($record, body: self::messageOf($this->number, $this->answer));
 
                 continue;
             }
@@ -49,10 +48,8 @@ final readonly class WriteQuestionAnswer implements Job
             ]);
 
             foreach ($this->userOf($agents, $memberIds) as $userId) {
-                $reply = CreateMarkReplyData::from(['body' => $body]);
-
-                $current->actingAs($userId, static function () use ($chat, $record, $reply): void {
-                    $chat->writeReply($record, $reply);
+                $current->actingAs($userId, static function () use ($chat, $record, $body): void {
+                    $chat->writeReply($record, $body);
                 });
             }
         }
@@ -75,6 +72,8 @@ final readonly class WriteQuestionAnswer implements Job
      */
     private function userOf(AgentsApi $agents, array $memberIds): Option
     {
-        return Option::fromValue(array_find($memberIds, static fn (string $actorId): bool => ! $agents->isAgent($actorId)));
+        return Option::fromValue(
+            array_find($memberIds, static fn (string $actorId): bool => ! $agents->isAgent($actorId)),
+        );
     }
 }

@@ -7,7 +7,6 @@ namespace Domain\Skills\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Mcp\Tools\IndexSkillsTool;
 use Domain\Skills\SkillsApi;
 
@@ -20,18 +19,14 @@ final class IndexSkillsToolTest extends EngineTestCase
 
         $skills = $this->domain(SkillsApi::class);
 
-        $skills->create(CreateSkillData::from([
-            'name' => 'Deploys',
-            'description' => 'Read before a deploy.',
-            'body' => 'Steps.',
-        ]));
+        $skills->create(name: 'Deploys', description: 'Read before a deploy.', body: 'Steps.');
 
-        $skills->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => 'Answer first.',
-            'isRequired' => true,
-        ]));
+        $skills->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: 'Answer first.',
+            isRequired: true,
+        );
 
         JournalServer::tool(IndexSkillsTool::class, ['page_size' => 1])
             ->assertSee(['"name":"Messages"', '"total":2'])

@@ -183,8 +183,12 @@ final class StorageLock extends RootModel
     private static function foldersAround(string $location): array
     {
         $names = array_values(
-            array_filter(explode('/', $location), static fn (string $name): bool => Option::fromText($name)->isDefined()),
+            array_filter(
+                explode('/', $location),
+                static fn (string $name): bool => Option::fromText($name)->isDefined(),
+            ),
         );
+
         $folders = [];
 
         foreach (array_keys(array_slice($names, 1)) as $depth) {

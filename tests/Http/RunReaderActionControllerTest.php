@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Engine\Bus\Command;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
@@ -33,7 +34,6 @@ use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Models\Skill;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
@@ -65,10 +65,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
 
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]);
 
@@ -84,10 +81,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
 
         $notice = __('core.controllers.settings.update.saved');
 
@@ -103,10 +97,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
 
         $this->withExceptionHandling();
 
@@ -140,10 +131,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
 
         $this->from("/tasks/{$task->id}")->post($this->deleteAddressOf($task->id))->assertRedirect('/tasks');
 
@@ -154,12 +142,11 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
 
-        $this->from('/tasks?filter=open')->post($this->deleteAddressOf($task->id))->assertRedirect('/tasks?filter=open');
+        $this->from('/tasks?filter=open')
+            ->post($this->deleteAddressOf($task->id))
+            ->assertRedirect('/tasks?filter=open');
     }
 
     public function test_a_command_no_handler_runs_is_not_found(): void
@@ -174,10 +161,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
 
         $record = "task:{$task->id}";
         $address = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);
@@ -193,8 +177,11 @@ final class RunReaderActionControllerTest extends EngineTestCase
      * @param  array<string, string>  $values
      */
     #[DataProvider('creations')]
-    public function test_a_new_record_is_made_and_the_page_comes_back_with_its_notice(string $command, string $model, array $values): void
-    {
+    public function test_a_new_record_is_made_and_the_page_comes_back_with_its_notice(
+        string $command,
+        string $model,
+        array $values,
+    ): void {
         $this->actor();
 
         $address = ReaderActionAddress::withoutRecord($command);
@@ -230,12 +217,18 @@ final class RunReaderActionControllerTest extends EngineTestCase
      * @param  array<string, string>  $values
      */
     #[DataProvider('creations')]
-    public function test_a_new_record_without_its_values_comes_back_with_an_error_on_its_field(string $command, string $model, array $values): void
-    {
+    public function test_a_new_record_without_its_values_comes_back_with_an_error_on_its_field(
+        string $command,
+        string $model,
+        array $values,
+    ): void {
         $this->actor();
         $this->withExceptionHandling();
 
-        $this->from('/')->post(ReaderActionAddress::withoutRecord($command), [])->assertRedirect('/')->assertSessionHasErrors(array_key_first($values));
+        $this->from('/')
+            ->post(ReaderActionAddress::withoutRecord($command), [])
+            ->assertRedirect('/')
+            ->assertSessionHasErrors(array_key_first($values));
 
         $this->assertSame(0, $model::query()->count());
     }

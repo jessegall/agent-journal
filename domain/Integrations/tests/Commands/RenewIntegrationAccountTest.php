@@ -11,7 +11,6 @@ use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -90,7 +89,7 @@ final class RenewIntegrationAccountTest extends EngineTestCase
      */
     private function accountOf(IntegrationAccountResource $account): IntegrationAccount
     {
-        return $this->domain(IntegrationsApi::class)->findOrFail($account->id);
+        return IntegrationAccount::query()->findOrFail($account->id);
     }
 
     /**

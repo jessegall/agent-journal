@@ -7,7 +7,6 @@ namespace Domain\Scripts\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Resources\ScriptResource;
@@ -47,7 +46,9 @@ final class ScriptTestPageTest extends EngineTestCase
         $first = $this->dispatch(new CreateScriptTestRunCommand($script->id, $bothData));
         $newest = $this->dispatch(new CreateScriptTestRunCommand($script->id, $oneData));
 
-        $this->get(route('scripts.test', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('scripts.test', ['script' => $script->id]),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', 'test')
             ->where('test.runId', $newest->id)
             ->has('test.runs', 2)
@@ -94,9 +95,9 @@ final class ScriptTestPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
-        ]));
+        return $this->domain(ScriptsApi::class)->create(
+            name: 'Review',
+            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        );
     }
 }

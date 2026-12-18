@@ -7,7 +7,6 @@ namespace Domain\Notifications\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
-use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Events\NotificationDeleted;
 use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
@@ -31,10 +30,10 @@ final class DeleteNotificationTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
-            'title' => 'Task 12 is done',
-            'text' => 'The worker finished it.',
-            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]));
+        return $this->domain(NotificationsApi::class)->create(
+            title: 'Task 12 is done',
+            text: 'The worker finished it.',
+            recipient: '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        );
     }
 }

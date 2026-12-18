@@ -12,7 +12,6 @@ use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\Bus;
 
@@ -25,7 +24,9 @@ final class PublishChangeTest extends EngineTestCase
 
         $actorId = $this->actor()->getKey();
 
-        $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, CreatePublicationVersionData::from(['files' => []])));
+        $this->dispatch(
+            new CreatePublicationVersionCommand($actorId, 0, CreatePublicationVersionData::from(['files' => []])),
+        );
 
         $this->skill('Deploy');
 
@@ -35,7 +36,10 @@ final class PublishChangeTest extends EngineTestCase
         $this->skill('Review');
 
         $this->assertSame(0, $deliveriesWhileOff);
-        Bus::assertDispatched(InstallAgentPublication::class, static fn (InstallAgentPublication $job): bool => $job->actorId === $actorId);
+        Bus::assertDispatched(
+            InstallAgentPublication::class,
+            static fn (InstallAgentPublication $job): bool => $job->actorId === $actorId,
+        );
     }
 
     /**
@@ -43,10 +47,6 @@ final class PublishChangeTest extends EngineTestCase
      */
     private function skill(string $name): void
     {
-        $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => $name,
-            'description' => 'Read before working.',
-            'body' => '# Work',
-        ]));
+        $this->domain(SkillsApi::class)->create(name: $name, description: 'Read before working.', body: '# Work');
     }
 }

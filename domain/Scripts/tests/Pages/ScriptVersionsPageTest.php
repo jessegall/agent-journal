@@ -8,7 +8,6 @@ use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Http\Pages\ScriptVersionsPage;
 use Domain\Scripts\ScriptsApi;
@@ -25,12 +24,11 @@ final class ScriptVersionsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Versions',
-            'source' => self::FIRST,
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(name: 'Versions', source: self::FIRST);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), UpdateScriptData::from(['source' => self::SECOND])));
+        $this->dispatch(
+            new UpdateScriptCommand($script->id, None::create(), UpdateScriptData::from(['source' => self::SECOND])),
+        );
 
         $this->get(route('scripts.versions', $script->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', 'versions')
@@ -46,12 +44,11 @@ final class ScriptVersionsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Versions',
-            'source' => self::FIRST,
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(name: 'Versions', source: self::FIRST);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), UpdateScriptData::from(['source' => self::SECOND])));
+        $this->dispatch(
+            new UpdateScriptCommand($script->id, None::create(), UpdateScriptData::from(['source' => self::SECOND])),
+        );
 
         $this->post(route('scripts.update', $script->id), [
             'source' => self::FIRST,

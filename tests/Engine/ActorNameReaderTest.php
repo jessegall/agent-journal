@@ -11,7 +11,6 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
 
 #[EngineTest(ActorNameReader::class)]
 final class ActorNameReaderTest extends EngineTestCase
@@ -23,7 +22,14 @@ final class ActorNameReaderTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create($participant, $this->accountId(), new CreateAgentData('Grace', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
+        $this->domain(AgentsApi::class)->create(
+            $participant,
+            $this->accountId(),
+            StreamJsonDriver::class,
+            'haiku',
+            'low',
+            'Grace',
+        );
 
         $names = $this->app->make(ActorNameReader::class)->namesOf([
             $user->getKey(),

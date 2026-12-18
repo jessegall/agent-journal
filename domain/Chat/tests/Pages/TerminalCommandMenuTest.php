@@ -18,7 +18,6 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(TerminalCommandMenu::class)]
@@ -29,7 +28,7 @@ final class TerminalCommandMenuTest extends EngineTestCase
     public function test_a_command_line_expands_and_copies_its_command_alone(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $command = implode(' ', ['ls', 'src']);
         $lineKey = $this->useTool($runId, 'Bash', ToolType::Shell, $command);
@@ -44,7 +43,7 @@ final class TerminalCommandMenuTest extends EngineTestCase
     public function test_a_background_process_line_copies_its_command(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $runId = $this->startChatRun($actor, $chat->id);
 
@@ -71,7 +70,7 @@ final class TerminalCommandMenuTest extends EngineTestCase
     public function test_a_line_in_a_chat_the_viewer_is_not_in_gives_its_menu(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $lineKey = $this->useTool($runId, 'Bash', ToolType::Shell, 'ls src');
 

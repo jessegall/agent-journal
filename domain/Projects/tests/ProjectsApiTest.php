@@ -6,8 +6,8 @@ namespace Domain\Projects\Tests;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
 
@@ -21,8 +21,8 @@ final class ProjectsApiTest extends EngineTestCase
         $this->actor();
 
         $projects = $this->domain(ProjectsApi::class);
-        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas']));
-        $project = $projects->findOrFail($created->id);
+        $created = $projects->create(name: 'Atlas');
+        $project = Project::query()->findOrFail($created->id);
         $older = $this->volumeStorage($project, 'journal-older-copy');
 
         $this->volumeStorage($project, 'journal-newer-copy');
@@ -39,7 +39,7 @@ final class ProjectsApiTest extends EngineTestCase
         $this->actor();
 
         $projects = $this->domain(ProjectsApi::class);
-        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas']));
+        $created = $projects->create(name: 'Atlas');
 
         $connection = $projects->connectionOf($created->id);
 

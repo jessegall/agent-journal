@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
-use Domain\Plans\Data\CreatePhaseData;
-use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\PlansApi;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
@@ -24,8 +22,8 @@ final class PlanTasksPageTest extends EngineTestCase
         $this->actor();
 
         $plans = $this->domain(PlansApi::class);
-        $plan = $plans->create(CreatePlanData::from(['title' => 'Ship it', 'brief' => 'Release 6.']));
-        $phase = $plans->createPhase($plan->id, CreatePhaseData::from(['title' => 'Build', 'goal' => 'It runs.']));
+        $plan = $plans->create(title: 'Ship it', brief: new Some('Release 6.'));
+        $phase = $plans->createPhase($plan->id, title: 'Build', goal: 'It runs.');
         $planned = $this->task('Fix the socket');
 
         $this->task('Write the notes');
@@ -42,9 +40,7 @@ final class PlanTasksPageTest extends EngineTestCase
     public function test_a_plan_without_tasks_lists_none(): void
     {
         $this->actor();
-
-        $data = CreatePlanData::from(['title' => 'Ship it', 'brief' => 'Release 6.']);
-        $plan = $this->domain(PlansApi::class)->create($data);
+        $plan = $this->domain(PlansApi::class)->create(title: 'Ship it', brief: new Some('Release 6.'));
 
         $this->task('Fix the socket');
 
@@ -65,9 +61,6 @@ final class PlanTasksPageTest extends EngineTestCase
      */
     private function task(string $title): TaskResource
     {
-        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => $title,
-            'brief' => 'It drops.',
-        ]));
+        return $this->domain(TasksApi::class)->create(title: $title, brief: new Some('It drops.'));
     }
 }

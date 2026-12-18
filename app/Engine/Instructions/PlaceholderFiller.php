@@ -168,6 +168,7 @@ final readonly class PlaceholderFiller
                 $key,
                 array_keys($placeholders),
             );
+
             $value = $placeholder->valueFor($actor);
 
             if ($value->isEmpty()) {

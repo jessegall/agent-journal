@@ -10,7 +10,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -61,7 +60,7 @@ final class MarkMemoryTest extends EngineTestCase
             $this->agent,
         ];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
     public function test_a_memory_saved_in_a_chat_run_is_marked_once_with_its_number_and_opens_for_everyone_in_the_chat(): void
@@ -120,7 +119,10 @@ final class MarkMemoryTest extends EngineTestCase
             $memories[2]->number => 5,
         ];
 
-        $this->asActor($this->agent, fn () => $this->dispatch(new WeighMemoriesCommand($ids, WeighMemoriesData::from(['weights' => $weights]))));
+        $this->asActor(
+            $this->agent,
+            fn () => $this->dispatch(new WeighMemoriesCommand($ids, WeighMemoriesData::from(['weights' => $weights]))),
+        );
 
         $marks = $this->marksOf(MarkMemory::WEIGHED);
 
@@ -137,7 +139,10 @@ final class MarkMemoryTest extends EngineTestCase
         $data = WeighMemoriesData::from(['weights' => [$agentMemory->number => 10]]);
         $command = new WeighMemoriesCommand([$agentMemory->id], $data);
 
-        $this->assertThrows(fn () => $this->asActor($this->agent, fn () => $this->dispatch($command)), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->asActor($this->agent, fn () => $this->dispatch($command)),
+            ValidationException::class,
+        );
         $this->assertCount(0, $this->marksOf(MarkMemory::WEIGHED));
     }
 
@@ -147,7 +152,9 @@ final class MarkMemoryTest extends EngineTestCase
 
         $this->assertDatabaseHas('memories', ['id' => $memory->id]);
 
-        $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));
+        $this->get("/chats/{$this->chatId}")->assertInertia(
+            fn (AssertableInertia $page) => $page->has('entries.items', 0),
+        );
     }
 
     /**

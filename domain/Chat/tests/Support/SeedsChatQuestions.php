@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 
@@ -22,7 +20,7 @@ trait SeedsChatQuestions
      */
     private function chatOf(Actor $actor): InboxResource
     {
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $this->workInRun($actor, $chat->id);
 
@@ -34,9 +32,6 @@ trait SeedsChatQuestions
      */
     private function question(): QuestionResource
     {
-        return $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
-            'title' => 'Which database?',
-            'context' => 'Postgres or SQLite.',
-        ]));
+        return $this->domain(QuestionsApi::class)->create(title: 'Which database?', context: 'Postgres or SQLite.');
     }
 }

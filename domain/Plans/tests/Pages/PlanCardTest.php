@@ -4,22 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\RecordCardStatus;
 use App\Http\RecordCards\RecordCardReader;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
-use Domain\Plans\Data\CreatePhaseData;
-use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\PlanCardData;
-use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansApi;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\TasksApi;
 use Illuminate\Support\Facades\DB;
@@ -31,23 +27,14 @@ final class PlanCardTest extends EngineTestCase
     {
         $this->actor();
 
-        $planId = $this->domain(PlansApi::class)->create(CreatePlanData::from([
-            'title' => 'Dock',
-            'brief' => 'Cards.',
-        ]))->id;
+        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: new Some('Cards.'))->id;
 
-        $phaseId = $this->domain(PlansApi::class)->createPhase($planId, CreatePhaseData::from([
-            'title' => 'First',
-            'goal' => 'Works.',
-        ]))->id;
+        $phaseId = $this->domain(PlansApi::class)->createPhase($planId, title: 'First', goal: 'Works.')->id;
 
         $taskIds = [];
 
         foreach (range(1, 2) as $ignored) {
-            $taskIds[] = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-                'title' => 'Fix',
-                'brief' => 'It drops.',
-            ]))->id;
+            $taskIds[] = $this->domain(TasksApi::class)->create(title: 'Fix', brief: new Some('It drops.'))->id;
         }
 
         foreach ($taskIds as $taskId) {
@@ -56,7 +43,7 @@ final class PlanCardTest extends EngineTestCase
 
         $before = $this->cardOf($planId)->value?->text;
 
-        $this->domain(TasksApi::class)->update($taskIds[0], UpdateTaskData::from(TaskStatus::Cancelled));
+        $this->domain(TasksApi::class)->update($taskIds[0], status: TaskStatus::Cancelled);
 
         $after = $this->cardOf($planId)->value?->text;
 
@@ -80,13 +67,10 @@ final class PlanCardTest extends EngineTestCase
         $planIds = [];
 
         foreach (range(1, 3) as $ignored) {
-            $planIds[] = $this->domain(PlansApi::class)->create(CreatePlanData::from([
-                'title' => 'Dock',
-                'brief' => 'Cards.',
-            ]))->id;
+            $planIds[] = $this->domain(PlansApi::class)->create(title: 'Dock', brief: new Some('Cards.'))->id;
         }
 
-        $this->domain(PlansApi::class)->update($planIds[0], UpdatePlanData::from(PlanStatus::Cancelled));
+        $this->domain(PlansApi::class)->update($planIds[0], status: PlanStatus::Cancelled);
 
         $references = array_map(RecordReference::to(Plan::class, ?), $planIds);
 

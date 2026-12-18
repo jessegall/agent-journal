@@ -13,8 +13,6 @@ use App\Engine\Options\Some;
 use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\ChatApi;
-use Domain\Chat\Data\CreateChatData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
@@ -68,9 +66,7 @@ final readonly class CreateDraftHandler extends CommandHandler
      */
     private function writeDrafter(string $inboxId, Draft $draft): void
     {
-        $data = CreateMessageData::from(['body' => $draft->prompt()]);
-
-        $this->inboxes->createMessage($inboxId, $data);
+        $this->inboxes->createMessage($inboxId, body: $draft->prompt());
     }
 
     /**
@@ -78,12 +74,14 @@ final readonly class CreateDraftHandler extends CommandHandler
      */
     private function startChat(DrafterChatData $newChat): string
     {
-        $data = CreateChatData::from([
-            'label' => __('autofill.commands.create_draft.drafter'),
-            'model' => $newChat->model,
-            'effort' => $newChat->effort,
-        ]);
-
-        return $this->chat->createChat($newChat->accountId, $data, None::create(), None::create(), None::create());
+        return $this->chat->createChat(
+            $newChat->accountId,
+            label: __('autofill.commands.create_draft.drafter'),
+            model: $newChat->model,
+            effort: $newChat->effort,
+            projectId: None::create(),
+            profileId: None::create(),
+            subject: None::create(),
+        );
     }
 }

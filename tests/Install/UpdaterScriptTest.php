@@ -51,7 +51,10 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertFileExists("{$folder}/ran");
         $this->assertFileDoesNotExist("{$folder}/storage/installation/updates/request");
-        $this->assertStringContainsString('result=updated', (string) file_get_contents("{$folder}/storage/installation/updates/status"));
+        $this->assertStringContainsString(
+            'result=updated',
+            (string) file_get_contents("{$folder}/storage/installation/updates/status"),
+        );
     }
 
     public function test_a_request_made_while_an_update_runs_starts_no_second_update(): void
@@ -238,7 +241,10 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->round();
 
         $this->assertFileDoesNotExist("{$folder}/ran");
-        $this->assertStringContainsString('newest='.self::NEWEST, (string) file_get_contents("{$folder}/storage/installation/updates/status"));
+        $this->assertStringContainsString(
+            'newest='.self::NEWEST,
+            (string) file_get_contents("{$folder}/storage/installation/updates/status"),
+        );
     }
 
     public function test_a_round_reports_each_container_what_it_uses_and_the_end_of_its_log(): void
@@ -254,7 +260,10 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertSame(['/journal-fake-app-1', '/journal-fake-web-1'], $this->containerNames("{$updates}/services"));
         $this->assertStringContainsString('/up', (string) file_get_contents("{$updates}/logs/journal-fake-app-1"));
         $this->assertFileExists("{$updates}/logs/journal-fake-web-1");
-        $this->assertStringContainsString("journal-fake-app-1\t13.02%\t356MiB / 13.7GiB", (string) file_get_contents("{$updates}/usage"));
+        $this->assertStringContainsString(
+            "journal-fake-app-1\t13.02%\t356MiB / 13.7GiB",
+            (string) file_get_contents("{$updates}/usage"),
+        );
         $this->assertFileExists("{$updates}/reported");
     }
 
@@ -313,7 +322,9 @@ final class UpdaterScriptTest extends EngineTestCase
 
         copy(dirname(__DIR__, 2).'/scripts/updater.sh', "{$folder}/scripts/updater.sh");
         copy(dirname(__DIR__, 2).'/scripts/factory-reset.sh', "{$folder}/scripts/factory-reset.sh");
+
         mkdir("{$folder}/scripts/lib");
+
         copy(dirname(__DIR__, 2).'/scripts/lib/installation.sh', "{$folder}/scripts/lib/installation.sh");
         copy(dirname(__DIR__, 2).'/scripts/uninstall.sh', "{$folder}/scripts/uninstall.sh");
         copy(dirname(__DIR__, 2).'/scripts/lib/settings.sh', "{$folder}/scripts/lib/settings.sh");

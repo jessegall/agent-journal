@@ -7,7 +7,6 @@ namespace Domain\Profiles\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -36,14 +35,13 @@ final class AddProfileAgentToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateProfileData::from([
-            'name' => 'Editor',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Edit the script.',
-        ]);
-
-        $hidden = $this->domain(ProfilesApi::class)->createHidden('editor', $data);
+        $hidden = $this->domain(ProfilesApi::class)->createHidden(
+            'editor',
+            name: 'Editor',
+            program: 'claude',
+            model: 'sonnet',
+            brief: 'Edit the script.',
+        );
         $agent = $this->agentActor();
 
         JournalServer::tool(AddProfileAgentTool::class, [

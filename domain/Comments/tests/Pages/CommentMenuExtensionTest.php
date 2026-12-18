@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Pages;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
@@ -13,12 +14,9 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Comments\CommentsApi;
 use Domain\Comments\CommentsDomain;
-use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\CommentForm;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
-use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\MemoryApi;
 
 #[Tests(CommentMenuExtension::class)]
@@ -71,10 +69,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         $document = $this->document();
 
-        $comment = $this->domain(CommentsApi::class)->create(CreateCommentData::from([
-            'text' => 'Looks good',
-            'record' => "document:{$document->id}",
-        ]));
+        $comment = $this->domain(CommentsApi::class)->create(text: 'Looks good', record: "document:{$document->id}");
 
         $this->assertNotContains(CommentForm::DIALOG, $this->groupKeysOf("comment:{$comment->id}"));
     }
@@ -83,10 +78,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
     {
         $this->actor();
 
-        $memory = $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
-            'text' => 'Use tabs',
-            'weight' => 5,
-        ]));
+        $memory = $this->domain(MemoryApi::class)->create(text: 'Use tabs', weight: 5);
 
         $this->assertNotContains(CommentForm::DIALOG, $this->groupKeysOf("memory:{$memory->id}"));
     }
@@ -133,10 +125,10 @@ final class CommentMenuExtensionTest extends EngineTestCase
      */
     private function document(): object
     {
-        return $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Plan',
-            'abstract' => 'What we do next.',
-            'body' => '# Plan',
-        ]));
+        return $this->domain(DocumentsApi::class)->create(
+            title: 'Plan',
+            abstract: new Some('What we do next.'),
+            body: new Some('# Plan'),
+        );
     }
 }

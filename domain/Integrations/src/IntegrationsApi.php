@@ -14,6 +14,7 @@ use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Integrations domain.
@@ -31,7 +32,11 @@ final readonly class IntegrationsApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return IntegrationAccount::findById($id)->map(static fn(IntegrationAccount $integrationAccount): IntegrationAccountResource => $integrationAccount->asResource());
+        return IntegrationAccount::findById($id)->map(
+            static fn (
+                IntegrationAccount $integrationAccount,
+            ): IntegrationAccountResource => $integrationAccount->asResource(),
+        );
     }
 
     /**
@@ -50,16 +55,31 @@ final readonly class IntegrationsApi implements DomainApi
      */
     public function findWaitingOnCode(string $code): Option
     {
-        return IntegrationAccount::query()->waitingOnCode($code)->option()->map(static fn(IntegrationAccount $integrationAccount): IntegrationAccountResource => $integrationAccount->asResource());
+        return IntegrationAccount::query()
+            ->waitingOnCode($code)
+            ->option()
+            ->map(
+                static fn (IntegrationAccount $account): IntegrationAccountResource => $account->asResource(),
+            );
     }
 
     // ----------[ Writes ]----------
-
     /**
      * Creates a waiting account for the actor and gives back its resource, with the line that connects it.
+     *
+     * @param  string  $provider
+     * @param  Option<string>  $token
+     * @param  string|Optional  $approval
      */
-    public function create(CreateIntegrationAccountData $data): IntegrationAccountResource
-    {
+    public function create(
+        string $provider,
+        Option $token,
+        string|Optional $approval = new Optional(),
+    ): IntegrationAccountResource {
+        $data = CreateIntegrationAccountData::from(
+            ['provider' => $provider, 'token' => $token, 'approval' => $approval],
+        );
+
         return $this->commands->dispatch(new CreateIntegrationAccountCommand($data));
     }
 
@@ -68,8 +88,12 @@ final readonly class IntegrationsApi implements DomainApi
      */
     public function update(
         string $accountId,
-        UpdateIntegrationAccountData $data,
+        string $code,
+        string $token,
+        string|Optional $approval = new Optional(),
     ): IntegrationAccountResource {
+        $data = UpdateIntegrationAccountData::from(['code' => $code, 'token' => $token, 'approval' => $approval]);
+
         return $this->commands->dispatch(new UpdateIntegrationAccountCommand($accountId, $data));
     }
 

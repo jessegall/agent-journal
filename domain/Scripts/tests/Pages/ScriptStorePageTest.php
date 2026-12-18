@@ -12,7 +12,6 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\ScriptsApi;
@@ -25,25 +24,57 @@ final class ScriptStorePageTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Counting',
-            'source' => "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(
+            name: 'Counting',
+            source: "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
 
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($actor->getKey()), None::create(), self::valueOf('stops', 3)));
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf('runs', 7)));
+        $this->dispatch(
+            new SetScriptStoreValueCommand(
+                new Some($script->id),
+                new Some($actor->getKey()),
+                None::create(),
+                self::valueOf('stops', 3),
+            ),
+        );
+        $this->dispatch(
+            new SetScriptStoreValueCommand(
+                new Some($script->id),
+                None::create(),
+                None::create(),
+                self::valueOf('runs', 7),
+            ),
+        );
 
-        $shared = $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)));
+        $shared = $this->dispatch(
+            new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)),
+        );
 
-        $this->get(route('scripts.store', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('scripts.store', ['script' => $script->id]),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', 'store')
             ->has('store.items', 3)
             ->where('store.items.2.name', 'reviews')
-            ->where('store.clear.href', ReaderActionAddress::of(DeleteScriptStoreValuesCommand::class, $script->id, ['notice' => __('scripts.store_panel.cleared')]))
+            ->where(
+                'store.clear.href',
+                ReaderActionAddress::of(
+                    DeleteScriptStoreValuesCommand::class,
+                    $script->id,
+                    ['notice' => __('scripts.store_panel.cleared')],
+                ),
+            )
             ->where('store.clear.isDangerous', true)
             ->where('store.clear.only', ['store'])
             ->has('store.clear.confirm')
-            ->where('store.items.2.clear.href', ReaderActionAddress::of(DeleteScriptStoreValueCommand::class, $shared->id, ['notice' => __('scripts.store_panel.shared_cleared')]))
+            ->where(
+                'store.items.2.clear.href',
+                ReaderActionAddress::of(
+                    DeleteScriptStoreValueCommand::class,
+                    $shared->id,
+                    ['notice' => __('scripts.store_panel.shared_cleared')],
+                ),
+            )
             ->where('store.items.2.clear.isDangerous', true)
             ->where('store.items.2.clear.only', ['store'])
             ->where('store.items.2.clear.confirm', __('scripts.store_panel.clear_shared_question', [
@@ -58,14 +89,18 @@ final class ScriptStorePageTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Plain',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(
+            name: 'Plain',
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
 
-        $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)));
+        $this->dispatch(
+            new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)),
+        );
 
-        $this->get(route('scripts.store', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('scripts.store', ['script' => $script->id]),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->has('store.items', 0)
             ->etc());
     }
@@ -74,8 +109,14 @@ final class ScriptStorePageTest extends EngineTestCase
     {
         $this->actor();
 
-        $shared = $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)));
-        $address = ReaderActionAddress::of(DeleteScriptStoreValueCommand::class, $shared->id, ['notice' => __('scripts.store_panel.shared_cleared')]);
+        $shared = $this->dispatch(
+            new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)),
+        );
+        $address = ReaderActionAddress::of(
+            DeleteScriptStoreValueCommand::class,
+            $shared->id,
+            ['notice' => __('scripts.store_panel.shared_cleared')],
+        );
 
         $this->post($address)->assertRedirect();
 
@@ -86,12 +127,19 @@ final class ScriptStorePageTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Counting',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(
+            name: 'Counting',
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
 
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf('runs', 7)));
+        $this->dispatch(
+            new SetScriptStoreValueCommand(
+                new Some($script->id),
+                None::create(),
+                None::create(),
+                self::valueOf('runs', 7),
+            ),
+        );
 
         $this->post(ReaderActionAddress::of(DeleteScriptStoreValuesCommand::class, $script->id))->assertRedirect();
 

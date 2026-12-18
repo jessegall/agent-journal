@@ -236,6 +236,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
 
         foreach ($exports as $alias => $absolute) {
             $alias = (string) $alias;
+
             $isPlainName = preg_match(self::COMMAND_NAME, $alias) === 1 && ! str_starts_with(
                 $alias,
                 self::RESERVED_PREFIX,

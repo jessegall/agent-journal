@@ -231,6 +231,7 @@ final class SettingsPageTest extends EngineTestCase
             ->etc());
 
         mkdir($folder, 0777, true);
+
         file_put_contents("{$folder}/docker-alone", "yes\n");
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page

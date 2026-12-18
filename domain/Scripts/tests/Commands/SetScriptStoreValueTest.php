@@ -9,7 +9,6 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\ScriptsApi;
 
@@ -20,14 +19,28 @@ final class SetScriptStoreValueTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Count',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(
+            name: 'Count',
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
 
-        $first = $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($actor->getKey()), None::create(), self::valueOf(1)));
+        $first = $this->dispatch(
+            new SetScriptStoreValueCommand(
+                new Some($script->id),
+                new Some($actor->getKey()),
+                None::create(),
+                self::valueOf(1),
+            ),
+        );
 
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($actor->getKey()), new Some($first->id), self::valueOf(2)));
+        $this->dispatch(
+            new SetScriptStoreValueCommand(
+                new Some($script->id),
+                new Some($actor->getKey()),
+                new Some($first->id),
+                self::valueOf(2),
+            ),
+        );
 
         $this->assertDatabaseCount('script_store_values', 1);
 
@@ -42,12 +55,14 @@ final class SetScriptStoreValueTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Count',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]));
+        $script = $this->domain(ScriptsApi::class)->create(
+            name: 'Count',
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
 
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf(1)));
+        $this->dispatch(
+            new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf(1)),
+        );
 
         $this->assertDatabaseHas('script_store_values', ['script_id' => $script->id, 'actor_id' => null]);
     }

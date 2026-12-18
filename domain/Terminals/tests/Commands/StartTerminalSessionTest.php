@@ -19,20 +19,18 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\CurrentInbox;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Resources\ProfileResource;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Validation\ValidationException;
@@ -61,12 +59,9 @@ final class StartTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
-        $data = CreateAgentData::from([
+        $data = TerminalAgentData::from([
             'name' => 'Grace',
             'driver' => TerminalDriver::class,
             'model' => 'gpt-6-luna',
@@ -74,11 +69,20 @@ final class StartTerminalSessionTest extends EngineTestCase
         ]);
 
         $tokenHash = DriverRun::hashOf(self::TOKEN);
-        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat());
+        $command = new StartTerminalSessionCommand(
+            $project->id,
+            $data,
+            $tokenHash,
+            new CodexAccountProvider(),
+            self::LOCAL_ACCOUNT,
+            self::chat(),
+        );
 
         $run = $this->dispatch($command);
 
-        $created = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))->get();
+        $created = $this->domain(AgentsApi::class)
+            ->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))
+            ->get();
 
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
@@ -121,19 +125,23 @@ final class StartTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
-        $data = CreateAgentData::from([
+        $data = TerminalAgentData::from([
             'name' => 'Grace',
             'driver' => TerminalDriver::class,
             'model' => 'gpt-6-luna',
             'effort' => 'low',
         ]);
 
-        $command = new StartTerminalSessionCommand($project->id, $data, DriverRun::hashOf(self::TOKEN), new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat());
+        $command = new StartTerminalSessionCommand(
+            $project->id,
+            $data,
+            DriverRun::hashOf(self::TOKEN),
+            new CodexAccountProvider(),
+            self::LOCAL_ACCOUNT,
+            self::chat(),
+        );
 
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -149,12 +157,9 @@ final class StartTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
-        $data = CreateAgentData::from([
+        $data = TerminalAgentData::from([
             'name' => 'Grace',
             'driver' => TerminalDriver::class,
             'model' => 'gpt-6-luna',
@@ -162,7 +167,14 @@ final class StartTerminalSessionTest extends EngineTestCase
         ]);
 
         $tokenHash = DriverRun::hashOf(self::TOKEN);
-        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat());
+        $command = new StartTerminalSessionCommand(
+            $project->id,
+            $data,
+            $tokenHash,
+            new CodexAccountProvider(),
+            self::LOCAL_ACCOUNT,
+            self::chat(),
+        );
 
         $first = $this->dispatch($command);
         $again = $this->dispatch($command);
@@ -201,17 +213,24 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $this->codexAccount('Personal');
 
-        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
         $tokenHash = DriverRun::hashOf(self::TOKEN);
-        $command = new StartTerminalSessionCommand($project->id, self::agentData(), $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat(), new Some($chosen));
+        $command = new StartTerminalSessionCommand(
+            $project->id,
+            self::agentData(),
+            $tokenHash,
+            new CodexAccountProvider(),
+            self::LOCAL_ACCOUNT,
+            self::chat(),
+            new Some($chosen),
+        );
 
         $run = $this->dispatch($command);
 
-        $agent = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))->get();
+        $agent = $this->domain(AgentsApi::class)
+            ->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))
+            ->get();
 
         $this->assertSame($chosen, $agent->accountId);
         $this->assertDatabaseHas('accounts', ['id' => self::LOCAL_ACCOUNT]);
@@ -223,13 +242,18 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $codex = $this->codexAccount('Work');
 
-        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
         $tokenHash = DriverRun::hashOf(self::TOKEN);
-        $command = new StartTerminalSessionCommand($project->id, self::agentData(), $tokenHash, new ClaudeAccountProvider(), self::LOCAL_ACCOUNT, self::chat(), new Some($codex));
+        $command = new StartTerminalSessionCommand(
+            $project->id,
+            self::agentData(),
+            $tokenHash,
+            new ClaudeAccountProvider(),
+            self::LOCAL_ACCOUNT,
+            self::chat(),
+            new Some($codex),
+        );
 
         $this->expectException(ValidationException::class);
 
@@ -239,9 +263,9 @@ final class StartTerminalSessionTest extends EngineTestCase
     /**
      * The agent a chat starts with.
      */
-    private static function agentData(): CreateAgentData
+    private static function agentData(): TerminalAgentData
     {
-        return CreateAgentData::from([
+        return TerminalAgentData::from([
             'name' => 'Grace',
             'driver' => TerminalDriver::class,
             'model' => 'gpt-6-luna',
@@ -298,12 +322,12 @@ final class StartTerminalSessionTest extends EngineTestCase
      */
     private function workerProfile(): ProfileResource
     {
-        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
-            'name' => 'Worker',
-            'program' => 'codex',
-            'model' => 'gpt-6-luna',
-            'brief' => 'Write the code the task asks for.',
-        ]));
+        return $this->domain(ProfilesApi::class)->create(
+            name: 'Worker',
+            program: 'codex',
+            model: 'gpt-6-luna',
+            brief: 'Write the code the task asks for.',
+        );
     }
 
     /**
@@ -311,12 +335,9 @@ final class StartTerminalSessionTest extends EngineTestCase
      */
     private function startCommand(CreateTerminalChatData $chat): StartTerminalSessionCommand
     {
-        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
-        $data = CreateAgentData::from([
+        $data = TerminalAgentData::from([
             'name' => 'Grace',
             'driver' => TerminalDriver::class,
             'model' => 'gpt-6-luna',

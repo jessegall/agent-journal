@@ -8,13 +8,13 @@ use App\Drivers\Claude;
 use App\Drivers\Codex;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Data\TerminalAgentData;
 use Illuminate\Support\Str;
 
 /**
@@ -28,7 +28,13 @@ trait StartsTerminalChats
      */
     private function startedChat(string $token = 'a-terminal-token', string $startCode = 'a1b2c3'): DriverRunResource
     {
-        return $this->startedChatOn(new Codex\CodexAccountProvider(), Codex\TerminalDriver::class, 'gpt-6-luna', $token, $startCode);
+        return $this->startedChatOn(
+            new Codex\CodexAccountProvider(),
+            Codex\TerminalDriver::class,
+            'gpt-6-luna',
+            $token,
+            $startCode,
+        );
     }
 
     /**
@@ -36,7 +42,13 @@ trait StartsTerminalChats
      */
     private function startedClaudeChat(): DriverRunResource
     {
-        return $this->startedChatOn(new Claude\ClaudeAccountProvider(), Claude\TerminalDriver::class, 'haiku', 'a-terminal-token', 'a1b2c3');
+        return $this->startedChatOn(
+            new Claude\ClaudeAccountProvider(),
+            Claude\TerminalDriver::class,
+            'haiku',
+            'a-terminal-token',
+            'a1b2c3',
+        );
     }
 
     /**
@@ -58,12 +70,9 @@ trait StartsTerminalChats
     ): DriverRunResource {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
-        $data = CreateAgentData::from(['name' => 'Grace', 'driver' => $driver, 'model' => $model, 'effort' => 'low']);
+        $data = TerminalAgentData::from(['name' => 'Grace', 'driver' => $driver, 'model' => $model, 'effort' => 'low']);
 
         $chat = CreateTerminalChatData::from(['startCode' => $startCode]);
         $tokenHash = DriverRun::hashOf($token);

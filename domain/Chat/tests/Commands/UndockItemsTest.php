@@ -20,7 +20,6 @@ use Domain\Chat\Docking\DockableProcess;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
@@ -32,7 +31,9 @@ final class UndockItemsTest extends EngineTestCase
     public function test_the_card_of_a_record_closes_in_two_chats_also_when_pinned(): void
     {
         $firstInboxId = $this->dockChat();
-        $secondInboxId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$this->current()->actor()])->id;
+        $secondInboxId = $this->domain(InboxesApi::class)
+            ->create(label: 'Second', members: [$this->current()->actor()])
+            ->id;
         $record = $this->taskRecord();
         $data = CreateDockItemData::from(['record' => $record]);
         $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
@@ -55,8 +56,12 @@ final class UndockItemsTest extends EngineTestCase
     public function test_a_late_close_leaves_a_pinned_card_and_one_that_changed(): void
     {
         $firstInboxId = $this->dockChat();
-        $secondInboxId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$this->current()->actor()])->id;
-        $thirdInboxId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Third']), [$this->current()->actor()])->id;
+        $secondInboxId = $this->domain(InboxesApi::class)
+            ->create(label: 'Second', members: [$this->current()->actor()])
+            ->id;
+        $thirdInboxId = $this->domain(InboxesApi::class)
+            ->create(label: 'Third', members: [$this->current()->actor()])
+            ->id;
         $record = $this->taskRecord();
         $data = CreateDockItemData::from(['record' => $record]);
         $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
@@ -101,7 +106,10 @@ final class UndockItemsTest extends EngineTestCase
             'exitCode' => 0,
         ])));
 
-        Queue::assertPushed(CloseRecordDockLater::class, static fn (CloseRecordDockLater $job): bool => $job->delay === DockableProcess::SECONDS);
+        Queue::assertPushed(
+            CloseRecordDockLater::class,
+            static fn (CloseRecordDockLater $job): bool => $job->delay === DockableProcess::SECONDS,
+        );
     }
 
     public function test_a_command_that_failed_keeps_its_cards(): void

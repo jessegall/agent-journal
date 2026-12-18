@@ -34,7 +34,9 @@ final class CreateMarkReplyTest extends EngineTestCase
 
         $this->assertCount(1, $messages);
         $this->assertSame('Postgres', $messages[0]->body);
+
         $chatMark = ChatMark::query()->findOrFail($mark->id);
+
         $this->assertTrue($chatMark->holdsReply());
     }
 }

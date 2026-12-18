@@ -145,6 +145,7 @@ use Tests\Architecture\Validators\Domains\DomainEventListenerValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
+use Tests\Architecture\Validators\Domains\ForeignMakerValidator;
 use Tests\Architecture\Validators\Domains\ForeignMessageValidator;
 use Tests\Architecture\Validators\Domains\ForeignUseValidator;
 use Tests\Architecture\Validators\Domains\ForeignWriteValidator;
@@ -604,6 +605,7 @@ final class CodeValidatorRegistry
         QueuedListenerValidator::class,
         PageRouteValidator::class,
         DomainCycleValidator::class,
+        ForeignMakerValidator::class,
         ForeignMessageValidator::class,
         HandlerAssertValidator::class,
         RelayCommandValidator::class,

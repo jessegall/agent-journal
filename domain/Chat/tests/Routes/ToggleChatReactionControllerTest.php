@@ -8,8 +8,6 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Http\Controllers\ToggleChatReactionController;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
@@ -21,8 +19,8 @@ final class ToggleChatReactionControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $message = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
+        $chat = $inboxes->create(label: 'Talk', members: [$actor]);
+        $message = $inboxes->createMessage($chat->id, body: 'Hello');
         $address = "/chats/{$chat->id}/messages/{$message->id}/reactions";
         $reaction = ['reaction' => Reaction::Party->value];
 
@@ -36,6 +34,8 @@ final class ToggleChatReactionControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post($address, $reaction);
 
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items.0.reactions', 0));
+        $this->get("/chats/{$chat->id}")->assertInertia(
+            fn (AssertableInertia $page) => $page->has('entries.items.0.reactions', 0),
+        );
     }
 }

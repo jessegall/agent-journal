@@ -7,13 +7,16 @@ namespace Domain\Reminders;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Data\UpdateReminderData;
+use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Resources\ReminderResource;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Reminders domain.
@@ -31,7 +34,9 @@ final readonly class RemindersApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Reminder::findById($id)->map(static fn(Reminder $reminder): ReminderResource => $reminder->asResource());
+        return Reminder::findById($id)->map(
+            static fn (Reminder $reminder): ReminderResource => $reminder->asResource(),
+        );
     }
 
     /**
@@ -43,20 +48,27 @@ final readonly class RemindersApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
-
     /**
      * Creates a reminder for the actor and gives back its resource.
      */
-    public function create(CreateReminderData $data): ReminderResource
+    public function create(string $title, CarbonImmutable $dueAt): ReminderResource
     {
+        $data = CreateReminderData::from(['title' => $title, 'dueAt' => $dueAt]);
+
         return $this->commands->dispatch(new CreateReminderCommand($data));
     }
 
     /**
      * Updates the reminder and gives back its resource.
      */
-    public function update(string $reminderId, UpdateReminderData $data): ReminderResource
-    {
+    public function update(
+        string $reminderId,
+        string|Optional $title = new Optional(),
+        CarbonImmutable|Optional $dueAt = new Optional(),
+        ReminderStatus|Optional $status = new Optional(),
+    ): ReminderResource {
+        $data = UpdateReminderData::from(['title' => $title, 'dueAt' => $dueAt, 'status' => $status]);
+
         return $this->commands->dispatch(new UpdateReminderCommand($reminderId, $data));
     }
 

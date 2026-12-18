@@ -16,6 +16,7 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Scripts domain.
@@ -33,7 +34,7 @@ final readonly class ScriptsApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Script::findById($id)->map(static fn(Script $script): ScriptResource => $script->asResource());
+        return Script::findById($id)->map(static fn (Script $script): ScriptResource => $script->asResource());
     }
 
     /**
@@ -61,16 +62,23 @@ final readonly class ScriptsApi implements DomainApi
     /**
      * Creates a script.
      */
-    public function create(CreateScriptData $data): ScriptResource
+    public function create(string $name, string $source): ScriptResource
     {
+        $data = CreateScriptData::from(['name' => $name, 'source' => $source]);
+
         return $this->commands->dispatch(new CreateScriptCommand(None::create(), $data));
     }
 
     /**
      * Updates the script.
      */
-    public function update(string $scriptId, UpdateScriptData $data): ScriptResource
-    {
+    public function update(
+        string $scriptId,
+        string|Optional $name = new Optional(),
+        string|Optional $source = new Optional(),
+    ): ScriptResource {
+        $data = UpdateScriptData::from(['name' => $name, 'source' => $source]);
+
         return $this->commands->dispatch(new UpdateScriptCommand($scriptId, None::create(), $data));
     }
 

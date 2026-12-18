@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\ProjectsApi;
@@ -47,9 +47,9 @@ final class DeleteProjectToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Agent journal',
-            'folder' => '/Users/someone/projects/agent-journal',
-        ]));
+        return $this->domain(ProjectsApi::class)->create(
+            name: 'Agent journal',
+            folder: new Some('/Users/someone/projects/agent-journal'),
+        );
     }
 }

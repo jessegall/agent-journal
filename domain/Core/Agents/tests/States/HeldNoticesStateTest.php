@@ -19,8 +19,6 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
@@ -70,8 +68,8 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
 
         $data = HoldAgentNoticeData::from([
             'source' => "message:{$message->id}",
@@ -82,7 +80,10 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
         $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
 
-        $this->assertStringNotContainsString($data->text, $this->toolRequestOf($agent->getKey())->context->getOrElse(''));
+        $this->assertStringNotContainsString(
+            $data->text,
+            $this->toolRequestOf($agent->getKey())->context->getOrElse(''),
+        );
     }
 
     public function test_held_work_of_an_inbox_the_actor_left_is_let_go(): void
@@ -91,8 +92,8 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
 
         $data = HoldAgentNoticeData::from([
             'source' => "message:{$message->id}",
@@ -104,7 +105,10 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $inboxes->removeMember($inbox->id, $agent);
 
-        $this->assertStringNotContainsString($data->text, $this->toolRequestOf($agent->getKey())->context->getOrElse(''));
+        $this->assertStringNotContainsString(
+            $data->text,
+            $this->toolRequestOf($agent->getKey())->context->getOrElse(''),
+        );
     }
 
     /**
@@ -120,7 +124,14 @@ final class HeldNoticesStateTest extends EngineTestCase
      */
     private function toolRequestOf(string $actorId): HookResponse
     {
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

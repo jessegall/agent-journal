@@ -17,6 +17,7 @@ use Domain\Skills\Dto\SkillReading;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\Support\SkillReadingRecorder;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Skills domain.
@@ -34,7 +35,7 @@ final readonly class SkillsApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Skill::findById($id)->map(static fn(Skill $skill): SkillResource => $skill->asResource());
+        return Skill::findById($id)->map(static fn (Skill $skill): SkillResource => $skill->asResource());
     }
 
     /**
@@ -46,20 +47,32 @@ final readonly class SkillsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
-
     /**
      * Creates a skill for the actor and gives back its resource.
      */
-    public function create(CreateSkillData $data): SkillResource
+    public function create(string $name, string $description, string $body, bool $isRequired = false): SkillResource
     {
+        $data = CreateSkillData::from(
+            ['name' => $name, 'description' => $description, 'body' => $body, 'isRequired' => $isRequired],
+        );
+
         return $this->commands->dispatch(new CreateSkillCommand($data));
     }
 
     /**
      * Updates the skill and gives back its resource.
      */
-    public function update(string $skillId, UpdateSkillData $data): SkillResource
-    {
+    public function update(
+        string $skillId,
+        string|Optional $name = new Optional(),
+        string|Optional $description = new Optional(),
+        string|Optional $body = new Optional(),
+        bool|Optional $isRequired = new Optional(),
+    ): SkillResource {
+        $data = UpdateSkillData::from(
+            ['name' => $name, 'description' => $description, 'body' => $body, 'isRequired' => $isRequired],
+        );
+
         return $this->commands->dispatch(new UpdateSkillCommand($skillId, $data));
     }
 

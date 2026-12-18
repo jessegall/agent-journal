@@ -22,8 +22,6 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Support\Facades\Queue;
@@ -57,7 +55,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 
         $this->agent = $this->agentActor();
 
-        $inbox = $this->inboxes()->create(CreateInboxData::from(['label' => 'Talk']), [$user, $this->agent]);
+        $inbox = $this->inboxes()->create(label: 'Talk', members: [$user, $this->agent]);
 
         $this->inboxId = $inbox->id;
     }
@@ -92,7 +90,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 
     public function test_a_message_in_another_inbox_waits_for_a_turn_there(): void
     {
-        $second = $this->inboxes()->create(CreateInboxData::from(['label' => 'Second']), [
+        $second = $this->inboxes()->create(label: 'Second', members: [
             $this->actor(),
             $this->agent,
         ]);
@@ -161,7 +159,15 @@ final class TurnMessagesStateTest extends EngineTestCase
      */
     private function startTurnIn(string $inboxId): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->agent->getKey(), $inboxId, DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $this->agent->getKey(),
+                $inboxId,
+                DriverRun::hashOf('token'),
+                StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
     }
 
     /**
@@ -171,7 +177,7 @@ final class TurnMessagesStateTest extends EngineTestCase
      */
     private function write(string $inboxId, string $body = self::TEXT): string
     {
-        return $this->inboxes()->createMessage($inboxId, CreateMessageData::from(['body' => $body]))->id;
+        return $this->inboxes()->createMessage($inboxId, body: $body)->id;
     }
 
     /**
@@ -180,9 +186,19 @@ final class TurnMessagesStateTest extends EngineTestCase
      */
     private function listen(HookType $type): HookResponse
     {
-        $call = new HookCall($type->value, [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            $type->value,
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
-        return $this->asActor($this->agent, fn () => $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call)));
+        return $this->asActor(
+            $this->agent,
+            fn () => $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call)),
+        );
     }
 
     /**

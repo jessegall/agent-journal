@@ -30,6 +30,8 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
         JournalServer::tool(CreateRepositoryImportTool::class, [
             'account' => $account->id,
             'repository' => self::READABLE_REPOSITORY,
+            'branch' => self::READABLE_BRANCH,
+            'commit' => self::READABLE_COMMIT,
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('repository_imports', [

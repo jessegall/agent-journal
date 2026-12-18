@@ -13,7 +13,6 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
 use Domain\Integrations\Support\IntegrationCredentials;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\StorageOperationResource;
 use Generator;
@@ -85,7 +84,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
      */
     private function createFilledProject(CreateRepositoryImportData $data): StorageOperationResource
     {
-        $project = $this->projects->create(CreateProjectData::clonedFrom("https://github.com/{$data->repository}.git"));
+        $project = $this->projects->createCloned($data->remote());
 
         return $this->projects->reserveImportDestination($project->id);
     }

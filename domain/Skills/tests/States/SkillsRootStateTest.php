@@ -17,7 +17,6 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 use Domain\Skills\States\SkillsRootState;
 
@@ -32,18 +31,14 @@ final class SkillsRootStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $skill = $skills->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-            'isRequired' => true,
-        ]));
+        $skill = $skills->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: '# Messages',
+            isRequired: true,
+        );
 
-        $skills->create(CreateSkillData::from([
-            'name' => 'Tasks',
-            'description' => 'Read before declaring a task.',
-            'body' => '# Tasks',
-        ]));
+        $skills->create(name: 'Tasks', description: 'Read before declaring a task.', body: '# Tasks');
 
         $this->asActor($agent, fn () => $skills->read($skill->id));
 
@@ -67,12 +62,12 @@ final class SkillsRootStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $skill = $skills->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-            'isRequired' => true,
-        ]));
+        $skill = $skills->create(
+            name: 'Messages',
+            description: 'Read before answering messages.',
+            body: '# Messages',
+            isRequired: true,
+        );
 
         $this->beginSession($agent);
 
@@ -117,7 +112,13 @@ final class SkillsRootStateTest extends EngineTestCase
      */
     private function beginSession(Actor $agent): HookResponse
     {
-        $call = new HookCall('SessionStart', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'SessionStart',
+            ['source' => 'startup'],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }
@@ -154,7 +155,14 @@ final class SkillsRootStateTest extends EngineTestCase
      */
     private function tool(Actor $agent, ToolType $type): HookDecision
     {
-        $call = new HookCall('PreToolUse', [], $type, toolName: new Some('Tool'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            $type,
+            toolName: new Some('Tool'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->decision;
     }

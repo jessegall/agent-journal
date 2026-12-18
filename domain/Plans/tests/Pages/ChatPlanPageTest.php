@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Docking\DockablePlan;
 use Domain\Plans\Http\Pages\ChatPlanPage;
 use Domain\Plans\PlansApi;
@@ -31,7 +30,7 @@ final class ChatPlanPageTest extends EngineTestCase
     public function test_a_card_of_another_chat_is_not_found(): void
     {
         [, $dockItemId] = $this->dockedChat();
-        $secondChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Else']), [$this->actor()])->id;
+        $secondChatId = $this->domain(InboxesApi::class)->create(label: 'Else', members: [$this->actor()])->id;
 
         $this->withExceptionHandling()
             ->get(route('chats.plans.show', ['inbox' => $secondChatId, 'dock' => $dockItemId]))
@@ -46,12 +45,9 @@ final class ChatPlanPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$user])->id;
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
 
-        $plan = $this->domain(PlansApi::class)->create(CreatePlanData::from([
-            'title' => 'Roadmap',
-            'brief' => 'All of it.',
-        ]));
+        $plan = $this->domain(PlansApi::class)->create(title: 'Roadmap', brief: new Some('All of it.'));
 
         $this->domain(ChatApi::class)->dock($chatId, new DockablePlan($plan->id));
 

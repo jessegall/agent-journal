@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
@@ -11,7 +12,6 @@ use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
@@ -55,10 +55,7 @@ final class ConnectionMenuTest extends EngineTestCase
     {
         $this->actor();
 
-        $created = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
+        $created = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
         $project = Project::query()->findOrFail($created->id);
 

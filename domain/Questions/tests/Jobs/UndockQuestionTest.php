@@ -9,8 +9,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
-use Domain\Questions\Data\AnswerQuestionData;
-use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\QuestionsApi;
@@ -26,11 +24,11 @@ final class UndockQuestionTest extends EngineTestCase
         $chat = $this->chatOf($this->actor());
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->update($question->id, UpdateQuestionData::from(['title' => 'Which store?']));
+        $this->domain(QuestionsApi::class)->update($question->id, title: 'Which store?');
 
         $this->assertSame(1, DockItem::query()->openIn($chat->id)->count());
 
-        $this->domain(QuestionsApi::class)->update($question->id, UpdateQuestionData::from(QuestionStatus::Revoked));
+        $this->domain(QuestionsApi::class)->update($question->id, status: QuestionStatus::Revoked);
 
         $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
     }
@@ -40,7 +38,7 @@ final class UndockQuestionTest extends EngineTestCase
         $chat = $this->chatOf($this->actor());
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres']));
+        $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres');
 
         $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
         $this->assertCount(1, $this->messagesIn($chat->id));

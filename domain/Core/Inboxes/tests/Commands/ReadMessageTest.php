@@ -7,7 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -23,7 +22,7 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $reader = $this->newActor();
         $inbox = $this->inboxWith($writer, $reader);
-        $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Hello');
 
         $this->recordEvents();
 
@@ -39,7 +38,7 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $stranger = $this->newActor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Open']));
+        $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Open');
 
         $this->recordEvents();
 
@@ -54,7 +53,7 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
         $different = $this->inboxWith($writer);
-        $message = $this->domain(InboxesApi::class)->createMessage($different->id, CreateMessageData::from(['body' => 'Elsewhere']));
+        $message = $this->domain(InboxesApi::class)->createMessage($different->id, body: 'Elsewhere');
 
         $this->assertThrows(
             fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)),

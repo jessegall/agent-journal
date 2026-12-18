@@ -7,6 +7,7 @@ namespace Domain\Profiles\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Http\Controllers\UpdateProfileController;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -36,7 +37,9 @@ final class UpdateProfileControllerTest extends EngineTestCase
             'canDispatchNativeSubagents' => '1',
         ];
 
-        $this->from(route('profiles.show', $profile->id))->post(route('profiles.update', $profile->id), $form)->assertRedirect(route('profiles.show', $profile->id));
+        $this->from(route('profiles.show', $profile->id))
+            ->post(route('profiles.update', $profile->id), $form)
+            ->assertRedirect(route('profiles.show', $profile->id));
 
         $changed = $this->domain(ProfilesApi::class)->findOrFail($profile->id);
 
@@ -74,9 +77,13 @@ final class UpdateProfileControllerTest extends EngineTestCase
             'canDispatchNativeSubagents' => '1',
         ];
 
-        $this->from(route('profiles.show', $profile->id))->post(route('profiles.update', $profile->id), $form)->assertSessionHasErrors('canDispatchNativeSubagents');
+        $this->from(route('profiles.show', $profile->id))
+            ->post(route('profiles.update', $profile->id), $form)
+            ->assertSessionHasErrors('canDispatchNativeSubagents');
 
-        $this->assertFalse($this->domain(ProfilesApi::class)->findOrFail($profile->id)->access->canDispatchNativeSubagents);
+        $this->assertFalse(
+            $this->domain(ProfilesApi::class)->findOrFail($profile->id)->access->canDispatchNativeSubagents,
+        );
     }
 
     public function test_an_unknown_tool_and_a_folder_outside_the_project_come_back_as_errors(): void
@@ -126,7 +133,13 @@ final class UpdateProfileControllerTest extends EngineTestCase
             ],
         ])->assertSessionHasErrors('requirements.0.command');
 
-        $this->assertSame([$tests], $this->domain(ProfilesApi::class)->findOrFail($profile->id)->requirements->toArray());
+        $requirements = $this->domain(ProfilesApi::class)->findOrFail($profile->id)->requirements;
+        $saved = array_map(
+            static fn (ProfileRequirementData $requirement): array => $requirement->toArray(),
+            $requirements,
+        );
+
+        $this->assertSame([$tests], $saved);
     }
 
     /**

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Live\LiveGroup;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Data\CreateTaskLogData;
-use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\TaskShowPage;
@@ -31,7 +29,7 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->domain(TasksApi::class)->createLog($task->id, CreateTaskLogData::from(['text' => 'Started.']));
+        $this->domain(TasksApi::class)->createLog($task->id, text: 'Started.');
 
         $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -41,7 +39,10 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('reader.title', 'Fix the socket')
             ->missing('reader.state')
             ->where('reader.menu.groups.0.items.0.label', 'Start')
-            ->where('reader.menu.groups.0.items.0.action.page.href', ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]))
+            ->where(
+                'reader.menu.groups.0.items.0.action.page.href',
+                ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]),
+            )
             ->where('reader.icon', 'todos')
             ->where('reader.sections.0.title', __('tasks.reader.brief'))
             ->where('reader.sections.0.lines.0.text', 'It drops.')
@@ -79,12 +80,14 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->domain(TasksApi::class)->update($task->id, UpdateTaskData::from(TaskStatus::Started));
+        $this->domain(TasksApi::class)->update($task->id, status: TaskStatus::Started);
 
         $forms = $this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.forms');
         $finish = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'tasks.finish');
 
-        $this->from("/tasks/{$task->id}")->post($finish['url'], ['outcome' => self::OUTCOME])->assertRedirect("/tasks/{$task->id}");
+        $this->from("/tasks/{$task->id}")
+            ->post($finish['url'], ['outcome' => self::OUTCOME])
+            ->assertRedirect("/tasks/{$task->id}");
 
         $ended = Task::query()->findOrFail($task->id);
 
@@ -104,9 +107,6 @@ final class TaskShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'It drops.',
-        ]));
+        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
     }
 }

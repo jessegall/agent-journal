@@ -10,7 +10,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\AddAccountDialogData;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Inertia\Testing\AssertableInertia;
 
@@ -25,19 +24,23 @@ final class AgentsIndexPageTest extends EngineTestCase
         $first = $actors->findOrFail($actors->create()->id);
         $second = $actors->findOrFail($actors->create()->id);
 
-        $agents->create($first, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $agents->create(
+            $first,
+            $this->accountId(),
+            name: 'Ada',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
-        $newest = $agents->create($second, $this->accountId(), CreateAgentData::from([
-            'name' => 'Grace',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $newest = $agents->create(
+            $second,
+            $this->accountId(),
+            name: 'Grace',
+            driver: StreamJsonDriver::class,
+            model: 'haiku',
+            effort: 'low',
+        );
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')

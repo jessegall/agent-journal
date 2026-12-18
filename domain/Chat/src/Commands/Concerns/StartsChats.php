@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\Concerns;
 
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -38,12 +37,9 @@ trait StartsChats
         string $accountId,
         CreateChatData $data,
     ): StartedConversationData {
-        $conversationData = StartConversationData::from([
-            'label' => $data->label,
-            'agent' => self::agentDataOf($data, $account),
-        ]);
+        $driver = self::driverOf($data, $account);
 
-        return $this->agents->startConversation($accountId, $conversationData);
+        return $this->agents->startConversation($accountId, $data->label, $driver, $data->model, $data->effort);
     }
 
     /**
@@ -77,13 +73,13 @@ trait StartsChats
     }
 
     /**
-     * The chat's agent: on the driver chosen for it or else the account's chat driver, with the chosen model and effort.
+     * The driver chosen for the chat's agent, or else the account's chat driver.
      *
      * @param  CreateChatData  $data
      * @param  Account  $account
-     * @return CreateAgentData
+     * @return class-string<Driver>
      */
-    private static function agentDataOf(CreateChatData $data, Account $account): CreateAgentData
+    private static function driverOf(CreateChatData $data, Account $account): string
     {
         $driver = $account->provider->agentDriver();
 
@@ -91,6 +87,6 @@ trait StartsChats
             $driver = $data->driver;
         }
 
-        return CreateAgentData::from(['driver' => $driver, 'model' => $data->model, 'effort' => $data->effort]);
+        return $driver;
     }
 }

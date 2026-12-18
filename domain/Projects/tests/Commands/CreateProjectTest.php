@@ -56,6 +56,7 @@ final class CreateProjectTest extends EngineTestCase
             'name' => self::SAMPLE_AGENT_JOURNAL,
             'folder' => '/srv/work/atlas',
         ])));
+
         $project = Project::query()->findOrFail($created->id);
 
         $storage = $project->allStorages()->sole();
@@ -117,7 +118,10 @@ final class CreateProjectTest extends EngineTestCase
 
         $this->assertSame(StorageOperationType::PrepareRepository, $operation->type);
         $this->assertSame($operation->storage_id, $project->allVolumeStorages()->sole()->id);
-        Queue::assertPushed(PrepareProjectRepository::class, static fn (PrepareProjectRepository $job): bool => $job->operationId === $operation->id);
+        Queue::assertPushed(
+            PrepareProjectRepository::class,
+            static fn (PrepareProjectRepository $job): bool => $job->operationId === $operation->id,
+        );
     }
 
     public function test_a_blank_name_is_refused(): void

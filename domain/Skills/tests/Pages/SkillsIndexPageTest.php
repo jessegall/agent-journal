@@ -9,7 +9,6 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
-use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
@@ -66,11 +65,11 @@ final class SkillsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => $name,
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-        ]));
+        return $this->domain(SkillsApi::class)->create(
+            name: $name,
+            description: 'Read before answering messages.',
+            body: '# Messages',
+        );
     }
 
     public function test_the_page_and_its_empty_state_offer_its_new_action(): void

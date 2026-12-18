@@ -30,7 +30,9 @@ final class UpdateCommentTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateCommentCommand($comment->id, UpdateCommentData::from(['text' => self::SAMPLE_CURRENT_NEEDS_TWO])));
+        $updated = $this->dispatch(
+            new UpdateCommentCommand($comment->id, UpdateCommentData::from(['text' => self::SAMPLE_CURRENT_NEEDS_TWO])),
+        );
 
         $this->assertSame(self::SAMPLE_CURRENT_NEEDS_TWO, $updated->text);
         $this->assertRaised(CommentUpdated::class);
@@ -41,7 +43,9 @@ final class UpdateCommentTest extends EngineTestCase
         $comment = $this->comment();
         $reply = $this->reply($comment->id);
 
-        $this->dispatch(new UpdateCommentCommand($comment->id, UpdateCommentData::from(['record' => self::SECOND_RECORD])));
+        $this->dispatch(
+            new UpdateCommentCommand($comment->id, UpdateCommentData::from(['record' => self::SECOND_RECORD])),
+        );
 
         $this->assertDatabaseHas('comments', ['id' => $reply->id, 'record' => self::SECOND_RECORD]);
     }
@@ -67,9 +71,9 @@ final class UpdateCommentTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(CommentsApi::class)->create(CreateCommentData::from([
-            'text' => 'This needs a test.',
-            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]));
+        return $this->domain(CommentsApi::class)->create(
+            text: 'This needs a test.',
+            record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        );
     }
 }

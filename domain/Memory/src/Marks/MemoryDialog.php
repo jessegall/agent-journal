@@ -7,7 +7,6 @@ namespace Domain\Memory\Marks;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\MarkDialog;
-use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Models\ChatMark;
 use Override;
@@ -40,8 +39,8 @@ final readonly class MemoryDialog implements MarkDialog
             return MarkDialogData::unavailable($mark);
         }
 
-        $fact = ChatMarkDetailData::from(['label' => __('memory.mark.text'), 'value' => $text]);
+        $label = __('memory.mark.text');
 
-        return MarkDialogData::facts($mark, [$fact]);
+        return MarkDialogData::facts($mark, [$label => $text]);
     }
 }

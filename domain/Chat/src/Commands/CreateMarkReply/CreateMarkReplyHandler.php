@@ -7,7 +7,6 @@ namespace Domain\Chat\Commands\CreateMarkReply;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[Handles(CreateMarkReplyCommand::class)]
@@ -24,7 +23,7 @@ final readonly class CreateMarkReplyHandler extends CommandHandler
             return $mark;
         }
 
-        $written = $this->inboxes->createMessage($mark->inbox_id, CreateMessageData::from(['body' => $command->data->body]));
+        $written = $this->inboxes->createMessage($mark->inbox_id, body: $command->data->body);
         $message = $this->inboxes->messageOf($mark->inbox_id, $written->id);
 
         $mark->recordReply($message);

@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
-use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\RulesApi;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
@@ -20,13 +19,10 @@ final class SearchResultsResolverTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => '',
-        ]));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some(''));
 
-        $this->domain(RulesApi::class)->create(CreateRuleData::from(['text' => 'Close every socket you open.']));
-        $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Write the docs', 'brief' => '']));
+        $this->domain(RulesApi::class)->create(text: 'Close every socket you open.');
+        $this->domain(TasksApi::class)->create(title: 'Write the docs', brief: new Some(''));
 
         $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('searchResults')

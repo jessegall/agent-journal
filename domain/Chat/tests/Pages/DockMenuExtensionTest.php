@@ -16,9 +16,7 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\DockForm;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\MemoryApi;
 
 #[Tests(DockMenuExtension::class)]
@@ -29,7 +27,9 @@ final class DockMenuExtensionTest extends EngineTestCase
     public function test_a_task_offers_dock_in_chat_with_the_viewers_chats(): void
     {
         $firstChatId = $this->dockChat();
-        $secondChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$this->current()->actor()])->id;
+        $secondChatId = $this->domain(InboxesApi::class)
+            ->create(label: 'Second', members: [$this->current()->actor()])
+            ->id;
         $record = $this->taskRecord();
 
         $form = $this->dockFormsOf($this->menuOf($record))[0];
@@ -42,10 +42,7 @@ final class DockMenuExtensionTest extends EngineTestCase
     {
         $this->dockChat();
 
-        $memory = $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
-            'text' => 'Use tabs',
-            'weight' => 5,
-        ]));
+        $memory = $this->domain(MemoryApi::class)->create(text: 'Use tabs', weight: 5);
 
         $this->assertSame([], $this->dockFormsOf($this->menuOf("memory:{$memory->id}")));
     }
@@ -69,7 +66,10 @@ final class DockMenuExtensionTest extends EngineTestCase
         $url = ReaderActionAddress::withoutRecord(CreateDockItemCommand::class, ['record' => $record]);
         $notice = __('chat.dock_item.created_notice', ['chat' => 'Talk']);
 
-        $this->from('/tasks')->post($url, ['inbox' => $chatId])->assertRedirect('/tasks')->assertInertiaFlash('notice', $notice);
+        $this->from('/tasks')
+            ->post($url, ['inbox' => $chatId])
+            ->assertRedirect('/tasks')
+            ->assertInertiaFlash('notice', $notice);
 
         $this->assertDatabaseHas('chat_dock_items', ['inbox_id' => $chatId, 'record' => $record]);
     }

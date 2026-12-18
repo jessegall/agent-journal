@@ -11,9 +11,9 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Data\TerminalAgentData;
 
 /**
  * Creates the chat of a terminal on the user's machine: its agent on the account chosen for its program, or else on the
@@ -29,7 +29,7 @@ final readonly class StartTerminalSessionCommand extends TerminalCommand impleme
 
     /**
      * @param  string  $projectId
-     * @param  CreateAgentData  $data
+     * @param  TerminalAgentData  $data
      * @param  string  $tokenHash
      * @param  AccountProvider  $provider
      * @param  string  $localAccountId
@@ -38,7 +38,7 @@ final readonly class StartTerminalSessionCommand extends TerminalCommand impleme
      */
     public function __construct(
         public string $projectId,
-        public CreateAgentData $data,
+        public TerminalAgentData $data,
         public string $tokenHash,
         public AccountProvider $provider,
         public string $localAccountId,

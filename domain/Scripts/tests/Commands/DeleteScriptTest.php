@@ -9,7 +9,6 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Resources\ScriptResource;
@@ -34,10 +33,10 @@ final class DeleteScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
-        ]));
+        return $this->domain(ScriptsApi::class)->create(
+            name: 'Review',
+            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        );
     }
 
     public function test_a_shared_store_value_stays_when_one_of_its_two_scripts_goes(): void
@@ -46,12 +45,9 @@ final class DeleteScriptTest extends EngineTestCase
 
         $source = "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
 
-        $first = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'First',
-            'source' => $source,
-        ]));
+        $first = $this->domain(ScriptsApi::class)->create(name: 'First', source: $source);
 
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Second', 'source' => $source]));
+        $this->domain(ScriptsApi::class)->create(name: 'Second', source: $source);
 
         $data = SetScriptStoreValueData::from([
             'name' => 'reviews',

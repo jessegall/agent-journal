@@ -7,7 +7,6 @@ namespace Domain\Comments\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\CommentsApi;
-use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Resources\CommentResource;
 use Inertia\Testing\AssertableInertia;
@@ -32,9 +31,9 @@ final class CommentsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(CommentsApi::class)->create(CreateCommentData::from([
-            'text' => 'This needs a test.',
-            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]));
+        return $this->domain(CommentsApi::class)->create(
+            text: 'This needs a test.',
+            record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        );
     }
 }

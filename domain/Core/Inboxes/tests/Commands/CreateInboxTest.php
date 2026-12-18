@@ -24,7 +24,9 @@ final class CreateInboxTest extends EngineTestCase
 
         $member = $this->newActor();
 
-        $inbox = $this->dispatch(new CreateInboxCommand(CreateInboxData::from(['label' => 'Team']), [$member->getKey()]));
+        $inbox = $this->dispatch(
+            new CreateInboxCommand(CreateInboxData::from(['label' => 'Team']), [$member->getKey()]),
+        );
 
         $this->assertDatabaseHas('inboxes', ['id' => $inbox->id, 'label' => 'Team']);
         $this->assertDatabaseHas('inbox_members', ['inbox_id' => $inbox->id, 'actor_id' => $member->getKey()]);
@@ -47,6 +49,6 @@ final class CreateInboxTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
+        return $this->domain(InboxesApi::class)->create(label: 'Team', members: $members);
     }
 }

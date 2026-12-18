@@ -21,8 +21,6 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentData;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 
 /**
@@ -45,7 +43,7 @@ trait SeedsAssignments
         $parent = $actors->findOrFail($this->agentOn($accountId)->actorId);
         $child = $actors->findOrFail($this->agentOn($accountId)->actorId);
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Routes']), [$parent, $child]);
+        $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
         $briefId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
         $origin = new RunOrigin('run', $parent->getKey(), InboxSubject::of('7'));
         $data = AssignmentData::forRequest($origin, 'Reviewer', 'Routes', 'Read the routes.', 'read', None::create());
@@ -65,9 +63,7 @@ trait SeedsAssignments
      */
     private function write(string $inboxId, string $body): string
     {
-        $data = CreateMessageData::from(['body' => $body]);
-
-        return $this->domain(InboxesApi::class)->createMessage($inboxId, $data)->id;
+        return $this->domain(InboxesApi::class)->createMessage($inboxId, body: $body)->id;
     }
 
     /**
@@ -88,7 +84,10 @@ trait SeedsAssignments
     {
         $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'));
 
-        return $this->asActor($actor, fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->getKey(), $call)));
+        return $this->asActor(
+            $actor,
+            fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->getKey(), $call)),
+        );
     }
 
     /**
@@ -98,6 +97,9 @@ trait SeedsAssignments
     {
         $call = HookCall::ofHookType(HookType::SessionStarted);
 
-        return $this->asActor($actor, fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->getKey(), $call)));
+        return $this->asActor(
+            $actor,
+            fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->getKey(), $call)),
+        );
     }
 }

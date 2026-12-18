@@ -48,4 +48,42 @@ final class CreateProfileData extends JournalData
         public readonly array|Optional $requirements = new Optional(),
         public readonly array|Optional $excludedInstructions = new Optional(),
     ) {}
+
+    /**
+     * A profile of the values given, the program by its object or its key and the access by its Data or its values.
+     *
+     * @param  string  $name
+     * @param  AccountProvider|string  $program
+     * @param  string  $model
+     * @param  string  $brief
+     * @param  string|Optional  $effort
+     * @param  bool  $isMainAgent
+     * @param  ProfileAccessData|array<string, mixed>|Optional  $access
+     * @param  list<ProfileRequirementData>|Optional  $requirements
+     * @param  list<string>|Optional  $excludedInstructions
+     * @return self
+     */
+    public static function of(
+        string $name,
+        AccountProvider|string $program,
+        string $model,
+        string $brief,
+        string|Optional $effort = new Optional(),
+        bool $isMainAgent = false,
+        ProfileAccessData|array|Optional $access = new Optional(),
+        array|Optional $requirements = new Optional(),
+        array|Optional $excludedInstructions = new Optional(),
+    ): self {
+        return self::from([
+            'name' => $name,
+            'program' => $program,
+            'model' => $model,
+            'brief' => $brief,
+            'effort' => $effort,
+            'isMainAgent' => $isMainAgent,
+            'access' => $access,
+            'requirements' => $requirements,
+            'excludedInstructions' => $excludedInstructions,
+        ]);
+    }
 }

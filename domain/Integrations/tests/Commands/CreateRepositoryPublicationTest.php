@@ -13,7 +13,6 @@ use Domain\Integrations\Enums\RepositoryVisibility;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Queue;
 
@@ -33,11 +32,16 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
 
         Queue::fake([PublishRepository::class]);
 
-        $publication = $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $this->data()));
+        $publication = $this->dispatch(
+            new CreateRepositoryPublicationCommand($account->id, $project->id, $this->data()),
+        );
 
         $this->assertSame(RepositoryPublicationStatus::Creating, $publication->status);
         $this->assertSame(RepositoryVisibility::Private, $publication->visibility);
-        Queue::assertPushed(PublishRepository::class, static fn (PublishRepository $job): bool => $job->publicationId === $publication->id);
+        Queue::assertPushed(
+            PublishRepository::class,
+            static fn (PublishRepository $job): bool => $job->publicationId === $publication->id,
+        );
     }
 
     public function test_a_project_with_a_repository_already_is_refused(): void
@@ -49,7 +53,7 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
 
-        $this->domain(ProjectsApi::class)->update($project->id, UpdateProjectData::withRemote('https://github.com/octo-test/elsewhere.git'));
+        $this->domain(ProjectsApi::class)->update($project->id, remote: 'https://github.com/octo-test/elsewhere.git');
 
         $this->expectExceptionObject(RepositoryPublicationRefused::notPublishable());
 

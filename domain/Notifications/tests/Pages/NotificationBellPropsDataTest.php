@@ -7,8 +7,6 @@ namespace Domain\Notifications\Tests\Pages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Notifications\Data\CreateNotificationData;
-use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Http\Data\NotificationBellPropsData;
 use Domain\Notifications\NotificationsApi;
@@ -26,9 +24,7 @@ final class NotificationBellPropsDataTest extends EngineTestCase
         $this->notificationFor($actor, $actor->getKey());
 
         $read = $this->notificationFor($actor, $actor->getKey());
-        $markRead = UpdateNotificationData::from(NotificationStatus::Read);
-
-        $this->domain(NotificationsApi::class)->update($read->id, $markRead);
+        $this->domain(NotificationsApi::class)->update($read->id, status: NotificationStatus::Read);
 
         $this->notificationFor($actor, '01JAAAAAAAAAAAAAAAAAAAAAAA');
 
@@ -56,12 +52,13 @@ final class NotificationBellPropsDataTest extends EngineTestCase
 
     private function notificationFor(Actor $creator, string $recipient): NotificationResource
     {
-        $data = CreateNotificationData::from([
-            'title' => 'Task 12 is done',
-            'text' => 'The worker finished it.',
-            'recipient' => $recipient,
-        ]);
-
-        return $this->asActor($creator, fn () => $this->domain(NotificationsApi::class)->create($data));
+        return $this->asActor(
+            $creator,
+            fn () => $this->domain(NotificationsApi::class)->create(
+                title: 'Task 12 is done',
+                text: 'The worker finished it.',
+                recipient: $recipient,
+            ),
+        );
     }
 }

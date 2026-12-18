@@ -214,6 +214,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     {
         $place = $this->agentBars->agent()->flatMap($this->placeOfAgent(...));
         $onToolbar = array_filter($this->childScreens->childrenOf(ChatPanelPageLayout::class), self::isOnToolbar(...));
+
         $panels = array_map(
             static fn (string $page): ChildScreenTabData => ChildScreenTabData::ofPage($page, ['inbox' => $inbox->id]),
             array_values($onToolbar),
@@ -303,9 +304,11 @@ abstract class ChatPageLayout extends PageObject implements Screen
 
         foreach ($inboxes->sortBy(self::tabPositionOf(...))->all() as $inbox) {
             $agent = self::agentOf($memberIdsByInbox[$inbox->id], $agentsByActorId);
+
             $mark = $agent->map(
                 fn (AgentResource $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver),
             );
+
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
             $isOnline = self::isOnlineAmong($onlineActorIds, $agent);
             $isLocal = $agent->filter(self::isLocalAgent(...))->isDefined();

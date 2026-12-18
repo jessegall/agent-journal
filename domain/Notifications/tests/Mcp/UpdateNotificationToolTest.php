@@ -7,7 +7,6 @@ namespace Domain\Notifications\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
 use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
@@ -35,10 +34,10 @@ final class UpdateNotificationToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
-            'title' => 'Task 12 is done',
-            'text' => 'The worker finished it.',
-            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]));
+        return $this->domain(NotificationsApi::class)->create(
+            title: 'Task 12 is done',
+            text: 'The worker finished it.',
+            recipient: '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        );
     }
 }

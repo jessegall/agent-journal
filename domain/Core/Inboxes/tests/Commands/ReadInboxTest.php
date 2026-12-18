@@ -7,9 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Events\InboxMemberOpened;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesApi;
@@ -22,12 +19,12 @@ final class ReadInboxTest extends EngineTestCase
         $writer = $this->newActor();
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer, $reader]);
+        $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
 
-        $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'First'])));
-        $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Second'])));
+        $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, body: 'First'));
+        $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, body: 'Second'));
 
-        $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Mine']));
+        $inboxes->createMessage($inbox->id, body: 'Mine');
 
         $messageIds = $inboxes->unreadMessageIdsOf($inbox->id, $reader);
 
@@ -46,9 +43,9 @@ final class ReadInboxTest extends EngineTestCase
         $writer = $this->newActor();
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer, $reader]);
-        $shown = $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Shown'])));
-        $unseen = $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Unseen'])));
+        $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
+        $shown = $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, body: 'Shown'));
+        $unseen = $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, body: 'Unseen'));
 
         $this->dispatch(new ReadInboxCommand($inbox->id, [$shown->id]));
 
@@ -59,9 +56,9 @@ final class ReadInboxTest extends EngineTestCase
     {
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$reader]);
+        $inbox = $inboxes->create(label: 'Team', members: [$reader]);
 
-        $inboxes->updateMember($inbox->id, UpdateInboxMemberData::from(['isHidden' => true]));
+        $inboxes->updateMember($inbox->id, isHidden: true);
 
         $this->recordEvents();
 
@@ -75,15 +72,15 @@ final class ReadInboxTest extends EngineTestCase
     {
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $first = $inboxes->create(CreateInboxData::from(['label' => 'First']), [$reader]);
+        $first = $inboxes->create(label: 'First', members: [$reader]);
 
         $this->travel(1)->seconds();
 
-        $second = $inboxes->create(CreateInboxData::from(['label' => 'Second']), [$reader]);
+        $second = $inboxes->create(label: 'Second', members: [$reader]);
 
         $this->travel(1)->seconds();
 
-        $third = $inboxes->create(CreateInboxData::from(['label' => 'Third']), [$reader]);
+        $third = $inboxes->create(label: 'Third', members: [$reader]);
 
         $this->travel(1)->seconds();
 
@@ -98,7 +95,7 @@ final class ReadInboxTest extends EngineTestCase
     {
         $this->actor();
 
-        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), []);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: []);
         $stranger = $this->newActor();
 
         $this->asActor($stranger, fn () => $this->dispatch(new ReadInboxCommand($inbox->id, [])));

@@ -7,7 +7,6 @@ namespace Domain\Rules\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
-use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleUpdated;
@@ -26,7 +25,9 @@ final class UpdateRuleTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateRuleCommand($rule->id, UpdateRuleData::from(['text' => self::SAMPLE_WRITE_SHORT_SENTENCES])));
+        $updated = $this->dispatch(
+            new UpdateRuleCommand($rule->id, UpdateRuleData::from(['text' => self::SAMPLE_WRITE_SHORT_SENTENCES])),
+        );
 
         $this->assertSame(self::SAMPLE_WRITE_SHORT_SENTENCES, $updated->text);
         $this->assertRaised(RuleUpdated::class);
@@ -48,6 +49,6 @@ final class UpdateRuleTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RulesApi::class)->create(CreateRuleData::from(['text' => 'Write plain English.']));
+        return $this->domain(RulesApi::class)->create(text: 'Write plain English.');
     }
 }

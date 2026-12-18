@@ -7,6 +7,7 @@ namespace Tools\Refactoring\PHP\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\NullsafePropertyFetch;
@@ -212,7 +213,47 @@ final class TreeValueTypeReader
     {
         $receiver = $this->typeOf($call->var);
 
-        return $receiver === null || ! $call->name instanceof Identifier ? null : $this->returnTypeOf($receiver, $call->name->toString());
+        if ($receiver === null || ! $call->name instanceof Identifier) {
+            return null;
+        }
+
+        $methodName = $call->name->toString();
+
+        return $this->handedClassOf($receiver, $methodName, $call) ?? $this->returnTypeOf($receiver, $methodName);
+    }
+
+    /**
+     * The class a call hands as `X::class` to a method that returns an object of the class it is handed, such as
+     * `domain(string $domain)` with `@param class-string<T> $domain` and `@return T`; none for any other call.
+     */
+    private function handedClassOf(string $className, string $methodName, MethodCall|NullsafeMethodCall $call): string|null
+    {
+        foreach ($this->familyWithUsersOf($className) as $declaringName) {
+            $method = $this->tree->classDeclaration($declaringName)?->getMethod($methodName);
+            $comment = $method?->getDocComment()?->getText();
+
+            if ($method === null || $comment === null) {
+                continue;
+            }
+
+            $returned = (string) DocumentationComment::returnTypeOf($comment);
+            $parameterTypes = DocumentationComment::parameterTypesOf($comment);
+
+            foreach ($method->params as $position => $parameter) {
+                $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : null;
+                $isHandedClass = $name !== null && ($parameterTypes[$name] ?? null) === "class-string<{$returned}>";
+                $handed = $call->getArgs()[$position]->value ?? null;
+                $isClassConstant = $handed instanceof ClassConstFetch && $handed->class instanceof Name;
+
+                if ($isHandedClass && $isClassConstant) {
+                    return CodebaseTree::resolvedNameOf($handed->class);
+                }
+            }
+
+            return null;
+        }
+
+        return null;
     }
 
     /**
@@ -378,7 +419,7 @@ final class TreeValueTypeReader
     {
         $function = $variable->getAttribute('parent');
 
-        while ($function !== null && ! $function instanceof FunctionLike) {
+        while ($function !== null && ! self::isOwnScope($function, $variable)) {
             $function = $function->getAttribute('parent');
         }
 
@@ -386,6 +427,29 @@ final class TreeValueTypeReader
         $named = is_string($variable->name) ? $byName[$variable->name] ?? [] : [];
 
         return array_values(array_filter($named, self::isBefore(?, $variable)));
+    }
+
+    /**
+     * Whether the node is the function whose locals the variable reads: any function but an arrow function, which reads
+     * the locals of the function around it, unless it takes the variable as a parameter.
+     */
+    private static function isOwnScope(Node $node, Variable $variable): bool
+    {
+        if (! $node instanceof FunctionLike) {
+            return false;
+        }
+
+        if (! $node instanceof Expr\ArrowFunction) {
+            return true;
+        }
+
+        foreach ($node->getParams() as $parameter) {
+            if ($parameter->var instanceof Variable && $parameter->var->name === $variable->name) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -615,6 +679,23 @@ final class TreeValueTypeReader
             $className,
             ...$this->types->ancestorsOf($className),
         ];
+    }
+
+    /**
+     * The class and every type above it, and for a trait also the classes that use it with every type above them.
+     *
+     * @param  string  $className
+     * @return list<string>
+     */
+    private function familyWithUsersOf(string $className): array
+    {
+        $family = $this->familyOf($className);
+
+        foreach ($this->types->usersOf($className) as $user) {
+            array_push($family, ...$this->familyWithUsersOf($user));
+        }
+
+        return array_values(array_unique($family));
     }
 
     /**

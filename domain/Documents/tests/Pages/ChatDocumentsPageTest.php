@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Docking\DockableDocument;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\ChatDocumentsPage;
@@ -33,7 +32,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
 
     public function test_the_tab_is_empty_for_a_chat_without_docked_documents(): void
     {
-        $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()])->id;
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
 
         $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items', 0));
@@ -47,13 +46,13 @@ final class ChatDocumentsPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$user])->id;
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
 
-        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
-            'title' => 'Notes',
-            'abstract' => 'Short.',
-            'body' => 'Text.',
-        ]));
+        $document = $this->domain(DocumentsApi::class)->create(
+            title: 'Notes',
+            abstract: new Some('Short.'),
+            body: new Some('Text.'),
+        );
 
         $this->domain(ChatApi::class)->dock($chatId, new DockableDocument($document->id));
 
