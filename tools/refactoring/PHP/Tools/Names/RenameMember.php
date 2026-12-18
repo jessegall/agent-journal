@@ -113,7 +113,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
             {
                 return [
                     new ToolFixtureCase(
-                        'a scope a trait gives is renamed at its calls on a query, a relation, a documented builder and the class of a model that uses the trait; another model\'s scope of the name and a builder of no known model stay',
+                        'a scope a trait gives is renamed at its calls on a query, a relation, a documented builder and the class of a model that uses the trait, also where a list of scopes names it; another model\'s scope of the name and a builder of no known model stay',
                         new RenameMember([
                             [
                                 'method',

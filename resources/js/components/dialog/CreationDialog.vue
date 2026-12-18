@@ -16,13 +16,15 @@ import { translate } from "@shared/translate";
 /**
  * The dialog of a new record: the fields its form names, with the form's own texts, posted to the form's address. It
  * closes when the post is accepted; a refusal shows under the field it names. Each field starts with the value the form
- * gives it; mount the dialog when it opens. A drafted dialog also takes a sentence an agent fills the fields from.
+ * gives it; mount the dialog anew each time it opens. A drafted dialog also takes a sentence an agent fills the fields
+ * from.
  */
 
 // ----------[ Setup ]----------
 
 const props = withDefaults(
     defineProps<{
+        open: boolean;
         form: CreationFormData;
         isDrafted?: boolean;
         draft?: DialogDraftData | null;
@@ -53,7 +55,13 @@ const values = useForm(Object.fromEntries(props.form.fields.map((field) => [fiel
 // ----------[ Computed ]----------
 
 const isDraftOffered = computed(() => props.isDrafted && props.form.draftUrl !== null);
-const conflictLabels = computed(() => Object.keys(conflicts.value).map((name) => LABELS[name]).join(", "));
+
+const conflictLabels = computed(() =>
+    Object.keys(conflicts.value)
+        .map((name) => LABELS[name])
+        .join(", "),
+);
+
 const hasConflicts = computed(() => Object.keys(conflicts.value).length > 0);
 const isDraftingOff = computed(() => Boolean(props.form.draftingOff));
 
@@ -152,7 +160,8 @@ function requested(page: { props: Record<string, unknown> }): void {
 }
 
 function receive(draft: DialogDraftData | null | undefined): void {
-    const isReply = draft?.id === requestedDraftId && draft?.dialog === props.form.dialog && draft?.status !== "waiting";
+    const isReply =
+        draft?.id === requestedDraftId && draft?.dialog === props.form.dialog && draft?.status !== "waiting";
 
     if (!isDrafting.value || !draft || !isReply) return;
 
@@ -187,7 +196,7 @@ function stopDraftingWithoutModal(): false {
 </script>
 
 <template>
-    <Dialog :open="true" :title="form.title" @close="emit('close')">
+    <Dialog :open="open" :title="form.title" @close="emit('close')">
         <template v-if="isDraftOffered || form.fields.length > 0">
             <div class="px-4 py-3.5">
                 <template v-if="isDraftOffered">

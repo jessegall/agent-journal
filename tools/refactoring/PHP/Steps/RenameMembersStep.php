@@ -194,7 +194,9 @@ final readonly class RenameMembersStep implements RefactorStep
 
         krsort($unique);
 
-        $named = $file->find(static fn (Node $node): bool => $node instanceof Node\Identifier || $node instanceof Node\Expr\Variable);
+        $named = $file->find(static fn (Node $node): bool => $node instanceof Node\Identifier
+            || $node instanceof Node\Expr\Variable
+            || $node instanceof Node\Scalar\String_);
         $nodeAt = [];
 
         foreach ($named as $node) {
@@ -215,6 +217,10 @@ final readonly class RenameMembersStep implements RefactorStep
                 $node->name = $name;
             } elseif ($node instanceof Node\Identifier) {
                 $node->name = new Node\Identifier($name)->toString();
+            } elseif ($node instanceof Node\Scalar\String_) {
+                $node->value = $name;
+
+                $node->setAttribute('rawValue', null);
             } else {
                 self::editDocument($documents, $start, $end, $text);
             }
@@ -438,7 +444,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
         return [
             ...$changes,
-            'strings' => self::stringsSpelling($named, $old),
+            'strings' => self::stringsSpelling($named, $old, $changes['edits']),
         ];
     }
 
@@ -799,6 +805,14 @@ final readonly class RenameMembersStep implements RefactorStep
 
             foreach ($nodes as $node) {
                 array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $holdsFamilyClass, $static, $scopeCall));
+
+                if ($isScope && self::isScopeTextIn($node, $callOld, $index, $family, $others === [])) {
+                    $found[] = [
+                        $node->getStartFilePos(),
+                        $node->getEndFilePos(),
+                        $callNew,
+                    ];
+                }
 
                 $receiver = self::instanceReceiverOf($node, $what, $usedNames);
 
@@ -1525,6 +1539,43 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * Whether the node is the scope's name written as text in a scopes([...]) call on a query of the family. A query whose
+     * model the code does not say counts when no other class has a scope of the name.
+     *
+     * @param  Node  $node
+     * @param  string  $name
+     * @param  array<string, TypeEntry>  $index
+     * @param  array<string, true>  $family
+     * @param  bool  $isOnlyScope
+     * @return bool
+     *
+     * @phpstan-assert-if-true Node\Scalar\String_ $node
+     */
+    private static function isScopeTextIn(Node $node, string $name, array $index, array $family, bool $isOnlyScope): bool
+    {
+        $item = $node->getAttribute('parent');
+        $call = self::enclosing($node, Node\Expr\MethodCall::class);
+
+        $isScopeName = $node instanceof Node\Scalar\String_
+            && $node->value === $name
+            && $item instanceof Node\ArrayItem
+            && ($item->key === $node || $item->key === null);
+
+        $isInScopes = $call instanceof Node\Expr\MethodCall
+            && $call->name instanceof Node\Identifier
+            && $call->name->toString() === 'scopes'
+            && ($call->getArgs()[0]->value ?? null) === $item?->getAttribute('parent');
+
+        if (! $isScopeName || ! $isInScopes) {
+            return false;
+        }
+
+        $receiver = self::scopeReceiverIn($call->var, $index, $family);
+
+        return $receiver === self::IN_FAMILY || ($isOnlyScope && $receiver === self::UNKNOWN);
+    }
+
+    /**
      * Where a scope's receiver lies when it is a query, a relation or a builder: by the model it reads, or unknown when
      * it is one whose model the code does not say. Null for any other receiver.
      *
@@ -1974,20 +2025,27 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * Lines whose string literals spell the old name, for a user to check; a migration may name what came before, so it
-     * is left out.
+     * Lines whose string literals spell the old name and are not renamed, for a user to check; a migration may name what
+     * came before, so it is left out.
      *
      * @param  array<string, list<Node>>  $named  the nodes carrying the old name, by file
      * @param  string  $old
+     * @param  array<string, list<array{int, int, string}>>  $edits
      * @return list<string>
      */
-    private static function stringsSpelling(array $named, string $old): array
+    private static function stringsSpelling(array $named, string $old, array $edits): array
     {
         $lines = [];
 
         foreach ($named as $path => $nodes) {
+            $renamed = array_column($edits[$path] ?? [], 0);
+
             foreach ($nodes as $node) {
-                if ($node instanceof Node\Scalar\String_ && $node->value === $old && ! str_contains($path, '/migrations/')) {
+                $isSpelled = $node instanceof Node\Scalar\String_
+                    && $node->value === $old
+                    && ! in_array($node->getStartFilePos(), $renamed, true);
+
+                if ($isSpelled && ! str_contains($path, '/migrations/')) {
                     $lines[] = "{$path}:{$node->getStartLine()}";
                 }
             }

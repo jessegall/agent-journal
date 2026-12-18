@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, shallowRef } from "vue";
+import { defineComponent, h, nextTick, shallowRef } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
 
 const visit = vi.fn();
@@ -54,14 +54,14 @@ const Scope = defineComponent({
     },
 });
 
-function draw(given: Partial<PageActionData>) {
+function draw(given: Partial<PageActionData>, stubs: Record<string, boolean> = {}) {
     return mount(
         {
             components: { PageActionHost, PageActionButton, Scope },
             props: ["action"],
             template: '<PageActionHost><Scope><PageActionButton :action="action" /></Scope></PageActionHost>',
         },
-        { attachTo: document.body, props: { action: { ...action, ...given } } },
+        { attachTo: document.body, props: { action: { ...action, ...given } }, global: { stubs } },
     );
 }
 
@@ -135,6 +135,25 @@ describe("PageActionHost", () => {
         expect(document.body.textContent).toContain("Edit the first document");
         expect(document.body.textContent).not.toContain("Edit the second document");
         expect(openedOther).not.toHaveBeenCalled();
+    });
+
+    it("keeps the form drawn while it closes, and draws it anew when it opens again", async () => {
+        scopeForms.value = [editForm("Edit the document")];
+        const button = draw({ href: null, dialog: "documents.edit" }, { transition: false }).get("button");
+        await button.trigger("click");
+        const firstDialog = document.querySelector('[role="dialog"]');
+
+        firstDialog?.querySelector("footer")?.querySelector("button")?.click();
+        await nextTick();
+
+        expect(document.querySelector("[data-dialog-overlay]")?.className).toContain("transition-opacity");
+        expect(firstDialog?.isConnected).toBe(true);
+
+        await button.trigger("click");
+
+        const dialogs = [...document.querySelectorAll('[role="dialog"]')];
+
+        expect(dialogs.at(-1)).not.toBe(firstDialog);
     });
 
     it("asks to confirm an action first and sends it once", async () => {

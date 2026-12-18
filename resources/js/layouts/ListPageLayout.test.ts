@@ -150,7 +150,7 @@ describe("ListPageLayout", () => {
         expect(view.text()).toContain("A new agent");
         expect(view.find("[data-page-menu]").exists()).toBe(true);
         expect(view.find("[data-page-primary-options]").exists()).toBe(true);
-        expect(view.get("[data-page-views] [aria-current='page']").text()).toBe("Agents");
+        expect(view.get("[data-page-views] [aria-selected='true']").text()).toBe("Agents");
         await view.get("[data-page-filters] button").trigger("click");
         expect(visits).toContain("/agents?filter=mine");
         view.unmount();

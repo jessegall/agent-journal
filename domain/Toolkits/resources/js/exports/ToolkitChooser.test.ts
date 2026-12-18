@@ -44,8 +44,8 @@ describe("ToolkitChooser", () => {
     const stack = useImageStack();
 
     beforeEach(() => {
-        stack.close();
         stack.open("researcher", [block("search")]);
+        stack.reset();
     });
 
     it("adds a toolkit to the open image with its Add, and offers none on a toolkit the image already has", async () => {

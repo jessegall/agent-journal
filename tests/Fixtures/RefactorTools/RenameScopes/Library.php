@@ -40,4 +40,24 @@ final class Library
     {
         return Magazine::query()->ofShelf($shelfId)->get();
     }
+
+    /**
+     * The books on the shelf, through the scope named in a list.
+     *
+     * @return Collection<int, Book>
+     */
+    public function listedBooks(string $shelfId): Collection
+    {
+        return Book::query()->scopes(['ofShelf' => [$shelfId]])->get();
+    }
+
+    /**
+     * The magazines on the shelf, whose scope named in a list stays.
+     *
+     * @return Collection<int, Magazine>
+     */
+    public function listedMagazines(string $shelfId): Collection
+    {
+        return Magazine::query()->scopes(['ofShelf' => [$shelfId]])->get();
+    }
 }

@@ -99,7 +99,7 @@ const waitingDraft = { id: "d1", dialog: "notes.create", status: "waiting", valu
 
 describe("CreationDialog", () => {
     it("draws the form's title, fields and labels from its data", () => {
-        mount(CreationDialog, { attachTo: document.body, props: { form } });
+        mount(CreationDialog, { attachTo: document.body, props: { open: true, form } });
 
         expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain("New note");
         expect(document.body.querySelector('[data-creation-field="title"] input')?.getAttribute("placeholder")).toBe(
@@ -113,7 +113,7 @@ describe("CreationDialog", () => {
     });
 
     it("posts what was typed to the form's address and closes when accepted", async () => {
-        const view = mount(CreationDialog, { attachTo: document.body, props: { form } });
+        const view = mount(CreationDialog, { attachTo: document.body, props: { open: true, form } });
 
         const title = document.body.querySelector('[data-creation-field="title"] input') as HTMLInputElement;
         title.value = "Fix the socket";
@@ -128,7 +128,7 @@ describe("CreationDialog", () => {
 
     it("stays open and shows a refusal under its field", async () => {
         refusal = { title: "The title field is required." };
-        const view = mount(CreationDialog, { attachTo: document.body, props: { form } });
+        const view = mount(CreationDialog, { attachTo: document.body, props: { open: true, form } });
 
         buttonLabelled("Create note").click();
         await flushPromises();
@@ -139,7 +139,7 @@ describe("CreationDialog", () => {
 
     it("shows a refusal inside a value under the field its path names first", async () => {
         refusal = { "note.brief": "Too long.", "title.0.brief": "Taken." };
-        mount(CreationDialog, { attachTo: document.body, props: { form } });
+        mount(CreationDialog, { attachTo: document.body, props: { open: true, form } });
         await flushPromises();
 
         expect(document.body.querySelector('[data-creation-field="brief"]')?.textContent).toContain("Too long.");
@@ -147,7 +147,10 @@ describe("CreationDialog", () => {
     });
 
     it("sends a sentence for an agent to draft and fills the fields from its answer", async () => {
-        const view = mount(CreationDialog, { attachTo: document.body, props: { form, isDrafted: true, draft: null } });
+        const view = mount(CreationDialog, {
+            attachTo: document.body,
+            props: { open: true, form, isDrafted: true, draft: null },
+        });
 
         const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;
         sentence.value = "Fix the socket by Friday";
@@ -177,7 +180,7 @@ describe("CreationDialog", () => {
     it("offers no draft when the form names no address for one", () => {
         mount(CreationDialog, {
             attachTo: document.body,
-            props: { form: { ...form, draftUrl: null }, isDrafted: true, draft: null },
+            props: { open: true, form: { ...form, draftUrl: null }, isDrafted: true, draft: null },
         });
 
         expect(document.body.querySelector("[data-creation-draft]")).toBeNull();
@@ -192,7 +195,7 @@ describe("CreationDialog", () => {
 
         mount(CreationDialog, {
             attachTo: document.body,
-            props: { form: { ...form, draftingOff }, isDrafted: true, draft: null },
+            props: { open: true, form: { ...form, draftingOff }, isDrafted: true, draft: null },
         });
 
         const notice = document.body.querySelector("[data-creation-drafting-off]");
@@ -205,13 +208,53 @@ describe("CreationDialog", () => {
     it("offers the options of what the parent field has chosen, and gives way when they change", async () => {
         const blank = { placeholder: "", chosen: [], hint: "", columns: [], entries: [], addLabel: "" };
         const programs = [
-            { value: "claude", label: "Claude", parentValue: null, note: null, isUnavailable: false, href: null , icon: null},
-            { value: "codex", label: "Codex", parentValue: null, note: null, isUnavailable: false, href: null , icon: null},
+            {
+                value: "claude",
+                label: "Claude",
+                parentValue: null,
+                note: null,
+                isUnavailable: false,
+                href: null,
+                icon: null,
+            },
+            {
+                value: "codex",
+                label: "Codex",
+                parentValue: null,
+                note: null,
+                isUnavailable: false,
+                href: null,
+                icon: null,
+            },
         ];
         const models = [
-            { value: "sonnet", label: "sonnet", parentValue: "claude", note: null, isUnavailable: false, href: null , icon: null},
-            { value: "luna", label: "luna", parentValue: "codex", note: null, isUnavailable: false, href: null , icon: null},
-            { value: "sol", label: "sol", parentValue: "codex", note: null, isUnavailable: false, href: null , icon: null},
+            {
+                value: "sonnet",
+                label: "sonnet",
+                parentValue: "claude",
+                note: null,
+                isUnavailable: false,
+                href: null,
+                icon: null,
+            },
+            {
+                value: "luna",
+                label: "luna",
+                parentValue: "codex",
+                note: null,
+                isUnavailable: false,
+                href: null,
+                icon: null,
+            },
+            {
+                value: "sol",
+                label: "sol",
+                parentValue: "codex",
+                note: null,
+                isUnavailable: false,
+                href: null,
+                icon: null,
+            },
         ];
         const fields: CreationFormData["fields"] = [
             {
@@ -233,7 +276,10 @@ describe("CreationDialog", () => {
                 parentName: "program",
             },
         ];
-        const view = mount(CreationDialog, { attachTo: document.body, props: { form: { ...form, fields } } });
+        const view = mount(CreationDialog, {
+            attachTo: document.body,
+            props: { open: true, form: { ...form, fields } },
+        });
         const [program, model] = view.findAllComponents({ name: "Select" });
 
         expect(model!.props("options")).toEqual([models[0]]);
@@ -251,7 +297,10 @@ describe("CreationDialog", () => {
             { ...blank, name: "journal", label: "Journal subagents", type: "toggle", value: "1", parentName: null },
             { ...blank, name: "native", label: "Native subagents", type: "toggle", value: "1", parentName: "journal" },
         ];
-        const view = mount(CreationDialog, { attachTo: document.body, props: { form: { ...form, fields } } });
+        const view = mount(CreationDialog, {
+            attachTo: document.body,
+            props: { open: true, form: { ...form, fields } },
+        });
         const [journal, native] = view.findAllComponents({ name: "Toggle" });
 
         expect(native!.props("disabled")).toBe(false);
@@ -265,7 +314,10 @@ describe("CreationDialog", () => {
     });
 
     it("keeps a correction typed while the draft was pending and offers the draft's text instead", async () => {
-        const view = mount(CreationDialog, { attachTo: document.body, props: { form, isDrafted: true, draft: null } });
+        const view = mount(CreationDialog, {
+            attachTo: document.body,
+            props: { open: true, form, isDrafted: true, draft: null },
+        });
         const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;
 
         sentence.value = "Fix the socket";
@@ -291,7 +343,10 @@ describe("CreationDialog", () => {
     });
 
     it("takes only the answer of the draft it asked for and stops waiting when the request fails", async () => {
-        const view = mount(CreationDialog, { attachTo: document.body, props: { form, isDrafted: true, draft: null } });
+        const view = mount(CreationDialog, {
+            attachTo: document.body,
+            props: { open: true, form, isDrafted: true, draft: null },
+        });
         const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;
 
         sentence.value = "Fix the socket";
