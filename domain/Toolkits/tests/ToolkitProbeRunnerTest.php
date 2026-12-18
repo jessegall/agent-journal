@@ -50,7 +50,7 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
         $this->assertSame(['rg', '/opt/programs/search-tools/bin/rg', '--version'], array_slice($start->command, 1));
         $this->assertTrue($start->isOffline);
         $this->assertSame([], $start->mounts);
-        $this->assertSame([], $start->environment);
+        $this->assertTrue($start->environment->isEmpty());
         $this->assertCount(3, $this->docker->removedContainers);
     }
 

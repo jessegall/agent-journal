@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Options\Option;
 use Domain\Integrations\Dto\CloneAttempt;
@@ -70,14 +71,13 @@ final readonly class RepositoryCloner
      */
     public function start(CloneAttempt $attempt): string
     {
-        $environment = [
-            'MODE' => 'clone',
-            'REPOSITORY' => $attempt->repository,
-            'BRANCH' => $attempt->branch,
-            'COMMIT' => $attempt->commit,
-            'LOGIN_TOKEN' => $attempt->cloneToken,
-            'LOGIN_URL' => $this->loginUrlOf('integrations.imports.credentials'),
-        ];
+        $environment = new EnvironmentVariableBag()
+            ->with('MODE', 'clone')
+            ->with('REPOSITORY', $attempt->repository)
+            ->with('BRANCH', $attempt->branch)
+            ->with('COMMIT', $attempt->commit)
+            ->with('LOGIN_TOKEN', $attempt->cloneToken)
+            ->with('LOGIN_URL', $this->loginUrlOf('integrations.imports.credentials'));
 
         return $this->startIn($attempt->containerName, $attempt->volume, $environment);
     }
@@ -87,12 +87,11 @@ final readonly class RepositoryCloner
      */
     public function startPush(PushAttempt $attempt): string
     {
-        $environment = [
-            'MODE' => 'push',
-            'REPOSITORY' => $attempt->repository,
-            'LOGIN_TOKEN' => $attempt->loginToken,
-            'LOGIN_URL' => $this->loginUrlOf('integrations.publications.credentials'),
-        ];
+        $environment = new EnvironmentVariableBag()
+            ->with('MODE', 'push')
+            ->with('REPOSITORY', $attempt->repository)
+            ->with('LOGIN_TOKEN', $attempt->loginToken)
+            ->with('LOGIN_URL', $this->loginUrlOf('integrations.publications.credentials'));
 
         return $this->startIn($attempt->containerName, $attempt->volume, $environment);
     }
@@ -122,10 +121,10 @@ final readonly class RepositoryCloner
      *
      * @param  string  $name
      * @param  string  $volume
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @return string
      */
-    private function startIn(string $name, string $volume, array $environment): string
+    private function startIn(string $name, string $volume, EnvironmentVariableBag $environment): string
     {
         $this->docker->buildImage(new DockerImage(self::CLONE_IMAGE, base_path(self::DOCKERFILE)));
 

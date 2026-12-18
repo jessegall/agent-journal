@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers\Dto\CheckoutFileOutput;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 
 /**
@@ -39,15 +40,19 @@ final readonly class CheckoutFileRunner
      * What the script printed with these values, seeing the agent's folder and the other mounts.
      *
      * @param  list<Mount>  $mounts
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @return CheckoutFileOutput
      */
-    public function run(array $mounts, array $environment): CheckoutFileOutput
+    public function run(array $mounts, EnvironmentVariableBag $environment): CheckoutFileOutput
     {
-        $result = $this->containers->result(self::IMAGE, self::DOCKERFILE, [
-            'CHECKOUT' => self::CHECKOUT_FOLDER,
-            ...$environment,
-        ], $mounts, self::SECONDS_LIMIT);
+        $wholeEnvironment = $environment->with('CHECKOUT', self::CHECKOUT_FOLDER);
+        $result = $this->containers->result(
+            self::IMAGE,
+            self::DOCKERFILE,
+            $wholeEnvironment,
+            $mounts,
+            self::SECONDS_LIMIT,
+        );
 
         return CheckoutFileOutput::fromPrinted($result->output);
     }

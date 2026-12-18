@@ -50,8 +50,8 @@ final class RestoreBackupIntoVolumeTest extends EngineTestCase
         $this->assertSame(ProjectStorageStatus::Ready, $restored->status);
         $this->assertSame($restored->location, $restored->volume->get()->name);
         $this->assertTrue($restore->isOffline);
-        $this->assertSame(str_repeat('a', 64), $restore->environment['DIGEST']);
-        $this->assertArrayNotHasKey('SOURCE', $restore->environment);
+        $this->assertSame(str_repeat('a', 64), $restore->environment->valueOf('DIGEST')->get());
+        $this->assertFalse($restore->environment->has('SOURCE'));
         $this->assertSame($restored->location, $restore->mounts[1]->source->get());
         $this->assertSame(ProjectStorageStatus::Ready, $folder->fresh()->status);
     }

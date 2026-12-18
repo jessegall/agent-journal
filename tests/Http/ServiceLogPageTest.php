@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Settings\ServiceLogPage;
@@ -74,7 +75,7 @@ final class ServiceLogPageTest extends EngineTestCase
 
         $docker->output = 'printed by a check';
 
-        $probe = $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asProbe());
+        $probe = $docker->startContainer(ContainerStart::shortLived('journal-check', new EnvironmentVariableBag(), [])->asProbe());
 
         $this->app->instance(DockerService::class, $docker);
 

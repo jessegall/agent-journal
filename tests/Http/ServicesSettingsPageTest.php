@@ -7,6 +7,7 @@ namespace Tests\Http;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
@@ -69,8 +70,8 @@ final class ServicesSettingsPageTest extends EngineTestCase
     {
         $docker = new SeenDocker();
 
-        $docker->startContainer(ContainerStart::shortLived('journal-agent', [], []));
-        $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asProbe());
+        $docker->startContainer(ContainerStart::shortLived('journal-agent', new EnvironmentVariableBag(), []));
+        $docker->startContainer(ContainerStart::shortLived('journal-check', new EnvironmentVariableBag(), [])->asProbe());
 
         $this->app->instance(DockerService::class, $docker);
 
@@ -90,7 +91,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $docker = new SeenDocker();
         $label = [ContainerStart::ACTOR_LABEL => $user->getKey()];
 
-        $docker->startContainer(ContainerStart::shortLived('journal-program', [], [])->withLabels($label));
+        $docker->startContainer(ContainerStart::shortLived('journal-program', new EnvironmentVariableBag(), [])->withLabels($label));
 
         $this->app->instance(DockerService::class, $docker);
 

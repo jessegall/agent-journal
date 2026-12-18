@@ -8,6 +8,7 @@ use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
 use App\Drivers\Exceptions\PromptRefused;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\RunningDriver;
@@ -116,7 +117,16 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-terminal-resumed.jsonl'));
         $events = new EventRecorder();
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', 'unused', ['JOURNAL_TOKEN' => self::TOKEN], accountId: None::create(), effort: None::create(), resumedSessionId: new Some(self::SESSION));
+        $start = new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            Model::Luna,
+            '/work',
+            'unused',
+            new EnvironmentVariableBag()->with('JOURNAL_TOKEN', self::TOKEN),
+            accountId: None::create(),
+            effort: None::create(),
+            resumedSessionId: new Some(self::SESSION),
+        );
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, $events);
 
         $run->send('Reply with exactly the word: cherry', PromptDelivery::unfollowed());
@@ -149,9 +159,7 @@ final class TerminalDriverTest extends EngineTestCase
             Model::Luna,
             '/work',
             self::SESSION,
-            [
-                'JOURNAL_TOKEN' => self::TOKEN,
-            ],
+            new EnvironmentVariableBag()->with('JOURNAL_TOKEN', self::TOKEN),
             accountId: None::create(),
             effort: None::create(),
             resumedSessionId: None::create(),
@@ -183,7 +191,16 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_codex_as_its_reasoning_effort(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-terminal-effort.jsonl'));
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN], accountId: None::create(), effort: new Some(Effort::High), resumedSessionId: None::create());
+        $start = new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            Model::Luna,
+            '/work',
+            self::SESSION,
+            new EnvironmentVariableBag()->with('JOURNAL_TOKEN', self::TOKEN),
+            accountId: None::create(),
+            effort: new Some(Effort::High),
+            resumedSessionId: None::create(),
+        );
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, new EventRecorder());
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());

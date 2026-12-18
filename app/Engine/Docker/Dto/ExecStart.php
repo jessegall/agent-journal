@@ -16,13 +16,13 @@ final class ExecStart extends JournalDto
 {
     /**
      * @param  list<string>  $command
-     * @param  array<string, string>  $environment  what the command finds in its environment
+     * @param  EnvironmentVariableBag  $environment  what the command finds in its environment
      * @param  Option<string>  $user  none for the container's own user, the one the agent works as
      * @param  Option<string>  $workingFolder  none for the container's own working folder
      */
     public function __construct(
         public readonly array $command,
-        public readonly array $environment = [],
+        public readonly EnvironmentVariableBag $environment = new EnvironmentVariableBag(),
         public readonly Option $user = new None(),
         public readonly Option $workingFolder = new None(),
     ) {}
@@ -32,10 +32,10 @@ final class ExecStart extends JournalDto
      *
      * @param  list<string>  $command
      * @param  string  $workingFolder
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @return self
      */
-    public static function inFolder(array $command, string $workingFolder, array $environment): self
+    public static function inFolder(array $command, string $workingFolder, EnvironmentVariableBag $environment): self
     {
         return new self($command, $environment, workingFolder: new Some($workingFolder));
     }
@@ -45,10 +45,10 @@ final class ExecStart extends JournalDto
      * environment.
      *
      * @param  list<string>  $command
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @return self
      */
-    public static function inContainerFolder(array $command, array $environment): self
+    public static function inContainerFolder(array $command, EnvironmentVariableBag $environment): self
     {
         return new self($command, $environment);
     }

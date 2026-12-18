@@ -37,7 +37,7 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
         $clones = $this->clonesInto($storage->location);
 
         $this->assertCount(1, $clones);
-        $this->assertArrayNotHasKey('REMOTE', $clones[0]->environment);
+        $this->assertFalse($clones[0]->environment->has('REMOTE'));
         $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
         $this->assertSame(StorageOperationStatus::Done, $project->allOperations()->sole()->status);
         $this->assertTrue(Project::query()->withReadySource()->whereKey($project->id)->exists());
@@ -109,7 +109,10 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
      */
     private function clonesInto(string $volume): array
     {
-        $clones = array_filter($this->docker->startedContainers, static fn (ContainerStart $start): bool => ($start->environment['MODE'] ?? '') === 'clone');
+        $clones = array_filter(
+            $this->docker->startedContainers,
+            static fn (ContainerStart $start): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'clone',
+        );
 
         return array_values(array_filter($clones, self::mountsVolume(?, $volume)));
     }

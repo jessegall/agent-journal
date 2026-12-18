@@ -46,9 +46,9 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
         $target = $stored->getStorage($stored->getOperation($copied->id)->storage_id);
         [$copy, $compare] = $this->copyContainersOf($docker);
 
-        $this->assertSame('copy', $copy->environment['MODE']);
+        $this->assertSame('copy', $copy->environment->valueOf('MODE')->get());
         $this->assertTrue($copy->mounts[0]->isReadOnly);
-        $this->assertSame('compare', $compare->environment['MODE']);
+        $this->assertSame('compare', $compare->environment->valueOf('MODE')->get());
         $this->assertSame('/projects/atlas', $copy->mounts[0]->source->get());
         $this->assertSame($target->location, $copy->mounts[1]->source->get());
         $this->assertSame(VolumePurpose::Move, $target->purpose);
@@ -166,7 +166,10 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
      */
     private function copyContainersOf(SeenDocker $docker): array
     {
-        $copies = array_filter($docker->startedContainers, static fn (ContainerStart $start): bool => $start->image === 'journal-folder-copy');
+        $copies = array_filter(
+            $docker->startedContainers,
+            static fn (ContainerStart $start): bool => $start->image === 'journal-folder-copy',
+        );
 
         return array_values($copies);
     }

@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\ShortLivedContainerRunner;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -26,7 +27,13 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
         $docker->exitCode = 3;
         $docker->output = 'compared';
 
-        $result = $this->app->make(ShortLivedContainerRunner::class)->result('journal-folder-copy', self::DOCKERFILE, [], [], 60);
+        $result = $this->app->make(ShortLivedContainerRunner::class)->result(
+            'journal-folder-copy',
+            self::DOCKERFILE,
+            new EnvironmentVariableBag(),
+            [],
+            60,
+        );
 
         $this->assertFalse($result->isTimedOut());
         $this->assertTrue($result->hasExitedWith(3));
@@ -39,7 +46,13 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
 
         $docker->isStillRunning = true;
 
-        $result = $this->app->make(ShortLivedContainerRunner::class)->result('journal-folder-copy', self::DOCKERFILE, [], [], 60);
+        $result = $this->app->make(ShortLivedContainerRunner::class)->result(
+            'journal-folder-copy',
+            self::DOCKERFILE,
+            new EnvironmentVariableBag(),
+            [],
+            60,
+        );
 
         $this->assertTrue($result->isTimedOut());
         $this->assertFalse($result->hasExitedWith(0));
@@ -57,7 +70,9 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
 
         $printed = [];
 
-        $exit = $this->app->make(ShortLivedContainerRunner::class)->probeImage($this->probeStart(), 15, static function (string $piece) use (&$printed): void {
+        $exit = $this->app->make(
+            ShortLivedContainerRunner::class,
+        )->probeImage($this->probeStart(), 15, static function (string $piece) use (&$printed): void {
             $printed[] = $piece;
         });
 
@@ -76,7 +91,9 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
 
         $printed = [];
 
-        $exit = $this->app->make(ShortLivedContainerRunner::class)->probeImage($this->probeStart(), 15, static function (string $piece) use (&$printed): void {
+        $exit = $this->app->make(
+            ShortLivedContainerRunner::class,
+        )->probeImage($this->probeStart(), 15, static function (string $piece) use (&$printed): void {
             $printed[] = $piece;
         });
 

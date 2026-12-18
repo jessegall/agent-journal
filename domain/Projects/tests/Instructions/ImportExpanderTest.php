@@ -42,9 +42,9 @@ final class ImportExpanderTest extends EngineTestCase
         $reader = end($docker->startedContainers);
 
         $this->assertSame(implode("\n", ['See', 'Inside']), $text);
-        $this->assertSame('.claude/guide.md', $reader->environment['FILE']);
-        $this->assertSame('yes', $reader->environment['IMPORTED']);
-        $this->assertSame(implode("\n", $format->privateFiles), $reader->environment['PRIVATE_FILES']);
+        $this->assertSame('.claude/guide.md', $reader->environment->valueOf('FILE')->get());
+        $this->assertSame('yes', $reader->environment->valueOf('IMPORTED')->get());
+        $this->assertSame(implode("\n", $format->privateFiles), $reader->environment->valueOf('PRIVATE_FILES')->get());
     }
 
     public function test_text_in_code_and_a_program_without_imports_stay_as_they_are(): void
@@ -71,8 +71,14 @@ final class ImportExpanderTest extends EngineTestCase
         $expander = $this->app->make(ImportExpander::class);
         $format = new ClaudeAccountProvider()->instructionFiles();
 
-        $this->assertThrows(fn () => $expander->expand($actor, $format, 'CLAUDE.md', 'See @../secrets.md'), InstructionRefused::class);
-        $this->assertThrows(fn () => $expander->expand($actor, $format, 'CLAUDE.md', 'See @CLAUDE.local.md'), InstructionRefused::class);
+        $this->assertThrows(
+            fn () => $expander->expand($actor, $format, 'CLAUDE.md', 'See @../secrets.md'),
+            InstructionRefused::class,
+        );
+        $this->assertThrows(
+            fn () => $expander->expand($actor, $format, 'CLAUDE.md', 'See @CLAUDE.local.md'),
+            InstructionRefused::class,
+        );
 
         $this->expectExceptionObject(InstructionRefused::importRefused([
             'CLAUDE.md',

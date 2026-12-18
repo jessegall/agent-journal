@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\EndedContainerCleaner;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -56,7 +57,7 @@ final class EndedContainerCleanerTest extends EngineTestCase
     public function test_a_probe_of_an_image_that_still_runs_after_minutes_goes_too(): void
     {
         $docker = new SeenDocker();
-        $start = ContainerStart::shortLived('journal-toolkit-image', [], [])->asProbe()->asTemporary();
+        $start = ContainerStart::shortLived('journal-toolkit-image', new EnvironmentVariableBag(), [])->asProbe()->asTemporary();
         $container = $docker->startContainer($start);
 
         new EndedContainerCleaner($docker)();
@@ -75,7 +76,7 @@ final class EndedContainerCleanerTest extends EngineTestCase
      */
     private function startedIn(SeenDocker $docker, bool $isTemporary): Container
     {
-        $start = ContainerStart::shortLived('journal-folder-copy', [], []);
+        $start = ContainerStart::shortLived('journal-folder-copy', new EnvironmentVariableBag(), []);
 
         return $docker->startContainer($isTemporary ? $start->asTemporary() : $start);
     }

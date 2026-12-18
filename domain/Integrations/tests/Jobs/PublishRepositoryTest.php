@@ -49,10 +49,14 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertSame(RepositoryPublicationStatus::Published, $publication->fresh()->status);
         $this->assertSame('https://github.com/'.self::MADE_REPOSITORY.'.git', $remote->get());
         $this->assertCount(1, $pushes);
-        $this->assertSame(self::MADE_REPOSITORY, $pushes[0]->environment['REPOSITORY']);
+        $this->assertSame(self::MADE_REPOSITORY, $pushes[0]->environment->valueOf('REPOSITORY')->get());
         $this->assertSame($volume, $pushes[0]->mounts[0]->source->get());
-        $this->assertArrayNotHasKey('fake-token-for-tests', array_flip($pushes[0]->environment));
-        Http::assertSent(static fn (Request $request): bool => $request->method() === 'POST' && $request['name'] === self::NAME && $request['private'] === true);
+        $entries = implode("\n", $pushes[0]->environment->entries());
+
+        $this->assertStringNotContainsString('fake-token-for-tests', $entries);
+        Http::assertSent(
+            static fn (Request $request): bool => $request->method() === 'POST' && $request['name'] === self::NAME && $request['private'] === true,
+        );
     }
 
     public function test_a_name_the_account_has_already_fails_with_why_and_pushes_nothing(): void
@@ -64,7 +68,10 @@ final class PublishRepositoryTest extends EngineTestCase
         $stored = $publication->fresh();
 
         $this->assertSame(RepositoryPublicationStatus::Failed, $stored->status);
-        $this->assertSame(RepositoryPublicationRefused::nameTaken(self::TAKEN_NAME)->getMessage(), $stored->note->get());
+        $this->assertSame(
+            RepositoryPublicationRefused::nameTaken(self::TAKEN_NAME)->getMessage(),
+            $stored->note->get(),
+        );
         $this->assertSame([], $this->pushes());
         $this->assertTrue($this->domain(ProjectsApi::class)->remoteAddressOf($project->id)->isEmpty());
     }
@@ -179,7 +186,10 @@ final class PublishRepositoryTest extends EngineTestCase
      */
     private function pushes(): array
     {
-        $pushes = array_filter($this->docker()->startedContainers, static fn (ContainerStart $start): bool => ($start->environment['MODE'] ?? '') === 'push');
+        $pushes = array_filter(
+            $this->docker()->startedContainers,
+            static fn (ContainerStart $start): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'push',
+        );
 
         return array_values($pushes);
     }

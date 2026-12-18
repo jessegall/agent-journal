@@ -110,7 +110,7 @@ final class HookProtocolTest extends EngineTestCase
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
 
-        $this->assertSame(['stdout' => self::SAMPLE_READ_THE_NOTE, 'exitCode' => 0], $reply);
+        $this->assertSame(['exitCode' => 0, 'stdout' => self::SAMPLE_READ_THE_NOTE], $reply);
     }
 
     public function test_each_tool_says_what_it_does_as_recorded_from_claude(): void

@@ -141,7 +141,10 @@ final class SendProjectTransferTest extends EngineTestCase
         $job->handle($this->app->make(CommandBus::class));
 
         $stored = $project->fresh();
-        $clones = array_filter($docker->startedContainers, static fn (ContainerStart $start): bool => ($start->environment['MODE'] ?? '') === 'clone');
+        $clones = array_filter(
+            $docker->startedContainers,
+            static fn (ContainerStart $start): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'clone',
+        );
 
         $this->assertSame(ProjectTransferStatus::Completed, $stored->getTransfer($transfer->id)->status);
         $this->assertSame($operation->storage_id, $stored->checkoutSource()->id);
@@ -294,7 +297,10 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $this->assertInstanceOf(SeenDocker::class, $docker);
 
-        $histories = array_filter($docker->startedContainers, static fn (ContainerStart $start): bool => ($start->environment['MODE'] ?? '') === 'history');
+        $histories = array_filter(
+            $docker->startedContainers,
+            static fn (ContainerStart $start): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'history',
+        );
 
         $this->assertSame(ProjectTransferStatus::Completed, $project->fresh()->getTransfer($transfer->id)->status);
         $this->assertCount(1, $histories);
@@ -342,8 +348,11 @@ final class SendProjectTransferTest extends EngineTestCase
     /**
      * A transfer whose README the owner chose to send, into the project's files or a separate copy, its job not run yet.
      */
-    private function sendingTransferOf(Project $project, bool $isSeparateCopy = false, bool $includesHistory = false): ProjectTransfer
-    {
+    private function sendingTransferOf(
+        Project $project,
+        bool $isSeparateCopy = false,
+        bool $includesHistory = false,
+    ): ProjectTransfer {
         $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST);
         $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
 

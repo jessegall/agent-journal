@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerInspection;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use Illuminate\Filesystem\Filesystem;
@@ -124,7 +125,8 @@ final readonly class ScratchFolderCopier
      */
     private function run(string $containerId, array $command): int
     {
-        $execId = $this->docker->createExec($containerId, ExecStart::inContainerFolder($command, []));
+        $exec = ExecStart::inContainerFolder($command, new EnvironmentVariableBag());
+        $execId = $this->docker->createExec($containerId, $exec);
 
         $this->docker->runDetachedExec($execId);
 

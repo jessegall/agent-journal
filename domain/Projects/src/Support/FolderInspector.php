@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Projects\Dto\FolderInspection;
 use Domain\Projects\Models\ProjectStorage;
@@ -48,10 +49,9 @@ final readonly class FolderInspector
     {
         $source = $this->folderSources->sourceOf($storage);
 
-        $environment = [
-            'FOLDER' => self::MOUNTED_FOLDER,
-            'SHOWN_FOLDER' => $storage->location,
-        ];
+        $environment = new EnvironmentVariableBag()
+            ->with('FOLDER', self::MOUNTED_FOLDER)
+            ->with('SHOWN_FOLDER', $storage->location);
 
         $mounts = [
             Mount::readOnly($source, self::MOUNTED_FOLDER),

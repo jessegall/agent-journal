@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerInspection;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\DriverStartOptions;
@@ -81,7 +82,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
             $start->command,
         ];
 
-        $environment = [DriverStartOptions::TOKEN_VARIABLE => $start->token];
+        $environment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $start->token);
         $exec = ExecStart::inContainerFolder($command, $environment);
 
         return $this->run($start->actorId, $exec);
@@ -108,7 +109,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
             self::FOLDER_IN_CONTAINER,
         ];
 
-        $this->run($actorId, ExecStart::inContainerFolder($command, []));
+        $this->run($actorId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
     }
 
     /**

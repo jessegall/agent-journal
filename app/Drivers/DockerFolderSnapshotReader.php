@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Projects\Dto\FolderSnapshot;
@@ -24,6 +25,6 @@ final readonly class DockerFolderSnapshotReader implements FolderSnapshotReader
     {
         $mount = Mount::readOnly($source, CheckoutFileRunner::CHECKOUT_FOLDER);
 
-        return $this->runner->run([$mount], ['MODE' => 'contents'])->folderSnapshot();
+        return $this->runner->run([$mount], new EnvironmentVariableBag()->with('MODE', 'contents'))->folderSnapshot();
     }
 }

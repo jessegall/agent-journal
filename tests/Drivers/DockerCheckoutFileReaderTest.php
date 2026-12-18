@@ -48,7 +48,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $this->assertSame('/projects/atlas', $reader->mounts[0]->source->get());
         $this->assertSame('/checkout', $reader->mounts[0]->target);
         $this->assertTrue($reader->mounts[0]->isReadOnly);
-        $this->assertSame('AGENTS.md', $reader->environment['FILE']);
+        $this->assertSame('AGENTS.md', $reader->environment->valueOf('FILE')->get());
     }
 
     public function test_a_missing_file_is_none_and_a_link_out_of_the_folder_is_refused(): void
@@ -90,7 +90,10 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $paths = $store->list($actor, $folders, 'SKILL.md');
 
         $this->assertSame(['.claude/skills/deploy/SKILL.md', '.agents/skills/review/SKILL.md'], $paths);
-        $this->assertSame(implode(' ', $folders), $docker->startedContainers[0]->environment['FOLDERS']);
+        $this->assertSame(
+            implode(' ', $folders),
+            $docker->startedContainers[0]->environment->valueOf('FOLDERS')->get(),
+        );
 
         $docker->output = "too_many\n";
 

@@ -634,7 +634,7 @@ final class ProjectShowPageTest extends EngineTestCase
      */
     private static function isStatusRead(ContainerStart $start): bool
     {
-        return ($start->environment['MODE'] ?? null) === 'status';
+        return $start->environment->valueOf('MODE')->getOrElse(null) === 'status';
     }
 
     /**

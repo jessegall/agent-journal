@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 
 /**
@@ -43,9 +44,7 @@ final readonly class LinkKeyFinder
      */
     public function holdsKey(array $projectMounts): bool
     {
-        $environment = [
-            'FOLDER' => ProjectFolderSource::FOLDER,
-        ];
+        $environment = new EnvironmentVariableBag()->with('FOLDER', ProjectFolderSource::FOLDER);
 
         $result = $this->containers->resultWithoutNetwork(
             self::IMAGE,

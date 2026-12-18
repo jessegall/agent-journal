@@ -48,8 +48,8 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $copy = $docker->startedContainers[0];
         $storage = $project->getStorage($checkout->storage_id);
 
-        $this->assertSame('copy', $copy->environment['MODE']);
-        $this->assertSame($branch, $copy->environment['BRANCH']);
+        $this->assertSame('copy', $copy->environment->valueOf('MODE')->get());
+        $this->assertSame($branch, $copy->environment->valueOf('BRANCH')->get());
         $this->assertSame('/projects/atlas', $copy->mounts[0]->source->get());
         $this->assertTrue($copy->mounts[0]->isReadOnly);
         $this->assertSame($storage->location, $copy->mounts[1]->source->get());
@@ -73,7 +73,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         [$read, $added, $verified] = $docker->startedContainers;
         $folder = WorktreeLayout::folderOf($storage->id);
 
-        $this->assertSame('read', $read->environment['MODE']);
+        $this->assertSame('read', $read->environment->valueOf('MODE')->get());
 
         $this->assertSame([
             'worktree',
@@ -82,15 +82,18 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
             self::COMMIT,
             WorktreeLayout::lockReasonOf($storage->id),
         ], [
-            $added->environment['MODE'],
-            $added->environment['SOURCE'],
-            $added->environment['BRANCH'],
-            $added->environment['BASE'],
-            $added->environment['LOCK_REASON'],
+            $added->environment->valueOf('MODE')->get(),
+            $added->environment->valueOf('SOURCE')->get(),
+            $added->environment->valueOf('BRANCH')->get(),
+            $added->environment->valueOf('BASE')->get(),
+            $added->environment->valueOf('LOCK_REASON')->get(),
         ]);
 
-        $this->assertEquals(WorktreeLayout::mountsOf('/projects/atlas', $storage->location, $storage->id, false), $added->mounts);
-        $this->assertSame('verify', $verified->environment['MODE']);
+        $this->assertEquals(
+            WorktreeLayout::mountsOf('/projects/atlas', $storage->location, $storage->id, false),
+            $added->mounts,
+        );
+        $this->assertSame('verify', $verified->environment->valueOf('MODE')->get());
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
         $this->assertSame($branch, $checkout->fresh()->branch->get());
     }
@@ -108,7 +111,10 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->runJob($project, $checkout);
 
         $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
-        $this->assertSame(ProjectRefused::checkoutNotPrepared()->getMessage(), $project->getOperation($checkout->operation_id)->outcome->get());
+        $this->assertSame(
+            ProjectRefused::checkoutNotPrepared()->getMessage(),
+            $project->getOperation($checkout->operation_id)->outcome->get(),
+        );
     }
 
     public function test_the_project_folder_is_only_read_and_confirmed(): void
@@ -122,7 +128,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->runJob($project, $checkout);
 
         $this->assertCount(1, $docker->startedContainers);
-        $this->assertSame('read', $docker->startedContainers[0]->environment['MODE']);
+        $this->assertSame('read', $docker->startedContainers[0]->environment->valueOf('MODE')->get());
         $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
     }
 
@@ -140,7 +146,10 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
         $this->assertSame(StorageOperationStatus::Failed, $project->getOperation($checkout->operation_id)->status);
-        $this->assertSame(ProjectRefused::noGit()->getMessage(), $project->getOperation($checkout->operation_id)->outcome->get());
+        $this->assertSame(
+            ProjectRefused::noGit()->getMessage(),
+            $project->getOperation($checkout->operation_id)->outcome->get(),
+        );
     }
 
     public function test_an_empty_repository_gives_no_separate_copy_and_says_why(): void
@@ -155,7 +164,10 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->runJob($project, $checkout);
 
-        $this->assertSame(ProjectRefused::emptyRepository()->getMessage(), $project->getOperation($checkout->operation_id)->outcome->get());
+        $this->assertSame(
+            ProjectRefused::emptyRepository()->getMessage(),
+            $project->getOperation($checkout->operation_id)->outcome->get(),
+        );
     }
 
     public function test_a_preparation_that_stopped_after_the_copy_only_confirms(): void
@@ -175,7 +187,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->runJob($project, $checkout);
 
         $this->assertCount(1, $docker->startedContainers);
-        $this->assertSame('read', $docker->startedContainers[0]->environment['MODE']);
+        $this->assertSame('read', $docker->startedContainers[0]->environment->valueOf('MODE')->get());
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
     }
 

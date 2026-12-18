@@ -65,7 +65,9 @@ final class DocumentationComment
         $generic = new GenericTypeNode(new IdentifierTypeNode($type), [
             new IdentifierTypeNode($argument),
         ]);
-        $varComment = new Printer()->print(new PhpDocNode([new PhpDocTagNode('@var', new GenericTagValueNode((string) $generic))]));
+        $varComment = new Printer()->print(
+            new PhpDocNode([new PhpDocTagNode('@var', new GenericTagValueNode((string) $generic))]),
+        );
         [$tag] = self::parse($varComment)->children;
 
         if ($comment->isEmpty()) {
@@ -194,6 +196,20 @@ final class DocumentationComment
         $returns = self::parse($comment)->getReturnTagValues();
 
         return $returns === [] ? null : $returns[0]->type;
+    }
+
+    /**
+     * The type a property's own @var line gives it, which names no variable; none when it has no such line.
+     */
+    public static function propertyTypeOf(string $comment): TypeNode|null
+    {
+        foreach (self::parse($comment)->getVarTagValues() as $tag) {
+            if ($tag->variableName === '') {
+                return $tag->type;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -399,7 +415,9 @@ final class DocumentationComment
     {
         $type = $return->type;
 
-        if (! $type instanceof GenericTypeNode || (string) $type->type !== 'Generator' || ! isset($type->genericTypes[1])) {
+        if (! $type instanceof GenericTypeNode || (string) $type->type !== 'Generator' || ! isset(
+            $type->genericTypes[1],
+        )) {
             return;
         }
 

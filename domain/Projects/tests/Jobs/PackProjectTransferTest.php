@@ -45,7 +45,12 @@ final class PackProjectTransferTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::MACHINE_LIST, TransferDirection::Get);
+        $transfer = $this->previewedTransferOf(
+            $project,
+            self::MACHINE_LIST,
+            self::MACHINE_LIST,
+            TransferDirection::Get,
+        );
 
         $data = ApplyProjectTransferData::from([
             'machineListDigest' => ListedFolder::fromPrinted(self::MACHINE_LIST)->digest,
@@ -108,6 +113,6 @@ final class PackProjectTransferTest extends EngineTestCase
      */
     private static function isPack(ContainerStart $start): bool
     {
-        return $start->image === 'journal-file-transfer' && ($start->environment['MODE'] ?? '') === 'pack';
+        return $start->image === 'journal-file-transfer' && ($start->environment->valueOf('MODE')->getOrElse('')) === 'pack';
     }
 }

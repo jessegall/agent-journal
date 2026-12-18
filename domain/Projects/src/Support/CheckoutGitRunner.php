@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutStart;
@@ -60,7 +61,7 @@ final readonly class CheckoutGitRunner
      */
     public function read(GitFolder $folder): CheckoutStart
     {
-        $result = $this->run($folder->readMode, $folder, [], []);
+        $result = $this->run($folder->readMode, $folder, [], new EnvironmentVariableBag());
 
         return self::reportOf($result);
     }
@@ -77,7 +78,12 @@ final readonly class CheckoutGitRunner
      */
     public function copy(GitFolder $source, string $volume, string $branch): CheckoutStart
     {
-        $result = $this->run('copy', $source, [Mount::writable($volume, self::COPY_FOLDER)], ['BRANCH' => $branch]);
+        $result = $this->run(
+            'copy',
+            $source,
+            [Mount::writable($volume, self::COPY_FOLDER)],
+            new EnvironmentVariableBag()->with('BRANCH', $branch),
+        );
 
         return self::reportOf($result);
     }
@@ -94,7 +100,12 @@ final readonly class CheckoutGitRunner
      */
     public function addWorktree(GitFolder $worktree, string $base): CheckoutStart
     {
-        $result = $this->run('worktree', $worktree->writable(), [], ['BASE' => $base]);
+        $result = $this->run(
+            'worktree',
+            $worktree->writable(),
+            [],
+            new EnvironmentVariableBag()->with('BASE', $base),
+        );
 
         return self::reportOf($result);
     }
@@ -108,7 +119,7 @@ final readonly class CheckoutGitRunner
      */
     public function removeWorktree(GitFolder $worktree): void
     {
-        $result = $this->run('unregister', $worktree->writable(), [], []);
+        $result = $this->run('unregister', $worktree->writable(), [], new EnvironmentVariableBag());
 
         if ($result->hasExitedWith(0)) {
             return;
@@ -125,7 +136,7 @@ final readonly class CheckoutGitRunner
      */
     public function changedFiles(GitFolder $folder): array
     {
-        $result = $this->run('status', $folder, [], []);
+        $result = $this->run('status', $folder, [], new EnvironmentVariableBag());
 
         return self::changesOf($result);
     }
@@ -136,7 +147,7 @@ final readonly class CheckoutGitRunner
      */
     public function contentsOf(GitFolder $folder): StorageContentsData
     {
-        $result = $this->run('contents', $folder, [], []);
+        $result = $this->run('contents', $folder, [], new EnvironmentVariableBag());
 
         return self::contentsReportOf($result);
     }
@@ -159,16 +170,18 @@ final readonly class CheckoutGitRunner
      * @param  string  $mode
      * @param  GitFolder  $folder
      * @param  list<Mount>  $mounts
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @return ContainerResult
      */
-    private function run(string $mode, GitFolder $folder, array $mounts, array $environment): ContainerResult
-    {
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
-            'MODE' => $mode,
-            ...$folder->environment,
-            ...$environment,
-        ], [
+    private function run(
+        string $mode,
+        GitFolder $folder,
+        array $mounts,
+        EnvironmentVariableBag $environment,
+    ): ContainerResult {
+        $wholeEnvironment = $folder->environment()->merge($environment)->with('MODE', $mode);
+
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, $wholeEnvironment, [
             ...$folder->mounts,
             ...$mounts,
         ], self::SECONDS_LIMIT);

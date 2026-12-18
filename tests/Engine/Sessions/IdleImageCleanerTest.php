@@ -6,6 +6,7 @@ namespace Tests\Engine\Sessions;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\LockedFileSource;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
@@ -71,7 +72,7 @@ final class IdleImageCleanerTest extends EngineTestCase
     public function test_the_image_of_a_stopped_container_stays(): void
     {
         $image = $this->builtImage('old');
-        $container = $this->docker->startContainer(ContainerStart::shortLived($image->image_digest->get(), [], []));
+        $container = $this->docker->startContainer(ContainerStart::shortLived($image->image_digest->get(), new EnvironmentVariableBag(), []));
 
         $this->docker->endContainer($container->name);
 

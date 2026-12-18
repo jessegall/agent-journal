@@ -44,22 +44,11 @@ final class ExecConfigData extends JournalData
      */
     public static function fromStart(ExecStart $start): self
     {
-        $names = array_keys($start->environment);
-        $environment = array_map(self::entryOf(...), $names, $start->environment);
-
         return new self(
             $start->command,
-            environment: $environment,
+            environment: $start->environment->entries(),
             user: $start->user,
             workingFolder: $start->workingFolder,
         );
-    }
-
-    /**
-     * One environment variable as NAME=value.
-     */
-    private static function entryOf(string $name, string $value): string
-    {
-        return "{$name}={$value}";
     }
 }

@@ -60,6 +60,7 @@ use Tools\Refactoring\PHP\Tools\Data\BlankStringWriter;
 use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
+use Tools\Refactoring\PHP\Tools\Data\EnvironmentBagWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\OneValueMakerWriter;
 use Tools\Refactoring\PHP\Tools\Data\OptionCastAttributeRemover;
@@ -261,6 +262,7 @@ final class RefactorToolRegistry
         'option-property-writes' => OptionPropertyWriter::class,
         'buildable-values' => BuildableValueWriter::class,
         'data-builder' => DataBuilderWriter::class,
+        'environment-bags' => EnvironmentBagWriter::class,
         'delete-actions' => DeleteActionWriter::class,
         'merge-commands' => CommandMerger::class,
 

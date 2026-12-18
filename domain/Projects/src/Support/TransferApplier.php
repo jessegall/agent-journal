@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Options\None;
@@ -94,10 +95,11 @@ final readonly class TransferApplier
      */
     public function apply(string $transferId, string $volume): bool
     {
-        return $this->hasWorkedOnVolume('apply', $volume, [
-            'ARCHIVE' => self::STAGED_FOLDER."/{$transferId}.tar",
-            'PATHS' => self::STAGED_FOLDER."/{$transferId}.paths",
-        ]);
+        $environment = new EnvironmentVariableBag()
+            ->with('ARCHIVE', self::STAGED_FOLDER."/{$transferId}.tar")
+            ->with('PATHS', self::STAGED_FOLDER."/{$transferId}.paths");
+
+        return $this->hasWorkedOnVolume('apply', $volume, $environment);
     }
 
     /**
@@ -109,12 +111,12 @@ final readonly class TransferApplier
 
         $this->files->chmod($this->archiveOf($transferId), self::WRITABLE_BY_AGENTS);
 
-        return $this->hasRun([
-            'MODE' => 'pack',
-            'SOURCE' => self::TARGET_FOLDER,
-            'ARCHIVE' => self::STAGED_FOLDER."/{$transferId}.tar",
-            'PATHS' => self::STAGED_FOLDER."/{$transferId}.paths",
-        ], [
+        $environment = new EnvironmentVariableBag()
+            ->with('SOURCE', self::TARGET_FOLDER)
+            ->with('ARCHIVE', self::STAGED_FOLDER."/{$transferId}.tar")
+            ->with('PATHS', self::STAGED_FOLDER."/{$transferId}.paths");
+
+        return $this->hasRun('pack', $environment, [
             Mount::readOnly($source, self::TARGET_FOLDER),
             Mount::writable($this->stagedFolder(), self::STAGED_FOLDER),
         ]);
@@ -130,17 +132,17 @@ final readonly class TransferApplier
      */
     public function cloneInto(string $volume, Option $remote = new None(), Option $commit = new None()): bool
     {
-        $settings = [];
+        $environment = new EnvironmentVariableBag();
 
         foreach ($remote as $address) {
-            $settings['REMOTE'] = $address;
+            $environment = $environment->with('REMOTE', $address);
         }
 
         foreach ($commit as $sha) {
-            $settings['COMMIT'] = $sha;
+            $environment = $environment->with('COMMIT', $sha);
         }
 
-        return $this->hasWorkedOnVolume('clone', $volume, $settings);
+        return $this->hasWorkedOnVolume('clone', $volume, $environment);
     }
 
     /**
@@ -149,10 +151,12 @@ final readonly class TransferApplier
      */
     public function fetchHistory(string $transferId, string $volume): bool
     {
-        return $this->hasWorkedOnVolume('history', $volume, [
-            'BUNDLE' => self::STAGED_FOLDER."/{$transferId}.bundle",
-            'PRIVATE_FILES' => implode("\n", $this->providers->privateFiles()),
-        ]);
+        $privateFiles = implode("\n", $this->providers->privateFiles());
+        $environment = new EnvironmentVariableBag()
+            ->with('BUNDLE', self::STAGED_FOLDER."/{$transferId}.bundle")
+            ->with('PRIVATE_FILES', $privateFiles);
+
+        return $this->hasWorkedOnVolume('history', $volume, $environment);
     }
 
     /**
@@ -178,34 +182,35 @@ final readonly class TransferApplier
      *
      * @param  string  $mode
      * @param  string  $volume
-     * @param  array<string, string>  $settings
+     * @param  EnvironmentVariableBag  $environment
      * @return bool
      */
-    private function hasWorkedOnVolume(string $mode, string $volume, array $settings): bool
+    private function hasWorkedOnVolume(string $mode, string $volume, EnvironmentVariableBag $environment): bool
     {
-        return $this->hasRun([
-            'MODE' => $mode,
-            'TARGET' => self::TARGET_FOLDER,
-            ...$settings,
-        ], [
+        $targetEnvironment = $environment->with('TARGET', self::TARGET_FOLDER);
+
+        return $this->hasRun($mode, $targetEnvironment, [
             Mount::writable($volume, self::TARGET_FOLDER),
             Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
         ]);
     }
 
     /**
-     * Whether the transfer's container ran with the settings and the mounts and exited without a fault.
+     * Whether the transfer's container ran in the mode with the environment and the mounts and exited without a fault.
      *
-     * @param  array<string, string>  $environment
+     * @param  string  $mode
+     * @param  EnvironmentVariableBag  $environment
      * @param  list<Mount>  $mounts
      * @return bool
      */
-    private function hasRun(array $environment, array $mounts): bool
+    private function hasRun(string $mode, EnvironmentVariableBag $environment, array $mounts): bool
     {
+        $wholeEnvironment = $environment->with('MODE', $mode);
+
         return $this->containers->result(
             self::IMAGE,
             self::DOCKERFILE,
-            $environment,
+            $wholeEnvironment,
             $mounts,
             self::SECONDS_LIMIT,
         )->hasExitedWith(0);

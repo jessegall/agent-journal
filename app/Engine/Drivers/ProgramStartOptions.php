@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Options\None;
@@ -35,7 +36,7 @@ final readonly class ProgramStartOptions
      * @param  string  $program
      * @param  list<string>  $arguments
      * @param  string  $workingFolder
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
      * @param  list<Mount>  $mounts  folders the program's container holds besides its own
      */
@@ -44,7 +45,7 @@ final readonly class ProgramStartOptions
         public string $program,
         public array $arguments,
         public string $workingFolder,
-        public array $environment = [],
+        public EnvironmentVariableBag $environment = new EnvironmentVariableBag(),
         public array $mounts = [],
         public Option $accountId = new None(),
     ) {

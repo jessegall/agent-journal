@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Docker\Concerns\MergesEnvironment;
 use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Engine\Docker\Support\ContainerDescriptor;
 use Illuminate\Support\Str;
@@ -15,6 +16,8 @@ use Illuminate\Support\Str;
  */
 final class ContainerStart extends JournalDto
 {
+    use MergesEnvironment;
+
     /**
      * The label of a container started for one piece of work, which removes it at its end.
      */
@@ -34,7 +37,7 @@ final class ContainerStart extends JournalDto
      * @param  string  $image
      * @param  string  $name
      * @param  list<string>  $command
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @param  array<string, string>  $hosts  each host name with the address it resolves to
      * @param  list<Mount>  $mounts
      * @param  array<string, string>  $labels  what the container is for, so it can be found by it again
@@ -50,7 +53,7 @@ final class ContainerStart extends JournalDto
         public readonly string $image,
         public readonly string $name,
         public readonly array $command,
-        public readonly array $environment = [],
+        public readonly EnvironmentVariableBag $environment = new EnvironmentVariableBag(),
         public readonly array $hosts = [],
         public readonly array $mounts = [],
         public readonly array $labels = [],
@@ -75,11 +78,11 @@ final class ContainerStart extends JournalDto
      * A container that runs its image's own command once, from the root folder, under a name of its own.
      *
      * @param  string  $image
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @param  list<Mount>  $mounts
      * @return self
      */
-    public static function shortLived(string $image, array $environment, array $mounts): self
+    public static function shortLived(string $image, EnvironmentVariableBag $environment, array $mounts): self
     {
         $name = $image.'-'.Str::lower((string) Str::ulid());
 
@@ -112,10 +115,7 @@ final class ContainerStart extends JournalDto
      */
     public function withEnvironmentEntry(string $name, #[\SensitiveParameter] string $value): self
     {
-        $environment = [
-            ...$this->environment,
-            $name => $value,
-        ];
+        $environment = $this->environment->with($name, $value);
 
         return clone ($this, ['environment' => $environment]);
     }
@@ -207,7 +207,7 @@ final class ContainerStart extends JournalDto
      */
     public function environmentEntries(): array
     {
-        return self::joined($this->environment, '=');
+        return $this->environment->entries();
     }
 
     /**

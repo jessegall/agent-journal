@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers\Dto\CheckoutFileOutput;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
@@ -37,7 +38,10 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     public function read(Actor $actor, string $path): Option
     {
         foreach ($this->folders->readableFolderOf($actor) as $folder) {
-            return $this->run($folder, ['MODE' => 'read', 'FILE' => $path])->fileAt($path, self::BYTES_LIMIT);
+            return $this->run(
+                $folder,
+                new EnvironmentVariableBag()->with('MODE', 'read')->with('FILE', $path),
+            )->fileAt($path, self::BYTES_LIMIT);
         }
 
         return None::create();
@@ -50,12 +54,10 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     public function readImported(Actor $actor, string $path, array $privateFiles): Option
     {
         foreach ($this->folders->readableFolderOf($actor) as $folder) {
-            return $this->run($folder, [
-                'MODE' => 'read',
-                'FILE' => $path,
-                'IMPORTED' => 'yes',
-                'PRIVATE_FILES' => implode("\n", $privateFiles),
-            ])->fileAt($path, self::BYTES_LIMIT);
+            return $this->run(
+                $folder,
+                new EnvironmentVariableBag()->with('MODE', 'read')->with('FILE', $path)->with('IMPORTED', 'yes')->with('PRIVATE_FILES', implode("\n", $privateFiles)),
+            )->fileAt($path, self::BYTES_LIMIT);
         }
 
         return None::create();
@@ -69,7 +71,10 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     {
         foreach ($this->folders->readableFolderOf($actor) as $folder) {
             $folderList = implode(' ', $folders);
-            $output = $this->run($folder, ['MODE' => 'list', 'FOLDERS' => $folderList, 'NAME' => $fileName]);
+            $output = $this->run(
+                $folder,
+                new EnvironmentVariableBag()->with('MODE', 'list')->with('FOLDERS', $folderList)->with('NAME', $fileName),
+            );
 
             return $output->pathsNamed($fileName, self::FILES_LIMIT);
         }
@@ -81,15 +86,16 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
      * What the script printed seeing the folder read only.
      *
      * @param  WorkingFolder  $folder
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @return CheckoutFileOutput
      */
-    private function run(WorkingFolder $folder, array $environment): CheckoutFileOutput
+    private function run(WorkingFolder $folder, EnvironmentVariableBag $environment): CheckoutFileOutput
     {
-        return $this->runner->run($folder->readOnlyMountsAt(CheckoutFileRunner::CHECKOUT_FOLDER), [
-            'BYTES_LIMIT' => (string) self::BYTES_LIMIT,
-            'FILES_LIMIT' => (string) self::FILES_LIMIT,
-            ...$environment,
-        ]);
+        $mounts = $folder->readOnlyMountsAt(CheckoutFileRunner::CHECKOUT_FOLDER);
+        $limitedEnvironment = $environment
+            ->with('BYTES_LIMIT', (string) self::BYTES_LIMIT)
+            ->with('FILES_LIMIT', (string) self::FILES_LIMIT);
+
+        return $this->runner->run($mounts, $limitedEnvironment);
     }
 }

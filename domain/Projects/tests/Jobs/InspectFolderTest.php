@@ -40,7 +40,10 @@ final class InspectFolderTest extends EngineTestCase
         $this->assertSame(ProjectStorageStatus::Ready, $storage->status);
         $this->assertSame('2049:131072', $storage->identity->get());
         $this->assertTrue($this->docker->startedContainers[0]->mounts[0]->isReadOnly);
-        $this->assertSame('/projects/atlas', $this->docker->startedContainers[0]->environment['SHOWN_FOLDER']);
+        $this->assertSame(
+            '/projects/atlas',
+            $this->docker->startedContainers[0]->environment->valueOf('SHOWN_FOLDER')->get(),
+        );
     }
 
     public function test_each_fault_shows_the_sentence_of_its_type(): void
@@ -52,7 +55,10 @@ final class InspectFolderTest extends EngineTestCase
         $storage = $this->inspect($project);
 
         $this->assertSame(ProjectStorageStatus::Refused, $storage->status);
-        $this->assertStringContainsString(__('projects.folder_check.outside_git', ['folder' => '/elsewhere/.git/worktrees/atlas']), $storage->note->get());
+        $this->assertStringContainsString(
+            __('projects.folder_check.outside_git', ['folder' => '/elsewhere/.git/worktrees/atlas']),
+            $storage->note->get(),
+        );
 
         $this->assertStringContainsString(__('projects.folder_check.name_clash', [
             'first' => '/folder/Readme',
@@ -68,7 +74,10 @@ final class InspectFolderTest extends EngineTestCase
 
         $storage = $this->inspect($project);
 
-        $this->assertSame(__('projects.folder_check.refused_by_docker', ['folder' => '/projects/atlas']), $storage->note->get());
+        $this->assertSame(
+            __('projects.folder_check.refused_by_docker', ['folder' => '/projects/atlas']),
+            $storage->note->get(),
+        );
     }
 
     public function test_a_slow_disk_is_still_being_checked(): void

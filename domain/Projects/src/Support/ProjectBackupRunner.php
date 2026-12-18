@@ -7,6 +7,7 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Data\VolumeInspectionData;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
@@ -65,12 +66,10 @@ final readonly class ProjectBackupRunner
      */
     public function backUp(string $source, string $name): ProjectBackupReport
     {
-        return $this->reportOf([
-            'JOB' => 'backup',
-            'SOURCE' => self::SOURCE_FOLDER,
-            'BACKUPS' => self::BACKUPS_FOLDER,
-            'NAME' => $name,
-        ], [
+        return $this->reportOf(new EnvironmentVariableBag()->with('JOB', 'backup')->with('SOURCE', self::SOURCE_FOLDER)->with(
+            'BACKUPS',
+            self::BACKUPS_FOLDER,
+        )->with('NAME', $name), [
             Mount::readOnly($source, self::SOURCE_FOLDER),
             Mount::writable($this->backupsFolder, self::BACKUPS_FOLDER),
         ]);
@@ -95,7 +94,13 @@ final readonly class ProjectBackupRunner
         $sourceMount = Mount::readOnly($source, self::SOURCE_FOLDER);
 
         try {
-            return $this->restoreInto($volume->name, $backup, $key, ['SOURCE' => self::SOURCE_FOLDER], [$sourceMount]);
+            return $this->restoreInto(
+                $volume->name,
+                $backup,
+                $key,
+                new EnvironmentVariableBag()->with('SOURCE', self::SOURCE_FOLDER),
+                [$sourceMount],
+            );
         } finally {
             $this->docker->removeVolume($removal);
         }
@@ -106,16 +111,16 @@ final readonly class ProjectBackupRunner
      */
     public function restore(string $volume, ProjectBackupResource $backup, string $key): ProjectBackupReport
     {
-        return $this->restoreInto($volume, $backup, $key, [], []);
+        return $this->restoreInto($volume, $backup, $key, new EnvironmentVariableBag(), []);
     }
 
     /**
-     * What the restore script printed for the backup and the volume, with the values and mounts of a comparison.
+     * What the restore script printed for the backup and the volume, with the environment and mounts of a comparison.
      *
      * @param  string  $volume
      * @param  ProjectBackupResource  $backup
      * @param  string  $key
-     * @param  array<string, string>  $comparison
+     * @param  EnvironmentVariableBag  $environment
      * @param  list<Mount>  $comparisonMounts
      * @return ProjectBackupReport
      */
@@ -123,19 +128,19 @@ final readonly class ProjectBackupRunner
         string $volume,
         ProjectBackupResource $backup,
         string $key,
-        array $comparison,
+        EnvironmentVariableBag $environment,
         array $comparisonMounts,
     ): ProjectBackupReport {
         $backupPath = self::BACKUPS_FOLDER.'/'.$backup->location->get();
 
-        return $this->reportOf([
-            'JOB' => 'restore',
-            'BACKUP' => $backupPath,
-            'DIGEST' => $backup->digest->get(),
-            'RESTORE' => self::RESTORE_FOLDER,
-            'KEY' => $key,
-            ...$comparison,
-        ], [
+        $restore = $environment
+            ->with('JOB', 'restore')
+            ->with('BACKUP', $backupPath)
+            ->with('DIGEST', $backup->digest->get())
+            ->with('RESTORE', self::RESTORE_FOLDER)
+            ->with('KEY', $key);
+
+        return $this->reportOf($restore, [
             Mount::readOnly($this->backupsFolder, self::BACKUPS_FOLDER),
             Mount::writable($volume, self::RESTORE_FOLDER),
             ...$comparisonMounts,
@@ -145,11 +150,11 @@ final readonly class ProjectBackupRunner
     /**
      * What a container of the backup image printed with the values and mounts, without network.
      *
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @param  list<Mount>  $mounts
      * @return ProjectBackupReport
      */
-    private function reportOf(array $environment, array $mounts): ProjectBackupReport
+    private function reportOf(EnvironmentVariableBag $environment, array $mounts): ProjectBackupReport
     {
         $result = $this->containers->resultWithoutNetwork(
             self::IMAGE,

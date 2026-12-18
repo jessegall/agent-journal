@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Engine\Docker\Concerns\MergesEnvironment;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -18,6 +20,8 @@ use App\Engine\Options\Some;
  */
 final readonly class DriverStartOptions
 {
+    use MergesEnvironment;
+
     /**
      * The environment variable that holds the token the program's hooks call with.
      */
@@ -44,7 +48,7 @@ final readonly class DriverStartOptions
      * @param  string  $workingFolder
      * @param  Option<string>  $resumedSessionId
      * @param  string  $newSessionId
-     * @param  array<string, string>  $environment  what the program finds in its environment, such as its hook token
+     * @param  EnvironmentVariableBag  $environment  what the program finds in its environment, such as its hook token
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
      * @param  DriverModel  $model
      * @param  list<Mount>  $mounts  folders the program's container holds besides its own
@@ -54,7 +58,7 @@ final readonly class DriverStartOptions
         public DriverModel $model,
         public string $workingFolder,
         public string $newSessionId,
-        public array $environment = [],
+        public EnvironmentVariableBag $environment = new EnvironmentVariableBag(),
         public array $mounts = [],
         public Option $accountId = new None(),
         public Option $effort = new None(),
@@ -111,23 +115,12 @@ final readonly class DriverStartOptions
     }
 
     /**
-     * The same start with more in the program's environment.
-     *
-     * @param  array<string, string>  $environment
-     * @return self
-     */
-    public function withEnvironment(array $environment): self
-    {
-        return clone ($this, ['environment' => [...$this->environment, ...$environment]]);
-    }
-
-    /**
      * The token the program's hooks call with; none when the start has none.
      *
      * @return Option<string>
      */
     public function hookToken(): Option
     {
-        return Option::fromValue($this->environment[self::TOKEN_VARIABLE] ?? null);
+        return $this->environment->valueOf(self::TOKEN_VARIABLE);
     }
 }

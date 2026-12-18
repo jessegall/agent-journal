@@ -6,6 +6,7 @@ namespace App\Engine\Docker\Contracts;
 
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Options\Option;
 use Closure;
@@ -21,7 +22,7 @@ interface ShortLivedContainerRunner
      *
      * @param  string  $image
      * @param  string  $dockerfile
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @param  list<Mount>  $mounts
      * @param  int  $secondsLimit
      * @return ContainerResult
@@ -29,7 +30,7 @@ interface ShortLivedContainerRunner
     public function result(
         string $image,
         string $dockerfile,
-        array $environment,
+        EnvironmentVariableBag $environment,
         array $mounts,
         int $secondsLimit,
     ): ContainerResult;
@@ -39,7 +40,7 @@ interface ShortLivedContainerRunner
      *
      * @param  string  $image
      * @param  string  $dockerfile
-     * @param  array<string, string>  $environment
+     * @param  EnvironmentVariableBag  $environment
      * @param  list<Mount>  $mounts
      * @param  int  $secondsLimit
      * @return ContainerResult
@@ -47,7 +48,7 @@ interface ShortLivedContainerRunner
     public function resultWithoutNetwork(
         string $image,
         string $dockerfile,
-        array $environment,
+        EnvironmentVariableBag $environment,
         array $mounts,
         int $secondsLimit,
     ): ContainerResult;

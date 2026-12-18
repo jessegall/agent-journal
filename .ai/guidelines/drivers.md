@@ -51,4 +51,9 @@
   account or folder, and stops only when its actor goes offline (`StopOfflineAgentContainer`).
 - A terminal on the journal's page runs in a container of its own. A terminal on a user's machine runs no container: the
   program there is the user's own, started in the folder they are in, with the journal's instructions and tools beside it.
+- A container's environment is an `EnvironmentVariableBag` of `EnvironmentVariable`s, never an array of names and values
+  (owner 87694): code takes and passes the bag, builds it with
+  `new EnvironmentVariableBag()->with('MODE', 'pack')`, adds one with `merge()` and reads a variable with
+  `valueOf()`. Only Docker's own request turns it into its `NAME=value` entries (`entries()`). A process's environment,
+  such as a test's script, stays an array (`EnvironmentArrayValidator`, `php tools/refactor environment-bags --apply`).
 

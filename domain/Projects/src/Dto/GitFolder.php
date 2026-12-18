@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Support\WorktreeLayout;
 
 /**
@@ -21,13 +25,17 @@ final class GitFolder extends JournalDto
 
     /**
      * @param  list<Mount>  $mounts
-     * @param  array<string, string>  $environment
      * @param  string  $readMode  the script's mode that reads where the folder stands, a worktree's checking it too
+     * @param  string  $source  where the script sees the folder
+     * @param  Option<string>  $branch  the branch of a worktree
+     * @param  Option<string>  $lockReason  why a worktree is locked
      */
     private function __construct(
         public readonly array $mounts,
-        public readonly array $environment,
         public readonly string $readMode,
+        public readonly string $source,
+        public readonly Option $branch = new None(),
+        public readonly Option $lockReason = new None(),
     ) {}
 
     /**
@@ -35,7 +43,7 @@ final class GitFolder extends JournalDto
      */
     public static function plain(string $source): self
     {
-        return new self([Mount::readOnly($source, self::PLAIN_FOLDER)], ['SOURCE' => self::PLAIN_FOLDER], 'read');
+        return new self([Mount::readOnly($source, self::PLAIN_FOLDER)], 'read', self::PLAIN_FOLDER);
     }
 
     /**
@@ -46,11 +54,29 @@ final class GitFolder extends JournalDto
     {
         $mounts = WorktreeLayout::mountsOf($common, $volume, $storageId, true);
 
-        return new self($mounts, [
-            'SOURCE' => WorktreeLayout::folderOf($storageId),
-            'BRANCH' => $branch,
-            'LOCK_REASON' => WorktreeLayout::lockReasonOf($storageId),
-        ], 'verify');
+        $folder = WorktreeLayout::folderOf($storageId);
+        $lockReason = WorktreeLayout::lockReasonOf($storageId);
+
+        return new self($mounts, 'verify', $folder, new Some($branch), new Some($lockReason));
+    }
+
+    /**
+     * The values the checkout script reads the folder by: where it sees it and, for a worktree, its branch and why it is
+     * locked.
+     */
+    public function environment(): EnvironmentVariableBag
+    {
+        $environment = new EnvironmentVariableBag()->with('SOURCE', $this->source);
+
+        foreach ($this->branch as $branch) {
+            $environment = $environment->with('BRANCH', $branch);
+        }
+
+        foreach ($this->lockReason as $lockReason) {
+            $environment = $environment->with('LOCK_REASON', $lockReason);
+        }
+
+        return $environment;
     }
 
     /**

@@ -6,6 +6,7 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
@@ -118,7 +119,9 @@ final readonly class SessionRunner
 
             sort($names);
 
-            return $start->withProgramImage($receipt)->withEnvironment([self::PROGRAMS_VARIABLE => implode(' ', $names)]);
+            $programs = new EnvironmentVariableBag()->with(self::PROGRAMS_VARIABLE, implode(' ', $names));
+
+            return $start->withProgramImage($receipt)->withEnvironment($programs);
         }
 
         return $start;
@@ -195,7 +198,8 @@ final readonly class SessionRunner
     ): void {
         $token = Str::random(self::TOKEN_LENGTH);
         $driverRun = $this->openDriverRun($agent, $settings, $token, $start->programImage);
-        $tokenedStart = $start->withEnvironment([DriverStartOptions::TOKEN_VARIABLE => $token]);
+        $tokenEnvironment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $token);
+        $tokenedStart = $start->withEnvironment($tokenEnvironment);
 
         $runId = $driverRun->id;
 

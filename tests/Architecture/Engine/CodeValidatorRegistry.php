@@ -112,6 +112,7 @@ use Tests\Architecture\Validators\Data\DataClassScan;
 use Tests\Architecture\Validators\Data\DataExitScan;
 use Tests\Architecture\Validators\Data\DataExitValidator;
 use Tests\Architecture\Validators\Data\EnumValueStringValidator;
+use Tests\Architecture\Validators\Data\EnvironmentArrayValidator;
 use Tests\Architecture\Validators\Data\FormattedDatesValidator;
 use Tests\Architecture\Validators\Data\HandBuiltValueValidator;
 use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
@@ -606,6 +607,7 @@ final class CodeValidatorRegistry
         PageRouteValidator::class,
         DomainCycleValidator::class,
         ForeignMakerValidator::class,
+        EnvironmentArrayValidator::class,
         ForeignMessageValidator::class,
         HandlerAssertValidator::class,
         RelayCommandValidator::class,

@@ -8,6 +8,7 @@ use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Exceptions\PromptRefused;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\RunningDriver;
@@ -81,7 +82,9 @@ final class TerminalDriverTest extends EngineTestCase
 
         $events = new EventRecorder();
 
-        new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events)->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+        new TerminalDriver($launcher, $launcher->hookLog)
+            ->start($this->newStart(), $events)
+            ->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
         $this->assertSame(['banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted], $events->turnEnds);
@@ -139,7 +142,16 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
         $events = new EventRecorder();
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', 'unused', ['JOURNAL_TOKEN' => self::TOKEN], accountId: None::create(), effort: None::create(), resumedSessionId: new Some(self::SESSION));
+        $start = new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            Model::Haiku,
+            '/work',
+            'unused',
+            new EnvironmentVariableBag()->with('JOURNAL_TOKEN', self::TOKEN),
+            accountId: None::create(),
+            effort: None::create(),
+            resumedSessionId: new Some(self::SESSION),
+        );
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, $events);
 
         $run->send('Reply with exactly the word: cherry', PromptDelivery::unfollowed());
@@ -208,9 +220,7 @@ final class TerminalDriverTest extends EngineTestCase
             Model::Haiku,
             '/work',
             self::SESSION,
-            [
-                'JOURNAL_TOKEN' => self::TOKEN,
-            ],
+            new EnvironmentVariableBag()->with('JOURNAL_TOKEN', self::TOKEN),
             accountId: None::create(),
             effort: None::create(),
             resumedSessionId: None::create(),
@@ -242,7 +252,16 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_claude(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-effort.jsonl'));
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN], accountId: None::create(), effort: new Some(Effort::High), resumedSessionId: None::create());
+        $start = new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            Model::Haiku,
+            '/work',
+            self::SESSION,
+            new EnvironmentVariableBag()->with('JOURNAL_TOKEN', self::TOKEN),
+            accountId: None::create(),
+            effort: new Some(Effort::High),
+            resumedSessionId: None::create(),
+        );
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, new EventRecorder());
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());

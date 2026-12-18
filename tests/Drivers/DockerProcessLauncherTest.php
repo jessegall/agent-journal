@@ -33,7 +33,7 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
             self::COMMAND,
         ], $this->lastExec()->command);
 
-        $this->assertSame([DriverStartOptions::TOKEN_VARIABLE => 'process-token'], $this->lastExec()->environment);
+        $this->assertSame([DriverStartOptions::TOKEN_VARIABLE.'=process-token'], $this->lastExec()->environment->entries());
         $this->assertTrue($this->lastExec()->workingFolder->isEmpty());
     }
 

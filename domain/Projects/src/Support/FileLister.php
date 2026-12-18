@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Options\None;
@@ -54,13 +55,12 @@ final readonly class FileLister
      */
     public function listOf(ProjectStorage $storage, Option $base = new None()): Option
     {
-        $environment = [
-            'FOLDER' => self::MOUNTED_FOLDER,
-            'PRIVATE_FILES' => implode("\n", $this->providers->privateFiles()),
-        ];
+        $environment = new EnvironmentVariableBag()
+            ->with('FOLDER', self::MOUNTED_FOLDER)
+            ->with('PRIVATE_FILES', implode("\n", $this->providers->privateFiles()));
 
         foreach ($base as $commit) {
-            $environment['BASE'] = $commit;
+            $environment = $environment->with('BASE', $commit);
         }
 
         $source = $this->folderSources->sourceOf($storage);

@@ -222,9 +222,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $name = self::CONTAINER_PREFIX.$startId;
         $containerStart = $this->journalContainerOf($image, $name, self::TERMINAL_COMMAND, $mounts, $start);
 
-        foreach ($start->environment as $variable => $value) {
-            $containerStart = $containerStart->withEnvironmentEntry($variable, $value);
-        }
+        $containerStart = $containerStart->withEnvironment($start->environment);
 
         $this->ensureProjectDockerFolder($start);
 

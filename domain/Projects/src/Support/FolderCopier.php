@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 
 /**
@@ -63,7 +64,10 @@ final readonly class FolderCopier
      */
     private function run(string $mode, string $source, string $volume, bool $isVolumeReadOnly): ContainerResult
     {
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, ['MODE' => $mode], [
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, new EnvironmentVariableBag()->with(
+            'MODE',
+            $mode,
+        ), [
             Mount::readOnly($source, self::SOURCE_FOLDER),
             Mount::from(['source' => $volume, 'target' => self::TARGET_FOLDER, 'isReadOnly' => $isVolumeReadOnly]),
         ], self::SECONDS_LIMIT);
