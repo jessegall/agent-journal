@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
@@ -119,10 +118,10 @@ final class TerminalChat extends RootModel
             'is_connected' => 'boolean',
             'connected_until' => 'datetime',
             'version' => 'integer',
-            'continue_code' => OptionCast::class,
-            'continue_secret_digest' => OptionCast::class,
-            'continue_machine' => OptionCast::class,
-            'continue_until' => OptionCast::class,
+            'continue_code' => Option::class,
+            'continue_secret_digest' => Option::class,
+            'continue_machine' => Option::class,
+            'continue_until' => Option::class,
             'is_continue_allowed' => 'boolean',
             'skips_permissions' => 'boolean',
             'can_type' => 'boolean',
@@ -160,48 +159,6 @@ final class TerminalChat extends RootModel
         $chat->raise(new TerminalChatCreated($chat->id, $agent->id, $inbox->id, $project->id, $data->tabChoices));
 
         return $chat;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The agent actor of the terminal chat.
-     *
-     * @return BelongsTo<Models\Actor, $this>
-     */
-    public function agentActor(): BelongsTo
-    {
-        return $this->belongsTo(Models\Actor::class);
-    }
-
-    /**
-     * The inbox of the terminal chat.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
-    /**
-     * The project of the terminal chat.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
-    /**
-     * The driver run of the terminal chat.
-     *
-     * @return BelongsTo<DriverRun, $this>
-     */
-    public function driverRun(): BelongsTo
-    {
-        return $this->belongsTo(DriverRun::class);
     }
 
     // ----------[ Mutations ]----------
@@ -278,10 +235,10 @@ final class TerminalChat extends RootModel
         $this->is_connected = true;
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
-        $this->continue_code = null;
-        $this->continue_secret_digest = null;
-        $this->continue_machine = null;
-        $this->continue_until = null;
+        $this->continue_code->clear();
+        $this->continue_secret_digest->clear();
+        $this->continue_machine->clear();
+        $this->continue_until->clear();
         $this->is_continue_allowed = false;
 
         $this->save();
@@ -302,6 +259,48 @@ final class TerminalChat extends RootModel
         $this->raise(new TerminalChatDeleted($this->id, $this->agent_actor_id, $this->inbox_id));
 
         return $deleted;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The agent actor of the terminal chat.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function agentActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
+    }
+
+    /**
+     * The inbox of the terminal chat.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * The project of the terminal chat.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * The driver run of the terminal chat.
+     *
+     * @return BelongsTo<DriverRun, $this>
+     */
+    public function driverRun(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class);
     }
 
     // ----------[ Predicates ]----------

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
@@ -94,9 +93,9 @@ final class RepositoryImport extends RootModel implements SequentialRecord
     {
         return [
             'status' => RepositoryImportStatus::class,
-            'project_id' => OptionCast::class,
-            'token_digest' => OptionCast::class,
-            'fill_operation_id' => OptionCast::class,
+            'project_id' => Option::class,
+            'token_digest' => Option::class,
+            'fill_operation_id' => Option::class,
         ];
     }
 
@@ -154,6 +153,39 @@ final class RepositoryImport extends RootModel implements SequentialRecord
         return self::create($failed->account, $actor, $fill, $data);
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Marks the import cloned or failed; its attempt's token stops working.
+     */
+    public function updateWith(UpdateRepositoryImportData $data): void
+    {
+        $this->assertCanChangeTo($data);
+
+        $this->fillFromData($data);
+
+        $this->token_digest->clear();
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
+    /**
+     * Counts the next clone attempt and keeps the digest of the token its login uses.
+     */
+    public function startAttempt(StartCloneAttemptData $data): void
+    {
+        $this->assertWaiting();
+
+        $this->attempt++;
+        $this->token_digest = $data->tokenDigest;
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -174,39 +206,6 @@ final class RepositoryImport extends RootModel implements SequentialRecord
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Marks the import cloned or failed; its attempt's token stops working.
-     */
-    public function updateWith(UpdateRepositoryImportData $data): void
-    {
-        $this->assertCanChangeTo($data);
-
-        $this->fillFromData($data);
-
-        $this->token_digest = null;
-
-        $this->save();
-
-        $this->raise($this->updatedEvent());
-    }
-
-    /**
-     * Counts the next clone attempt and keeps the digest of the token its login uses.
-     */
-    public function startAttempt(StartCloneAttemptData $data): void
-    {
-        $this->assertWaiting();
-
-        $this->attempt++;
-        $this->token_digest = $data->tokenDigest;
-
-        $this->save();
-
-        $this->raise($this->updatedEvent());
     }
 
     // ----------[ Predicates ]----------

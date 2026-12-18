@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
@@ -108,10 +107,10 @@ final class ToolkitSelection extends RootModel
             'applied_keys' => 'array',
             'arrangement' => 'array',
             'draft' => Option::asCast(ToolkitManifestData::class),
-            'draft_actor_id' => OptionCast::class,
-            'draft_at' => OptionCast::class,
-            'last_provider' => OptionCast::class,
-            'retired_at' => OptionCast::class,
+            'draft_actor_id' => Option::class,
+            'draft_at' => Option::class,
+            'last_provider' => Option::class,
+            'retired_at' => Option::class,
         ];
     }
 
@@ -131,70 +130,6 @@ final class ToolkitSelection extends RootModel
         return $selection;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * Every Save of the selection, the first one included.
-     *
-     * @return HasMany<ToolkitChoice, $this>
-     */
-    public function choices(): HasMany
-    {
-        return $this->hasMany(ToolkitChoice::class);
-    }
-
-    /**
-     * The choice of the number, when the selection saved it.
-     *
-     * @param  int  $number
-     * @return HasMany<ToolkitChoice, $this>
-     */
-    public function choicesNumbered(int $number): HasMany
-    {
-        return $this->choices()->where('number', $number);
-    }
-
-    /**
-     * The choices saved last, newest first.
-     *
-     * @param  int  $limit
-     * @return HasMany<ToolkitChoice, $this>
-     */
-    public function newestChoices(int $limit): HasMany
-    {
-        return $this->choices()->orderByDesc('number')->limit($limit);
-    }
-
-    /**
-     * The selection's newest choice.
-     *
-     * @return HasOne<ToolkitChoice, $this>
-     */
-    public function latestChoice(): HasOne
-    {
-        return $this->hasOne(ToolkitChoice::class)->ofMany('number', 'max');
-    }
-
-    /**
-     * The profile of the toolkit selection.
-     *
-     * @return BelongsTo<Profile, $this>
-     */
-    public function profile(): BelongsTo
-    {
-        return $this->belongsTo(Profile::class);
-    }
-
-    /**
-     * The draft actor of the toolkit selection.
-     *
-     * @return BelongsTo<Models\Actor, $this>
-     */
-    public function draftActor(): BelongsTo
-    {
-        return $this->belongsTo(Models\Actor::class);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -211,9 +146,9 @@ final class ToolkitSelection extends RootModel
         $this->assertCurrent($review);
 
         $this->version++;
-        $this->draft = null;
-        $this->draft_actor_id = null;
-        $this->draft_at = null;
+        $this->draft->clear();
+        $this->draft_actor_id->clear();
+        $this->draft_at->clear();
 
         if ($review->mode->is(SelectionMode::Draft)) {
             $this->draft = $review->manifest;
@@ -281,13 +216,77 @@ final class ToolkitSelection extends RootModel
         $this->version++;
         $this->retired_at = now()->toIso8601String();
         $this->applied_keys = [];
-        $this->draft = null;
-        $this->draft_actor_id = null;
-        $this->draft_at = null;
+        $this->draft->clear();
+        $this->draft_actor_id->clear();
+        $this->draft_at->clear();
 
         $this->save();
 
         $this->raise(new ToolkitSelectionChanged($this->id, $this->version));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * Every Save of the selection, the first one included.
+     *
+     * @return HasMany<ToolkitChoice, $this>
+     */
+    public function choices(): HasMany
+    {
+        return $this->hasMany(ToolkitChoice::class);
+    }
+
+    /**
+     * The choice of the number, when the selection saved it.
+     *
+     * @param  int  $number
+     * @return HasMany<ToolkitChoice, $this>
+     */
+    public function choicesNumbered(int $number): HasMany
+    {
+        return $this->choices()->where('number', $number);
+    }
+
+    /**
+     * The choices saved last, newest first.
+     *
+     * @param  int  $limit
+     * @return HasMany<ToolkitChoice, $this>
+     */
+    public function newestChoices(int $limit): HasMany
+    {
+        return $this->choices()->orderByDesc('number')->limit($limit);
+    }
+
+    /**
+     * The selection's newest choice.
+     *
+     * @return HasOne<ToolkitChoice, $this>
+     */
+    public function latestChoice(): HasOne
+    {
+        return $this->hasOne(ToolkitChoice::class)->ofMany('number', 'max');
+    }
+
+    /**
+     * The profile of the toolkit selection.
+     *
+     * @return BelongsTo<Profile, $this>
+     */
+    public function profile(): BelongsTo
+    {
+        return $this->belongsTo(Profile::class);
+    }
+
+    /**
+     * The draft actor of the toolkit selection.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function draftActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
     }
 
     // ----------[ Getters ]----------

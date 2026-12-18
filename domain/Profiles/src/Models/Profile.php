@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
@@ -140,8 +139,8 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     protected function casts(): array
     {
         return [
-            'key' => OptionCast::class,
-            'text_actor_id' => OptionCast::class,
+            'key' => Option::class,
+            'text_actor_id' => Option::class,
             'program' => AccountProvider::class,
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,
@@ -185,28 +184,6 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $profile->save();
 
         return $profile;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The agents that work by the profile.
-     *
-     * @return HasMany<AgentProfile, $this>
-     */
-    public function agents(): HasMany
-    {
-        return $this->hasMany(AgentProfile::class);
-    }
-
-    /**
-     * The text actor of the profile.
-     *
-     * @return BelongsTo<Models\Actor, $this>
-     */
-    public function textActor(): BelongsTo
-    {
-        return $this->belongsTo(Models\Actor::class);
     }
 
     // ----------[ Mutations ]----------
@@ -283,6 +260,28 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $this->assertAgentsCanLeave();
 
         $this->agents()->forActor($agent)->delete();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The agents that work by the profile.
+     *
+     * @return HasMany<AgentProfile, $this>
+     */
+    public function agents(): HasMany
+    {
+        return $this->hasMany(AgentProfile::class);
+    }
+
+    /**
+     * The text actor of the profile.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function textActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
     }
 
     // ----------[ Predicates ]----------

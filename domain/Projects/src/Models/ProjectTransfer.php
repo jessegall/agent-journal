@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\ApplyProjectTransferData;
@@ -24,12 +23,12 @@ use Domain\Projects\Events\ProjectTransferFailed;
 use Domain\Projects\Events\ProjectTransferUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectTransferResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Files moving between the project's linked machine and the journal: which way, the machine's file list and its
@@ -88,14 +87,14 @@ final class ProjectTransfer extends ChildModel
         return [
             'direction' => TransferDirection::class,
             'status' => ProjectTransferStatus::class,
-            'server_list_digest' => OptionCast::class,
-            'base' => OptionCast::class,
+            'server_list_digest' => Option::class,
+            'base' => Option::class,
             'includes_history' => 'boolean',
             'is_separate_copy' => 'boolean',
             'preview' => Option::asCast(TransferPreviewData::class),
             'chosen_paths' => 'array',
             'left_paths' => 'array',
-            'operation_id' => OptionCast::class,
+            'operation_id' => Option::class,
         ];
     }
 
@@ -118,17 +117,6 @@ final class ProjectTransfer extends ChildModel
         $transfer->raise(new ProjectTransferCreated($project->id, $project->number, $transfer->id));
 
         return $transfer;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Mutations ]----------
@@ -222,6 +210,17 @@ final class ProjectTransfer extends ChildModel
         $this->save();
 
         $this->raise(new ProjectTransferFailed($project->id, $project->number, $this->id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Predicates ]----------
@@ -443,6 +442,9 @@ final class ProjectTransfer extends ChildModel
     {
         return $this->status->is(ProjectTransferStatus::Completed) && $this->left_paths !== [];
     }
+
+    // ----------[ Scopes ]----------
+
     /**
      * Limits the records to those with the direction.
      *
@@ -453,6 +455,7 @@ final class ProjectTransfer extends ChildModel
     {
         $query->where('direction', $direction);
     }
+
     /**
      * Limits the records to those of the operation.
      *

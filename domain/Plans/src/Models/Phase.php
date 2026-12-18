@@ -74,6 +74,35 @@ final class Phase extends ChildModel
         return $phase;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Removes the phase; its tasks leave the plan with it.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new PhaseDeleted($this->plan_id, $this->id));
+
+        return $deleted;
+    }
+
+    /**
+     * Adds a task at the phase's end; a task is in one phase of a plan at most.
+     */
+    public function addTask(Plan $plan, Task $task): PhaseTask
+    {
+        $this->assertNotPlanned($plan, $task->id);
+
+        $location = $this->createPhaseTask($task);
+
+        $this->raise(new PhaseTaskAdded($this->plan_id, $this->id, $task->id));
+
+        return $location;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -113,35 +142,6 @@ final class Phase extends ChildModel
     public function phaseTasksFromLast(): HasMany
     {
         return $this->phaseTasks()->lastFirst();
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Removes the phase; its tasks leave the plan with it.
-     */
-    #[Override]
-    public function delete(): bool
-    {
-        $deleted = (bool) parent::delete();
-
-        $this->raise(new PhaseDeleted($this->plan_id, $this->id));
-
-        return $deleted;
-    }
-
-    /**
-     * Adds a task at the phase's end; a task is in one phase of a plan at most.
-     */
-    public function addTask(Plan $plan, Task $task): PhaseTask
-    {
-        $this->assertNotPlanned($plan, $task->id);
-
-        $location = $this->createPhaseTask($task);
-
-        $this->raise(new PhaseTaskAdded($this->plan_id, $this->id, $task->id));
-
-        return $location;
     }
 
     // ----------[ Getters ]----------

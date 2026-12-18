@@ -10,12 +10,12 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Resources\PublicationVersionResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One complete version of the files an agent gets: its number among the agent's versions, the digest of its file list and
@@ -91,6 +91,9 @@ final class PublicationVersion extends ChildModel
     {
         return PublicationVersionResource::from($this);
     }
+
+    // ----------[ Scopes ]----------
+
     /**
      * Limits the records to those with the digest.
      *

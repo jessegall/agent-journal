@@ -1,0 +1,573 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Support;
+
+use App\Engine\Options\Option;
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\ClosureUse;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp;
+use PhpParser\Node\Expr\AssignRef;
+use PhpParser\Node\Expr\BinaryOp;
+use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
+use PhpParser\Node\Expr\BinaryOp\BooleanOr;
+use PhpParser\Node\Expr\BooleanNot;
+use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\Exit_;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\NullsafePropertyFetch;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Ternary;
+use PhpParser\Node\Expr\Throw_;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Break_;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Continue_;
+use PhpParser\Node\Stmt\ElseIf_;
+use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Function_;
+use PhpParser\Node\Stmt\If_;
+use PhpParser\Node\Stmt\Return_;
+use PhpParser\Node\Stmt\TraitUse;
+use Tests\Architecture\Support\BlankStringReader;
+use Tools\Refactoring\PHP\Support\Exceptions\BlankDefaultLeft;
+
+/**
+ * Finds every read of a text that defaults to a blank string and what each read becomes once the text is an Option: a
+ * comparison with a blank string asks the Option, Option::fromValue of it with a blank string is the Option itself, and
+ * a read that such a comparison guards takes the text out. Any other read leaves the text for a hand fix.
+ */
+final readonly class BlankDefaultReadFinder
+{
+    /**
+     * The Option classes whose fromValue a read may be handed to.
+     */
+    private const array OPTION_CLASSES = [
+        Option::class,
+        'PhpOption\Option',
+    ];
+
+    /**
+     * The functions that read a method's variables by their names.
+     */
+    private const array NAME_READS = [
+        'compact',
+        'extract',
+        'get_defined_vars',
+        'func_get_args',
+        'func_get_arg',
+    ];
+
+    /**
+     * The comparisons that hold when the text is blank.
+     */
+    private const array EMPTY_TESTS = [
+        BinaryOp\Identical::class,
+        BinaryOp\Equal::class,
+    ];
+
+    /**
+     * The comparisons that hold when the text has something in it.
+     */
+    private const array DEFINED_TESTS = [
+        BinaryOp\NotIdentical::class,
+        BinaryOp\NotEqual::class,
+    ];
+
+    public function __construct(
+        private BlankDefault $default,
+    ) {}
+
+    /**
+     * What each read of the text becomes once it is an Option.
+     *
+     * @return list<NodeReplacement>
+     *
+     * @throws BlankDefaultLeft when a read cannot be rewritten safely
+     */
+    public function replacements(): array
+    {
+        $this->assertNoNameReads();
+
+        $replacements = [];
+
+        foreach ($this->reads() as $read) {
+            $replacement = $this->replacementOf($read);
+
+            if ($replacement !== null) {
+                $replacements[] = $replacement;
+            }
+        }
+
+        return $replacements;
+    }
+
+    /**
+     * Every read of the text: its variable in the method and, for a promoted property, the property on $this in every
+     * method of the class.
+     *
+     * @return list<Expr>
+     */
+    private function reads(): array
+    {
+        $method = $this->default->method;
+
+        /** @var list<Expr> $reads */
+        $reads = TreeFile::findIn($method->stmts ?? [], $this->isOwnVariable(...));
+
+        if (! $this->default->isPromoted()) {
+            return $reads;
+        }
+
+        $this->assertNoTraits();
+
+        $this->assertNoForeignPropertyReads();
+
+        /** @var list<Expr> $propertyReads */
+        $propertyReads = TreeFile::findIn($this->default->class->stmts, $this->isOwnProperty(...));
+
+        return [
+            ...$reads,
+            ...$propertyReads,
+        ];
+    }
+
+    /**
+     * What the read becomes, none for a closure that only takes the text along.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function replacementOf(Expr $read): NodeReplacement|null
+    {
+        $parent = $read->getAttribute('parent');
+        $line = $read->getStartLine();
+
+        if ($parent instanceof ClosureUse) {
+            return $this->closureUseOf($parent, $line);
+        }
+
+        if ($this->isWritten($read, $parent)) {
+            throw BlankDefaultLeft::because("written at line {$line}");
+        }
+
+        if ($parent instanceof BinaryOp && $this->isBlankTest($parent, [...self::EMPTY_TESTS, ...self::DEFINED_TESTS])) {
+            return new NodeReplacement($parent, self::questionOf($read, $parent));
+        }
+
+        if ($parent instanceof Arg && $this->isBlankFallback($parent)) {
+            return new NodeReplacement($parent->getAttribute('parent'), $read);
+        }
+
+        if ($this->isGuarded($read)) {
+            return new NodeReplacement($read, new MethodCall($read, new Identifier('get')));
+        }
+
+        throw BlankDefaultLeft::because("read as a text at line {$line}, outside a check that it is there");
+    }
+
+    /**
+     * None for a closure that takes the text along by value; one that takes it by reference may change it.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function closureUseOf(ClosureUse $use, int $line): NodeReplacement|null
+    {
+        if ($use->byRef) {
+            throw BlankDefaultLeft::because("taken by reference at line {$line}");
+        }
+
+        return null;
+    }
+
+    /**
+     * The question the Option answers in place of the comparison: whether it is empty, or whether it holds a text.
+     */
+    private static function questionOf(Expr $read, BinaryOp $comparison): MethodCall
+    {
+        $isEmptyTest = array_any(self::EMPTY_TESTS, static fn (string $type): bool => $comparison instanceof $type);
+        $question = $isEmptyTest ? 'isEmpty' : 'isDefined';
+
+        return new MethodCall($read, new Identifier($question));
+    }
+
+    /**
+     * Whether the read is the variable or the property that is assigned or referenced.
+     */
+    private function isWritten(Expr $read, Node|null $parent): bool
+    {
+        $isAssigned = ($parent instanceof Assign || $parent instanceof AssignOp) && $parent->var === $read;
+
+        return $isAssigned || $parent instanceof AssignRef;
+    }
+
+    /**
+     * Whether the argument is the first of Option::fromValue with a blank string as the value that means none.
+     */
+    private function isBlankFallback(Arg $argument): bool
+    {
+        $call = $argument->getAttribute('parent');
+
+        if (! $call instanceof StaticCall || ! $call->name instanceof Identifier || $call->name->toString() !== 'fromValue') {
+            return false;
+        }
+
+        $arguments = $call->args;
+        $isTwoPlain = count($arguments) === 2 && $arguments[0] === $argument && $arguments[1] instanceof Arg;
+
+        return $isTwoPlain && self::isOptionClass($call->class) && BlankStringReader::isBlank($arguments[1]->value);
+    }
+
+    /**
+     * Whether the name is the class of an Option.
+     */
+    private static function isOptionClass(Name|Expr $class): bool
+    {
+        return $class instanceof Name && in_array($class->getAttribute('resolvedName', $class)->toString(), self::OPTION_CLASSES, true);
+    }
+
+    /**
+     * Whether a comparison that holds only when the text has something in it guards the read: its branch, the right
+     * side of its && or ||, or the statements after an if that leaves when the text is blank.
+     */
+    private function isGuarded(Expr $read): bool
+    {
+        $child = $read;
+        $node = $read->getAttribute('parent');
+
+        while ($node instanceof Node) {
+            if ($this->guardsBranch($node, $child) || $this->guardsAfterExit($node, $child)) {
+                return true;
+            }
+
+            if ($node instanceof ClassMethod) {
+                return false;
+            }
+
+            $child = $node;
+            $node = $node->getAttribute('parent');
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the node runs its child only when the text has something in it.
+     */
+    private function guardsBranch(Node $node, Node $child): bool
+    {
+        return match (true) {
+            $node instanceof If_ => $this->guardsIfBranch($node, $child),
+            $node instanceof ElseIf_ => in_array($child, $node->stmts, true) && $this->isDefinedWhenTrue($node->cond),
+            $node instanceof Ternary => $this->guardsTernaryBranch($node, $child),
+            $node instanceof BooleanAnd => $child === $node->right && $this->isDefinedWhenTrue($node->left),
+            $node instanceof BooleanOr => $child === $node->right && $this->isDefinedWhenFalse($node->left),
+            default => false,
+        };
+    }
+
+    /**
+     * Whether the child is the if's own branch of a condition that holds only for a text, or a later branch of one that
+     * fails for every text.
+     */
+    private function guardsIfBranch(If_ $if, Node $child): bool
+    {
+        if (in_array($child, $if->stmts, true)) {
+            return $this->isDefinedWhenTrue($if->cond);
+        }
+
+        $isLaterBranch = $child === $if->else || in_array($child, $if->elseifs, true);
+
+        return $isLaterBranch && $this->isDefinedWhenFalse($if->cond);
+    }
+
+    /**
+     * Whether the child is the branch of the ternary that runs only for a text.
+     */
+    private function guardsTernaryBranch(Ternary $ternary, Node $child): bool
+    {
+        if ($ternary->if !== null && $child === $ternary->if) {
+            return $this->isDefinedWhenTrue($ternary->cond);
+        }
+
+        return $child === $ternary->else && $this->isDefinedWhenFalse($ternary->cond);
+    }
+
+    /**
+     * Whether an if before the child, in the same statements, leaves when the text is blank.
+     */
+    private function guardsAfterExit(Node $node, Node $child): bool
+    {
+        $statements = property_exists($node, 'stmts') && is_array($node->stmts) ? $node->stmts : [];
+        $position = array_search($child, $statements, true);
+
+        if ($position === false) {
+            return false;
+        }
+
+        $earlier = array_slice($statements, 0, $position);
+
+        return array_any($earlier, $this->isExitGuard(...));
+    }
+
+    /**
+     * Whether the statement is an if without other branches that leaves when the text is blank.
+     */
+    private function isExitGuard(Node $statement): bool
+    {
+        $isLoneIf = $statement instanceof If_ && $statement->elseifs === [] && $statement->else === null;
+
+        return $isLoneIf && self::leaves($statement->stmts) && $this->isDefinedWhenFalse($statement->cond);
+    }
+
+    /**
+     * Whether the statements end in a return, a throw, an exit, a break or a continue.
+     *
+     * @param  array<Node>  $statements
+     */
+    private static function leaves(array $statements): bool
+    {
+        $last = end($statements);
+        $isLeavingExpression = $last instanceof Expression && ($last->expr instanceof Throw_ || $last->expr instanceof Exit_);
+
+        return $isLeavingExpression || $last instanceof Return_ || $last instanceof Continue_ || $last instanceof Break_;
+    }
+
+    /**
+     * Whether the condition holds only when the text has something in it.
+     */
+    private function isDefinedWhenTrue(Expr $condition): bool
+    {
+        return match (true) {
+            $condition instanceof BooleanAnd => $this->isDefinedWhenTrue($condition->left) || $this->isDefinedWhenTrue($condition->right),
+            $condition instanceof BooleanNot => $this->isDefinedWhenFalse($condition->expr),
+            $condition instanceof BinaryOp => $this->isBlankTest($condition, self::DEFINED_TESTS),
+            default => false,
+        };
+    }
+
+    /**
+     * Whether the condition fails only when the text has something in it.
+     */
+    private function isDefinedWhenFalse(Expr $condition): bool
+    {
+        return match (true) {
+            $condition instanceof BooleanOr => $this->isDefinedWhenFalse($condition->left) || $this->isDefinedWhenFalse($condition->right),
+            $condition instanceof BooleanNot => $this->isDefinedWhenTrue($condition->expr),
+            $condition instanceof BinaryOp => $this->isBlankTest($condition, self::EMPTY_TESTS),
+            default => false,
+        };
+    }
+
+    /**
+     * Whether the comparison, of one of the kinds, compares the text with a blank string.
+     *
+     * @param  BinaryOp  $comparison
+     * @param  list<class-string<BinaryOp>>  $tests
+     */
+    private function isBlankTest(BinaryOp $comparison, array $tests): bool
+    {
+        $isTest = array_any($tests, static fn (string $type): bool => $comparison instanceof $type);
+        $isLeftText = $this->isText($comparison->left) && BlankStringReader::isBlank($comparison->right);
+        $isRightText = BlankStringReader::isBlank($comparison->left) && $this->isText($comparison->right);
+
+        return $isTest && ($isLeftText || $isRightText);
+    }
+
+    /**
+     * Whether the expression reads the text: its variable in the method, or the promoted property on $this.
+     */
+    private function isText(Expr $expression): bool
+    {
+        return $this->isOwnVariable($expression) || ($this->default->isPromoted() && $this->isOwnProperty($expression));
+    }
+
+    /**
+     * Whether the node is the parameter's variable in the method's own scope, not one of a closure that neither takes
+     * it along nor shadows it, of a function or of a class inside it.
+     */
+    private function isOwnVariable(Node $node): bool
+    {
+        if (! $node instanceof Variable || $node->name !== $this->default->name()) {
+            return false;
+        }
+
+        $scope = $node->getAttribute('parent');
+
+        while ($scope instanceof Node && $scope !== $this->default->method) {
+            if ($this->hidesVariable($scope, $node)) {
+                return false;
+            }
+
+            $scope = $scope->getAttribute('parent');
+        }
+
+        return $scope === $this->default->method;
+    }
+
+    /**
+     * Whether the scope holds a variable of the same name that is not the parameter: a class or a function inside the
+     * method, a closure or arrow function with a parameter of that name, or a closure that does not take it along.
+     */
+    private function hidesVariable(Node $scope, Variable $variable): bool
+    {
+        if ($scope instanceof ClassLike || $scope instanceof Function_) {
+            return true;
+        }
+
+        $isFunction = $scope instanceof Closure || $scope instanceof ArrowFunction;
+
+        if ($isFunction && $this->shadows($scope)) {
+            return true;
+        }
+
+        return $scope instanceof Closure && ! $this->takesAlong($scope, $variable);
+    }
+
+    /**
+     * Whether the closure or arrow function has a parameter of the text's name.
+     */
+    private function shadows(Closure|ArrowFunction $function): bool
+    {
+        return array_any($function->params, $this->isNamedParameter(...));
+    }
+
+    /**
+     * Whether the parameter has the text's name.
+     */
+    private function isNamedParameter(Param $parameter): bool
+    {
+        return $parameter->var instanceof Variable && $parameter->var->name === $this->default->name();
+    }
+
+    /**
+     * Whether the closure takes the text along, or the variable is the one its use clause names.
+     */
+    private function takesAlong(Closure $closure, Variable $variable): bool
+    {
+        foreach ($closure->uses as $use) {
+            if ($use->var === $variable || $use->var->name === $this->default->name()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the node reads the promoted property on $this of the class itself, not of a class inside it.
+     */
+    private function isOwnProperty(Node $node): bool
+    {
+        $isFetch = $node instanceof PropertyFetch || $node instanceof NullsafePropertyFetch;
+
+        if (! $isFetch || ! $node->name instanceof Identifier || $node->name->toString() !== $this->default->name()) {
+            return false;
+        }
+
+        return $node->var instanceof Variable && $node->var->name === 'this' && $this->classOf($node) === $this->default->class;
+    }
+
+    /**
+     * The class the node is written in.
+     */
+    private function classOf(Node $node): ClassLike|null
+    {
+        $parent = $node->getAttribute('parent');
+
+        while ($parent instanceof Node && ! $parent instanceof ClassLike) {
+            $parent = $parent->getAttribute('parent');
+        }
+
+        return $parent;
+    }
+
+    /**
+     * Refuses a method that reads its variables by their names, as compact() does.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function assertNoNameReads(): void
+    {
+        $nameReads = TreeFile::findIn($this->default->method->stmts ?? [], self::isNameRead(...));
+
+        if ($nameReads === []) {
+            return;
+        }
+
+        $line = $nameReads[0]->getStartLine();
+
+        throw BlankDefaultLeft::because("its method reads variables by name at line {$line}");
+    }
+
+    /**
+     * Whether the node reads variables by their names: a call such as compact(), or a variable named by a value.
+     */
+    private static function isNameRead(Node $node): bool
+    {
+        $isNameCall = $node instanceof FuncCall && $node->name instanceof Name && in_array($node->name->toLowerString(), self::NAME_READS, true);
+
+        return $isNameCall || ($node instanceof Variable && ! is_string($node->name));
+    }
+
+    /**
+     * Refuses a class that uses a trait, whose methods may read the property.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function assertNoTraits(): void
+    {
+        $traitUses = array_filter($this->default->class->stmts, static fn (Node $statement): bool => $statement instanceof TraitUse);
+
+        if ($traitUses !== []) {
+            throw BlankDefaultLeft::because('its class uses a trait, which may read the property');
+        }
+    }
+
+    /**
+     * Refuses a class that reads a property of that name on another object, or a property by a computed name.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function assertNoForeignPropertyReads(): void
+    {
+        $foreign = TreeFile::findIn($this->default->class->stmts, $this->isForeignPropertyRead(...));
+
+        if ($foreign === []) {
+            return;
+        }
+
+        $line = $foreign[0]->getStartLine();
+
+        throw BlankDefaultLeft::because("a property is read on another object or by a computed name at line {$line}");
+    }
+
+    /**
+     * Whether the node reads a property of the text's name on an object other than $this, or a property by a name
+     * worked out when it runs.
+     */
+    private function isForeignPropertyRead(Node $node): bool
+    {
+        $isFetch = $node instanceof PropertyFetch || $node instanceof NullsafePropertyFetch;
+
+        if (! $isFetch) {
+            return false;
+        }
+
+        if (! $node->name instanceof Identifier) {
+            return true;
+        }
+
+        return $node->name->toString() === $this->default->name() && ! $this->isOwnProperty($node);
+    }
+}

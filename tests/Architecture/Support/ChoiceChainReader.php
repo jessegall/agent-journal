@@ -58,8 +58,8 @@ final class ChoiceChainReader
             }
         }
 
-        foreach (NodeIndex::find($method->stmts ?? [], self::isOuterTernary(...)) as $ternary) {
-            $chain = self::ternaryChainOf($ternary);
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Ternary::class) as $ternary) {
+            $chain = self::isOuterTernary($ternary) ? self::ternaryChainOf($ternary) : null;
 
             if ($chain !== null) {
                 $chains[] = $chain;

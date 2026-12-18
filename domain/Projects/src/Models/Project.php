@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Data\VolumeInspectionData;
@@ -186,7 +185,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         return [
             'docker_allowed' => 'boolean',
-            'remote' => OptionCast::class,
+            'remote' => Option::class,
         ];
     }
 
@@ -219,376 +218,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         }
 
         return $project;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The project a project made for a link joined, as that project already held the reported folder.
-     *
-     * @return BelongsTo<self, $this>
-     */
-    public function joinedProject(): BelongsTo
-    {
-        return $this->belongsTo(self::class, 'joined_project_id');
-    }
-
-    /**
-     * The project's link to a folder on the user's machine, when it has one.
-     *
-     * @return HasOne<ProjectLink, $this>
-     */
-    public function link(): HasOne
-    {
-        return $this->hasOne(ProjectLink::class, 'project_id');
-    }
-
-    /**
-     * Every folder and volume that holds files of the project, the first made first.
-     *
-     * @return HasMany<ProjectStorage, $this>
-     */
-    public function storages(): HasMany
-    {
-        return $this->hasMany(ProjectStorage::class, 'project_id')->orderBy('id');
-    }
-
-    /**
-     * The Docker stores of all the project's folders.
-     *
-     * @return HasMany<FolderDocker, $this>
-     */
-    public function dockerStores(): HasMany
-    {
-        return $this->hasMany(FolderDocker::class, 'project_id');
-    }
-
-    /**
-     * The Docker store of one generation of a folder.
-     *
-     * @param  string  $storageId
-     * @param  string  $generation
-     * @return HasMany<FolderDocker, $this>
-     */
-    public function dockerStoreOf(string $storageId, string $generation): HasMany
-    {
-        return $this->hasMany(FolderDocker::class, 'project_id')->forStorage($storageId)->withGeneration($generation);
-    }
-
-    /**
-     * The project's own folder.
-     *
-     * @return HasOne<ProjectStorage, $this>
-     */
-    public function folderStorage(): HasOne
-    {
-        return $this->hasOne(ProjectStorage::class, 'project_id')->folder();
-    }
-
-    /**
-     * Every piece of work on the project's storage.
-     *
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function operations(): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id');
-    }
-
-    /**
-     * The work on the project's storage that still goes on.
-     *
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function runningOperations(): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->running();
-    }
-
-    /**
-     * The work that prepares a volume for the project and did not fail.
-     *
-     * @return HasOne<StorageOperation, $this>
-     */
-    public function preparingOperation(): HasOne
-    {
-        return $this->hasOne(StorageOperation::class, 'project_id')->prepareVolume()->notFailed();
-    }
-
-    /**
-     * The volumes that hold files of the project.
-     *
-     * @return HasMany<ProjectStorage, $this>
-     */
-    public function volumeStorages(): HasMany
-    {
-        return $this->hasMany(ProjectStorage::class, 'project_id')->volume();
-    }
-
-    /**
-     * The newest volume that holds files of the project.
-     *
-     * @return HasOne<ProjectStorage, $this>
-     */
-    public function newestVolumeStorage(): HasOne
-    {
-        return $this->hasOne(ProjectStorage::class, 'project_id')->volume()
-            ->orderByDesc('id');
-    }
-
-    /**
-     * What each actor works in for the project.
-     *
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function checkouts(): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id');
-    }
-
-    /**
-     * The checkouts that have not ended, the oldest first: who works in the project now.
-     *
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function workingCheckouts(): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->notEnded()
-            ->oldest();
-    }
-
-    /**
-     * The checkouts of the actor that have not ended.
-     *
-     * @param  string  $actorId
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function activeCheckoutsOf(string $actorId): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->forActor($actorId)->notEnded();
-    }
-
-    /**
-     * Every transfer of files between the project's linked machine and the journal, the oldest first.
-     *
-     * @return HasMany<ProjectTransfer, $this>
-     */
-    public function transfers(): HasMany
-    {
-        return $this->hasMany(ProjectTransfer::class, 'project_id')->oldest();
-    }
-
-    /**
-     * The transfers of files in the direction, the newest first.
-     *
-     * @param  TransferDirection  $direction
-     * @return HasMany<ProjectTransfer, $this>
-     */
-    public function transfersToward(TransferDirection $direction): HasMany
-    {
-        return $this->hasMany(ProjectTransfer::class, 'project_id')->withDirection($direction)->latest();
-    }
-
-    /**
-     * The transfers whose chosen files the storage work sends.
-     *
-     * @param  string  $operationId
-     * @return HasMany<ProjectTransfer, $this>
-     */
-    public function transfersOfOperation(string $operationId): HasMany
-    {
-        return $this->hasMany(ProjectTransfer::class, 'project_id')->forOperation($operationId);
-    }
-
-    /**
-     * Every backup of the project's files, the oldest first.
-     *
-     * @return HasMany<ProjectBackup, $this>
-     */
-    public function backups(): HasMany
-    {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->oldest();
-    }
-
-    /**
-     * The backups that were written, the first made first; one that failed is not among them.
-     *
-     * @return HasMany<ProjectBackup, $this>
-     */
-    public function writtenBackups(): HasMany
-    {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->whereNotNull('location')->oldest();
-    }
-
-    /**
-     * The backup the operation writes.
-     *
-     * @param  string  $operationId
-     * @return HasMany<ProjectBackup, $this>
-     */
-    public function backupsOfOperation(string $operationId): HasMany
-    {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->forOperation($operationId);
-    }
-
-    /**
-     * The newest backup that was written.
-     *
-     * @return HasOne<ProjectBackup, $this>
-     */
-    public function lastBackup(): HasOne
-    {
-        return $this->hasOne(ProjectBackup::class, 'project_id')->whereNotNull('location')->orderByDesc('id');
-    }
-
-    /**
-     * The backup that is being made now.
-     *
-     * @return HasOne<StorageOperation, $this>
-     */
-    public function runningBackup(): HasOne
-    {
-        return $this->hasOne(StorageOperation::class, 'project_id')->backup()->running();
-    }
-
-    /**
-     * The newest work on the project's storage, also when it ended.
-     *
-     * @return HasOne<StorageOperation, $this>
-     */
-    public function lastOperation(): HasOne
-    {
-        return $this->hasOne(StorageOperation::class, 'project_id')->orderByDesc('id');
-    }
-
-    /**
-     * The backups of the storage that came back whole when a restore of them was tested.
-     *
-     * @param  string  $storageId
-     * @return HasMany<ProjectBackup, $this>
-     */
-    public function testedBackupsOf(string $storageId): HasMany
-    {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->forStorage($storageId)->restoreTested();
-    }
-
-    /**
-     * Every folder that holds files of the project, never a volume.
-     *
-     * @return HasMany<ProjectStorage, $this>
-     */
-    public function folderStorages(): HasMany
-    {
-        return $this->hasMany(ProjectStorage::class, 'project_id')->folder();
-    }
-
-    /**
-     * The checkouts that still work in the storage.
-     *
-     * @param  string  $storageId
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function activeCheckoutsOn(string $storageId): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->forStorage($storageId)->notEnded();
-    }
-
-    /**
-     * The backups the operation restores.
-     *
-     * @param  string  $operationId
-     * @return HasMany<ProjectBackup, $this>
-     */
-    public function backupsRestoredBy(string $operationId): HasMany
-    {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->forRestoreOperation($operationId);
-    }
-
-    /**
-     * The checkouts the operation prepares, leaving out the shares of them that native children hold.
-     *
-     * @param  string  $operationId
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function checkoutsOfOperation(string $operationId): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->forOperation($operationId)->notShared();
-    }
-
-    /**
-     * The project's own folder or repository volumes that were checked and found ready, the first made first.
-     *
-     * @return HasMany<ProjectStorage, $this>
-     */
-    public function readySources(): HasMany
-    {
-        return $this->hasMany(ProjectStorage::class, 'project_id')->ready()->repository()
-            ->orderBy('id');
-    }
-
-    /**
-     * The work still going on on the storage.
-     *
-     * @param  string  $storageId
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function runningOperationsOn(string $storageId): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->running();
-    }
-
-    /**
-     * The work that makes the storage's volume.
-     *
-     * @param  string  $storageId
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function volumePreparationOf(string $storageId): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->prepareVolume();
-    }
-
-    /**
-     * The work that fills the storage from outside, also when it ended.
-     *
-     * @param  string  $storageId
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function fillsOf(string $storageId): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->fill();
-    }
-
-    /**
-     * The work still going on that fills the storage from outside.
-     *
-     * @param  string  $storageId
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function runningFillOf(string $storageId): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->fill()->running();
-    }
-
-    /**
-     * The project's folders that wait for the server to give the agents' Docker access to them.
-     *
-     * @return HasMany<ProjectStorage, $this>
-     */
-    public function foldersAwaitingAccess(): HasMany
-    {
-        return $this->hasMany(ProjectStorage::class, 'project_id')->folder()->waitingForAccess();
-    }
-
-    /**
-     * The project's folders at that place on the server.
-     *
-     * @param  string  $location
-     * @return HasMany<ProjectStorage, $this>
-     */
-    public function foldersAt(string $location): HasMany
-    {
-        return $this->hasMany(ProjectStorage::class, 'project_id')->folder()->withLocation($location);
     }
 
     // ----------[ Mutations ]----------
@@ -1055,6 +684,448 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         return $this->createOperation($source, CreateStorageOperation::of(StorageOperationType::Backup));
     }
 
+    /**
+     * The actor's new checkout and the work that prepares it, after its checkouts in the projects it works in end: on the
+     * project's own folder, refused while another actor writes in it, or on a separate copy in a new volume.
+     *
+     * @param  Actor  $actor
+     * @param  CreateProjectCheckoutData  $data
+     * @param  Installation  $installation
+     * @param  DiskSpace  $space
+     * @param  int  $neededBytes
+     * @return ProjectCheckout
+     */
+    public function startCheckoutFor(
+        Actor $actor,
+        CreateProjectCheckoutData $data,
+        Installation $installation,
+        DiskSpace $space,
+        int $neededBytes,
+    ): ProjectCheckout {
+        foreach (self::query()->withActiveCheckoutOf($actor->getKey())->get() as $working) {
+            $working->endCheckoutsOf($actor->getKey());
+        }
+
+        $source = $this->checkoutSource();
+
+        $operation = match ($data->mode) {
+            FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->getKey(), $source),
+            FolderMode::SeparateCopy => $this->volumeCheckoutFor(
+                $installation,
+                $space,
+                $neededBytes,
+                VolumePurpose::SeparateCopy,
+            ),
+            FolderMode::Worktree => $this->volumeCheckoutFor(
+                $installation,
+                $space,
+                $neededBytes,
+                VolumePurpose::Worktree,
+            ),
+        };
+
+        return ProjectCheckout::create($this, $actor, $source, $operation, $data);
+    }
+
+    /**
+     * Starts moving the chosen files of the transfer: sent into a copy of the project's current files, which the project
+     * uses once they arrived, or packed for the machine to get; the same files chosen again change nothing.
+     *
+     * @param  ProjectTransfer  $transfer
+     * @param  Installation  $installation
+     * @param  DiskSpace  $space
+     * @param  int  $neededBytes
+     * @param  ApplyProjectTransferData  $data
+     * @return Option<ProjectTransfer>
+     */
+    public function startTransfer(
+        ProjectTransfer $transfer,
+        Installation $installation,
+        DiskSpace $space,
+        int $neededBytes,
+        ApplyProjectTransferData $data,
+    ): Option {
+        if ($transfer->isApplied()) {
+            return None::create();
+        }
+
+        $operation = $this->transferWorkFor($transfer, $installation, $space, $neededBytes);
+
+        $transfer->apply($this, $operation, $data);
+
+        return new Some($transfer);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The project a project made for a link joined, as that project already held the reported folder.
+     *
+     * @return BelongsTo<self, $this>
+     */
+    public function joinedProject(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'joined_project_id');
+    }
+
+    /**
+     * The project's link to a folder on the user's machine, when it has one.
+     *
+     * @return HasOne<ProjectLink, $this>
+     */
+    public function link(): HasOne
+    {
+        return $this->hasOne(ProjectLink::class, 'project_id');
+    }
+
+    /**
+     * Every folder and volume that holds files of the project, the first made first.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function storages(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->oldest('id');
+    }
+
+    /**
+     * The Docker stores of all the project's folders.
+     *
+     * @return HasMany<FolderDocker, $this>
+     */
+    public function dockerStores(): HasMany
+    {
+        return $this->hasMany(FolderDocker::class, 'project_id');
+    }
+
+    /**
+     * The Docker store of one generation of a folder.
+     *
+     * @param  string  $storageId
+     * @param  string  $generation
+     * @return HasMany<FolderDocker, $this>
+     */
+    public function dockerStoreOf(string $storageId, string $generation): HasMany
+    {
+        return $this->hasMany(FolderDocker::class, 'project_id')->forStorage($storageId)->withGeneration($generation);
+    }
+
+    /**
+     * The project's own folder.
+     *
+     * @return HasOne<ProjectStorage, $this>
+     */
+    public function folderStorage(): HasOne
+    {
+        return $this->hasOne(ProjectStorage::class, 'project_id')->folder();
+    }
+
+    /**
+     * Every piece of work on the project's storage.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function operations(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id');
+    }
+
+    /**
+     * The work on the project's storage that still goes on.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningOperations(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')->running();
+    }
+
+    /**
+     * The work that prepares a volume for the project and did not fail.
+     *
+     * @return HasOne<StorageOperation, $this>
+     */
+    public function preparingOperation(): HasOne
+    {
+        return $this->hasOne(StorageOperation::class, 'project_id')->prepareVolume()->notFailed();
+    }
+
+    /**
+     * The volumes that hold files of the project.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function volumeStorages(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->volume();
+    }
+
+    /**
+     * The newest volume that holds files of the project.
+     *
+     * @return HasOne<ProjectStorage, $this>
+     */
+    public function newestVolumeStorage(): HasOne
+    {
+        return $this->hasOne(ProjectStorage::class, 'project_id')->volume()
+            ->latest('id');
+    }
+
+    /**
+     * What each actor works in for the project.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function checkouts(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id');
+    }
+
+    /**
+     * The checkouts that have not ended, the oldest first: who works in the project now.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function workingCheckouts(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->notEnded()
+            ->oldest();
+    }
+
+    /**
+     * The checkouts of the actor that have not ended.
+     *
+     * @param  string  $actorId
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function activeCheckoutsOf(string $actorId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->forActor($actorId)->notEnded();
+    }
+
+    /**
+     * Every transfer of files between the project's linked machine and the journal, the oldest first.
+     *
+     * @return HasMany<ProjectTransfer, $this>
+     */
+    public function transfers(): HasMany
+    {
+        return $this->hasMany(ProjectTransfer::class, 'project_id')->oldest();
+    }
+
+    /**
+     * The transfers of files in the direction, the newest first.
+     *
+     * @param  TransferDirection  $direction
+     * @return HasMany<ProjectTransfer, $this>
+     */
+    public function transfersToward(TransferDirection $direction): HasMany
+    {
+        return $this->hasMany(ProjectTransfer::class, 'project_id')->withDirection($direction)->latest();
+    }
+
+    /**
+     * The transfers whose chosen files the storage work sends.
+     *
+     * @param  string  $operationId
+     * @return HasMany<ProjectTransfer, $this>
+     */
+    public function transfersOfOperation(string $operationId): HasMany
+    {
+        return $this->hasMany(ProjectTransfer::class, 'project_id')->forOperation($operationId);
+    }
+
+    /**
+     * Every backup of the project's files, the oldest first.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function backups(): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->oldest();
+    }
+
+    /**
+     * The backups that were written, the first made first; one that failed is not among them.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function writtenBackups(): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->withLocation()->oldest();
+    }
+
+    /**
+     * The backup the operation writes.
+     *
+     * @param  string  $operationId
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function backupsOfOperation(string $operationId): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->forOperation($operationId);
+    }
+
+    /**
+     * The newest backup that was written.
+     *
+     * @return HasOne<ProjectBackup, $this>
+     */
+    public function lastBackup(): HasOne
+    {
+        return $this->hasOne(ProjectBackup::class, 'project_id')->withLocation()->latest('id');
+    }
+
+    /**
+     * The backup that is being made now.
+     *
+     * @return HasOne<StorageOperation, $this>
+     */
+    public function runningBackup(): HasOne
+    {
+        return $this->hasOne(StorageOperation::class, 'project_id')->backup()->running();
+    }
+
+    /**
+     * The newest work on the project's storage, also when it ended.
+     *
+     * @return HasOne<StorageOperation, $this>
+     */
+    public function lastOperation(): HasOne
+    {
+        return $this->hasOne(StorageOperation::class, 'project_id')->latest('id');
+    }
+
+    /**
+     * The backups of the storage that came back whole when a restore of them was tested.
+     *
+     * @param  string  $storageId
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function testedBackupsOf(string $storageId): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->forStorage($storageId)->restoreTested();
+    }
+
+    /**
+     * Every folder that holds files of the project, never a volume.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function folderStorages(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->folder();
+    }
+
+    /**
+     * The checkouts that still work in the storage.
+     *
+     * @param  string  $storageId
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function activeCheckoutsOn(string $storageId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->forStorage($storageId)->notEnded();
+    }
+
+    /**
+     * The backups the operation restores.
+     *
+     * @param  string  $operationId
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function backupsRestoredBy(string $operationId): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->forRestoreOperation($operationId);
+    }
+
+    /**
+     * The checkouts the operation prepares, leaving out the shares of them that native children hold.
+     *
+     * @param  string  $operationId
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function checkoutsOfOperation(string $operationId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->forOperation($operationId)->notShared();
+    }
+
+    /**
+     * The project's own folder or repository volumes that were checked and found ready, the first made first.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function readySources(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->ready()->repository()
+            ->oldest('id');
+    }
+
+    /**
+     * The work still going on on the storage.
+     *
+     * @param  string  $storageId
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningOperationsOn(string $storageId): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->running();
+    }
+
+    /**
+     * The work that makes the storage's volume.
+     *
+     * @param  string  $storageId
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function volumePreparationOf(string $storageId): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->prepareVolume();
+    }
+
+    /**
+     * The work that fills the storage from outside, also when it ended.
+     *
+     * @param  string  $storageId
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function fillsOf(string $storageId): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->filling();
+    }
+
+    /**
+     * The work still going on that fills the storage from outside.
+     *
+     * @param  string  $storageId
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningFillOf(string $storageId): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->filling()->running();
+    }
+
+    /**
+     * The project's folders that wait for the server to give the agents' Docker access to them.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function foldersAwaitingAccess(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->folder()->waitingForAccess();
+    }
+
+    /**
+     * The project's folders at that place on the server.
+     *
+     * @param  string  $location
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function foldersAt(string $location): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->folder()->withLocation($location);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -1124,49 +1195,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * The actor's new checkout and the work that prepares it, after its checkouts in the projects it works in end: on the
-     * project's own folder, refused while another actor writes in it, or on a separate copy in a new volume.
-     *
-     * @param  Actor  $actor
-     * @param  CreateProjectCheckoutData  $data
-     * @param  Installation  $installation
-     * @param  DiskSpace  $space
-     * @param  int  $neededBytes
-     * @return ProjectCheckout
-     */
-    public function startCheckoutFor(
-        Actor $actor,
-        CreateProjectCheckoutData $data,
-        Installation $installation,
-        DiskSpace $space,
-        int $neededBytes,
-    ): ProjectCheckout {
-        foreach (self::query()->withActiveCheckoutOf($actor->getKey())->get() as $working) {
-            $working->endCheckoutsOf($actor->getKey());
-        }
-
-        $source = $this->checkoutSource();
-
-        $operation = match ($data->mode) {
-            FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->getKey(), $source),
-            FolderMode::SeparateCopy => $this->volumeCheckoutFor(
-                $installation,
-                $space,
-                $neededBytes,
-                VolumePurpose::SeparateCopy,
-            ),
-            FolderMode::Worktree => $this->volumeCheckoutFor(
-                $installation,
-                $space,
-                $neededBytes,
-                VolumePurpose::Worktree,
-            ),
-        };
-
-        return ProjectCheckout::create($this, $actor, $source, $operation, $data);
-    }
-
-    /**
      * The work that copies the project's current files into a new volume, keeping the room it needs on a disk with that
      * space; refused while an agent writes in them.
      *
@@ -1180,35 +1208,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         StorageLock::assertNoneHeldNear($this->checkoutSource());
 
         return $this->startCopyWork($installation, $space, $neededBytes, StorageOperationType::Copy);
-    }
-
-    /**
-     * Starts moving the chosen files of the transfer: sent into a copy of the project's current files, which the project
-     * uses once they arrived, or packed for the machine to get; the same files chosen again change nothing.
-     *
-     * @param  ProjectTransfer  $transfer
-     * @param  Installation  $installation
-     * @param  DiskSpace  $space
-     * @param  int  $neededBytes
-     * @param  ApplyProjectTransferData  $data
-     * @return Option<ProjectTransfer>
-     */
-    public function startTransfer(
-        ProjectTransfer $transfer,
-        Installation $installation,
-        DiskSpace $space,
-        int $neededBytes,
-        ApplyProjectTransferData $data,
-    ): Option {
-        if ($transfer->isApplied()) {
-            return None::create();
-        }
-
-        $operation = $this->transferWorkFor($transfer, $installation, $space, $neededBytes);
-
-        $transfer->apply($this, $operation, $data);
-
-        return new Some($transfer);
     }
 
     /**

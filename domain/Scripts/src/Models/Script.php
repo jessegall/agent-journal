@@ -157,68 +157,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $script;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The revisions of the script's source; the newest is the one that runs.
-     *
-     * @return HasMany<ScriptRevision, $this>
-     */
-    public function revisions(): HasMany
-    {
-        return $this->hasMany(ScriptRevision::class);
-    }
-
-    /**
-     * The values the script keeps between its runs.
-     *
-     * @return HasMany<ScriptStoreValue, $this>
-     */
-    public function storeValues(): HasMany
-    {
-        return $this->hasMany(ScriptStoreValue::class, 'script_id');
-    }
-
-    /**
-     * The revisions of the script, the newest first.
-     *
-     * @return HasMany<ScriptRevision, $this>
-     */
-    public function newestRevisions(): HasMany
-    {
-        return $this->revisions()->newestNumberFirst();
-    }
-
-    /**
-     * The newest revision of the script, read with many scripts at once.
-     *
-     * @return HasOne<ScriptRevision, $this>
-     */
-    public function newestRevision(): HasOne
-    {
-        return $this->hasOne(ScriptRevision::class)->latestOfMany('number');
-    }
-
-    /**
-     * The test runs of the script.
-     *
-     * @return HasMany<ScriptTestRun, $this>
-     */
-    public function testRuns(): HasMany
-    {
-        return $this->hasMany(ScriptTestRun::class);
-    }
-
-    /**
-     * The test runs of the script, the newest first.
-     *
-     * @return HasMany<ScriptTestRun, $this>
-     */
-    public function newestTestRuns(): HasMany
-    {
-        return $this->testRuns()->newestFirst();
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -296,6 +234,82 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $this->createTestRun($actor, $results, $source);
     }
 
+    /**
+     * The record the script belongs to; none for a script of everybody.
+     *
+     * @return Option<RecordReference>
+     */
+    public function binding(): Option
+    {
+        if ($this->binding_type === '') {
+            return None::create();
+        }
+
+        return new Some(new RecordReference($this->binding_type, $this->binding_id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The revisions of the script's source; the newest is the one that runs.
+     *
+     * @return HasMany<ScriptRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(ScriptRevision::class);
+    }
+
+    /**
+     * The values the script keeps between its runs.
+     *
+     * @return HasMany<ScriptStoreValue, $this>
+     */
+    public function storeValues(): HasMany
+    {
+        return $this->hasMany(ScriptStoreValue::class, 'script_id');
+    }
+
+    /**
+     * The revisions of the script, the newest first.
+     *
+     * @return HasMany<ScriptRevision, $this>
+     */
+    public function newestRevisions(): HasMany
+    {
+        return $this->revisions()->newestNumberFirst();
+    }
+
+    /**
+     * The newest revision of the script, read with many scripts at once.
+     *
+     * @return HasOne<ScriptRevision, $this>
+     */
+    public function newestRevision(): HasOne
+    {
+        return $this->hasOne(ScriptRevision::class)->latestOfMany('number');
+    }
+
+    /**
+     * The test runs of the script.
+     *
+     * @return HasMany<ScriptTestRun, $this>
+     */
+    public function testRuns(): HasMany
+    {
+        return $this->hasMany(ScriptTestRun::class);
+    }
+
+    /**
+     * The test runs of the script, the newest first.
+     *
+     * @return HasMany<ScriptTestRun, $this>
+     */
+    public function newestTestRuns(): HasMany
+    {
+        return $this->testRuns()->newestFirst();
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -333,20 +347,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public function toListItem(): ListPageItemData
     {
         return ScriptListItemData::from($this);
-    }
-
-    /**
-     * The record the script belongs to; none for a script of everybody.
-     *
-     * @return Option<RecordReference>
-     */
-    public function binding(): Option
-    {
-        if ($this->binding_type === '') {
-            return None::create();
-        }
-
-        return new Some(new RecordReference($this->binding_type, $this->binding_id));
     }
 
     /**

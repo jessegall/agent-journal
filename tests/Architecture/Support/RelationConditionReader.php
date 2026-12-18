@@ -82,6 +82,15 @@ final class RelationConditionReader
         $arguments = $condition->args;
         $count = count($arguments);
 
+        $isNotNull = $condition->name instanceof Identifier && $condition->name->toString() === 'whereNotNull' && $count === 1
+            && $arguments[0] instanceof Arg && $arguments[0]->value instanceof String_;
+
+        if ($isNotNull) {
+            $column = $arguments[0]->value->value;
+
+            return self::scope('with'.self::studly($column), $column, 'not null', $arguments[0]->value, '');
+        }
+
         $isWhere = $condition->name instanceof Identifier && $condition->name->toString() === 'where' && ($count === 2 || $count === 3)
             && $arguments[0] instanceof Arg && $arguments[0]->value instanceof String_;
 

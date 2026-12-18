@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -76,13 +75,13 @@ final class DriverRunHookCall extends ChildModel
     {
         return [
             'payload' => 'array',
-            'tool_name' => OptionCast::class,
+            'tool_name' => Option::class,
             'tool_type' => ToolType::class,
-            'detail' => OptionCast::class,
-            'refusal' => OptionCast::class,
-            'turn_id' => OptionCast::class,
-            'native_subagent_key' => OptionCast::class,
-            'driver_call_id' => OptionCast::class,
+            'detail' => Option::class,
+            'refusal' => Option::class,
+            'turn_id' => Option::class,
+            'native_subagent_key' => Option::class,
+            'driver_call_id' => Option::class,
             'decision' => HookDecision::class,
         ];
     }
@@ -106,17 +105,6 @@ final class DriverRunHookCall extends ChildModel
         return $hookCall;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<DriverRun, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(DriverRun::class, 'driver_run_id');
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -127,6 +115,17 @@ final class DriverRunHookCall extends ChildModel
         $this->refusal = $reason;
 
         $this->save();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<DriverRun, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class, 'driver_run_id');
     }
 
     // ----------[ Predicates ]----------

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -62,7 +61,7 @@ final class StorageLock extends RootModel
     protected function casts(): array
     {
         return [
-            'identity' => OptionCast::class,
+            'identity' => Option::class,
         ];
     }
 
@@ -106,18 +105,6 @@ final class StorageLock extends RootModel
         return $lock;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The project of the storage lock.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -131,6 +118,18 @@ final class StorageLock extends RootModel
         $this->raise(new StorageLockDeleted($this->id, $this->storage_id, $this->actor_id));
 
         return $deleted;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The project of the storage lock.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Getters ]----------

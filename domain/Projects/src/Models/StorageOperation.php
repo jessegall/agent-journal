@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\StorageContentsData;
@@ -16,12 +15,12 @@ use Domain\Projects\Events\StorageOperationUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Resources\StorageOperationResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One piece of work on storage, written down before it does anything, so it can go on after a crash: what it does, for which
@@ -74,7 +73,7 @@ final class StorageOperation extends ChildModel
             'type' => StorageOperationType::class,
             'status' => StorageOperationStatus::class,
             'agreed_files' => Option::asCast(StorageContentsData::class),
-            'source_id' => OptionCast::class,
+            'source_id' => Option::class,
         ];
     }
 
@@ -96,17 +95,6 @@ final class StorageOperation extends ChildModel
         $operation->save();
 
         return $operation;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Mutations ]----------
@@ -153,6 +141,17 @@ final class StorageOperation extends ChildModel
         $this->raise(new StorageOperationUpdated($project->id, $project->number));
 
         return true;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Predicates ]----------
@@ -224,6 +223,9 @@ final class StorageOperation extends ChildModel
     {
         return $this->status->is($data->state->status) && ! $this->isRunning();
     }
+
+    // ----------[ Scopes ]----------
+
     /**
      * Limits the records to those whose status is running.
      *
@@ -234,6 +236,7 @@ final class StorageOperation extends ChildModel
     {
         $query->where('status', StorageOperationStatus::Running);
     }
+
     /**
      * Limits the records to those whose type is prepare volume.
      *
@@ -244,6 +247,7 @@ final class StorageOperation extends ChildModel
     {
         $query->where('type', StorageOperationType::PrepareVolume);
     }
+
     /**
      * Limits the records to those whose status is not failed.
      *
@@ -254,6 +258,7 @@ final class StorageOperation extends ChildModel
     {
         $query->where('status', '!=', StorageOperationStatus::Failed);
     }
+
     /**
      * Limits the records to those whose type is backup.
      *
@@ -264,6 +269,7 @@ final class StorageOperation extends ChildModel
     {
         $query->where('type', StorageOperationType::Backup);
     }
+
     /**
      * Limits the records to those of the storage.
      *
@@ -274,13 +280,14 @@ final class StorageOperation extends ChildModel
     {
         $query->where('storage_id', $storageId);
     }
+
     /**
      * Limits the records to those whose type is fill.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function fill(Builder $query): void
+    protected function filling(Builder $query): void
     {
         $query->where('type', StorageOperationType::Fill);
     }

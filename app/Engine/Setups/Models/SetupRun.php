@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Setups\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -73,7 +72,7 @@ final class SetupRun extends RootModel
             'status' => SetupRunStatus::class,
             'stage' => 'integer',
             'status_changed_at' => 'immutable_datetime',
-            'completed_at' => OptionCast::class,
+            'completed_at' => Option::class,
         ];
     }
 
@@ -108,7 +107,7 @@ final class SetupRun extends RootModel
         $run->setup = $setup;
         $run->status = SetupRunStatus::NotStarted;
         $run->stage = 1;
-        $run->completed_at = null;
+        $run->completed_at->clear();
         $run->status_changed_at = Carbon::now()->toImmutable();
 
         return $run;
@@ -172,7 +171,7 @@ final class SetupRun extends RootModel
      */
     private function complete(): void
     {
-        $this->completed_at = Carbon::now()->toIso8601String();
+        $this->completed_at = Carbon::now();
 
         $this->moveTo(SetupRunStatus::Completed, $this->stage);
     }

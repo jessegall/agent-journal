@@ -30,9 +30,6 @@ final readonly class RelationConditionValidator extends CodeValidator
         'where',
         'orWhere',
         'orderBy',
-        'limit',
-        'take',
-        'skip',
         'having',
         'groupBy',
         'join',
@@ -92,8 +89,8 @@ final readonly class RelationConditionValidator extends CodeValidator
     }
 
     /**
-     * Whether the call is a builder condition rather than a scope: where, orWhere, orderBy, limit and their forms;
-     * latest and oldest are the builder's own orderings, which a relation calls as they are.
+     * Whether the call is a builder condition rather than a scope: where, orWhere, orderBy and their forms; latest,
+     * oldest and limit are the builder's own, which a relation calls as they are.
      */
     private static function isBuilderCondition(string $name): bool
     {

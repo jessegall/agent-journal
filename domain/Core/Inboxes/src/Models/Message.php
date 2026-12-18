@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
@@ -103,9 +102,9 @@ final class Message extends ChildModel
     protected function casts(): array
     {
         return [
-            'replies_to_message_id' => OptionCast::class,
-            'turn_id' => OptionCast::class,
-            'closing_hook_id' => OptionCast::class,
+            'replies_to_message_id' => Option::class,
+            'turn_id' => Option::class,
+            'closing_hook_id' => Option::class,
         ];
     }
 
@@ -156,108 +155,6 @@ final class Message extends ChildModel
         ));
 
         return $message;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The reactions actors gave the message.
-     *
-     * @return HasMany<MessageReaction, $this>
-     */
-    public function reactions(): HasMany
-    {
-        return $this->hasMany(MessageReaction::class);
-    }
-
-    /**
-     * The reaction of this sort the actor gave the message; nothing when the actor gave none.
-     *
-     * @param  Actor  $actor
-     * @param  Reaction  $reaction
-     * @return HasMany<MessageReaction, $this>
-     */
-    public function reactionsFrom(Actor $actor, Reaction $reaction): HasMany
-    {
-        return $this->reactions()->forActorAndReaction($actor, $reaction);
-    }
-
-    /**
-     * @return BelongsTo<Inbox, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class, 'inbox_id');
-    }
-
-    /**
-     * The message's readers.
-     *
-     * @return HasMany<MessageReader, $this>
-     */
-    public function readers(): HasMany
-    {
-        return $this->hasMany(MessageReader::class);
-    }
-
-    /**
-     * The readings of the message by the actor; nothing for an actor who has not read it.
-     *
-     * @param  Actor  $actor
-     * @return HasMany<MessageReader, $this>
-     */
-    public function readingsBy(Actor $actor): HasMany
-    {
-        return $this->readers()->forActor($actor);
-    }
-
-    /**
-     * @return HasMany<MessageReceipt, $this>
-     */
-    public function receipts(): HasMany
-    {
-        return $this->hasMany(MessageReceipt::class);
-    }
-
-    /**
-     * The replies the actor wrote to this message.
-     *
-     * @param  Actor  $actor
-     * @return HasMany<Message, $this>
-     */
-    public function repliesBy(Actor $actor): HasMany
-    {
-        return $this->hasMany(self::class, 'replies_to_message_id')->forActor($actor);
-    }
-
-    /**
-     * @param  Actor  $actor
-     * @return HasMany<MessageReceipt, $this>
-     */
-    public function receiptsOf(Actor $actor): HasMany
-    {
-        return $this->receipts()->forActor($actor);
-    }
-
-    /**
-     * The message's uploads.
-     *
-     * @return HasMany<Upload, $this>
-     */
-    public function uploads(): HasMany
-    {
-        return $this->hasMany(Upload::class);
-    }
-
-    /**
-     * The replies to message of the message.
-     *
-     * @return BelongsTo<Message, $this>
-     */
-    public function repliesToMessage(): BelongsTo
-    {
-        return $this->belongsTo(Message::class);
     }
 
     // ----------[ Mutations ]----------
@@ -367,6 +264,108 @@ final class Message extends ChildModel
     public function receiptOf(Actor $actor): MessageReceipt
     {
         return $this->firstReceiptsOf($actor)->getOrCall(fn (): MessageReceipt => $this->createReceipt($actor));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The reactions actors gave the message.
+     *
+     * @return HasMany<MessageReaction, $this>
+     */
+    public function reactions(): HasMany
+    {
+        return $this->hasMany(MessageReaction::class);
+    }
+
+    /**
+     * The reaction of this sort the actor gave the message; nothing when the actor gave none.
+     *
+     * @param  Actor  $actor
+     * @param  Reaction  $reaction
+     * @return HasMany<MessageReaction, $this>
+     */
+    public function reactionsFrom(Actor $actor, Reaction $reaction): HasMany
+    {
+        return $this->reactions()->forActorAndReaction($actor, $reaction);
+    }
+
+    /**
+     * @return BelongsTo<Inbox, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
+    /**
+     * The message's readers.
+     *
+     * @return HasMany<MessageReader, $this>
+     */
+    public function readers(): HasMany
+    {
+        return $this->hasMany(MessageReader::class);
+    }
+
+    /**
+     * The readings of the message by the actor; nothing for an actor who has not read it.
+     *
+     * @param  Actor  $actor
+     * @return HasMany<MessageReader, $this>
+     */
+    public function readingsBy(Actor $actor): HasMany
+    {
+        return $this->readers()->forActor($actor);
+    }
+
+    /**
+     * @return HasMany<MessageReceipt, $this>
+     */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(MessageReceipt::class);
+    }
+
+    /**
+     * The replies the actor wrote to this message.
+     *
+     * @param  Actor  $actor
+     * @return HasMany<Message, $this>
+     */
+    public function repliesBy(Actor $actor): HasMany
+    {
+        return $this->hasMany(self::class, 'replies_to_message_id')->forActor($actor);
+    }
+
+    /**
+     * @param  Actor  $actor
+     * @return HasMany<MessageReceipt, $this>
+     */
+    public function receiptsOf(Actor $actor): HasMany
+    {
+        return $this->receipts()->forActor($actor);
+    }
+
+    /**
+     * The message's uploads.
+     *
+     * @return HasMany<Upload, $this>
+     */
+    public function uploads(): HasMany
+    {
+        return $this->hasMany(Upload::class);
+    }
+
+    /**
+     * The replies to message of the message.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function repliesToMessage(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
     }
 
     // ----------[ Predicates ]----------

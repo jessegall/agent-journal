@@ -176,6 +176,27 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         return $deleted;
     }
 
+    /**
+     * Takes one weight from each of the actor's active memories and fades the ones already at weight 0.
+     *
+     * @param  Actor  $actor
+     */
+    public static function fadeMemoriesOf(Actor $actor): void
+    {
+        $actorId = $actor->getKey();
+        $memories = self::query()->forActor($actorId)->active()->lockForUpdate()->get()->values()->all();
+        $memoryIds = array_map(static fn (self $memory): string => $memory->id, $memories);
+        $fadedIds = [];
+
+        foreach ($memories as $memory) {
+            if ($memory->fadeOnce()) {
+                $fadedIds[] = $memory->id;
+            }
+        }
+
+        self::announceFaded($actorId, $memoryIds, $fadedIds);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -270,29 +291,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     private static function announceFaded(string $actorId, array $memoryIds, array $fadedIds): void
     {
         new self()->raise(new MemoriesFaded($actorId, $memoryIds, $fadedIds));
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * Takes one weight from each of the actor's active memories and fades the ones already at weight 0.
-     *
-     * @param  Actor  $actor
-     */
-    public static function fadeMemoriesOf(Actor $actor): void
-    {
-        $actorId = $actor->getKey();
-        $memories = self::query()->forActor($actorId)->active()->lockForUpdate()->get()->values()->all();
-        $memoryIds = array_map(static fn (self $memory): string => $memory->id, $memories);
-        $fadedIds = [];
-
-        foreach ($memories as $memory) {
-            if ($memory->fadeOnce()) {
-                $fadedIds[] = $memory->id;
-            }
-        }
-
-        self::announceFaded($actorId, $memoryIds, $fadedIds);
     }
 
     // ----------[ Scopes ]----------

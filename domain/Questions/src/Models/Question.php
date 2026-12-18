@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
@@ -106,8 +105,8 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     {
         return [
             'status' => QuestionStatus::class,
-            'answer' => OptionCast::class,
-            'inbox_id' => OptionCast::class,
+            'answer' => Option::class,
+            'inbox_id' => Option::class,
         ];
     }
 
@@ -131,18 +130,6 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $question->raise(new QuestionCreated($question->id, $question->number, $origin->runSubject));
 
         return $question;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The inbox of the question.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Mutations ]----------
@@ -184,6 +171,18 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $this->raise(new QuestionDeleted($this->id, $this->number));
 
         return $deleted;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the question.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Getters ]----------

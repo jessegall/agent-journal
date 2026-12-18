@@ -127,6 +127,248 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         return $inbox;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Records that the actor was shown the messages in the turn, as a read of each.
+     *
+     * @param  Actor  $actor
+     * @param  iterable<Message>  $messages
+     * @param  TurnPresentation  $presentation
+     */
+    public function present(Actor $actor, iterable $messages, TurnPresentation $presentation): void
+    {
+        $this->assertPresentedTo($actor, $presentation);
+
+        foreach ($messages as $message) {
+            $message->read($actor);
+
+            $message->receiptOf($actor)->present($presentation);
+        }
+    }
+
+    /**
+     * Changes the inbox to the given values.
+     */
+    public function updateWith(UpdateInboxData $data): void
+    {
+        $this->fillFromData($data);
+        $this->save();
+        $this->raise(new InboxUpdated($this->id));
+    }
+
+    /**
+     * Removes the inbox; its members, messages, readers and uploads go with it through their cascading keys.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $inboxId = $this->id;
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new InboxDeleted($inboxId));
+
+        return $deleted;
+    }
+
+    /**
+     * Adds the actor to the inbox's members.
+     */
+    public function addMember(Actor $actor): void
+    {
+        $this->assertNotMember($actor);
+        $this->createMember($actor);
+        $this->raise(new InboxMemberAdded($this->id, $actor->getKey()));
+    }
+
+    /**
+     * Removes the actor from the inbox's members.
+     */
+    public function removeMember(Actor $actor): void
+    {
+        $this->assertMember($actor);
+        $this->members()->forActor($actor)->delete();
+        $this->raise(new InboxMemberRemoved($this->id, $actor->getKey()));
+    }
+
+    /**
+     * Changes the actor's own membership of the inbox.
+     */
+    public function updateMember(Actor $actor, UpdateInboxMemberData $data): void
+    {
+        $this->assertMember($actor);
+
+        $member = $this->firstMembershipsOf($actor)->get();
+
+        $member->updateWith($data);
+    }
+
+    /**
+     * Moves the actor's tab of the inbox between its tabs of the two inboxes.
+     *
+     * @param  Actor  $actor
+     * @param  Option<self>  $after
+     * @param  Option<self>  $before
+     */
+    public function moveMember(Actor $actor, Option $after = new None(), Option $before = new None()): void
+    {
+        $this->assertMember($actor);
+
+        $member = $this->firstMembershipsOf($actor)->get();
+
+        $afterMember = $after->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get());
+        $beforeMember = $before->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get());
+
+        $member->moveBetween($afterMember, $beforeMember);
+    }
+
+    /**
+     * Records the actor as a reader of the messages others wrote that it was shown, and, for a member, that it opened the
+     * inbox now.
+     *
+     * @param  Actor  $actor
+     * @param  Collection<int, Message>  $shown
+     */
+    public function read(Actor $actor, Collection $shown): void
+    {
+        $others = $shown->reject(static fn (Message $message): bool => $message->isWrittenBy($actor));
+
+        $this->readMessages($actor, $others);
+
+        foreach ($this->firstMembershipsOf($actor) as $member) {
+            $member->open();
+        }
+    }
+
+    /**
+     * Records the actor as a reader of the message.
+     */
+    public function readMessage(Actor $actor, Message $message): void
+    {
+        $message->read($actor);
+    }
+
+    /**
+     * Records the actor as a reader of the messages.
+     *
+     * @param  Actor  $actor
+     * @param  Collection<int, Message>  $messages
+     */
+    public function readMessages(Actor $actor, Collection $messages): void
+    {
+        foreach ($messages as $message) {
+            $message->read($actor);
+        }
+    }
+
+    /**
+     * Adds the answer final words gave to the message with the reply command, as a reply to it; a message the actor
+     * already replied to keeps that one reply, and the dropped answer is announced.
+     */
+    public function addTaggedReply(Actor $actor, Message $target, CreateMessageData $data): Message
+    {
+        foreach ($target->firstRepliesBy($actor) as $earlier) {
+            $this->raise(new TaggedReplyDropped($this->id, $target->id, $target->number, $actor->getKey()));
+
+            return $earlier;
+        }
+
+        return $this->addMessage($actor, Some::create($target), None::create(), $data);
+    }
+
+    /**
+     * Adds the reply a run's turn ended with, once per turn: it answers the questions the turn was shown, the newest
+     * one being the message it replies to, or else the given message. A turn that must answer a question and was shown
+     * none writes nothing, and a turn that wrote its reply already gives that one back.
+     *
+     * @param  Actor  $actor
+     * @param  DriverRun  $run
+     * @param  Option<Message>  $repliesTo
+     * @param  Option<TurnReply>  $turn  none for a reply of no known turn, which answers only the given message
+     * @param  CreateMessageData  $data
+     * @return Option<Message>
+     */
+    public function addTurnReply(
+        Actor $actor,
+        DriverRun $run,
+        Option $repliesTo,
+        Option $turn,
+        CreateMessageData $data,
+    ): Option {
+        foreach ($turn as $reply) {
+            $written = $this->firstMessagesOfTurn($actor, $reply->turnId);
+
+            if ($written->isDefined()) {
+                return $written;
+            }
+
+            return $this->answerTurn($actor, $reply, $repliesTo, $data);
+        }
+
+        $message = $this->addMessage($actor, $repliesTo, $turn, $data);
+
+        $this->raise(new TurnReplyWritten($this->id, RunOrigin::of($run), $message->id, []));
+
+        return Some::create($message);
+    }
+
+    /**
+     * Adds a message of a member, replying to another one or not, with the files sent with it stored and attached as
+     * its uploads; a message written on its own that replies to another answers that one for its writer.
+     *
+     * @param  Actor  $actor
+     * @param  Option<Message>  $repliesTo
+     * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
+     * @param  CreateMessageData  $data
+     * @return Message
+     */
+    public function addMessage(Actor $actor, Option $repliesTo, Option $turn, CreateMessageData $data): Message
+    {
+        $uploads = [];
+
+        foreach ($data->files as $file) {
+            $uploads[] = $this->createUpload($actor, CreateUploadData::from(['file' => $file]));
+        }
+
+        $message = $this->createMessage($actor, $repliesTo, $turn, $data);
+
+        foreach ($uploads as $upload) {
+            $upload->attachTo($message);
+        }
+
+        $deliberateTarget = $repliesTo->filter(static fn (): bool => $turn->isEmpty());
+
+        foreach ($deliberateTarget as $target) {
+            $target->receiptOf($actor)->answerWith($message);
+        }
+
+        return $message;
+    }
+
+    /**
+     * Adds a file a member uploads, to be attached to a message.
+     */
+    public function addUpload(Actor $actor, CreateUploadData $data): Upload
+    {
+        return $this->createUpload($actor, $data);
+    }
+
+    /**
+     * The message of the inbox the actor may see as one of its members; none for an outsider or a message elsewhere.
+     *
+     * @param  Actor  $actor
+     * @param  string  $messageId
+     * @return Option<Message>
+     */
+    public function messageShownTo(Actor $actor, string $messageId): Option
+    {
+        if (! $this->isShown($actor, $messageId)) {
+            return None::create();
+        }
+
+        return new Some($this->getMessage($messageId));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -365,232 +607,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         return $this->uploads()->forMessages($messageIds);
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * Records that the actor was shown the messages in the turn, as a read of each.
-     *
-     * @param  Actor  $actor
-     * @param  iterable<Message>  $messages
-     * @param  TurnPresentation  $presentation
-     */
-    public function present(Actor $actor, iterable $messages, TurnPresentation $presentation): void
-    {
-        $this->assertPresentedTo($actor, $presentation);
-
-        foreach ($messages as $message) {
-            $message->read($actor);
-
-            $message->receiptOf($actor)->present($presentation);
-        }
-    }
-
-    /**
-     * Changes the inbox to the given values.
-     */
-    public function updateWith(UpdateInboxData $data): void
-    {
-        $this->fillFromData($data);
-        $this->save();
-        $this->raise(new InboxUpdated($this->id));
-    }
-
-    /**
-     * Removes the inbox; its members, messages, readers and uploads go with it through their cascading keys.
-     */
-    #[Override]
-    public function delete(): bool
-    {
-        $inboxId = $this->id;
-        $deleted = (bool) parent::delete();
-
-        $this->raise(new InboxDeleted($inboxId));
-
-        return $deleted;
-    }
-
-    /**
-     * Adds the actor to the inbox's members.
-     */
-    public function addMember(Actor $actor): void
-    {
-        $this->assertNotMember($actor);
-        $this->createMember($actor);
-        $this->raise(new InboxMemberAdded($this->id, $actor->getKey()));
-    }
-
-    /**
-     * Removes the actor from the inbox's members.
-     */
-    public function removeMember(Actor $actor): void
-    {
-        $this->assertMember($actor);
-        $this->members()->forActor($actor)->delete();
-        $this->raise(new InboxMemberRemoved($this->id, $actor->getKey()));
-    }
-
-    /**
-     * Changes the actor's own membership of the inbox.
-     */
-    public function updateMember(Actor $actor, UpdateInboxMemberData $data): void
-    {
-        $this->assertMember($actor);
-
-        $member = $this->firstMembershipsOf($actor)->get();
-
-        $member->updateWith($data);
-    }
-
-    /**
-     * Moves the actor's tab of the inbox between its tabs of the two inboxes.
-     *
-     * @param  Actor  $actor
-     * @param  Option<self>  $after
-     * @param  Option<self>  $before
-     */
-    public function moveMember(Actor $actor, Option $after = new None(), Option $before = new None()): void
-    {
-        $this->assertMember($actor);
-
-        $member = $this->firstMembershipsOf($actor)->get();
-
-        $afterMember = $after->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get());
-        $beforeMember = $before->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get());
-
-        $member->moveBetween($afterMember, $beforeMember);
-    }
-
-    /**
-     * Records the actor as a reader of the messages others wrote that it was shown, and, for a member, that it opened the
-     * inbox now.
-     *
-     * @param  Actor  $actor
-     * @param  Collection<int, Message>  $shown
-     */
-    public function read(Actor $actor, Collection $shown): void
-    {
-        $others = $shown->reject(static fn (Message $message): bool => $message->isWrittenBy($actor));
-
-        $this->readMessages($actor, $others);
-
-        foreach ($this->firstMembershipsOf($actor) as $member) {
-            $member->open();
-        }
-    }
-
-    /**
-     * Records the actor as a reader of the message.
-     */
-    public function readMessage(Actor $actor, Message $message): void
-    {
-        $message->read($actor);
-    }
-
-    /**
-     * Records the actor as a reader of the messages.
-     *
-     * @param  Actor  $actor
-     * @param  Collection<int, Message>  $messages
-     */
-    public function readMessages(Actor $actor, Collection $messages): void
-    {
-        foreach ($messages as $message) {
-            $message->read($actor);
-        }
-    }
-
-    /**
-     * Adds the answer final words gave to the message with the reply command, as a reply to it; a message the actor
-     * already replied to keeps that one reply, and the dropped answer is announced.
-     */
-    public function addTaggedReply(Actor $actor, Message $target, CreateMessageData $data): Message
-    {
-        foreach ($target->firstRepliesBy($actor) as $earlier) {
-            $this->raise(new TaggedReplyDropped($this->id, $target->id, $target->number, $actor->getKey()));
-
-            return $earlier;
-        }
-
-        return $this->addMessage($actor, Some::create($target), None::create(), $data);
-    }
-
-    /**
-     * Adds the reply a run's turn ended with, once per turn: it answers the questions the turn was shown, the newest
-     * one being the message it replies to, or else the given message. A turn that must answer a question and was shown
-     * none writes nothing, and a turn that wrote its reply already gives that one back.
-     *
-     * @param  Actor  $actor
-     * @param  DriverRun  $run
-     * @param  Option<Message>  $repliesTo
-     * @param  Option<TurnReply>  $turn  none for a reply of no known turn, which answers only the given message
-     * @param  CreateMessageData  $data
-     * @return Option<Message>
-     */
-    public function addTurnReply(
-        Actor $actor,
-        DriverRun $run,
-        Option $repliesTo,
-        Option $turn,
-        CreateMessageData $data,
-    ): Option {
-        foreach ($turn as $reply) {
-            $written = $this->firstMessagesOfTurn($actor, $reply->turnId);
-
-            if ($written->isDefined()) {
-                return $written;
-            }
-
-            return $this->answerTurn($actor, $reply, $repliesTo, $data);
-        }
-
-        $message = $this->addMessage($actor, $repliesTo, $turn, $data);
-
-        $this->raise(new TurnReplyWritten($this->id, RunOrigin::of($run), $message->id, []));
-
-        return Some::create($message);
-    }
-
-    /**
-     * Adds a message of a member, replying to another one or not, with the files sent with it stored and attached as
-     * its uploads; a message written on its own that replies to another answers that one for its writer.
-     *
-     * @param  Actor  $actor
-     * @param  Option<Message>  $repliesTo
-     * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
-     * @param  CreateMessageData  $data
-     * @return Message
-     */
-    public function addMessage(Actor $actor, Option $repliesTo, Option $turn, CreateMessageData $data): Message
-    {
-        $uploads = [];
-
-        foreach ($data->files as $file) {
-            $uploads[] = $this->createUpload($actor, CreateUploadData::from(['file' => $file]));
-        }
-
-        $message = $this->createMessage($actor, $repliesTo, $turn, $data);
-
-        foreach ($uploads as $upload) {
-            $upload->attachTo($message);
-        }
-
-        $deliberateTarget = $repliesTo->filter(static fn (): bool => $turn->isEmpty());
-
-        foreach ($deliberateTarget as $target) {
-            $target->receiptOf($actor)->answerWith($message);
-        }
-
-        return $message;
-    }
-
-    /**
-     * Adds a file a member uploads, to be attached to a message.
-     */
-    public function addUpload(Actor $actor, CreateUploadData $data): Upload
-    {
-        return $this->createUpload($actor, $data);
-    }
-
     // ----------[ Predicates ]----------
 
     /**
@@ -602,22 +618,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The message of the inbox the actor may see as one of its members; none for an outsider or a message elsewhere.
-     *
-     * @param  Actor  $actor
-     * @param  string  $messageId
-     * @return Option<Message>
-     */
-    public function messageShownTo(Actor $actor, string $messageId): Option
-    {
-        if (! $this->isShown($actor, $messageId)) {
-            return None::create();
-        }
-
-        return new Some($this->getMessage($messageId));
-    }
 
     /**
      * The folder of the uploads volume that holds the files given in the inbox.

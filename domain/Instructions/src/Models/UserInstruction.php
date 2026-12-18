@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\RootModel;
@@ -90,7 +89,7 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     {
         return [
             'is_enabled' => 'boolean',
-            'text_actor_id' => OptionCast::class,
+            'text_actor_id' => Option::class,
         ];
     }
 
@@ -112,18 +111,6 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
         $instruction->raise(new UserInstructionCreated($instruction->id));
 
         return $instruction;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The text actor of the user instruction.
-     *
-     * @return BelongsTo<Actor, $this>
-     */
-    public function textActor(): BelongsTo
-    {
-        return $this->belongsTo(Actor::class);
     }
 
     // ----------[ Mutations ]----------
@@ -150,6 +137,18 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
         $this->raise(new UserInstructionDeleted($this->id));
 
         return $deleted;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The text actor of the user instruction.
+     *
+     * @return BelongsTo<Actor, $this>
+     */
+    public function textActor(): BelongsTo
+    {
+        return $this->belongsTo(Actor::class);
     }
 
     // ----------[ Getters ]----------

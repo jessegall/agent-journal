@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -53,7 +52,7 @@ final class ActorFrame extends RootModel
     {
         return [
             'data' => 'array',
-            'parent_id' => OptionCast::class,
+            'parent_id' => Option::class,
         ];
     }
 
@@ -81,41 +80,6 @@ final class ActorFrame extends RootModel
     {
         return ActorFrameResource::from($this);
     }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Creates the frame at a depth of the actor's stack, with the frame that yielded it when there is one.
-     *
-     * @param  Actor  $actor
-     * @param  int  $depth
-     * @param  string  $type
-     * @param  array<string, mixed>  $data
-     * @param  Option<string>  $parentId
-     * @return self
-     */
-    private static function createAt(
-        Actor $actor,
-        int $depth,
-        string $type,
-        array $data,
-        Option $parentId = new None(),
-    ): self {
-        $frame = new self();
-
-        $frame->setActor($actor);
-
-        $frame->depth = $depth;
-        $frame->type = $type;
-        $frame->data = $data;
-        $frame->parent_id = $parentId;
-
-        $frame->save();
-
-        return $frame;
-    }
-
-    // ----------[ Queries ]----------
 
     /**
      * A frame on top of the actor's stack, with the frame that yielded it when there is one.
@@ -149,6 +113,39 @@ final class ActorFrame extends RootModel
     public static function pushUnder(Actor $actor, FramePosition $position, string $type, array $data): self
     {
         return self::createAt($actor, $position->depth, $type, $data);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Creates the frame at a depth of the actor's stack, with the frame that yielded it when there is one.
+     *
+     * @param  Actor  $actor
+     * @param  int  $depth
+     * @param  string  $type
+     * @param  array<string, mixed>  $data
+     * @param  Option<string>  $parentId
+     * @return self
+     */
+    private static function createAt(
+        Actor $actor,
+        int $depth,
+        string $type,
+        array $data,
+        Option $parentId = new None(),
+    ): self {
+        $frame = new self();
+
+        $frame->setActor($actor);
+
+        $frame->depth = $depth;
+        $frame->type = $type;
+        $frame->data = $data;
+        $frame->parent_id = $parentId;
+
+        $frame->save();
+
+        return $frame;
     }
 
     // ----------[ Scopes ]----------

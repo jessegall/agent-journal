@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
@@ -56,10 +55,10 @@ final class MessageReceipt extends ChildModel
     {
         return [
             'first_read_at' => 'datetime',
-            'last_run_id' => OptionCast::class,
-            'last_turn_id' => OptionCast::class,
-            'answered_at' => OptionCast::class,
-            'answer_id' => OptionCast::class,
+            'last_run_id' => Option::class,
+            'last_turn_id' => Option::class,
+            'answered_at' => Option::class,
+            'answer_id' => Option::class,
         ];
     }
 
@@ -81,17 +80,6 @@ final class MessageReceipt extends ChildModel
         $receipt->save();
 
         return $receipt;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Message, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Message::class, 'message_id');
     }
 
     // ----------[ Mutations ]----------
@@ -121,7 +109,7 @@ final class MessageReceipt extends ChildModel
         }
 
         $this->answer_id = $reply->id;
-        $this->answered_at = Date::now()->toIso8601String();
+        $this->answered_at = Date::now();
 
         $this->save();
     }
@@ -135,9 +123,20 @@ final class MessageReceipt extends ChildModel
             return;
         }
 
-        $this->answered_at = Date::now()->toIso8601String();
+        $this->answered_at = Date::now();
 
         $this->save();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Message, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'message_id');
     }
 
     // ----------[ Predicates ]----------

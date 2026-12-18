@@ -72,6 +72,16 @@ final class SettingValue extends RootModel
         return $stored;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Removes the setting's stored value, so its default answers again.
+     */
+    public static function reset(string $key): void
+    {
+        self::query()->withKey($key)->delete();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -109,16 +119,6 @@ final class SettingValue extends RootModel
         if (! $declaration->type->accepts($value)) {
             throw SettingRefused::wrongType($declaration->key, $declaration->type->value);
         }
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * Removes the setting's stored value, so its default answers again.
-     */
-    public static function reset(string $key): void
-    {
-        self::query()->withKey($key)->delete();
     }
 
     // ----------[ Scopes ]----------

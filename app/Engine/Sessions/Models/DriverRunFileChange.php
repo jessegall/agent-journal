@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Drivers\Data\FileChangeData;
@@ -52,7 +51,7 @@ final class DriverRunFileChange extends ChildModel
     protected function casts(): array
     {
         return [
-            'moved_from' => OptionCast::class,
+            'moved_from' => Option::class,
             'type' => FileChangeType::class,
             'entries' => DataCollection::asCast(FileChangeEntryData::class),
         ];

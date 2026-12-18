@@ -41,13 +41,14 @@ final readonly class JoinedCommandValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $facts = [];
+        $relative = substr($file->path, strlen(base_path()) + 1);
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
             $commands = CommandRunReader::commandsOf($method);
 
             foreach (self::signsOf($commands) as $sign) {
                 $facts[] = [
-                    'place' => "{$file->relativePath}:{$sign[0]}",
+                    'place' => "{$relative}:{$sign[0]}",
                     'sign' => $sign[1],
                     'run' => '',
                 ];
@@ -55,7 +56,7 @@ final readonly class JoinedCommandValidator extends CodeValidator
 
             if (count($commands) >= 2) {
                 $facts[] = [
-                    'place' => "{$file->relativePath}:{$commands[0]['line']}",
+                    'place' => "{$relative}:{$commands[0]['line']}",
                     'sign' => '',
                     'run' => implode(' then ', array_map(self::shortNameOf(...), array_column($commands, 'command'))),
                 ];
@@ -74,7 +75,7 @@ final readonly class JoinedCommandValidator extends CodeValidator
         $faults = [];
         $places = [];
 
-        foreach ($facts as $fact) {
+        foreach (array_merge([], ...array_values($facts)) as $fact) {
             if ($fact['sign'] !== '') {
                 $faults[] = "{$fact['place']}\t{$fact['sign']}";
             }

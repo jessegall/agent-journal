@@ -82,17 +82,6 @@ final class ScriptRevision extends ChildModel
         return $revision;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Script, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Script::class, 'script_id');
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -107,6 +96,17 @@ final class ScriptRevision extends ChildModel
 
             $this->save();
         }
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Script, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Script::class, 'script_id');
     }
 
     // ----------[ Getters ]----------

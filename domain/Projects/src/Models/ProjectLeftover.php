@@ -115,18 +115,6 @@ final class ProjectLeftover extends RootModel
         return $deleted;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The project of the project leftover.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -139,6 +127,18 @@ final class ProjectLeftover extends RootModel
         $this->save();
 
         $this->raise(new ProjectLeftoverCleaned($this->id, $this->project_id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The project of the project leftover.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Getters ]----------

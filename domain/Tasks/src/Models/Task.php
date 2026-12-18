@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
@@ -113,7 +112,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         return [
             'status' => TaskStatus::class,
-            'outcome' => OptionCast::class,
+            'outcome' => Option::class,
         ];
     }
 
@@ -134,28 +133,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $task->raise(new TaskCreated($task->id, $task->number));
 
         return $task;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The task's log lines.
-     *
-     * @return HasMany<TaskLog, $this>
-     */
-    public function logs(): HasMany
-    {
-        return $this->hasMany(TaskLog::class);
-    }
-
-    /**
-     * The task's newest log line.
-     *
-     * @return HasOne<TaskLog, $this>
-     */
-    public function lastLog(): HasOne
-    {
-        return $this->hasOne(TaskLog::class)->latestOfMany('number');
     }
 
     // ----------[ Mutations ]----------
@@ -189,6 +166,28 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     public function addLog(Actor $actor, CreateTaskLogData $data): TaskLog
     {
         return $this->createLog($actor, $data);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The task's log lines.
+     *
+     * @return HasMany<TaskLog, $this>
+     */
+    public function logs(): HasMany
+    {
+        return $this->hasMany(TaskLog::class);
+    }
+
+    /**
+     * The task's newest log line.
+     *
+     * @return HasOne<TaskLog, $this>
+     */
+    public function lastLog(): HasOne
+    {
+        return $this->hasOne(TaskLog::class)->latestOfMany('number');
     }
 
     // ----------[ Predicates ]----------
@@ -283,7 +282,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             $this->status = $value;
 
             if (! $value->isEnded()) {
-                $this->outcome = null;
+                $this->outcome->clear();
             }
         }
 

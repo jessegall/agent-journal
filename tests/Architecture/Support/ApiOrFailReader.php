@@ -129,7 +129,7 @@ final class ApiOrFailReader
     {
         $apis = [];
 
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             $type = $parameter->type;
 
             $isApi = $parameter->flags !== 0 && $type instanceof Name && str_ends_with($type->toString(), 'Api')

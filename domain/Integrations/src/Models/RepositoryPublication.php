@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -87,8 +86,8 @@ final class RepositoryPublication extends RootModel
         return [
             'status' => RepositoryPublicationStatus::class,
             'visibility' => RepositoryVisibility::class,
-            'repository' => OptionCast::class,
-            'token_digest' => OptionCast::class,
+            'repository' => Option::class,
+            'token_digest' => Option::class,
         ];
     }
 
@@ -125,6 +124,39 @@ final class RepositoryPublication extends RootModel
         return $publication;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Writes how far the publication came; refused once it ended.
+     */
+    public function updateWith(UpdateRepositoryPublicationData $data): void
+    {
+        $this->assertGoingOn();
+
+        $this->fillFromData($data, $this->repositoryOf(...));
+
+        $this->token_digest->clear();
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
+    /**
+     * Starts one more push, whose container asks for its login with the token of the digest.
+     */
+    public function startAttempt(StartPushAttemptData $data): void
+    {
+        $this->assertGoingOn();
+
+        $this->attempt++;
+        $this->token_digest = $data->tokenDigest;
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -145,39 +177,6 @@ final class RepositoryPublication extends RootModel
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Writes how far the publication came; refused once it ended.
-     */
-    public function updateWith(UpdateRepositoryPublicationData $data): void
-    {
-        $this->assertGoingOn();
-
-        $this->fillFromData($data, $this->repositoryOf(...));
-
-        $this->token_digest = null;
-
-        $this->save();
-
-        $this->raise($this->updatedEvent());
-    }
-
-    /**
-     * Starts one more push, whose container asks for its login with the token of the digest.
-     */
-    public function startAttempt(StartPushAttemptData $data): void
-    {
-        $this->assertGoingOn();
-
-        $this->attempt++;
-        $this->token_digest = $data->tokenDigest;
-
-        $this->save();
-
-        $this->raise($this->updatedEvent());
     }
 
     // ----------[ Predicates ]----------

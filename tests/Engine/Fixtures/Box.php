@@ -39,16 +39,6 @@ final class Box extends RootModel
         return $box;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * @return HasMany<Book, $this>
-     */
-    public function books(): HasMany
-    {
-        return $this->hasMany(Book::class);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -68,6 +58,16 @@ final class Box extends RootModel
     public function setFrom(LabelBoxData $data, Closure ...$change): void
     {
         $this->fillFromData($data, ...$change);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<Book, $this>
+     */
+    public function books(): HasMany
+    {
+        return $this->hasMany(Book::class);
     }
 
     // ----------[ Getters ]----------

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
@@ -58,7 +57,7 @@ final class ToolkitChoice extends ChildModel
         return [
             'number' => 'integer',
             'manifest' => ToolkitManifestData::class,
-            'restored_from' => OptionCast::class,
+            'restored_from' => Option::class,
         ];
     }
 

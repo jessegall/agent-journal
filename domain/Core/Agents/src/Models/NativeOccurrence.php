@@ -83,6 +83,37 @@ final class NativeOccurrence extends RootModel
         return $entry;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Takes a later report of the child: a stop from the run it started in, or a new start in the same session after
+     * it ended. A repeated, older or unproved report changes nothing.
+     */
+    public function recordReport(Agent $child, DriverRun $run, OccurrenceChange $change): void
+    {
+        if (! $this->isAccepted($run, $change)) {
+            return;
+        }
+
+        $this->fillFromData($change);
+        $this->setDriverRun($run);
+        $this->save();
+
+        $this->raise(self::changeOf($child, $this));
+    }
+
+    /**
+     * Marks the child interrupted, as the run it was running in ended before it reported a stop.
+     */
+    public function interrupt(Agent $child): void
+    {
+        $this->status = NativeStatus::Interrupted;
+
+        $this->save();
+
+        $this->raise(self::changeOf($child, $this));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -113,37 +144,6 @@ final class NativeOccurrence extends RootModel
     public function driverRun(): BelongsTo
     {
         return $this->belongsTo(DriverRun::class);
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Takes a later report of the child: a stop from the run it started in, or a new start in the same session after
-     * it ended. A repeated, older or unproved report changes nothing.
-     */
-    public function recordReport(Agent $child, DriverRun $run, OccurrenceChange $change): void
-    {
-        if (! $this->isAccepted($run, $change)) {
-            return;
-        }
-
-        $this->fillFromData($change);
-        $this->setDriverRun($run);
-        $this->save();
-
-        $this->raise(self::changeOf($child, $this));
-    }
-
-    /**
-     * Marks the child interrupted, as the run it was running in ended before it reported a stop.
-     */
-    public function interrupt(Agent $child): void
-    {
-        $this->status = NativeStatus::Interrupted;
-
-        $this->save();
-
-        $this->raise(self::changeOf($child, $this));
     }
 
     // ----------[ Getters ]----------

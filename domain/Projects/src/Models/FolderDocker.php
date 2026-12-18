@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
@@ -72,8 +71,8 @@ final class FolderDocker extends ChildModel
     {
         return [
             'state' => ProjectDockerStatus::class,
-            'writer_id' => OptionCast::class,
-            'actor_id' => OptionCast::class,
+            'writer_id' => Option::class,
+            'actor_id' => Option::class,
             'used_at' => 'immutable_datetime',
         ];
     }
@@ -97,17 +96,6 @@ final class FolderDocker extends ChildModel
         return $store;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -128,8 +116,8 @@ final class FolderDocker extends ChildModel
      */
     public function refuse(): void
     {
-        $this->writer_id = null;
-        $this->actor_id = null;
+        $this->writer_id->clear();
+        $this->actor_id->clear();
 
         $this->changeState(ProjectDockerStatus::Refused);
     }
@@ -143,10 +131,21 @@ final class FolderDocker extends ChildModel
             return;
         }
 
-        $this->writer_id = null;
-        $this->actor_id = null;
+        $this->writer_id->clear();
+        $this->actor_id->clear();
 
         $this->changeState(ProjectDockerStatus::Stopped);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Getters ]----------
@@ -217,6 +216,7 @@ final class FolderDocker extends ChildModel
     {
         $query->whereNotNull('writer_id')->where('used_at', '<', $time);
     }
+
     /**
      * Limits the records to those of the storage.
      *
@@ -227,6 +227,7 @@ final class FolderDocker extends ChildModel
     {
         $query->where('storage_id', $storageId);
     }
+
     /**
      * Limits the records to those with the generation.
      *

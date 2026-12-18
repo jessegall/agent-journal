@@ -37,13 +37,12 @@ final class ModelSectionReader
     public const array SECTIONS = [
         'Accessors',
         'Constructors',
-        'Relations',
         'Mutations',
+        'Relations',
         'Predicates',
         'Getters',
         'Asserts',
         'Internals',
-        'Queries',
         'Scopes',
     ];
 
@@ -90,6 +89,11 @@ final class ModelSectionReader
      * The item writes.
      */
     public const string ITEM_WRITES = '/(->|parent::)(save|update|delete|forceDelete|increment|decrement|forceFill|fill|touch|push|restore)\(/';
+
+    /**
+     * Making a record: a model's static constructor, such as ProjectCheckout::create(...), or adding a child.
+     */
+    public const string RECORD_MAKES = '/\b[A-Z]\w*::create\w*\(|->add[A-Z]\w*\(/';
 
     /**
      * Whether a method is an accessor: it returns an Attribute, whatever its visibility.
@@ -164,7 +168,6 @@ final class ModelSectionReader
             str_starts_with($name, 'assert') => 'Asserts',
             ! $method->isPublic() => 'Internals',
             $method->isStatic() && preg_match(ModelClassReader::ITEM_MAKES, $body) === 1 => 'Constructors',
-            $method->isStatic() => 'Queries',
             in_array($returns, ['void', 'never'], true) || self::writesOrRaises($body) => 'Mutations',
             self::returnsBool($method) => 'Predicates',
             default => 'Getters',
@@ -466,11 +469,12 @@ final class ModelSectionReader
     }
 
     /**
-     * Whether the text saves, deletes or otherwise writes a record, or raises an event.
+     * Whether the text saves, deletes, makes or otherwise writes a record, or raises an event.
      */
     private static function writesOrRaises(string $body): bool
     {
-        return preg_match(self::ITEM_WRITES, $body) === 1 || preg_match(self::RAISES, $body) === 1;
+        return preg_match(self::ITEM_WRITES, $body) === 1 || preg_match(self::RAISES, $body) === 1
+            || preg_match(self::RECORD_MAKES, $body) === 1;
     }
 
     /**
@@ -755,8 +759,7 @@ final class ModelSectionReader
 
     /**
      * The section the fixer puts a method in: an accessor in Accessors and an assert method in Asserts always, a static
-     * method not named create out of Constructors into Queries, a method of the row out of Queries to where its looks
-     * put it, any other method in the section it already sits in, or where its looks put it.
+     * method where its kind puts it, any other method in the section it already sits in, or where its looks put it.
      *
      * @param  array<int, string>  $marked
      * @param  ClassMethod  $method
@@ -776,10 +779,6 @@ final class ModelSectionReader
         $current = self::currentSectionOf($marked, $method);
 
         if ($method->isStatic()) {
-            return self::sectionOf($method, $body);
-        }
-
-        if ($current === 'Queries') {
             return self::sectionOf($method, $body);
         }
 

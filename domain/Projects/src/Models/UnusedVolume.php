@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
@@ -75,9 +74,9 @@ final class UnusedVolume extends RootModel implements ListedRecord
         return [
             'fault' => VolumeFault::class,
             'inspection' => Option::asCast(VolumeInspectionData::class),
-            'project_id' => OptionCast::class,
-            'scratch_volume_id' => OptionCast::class,
-            'agent_name' => OptionCast::class,
+            'project_id' => Option::class,
+            'scratch_volume_id' => Option::class,
+            'agent_name' => Option::class,
         ];
     }
 
@@ -95,6 +94,18 @@ final class UnusedVolume extends RootModel implements ListedRecord
         $volume->save();
 
         return $volume;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Forgets every volume but the named ones, as they need no look any more. No volume itself is touched.
+     *
+     * @param  list<string>  $names
+     */
+    public static function forgetAllBut(array $names): void
+    {
+        self::query()->notNamed($names)->delete();
     }
 
     // ----------[ Relations ]----------
@@ -170,18 +181,6 @@ final class UnusedVolume extends RootModel implements ListedRecord
     private static function labelOf(ProjectStorage $storage): string
     {
         return __('projects.unknown_volume.label', ['project' => $storage->root->name, 'files' => $storage->label()]);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * Forgets every volume but the named ones, as they need no look any more. No volume itself is touched.
-     *
-     * @param  list<string>  $names
-     */
-    public static function forgetAllBut(array $names): void
-    {
-        self::query()->notNamed($names)->delete();
     }
 
     // ----------[ Scopes ]----------

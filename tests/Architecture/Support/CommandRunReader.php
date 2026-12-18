@@ -82,7 +82,7 @@ final class CommandRunReader
 
         return [
             'line' => $statement->getStartLine(),
-            'command' => self::fullNameOf($new->class),
+            'command' => $new->class instanceof Name ? self::fullNameOf($new->class) : '',
             'result' => $result,
             'about' => $about,
             'reads' => self::variablesIn($new->args),

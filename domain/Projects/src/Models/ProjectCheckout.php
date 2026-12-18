@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -94,9 +93,9 @@ final class ProjectCheckout extends RootModel
             'mode' => FolderMode::class,
             'status' => ProjectCheckoutStatus::class,
             'role' => CheckoutRole::class,
-            'shared_from_id' => OptionCast::class,
-            'occurrence' => OptionCast::class,
-            'assignment_inbox_id' => OptionCast::class,
+            'shared_from_id' => Option::class,
+            'occurrence' => Option::class,
+            'assignment_inbox_id' => Option::class,
         ];
     }
 
@@ -169,28 +168,6 @@ final class ProjectCheckout extends RootModel
         return $checkout;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The project the checkout is a folder of.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
-    }
-
-    /**
-     * The assignment inbox of the project checkout.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function assignmentInbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -243,6 +220,28 @@ final class ProjectCheckout extends RootModel
         $this->setAssignmentInbox($inbox);
 
         $this->save();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The project the checkout is a folder of.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * The assignment inbox of the project checkout.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function assignmentInbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Predicates ]----------
@@ -365,6 +364,7 @@ final class ProjectCheckout extends RootModel
     {
         $query->where('assignment_inbox_id', $inboxId);
     }
+
     /**
      * Limits the records to those whose status is not ended.
      *
@@ -375,6 +375,7 @@ final class ProjectCheckout extends RootModel
     {
         $query->where('status', '!=', ProjectCheckoutStatus::Ended);
     }
+
     /**
      * Limits the records to those of the actor.
      *
@@ -385,6 +386,7 @@ final class ProjectCheckout extends RootModel
     {
         $query->where('actor_id', $actorId);
     }
+
     /**
      * Limits the records to those of the storage.
      *
@@ -395,6 +397,7 @@ final class ProjectCheckout extends RootModel
     {
         $query->where('storage_id', $storageId);
     }
+
     /**
      * Limits the records to those of the operation.
      *

@@ -115,7 +115,7 @@ final class GuessedStatusReader
             }
         }
 
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             $isSource = $parameter->isPromoted() && self::isSourceType($parameter->type) && $parameter->var instanceof Variable;
 
             if ($isSource && is_string($parameter->var->name)) {
@@ -236,7 +236,7 @@ final class GuessedStatusReader
             return self::checksOf($expression->expr);
         }
 
-        if (! self::isJoin($expression)) {
+        if (! $expression instanceof Expr\BinaryOp || ! self::isJoin($expression)) {
             return [$expression];
         }
 
@@ -257,11 +257,11 @@ final class GuessedStatusReader
         $sources = [];
 
         foreach (NodeIndex::find($nodes, $this->isSourceFetch(...)) as $fetch) {
-            $sources[] = $fetch->name->toString();
+            $sources[] = self::identifierOf($fetch);
         }
 
         foreach (NodeIndex::find($nodes, $this->isOwnCall(...)) as $call) {
-            array_push($sources, ...$this->sourcesOfMethod($call->name->toLowerString()));
+            array_push($sources, ...$this->sourcesOfMethod(strtolower(self::identifierOf($call))));
         }
 
         return array_values(array_unique($sources));
@@ -281,6 +281,16 @@ final class GuessedStatusReader
         $this->methodSources[$name] = [];
 
         return $this->methodSources[$name] = $this->sourcesReadBy($this->methods[$name]->stmts ?? []);
+    }
+
+    /**
+     * The name a fetch or call is made by; empty when it is worked out.
+     */
+    private static function identifierOf(Node $node): string
+    {
+        $name = property_exists($node, 'name') ? $node->name : null;
+
+        return $name instanceof Identifier ? $name->toString() : '';
     }
 
     /**
@@ -327,7 +337,9 @@ final class GuessedStatusReader
 
         foreach ($this->methods as $method) {
             foreach (NodeIndex::find($method->stmts ?? [], $this->isOwnCall(...)) as $call) {
-                if ($call->name->toLowerString() === $name && ! $call->isPartialFunctionApplication()) {
+                $isCall = $call instanceof MethodCall || $call instanceof NullsafeMethodCall || $call instanceof StaticCall;
+
+                if ($isCall && strtolower(self::identifierOf($call)) === $name && ! $call->isPartialFunctionApplication()) {
                     $calls[] = $call;
                 }
             }
@@ -343,9 +355,9 @@ final class GuessedStatusReader
      */
     private function readsOf(ClassMethod $method, string $local, Assign $assign): array
     {
-        $isRead = static fn (Node $node): bool => $node instanceof Variable && $node->name === $local && $node !== $assign->var;
+        $variables = NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class);
 
-        return NodeIndex::find($method->stmts ?? [], $isRead);
+        return array_values(array_filter($variables, static fn (Variable $node): bool => $node->name === $local && $node !== $assign->var));
     }
 
     /**
@@ -413,9 +425,10 @@ final class GuessedStatusReader
             return false;
         }
 
-        $isRead = static fn (Node $node): bool => $node instanceof Variable && $node->name === $parameter;
+        $variables = NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class);
+        $reads = array_filter($variables, static fn (Variable $node): bool => $node->name === $parameter);
 
-        return array_any(NodeIndex::find($method->stmts ?? [], $isRead), self::isConditionOfFixedValue(...));
+        return array_any($reads, self::isConditionOfFixedValue(...));
     }
 
     /**

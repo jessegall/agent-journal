@@ -74,8 +74,8 @@ final class RedundantConditionReader
     {
         $found = [];
 
-        foreach (NodeIndex::find($nodes, self::isOuterJoin(...)) as $chain) {
-            $condition = self::redundancyOf($chain);
+        foreach (NodeIndex::findInstanceOf($nodes, BinaryOp::class) as $chain) {
+            $condition = self::isOuterJoin($chain) ? self::redundancyOf($chain) : null;
 
             if ($condition !== null) {
                 $found[] = $condition;

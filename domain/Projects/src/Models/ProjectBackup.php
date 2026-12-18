@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\TestedRestoreData;
@@ -16,12 +15,12 @@ use Domain\Projects\Events\ProjectBackupUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectBackupRelationApi;
 use Domain\Projects\Resources\ProjectBackupResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One backup of a project's files: of which storage and generation, where it lies once it was written, its digest, the
@@ -71,13 +70,13 @@ final class ProjectBackup extends RootModel
     protected function casts(): array
     {
         return [
-            'location' => OptionCast::class,
-            'digest' => OptionCast::class,
-            'key_reference' => OptionCast::class,
+            'location' => Option::class,
+            'digest' => Option::class,
+            'key_reference' => Option::class,
             'disk' => BackupDisk::class,
             'is_restore_tested' => 'boolean',
-            'restore_fault' => OptionCast::class,
-            'restore_operation_id' => OptionCast::class,
+            'restore_fault' => Option::class,
+            'restore_operation_id' => Option::class,
         ];
     }
 
@@ -101,18 +100,6 @@ final class ProjectBackup extends RootModel
         $backup->raise(new ProjectBackupCreated($project->id, $project->number, $backup->id));
 
         return $backup;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The project of the project backup.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Mutations ]----------
@@ -156,6 +143,18 @@ final class ProjectBackup extends RootModel
         $this->raise(new ProjectBackupUpdated($project->id, $project->number, $this->id));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The project of the project backup.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -192,6 +191,9 @@ final class ProjectBackup extends RootModel
     {
         return $this->location->isDefined() && $this->key_reference->isDefined();
     }
+
+    // ----------[ Scopes ]----------
+
     /**
      * Limits the records to those of the operation.
      *
@@ -202,6 +204,7 @@ final class ProjectBackup extends RootModel
     {
         $query->where('operation_id', $operationId);
     }
+
     /**
      * Limits the records to those of the storage.
      *
@@ -212,6 +215,7 @@ final class ProjectBackup extends RootModel
     {
         $query->where('storage_id', $storageId);
     }
+
     /**
      * Limits the records to those marked restore tested.
      *
@@ -222,6 +226,7 @@ final class ProjectBackup extends RootModel
     {
         $query->where('is_restore_tested', true);
     }
+
     /**
      * Limits the records to those of the restore operation.
      *
@@ -231,5 +236,16 @@ final class ProjectBackup extends RootModel
     protected function forRestoreOperation(Builder $query, string $restoreOperationId): void
     {
         $query->where('restore_operation_id', $restoreOperationId);
+    }
+
+    /**
+     * Limits the records to those with a location.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withLocation(Builder $query): void
+    {
+        $query->whereNotNull('location');
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -78,9 +77,9 @@ final class AgentPublication extends RootModel
     protected function casts(): array
     {
         return [
-            'delivery_failure' => OptionCast::class,
-            'selected_digest' => OptionCast::class,
-            'current_digest' => OptionCast::class,
+            'delivery_failure' => Option::class,
+            'selected_digest' => Option::class,
+            'current_digest' => Option::class,
         ];
     }
 
@@ -98,29 +97,6 @@ final class AgentPublication extends RootModel
         $publication->save();
 
         return $publication;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The versions, the newest first.
-     *
-     * @return HasMany<PublicationVersion, $this>
-     */
-    public function newestVersion(): HasMany
-    {
-        return $this->hasMany(PublicationVersion::class, 'publication_id')->orderByDesc('number');
-    }
-
-    /**
-     * The version that holds the files of the digest; none before such a version was made.
-     *
-     * @param  string  $digest
-     * @return HasMany<PublicationVersion, $this>
-     */
-    public function versionOfDigest(string $digest): HasMany
-    {
-        return $this->hasMany(PublicationVersion::class, 'publication_id')->withDigest($digest);
     }
 
     // ----------[ Mutations ]----------
@@ -142,7 +118,7 @@ final class AgentPublication extends RootModel
         $version = $existing->getOrCall(fn (): PublicationVersion => $this->createNewVersion($data));
 
         $this->selected_digest = $version->digest;
-        $this->delivery_failure = null;
+        $this->delivery_failure->clear();
 
         // A version published by itself leaves out what waits for review, so only one by hand is all there is.
         if ($delivery->mode->is(PublicationMode::ByHand)) {
@@ -200,6 +176,29 @@ final class AgentPublication extends RootModel
         $this->save();
 
         $this->raise(new PublicationDeliveryFailed($this->actor_id, $data->requestNumber));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The versions, the newest first.
+     *
+     * @return HasMany<PublicationVersion, $this>
+     */
+    public function newestVersion(): HasMany
+    {
+        return $this->hasMany(PublicationVersion::class, 'publication_id')->latest('number');
+    }
+
+    /**
+     * The version that holds the files of the digest; none before such a version was made.
+     *
+     * @param  string  $digest
+     * @return HasMany<PublicationVersion, $this>
+     */
+    public function versionOfDigest(string $digest): HasMany
+    {
+        return $this->hasMany(PublicationVersion::class, 'publication_id')->withDigest($digest);
     }
 
     // ----------[ Predicates ]----------

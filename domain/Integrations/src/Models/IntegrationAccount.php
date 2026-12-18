@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
@@ -159,12 +158,12 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         return [
             'status' => IntegrationAccountStatus::class,
             'code_expires_at' => 'datetime',
-            'code_digest' => OptionCast::class,
-            'login' => OptionCast::class,
-            'remote_id' => OptionCast::class,
-            'secret_ref' => OptionCast::class,
-            'connection_hash' => OptionCast::class,
-            'reads_hash' => OptionCast::class,
+            'code_digest' => Option::class,
+            'login' => Option::class,
+            'remote_id' => Option::class,
+            'secret_ref' => Option::class,
+            'connection_hash' => Option::class,
+            'reads_hash' => Option::class,
         ];
     }
 
@@ -226,49 +225,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         return $account;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The repository imports made with this account.
-     *
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function imports(): HasMany
-    {
-        return $this->hasMany(RepositoryImport::class, 'account_id');
-    }
-
-    /**
-     * The imports of the account, the newest first.
-     *
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function newestImports(): HasMany
-    {
-        return $this->imports()->newestNumberFirst();
-    }
-
-    /**
-     * The newest imports of the account, as many as the limit.
-     *
-     * @param  int  $limit
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function recentImports(int $limit): HasMany
-    {
-        return $this->newestImports()->limit($limit);
-    }
-
-    /**
-     * The imports of the account whose clone has not ended yet.
-     *
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function waitingImports(): HasMany
-    {
-        return $this->imports()->waiting();
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -282,7 +238,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->login = $sealed->identity->login;
         $this->remote_id = $sealed->identity->remoteId;
         $this->secret_ref = $sealed->reference;
-        $this->code_digest = null;
+        $this->code_digest->clear();
 
         foreach ($data->approvedReads() as $approval) {
             $this->assertCurrentReads($approval);
@@ -328,6 +284,49 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->raise(new IntegrationAccountDeleted($this->id, $this->number, $this->actor_id));
 
         return $deleted;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The repository imports made with this account.
+     *
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function imports(): HasMany
+    {
+        return $this->hasMany(RepositoryImport::class, 'account_id');
+    }
+
+    /**
+     * The imports of the account, the newest first.
+     *
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function newestImports(): HasMany
+    {
+        return $this->imports()->newestNumberFirst();
+    }
+
+    /**
+     * The newest imports of the account, as many as the limit.
+     *
+     * @param  int  $limit
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function recentImports(int $limit): HasMany
+    {
+        return $this->newestImports()->limit($limit);
+    }
+
+    /**
+     * The imports of the account whose clone has not ended yet.
+     *
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function waitingImports(): HasMany
+    {
+        return $this->imports()->waiting();
     }
 
     // ----------[ Predicates ]----------

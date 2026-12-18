@@ -48,6 +48,17 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     #[Override]
     public function get(Model $model, string $key, mixed $value, array $attributes): Option
     {
+        return $this->optionOf($model, $key, $value, $attributes)->boundTo($model, $key);
+    }
+
+    /**
+     * The Option of the stored value: the value itself, its enum case or its Data.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return Option<mixed>
+     */
+    private function optionOf(Model $model, string $key, mixed $value, array $attributes): Option
+    {
         $option = Option::fromValue($value);
 
         if ($this->dataClass === null) {

@@ -22,7 +22,6 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\Node\VarLikeIdentifier;
 
 /**
  * Finds the public and private yes-or-no methods under a negative name whose whole body returns a negation: ! X,
@@ -162,7 +161,7 @@ final class NegativeQuestionReader
 
         return match (true) {
             is_string($name) => $name,
-            $name instanceof Identifier, $name instanceof VarLikeIdentifier => $name->toString(),
+            $name instanceof Identifier => $name->toString(),
             $name instanceof Name => $name->getLast(),
             default => null,
         };

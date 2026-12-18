@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\ImageChange;
@@ -75,33 +74,10 @@ final class ProgramImage extends RootModel
             'state' => ProgramImageStatus::class,
             'generation' => 'integer',
             'expires_at' => 'immutable_datetime',
-            'image_digest' => OptionCast::class,
-            'last_used_at' => OptionCast::class,
-            'removed_at' => OptionCast::class,
+            'image_digest' => Option::class,
+            'last_used_at' => Option::class,
+            'removed_at' => Option::class,
         ];
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The holds that keep the image from removal.
-     *
-     * @return HasMany<ProgramImageUse, $this>
-     */
-    public function uses(): HasMany
-    {
-        return $this->hasMany(ProgramImageUse::class);
-    }
-
-    /**
-     * The hold of one use.
-     *
-     * @param  string  $useKey
-     * @return HasMany<ProgramImageUse, $this>
-     */
-    public function useOfKey(string $useKey): HasMany
-    {
-        return $this->uses()->forKey($useKey);
     }
 
     // ----------[ Mutations ]----------
@@ -127,7 +103,7 @@ final class ProgramImage extends RootModel
 
         $this->state = ProgramImageStatus::Published;
         $this->image_digest = $change->imageDigest;
-        $this->last_used_at = now()->toIso8601String();
+        $this->last_used_at = now();
         $this->owner_hash = null;
         $this->expires_at = null;
 
@@ -158,7 +134,7 @@ final class ProgramImage extends RootModel
 
         $this->createUse($change);
 
-        $this->last_used_at = now()->toIso8601String();
+        $this->last_used_at = now();
 
         $this->save();
 
@@ -197,11 +173,34 @@ final class ProgramImage extends RootModel
     public function stampRemoval(): self
     {
         $this->state = ProgramImageStatus::Removed;
-        $this->removed_at = now()->toIso8601String();
+        $this->removed_at = now();
 
         $this->save();
 
         return $this;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The holds that keep the image from removal.
+     *
+     * @return HasMany<ProgramImageUse, $this>
+     */
+    public function uses(): HasMany
+    {
+        return $this->hasMany(ProgramImageUse::class);
+    }
+
+    /**
+     * The hold of one use.
+     *
+     * @param  string  $useKey
+     * @return HasMany<ProgramImageUse, $this>
+     */
+    public function useOfKey(string $useKey): HasMany
+    {
+        return $this->uses()->forKey($useKey);
     }
 
     // ----------[ Getters ]----------
@@ -213,6 +212,30 @@ final class ProgramImage extends RootModel
     public function asResource(): ProgramImageResource
     {
         return ProgramImageResource::from($this);
+    }
+
+    /**
+     * The image after the change: a reservation made or renewed, the winner of its key once published, a use held or
+     * let go, retired or stamped as removed. A change by another owner, after the reservation ran out or under an older
+     * generation is refused.
+     *
+     * @param  Option<self>  $current  the image of the change's tag, when the inventory holds one
+     * @param  Option<self>  $winner  the image published for the change's key, when there is one
+     * @param  ImageChange  $change
+     * @return self
+     *
+     * @throws ProgramImageRefused
+     */
+    public static function record(Option $current, Option $winner, ImageChange $change): self
+    {
+        return match ($change->operation) {
+            ImageOperation::Reserve => self::reserve($current, $change),
+            ImageOperation::Publish => self::existing($current, $change)->publish($winner, $change),
+            ImageOperation::Hold => self::existing($current, $change)->hold($change),
+            ImageOperation::Release => self::existing($current, $change)->release($change),
+            ImageOperation::Retire => self::existing($current, $change)->retire(),
+            ImageOperation::StampRemoval => self::existing($current, $change)->stampRemoval(),
+        };
     }
 
     // ----------[ Asserts ]----------
@@ -305,32 +328,6 @@ final class ProgramImage extends RootModel
     private static function existing(Option $current, ImageChange $change): self
     {
         return $current->getOrThrow(ProgramImageRefused::missing($change->tag));
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The image after the change: a reservation made or renewed, the winner of its key once published, a use held or
-     * let go, retired or stamped as removed. A change by another owner, after the reservation ran out or under an older
-     * generation is refused.
-     *
-     * @param  Option<self>  $current  the image of the change's tag, when the inventory holds one
-     * @param  Option<self>  $winner  the image published for the change's key, when there is one
-     * @param  ImageChange  $change
-     * @return self
-     *
-     * @throws ProgramImageRefused
-     */
-    public static function record(Option $current, Option $winner, ImageChange $change): self
-    {
-        return match ($change->operation) {
-            ImageOperation::Reserve => self::reserve($current, $change),
-            ImageOperation::Publish => self::existing($current, $change)->publish($winner, $change),
-            ImageOperation::Hold => self::existing($current, $change)->hold($change),
-            ImageOperation::Release => self::existing($current, $change)->release($change),
-            ImageOperation::Retire => self::existing($current, $change)->retire(),
-            ImageOperation::StampRemoval => self::existing($current, $change)->stampRemoval(),
-        };
     }
 
     // ----------[ Scopes ]----------

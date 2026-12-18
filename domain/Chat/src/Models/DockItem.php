@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -86,7 +85,7 @@ final class DockItem extends RootModel
             'is_pinned' => 'boolean',
             'is_waiting' => 'boolean',
             'shown_at' => 'datetime',
-            'closed_at' => OptionCast::class,
+            'closed_at' => Option::class,
             'version' => 'integer',
         ];
     }
@@ -130,18 +129,6 @@ final class DockItem extends RootModel
         return $item;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The inbox of the dock item.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -154,7 +141,7 @@ final class DockItem extends RootModel
             return;
         }
 
-        $this->closed_at = now()->toIso8601String();
+        $this->closed_at = now();
         $this->version++;
 
         $this->save();
@@ -189,7 +176,7 @@ final class DockItem extends RootModel
 
         $this->fillFromData($data->state);
 
-        $this->closed_at = null;
+        $this->closed_at->clear();
         $this->shown_at = now();
         $this->version++;
 
@@ -237,12 +224,48 @@ final class DockItem extends RootModel
 
         $this->assertClosableBy($data->closer);
 
-        $this->closed_at = now()->toIso8601String();
+        $this->closed_at = now();
         $this->version++;
 
         $this->save();
 
         $this->raise(new DockItemClosed($this->inbox_id, $this->id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the dock item.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether an offered record is docked quietly: never when it was docked in the inbox before, belongs to another chat
+     * or would push out a pinned or waiting card.
+     *
+     * @param  string  $inboxId
+     * @param  RecordReference  $record
+     * @param  CardedRecordTypes  $cardedTypes  the record types whose cards count among the inbox's open cards
+     * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
+     * @return bool
+     */
+    public static function isOfferedIn(
+        string $inboxId,
+        RecordReference $record,
+        CardedRecordTypes $cardedTypes,
+        DockRestriction $dockRestriction,
+    ): bool {
+        $isDocked = self::query()->forRecordIn($inboxId, $record)->exists();
+        $openItems = self::query()->openIn($inboxId)->forCardedTypes($cardedTypes->types)->get()->all();
+
+        return ! $isDocked && $dockRestriction->allows($inboxId) && self::hasSpaceAmong($openItems);
     }
 
     // ----------[ Getters ]----------
@@ -330,7 +353,7 @@ final class DockItem extends RootModel
 
         $oldest = Option::fromValue($leaving[0] ?? null)->getOrThrow(DockItemRefused::chatFull());
 
-        $oldest->closed_at = now()->toIso8601String();
+        $oldest->closed_at = now();
         $oldest->version++;
 
         $oldest->save();
@@ -365,30 +388,6 @@ final class DockItem extends RootModel
         $isFull = count($openItems) >= self::MAX_OPEN;
 
         return ! $isFull || array_filter($openItems, self::isLeavable(...)) !== [];
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * Whether an offered record is docked quietly: never when it was docked in the inbox before, belongs to another chat
-     * or would push out a pinned or waiting card.
-     *
-     * @param  string  $inboxId
-     * @param  RecordReference  $record
-     * @param  CardedRecordTypes  $cardedTypes  the record types whose cards count among the inbox's open cards
-     * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
-     * @return bool
-     */
-    public static function isOfferedIn(
-        string $inboxId,
-        RecordReference $record,
-        CardedRecordTypes $cardedTypes,
-        DockRestriction $dockRestriction,
-    ): bool {
-        $isDocked = self::query()->forRecordIn($inboxId, $record)->exists();
-        $openItems = self::query()->openIn($inboxId)->forCardedTypes($cardedTypes->types)->get()->all();
-
-        return ! $isDocked && $dockRestriction->allows($inboxId) && self::hasSpaceAmong($openItems);
     }
 
     // ----------[ Scopes ]----------

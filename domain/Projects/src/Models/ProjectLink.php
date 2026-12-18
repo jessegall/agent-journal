@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -80,15 +79,15 @@ final class ProjectLink extends ChildModel
     {
         return [
             'status' => ProjectLinkStatus::class,
-            'code_digest' => OptionCast::class,
+            'code_digest' => Option::class,
             'code_expires_at' => 'datetime',
-            'folder' => OptionCast::class,
-            'remote' => OptionCast::class,
-            'key_digest' => OptionCast::class,
-            'machine' => OptionCast::class,
+            'folder' => Option::class,
+            'remote' => Option::class,
+            'key_digest' => Option::class,
+            'machine' => Option::class,
             'keeps_files' => 'boolean',
             'starts_chat' => 'boolean',
-            'key_issued_at' => OptionCast::class,
+            'key_issued_at' => Option::class,
         ];
     }
 
@@ -109,17 +108,6 @@ final class ProjectLink extends ChildModel
         $link->waitOnNewCode($project);
 
         return $link;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Mutations ]----------
@@ -164,7 +152,7 @@ final class ProjectLink extends ChildModel
         $this->folder = $data->folder;
         $this->machine = $data->machine;
         $this->remote = $data->remote;
-        $this->key_issued_at = now()->startOfSecond()->toIso8601String();
+        $this->key_issued_at = now()->startOfSecond();
         $this->key_digest = $this->key()->map(self::digestOf(...));
 
         $this->save();
@@ -179,11 +167,11 @@ final class ProjectLink extends ChildModel
     public function unlinkFolder(Project $project): void
     {
         $this->status = ProjectLinkStatus::Waiting;
-        $this->folder = null;
-        $this->remote = null;
-        $this->machine = null;
-        $this->key_digest = null;
-        $this->key_issued_at = null;
+        $this->folder->clear();
+        $this->remote->clear();
+        $this->machine->clear();
+        $this->key_digest->clear();
+        $this->key_issued_at->clear();
         $this->keeps_files = false;
 
         $this->save();
@@ -214,6 +202,31 @@ final class ProjectLink extends ChildModel
         $this->delete();
 
         $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+    }
+
+    /**
+     * When the link's code stops working, as text; none once it waits on no code.
+     *
+     * @return Option<string>
+     */
+    public function codeExpiry(): Option
+    {
+        if (! $this->isWaitingOnCode()) {
+            return None::create();
+        }
+
+        return new Some($this->code_expires_at->toIso8601String());
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Predicates ]----------
@@ -258,20 +271,6 @@ final class ProjectLink extends ChildModel
     public function codeEnd(): int
     {
         return $this->code_expires_at->getTimestamp();
-    }
-
-    /**
-     * When the link's code stops working, as text; none once it waits on no code.
-     *
-     * @return Option<string>
-     */
-    public function codeExpiry(): Option
-    {
-        if (! $this->isWaitingOnCode()) {
-            return None::create();
-        }
-
-        return new Some($this->code_expires_at->toIso8601String());
     }
 
     /**

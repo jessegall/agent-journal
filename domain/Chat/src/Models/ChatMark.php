@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
@@ -117,17 +116,17 @@ final class ChatMark extends RootModel
     {
         return [
             'type' => ChatMarkType::class,
-            'icon' => OptionCast::class,
-            'tool_call_id' => OptionCast::class,
-            'answer_message_id' => OptionCast::class,
+            'icon' => Option::class,
+            'tool_call_id' => Option::class,
+            'answer_message_id' => Option::class,
             'details' => DataCollection::asCast(ChatMarkDetailData::class),
-            'owner' => OptionCast::class,
-            'mark_key' => OptionCast::class,
+            'owner' => Option::class,
+            'mark_key' => Option::class,
             'version' => 'integer',
-            'run_id' => OptionCast::class,
-            'occurrence' => OptionCast::class,
-            'process_id' => OptionCast::class,
-            'snapshot' => OptionCast::class,
+            'run_id' => Option::class,
+            'occurrence' => Option::class,
+            'process_id' => Option::class,
+            'snapshot' => Option::class,
         ];
     }
 
@@ -207,48 +206,6 @@ final class ChatMark extends RootModel
         return $mark;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The inbox of the chat mark.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
-    /**
-     * The answer message of the chat mark.
-     *
-     * @return BelongsTo<Message, $this>
-     */
-    public function answerMessage(): BelongsTo
-    {
-        return $this->belongsTo(Message::class);
-    }
-
-    /**
-     * The process of the chat mark.
-     *
-     * @return BelongsTo<Process, $this>
-     */
-    public function process(): BelongsTo
-    {
-        return $this->belongsTo(Process::class);
-    }
-
-    /**
-     * The tool call the mark shows.
-     *
-     * @return BelongsTo<DriverRunHookCall, $this>
-     */
-    public function toolCall(): BelongsTo
-    {
-        return $this->belongsTo(DriverRunHookCall::class, 'tool_call_id');
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -294,6 +251,84 @@ final class ChatMark extends RootModel
         $this->raise(new ChatMarkDeleted($this->inbox_id, $this->id));
 
         return $deleted;
+    }
+
+    /**
+     * The record the mark gives a place in the chat; none for a mark of anything else.
+     *
+     * @return Option<RecordReference>
+     */
+    public function record(): Option
+    {
+        if ($this->type->isNot(ChatMarkType::Record)) {
+            return None::create();
+        }
+
+        return new Some(RecordReference::fromText($this->subject));
+    }
+
+    /**
+     * What the mark's sealed content is bound to; none for a mark from before marks kept their source.
+     *
+     * @return Option<MarkBinding>
+     */
+    public function binding(): Option
+    {
+        if (! $this->isKeyed()) {
+            return None::create();
+        }
+
+        return new Some(new MarkBinding(
+            $this->owner->get(),
+            $this->mark_key->get(),
+            $this->version,
+            $this->occurrence->get(),
+            $this->actor_id,
+            $this->run_id->get(),
+            $this->inbox_id,
+        ));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the chat mark.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * The answer message of the chat mark.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function answerMessage(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
+    }
+
+    /**
+     * The process of the chat mark.
+     *
+     * @return BelongsTo<Process, $this>
+     */
+    public function process(): BelongsTo
+    {
+        return $this->belongsTo(Process::class);
+    }
+
+    /**
+     * The tool call the mark shows.
+     *
+     * @return BelongsTo<DriverRunHookCall, $this>
+     */
+    public function toolCall(): BelongsTo
+    {
+        return $this->belongsTo(DriverRunHookCall::class, 'tool_call_id');
     }
 
     // ----------[ Predicates ]----------
@@ -354,20 +389,6 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * The record the mark gives a place in the chat; none for a mark of anything else.
-     *
-     * @return Option<RecordReference>
-     */
-    public function record(): Option
-    {
-        if ($this->type->isNot(ChatMarkType::Record)) {
-            return None::create();
-        }
-
-        return new Some(RecordReference::fromText($this->subject));
-    }
-
-    /**
      * The name of the tool the mark shows the use of; none for a refused call and for any other mark.
      *
      * @return Option<string>
@@ -387,28 +408,6 @@ final class ChatMark extends RootModel
     public function shownDetails(): array
     {
         return $this->details->items();
-    }
-
-    /**
-     * What the mark's sealed content is bound to; none for a mark from before marks kept their source.
-     *
-     * @return Option<MarkBinding>
-     */
-    public function binding(): Option
-    {
-        if (! $this->isKeyed()) {
-            return None::create();
-        }
-
-        return new Some(new MarkBinding(
-            $this->owner->get(),
-            $this->mark_key->get(),
-            $this->version,
-            $this->occurrence->get(),
-            $this->actor_id,
-            $this->run_id->get(),
-            $this->inbox_id,
-        ));
     }
 
     /**

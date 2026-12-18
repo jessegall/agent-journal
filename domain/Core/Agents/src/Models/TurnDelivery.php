@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -81,7 +80,7 @@ final class TurnDelivery extends RootModel
             'status' => TurnDeliveryStatus::class,
             'message_ids' => 'array',
             'version' => 'integer',
-            'reason' => OptionCast::class,
+            'reason' => Option::class,
         ];
     }
 
@@ -124,18 +123,6 @@ final class TurnDelivery extends RootModel
         $delivery->save();
 
         return $delivery;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The inbox of the turn delivery.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Mutations ]----------
@@ -201,6 +188,18 @@ final class TurnDelivery extends RootModel
 
             $this->save();
         }
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the turn delivery.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Getters ]----------

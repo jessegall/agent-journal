@@ -55,6 +55,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryReturnWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TestedFallbackRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TrailingNullRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\UnusedParameterRemover;
+use Tools\Refactoring\PHP\Tools\Data\BlankStringWriter;
 use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
@@ -100,7 +101,6 @@ use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
 use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 use Tools\Refactoring\PHP\Tools\Models\CastClassWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorOrderWriter;
-use Tools\Refactoring\PHP\Tools\Models\RelationScopeWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\EnumColumnValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
@@ -111,6 +111,8 @@ use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSetCallWriter;
+use Tools\Refactoring\PHP\Tools\Models\OptionCastNameWriter;
+use Tools\Refactoring\PHP\Tools\Models\OptionClearWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\PrivateStepInliner;
 use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
@@ -118,8 +120,10 @@ use Tools\Refactoring\PHP\Tools\Models\RecordDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 use Tools\Refactoring\PHP\Tools\Models\RelationReadMover;
+use Tools\Refactoring\PHP\Tools\Models\RelationScopeWriter;
 use Tools\Refactoring\PHP\Tools\Models\ScopeStubWriter;
 use Tools\Refactoring\PHP\Tools\Models\SequenceNumberWriter;
+use Tools\Refactoring\PHP\Tools\Models\TimeTextWriter;
 use Tools\Refactoring\PHP\Tools\Models\UnreadLoadRemover;
 use Tools\Refactoring\PHP\Tools\Moves\ClassMover;
 use Tools\Refactoring\PHP\Tools\Moves\ContractTypeWriter;
@@ -266,6 +270,9 @@ final class RefactorToolRegistry
         'api-or-fails' => ApiOrFailWriter::class,
         'constructor-orders' => ConstructorOrderWriter::class,
         'relation-scopes' => RelationScopeWriter::class,
+        'option-cast-names' => OptionCastNameWriter::class,
+        'time-texts' => TimeTextWriter::class,
+        'option-clears' => OptionClearWriter::class,
         'resources-from-models' => ModelResourceWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
         'id-relations' => IdRelationWriter::class,
@@ -276,6 +283,7 @@ final class RefactorToolRegistry
         'data-bases' => DataBaseSwitcher::class,
         'journal-bases' => JournalBaseSwitcher::class,
         'value-from' => ValueFromWriter::class,
+        'blank-strings' => BlankStringWriter::class,
 
         'tests-into-validators' => TestValidatorMover::class,
         'rule-test-sections' => RuleTestSectionWriter::class,

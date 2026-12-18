@@ -58,7 +58,7 @@ abstract class ChildModel extends DomainModel
      */
     abstract public function root(): BelongsTo;
 
-    // ----------[ Queries ]----------
+    // ----------[ Getters ]----------
 
     /**
      * @return mixed

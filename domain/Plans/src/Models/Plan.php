@@ -138,39 +138,6 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         return $plan;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The plan's phases.
-     *
-     * @return HasMany<Phase, $this>
-     */
-    public function phases(): HasMany
-    {
-        return $this->hasMany(Phase::class);
-    }
-
-    /**
-     * The plan's task places across all its phases.
-     *
-     * @return HasMany<PhaseTask, $this>
-     */
-    public function phaseTasks(): HasMany
-    {
-        return $this->hasMany(PhaseTask::class);
-    }
-
-    /**
-     * The place of the task in the plan; nothing for a task the plan does not hold.
-     *
-     * @param  string  $taskId
-     * @return HasMany<PhaseTask, $this>
-     */
-    public function phaseTasksOf(string $taskId): HasMany
-    {
-        return $this->phaseTasks()->forTask($taskId);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -218,6 +185,39 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     public function addPhase(CreatePhaseData $data): Phase
     {
         return $this->createPhase($data);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The plan's phases.
+     *
+     * @return HasMany<Phase, $this>
+     */
+    public function phases(): HasMany
+    {
+        return $this->hasMany(Phase::class);
+    }
+
+    /**
+     * The plan's task places across all its phases.
+     *
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasks(): HasMany
+    {
+        return $this->hasMany(PhaseTask::class);
+    }
+
+    /**
+     * The place of the task in the plan; nothing for a task the plan does not hold.
+     *
+     * @param  string  $taskId
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasksOf(string $taskId): HasMany
+    {
+        return $this->phaseTasks()->forTask($taskId);
     }
 
     // ----------[ Predicates ]----------

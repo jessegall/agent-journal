@@ -46,6 +46,36 @@ final class RelationScopeWriter extends RefactorTool
         '->where(',
     ];
 
+    /**
+     * Names a model or its query builder has already, which a scope cannot take.
+     */
+    private const array TAKEN_NAMES = [
+        'all',
+        'count',
+        'create',
+        'delete',
+        'exists',
+        'fill',
+        'find',
+        'first',
+        'get',
+        'has',
+        'latest',
+        'load',
+        'make',
+        'oldest',
+        'push',
+        'query',
+        'refresh',
+        'replicate',
+        'save',
+        'select',
+        'touch',
+        'update',
+        'value',
+        'with',
+    ];
+
     // ----------[ Steps ]----------
 
     /**
@@ -84,10 +114,17 @@ final class RelationScopeWriter extends RefactorTool
     private static function replaceCondition(CodebaseTree $tree, TreeFile $file, array $relation, MethodCall $condition): void
     {
         $related = $relation['related'];
-        $isWhere = $condition->name instanceof Identifier && $condition->name->toString() === 'where';
+        $conditionName = $condition->name instanceof Identifier ? $condition->name->toString() : '';
+        $isWhere = $conditionName === 'where' || $conditionName === 'whereNotNull';
         $scope = $isWhere ? RelationConditionReader::scopeOf($condition, $relation['method']) : null;
         $model = $tree->classDeclaration($related);
         $line = $condition->name->getStartLine();
+
+        if (str_starts_with($conditionName, 'orderBy')) {
+            self::orderThroughBuilder($file, $condition);
+
+            return;
+        }
 
         if (! $isWhere) {
             return;
@@ -95,6 +132,12 @@ final class RelationScopeWriter extends RefactorTool
 
         if ($scope === null || ! $model instanceof Class_) {
             fwrite(STDERR, "by hand: {$file->path}:{$line}: no scope name follows from this condition\n");
+
+            return;
+        }
+
+        if (in_array($scope['name'], self::TAKEN_NAMES, true)) {
+            fwrite(STDERR, "by hand: {$file->path}:{$line}: {$scope['name']} is a method every model has\n");
 
             return;
         }
@@ -115,6 +158,31 @@ final class RelationScopeWriter extends RefactorTool
 
         $condition->name = new Identifier($scope['name']);
         $condition->args = $arguments;
+
+        $file->markChanged();
+    }
+
+    /**
+     * Writes orderBy('column') as oldest('column') and orderByDesc('column') or orderBy('column', 'desc') as
+     * latest('column'), the builder's own orderings; created_at is their default and is left out.
+     */
+    private static function orderThroughBuilder(TreeFile $file, MethodCall $condition): void
+    {
+        $first = $condition->args[0] ?? null;
+        $direction = $condition->args[1] ?? null;
+        $column = $first instanceof Arg && $first->value instanceof String_ ? $first->value->value : '';
+
+        $isDescending = $condition->name instanceof Identifier && $condition->name->toString() === 'orderByDesc'
+            || ($direction instanceof Arg && $direction->value instanceof String_ && strtolower($direction->value->value) === 'desc');
+
+        if ($column === '') {
+            fwrite(STDERR, "by hand: {$file->path}:{$condition->name->getStartLine()}: the ordering names no column\n");
+
+            return;
+        }
+
+        $condition->name = new Identifier($isDescending ? 'latest' : 'oldest');
+        $condition->args = $column === 'created_at' ? [] : [new Arg(new String_($column))];
 
         $file->markChanged();
     }
@@ -163,6 +231,14 @@ final class RelationScopeWriter extends RefactorTool
 
         $whereArguments = [new Arg(new String_($scope['column']))];
 
+        if ($scope['operator'] === 'not null') {
+            $notNull = new Expression(new MethodCall($query, 'whereNotNull', $whereArguments));
+
+            self::placeScope($tree, $model, $related, $scope['name'], $parameters, $notNull, "Limits the records to those with a {$column}.", $limit);
+
+            return;
+        }
+
         if ($scope['operator'] !== '=') {
             $whereArguments[] = new Arg(new String_('!='));
 
@@ -173,7 +249,25 @@ final class RelationScopeWriter extends RefactorTool
 
         $body = new Expression(new MethodCall($query, 'where', $whereArguments));
 
-        $method = new ClassMethod(new Identifier($scope['name']), [
+        self::placeScope($tree, $model, $related, $scope['name'], $parameters, $body, $summary, $limit);
+    }
+
+    /**
+     * Puts the scope on the related model, with its doc comment and the imports it needs.
+     *
+     * @param  list<Param>  $parameters
+     */
+    private static function placeScope(
+        CodebaseTree $tree,
+        Class_ $model,
+        string $related,
+        string $name,
+        array $parameters,
+        Expression $body,
+        string $summary,
+        Expr $limit,
+    ): void {
+        $method = new ClassMethod(new Identifier($name), [
             'flags' => Modifiers::PROTECTED,
             'params' => $parameters,
             'returnType' => new Identifier('void'),

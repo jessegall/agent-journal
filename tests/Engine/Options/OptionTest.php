@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Options;
 
+use App\Engine\Options\Exceptions\OptionUnbound;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use Illuminate\Database\Eloquent\Model;
+use Override;
 use PhpOption;
 
 #[EngineTest(Option::class)]
@@ -49,5 +52,44 @@ final class OptionTest extends EngineTestCase
         $this->assertTrue(Option::isNone(PhpOption\None::create()));
         $this->assertFalse(Option::isNone(new Some('lamp')));
         $this->assertFalse(Option::isNone(null));
+    }
+
+    public function test_an_option_read_from_a_column_empties_that_column(): void
+    {
+        $shelf = self::shelf();
+
+        $shelf->note = 'Dusty';
+
+        $shelf->note->clear();
+
+        $this->assertNull($shelf->getAttributes()['note']);
+        $this->assertTrue($shelf->note->isEmpty());
+    }
+
+    public function test_an_option_made_anywhere_else_refuses_to_clear(): void
+    {
+        $this->expectException(OptionUnbound::class);
+
+        Option::fromValue('lamp')->clear();
+    }
+
+    /**
+     * A model with one column that casts to Option.
+     */
+    private static function shelf(): Model
+    {
+        return new class extends Model
+        {
+            /**
+             * @return array<string, string>
+             */
+            #[Override]
+            protected function casts(): array
+            {
+                return [
+                    'note' => Option::class,
+                ];
+            }
+        };
     }
 }

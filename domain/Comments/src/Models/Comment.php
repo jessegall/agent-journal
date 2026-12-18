@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
@@ -96,7 +95,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     protected function casts(): array
     {
         return [
-            'replies_to_comment_id' => OptionCast::class,
+            'replies_to_comment_id' => Option::class,
         ];
     }
 
@@ -130,28 +129,6 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         return $comment;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The replies to comment of the comment.
-     *
-     * @return BelongsTo<Comment, $this>
-     */
-    public function repliesToComment(): BelongsTo
-    {
-        return $this->belongsTo(Comment::class);
-    }
-
-    /**
-     * The comments that answer this one.
-     *
-     * @return HasMany<Comment, $this>
-     */
-    public function replies(): HasMany
-    {
-        return $this->hasMany(Comment::class, 'replies_to_comment_id');
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -177,6 +154,28 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $this->raise(new CommentDeleted($this->id, $this->number));
 
         return $deleted;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The replies to comment of the comment.
+     *
+     * @return BelongsTo<Comment, $this>
+     */
+    public function repliesToComment(): BelongsTo
+    {
+        return $this->belongsTo(Comment::class);
+    }
+
+    /**
+     * The comments that answer this one.
+     *
+     * @return HasMany<Comment, $this>
+     */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(Comment::class, 'replies_to_comment_id');
     }
 
     // ----------[ Getters ]----------

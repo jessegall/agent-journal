@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
@@ -91,18 +90,18 @@ final class ToolkitAttempt extends ChildModel
     {
         return [
             'number' => 'integer',
-            'lease_hash' => OptionCast::class,
-            'lease_until' => OptionCast::class,
-            'observed_target' => OptionCast::class,
+            'lease_hash' => Option::class,
+            'lease_until' => Option::class,
+            'observed_target' => Option::class,
             'steps' => 'array',
             'artifact_refs' => 'array',
-            'image_digest' => OptionCast::class,
-            'proof_digest' => OptionCast::class,
+            'image_digest' => Option::class,
+            'proof_digest' => Option::class,
             'status' => BuildStatus::class,
             'dropped_bytes' => 'integer',
             'dropped_lines' => 'integer',
             'started_at' => 'datetime',
-            'ended_at' => OptionCast::class,
+            'ended_at' => Option::class,
         ];
     }
 
@@ -127,17 +126,6 @@ final class ToolkitAttempt extends ChildModel
         return $attempt;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<ToolkitBuild, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(ToolkitBuild::class, 'toolkit_build_id');
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -159,8 +147,8 @@ final class ToolkitAttempt extends ChildModel
     public function interrupt(): void
     {
         $this->status = BuildStatus::Interrupted;
-        $this->ended_at = now()->toIso8601String();
-        $this->lease_until = null;
+        $this->ended_at = now();
+        $this->lease_until->clear();
 
         $this->save();
     }
@@ -176,10 +164,21 @@ final class ToolkitAttempt extends ChildModel
         $this->tail = $output->tail;
         $this->dropped_bytes = $output->droppedBytes;
         $this->dropped_lines = $output->droppedLines;
-        $this->ended_at = now()->toIso8601String();
-        $this->lease_until = null;
+        $this->ended_at = now();
+        $this->lease_until->clear();
 
         $this->save();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<ToolkitBuild, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(ToolkitBuild::class, 'toolkit_build_id');
     }
 
     // ----------[ Predicates ]----------

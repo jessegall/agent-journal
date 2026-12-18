@@ -125,8 +125,6 @@ final class User extends Auth\User implements Actor, EventRaiser
         return (string) parent::getKey();
     }
 
-    // ----------[ Queries ]----------
-
     /**
      * The user an actor is; refused for an actor that is no user.
      */

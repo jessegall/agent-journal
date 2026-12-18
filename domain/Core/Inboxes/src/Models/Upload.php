@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
@@ -127,7 +126,7 @@ final class Upload extends ChildModel implements PreviewableFile
     protected function casts(): array
     {
         return [
-            'message_id' => OptionCast::class,
+            'message_id' => Option::class,
         ];
     }
 
@@ -158,27 +157,6 @@ final class Upload extends ChildModel implements PreviewableFile
         $upload->raise(new UploadCreated($inbox->id, $upload->id));
 
         return $upload;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Inbox, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class, 'inbox_id');
-    }
-
-    /**
-     * The message of the upload.
-     *
-     * @return BelongsTo<Message, $this>
-     */
-    public function message(): BelongsTo
-    {
-        return $this->belongsTo(Message::class);
     }
 
     // ----------[ Mutations ]----------
@@ -223,38 +201,6 @@ final class Upload extends ChildModel implements PreviewableFile
         $this->raise(new UploadDeleted($this->inbox_id, $this->id));
     }
 
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the file lies in the shared folder.
-     */
-    public function isShared(): bool
-    {
-        return str_starts_with($this->stored_path, self::SHARED_FOLDER.'/');
-    }
-
-    /**
-     * Whether the file's copy is still on the uploads disk.
-     */
-    #[Override]
-    public function isStored(): bool
-    {
-        return Storage::disk(self::DISK)->exists($this->stored_path);
-    }
-
-    /**
-     * Whether the file is text, by its MIME type.
-     */
-    #[Override]
-    public function isText(): bool
-    {
-        $hasTextType = str_starts_with($this->mime_type, self::TEXT_MIME_PREFIX);
-
-        return $hasTextType || in_array($this->mime_type, self::TEXT_MIME_TYPES, true);
-    }
-
-    // ----------[ Getters ]----------
-
     /**
      * The file's text, for a text file small enough to read whole; none for any other file.
      *
@@ -298,6 +244,59 @@ final class Upload extends ChildModel implements PreviewableFile
 
         return $this->startOfStoredFile($bytes);
     }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Inbox, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
+    /**
+     * The message of the upload.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function message(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the file lies in the shared folder.
+     */
+    public function isShared(): bool
+    {
+        return str_starts_with($this->stored_path, self::SHARED_FOLDER.'/');
+    }
+
+    /**
+     * Whether the file's copy is still on the uploads disk.
+     */
+    #[Override]
+    public function isStored(): bool
+    {
+        return Storage::disk(self::DISK)->exists($this->stored_path);
+    }
+
+    /**
+     * Whether the file is text, by its MIME type.
+     */
+    #[Override]
+    public function isText(): bool
+    {
+        $hasTextType = str_starts_with($this->mime_type, self::TEXT_MIME_PREFIX);
+
+        return $hasTextType || in_array($this->mime_type, self::TEXT_MIME_TYPES, true);
+    }
+
+    // ----------[ Getters ]----------
 
     /**
      * The stored file as a download under its own name.

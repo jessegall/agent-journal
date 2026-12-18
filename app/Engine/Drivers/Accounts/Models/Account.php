@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -79,9 +78,9 @@ final class Account extends RootModel
     {
         return [
             'provider' => AccountProvider::class,
-            'actor_id' => OptionCast::class,
+            'actor_id' => Option::class,
             'delivery_method' => Option::asCast(DeliveryMethod::class),
-            'usage_week' => OptionCast::class,
+            'usage_week' => Option::class,
             'used_tokens' => 'integer',
         ];
     }

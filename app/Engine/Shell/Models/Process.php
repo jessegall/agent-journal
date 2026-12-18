@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -87,10 +86,10 @@ final class Process extends RootModel
     {
         return [
             'status' => ProcessStatus::class,
-            'output' => OptionCast::class,
-            'name' => OptionCast::class,
-            'exit_code' => OptionCast::class,
-            'working_folder' => OptionCast::class,
+            'output' => Option::class,
+            'name' => Option::class,
+            'exit_code' => Option::class,
+            'working_folder' => Option::class,
             'driver' => DriverCast::class,
         ];
     }

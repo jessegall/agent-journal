@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -67,9 +66,9 @@ final class AccountLogin extends RootModel
         return [
             'provider' => AccountProvider::class,
             'status' => AccountLoginStatus::class,
-            'challenge_url' => OptionCast::class,
-            'challenge_code' => OptionCast::class,
-            'failure' => OptionCast::class,
+            'challenge_url' => Option::class,
+            'challenge_code' => Option::class,
+            'failure' => Option::class,
         ];
     }
 

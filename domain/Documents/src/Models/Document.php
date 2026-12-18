@@ -142,6 +142,39 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
         return $document;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Changes the document by the given values and raises its update event.
+     */
+    public function updateWith(Actor $actor, UpdateDocumentData $data): void
+    {
+        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
+
+        $isTextChanged = $this->isDirty(self::TEXT_COLUMNS);
+
+        $this->save();
+
+        if ($isTextChanged) {
+            $this->createRevision($actor);
+        }
+
+        $this->raise(new DocumentUpdated($this->id, $this->number));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new DocumentDeleted($this->id, $this->number));
+
+        return $deleted;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -178,39 +211,6 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
             'number',
             'created_at',
         ])->limit(self::HISTORY_LINE_MAXIMUM);
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Changes the document by the given values and raises its update event.
-     */
-    public function updateWith(Actor $actor, UpdateDocumentData $data): void
-    {
-        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
-
-        $isTextChanged = $this->isDirty(self::TEXT_COLUMNS);
-
-        $this->save();
-
-        if ($isTextChanged) {
-            $this->createRevision($actor);
-        }
-
-        $this->raise(new DocumentUpdated($this->id, $this->number));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function delete(): bool
-    {
-        $deleted = (bool) parent::delete();
-
-        $this->raise(new DocumentDeleted($this->id, $this->number));
-
-        return $deleted;
     }
 
     // ----------[ Getters ]----------

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
@@ -87,8 +86,8 @@ final class Draft extends RootModel
             'fields' => DataCollection::asCast(DraftFieldData::class),
             'values' => DataCollection::asCast(DraftValueData::class),
             'status' => DialogDraftStatus::class,
-            'refusal' => OptionCast::class,
-            'inbox_id' => OptionCast::class,
+            'refusal' => Option::class,
+            'inbox_id' => Option::class,
         ];
     }
 
@@ -121,18 +120,6 @@ final class Draft extends RootModel
         return $draft;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The inbox of the draft.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -155,6 +142,18 @@ final class Draft extends RootModel
         $this->save();
 
         $this->raise(new DraftUpdated($this->id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the draft.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Getters ]----------

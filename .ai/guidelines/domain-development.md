@@ -137,15 +137,21 @@ code. Read it before writing or changing a domain.
   `isNot`, `isOneOf(...)` and `isNotOneOf(...)`, never `===`, `!==` or `in_array` over its cases. A value that may be
   missing goes to the case: `TaskStatus::Open->is($status)` (`EnumComparisonValidator`,
   `php tools/refactor compare-enums --apply`).
+- A column cast to a date or time is given the time, never a text made from it (`->toIso8601String()`, `->format(...)`)
+  (`TimeTextValidator`, `php tools/refactor time-texts --apply`).
 - A column cast to an enum is given the case, never its value or a literal: `'status' => BuildStatus::Queued` in
   `$attributes`, `$this->status = TaskStatus::Open` (`EnumColumnValueValidator`,
   `php tools/refactor enum-column-values --apply`).
 - A column with a constant default declares it in the model's `$attributes`, never in a migration alone, and `create`
   never sets a column to a fixed value such as `0`, `''` or `false` (`ModelCreateDefaultValidator`,
   `php tools/refactor model-attribute-defaults --apply`).
-- A value not there yet is an `Option`, never null or a blank string: the column casts with `App\Casts\OptionCast`, and
+- A value not there yet is an `Option`, never null or a blank string: the column casts to `Option::class` (or `Option::asCast(Data::class)`), which casts through `App\Casts\OptionCast` (`OptionCastNameValidator`, `php tools/refactor option-cast-names --apply`), and
   the model's Resource keeps the same `Option` property through the same cast.
-- A model column and a value class are given the plain value, or null for none, and the cast makes the `Option`: never
+- No blank string literal stands in the code of the app, the domains or the tools, only in tests, fixtures, language
+  files and config: a text that may be missing is an `Option<string>` defaulting to `new None()`, asked with
+  `isEmpty()` or `isDefined()`, never compared with a blank string (`BlankStringValidator`, `php tools/refactor
+  blank-strings --apply`, which lists what it leaves for a hand fix).
+- A model column and a value class are given the plain value, and an Option column is emptied with `clear()` on the Option it gives (`$this->folder->clear()`), never set to null (`NullColumnValidator`, `php tools/refactor option-clears --apply`); the cast makes the `Option`: never
   `new Some(...)`, `None::create()` or `Option::fromValue(...)` written to a column or handed to `::from()`
   (`WrappedOptionValueValidator`, `php tools/refactor option-values --apply`). An `Option` property of a value class
   takes no cast attribute, as laravel-data casts and sends out every `Option` through `OptionCast`

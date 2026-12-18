@@ -42,8 +42,8 @@ use Tests\Architecture\Validators\Architecture\UndocumentedMutationScan;
 use Tests\Architecture\Validators\CodeStyle\ArrayLineValidator;
 use Tests\Architecture\Validators\CodeStyle\AttributeOrderValidator;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
-use Tests\Architecture\Validators\CodeStyle\CollectionArrayScan;
 use Tests\Architecture\Validators\CodeStyle\ChoiceChainValidator;
+use Tests\Architecture\Validators\CodeStyle\CollectionArrayScan;
 use Tests\Architecture\Validators\CodeStyle\CollectionValuesValidator;
 use Tests\Architecture\Validators\CodeStyle\ComparedValueScan;
 use Tests\Architecture\Validators\CodeStyle\ConstantDocumentationValidator;
@@ -104,6 +104,7 @@ use Tests\Architecture\Validators\CodeStyle\TrailingNullScan;
 use Tests\Architecture\Validators\CodeStyle\UnpackedObjectValidator;
 use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
 use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
+use Tests\Architecture\Validators\Data\BlankStringValidator;
 use Tests\Architecture\Validators\Data\BuildableValueValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
 use Tests\Architecture\Validators\Data\ContextualDataValidator;
@@ -127,7 +128,6 @@ use Tests\Architecture\Validators\Data\WireArrayScan;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\ApiCommandValidator;
 use Tests\Architecture\Validators\Domains\ApiOrFailValidator;
-use Tests\Architecture\Validators\Domains\JoinedCommandValidator;
 use Tests\Architecture\Validators\Domains\AuthenticatedActorValidator;
 use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
 use Tests\Architecture\Validators\Domains\CommandHandlerPairValidator;
@@ -150,6 +150,7 @@ use Tests\Architecture\Validators\Domains\HandlerAssertValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
+use Tests\Architecture\Validators\Domains\JoinedCommandValidator;
 use Tests\Architecture\Validators\Domains\OptionalCoreDomainValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainReturnValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainValidator;
@@ -223,7 +224,6 @@ use Tests\Architecture\Validators\Models\CheckedRecordsValidator;
 use Tests\Architecture\Validators\Models\ChildCreationValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\ConstructorOrderValidator;
-use Tests\Architecture\Validators\Models\RelationConditionValidator;
 use Tests\Architecture\Validators\Models\EnumColumnValueValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
 use Tests\Architecture\Validators\Models\GivenDataValidator;
@@ -248,12 +248,15 @@ use Tests\Architecture\Validators\Models\ModelThrowValidator;
 use Tests\Architecture\Validators\Models\ModelTimestampCastValidator;
 use Tests\Architecture\Validators\Models\ModelWriteScan;
 use Tests\Architecture\Validators\Models\MorphKeyScan;
+use Tests\Architecture\Validators\Models\NullColumnValidator;
+use Tests\Architecture\Validators\Models\OptionCastNameValidator;
 use Tests\Architecture\Validators\Models\OutsideQueryValidator;
 use Tests\Architecture\Validators\Models\PrivateStepValidator;
 use Tests\Architecture\Validators\Models\PruningThroughModelScan;
 use Tests\Architecture\Validators\Models\RawRecordAccess;
 use Tests\Architecture\Validators\Models\RecordDataValidator;
 use Tests\Architecture\Validators\Models\RedundantScopeValidator;
+use Tests\Architecture\Validators\Models\RelationConditionValidator;
 use Tests\Architecture\Validators\Models\RelationIdsValidator;
 use Tests\Architecture\Validators\Models\RelationQueryScan;
 use Tests\Architecture\Validators\Models\ResourceBuildScan;
@@ -261,6 +264,7 @@ use Tests\Architecture\Validators\Models\ScopeIndexValidator;
 use Tests\Architecture\Validators\Models\SequenceNumberValidator;
 use Tests\Architecture\Validators\Models\SiblingChangeValidator;
 use Tests\Architecture\Validators\Models\TableModelValidator;
+use Tests\Architecture\Validators\Models\TimeTextValidator;
 use Tests\Architecture\Validators\Models\WrappedOptionValueValidator;
 use Tests\Architecture\Validators\Pages\BroadPageChangeValidator;
 use Tests\Architecture\Validators\Pages\ChildPageRouteValidator;
@@ -463,10 +467,14 @@ final class CodeValidatorRegistry
         SiblingChangeValidator::class,
         JoinedCastValidator::class,
         OneValueBuildValidator::class,
+        BlankStringValidator::class,
         ApiOrFailValidator::class,
         JoinedCommandValidator::class,
         ConstructorOrderValidator::class,
         RelationConditionValidator::class,
+        OptionCastNameValidator::class,
+        TimeTextValidator::class,
+        NullColumnValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
         CheckedRecordsValidator::class,

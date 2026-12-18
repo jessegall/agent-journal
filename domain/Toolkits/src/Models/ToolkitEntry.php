@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
@@ -114,7 +113,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
             'origin' => EntryOrigin::class,
             'version' => 'integer',
             'definition' => EntryDefinitionData::class,
-            'archived_at' => OptionCast::class,
+            'archived_at' => Option::class,
         ];
     }
 
@@ -138,6 +137,83 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         $entry->raise(new ToolkitEntryCreated($entry->id, $entry->version));
 
         return $entry;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The entry with the review as its next revision; refused for a shipped or archived entry, or a review made from
+     * an older version.
+     *
+     * @param  EntryReview  $review
+     *
+     * @throws ToolkitRefused
+     */
+    public function updateWith(EntryReview $review): void
+    {
+        $this->assertEditable($review);
+
+        $this->version++;
+
+        $this->appendRevision($review);
+
+        $this->raise(new ToolkitEntryUpdated($this->id, $this->version));
+    }
+
+    /**
+     * The shipped entry with the installed release's review as its next revision, offered again if it was cancelled.
+     *
+     * @param  EntryReview  $review
+     *
+     * @throws ToolkitRefused
+     */
+    public function releaseRevision(EntryReview $review): void
+    {
+        $this->assertReleasable($review);
+
+        $this->archived_at->clear();
+        $this->version++;
+
+        $this->appendRevision($review);
+
+        $this->raise(new ToolkitEntryUpdated($this->id, $this->version));
+    }
+
+    /**
+     * Withdraws a shipped entry the installed release no longer ships; saved choices keep the revisions they pinned.
+     *
+     * @throws ToolkitRefused
+     */
+    public function retire(): void
+    {
+        $this->assertShipped();
+        $this->assertAvailable();
+
+        $this->archived_at = now()->toIso8601String();
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new ToolkitEntryArchived($this->id, $this->version));
+    }
+
+    /**
+     * Archives the local entry nothing uses any more; its revisions and every session that ran it stay.
+     *
+     * @param  ArchiveReview  $review
+     *
+     * @throws ToolkitRefused
+     */
+    public function archive(ArchiveReview $review): void
+    {
+        $this->assertArchivable($review);
+
+        $this->archived_at = now()->toIso8601String();
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new ToolkitEntryArchived($this->id, $this->version));
     }
 
     // ----------[ Relations ]----------
@@ -182,83 +258,6 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     public function revisionsNumbered(int $number): HasMany
     {
         return $this->revisions()->where('number', $number);
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * The entry with the review as its next revision; refused for a shipped or archived entry, or a review made from
-     * an older version.
-     *
-     * @param  EntryReview  $review
-     *
-     * @throws ToolkitRefused
-     */
-    public function updateWith(EntryReview $review): void
-    {
-        $this->assertEditable($review);
-
-        $this->version++;
-
-        $this->appendRevision($review);
-
-        $this->raise(new ToolkitEntryUpdated($this->id, $this->version));
-    }
-
-    /**
-     * The shipped entry with the installed release's review as its next revision, offered again if it was cancelled.
-     *
-     * @param  EntryReview  $review
-     *
-     * @throws ToolkitRefused
-     */
-    public function releaseRevision(EntryReview $review): void
-    {
-        $this->assertReleasable($review);
-
-        $this->archived_at = null;
-        $this->version++;
-
-        $this->appendRevision($review);
-
-        $this->raise(new ToolkitEntryUpdated($this->id, $this->version));
-    }
-
-    /**
-     * Withdraws a shipped entry the installed release no longer ships; saved choices keep the revisions they pinned.
-     *
-     * @throws ToolkitRefused
-     */
-    public function retire(): void
-    {
-        $this->assertShipped();
-        $this->assertAvailable();
-
-        $this->archived_at = now()->toIso8601String();
-        $this->version++;
-
-        $this->save();
-
-        $this->raise(new ToolkitEntryArchived($this->id, $this->version));
-    }
-
-    /**
-     * Archives the local entry nothing uses any more; its revisions and every session that ran it stay.
-     *
-     * @param  ArchiveReview  $review
-     *
-     * @throws ToolkitRefused
-     */
-    public function archive(ArchiveReview $review): void
-    {
-        $this->assertArchivable($review);
-
-        $this->archived_at = now()->toIso8601String();
-        $this->version++;
-
-        $this->save();
-
-        $this->raise(new ToolkitEntryArchived($this->id, $this->version));
     }
 
     // ----------[ Predicates ]----------

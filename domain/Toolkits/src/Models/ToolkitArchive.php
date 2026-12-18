@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -71,7 +70,7 @@ final class ToolkitArchive extends RootModel
         return [
             'programs' => 'array',
             'status' => ArchiveStatus::class,
-            'problem' => OptionCast::class,
+            'problem' => Option::class,
         ];
     }
 

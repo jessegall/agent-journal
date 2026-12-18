@@ -65,17 +65,6 @@ final class ProgramImageUse extends ChildModel
         return $use;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<ProgramImage, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(ProgramImage::class, 'program_image_id');
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -86,6 +75,17 @@ final class ProgramImageUse extends ChildModel
         $this->expires_at = $change->expiresAt;
 
         $this->save();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<ProgramImage, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(ProgramImage::class, 'program_image_id');
     }
 
     // ----------[ Getters ]----------

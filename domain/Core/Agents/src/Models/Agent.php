@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
@@ -135,10 +134,10 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
             'driver' => DriverCast::class,
             'model' => DriverModelCast::class,
             'effort' => DriverEffortCast::class,
-            'parent_id' => OptionCast::class,
+            'parent_id' => Option::class,
             'subagent_type' => Option::asCast(SubagentType::class),
-            'origin_subject' => OptionCast::class,
-            'native_key' => OptionCast::class,
+            'origin_subject' => Option::class,
+            'native_key' => Option::class,
         ];
     }
 
@@ -167,79 +166,16 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
 
         $agent = new self();
 
-        $agent->fillFromData($data);
-
         $agent->setActor($actor);
         $agent->setAccount($account);
+
+        $agent->fillFromData($data);
 
         $agent->save();
 
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
         return $agent;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The runs of the agent's actor that have not ended.
-     *
-     * @return HasMany<DriverRun, $this>
-     */
-    public function openRuns(): HasMany
-    {
-        return $this->hasMany(DriverRun::class, 'actor_id', 'actor_id')->notEnded();
-    }
-
-    /**
-     * The files the journal gives the agent, with the version it has in use.
-     *
-     * @return HasOne<AgentPublication, $this>
-     */
-    public function publication(): HasOne
-    {
-        return $this->hasOne(AgentPublication::class, 'actor_id', 'actor_id');
-    }
-
-    /**
-     * The account the agent runs on.
-     *
-     * @return BelongsTo<Account, $this>
-     */
-    public function account(): BelongsTo
-    {
-        return $this->belongsTo(Account::class);
-    }
-
-    /**
-     * The newest subagents of the agent, at most the limit.
-     *
-     * @param  int  $limit
-     * @return HasMany<Agent, $this>
-     */
-    public function newestChildren(int $limit): HasMany
-    {
-        return $this->hasMany(self::class, 'parent_id')->newestNumberFirst()->limit($limit);
-    }
-
-    /**
-     * Every subagent of the agent.
-     *
-     * @return HasMany<Agent, $this>
-     */
-    public function children(): HasMany
-    {
-        return $this->hasMany(self::class, 'parent_id');
-    }
-
-    /**
-     * The parent of the agent.
-     *
-     * @return BelongsTo<Agent, $this>
-     */
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(Agent::class);
     }
 
     // ----------[ Mutations ]----------
@@ -328,6 +264,87 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         return $deleted;
     }
 
+    /**
+     * Why the agent is busy, as the driver of its first open run that keeps it busy says; none while it is idle.
+     *
+     * @return Option<string>
+     */
+    public function busyNotice(): Option
+    {
+        foreach ($this->allOpenRuns() as $run) {
+            $notice = $run->busyNotice();
+
+            if ($notice->isDefined()) {
+                return $notice;
+            }
+        }
+
+        return None::create();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The runs of the agent's actor that have not ended.
+     *
+     * @return HasMany<DriverRun, $this>
+     */
+    public function openRuns(): HasMany
+    {
+        return $this->hasMany(DriverRun::class, 'actor_id', 'actor_id')->notEnded();
+    }
+
+    /**
+     * The files the journal gives the agent, with the version it has in use.
+     *
+     * @return HasOne<AgentPublication, $this>
+     */
+    public function publication(): HasOne
+    {
+        return $this->hasOne(AgentPublication::class, 'actor_id', 'actor_id');
+    }
+
+    /**
+     * The account the agent runs on.
+     *
+     * @return BelongsTo<Account, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class);
+    }
+
+    /**
+     * The newest subagents of the agent, at most the limit.
+     *
+     * @param  int  $limit
+     * @return HasMany<Agent, $this>
+     */
+    public function newestChildren(int $limit): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->newestNumberFirst()->limit($limit);
+    }
+
+    /**
+     * Every subagent of the agent.
+     *
+     * @return HasMany<Agent, $this>
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /**
+     * The parent of the agent.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -355,24 +372,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * Why the agent is busy, as the driver of its first open run that keeps it busy says; none while it is idle.
-     *
-     * @return Option<string>
-     */
-    public function busyNotice(): Option
-    {
-        foreach ($this->allOpenRuns() as $run) {
-            $notice = $run->busyNotice();
-
-            if ($notice->isDefined()) {
-                return $notice;
-            }
-        }
-
-        return None::create();
-    }
 
     /**
      * The name people see: a subagent's name with its number, as subagents of one type share a name.

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeReservation;
@@ -25,13 +24,13 @@ use Domain\Projects\Events\ProjectStorageUnlinked;
 use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectStorageResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One folder or volume that holds files of a project: where it is, which version of it the journal holds, and what the last check
@@ -89,10 +88,10 @@ final class ProjectStorage extends ChildModel
             'type' => StorageType::class,
             'purpose' => VolumePurpose::class,
             'status' => ProjectStorageStatus::class,
-            'free_bytes' => OptionCast::class,
-            'total_bytes' => OptionCast::class,
-            'checked_at' => OptionCast::class,
-            'identity' => OptionCast::class,
+            'free_bytes' => Option::class,
+            'total_bytes' => Option::class,
+            'checked_at' => Option::class,
+            'identity' => Option::class,
             'volume' => Option::asCast(VolumeInspectionData::class),
         ];
     }
@@ -109,23 +108,12 @@ final class ProjectStorage extends ChildModel
         $storage->fillFromData($data);
 
         $storage->project_id = $project->id;
-        $storage->volume = null;
+        $storage->volume->clear();
         $storage->generation = Str::lower((string) Str::ulid());
 
         $storage->save();
 
         return $storage;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Mutations ]----------
@@ -149,10 +137,10 @@ final class ProjectStorage extends ChildModel
         $this->location = $data->location;
         $this->generation = Str::lower((string) Str::ulid());
         $this->status = ProjectStorageStatus::NotChecked;
-        $this->free_bytes = null;
-        $this->total_bytes = null;
-        $this->checked_at = null;
-        $this->identity = null;
+        $this->free_bytes->clear();
+        $this->total_bytes->clear();
+        $this->checked_at->clear();
+        $this->identity->clear();
         $this->note = '';
 
         $this->saveChange($project);
@@ -168,11 +156,11 @@ final class ProjectStorage extends ChildModel
 
         $this->location = $data->folder;
         $this->status = ProjectStorageStatus::NotChecked;
-        $this->identity = null;
+        $this->identity->clear();
         $this->note = '';
-        $this->free_bytes = null;
-        $this->total_bytes = null;
-        $this->checked_at = null;
+        $this->free_bytes->clear();
+        $this->total_bytes->clear();
+        $this->checked_at->clear();
 
         $this->saveChange($project);
     }
@@ -294,6 +282,17 @@ final class ProjectStorage extends ChildModel
         $this->status = ProjectStorageStatus::Ready;
 
         $this->saveChange($project);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Predicates ]----------
@@ -492,6 +491,9 @@ final class ProjectStorage extends ChildModel
 
         $this->raise(new ProjectStorageUpdated($project->id, $project->number));
     }
+
+    // ----------[ Scopes ]----------
+
     /**
      * Limits the records to those whose type is folder.
      *
@@ -502,6 +504,7 @@ final class ProjectStorage extends ChildModel
     {
         $query->where('type', StorageType::Folder);
     }
+
     /**
      * Limits the records to those whose type is volume.
      *
@@ -512,6 +515,7 @@ final class ProjectStorage extends ChildModel
     {
         $query->where('type', StorageType::Volume);
     }
+
     /**
      * Limits the records to those whose status is ready.
      *
@@ -522,6 +526,7 @@ final class ProjectStorage extends ChildModel
     {
         $query->where('status', ProjectStorageStatus::Ready);
     }
+
     /**
      * Limits the records to those whose purpose is repository.
      *
@@ -532,6 +537,7 @@ final class ProjectStorage extends ChildModel
     {
         $query->where('purpose', VolumePurpose::Repository);
     }
+
     /**
      * Limits the records to those whose status is waiting for access.
      *
@@ -542,6 +548,7 @@ final class ProjectStorage extends ChildModel
     {
         $query->where('status', ProjectStorageStatus::WaitingForAccess);
     }
+
     /**
      * Limits the records to those with the location.
      *

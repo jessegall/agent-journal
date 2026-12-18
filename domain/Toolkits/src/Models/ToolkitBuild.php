@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Options\None;
@@ -132,10 +131,10 @@ final class ToolkitBuild extends RootModel
             'target' => 'array',
             'status' => BuildStatus::class,
             'version' => 'integer',
-            'active_attempt' => OptionCast::class,
-            'published_attempt' => OptionCast::class,
+            'active_attempt' => Option::class,
+            'published_attempt' => Option::class,
             'recoveries' => 'integer',
-            'queued_at' => OptionCast::class,
+            'queued_at' => Option::class,
         ];
     }
 
@@ -161,6 +160,34 @@ final class ToolkitBuild extends RootModel
         $build->raise(new ToolkitBuildChanged($build->id, $build->version, $build->status));
 
         return $build;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Takes in what a worker reports: a claim of the queued build starts its next attempt, and the holder of the active
+     * attempt moves it on or ends it; anything from another worker, an older attempt or another release changes nothing.
+     */
+    public function record(AttemptObservation $observed, string $release): void
+    {
+        if ($observed->claims()) {
+            $this->claimIfQueued($observed, $release);
+
+            return;
+        }
+
+        $attempt = $this->firstAttemptsNumbered($observed->number)
+            ->filter(fn (ToolkitAttempt $found): bool => $this->isActive($found) && $found->owns($observed, $release));
+
+        foreach ($attempt as $owned) {
+            if ($observed->continues()) {
+                $this->checkpoint($owned, $observed);
+
+                return;
+            }
+
+            $this->finish($owned, $observed);
+        }
     }
 
     // ----------[ Relations ]----------
@@ -215,34 +242,6 @@ final class ToolkitBuild extends RootModel
     public function probes(): HasMany
     {
         return $this->hasMany(ToolkitProbe::class);
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Takes in what a worker reports: a claim of the queued build starts its next attempt, and the holder of the active
-     * attempt moves it on or ends it; anything from another worker, an older attempt or another release changes nothing.
-     */
-    public function record(AttemptObservation $observed, string $release): void
-    {
-        if ($observed->claims()) {
-            $this->claimIfQueued($observed, $release);
-
-            return;
-        }
-
-        $attempt = $this->firstAttemptsNumbered($observed->number)
-            ->filter(fn (ToolkitAttempt $found): bool => $this->isActive($found) && $found->owns($observed, $release));
-
-        foreach ($attempt as $owned) {
-            if ($observed->continues()) {
-                $this->checkpoint($owned, $observed);
-
-                return;
-            }
-
-            $this->finish($owned, $observed);
-        }
     }
 
     // ----------[ Predicates ]----------
@@ -302,7 +301,7 @@ final class ToolkitBuild extends RootModel
         foreach ($abandoned as $attempt) {
             $attempt->interrupt();
 
-            $this->active_attempt = null;
+            $this->active_attempt->clear();
 
             $canTryAgain = $this->recoveries < self::AUTOMATIC_RECOVERY_LIMIT;
 
@@ -458,8 +457,8 @@ final class ToolkitBuild extends RootModel
     private function queueAgain(): void
     {
         $this->recoveries = 0;
-        $this->active_attempt = null;
-        $this->published_attempt = null;
+        $this->active_attempt->clear();
+        $this->published_attempt->clear();
         $this->availability = 'absent';
         $this->queued_at = now()->toIso8601String();
 
@@ -536,7 +535,7 @@ final class ToolkitBuild extends RootModel
 
         $attempt->finish($outcome, BoundedProgramOutput::endOf($observed->output, self::OUTPUT_BYTE_LIMIT));
 
-        $this->active_attempt = null;
+        $this->active_attempt->clear();
 
         if ($outcome->isUsable()) {
             $this->published_attempt = $attempt->number;
