@@ -83,18 +83,39 @@ final readonly class ScriptTriggerRunner
             return;
         }
 
+        $changes = new StoreChangeRecorder();
+
+        yield from $this->runBlocks($actorId, $source, $occurrence, $delivery, $changes);
+
+        if ($changes->changed() !== []) {
+            yield new AtomicCommandBatch($this->storeCommandsOf($changes));
+        }
+    }
+
+    /**
+     * Runs each block that waits for the source and has the actor in its scope.
+     *
+     * @param  string  $actorId
+     * @param  string|HookType  $source
+     * @param  object  $occurrence
+     * @param  ScriptDelivery  $delivery
+     * @param  StoreChangeRecorder  $changes
+     * @return Generator<mixed, mixed>
+     */
+    private function runBlocks(
+        string $actorId,
+        string|HookType $source,
+        object $occurrence,
+        ScriptDelivery $delivery,
+        StoreChangeRecorder $changes,
+    ): Generator {
         $actor = $this->actors->actorOf($actorId);
         $records = $this->bindings->recordsOf($actor);
-        $changes = new StoreChangeRecorder();
 
         foreach ($this->typeOf($actor) as $type) {
             foreach ($this->registry->triggersFor($source) as $trigger) {
                 $blocks = $this->compiledScripts->blocksOf($trigger->name());
-
-                $chosen = array_filter(
-                    $blocks,
-                    $this->isChosen(?, $records, $trigger, $actor, $type),
-                );
+                $chosen = array_filter($blocks, $this->isChosen(?, $records, $trigger, $actor, $type));
 
                 foreach ($chosen as $cached) {
                     $this->chain->enter($cached->scriptId);
@@ -102,10 +123,6 @@ final readonly class ScriptTriggerRunner
                     yield from $this->runBlock($cached, $trigger, $occurrence, $actor, $type, $delivery, $changes);
                 }
             }
-        }
-
-        if ($changes->changed() !== []) {
-            yield new AtomicCommandBatch($this->storeCommandsOf($changes));
         }
     }
 

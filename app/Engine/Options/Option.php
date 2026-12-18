@@ -7,6 +7,7 @@ namespace App\Engine\Options;
 use ArrayAccess;
 use Override;
 use PhpOption;
+use Traversable;
 
 /**
  * The engine's Option: the library's Option, whose makers give the engine's Some and None, so every Option the
@@ -63,9 +64,7 @@ abstract class Option extends PhpOption\Option
     #[Override]
     public static function fromArraysValue($array, $key)
     {
-        $isReadable = is_array($array) || $array instanceof ArrayAccess;
-
-        if ($key === null || ! $isReadable || ! isset($array[$key])) {
+        if ($key === null || ! isset($array[$key])) {
             return new None();
         }
 
@@ -168,6 +167,14 @@ abstract class Option extends PhpOption\Option
      */
     #[Override]
     abstract public function orElse(PhpOption\Option $else);
+
+    /**
+     * The value alone, or nothing when there is none.
+     *
+     * @return Traversable<int, T>
+     */
+    #[Override]
+    abstract public function getIterator(): Traversable;
 
     /**
      * {@inheritDoc}

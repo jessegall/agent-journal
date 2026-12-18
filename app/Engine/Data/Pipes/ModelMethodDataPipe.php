@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Data\Pipes;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
@@ -39,20 +42,28 @@ final class ModelMethodDataPipe implements DataPipe
         $model = Reflector::of($payload);
 
         foreach ($class->properties as $name => $property) {
-            $isGiven = isset($properties[$name]);
-
-            if ($isGiven || ! $model->hasPublicInstanceMethod($name)) {
-                continue;
-            }
-
-            $method = $model->method($name);
-
-            if ($this->fillsProperty($method, $property)) {
-                $properties[$name] = $method->invokeOn($payload);
+            foreach ($this->methodFor($property, $model) as $method) {
+                $properties[$name] ??= $method->invokeOn($payload);
             }
         }
 
         return $properties;
+    }
+
+    /**
+     * The model's public method that fills the property; none when it has no such method.
+     *
+     * @param  DataProperty  $property
+     * @param  Reflector<Model>  $model
+     * @return Option<ReflectedMethod>
+     */
+    private function methodFor(DataProperty $property, Reflector $model): Option
+    {
+        if (! $model->hasPublicInstanceMethod($property->name)) {
+            return new None();
+        }
+
+        return new Some($model->method($property->name))->filter($this->fillsProperty(?, $property));
     }
 
     /**

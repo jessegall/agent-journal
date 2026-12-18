@@ -16,7 +16,7 @@ final class ActionMarkRegistryTest extends EngineTestCase
 {
     public function test_every_enabled_tool_has_exactly_one_action(): void
     {
-        $tools = $this->app->make(ToolIndex::class)->classes();
+        $tools = array_keys($this->app->make(ToolIndex::class)->owners());
         $actions = $this->app->make(ActionMarkRegistry::class)->actions();
 
         $this->assertSame($tools, array_keys($actions));

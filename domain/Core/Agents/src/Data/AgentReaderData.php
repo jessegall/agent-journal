@@ -43,50 +43,82 @@ final class AgentReaderData extends RecordReaderData
      */
     public static function fromAgent(Agent $agent): RecordReaderData
     {
-        $publication = $agent->findPublication();
-        $numberInUse = $publication->flatMap(self::numberInUseOf(...));
-        $inUse = $numberInUse->map(self::versionLabelOf(...));
-
-        $waiting = $publication->flatMap(
-            static fn (AgentPublication $publication): Option => $publication->waitingNumber($numberInUse),
-        )->map(self::versionLabelOf(...));
-
-        $failure = $publication->flatMap(self::deliveryFailureOf(...))->map(self::failureLabel(...));
-
         $reader = self::titled($agent->name)
             ->withIcon(Icon::Agents)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->withBody(self::bodyOf($agent))
-            ->withSettings(self::settingsOf($agent))
-            ->withFieldWhenSet(__('agents.reader.files_in_use'), $inUse)
-            ->withFieldWhenSet(__('agents.reader.files_waiting'), $waiting)
-            ->withFieldWhenSet(__('agents.reader.delivery'), $failure);
+            ->withSettings(self::settingsOf($agent));
 
-        $family = self::familyLinesOf($agent);
+        return self::withFiles($reader, $agent->findPublication())
+            ->withSectionWhenSet(__('agents.reader.family'), self::familyLinesOf($agent))
+            ->withSectionWhenSet(__('agents.reader.waiting'), self::deliveryLinesOf($agent))
+            ->withSectionWhenSet(__('agents.reader.sessions'), self::sessionLinesOf($agent))
+            ->withSectionWhenSet(__('agents.reader.files'), self::scratchLinesOf($agent));
+    }
 
-        if ($family !== []) {
-            $reader = $reader->withSection(__('agents.reader.family'), $family);
-        }
+    /**
+     * The reader with the version of the instructions and skills the agent uses, the one it waits for and why its delivery
+     * failed, each when there is one.
+     *
+     * @param  RecordReaderData  $reader
+     * @param  Option<AgentPublication>  $publication
+     * @return RecordReaderData
+     */
+    private static function withFiles(RecordReaderData $reader, Option $publication = new None()): RecordReaderData
+    {
+        $numberInUse = $publication->flatMap(self::numberInUseOf(...));
 
+        $numberWaiting = $publication->flatMap(
+            static fn (AgentPublication $publication): Option => $publication->waitingNumber($numberInUse),
+        );
+
+        $failure = $publication->flatMap(self::deliveryFailureOf(...));
+
+        return $reader
+            ->withFieldWhenSet(__('agents.reader.files_in_use'), $numberInUse->map(self::versionLabelOf(...)))
+            ->withFieldWhenSet(__('agents.reader.files_waiting'), $numberWaiting->map(self::versionLabelOf(...)))
+            ->withFieldWhenSet(__('agents.reader.delivery'), $failure->map(self::failureLabel(...)));
+    }
+
+    /**
+     * A line for each delivery of messages the agent did not take yet.
+     *
+     * @param  Agent  $agent
+     * @return list<ReaderLineData>
+     */
+    private static function deliveryLinesOf(Agent $agent): array
+    {
         $deliveries = TurnDelivery::query()->forActorId($agent->actor_id)->unsettled()->get();
 
-        if ($deliveries->isNotEmpty()) {
-            $lines = $deliveries->map(self::deliveryLineOf(...))->values()->all();
-            $reader = $reader->withSection(__('agents.reader.waiting'), $lines);
-        }
+        return array_values(array_map(self::deliveryLineOf(...), $deliveries->all()));
+    }
 
+    /**
+     * A line for each session of the agent, the one it used last first.
+     *
+     * @param  Agent  $agent
+     * @return list<ReaderLineData>
+     */
+    private static function sessionLinesOf(Agent $agent): array
+    {
         $sessions = AgentSession::query()->forActorId($agent->actor_id)->lastUsedFirst()->get();
 
-        if ($sessions->isNotEmpty()) {
-            $lines = $sessions->map(self::sessionLineOf(...))->values()->all();
-            $reader = $reader->withSection(__('agents.reader.sessions'), $lines);
-        }
+        return array_values(array_map(self::sessionLineOf(...), $sessions->all()));
+    }
 
-        foreach (ScratchVolume::query()->forActorId($agent->actor_id)->option() as $scratch) {
-            return $reader->withSection(__('agents.reader.files'), [self::scratchFolderLineOf($scratch)]);
-        }
+    /**
+     * The line of the folder the agent has for itself; none before it has one.
+     *
+     * @param  Agent  $agent
+     * @return list<ReaderLineData>
+     */
+    private static function scratchLinesOf(Agent $agent): array
+    {
+        $scratch = ScratchVolume::query()->forActorId($agent->actor_id)->option();
 
-        return $reader;
+        return [
+            ...$scratch->map(self::scratchFolderLineOf(...)),
+        ];
     }
 
     /**

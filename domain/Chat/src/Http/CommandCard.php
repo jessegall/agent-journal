@@ -44,23 +44,31 @@ final readonly class CommandCard implements RecordCard
     public function cardsOf(array $recordIds): array
     {
         $processes = $this->processes->endsOf($recordIds);
-
-        $runIds = array_map(
-            static fn (ProcessObservation $observation): string => $observation->process->runId,
-            $processes,
-        );
-
-        $runs = DriverRun::query()->findMany($runIds);
-        $runsById = $runs->keyBy('id')->all();
-        $cards = [];
-
+        $runsById = self::runsOf($processes);
         $now = CarbonImmutable::now();
+        $cards = [];
 
         foreach ($processes as $observation) {
             $cards[$observation->process->id] = self::cardOf($observation, $runsById, $now);
         }
 
         return $cards;
+    }
+
+    /**
+     * The driver run of each process, by its id.
+     *
+     * @param  array<array-key, ProcessObservation>  $processes
+     * @return array<string, DriverRun>
+     */
+    private static function runsOf(array $processes): array
+    {
+        $runIds = array_map(
+            static fn (ProcessObservation $observation): string => $observation->process->runId,
+            $processes,
+        );
+
+        return DriverRun::query()->findMany($runIds)->keyBy('id')->all();
     }
 
     /**

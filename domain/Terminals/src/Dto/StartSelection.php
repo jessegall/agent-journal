@@ -9,6 +9,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Terminals\Dto\Builders\StartSelectionBuilder;
 
@@ -134,41 +135,43 @@ final class StartSelection extends JournalDto
      */
     public function values(): array
     {
+        $choices = [
+            'program' => $this->program,
+            'account' => $this->account,
+            'model' => $this->model,
+            'effort' => $this->effort,
+            'folder' => new Some($this->folder),
+            'wake' => $this->wake,
+            'skip' => $this->skip,
+            'name' => $this->name,
+        ];
+
         $values = [];
 
-        foreach ($this->program as $program) {
-            $values['program'] = $program;
-        }
-
-        foreach ($this->account as $account) {
-            $values['account'] = $account;
-        }
-
-        foreach ($this->model as $model) {
-            $values['model'] = $model;
-        }
-
-        foreach ($this->effort as $effort) {
-            $values['effort'] = $effort;
-        }
-
-        $values['folder'] = $this->folder;
-
-        foreach ($this->wake as $wake) {
-            $values['wake'] = $wake;
-        }
-
-        foreach ($this->skip as $skip) {
-            $values['skip'] = $skip;
-        }
-
-        foreach ($this->name as $name) {
-            $values['name'] = $name;
+        foreach ($choices as $name => $choice) {
+            foreach ($choice as $value) {
+                $values[$name] = $value;
+            }
         }
 
         if ($this->isGitRepository) {
             $values['git'] = 'yes';
         }
+
+        return [
+            ...$values,
+            ...$this->tabValues(),
+        ];
+    }
+
+    /**
+     * What was chosen on each tab, under the tab's name.
+     *
+     * @return array<string, string>
+     */
+    private function tabValues(): array
+    {
+        $values = [];
 
         foreach ($this->tabChoices as $tab => $choice) {
             $values[self::TAB_PREFIX.$tab] = $choice;

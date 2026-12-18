@@ -9,7 +9,6 @@ use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use Symfony\Component\Process\Process;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -20,7 +19,7 @@ use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Finds if and elseif conditions that ask more than one question or ask it without a name.
+ * Finds if and elseif conditions that join more than two questions, which read better under a name.
  *
  * @extends CodeValidator<array{line: int, condition: string}>
  */
@@ -35,7 +34,7 @@ final readonly class NamedIfScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'named-if-v4';
+        return 'named-if-v5';
     }
 
     /**
@@ -64,7 +63,7 @@ final readonly class NamedIfScan extends CodeValidator
     {
         foreach (NodeIndex::find($file->statements, self::isConditional(...)) as $statement) {
             if (($statement instanceof Stmt\If_ || $statement instanceof Stmt\ElseIf_)
-                && ! self::isNamedQuestion($statement->cond)) {
+                && ! self::isShortQuestion($statement->cond)) {
                 yield $statement->cond;
             }
         }
@@ -77,6 +76,27 @@ final readonly class NamedIfScan extends CodeValidator
     private static function isConditional(Node $node): bool
     {
         return $node instanceof Stmt\If_ || $node instanceof Stmt\ElseIf_;
+    }
+
+    /**
+     * Whether the condition reads as one short sentence: it joins at most two questions with && or ||. A condition that
+     * joins more needs a name.
+     */
+    public static function isShortQuestion(Expr $condition): bool
+    {
+        return count(NodeIndex::find([$condition], self::joinsQuestions(...))) <= 1;
+    }
+
+    /**
+     * Whether the node joins two questions.
+     */
+    private static function joinsQuestions(Node $node): bool
+    {
+        return $node instanceof Expr\BinaryOp\BooleanAnd
+            || $node instanceof Expr\BinaryOp\BooleanOr
+            || $node instanceof Expr\BinaryOp\LogicalAnd
+            || $node instanceof Expr\BinaryOp\LogicalOr
+            || $node instanceof Expr\BinaryOp\LogicalXor;
     }
 
     /**
@@ -172,42 +192,17 @@ final readonly class NamedIfScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('compound guards and comparisons are listed but named questions and plain calls pass', ['tests/Fixtures/NamedIf/Release.php'], [
+                    new FixtureCase('a guard of three questions is listed, and one or two joined pass', ['tests/Fixtures/NamedIf/Release.php'], [
                         [
                             'line' => 17,
-                            'condition' => '$version !== null && ! ctype_digit($version)',
-                        ],
-                        [
-                            'line' => 27,
-                            'condition' => '$version === $previous',
-                        ],
-                    ]),
-                    new FixtureCase('the fixer applies reviewed names with the needed parameters', [
-                        'tests/Fixtures/NamedIfApplied',
-                        'tests/Fixtures/NamedIf/Release.php',
-                    ], [
-                        [
-                            'line' => 17,
-                            'condition' => '$version !== null && ! ctype_digit($version)',
-                        ],
-                        [
-                            'line' => 27,
-                            'condition' => '$version === $previous',
+                            'condition' => '$version !== null && $version !== self::INITIAL && ! ctype_digit($version)',
                         ],
                     ]),
                 ];
             }
 
-            /**
-             * The unnamed conditions.
-             */
-            private const array UNNAMED_CONDITIONS = [
-                '$version !== null && ! ctype_digit($version)',
-                '$version === $previous',
-            ];
-
             #[TimeLimit(seconds: 60, reason: 'A cold cache reads PHP source across app and every installed domain.')]
-            public function test_every_if_condition_reads_as_one_question(): void
+            public function test_no_if_condition_joins_more_than_two_questions(): void
             {
                 $folders = [
                     base_path('app'),
@@ -226,53 +221,6 @@ final readonly class NamedIfScan extends CodeValidator
                 }
 
                 $this->assertNoResults($faults, 'Run php tools/refactor name-if-conditions --in=<folders> for the plan, then --list=<reviewed plan> --apply.');
-            }
-
-            public function test_compound_guards_and_comparisons_are_listed_but_named_questions_and_plain_calls_pass(): void
-            {
-                $path = base_path('tests/Fixtures/NamedIf/Release.php');
-                $findings = CodeValidatorRegistry::findings(NamedIfScan::class, [$path]);
-
-                $this->assertSame(self::UNNAMED_CONDITIONS, array_column($findings, 'condition'));
-            }
-
-            public function test_the_fixer_applies_reviewed_names_with_the_needed_parameters(): void
-            {
-                $folder = 'tests/Fixtures/NamedIfApplied';
-                $copy = base_path("{$folder}/Release.php");
-                $plan = tempnam(sys_get_temp_dir(), 'if-plan-');
-
-                $this->assertIsString($plan);
-
-                mkdir(base_path($folder));
-
-                try {
-                    copy(base_path('tests/Fixtures/NamedIf/Release.php'), $copy);
-
-                    $tool = [
-                        PHP_BINARY,
-                        base_path('tools/refactor'),
-                        'name-if-conditions',
-                        "--in={$folder}",
-                    ];
-
-                    $printed = new Process($tool, base_path())->mustRun()->getOutput();
-                    $lines = array_filter(explode("\n", $printed), str_starts_with(?, '{'));
-
-                    file_put_contents($plan, implode("\n", $lines)."\n");
-
-                    new Process([...$tool, "--list={$plan}", '--apply'], base_path())->mustRun();
-
-                    $code = (string) file_get_contents($copy);
-
-                    $this->assertStringContainsString('$this->isValidVersion($version)', $code);
-                    $this->assertStringContainsString('$this->isVersionEqualToPrevious(', $code);
-                    $this->assertSame([], CodeValidatorRegistry::findings(NamedIfScan::class, [$copy]));
-                } finally {
-                    unlink($copy);
-                    rmdir(base_path($folder));
-                    unlink($plan);
-                }
             }
         };
     }

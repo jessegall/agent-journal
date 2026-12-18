@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Mcp\Contracts\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Support\IntegrationClient;
@@ -31,6 +32,11 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
     ];
 
     /**
+     * The most characters the words hold.
+     */
+    private const int WORDS_CHARACTER_LIMIT = 100;
+
+    /**
      * How a read is named: the service's key, a dot and the list's key.
      */
     private const string OPERATION = '/\A([a-z][a-z0-9_]{0,31})\.([a-z][a-z0-9_]{0,31})\z/';
@@ -45,22 +51,37 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
      */
     public function handle(Request $request, CurrentActor $current, IntegrationListReader $lists): Response
     {
-        $operation = $request->string('operation')->toString();
-        $typed = trim($request->string('words')->toString());
-        $words = Option::fromText($typed);
-        $isSurplus = array_diff(array_keys($request->all()), self::ARGUMENTS) !== [];
-
-        if ($isSurplus || mb_strlen($typed) > 100 || preg_match(self::OPERATION, $operation, $parts) !== 1) {
-            return Response::error(IntegrationAccountRefused::unavailable()->getMessage());
-        }
-
         try {
-            $items = $lists->read($current->actor(), $parts[1], $parts[2], $words);
+            $items = self::itemsFor($request, $current, $lists);
         } catch (IntegrationAccountRefused $refusal) {
             return Response::error($refusal->getMessage());
         }
 
         return Response::json(['external' => true, 'limit' => IntegrationClient::ITEM_LIMIT, 'items' => $items]);
+    }
+
+    /**
+     * The items of the list the arguments name.
+     *
+     * @param  Request  $request
+     * @param  CurrentActor  $current
+     * @param  IntegrationListReader  $lists
+     * @return list<IntegrationItem>
+     *
+     * @throws IntegrationAccountRefused also for an argument the tool does not take or that is not written as it should be
+     */
+    private static function itemsFor(Request $request, CurrentActor $current, IntegrationListReader $lists): array
+    {
+        $operation = $request->string('operation')->toString();
+        $typed = trim($request->string('words')->toString());
+        $hasSurplus = array_diff(array_keys($request->all()), self::ARGUMENTS) !== [];
+        $isRefused = $hasSurplus || mb_strlen($typed) > self::WORDS_CHARACTER_LIMIT;
+
+        if ($isRefused || preg_match(self::OPERATION, $operation, $parts) !== 1) {
+            throw IntegrationAccountRefused::unavailable();
+        }
+
+        return $lists->read($current->actor(), $parts[1], $parts[2], Option::fromText($typed));
     }
 
     /**

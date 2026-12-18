@@ -49,7 +49,10 @@ final class Redirect extends JournalDto
      */
     public function commandArguments(): array
     {
-        return array_values([$this->target, ...$this->hereDocument->flatMap(self::bodyArgumentOf(...))]);
+        return [
+            $this->target,
+            ...$this->hereDocument->flatMap(self::bodyArgumentOf(...)),
+        ];
     }
 
     /**

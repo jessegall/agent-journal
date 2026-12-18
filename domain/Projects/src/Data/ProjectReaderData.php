@@ -73,12 +73,7 @@ final class ProjectReaderData extends RecordReaderData
         $missing = $project->allStorages()->filter(self::isReconnectable(...))->map(self::reconnectNoticeOf(...));
         $failed = $project->findLastOperation()->filter(self::hasFailed(...))->map(self::failureNoticeOf(...));
 
-        $notices = [
-            ...$missing->values()->all(),
-            ...$failed,
-        ];
-
-        return $reader->withNotices(array_values($notices));
+        return $reader->withNotices([...$missing->values()->all(), ...$failed]);
     }
 
     /**
@@ -164,11 +159,11 @@ final class ProjectReaderData extends RecordReaderData
             $lines[] = self::lineOf($storage, $link, $used);
         }
 
-        $backupLines = array_values([
+        $backupLines = [
             ...$project->findLastOperation()->filter(self::hasFailed(...))->map(self::failedWorkLineOf(...)),
             ...$project->findRunningBackup()->map(self::runningBackupLineOf(...)),
             ...$project->findLastBackup()->map(self::lastBackupLineOf(...)),
-        ]);
+        ];
 
         $withFiles = $reader->withCountedSection(__('projects.reader.files'), $lines);
         $withLastBackup = self::withLastBackupOf($project, $withFiles);

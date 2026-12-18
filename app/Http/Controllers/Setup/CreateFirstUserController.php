@@ -31,9 +31,7 @@ final readonly class CreateFirstUserController
      */
     public function __invoke(CreateFirstUserRequest $request): RedirectResponse
     {
-        if (User::query()->exists()) {
-            throw SetupClosed::firstUserExists();
-        }
+        self::assertNoUserExists();
 
         $session = $request->session();
         $draft = FirstAccountDraftData::fromSession($session);
@@ -42,17 +40,37 @@ final readonly class CreateFirstUserController
             return $this->redirect->route('setup.name');
         }
 
-        $command = new CreateFirstUserCommand(
-            $draft->firstName->get(),
-            $draft->lastName->get(),
-            $draft->email->get(),
-            $request->password(),
-        );
-
-        $this->guard->login($this->commands->dispatch($command));
+        $this->guard->login($this->createUser($draft, $request->password()));
 
         FirstAccountDraftData::forgetIn($session);
 
         return $this->redirect->route('setup.security');
+    }
+
+    /**
+     * Refuses once a user exists.
+     *
+     * @throws SetupClosed
+     */
+    private static function assertNoUserExists(): void
+    {
+        if (User::query()->exists()) {
+            throw SetupClosed::firstUserExists();
+        }
+    }
+
+    /**
+     * Creates the user of the draft with the password.
+     */
+    private function createUser(FirstAccountDraftData $draft, string $password): User
+    {
+        $command = new CreateFirstUserCommand(
+            $draft->firstName->get(),
+            $draft->lastName->get(),
+            $draft->email->get(),
+            $password,
+        );
+
+        return $this->commands->dispatch($command);
     }
 }

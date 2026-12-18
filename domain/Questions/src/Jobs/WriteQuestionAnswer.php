@@ -32,27 +32,34 @@ final readonly class WriteQuestionAnswer implements Job
         $record = RecordReference::to(Question::class, $this->questionId);
 
         foreach ($chat->chatIdShowing($record) as $inboxId) {
-            $answeredBy = $current->actor();
             $memberIds = $inboxes->memberIdsOf($inboxId);
 
-            if (in_array($answeredBy->getKey(), $memberIds, true)) {
+            if (in_array($current->actor()->getKey(), $memberIds, true)) {
                 $chat->writeReply($record, body: self::messageOf($this->number, $this->answer));
 
                 continue;
             }
 
-            $body = __('questions.jobs.write_question_answer.answer_of', [
-                'name' => $answeredBy->name(),
-                'number' => $this->number,
-                'answer' => $this->answer,
-            ]);
-
             foreach ($this->userOf($agents, $memberIds) as $userId) {
-                $current->actingAs($userId, static function () use ($chat, $record, $body): void {
-                    $chat->writeReply($record, $body);
-                });
+                $this->writeAs($userId, $record, $chat, $current);
             }
         }
+    }
+
+    /**
+     * Writes the answer as the user of the chat, naming who gave it.
+     */
+    private function writeAs(string $userId, RecordReference $record, ChatApi $chat, CurrentActor $current): void
+    {
+        $body = __('questions.jobs.write_question_answer.answer_of', [
+            'name' => $current->actor()->name(),
+            'number' => $this->number,
+            'answer' => $this->answer,
+        ]);
+
+        $current->actingAs($userId, static function () use ($chat, $record, $body): void {
+            $chat->writeReply($record, $body);
+        });
     }
 
     /**

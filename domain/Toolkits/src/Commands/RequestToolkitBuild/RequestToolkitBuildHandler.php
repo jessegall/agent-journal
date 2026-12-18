@@ -10,6 +10,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
+use Domain\Toolkits\Data\BuildTargetData;
+use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\BuildRequest;
 use Domain\Toolkits\Images\BuildTargetResolver;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
@@ -47,8 +49,19 @@ final readonly class RequestToolkitBuildHandler extends CommandHandler
             return new None();
         }
 
-        $built = $target->get();
-        $targetDigest = $built->digest();
+        return yield from $this->buildOn($target->get(), $manifest);
+    }
+
+    /**
+     * The build of the toolkits on the target: the one there is, or a new one that runs after the commit.
+     *
+     * @param  BuildTargetData  $target
+     * @param  ToolkitManifestData  $manifest
+     * @return Generator<int, RunToolkitBuild, mixed, Option<ToolkitBuild>>
+     */
+    private function buildOn(BuildTargetData $target, ToolkitManifestData $manifest): Generator
+    {
+        $targetDigest = $target->digest();
         $existing = ToolkitBuild::query()->forSelection($manifest->digest)->forTarget($targetDigest)->option();
 
         if ($existing->isDefined()) {
@@ -58,7 +71,7 @@ final readonly class RequestToolkitBuildHandler extends CommandHandler
         $request = BuildRequest::from([
             'manifest' => $manifest,
             'selectionDigest' => $manifest->digest,
-            'target' => $built,
+            'target' => $target,
             'targetDigest' => $targetDigest,
         ]);
 

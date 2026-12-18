@@ -72,6 +72,10 @@ final class BlockNode extends JournalData
 
         $childUses = array_merge(...$statementUses);
 
-        return array_values([...$this->scope, $this->trigger, ...$childUses]);
+        return [
+            ...$this->scope,
+            $this->trigger,
+            ...$childUses,
+        ];
     }
 }

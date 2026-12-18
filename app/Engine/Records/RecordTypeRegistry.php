@@ -90,11 +90,7 @@ final readonly class RecordTypeRegistry
         }
 
         foreach ($idsByType as $type => $ids) {
-            foreach ($this->findClassOf($type) as $class) {
-                foreach ($class::offeredQuery()->findMany($ids) as $record) {
-                    $records[RecordReference::of($record)->toText()] = $record;
-                }
-            }
+            $records += $this->recordsOfType($type, $ids);
         }
 
         $found = array_map(
@@ -103,6 +99,26 @@ final readonly class RecordTypeRegistry
         );
 
         return array_values(array_filter($found));
+    }
+
+    /**
+     * The records of one type with the ids, each by its reference as text; none for a type no domain offers.
+     *
+     * @param  string  $type
+     * @param  list<string>  $ids
+     * @return array<string, RootModel>
+     */
+    private function recordsOfType(string $type, array $ids): array
+    {
+        $records = [];
+
+        foreach ($this->findClassOf($type) as $class) {
+            foreach ($class::offeredQuery()->findMany($ids) as $record) {
+                $records[RecordReference::of($record)->toText()] = $record;
+            }
+        }
+
+        return $records;
     }
 
     /**

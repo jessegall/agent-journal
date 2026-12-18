@@ -14,7 +14,7 @@ final class Release
             return false;
         }
 
-        if ($version !== null && ! ctype_digit($version)) {
+        if ($version !== null && $version !== self::INITIAL && ! ctype_digit($version)) {
             return false;
         }
 

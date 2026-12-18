@@ -18,8 +18,7 @@ final class ProjectListItemData extends ListPageItemData
      */
     public static function fromProject(Project $project): ListPageItemData
     {
-        $href = route('projects.show', $project->id);
-        $item = self::of($project->id, $project->name, Icon::Project, $href);
+        $item = self::of($project->id, $project->name, Icon::Project, route('projects.show', $project->id));
 
         foreach ($project->folderLocation() as $location) {
             $item = $item->withLine($location);

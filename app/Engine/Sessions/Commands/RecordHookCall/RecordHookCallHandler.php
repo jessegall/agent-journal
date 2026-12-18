@@ -34,15 +34,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
-        $isSensitive = $this->sensitiveTools->isSensitive($command->call);
-
-        $observed = ObservedHookCall::from([
-            'call' => $command->call,
-            'response' => $command->response,
-            'isSensitive' => $isSensitive,
-        ]);
-
-        $hookCall = $run->listen($observed);
+        $hookCall = $run->listen($this->observedCallOf($command));
         $shells = $hookCall->startedShell($command->call)->filter($run->isActive(...));
 
         foreach ($shells as $shell) {
@@ -56,6 +48,18 @@ final readonly class RecordHookCallHandler extends CommandHandler
         }
 
         return $hookCall;
+    }
+
+    /**
+     * The hook call with the answer it got, and whether its tool may hold a secret.
+     */
+    private function observedCallOf(RecordHookCallCommand $command): ObservedHookCall
+    {
+        return ObservedHookCall::from([
+            'call' => $command->call,
+            'response' => $command->response,
+            'isSensitive' => $this->sensitiveTools->isSensitive($command->call),
+        ]);
     }
 
     /**

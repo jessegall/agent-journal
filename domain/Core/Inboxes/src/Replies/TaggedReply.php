@@ -42,24 +42,46 @@ final readonly class TaggedReply
      */
     public function partsOf(string $words): TaggedReplyParts
     {
-        $leadPieces = [];
-        $replies = [];
+        $pieces = $this->piecesOf($words);
+        $first = array_find_key($pieces, $this->opensWithCommand(...)) ?? count($pieces);
 
-        foreach ($this->piecesOf($words) as $piece) {
-            $reply = $this->read($piece);
-
-            if ($reply->isDefined()) {
-                $replies[] = $reply->get();
-            } elseif ($replies === []) {
-                $leadPieces[] = $piece;
-            } else {
-                $replies[] = array_pop($replies)->followedBy($piece);
-            }
-        }
-
-        $lead = implode($leadPieces);
+        $lead = implode(array_slice($pieces, 0, $first));
+        $replies = $this->repliesIn(array_slice($pieces, $first));
 
         return TaggedReplyParts::from(['lead' => $lead, 'replies' => $replies]);
+    }
+
+    /**
+     * Whether the piece opens with a command.
+     */
+    private function opensWithCommand(string $piece): bool
+    {
+        return $this->read($piece)->isDefined();
+    }
+
+    /**
+     * Each answer in the pieces, the first of which opens with a command; a piece without one belongs to the answer before it.
+     *
+     * @param  list<string>  $pieces
+     * @return list<TaggedReplyWords>
+     */
+    private function repliesIn(array $pieces): array
+    {
+        $replies = [];
+
+        foreach ($pieces as $piece) {
+            $reply = $this->read($piece);
+
+            if ($reply->isEmpty()) {
+                $replies[] = array_pop($replies)->followedBy($piece);
+
+                continue;
+            }
+
+            $replies[] = $reply->get();
+        }
+
+        return $replies;
     }
 
     /**
@@ -70,13 +92,9 @@ final readonly class TaggedReply
      */
     public function read(string $words): Option
     {
-        if (! str_starts_with($words, self::OPENING)) {
-            return None::create();
-        }
-
         $close = strpos($words, ']');
 
-        if ($close === false) {
+        if ($close === false || ! str_starts_with($words, self::OPENING)) {
             return None::create();
         }
 
@@ -99,9 +117,9 @@ final readonly class TaggedReply
 
         foreach (explode(',', $text) as $pair) {
             $parts = explode('=', $pair, 2);
-            $isPair = count($parts) === 2;
+            $isParameter = count($parts) === 2 && in_array($parts[0], ['inbox', 'message'], true);
 
-            if (! $isPair || ! in_array($parts[0], ['inbox', 'message'], true) || isset($values[$parts[0]])) {
+            if (! $isParameter || isset($values[$parts[0]])) {
                 return None::create();
             }
 
@@ -146,12 +164,14 @@ final readonly class TaggedReply
      */
     private function replyOf(array $values, string $rest, string $words): Option
     {
-        $isInbox = preg_match(self::INBOX_PATTERN, $values['inbox']) === 1;
-        $isNumber = preg_match(self::NUMBER_PATTERN, $values['message']) === 1;
+        $namesMessage = preg_match(self::INBOX_PATTERN, $values['inbox']) === 1
+            && preg_match(self::NUMBER_PATTERN, $values['message']) === 1;
+
         $isSeparated = str_starts_with($rest, ' ') || str_starts_with($rest, "\n");
         $body = substr($rest, 1);
+        $hasAnswer = $isSeparated && Option::fromText(trim($body))->isDefined();
 
-        if (! $isInbox || ! $isNumber || ! $isSeparated || Option::fromText(trim($body))->isEmpty()) {
+        if (! $namesMessage || ! $hasAnswer) {
             return None::create();
         }
 

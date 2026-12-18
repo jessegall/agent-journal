@@ -56,8 +56,7 @@ final readonly class ImageResolver implements PageResolver
         $profile = $this->request->record();
         $selection = $profile->findToolkitSelection();
         $image = $this->images->imageOf($selection);
-        $agentActorIds = $profile->agentActorIds();
-        $keeping = $this->sessions->countOnImages($agentActorIds);
+        $keeping = $this->sessions->countOnImages($profile->agentActorIds());
         $version = $selection->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0);
 
         $appliedVersion = $selection->map(

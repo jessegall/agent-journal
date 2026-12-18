@@ -98,6 +98,6 @@ final class JournalServer extends Server
      */
     private static function toolClasses(): array
     {
-        return Container::getInstance()->make(ToolIndex::class)->classes();
+        return array_keys(Container::getInstance()->make(ToolIndex::class)->owners());
     }
 }

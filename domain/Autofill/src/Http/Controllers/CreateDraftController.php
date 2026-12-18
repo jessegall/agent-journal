@@ -61,7 +61,7 @@ final readonly class CreateDraftController
      * @param  Option<string>  $chatId
      * @return Option<DrafterChatData>
      */
-    private function newChatUnless(Option $chatId): Option
+    private function newChatUnless(Option $chatId = new None()): Option
     {
         if ($chatId->isDefined()) {
             return new None();

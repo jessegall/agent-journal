@@ -55,23 +55,35 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
             return parent::handle($request, $next);
         }
 
+        $this->waitForUpdate();
+
+        if ($this->app->maintenanceMode()->active() && $this->hold->isHandedOver()) {
+            return $this->sendBack($request);
+        }
+
+        return parent::handle($request, $next);
+    }
+
+    /**
+     * Waits until the app is back, the new version takes the requests over, or the request may wait no longer.
+     */
+    private function waitForUpdate(): void
+    {
         $waited = 0;
 
-        while ($this->app->maintenanceMode()->active()) {
-            if ($this->hold->isHandedOver()) {
-                return $this->sendBack($request);
-            }
-
-            if ($waited >= $this->waitLimit()) {
-                return parent::handle($request, $next);
-            }
-
+        while ($this->isHeld($waited)) {
             Sleep::for(self::LOOK_INTERVAL)->milliseconds();
 
             $waited += self::LOOK_INTERVAL;
         }
+    }
 
-        return $next($request);
+    /**
+     * Whether a request that waited so many milliseconds waits on.
+     */
+    private function isHeld(int $waited): bool
+    {
+        return $waited < $this->waitLimit() && $this->app->maintenanceMode()->active() && ! $this->hold->isHandedOver();
     }
 
     /**

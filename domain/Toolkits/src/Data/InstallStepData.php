@@ -13,6 +13,7 @@ use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Illuminate\Support\Str;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -125,17 +126,30 @@ final class InstallStepData extends JournalData implements EntryDefinition
             throw ToolkitRefused::notRelocatable();
         }
 
-        $inputs = $this->inputs;
         $fromFolder = self::PROGRAMS_FOLDER."/{$fromKey}/";
         $toFolder = self::PROGRAMS_FOLDER."/{$toKey}/";
 
+        return self::from([...$this->toArray(), 'inputs' => $this->inputsMoved($fromFolder, $toFolder)]);
+    }
+
+    /**
+     * The inputs with each path below the one folder below the other.
+     *
+     * @param  string  $fromFolder
+     * @param  string  $toFolder
+     * @return array<string, mixed>
+     */
+    private function inputsMoved(string $fromFolder, string $toFolder): array
+    {
+        $inputs = $this->inputs;
+
         array_walk_recursive($inputs, static function (mixed &$value) use ($fromFolder, $toFolder): void {
-            if (is_string($value) && str_starts_with($value, $fromFolder)) {
-                $value = $toFolder.substr($value, strlen($fromFolder));
+            if (is_string($value)) {
+                $value = Str::replaceStart($fromFolder, $toFolder, $value);
             }
         });
 
-        return self::from([...$this->toArray(), 'inputs' => $inputs]);
+        return $inputs;
     }
 
     /**

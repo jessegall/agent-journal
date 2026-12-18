@@ -47,8 +47,7 @@ abstract class CommandTool extends JournalTool
     final public function handle(Request $request, CommandBus $commands, CurrentRun $run, Dispatcher $events): Response
     {
         try {
-            $command = $this->commandFor($request);
-            $result = $commands->dispatch($command);
+            $result = $commands->dispatch($this->commandFor($request));
         } catch (DomainRefusal $refusal) {
             foreach ($run->origin() as $origin) {
                 $events->dispatch(new ToolRefused($this->name(), $origin, $refusal->getMessage()));

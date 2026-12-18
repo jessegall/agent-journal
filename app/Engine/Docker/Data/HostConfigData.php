@@ -95,43 +95,78 @@ final class HostConfigData extends JournalData
      */
     public static function fromStart(ContainerStart $start): self
     {
-        $config = [
+        return self::from([
             'hasInit' => true,
             'extraHosts' => $start->hostEntries(),
             'mounts' => $start->mounts,
-        ];
+            'logConfig' => $start->hasBoundedLogs ? self::BOUNDED_LOG : Optional::create(),
+            'groups' => $start->groups === [] ? Optional::create() : $start->groups,
+            ...self::limitsOf($start),
+            ...self::networkOf($start),
+            ...self::daemonAccessOf($start),
+        ]);
+    }
 
-        if ($start->limit !== null) {
-            $config['nanoCpus'] = $start->limit->nanoCpus;
-            $config['memoryBytes'] = $start->limit->memoryBytes;
+    /**
+     * How much of the processors and the memory the container may use; nothing without a limit.
+     *
+     * @param  ContainerStart  $start
+     * @return array<string, int>
+     */
+    private static function limitsOf(ContainerStart $start): array
+    {
+        if ($start->limit === null) {
+            return [];
+        }
+
+        return [
+            'nanoCpus' => $start->limit->nanoCpus,
+            'memoryBytes' => $start->limit->memoryBytes,
+        ];
+    }
+
+    /**
+     * The network the container is in: that of another container, none at all, or Docker's own choice.
+     *
+     * @param  ContainerStart  $start
+     * @return array<string, string>
+     */
+    private static function networkOf(ContainerStart $start): array
+    {
+        if ($start->networkOf !== null) {
+            return [
+                'networkMode' => "container:{$start->networkOf}",
+            ];
         }
 
         if ($start->isOffline) {
-            $config['networkMode'] = self::NO_NETWORK;
-        }
-
-        if ($start->hasBoundedLogs) {
-            $config['logConfig'] = self::BOUNDED_LOG;
-        }
-
-        if ($start->runsDocker) {
-            $config['devices'] = [
-                self::TUN_DEVICE,
+            return [
+                'networkMode' => self::NO_NETWORK,
             ];
-
-            $config['securityOptions'] = self::DOCKER_DAEMON_SECURITY;
-            $config['maskedPaths'] = [];
-            $config['readOnlyPaths'] = [];
         }
 
-        if ($start->networkOf !== null) {
-            $config['networkMode'] = "container:{$start->networkOf}";
+        return [];
+    }
+
+    /**
+     * What a container that runs a rootless Docker daemon gets beside the others; nothing for any other container.
+     *
+     * @param  ContainerStart  $start
+     * @return array<string, array<mixed>>
+     */
+    private static function daemonAccessOf(ContainerStart $start): array
+    {
+        if (! $start->runsDocker) {
+            return [];
         }
 
-        if ($start->groups !== []) {
-            $config['groups'] = $start->groups;
-        }
-
-        return self::from($config);
+        return [
+            'devices' => [
+                self::TUN_DEVICE,
+            ],
+            'securityOptions' => self::DOCKER_DAEMON_SECURITY,
+            'maskedPaths' => [],
+            'readOnlyPaths' => [],
+        ];
     }
 }

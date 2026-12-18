@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Catalog;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\CatalogueChange;
 use Domain\Toolkits\Dto\ShippedEntry;
@@ -60,32 +61,60 @@ final readonly class InstalledCatalogueReader
             $definition = $shipped->pinnedTo($versions);
             $previous = ToolkitEntry::query()->withKeys([$shipped->key])->option();
 
-            $unchanged = $previous->filter(
+            $isUnchanged = $previous->filter(
                 static fn (ToolkitEntry $entry): bool => $entry->holdsRelease($definition, $shipped->name),
-            );
+            )->isDefined();
 
-            foreach ($unchanged as $entry) {
-                $versions[$shipped->key] = $entry->version;
+            $versions[$shipped->key] = self::versionAfter($isUnchanged, $previous);
 
-                continue 2;
+            if (! $isUnchanged) {
+                yield $this->changeOf($shipped, $definition, $versions[$shipped->key], $previous);
             }
-
-            $this->assertNotLocal($previous);
-
-            $version = $previous->map(static fn (ToolkitEntry $entry): int => $entry->version + 1)->getOrElse(1);
-
-            $candidate = FrozenEntryData::at(
-                $shipped->key,
-                $version,
-                $shipped->name,
-                EntryOrigin::Shipped,
-                $definition,
-            );
-
-            $versions[$shipped->key] = $version;
-
-            yield CatalogueChange::from(['previous' => $previous, 'review' => $this->reviewer->shipped($candidate)]);
         }
+    }
+
+    /**
+     * The version the entry has once the release is installed: the next one when it changes, 1 for a new entry.
+     *
+     * @param  bool  $isUnchanged
+     * @param  Option<ToolkitEntry>  $previous
+     * @return int
+     */
+    private static function versionAfter(bool $isUnchanged, Option $previous = new None()): int
+    {
+        $version = $previous->map(static fn (ToolkitEntry $entry): int => $entry->version)->getOrElse(0);
+
+        return $isUnchanged ? $version : $version + 1;
+    }
+
+    /**
+     * The review of the shipped entry at its new version; refused when a local entry holds its key.
+     *
+     * @param  ShippedEntry  $shipped
+     * @param  EntryDefinitionData  $definition
+     * @param  int  $version
+     * @param  Option<ToolkitEntry>  $previous
+     * @return CatalogueChange
+     *
+     * @throws ToolkitRefused
+     */
+    private function changeOf(
+        ShippedEntry $shipped,
+        EntryDefinitionData $definition,
+        int $version,
+        Option $previous = new None(),
+    ): CatalogueChange {
+        $this->assertNotLocal($previous);
+
+        $candidate = FrozenEntryData::at(
+            $shipped->key,
+            $version,
+            $shipped->name,
+            EntryOrigin::Shipped,
+            $definition,
+        );
+
+        return CatalogueChange::from(['previous' => $previous, 'review' => $this->reviewer->shipped($candidate)]);
     }
 
     /**

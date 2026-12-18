@@ -138,6 +138,20 @@ final class EngineServiceProvider extends ServiceProvider
     ];
 
     /**
+     * The class that fills each contract of an engine part.
+     *
+     * @var array<class-string, class-string>
+     */
+    public array $bindings = [
+        Settings\Contracts\InstallationId::class => Settings\InstallationId::class,
+        Docker\Contracts\VolumeDiskReader::class => Docker\VolumeDiskReader::class,
+        Http\Contracts\DnsHostResolver::class => Http\DnsHostResolver::class,
+        Http\Contracts\InstallationAddress::class => Http\InstallationAddress::class,
+        Http\Contracts\PrivateHttpClient::class => Http\PrivateHttpClient::class,
+        Sessions\Contracts\ProgramImageResolver::class => Sessions\ProgramImageResolver::class,
+    ];
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -146,13 +160,6 @@ final class EngineServiceProvider extends ServiceProvider
         $this->registerDomains();
         $this->registerReflection();
         $this->registerBus();
-
-        $this->app->bind(Settings\Contracts\InstallationId::class, Settings\InstallationId::class);
-        $this->app->bind(Docker\Contracts\VolumeDiskReader::class, Docker\VolumeDiskReader::class);
-        $this->app->bind(Http\Contracts\DnsHostResolver::class, Http\DnsHostResolver::class);
-        $this->app->bind(Http\Contracts\InstallationAddress::class, Http\InstallationAddress::class);
-        $this->app->bind(Http\Contracts\PrivateHttpClient::class, Http\PrivateHttpClient::class);
-        $this->app->bind(Sessions\Contracts\ProgramImageResolver::class, Sessions\ProgramImageResolver::class);
     }
 
     /**
@@ -171,18 +178,31 @@ final class EngineServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($installable->migrations());
         }
 
+        foreach ($domains->domains() as $domain) {
+            $this->bootDomain($domain, $events);
+        }
+
+        Relation::enforceMorphMap(self::recordTypesOf($domains));
+    }
+
+    /**
+     * The record types of every running domain, each name with its class.
+     *
+     * @param  DomainRegistry  $domains
+     * @return array<string, class-string<RootModel>>
+     */
+    private static function recordTypesOf(DomainRegistry $domains): array
+    {
         $recordTypes = [];
 
         foreach ($domains->domains() as $domain) {
-            $this->bootDomain($domain, $events);
-
             $recordTypes = [
                 ...$recordTypes,
                 ...$domain->recordTypes(),
             ];
         }
 
-        Relation::enforceMorphMap($recordTypes);
+        return $recordTypes;
     }
 
     /**

@@ -32,10 +32,7 @@ final class ReadUploadTool extends JournalTool
      */
     public function handle(Request $request): Response
     {
-        $inboxId = $request->string('inbox')->toString();
-        $uploadId = $request->string('upload')->toString();
-        $inbox = Inbox::query()->findOrFail($inboxId);
-        $upload = $inbox->getUpload($uploadId);
+        $upload = self::uploadOf($request);
 
         foreach ($upload->readableText() as $text) {
             return Response::text($text);
@@ -48,6 +45,17 @@ final class ReadUploadTool extends JournalTool
         $refusal = __('inboxes.mcp.tools.read_upload.unreadable', ['mime_type' => $upload->mime_type]);
 
         return Response::error($refusal);
+    }
+
+    /**
+     * The file the arguments name, in the inbox they name.
+     */
+    private static function uploadOf(Request $request): Upload
+    {
+        $inbox = Inbox::query()->findOrFail($request->string('inbox')->toString());
+        $uploadId = $request->string('upload')->toString();
+
+        return $inbox->getUpload($uploadId);
     }
 
     /**

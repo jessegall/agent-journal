@@ -9,9 +9,11 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\IntegrationToolData;
 use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\IntegrationListReader;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -37,24 +39,46 @@ final readonly class IntegrationListResolver implements PageResolver
     public function resolve(): RecordReaderData
     {
         $account = $this->request->record();
+        $service = $this->shownServiceOf($account);
+        $tool = $service->tool($this->request->listKey());
+        $accountHref = route('integrations.show', $account->id);
+        $back = ReaderLineData::linkingTo($service->name, $account->connectedLogin(), $accountHref);
+
+        $reader = RecordReaderData::titled($tool->label())->withIcon($service->icon())
+            ->withSection(__('integrations.lists.account'), [$back]);
+
+        return $this->withItems($reader, $account, $tool);
+    }
+
+    /**
+     * The service of the viewer's own account, when its pages show the list.
+     *
+     * @param  IntegrationAccount  $account
+     * @return IntegrationManifestData
+     *
+     * @throws NotFoundHttpException
+     */
+    private function shownServiceOf(IntegrationAccount $account): IntegrationManifestData
+    {
         $key = $this->request->listKey();
-        $isOwn = $account->actor_id === $this->current->actor()->getKey();
 
-        $service = $account->approvedService()
-            ->filter(static fn (IntegrationManifestData $found): bool => $found->showsList($key));
-
-        if (! $isOwn || $service->isEmpty()) {
+        if ($account->actor_id !== $this->current->actor()->getKey()) {
             throw new NotFoundHttpException();
         }
 
-        $offered = $service->get();
-        $tool = $offered->tool($key);
-        $accountHref = route('integrations.show', $account->id);
-        $back = ReaderLineData::linkingTo($offered->name, $account->connectedLogin(), $accountHref);
+        return $account->approvedService()
+            ->filter(static fn (IntegrationManifestData $service): bool => $service->showsList($key))
+            ->getOrThrow(new NotFoundHttpException());
+    }
 
-        $reader = RecordReaderData::titled($tool->label())->withIcon($offered->icon())
-            ->withSection(__('integrations.lists.account'), [$back]);
-
+    /**
+     * The reader with the first items of the list, or with what keeps it from being read.
+     */
+    private function withItems(
+        RecordReaderData $reader,
+        IntegrationAccount $account,
+        IntegrationToolData $tool,
+    ): RecordReaderData {
         try {
             $items = $this->lists->itemsOf($account, $tool);
         } catch (IntegrationAccountRefused $refusal) {

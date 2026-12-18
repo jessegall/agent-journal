@@ -43,9 +43,7 @@ final readonly class WakeTerminalProgramController
         $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
 
         if ($reply->decision->is(HookDecision::Stop)) {
-            $headers = [self::DELIVERY_METHOD_HEADER => self::INTERRUPT_WAY];
-
-            return new Response(status: Response::HTTP_OK, headers: $headers);
+            return self::interruptReply();
         }
 
         foreach ($reply->context as $line) {
@@ -53,6 +51,14 @@ final readonly class WakeTerminalProgramController
         }
 
         return new Response(status: Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * No line, with the way that interrupts the program's turn.
+     */
+    private static function interruptReply(): Response
+    {
+        return new Response(status: Response::HTTP_OK, headers: [self::DELIVERY_METHOD_HEADER => self::INTERRUPT_WAY]);
     }
 
     /**

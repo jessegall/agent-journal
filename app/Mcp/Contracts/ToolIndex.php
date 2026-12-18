@@ -18,11 +18,12 @@ interface ToolIndex
     public const string ENGINE = 'engine';
 
     /**
-     * Every tool class, the engine's first and then each domain's in its own order.
+     * Who declares each tool class: the engine, or the class of its domain; the engine's tools first and then each
+     * domain's in its own order.
      *
-     * @return list<class-string<Tool>>
+     * @return array<class-string<Tool>, string>
      */
-    public function classes(): array;
+    public function owners(): array;
 
     /**
      * The tool class an agent calls by the name; none for a name the journal does not know.
@@ -31,9 +32,4 @@ interface ToolIndex
      * @return Option<class-string<Tool>>
      */
     public function classNamed(string $name): Option;
-
-    /**
-     * Who declares the tool class: the engine, or the class of its domain.
-     */
-    public function ownerOf(string $class): string;
 }

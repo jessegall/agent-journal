@@ -58,19 +58,16 @@ final class ReportedContainer extends JournalDto
             return None::create();
         }
 
-        $name = ltrim($fields[0], '/');
-        $number = (int) $fields[2];
-        $restarts = (int) $fields[6];
-        $health = Option::fromText($fields[4]);
+        [$name, $service, $number, $state, $health, $startedAt, $restarts] = $fields;
 
         $container = new self(
-            $name,
-            $fields[1],
-            $number,
-            $fields[3],
-            $fields[5],
-            $restarts,
-            $health,
+            ltrim($name, '/'),
+            $service,
+            (int) $number,
+            $state,
+            $startedAt,
+            (int) $restarts,
+            Option::fromText($health),
         );
 
         return new Some($container);

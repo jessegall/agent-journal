@@ -77,30 +77,11 @@ final readonly class DockerClient
      */
     public function buildSteps(DockerImage $image, CarbonImmutable $deadline): Generator
     {
-        $query = [
-            't' => $image->name(),
-            'dockerfile' => $image->dockerfileName(),
-        ];
-
         $scratch = storage_path('framework/docker-contexts/'.Str::ulid());
-        $seconds = max(1, (int) ceil(CarbonImmutable::now()->diffInSeconds($deadline)));
 
         try {
-            $context = $this->contextIn($image->contextFolder(), $scratch);
-
-            $response = $this->endpoint()
-                ->timeout($seconds)
-                ->sink("{$scratch}/answer.jsonl")
-                ->withQueryParameters($query)
-                ->withBody($context, 'application/x-tar')
-                ->post('build')
-                ->throw();
-
-            $response = $response->toPsrResponse()->getBody();
-
-            $response->rewind();
-
-            $lines = new BuildLineReader($response, self::BUILD_LINE_BYTES_LIMIT);
+            $body = $this->buildAnswerOf($image, $deadline, $scratch);
+            $lines = new BuildLineReader($body, self::BUILD_LINE_BYTES_LIMIT);
 
             foreach ($lines->read() as $line) {
                 yield from BuildStep::stepsOf($line);
@@ -112,6 +93,34 @@ final readonly class DockerClient
         } finally {
             $this->files->deleteDirectory($scratch);
         }
+    }
+
+    /**
+     * Docker's answer to the build of the image, written to a file in the scratch folder and read from its start.
+     */
+    private function buildAnswerOf(DockerImage $image, CarbonImmutable $deadline, string $scratch): StreamInterface
+    {
+        $query = [
+            't' => $image->name(),
+            'dockerfile' => $image->dockerfileName(),
+        ];
+
+        $seconds = max(1, (int) ceil(CarbonImmutable::now()->diffInSeconds($deadline)));
+        $context = $this->contextIn($image->contextFolder(), $scratch);
+
+        $response = $this->endpoint()
+            ->timeout($seconds)
+            ->sink("{$scratch}/answer.jsonl")
+            ->withQueryParameters($query)
+            ->withBody($context, 'application/x-tar')
+            ->post('build')
+            ->throw();
+
+        $answer = $response->toPsrResponse()->getBody();
+
+        $answer->rewind();
+
+        return $answer;
     }
 
     /**

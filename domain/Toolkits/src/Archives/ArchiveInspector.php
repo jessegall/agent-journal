@@ -37,31 +37,46 @@ final readonly class ArchiveInspector
     {
         $scratch = storage_path('app/private/toolkits/archives/'.Str::ulid());
         $archive = "{$scratch}/archive";
-        $checked = [];
 
         try {
             $this->downloads->fetch($url, $sha256, $archive);
 
-            $reader = $this->readers->readerOf($archive);
-            $members = $reader->members($archive);
-
-            foreach ($programs as $index => $program) {
-                $file = "{$scratch}/program-{$index}";
-
-                if (! array_any($members, static fn ($member): bool => $member->path === $program->member)) {
-                    throw ArchiveRefused::missing($program->member, $members);
-                }
-
-                $reader->extract($archive, $program->member, $file);
-
-                $this->architecture->assertRunsOn($platform, $file, $program->member);
-
-                $checked[] = $program->withDigest((string) $this->files->hash($file, 'sha256'));
-            }
-
-            return $checked;
+            return $this->checkedIn($archive, $platform, $programs);
         } finally {
             $this->files->deleteDirectory($scratch);
         }
+    }
+
+    /**
+     * The programs of the archive on this disk, each unpacked beside it, checked and given the digest of its file.
+     *
+     * @param  string  $archive
+     * @param  string  $platform
+     * @param  list<ArchiveFileData>  $programs
+     * @return list<ArchiveFileData>
+     *
+     * @throws ArchiveRefused
+     */
+    private function checkedIn(string $archive, string $platform, array $programs): array
+    {
+        $reader = $this->readers->readerOf($archive);
+        $members = $reader->members($archive);
+        $checked = [];
+
+        foreach ($programs as $index => $program) {
+            $file = "{$archive}-program-{$index}";
+
+            if (! array_any($members, static fn ($member): bool => $member->path === $program->member)) {
+                throw ArchiveRefused::missing($program->member, $members);
+            }
+
+            $reader->extract($archive, $program->member, $file);
+
+            $this->architecture->assertRunsOn($platform, $file, $program->member);
+
+            $checked[] = $program->withDigest((string) $this->files->hash($file, 'sha256'));
+        }
+
+        return $checked;
     }
 }

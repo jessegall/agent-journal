@@ -264,16 +264,13 @@ final class ToolkitImage extends JournalDto
      */
     public function clashOf(FrozenEntryData $toolkit): Option
     {
-        $ownCommands = $this->tree->commandsUnder($toolkit);
-        $clashing = array_intersect($ownCommands, $this->clashingCommands());
-        $toolkitCommands = array_values($clashing);
+        $commands = array_intersect($this->tree->commandsUnder($toolkit), $this->clashingCommands());
 
         foreach ($this->stack as $other) {
-            $shared = array_intersect($toolkitCommands, $this->tree->commandsUnder($other));
+            $shared = array_intersect($commands, $this->tree->commandsUnder($other));
 
             if ($shared !== [] && $other !== $toolkit) {
-                $command = array_first($shared);
-                $clash = ToolkitClash::from(['command' => $command, 'rivalName' => $other->name]);
+                $clash = ToolkitClash::from(['command' => array_first($shared), 'rivalName' => $other->name]);
 
                 return new Some($clash);
             }

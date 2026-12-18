@@ -83,13 +83,11 @@ final readonly class GithubClient
     {
         $github = $this->github();
 
-        $values = [
+        $response = $this->client->post($github, ServiceRequest::record('user/repos'), $token, [
             'name' => $name,
             'private' => $isPrivate,
             'auto_init' => false,
-        ];
-
-        $response = $this->client->post($github, ServiceRequest::record('user/repos'), $token, $values);
+        ]);
 
         if ($response->status() === self::NAME_TAKEN_STATUS) {
             throw RepositoryPublicationRefused::nameTaken($name);
@@ -115,14 +113,7 @@ final readonly class GithubClient
     public function repositoriesOf(#[SensitiveParameter] string $token, string $words): array
     {
         $github = $this->github();
-
-        $query = [
-            'per_page' => self::REPOSITORY_COUNT_LIMIT,
-            'sort' => 'updated',
-        ];
-
-        $refusal = RepositoryImportRefused::listingFailed();
-        $listed = $this->answerTo(ServiceRequest::list('user/repos', $query), $token, $refusal);
+        $listed = $this->listedRepositories($token);
         $repositories = [];
 
         foreach ($listed as $repository) {
@@ -134,6 +125,22 @@ final readonly class GithubClient
         }
 
         return $repositories;
+    }
+
+    /**
+     * The repositories the token reads as GitHub answers them, most recently updated first.
+     *
+     * @param  string  $token
+     * @return array<array-key, mixed>
+     */
+    private function listedRepositories(#[SensitiveParameter] string $token): array
+    {
+        $query = [
+            'per_page' => self::REPOSITORY_COUNT_LIMIT,
+            'sort' => 'updated',
+        ];
+
+        return $this->answerTo(ServiceRequest::list('user/repos', $query), $token, RepositoryImportRefused::listingFailed());
     }
 
     /**

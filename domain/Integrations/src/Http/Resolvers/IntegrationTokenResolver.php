@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationTokenFormData;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Requests\IntegrationTokenRequest;
@@ -40,23 +43,11 @@ final readonly class IntegrationTokenResolver implements PageResolver
     public function resolve(): IntegrationTokenFormData
     {
         $service = $this->request->service();
+        $account = $this->request->target();
 
-        $values = [
-            'provider' => $service->key,
-            'approval' => $service->readsHash(),
-        ];
+        $account->forAll($this->assertWaiting(...));
 
-        $recipient = __('integrations.token.for_you');
-
-        foreach ($this->request->target() as $account) {
-            $this->assertWaiting($account);
-
-            $values['integration'] = $account->id;
-
-            $recipient = __('integrations.token.for', ['name' => $this->names->nameOf($account->actor_id)]);
-        }
-
-        $expiry = now()->addMinutes(self::SIGNED_MINUTES);
+        $recipient = $account->map($this->recipientLineOf(...))->getOrElse(__('integrations.token.for_you'));
 
         return IntegrationTokenFormData::of(
             $service,
@@ -65,8 +56,39 @@ final readonly class IntegrationTokenResolver implements PageResolver
             __('integrations.token.label'),
             __('integrations.token.hint', ['name' => $service->name]),
             __('integrations.token.submit'),
-            $this->urls->temporarySignedRoute('integrations.token.store', $expiry, $values),
+            $this->storeAddressOf($service, $account),
         );
+    }
+
+    /**
+     * The line that says who the account is for.
+     */
+    private function recipientLineOf(IntegrationAccount $account): string
+    {
+        return __('integrations.token.for', ['name' => $this->names->nameOf($account->actor_id)]);
+    }
+
+    /**
+     * The signed address the form posts to, for the waiting account when there is one.
+     *
+     * @param  IntegrationManifestData  $service
+     * @param  Option<IntegrationAccount>  $account
+     * @return string
+     */
+    private function storeAddressOf(IntegrationManifestData $service, Option $account = new None()): string
+    {
+        $values = [
+            'provider' => $service->key,
+            'approval' => $service->readsHash(),
+        ];
+
+        foreach ($account as $waiting) {
+            $values['integration'] = $waiting->id;
+        }
+
+        $expiry = now()->addMinutes(self::SIGNED_MINUTES);
+
+        return $this->urls->temporarySignedRoute('integrations.token.store', $expiry, $values);
     }
 
     /**

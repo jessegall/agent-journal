@@ -93,23 +93,11 @@ final class CheckChangesState extends ActorState
         foreach ($this->profile() as $profile) {
             $due = $this->dueRequirements($profile);
 
-            if ($due === []) {
-                break;
-            }
-
-            if ($this->refusedStops < self::REFUSED_STOPS_LIMIT) {
-                $this->refusedStops++;
-
-                yield StateResponse::refuseStop(self::refusalFor($due));
+            if ($due !== []) {
+                yield $this->answerWhileDue($due, $profile);
 
                 return;
             }
-
-            $this->done = true;
-
-            yield new CreateNotificationCommand($this->noticeFor($profile, $due));
-
-            return;
         }
 
         yield new OnDelivery($this->endChecks(...));
@@ -136,6 +124,27 @@ final class CheckChangesState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Refuses the stop while requirements are due; after a few times it lets the agent stop and notifies the profile's
+     * owner.
+     *
+     * @param  list<ProfileRequirementData>  $due
+     * @param  Profile  $profile
+     * @return StateResponse|CreateNotificationCommand
+     */
+    private function answerWhileDue(array $due, Profile $profile): StateResponse|CreateNotificationCommand
+    {
+        if ($this->refusedStops < self::REFUSED_STOPS_LIMIT) {
+            $this->refusedStops++;
+
+            return StateResponse::refuseStop(self::refusalFor($due));
+        }
+
+        $this->done = true;
+
+        return new CreateNotificationCommand($this->noticeFor($profile, $due));
+    }
 
     /**
      * Ends the checks, as the agent stopped with nothing due.

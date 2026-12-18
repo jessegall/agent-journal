@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
@@ -24,11 +25,9 @@ final class TaskReaderData extends RecordReaderData
     {
         $reader = self::titled($task->title)
             ->withIcon(Icon::Todos)
-            ->withMeta(__('tasks.from_task.with_meta', ['number' => $task->number]));
-
-        foreach ($task->outcome as $outcome) {
-            $reader = $reader->withSection(self::outcomeLabel($task), [self::lineOf($outcome)]);
-        }
+            ->withMeta(__('tasks.from_task.with_meta', ['number' => $task->number]))
+            ->withSectionWhenSet(self::outcomeLabel($task), self::linesOf($task->outcome))
+            ->withSectionWhenSet(__('tasks.reader.brief'), self::linesOf($task->brief));
 
         foreach (Option::fromValue($task->lastLog?->created_at) as $lastLogTime) {
             $reader = $reader->withFact(__('tasks.reader.last_log', ['time' => $lastLogTime->ago()]));
@@ -36,10 +35,6 @@ final class TaskReaderData extends RecordReaderData
 
         $added = Option::fromValue($task->created_at?->isoFormat(__('tasks.reader.time_format')));
         $changed = Option::fromValue($task->updated_at?->isoFormat(__('tasks.reader.time_format')));
-
-        foreach ($task->brief as $brief) {
-            $reader = $reader->withSection(__('tasks.reader.brief'), [self::lineOf($brief)]);
-        }
 
         return $reader
             ->withFieldWhenSet(__('tasks.reader.added'), $added)
@@ -59,10 +54,15 @@ final class TaskReaderData extends RecordReaderData
     }
 
     /**
-     * A text as the one line of a section.
+     * The text as the one line of a section; no line without a text.
+     *
+     * @param  Option<string>  $text
+     * @return list<ReaderLineData>
      */
-    private static function lineOf(string $text): ReaderLineData
+    private static function linesOf(Option $text = new None()): array
     {
-        return ReaderLineData::from(['text' => $text]);
+        return [
+            ...$text->map(static fn (string $line): ReaderLineData => ReaderLineData::from(['text' => $line])),
+        ];
     }
 }

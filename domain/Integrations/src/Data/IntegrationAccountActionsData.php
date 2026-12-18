@@ -23,7 +23,40 @@ final class IntegrationAccountActionsData extends RecordActionsData
      */
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): self
     {
+        $actions = self::of([])->withDeleteAction(self::disconnectOf($integrationAccount));
+
+        if ($integrationAccount->takesTokenOnPage()) {
+            $actions = $actions->withPrimaryAction(self::connectOf($integrationAccount));
+        }
+
+        if ($integrationAccount->readiness()->is(IntegrationReadiness::ApprovalNeeded)) {
+            $actions = $actions->withPrimaryAction(self::approveOf($integrationAccount));
+        }
+
+        if ($integrationAccount->canClone()) {
+            return self::withClone($actions, $integrationAccount);
+        }
+
+        return $actions;
+    }
+
+    /**
+     * The actions with the form that clones a repository first.
+     */
+    private static function withClone(self $actions, IntegrationAccount $integrationAccount): self
+    {
+        $form = IntegrationFormFactory::cloneForm($integrationAccount->asResource());
+
+        return $actions->withPrimaryForm(__('integrations.form.clone'), $form);
+    }
+
+    /**
+     * Disconnects the account once the viewer confirmed it.
+     */
+    private static function disconnectOf(IntegrationAccount $integrationAccount): PageActionData
+    {
         $resource = $integrationAccount->asResource();
+        $values = ['notice' => $resource->disconnectedNotice()];
 
         $confirm = __('integrations.form.disconnect.with_confirm', [
             'label' => $resource->serviceName,
@@ -31,36 +64,28 @@ final class IntegrationAccountActionsData extends RecordActionsData
             'recipient' => $integrationAccount->recipient_name,
         ]);
 
-        $values = ['notice' => $resource->disconnectedNotice()];
-
-        $disconnect = PageActionData::ofCommand(__('integrations.form.disconnect'), DeleteIntegrationAccountCommand::class, $resource->id, $values)
+        return PageActionData::ofCommand(__('integrations.form.disconnect'), DeleteIntegrationAccountCommand::class, $resource->id, $values)
             ->withConfirm($confirm);
+    }
 
-        $actions = self::of([])->withDeleteAction($disconnect);
+    /**
+     * Opens the page the account's token is pasted on.
+     */
+    private static function connectOf(IntegrationAccount $integrationAccount): PageActionData
+    {
+        $href = route('integrations.token', [
+            'provider' => $integrationAccount->provider,
+            'integration' => $integrationAccount->id,
+        ]);
 
-        if ($integrationAccount->takesTokenOnPage()) {
-            $href = route('integrations.token', [
-                'provider' => $integrationAccount->provider,
-                'integration' => $resource->id,
-            ]);
+        return PageActionData::visit(__('integrations.token.submit'), $href);
+    }
 
-            $connect = PageActionData::visit(__('integrations.token.submit'), $href);
-
-            $actions = $actions->withPrimaryAction($connect);
-        }
-
-        if ($integrationAccount->readiness()->is(IntegrationReadiness::ApprovalNeeded)) {
-            $approve = PageActionData::visit(__('integrations.approve.action'), route('integrations.approve', $resource->id));
-
-            $actions = $actions->withPrimaryAction($approve);
-        }
-
-        if ($integrationAccount->canClone()) {
-            $form = IntegrationFormFactory::cloneForm($resource);
-
-            return $actions->withPrimaryForm(__('integrations.form.clone'), $form);
-        }
-
-        return $actions;
+    /**
+     * Opens the page the account's reads are approved on.
+     */
+    private static function approveOf(IntegrationAccount $integrationAccount): PageActionData
+    {
+        return PageActionData::visit(__('integrations.approve.action'), route('integrations.approve', $integrationAccount->id));
     }
 }

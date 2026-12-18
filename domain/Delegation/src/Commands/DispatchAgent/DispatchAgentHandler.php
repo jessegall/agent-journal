@@ -9,8 +9,10 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\InboxesApi;
@@ -19,6 +21,7 @@ use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Resources\ProfileResource;
 use Domain\Projects\ProjectsApi;
 
 #[Handles(DispatchAgentCommand::class)]
@@ -56,9 +59,42 @@ final readonly class DispatchAgentHandler extends CommandHandler
             return $this->receiptOf($earlier, $parent);
         }
 
-        $profile = $this->profiles->lockedOfferedOrFail($command->profileId);
-        $mode = $data->modeFor($profile->access->writesFiles());
+        return $this->dispatchNew($command, $parent, $origin, $request);
+    }
 
+    /**
+     * The receipt of a new subagent on the profile, with its work as the first message and a checkout of the project.
+     */
+    private function dispatchNew(
+        DispatchAgentCommand $command,
+        AgentResource $parent,
+        RunOrigin $origin,
+        DispatchRequest $request,
+    ): DispatchedAgentData {
+        $profile = $this->profiles->lockedOfferedOrFail($command->profileId);
+        $mode = $command->data->modeFor($profile->access->writesFiles());
+        $conversation = $this->startSubagent($profile, $command->data);
+
+        $this->assign($conversation, $command->data, $parent, $request);
+
+        $checkout = $this->projects->startSubagentCheckout(
+            $origin->runId,
+            $conversation->agentActorId,
+            $conversation->inboxId,
+            $mode,
+        );
+
+        $childActor = $this->actors->findOrFail($conversation->agentActorId);
+        $child = $this->agents->forActorOrFail($childActor);
+
+        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inboxId);
+    }
+
+    /**
+     * Creates the subagent on the newest account of the profile's program, and puts it on the profile.
+     */
+    private function startSubagent(ProfileResource $profile, DispatchAgentData $data): StartedConversationData
+    {
         $account = Account::query()
             ->heldFor($profile->program)
             ->newestFirst()
@@ -74,33 +110,31 @@ final readonly class DispatchAgentHandler extends CommandHandler
             name: $data->name,
         );
 
-        $childActorId = $conversation->agentActorId;
+        $this->profiles->addAgent($profile->id, $conversation->agentActorId);
 
-        $this->profiles->addAgent($profile->id, $childActorId);
+        return $conversation;
+    }
 
+    /**
+     * Writes the work to the subagent and records the assignment under the request.
+     */
+    private function assign(
+        StartedConversationData $conversation,
+        DispatchAgentData $data,
+        AgentResource $parent,
+        DispatchRequest $request,
+    ): void {
         $brief = $this->inboxes->createMessage($conversation->inboxId, $data->work);
 
         $this->agents->assignSubagent(
-            $actor->getKey(),
-            $childActorId,
+            $parent->actorId,
+            $conversation->agentActorId,
             $conversation->inboxId,
             $brief->id,
             $request->subject,
             $request->requestDigest,
             $request->inputDigest,
         );
-
-        $checkout = $this->projects->startSubagentCheckout(
-            $origin->runId,
-            $childActorId,
-            $conversation->inboxId,
-            $mode,
-        );
-
-        $childActor = $this->actors->findOrFail($childActorId);
-        $child = $this->agents->forActor($childActor)->get();
-
-        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inboxId);
     }
 
     /**

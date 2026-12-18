@@ -23,6 +23,30 @@ final class ManifestReading extends JournalDto
     ) {}
 
     /**
+     * The reading of what each file gave: the service it declares, or why it was left out.
+     *
+     * @param  list<IntegrationManifestData|ManifestDiagnostic>  $read
+     * @return self
+     */
+    public static function of(array $read): self
+    {
+        $services = [];
+        $diagnostics = [];
+
+        foreach ($read as $found) {
+            if ($found instanceof ManifestDiagnostic) {
+                $diagnostics[] = $found;
+            } else {
+                $services[$found->key] = $found;
+            }
+        }
+
+        ksort($services);
+
+        return new self($services, $diagnostics);
+    }
+
+    /**
      * A reading that offers no service, for a problem with the folder itself.
      */
     public static function refused(ManifestProblem $problem): self

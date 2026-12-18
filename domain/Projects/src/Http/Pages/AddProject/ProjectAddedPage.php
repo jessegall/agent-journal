@@ -109,7 +109,9 @@ final class ProjectAddedPage extends AddProjectStepPageLayout
     {
         $newestName = Project::query()->newestNumberFirst()->option()->map(self::nameOf(...));
 
-        return array_values([...$newestName]);
+        return [
+            ...$newestName,
+        ];
     }
 
     /**

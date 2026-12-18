@@ -60,15 +60,29 @@ final readonly class PublicFileDownloader
     {
         $this->files->ensureDirectoryExists(dirname($path));
 
+        $response = $this->follow($url, $path);
+
+        $this->assertArrived($response, $sha256, $path);
+    }
+
+    /**
+     * The answer at the end of the address's redirects, each checked as the address itself is.
+     *
+     * @param  string  $url
+     * @param  string  $path
+     * @return Response
+     *
+     * @throws ArchiveRefused
+     */
+    private function follow(string $url, string $path): Response
+    {
         $current = $url;
 
         for ($redirects = 0; $redirects <= self::REDIRECTS_LIMIT; $redirects++) {
             $response = $this->get($current, $path);
 
             if (! $response->redirect()) {
-                $this->assertArrived($response, $sha256, $path);
-
-                return;
+                return $response;
             }
 
             $current = (string) UriResolver::resolve(Utils::uriFor($current), Utils::uriFor($response->header('Location')));

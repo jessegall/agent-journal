@@ -104,6 +104,22 @@ final class IntegrationManifestData extends JournalData
      */
     public function assertReadsDeclared(): void
     {
+        $this->assertToolsAccepted();
+
+        $keys = array_column($this->tools, 'key');
+
+        foreach ($this->pages->lists as $index => $list) {
+            if (! in_array($list, $keys, true)) {
+                throw ManifestRefused::at("pages.lists.{$index}", ManifestProblem::UnknownName);
+            }
+        }
+    }
+
+    /**
+     * Refuses a read whose key stands twice or whose source the service's way of reading does not accept.
+     */
+    private function assertToolsAccepted(): void
+    {
         $keys = [];
 
         foreach ($this->tools as $index => $tool) {
@@ -116,12 +132,6 @@ final class IntegrationManifestData extends JournalData
             }
 
             $keys[] = $tool->key;
-        }
-
-        foreach ($this->pages->lists as $index => $list) {
-            if (! in_array($list, $keys, true)) {
-                throw ManifestRefused::at("pages.lists.{$index}", ManifestProblem::UnknownName);
-            }
         }
     }
 

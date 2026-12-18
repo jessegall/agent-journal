@@ -39,9 +39,8 @@ final readonly class CommentMenuExtension implements MenuExtension
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
         $subject = RecordReference::findInText($request->subject);
-        $isTarget = $subject->filter($this->isTarget(...))->isDefined();
 
-        if (! $isTarget) {
+        if ($subject->filter($this->isTarget(...))->isEmpty()) {
             return $menu;
         }
 

@@ -306,44 +306,43 @@ final readonly class StartMenuReader
     ): array {
         $provider = $this->providerOf($resolved->program);
         $accounts = $this->accountOptionsOf($project, $provider);
-        $accountChoice = new PostChoice($address, $screen, 'account');
-        $modelChoice = new PostChoice($address, $screen, 'model');
-        $effortChoice = new PostChoice($address, $screen, 'effort');
+        $account = $resolved->account->map(self::labelOfKey($accounts, ?));
 
-        $items = [
+        return [
             TerminalMenuItemData::choosing(
                 'program',
                 __('terminals.menus.start.program'),
                 $provider->label(),
                 new PostChoice($address, $screen, 'program'),
             ),
+            ...self::chosenItem('account', __('terminals.menus.start.account'), $address, $screen, $account),
+            ...self::chosenItem('model', __('terminals.menus.start.model'), $address, $screen, $resolved->model),
+            ...self::chosenItem('effort', __('terminals.menus.start.effort'), $address, $screen, $resolved->effort),
         ];
+    }
 
-        foreach ($resolved->account as $accountId) {
-            $account = self::labelOfKey($accounts, $accountId);
+    /**
+     * The item that shows what was chosen and changes it; no item while nothing was.
+     *
+     * @param  string  $name
+     * @param  string  $label
+     * @param  string  $address
+     * @param  string  $screen
+     * @param  Option<string>  $chosen
+     * @return list<TerminalMenuItemData>
+     */
+    private static function chosenItem(
+        string $name,
+        string $label,
+        string $address,
+        string $screen,
+        Option $chosen = new None(),
+    ): array {
+        $choice = new PostChoice($address, $screen, $name);
 
-            $items[] = TerminalMenuItemData::choosing(
-                'account',
-                __('terminals.menus.start.account'),
-                $account,
-                $accountChoice,
-            );
-        }
-
-        foreach ($resolved->model as $model) {
-            $items[] = TerminalMenuItemData::choosing('model', __('terminals.menus.start.model'), $model, $modelChoice);
-        }
-
-        foreach ($resolved->effort as $effort) {
-            $items[] = TerminalMenuItemData::choosing(
-                'effort',
-                __('terminals.menus.start.effort'),
-                $effort,
-                $effortChoice,
-            );
-        }
-
-        return $items;
+        return [
+            ...$chosen->map(TerminalMenuItemData::choosing($name, $label, ?, $choice)),
+        ];
     }
 
     /**

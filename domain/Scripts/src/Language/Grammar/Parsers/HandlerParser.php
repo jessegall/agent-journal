@@ -26,19 +26,8 @@ final readonly class HandlerParser
     public function parse(ParseCursor $cursor): HandlerNode
     {
         $position = $cursor->here();
-        $reason = __('scripts.language.grammar.parsers.handler.begins_with_on');
-
-        $cursor->expect(OnKeyword::words(), $reason);
-
-        $triggerName = $cursor->expectName($reason);
-        $asReason = __('scripts.language.grammar.parsers.handler.names_its_value', ['trigger' => $triggerName]);
-
-        $cursor->expect(self::AS_WORD, $asReason);
-
-        $valuesName = $cursor->expectName($asReason);
-
-        $cursor->expectLineEnd($asReason);
-
+        $triggerName = self::triggerNameAt($cursor);
+        $valuesName = self::valuesNameAt($cursor, $triggerName);
         $statements = $cursor->statements();
         $endLine = $cursor->close(OnKeyword::words(), $position);
 
@@ -50,5 +39,33 @@ final readonly class HandlerParser
             $endLine,
             $position->line,
         );
+    }
+
+    /**
+     * The name of the trigger, after the words a handler begins with.
+     */
+    private static function triggerNameAt(ParseCursor $cursor): string
+    {
+        $reason = __('scripts.language.grammar.parsers.handler.begins_with_on');
+
+        $cursor->expect(OnKeyword::words(), $reason);
+
+        return $cursor->expectName($reason);
+    }
+
+    /**
+     * The name the handler gives the trigger's values, at the end of its first line.
+     */
+    private static function valuesNameAt(ParseCursor $cursor, string $triggerName): string
+    {
+        $reason = __('scripts.language.grammar.parsers.handler.names_its_value', ['trigger' => $triggerName]);
+
+        $cursor->expect(self::AS_WORD, $reason);
+
+        $valuesName = $cursor->expectName($reason);
+
+        $cursor->expectLineEnd($reason);
+
+        return $valuesName;
     }
 }

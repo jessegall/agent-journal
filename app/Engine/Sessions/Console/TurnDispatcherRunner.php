@@ -51,16 +51,24 @@ final class TurnDispatcherRunner extends Command
         $dispatcher->releaseClaimedTurns();
 
         while (! $this->isStopping) {
-            $dispatcher->dispatch($this->writeWorkerOutput(...));
-
-            $heartbeat->touch();
-
-            Sleep::for(self::ROUND_MILLISECONDS)->milliseconds();
+            $this->runRound($dispatcher, $heartbeat);
         }
 
         $dispatcher->waitForWorkers();
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Starts the workers of the turns ready now, touches the heartbeat and waits for the next round.
+     */
+    private function runRound(TurnDispatcher $dispatcher, RecordWorkerHeartbeat $heartbeat): void
+    {
+        $dispatcher->dispatch($this->writeWorkerOutput(...));
+
+        $heartbeat->touch();
+
+        Sleep::for(self::ROUND_MILLISECONDS)->milliseconds();
     }
 
     /**

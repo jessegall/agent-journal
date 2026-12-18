@@ -74,6 +74,25 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void
     {
+        $isComplete = $this->runBuild($image, $deadline, $receive);
+
+        if (! $this->isBuilt($image, $isComplete)) {
+            throw ImageBuildFailed::unfinished($image->name());
+        }
+
+        $this->client->pruneBuildCache(self::BUILD_CACHE_BYTES_LIMIT);
+    }
+
+    /**
+     * Builds the image and hands on what the build prints; whether Docker reported that the build was complete.
+     *
+     * @param  DockerImage  $image
+     * @param  CarbonImmutable  $deadline
+     * @param  Closure(string): void  $receive
+     * @return bool
+     */
+    private function runBuild(DockerImage $image, CarbonImmutable $deadline, Closure $receive): bool
+    {
         $isComplete = false;
 
         foreach ($this->client->buildSteps($image, $deadline) as $step) {
@@ -86,11 +105,7 @@ final readonly class DockerService implements Contracts\DockerService
             $isComplete = $isComplete || $step->isCompletion();
         }
 
-        if (! $this->isBuilt($image, $isComplete)) {
-            throw ImageBuildFailed::unfinished($image->name());
-        }
-
-        $this->client->pruneBuildCache(self::BUILD_CACHE_BYTES_LIMIT);
+        return $isComplete;
     }
 
     /**

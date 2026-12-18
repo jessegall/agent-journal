@@ -94,8 +94,13 @@ final readonly class ToolkitsApi implements DomainApi
         );
 
         $tree = $this->catalogue->treeOfPins(array_merge(...array_values($references)));
-        $digests = array_values($appliedDigests);
-        $builds = ToolkitBuild::query()->forSelections($digests)->newestPerSelection()->get()->keyBy('selection_digest');
+
+        $builds = ToolkitBuild::query()
+            ->forSelections(array_values($appliedDigests))
+            ->newestPerSelection()
+            ->get()
+            ->keyBy('selection_digest');
+
         $images = [];
 
         foreach ($references as $key => $chosen) {

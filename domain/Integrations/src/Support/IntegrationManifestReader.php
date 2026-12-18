@@ -70,29 +70,27 @@ final readonly class IntegrationManifestReader
             return ManifestReading::refused(ManifestProblem::TooMany);
         }
 
-        $services = [];
-        $diagnostics = [];
+        return ManifestReading::of(array_map($this->readEntry(...), $entries));
+    }
 
-        foreach ($entries as $entry) {
-            try {
-                $service = $this->read($entry);
+    /**
+     * The service the file declares, or why it was left out.
+     */
+    private function readEntry(SplFileInfo $entry): IntegrationManifestData|ManifestDiagnostic
+    {
+        $fileName = $entry->getFilename();
 
-                $services[$service->key] = $service;
-            } catch (ManifestRefused $refused) {
-                $diagnostics[] = ManifestDiagnostic::fromRefusal($entry->getFilename(), $refused);
-            } catch (ValidationException $invalid) {
-                $field = (string) array_key_first($invalid->errors());
-                $fileName = $entry->getFilename();
+        try {
+            return $this->read($entry);
+        } catch (ManifestRefused $refused) {
+            return ManifestDiagnostic::fromRefusal($fileName, $refused);
+        } catch (ValidationException $invalid) {
+            $field = (string) array_key_first($invalid->errors());
 
-                $diagnostics[] = ManifestDiagnostic::of($fileName, $field, ManifestProblem::InvalidValue);
-            } catch (Throwable) {
-                $diagnostics[] = ManifestDiagnostic::of($entry->getFilename(), 'document', ManifestProblem::Unreadable);
-            }
+            return ManifestDiagnostic::of($fileName, $field, ManifestProblem::InvalidValue);
+        } catch (Throwable) {
+            return ManifestDiagnostic::of($fileName, 'document', ManifestProblem::Unreadable);
         }
-
-        ksort($services);
-
-        return new ManifestReading($services, $diagnostics);
     }
 
     /**

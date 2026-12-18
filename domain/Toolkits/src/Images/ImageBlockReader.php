@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Images;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\ReaderStateData;
@@ -36,49 +37,68 @@ final readonly class ImageBlockReader
         $keys = array_map(static fn (FrozenEntryData $toolkit): string => $toolkit->reference->key, $image->stack);
         $entries = ToolkitEntry::query()->withKeys($keys)->get();
         $newestTree = new CatalogueEntrySource()->treeOf($entries->values()->all());
-        $heads = $entries->keyBy('key');
-        $clashing = $image->clashingCommands();
-        $addresses = $heads->map(ToolkitListFilter::addressOf(...))->all();
+        $newestByKey = $entries->keyBy('key')->all();
         $blocks = [];
 
         foreach ($image->stack as $position => $toolkit) {
-            $head = $heads->get($toolkit->reference->key);
-            $isOlder = $head !== null && $head->version > $toolkit->reference->version;
-            $newest = $head?->frozen();
-            $newer = $isOlder ? $newest : null;
-            $below = array_slice($image->stack, $position + 1);
-            $clash = $image->clashOf($toolkit);
-
-            $note = match (true) {
-                $clash->isDefined() => new Some(__('toolkits.blocks.clash', [
-                    'command' => $clash->get()->command,
-                    'name' => $clash->get()->rivalName,
-                ])),
-                $newer === null => self::noteOf($toolkit, $below, $image->tree),
-                default => new Some(self::newerNoteOf($image->tree->commandsUnder($toolkit), $newer, $newestTree)),
-            };
-
-            $newerVersion = Option::fromValue($newer)
-                ->map(static fn (FrozenEntryData $entry): int => $entry->reference->version)
-                ->getOrElse(Optional::create());
-
-            $href = Option::fromArraysValue($addresses, $toolkit->reference->key);
-
-            $blocks[] = ImageBlockData::builder()
-                ->key($toolkit->reference->key)
-                ->version($toolkit->reference->version)
-                ->name($toolkit->name)
-                ->href($href)
-                ->commands(self::commandsOf($toolkit, $image, $clashing))
-                ->note($note)
-                ->isClashing($clash->isDefined())
-                ->mark(self::markOf($toolkit, $image)->getOrElse(Optional::create()))
-                ->isBusy(self::isBusy($toolkit, $image))
-                ->newerVersion($newerVersion)
-                ->build();
+            $blocks[] = self::blockAt(
+                $position,
+                $image,
+                $newestTree,
+                Option::fromArraysValue($newestByKey, $toolkit->reference->key),
+            );
         }
 
         return $blocks;
+    }
+
+    /**
+     * The block of the toolkit at the position in the image.
+     *
+     * @param  int  $position
+     * @param  ToolkitImage  $image
+     * @param  EntryTree  $newestTree  the toolkits of the image in their newest versions
+     * @param  Option<ToolkitEntry>  $newest  the toolkit's entry; none once it is gone
+     * @return ImageBlockData
+     */
+    private static function blockAt(
+        int $position,
+        ToolkitImage $image,
+        EntryTree $newestTree,
+        Option $newest = new None(),
+    ): ImageBlockData {
+        $toolkit = $image->stack[$position];
+        $clash = $image->clashOf($toolkit);
+
+        $newer = $newest
+            ->filter(static fn (ToolkitEntry $entry): bool => $entry->version > $toolkit->reference->version)
+            ->map(static fn (ToolkitEntry $entry): FrozenEntryData => $entry->frozen());
+
+        $newerVersion = $newer
+            ->map(static fn (FrozenEntryData $entry): int => $entry->reference->version)
+            ->getOrElse(Optional::create());
+
+        $note = match (true) {
+            $clash->isDefined() => new Some(__('toolkits.blocks.clash', [
+                'command' => $clash->get()->command,
+                'name' => $clash->get()->rivalName,
+            ])),
+            $newer->isDefined() => new Some(self::newerNoteOf($image->tree->commandsUnder($toolkit), $newer->get(), $newestTree)),
+            default => self::noteOf($toolkit, array_slice($image->stack, $position + 1), $image->tree),
+        };
+
+        return ImageBlockData::builder()
+            ->key($toolkit->reference->key)
+            ->version($toolkit->reference->version)
+            ->name($toolkit->name)
+            ->href($newest->map(ToolkitListFilter::addressOf(...)))
+            ->commands(self::commandsOf($toolkit, $image))
+            ->note($note)
+            ->isClashing($clash->isDefined())
+            ->mark(self::markOf($toolkit, $image)->getOrElse(Optional::create()))
+            ->isBusy(self::isBusy($toolkit, $image))
+            ->newerVersion($newerVersion)
+            ->build();
     }
 
     /**
@@ -86,12 +106,12 @@ final readonly class ImageBlockReader
      *
      * @param  FrozenEntryData  $toolkit
      * @param  ToolkitImage  $image
-     * @param  list<string>  $clashing
      * @return list<ImageCommandData>
      */
-    private static function commandsOf(FrozenEntryData $toolkit, ToolkitImage $image, array $clashing): array
+    private static function commandsOf(FrozenEntryData $toolkit, ToolkitImage $image): array
     {
         $leftOut = $image->leftOutCommands();
+        $clashing = $image->clashingCommands();
         $names = $image->tree->commandsUnder($toolkit);
 
         return array_map(ImageCommandData::fromName(?, $leftOut, $clashing), $names);

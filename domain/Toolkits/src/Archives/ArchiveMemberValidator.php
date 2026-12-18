@@ -42,12 +42,25 @@ final class ArchiveMemberValidator
 
             $bytes += $member->bytes;
 
-            if (count($checked) > self::MEMBERS_LIMIT || $bytes > self::BYTES_LIMIT) {
-                throw ArchiveRefused::tooLarge();
-            }
+            self::assertWithinLimits(count($checked), $bytes);
         }
 
         return $checked;
+    }
+
+    /**
+     * Refuses an archive with more files or more bytes than a release needs.
+     *
+     * @param  int  $count
+     * @param  int  $bytes
+     *
+     * @throws ArchiveRefused
+     */
+    private static function assertWithinLimits(int $count, int $bytes): void
+    {
+        if ($count > self::MEMBERS_LIMIT || $bytes > self::BYTES_LIMIT) {
+            throw ArchiveRefused::tooLarge();
+        }
     }
 
     /**

@@ -91,12 +91,18 @@ final class HttpServiceProvider extends ServiceProvider
         $this->registerScreens($domains, $childScreens);
         $this->registerCards($domains, $cards);
 
-        $this->app->booted(function () use ($router, $domains, $pages): void {
-            $pages->register(new CoreScreenProvider()->screens(), ['web']);
-            $pages->register($domains->classesOf(ScreenProvider::class, self::screensOf(...)), ['web', 'auth']);
+        $this->app->booted(fn () => $this->registerRoutes($router, $domains, $pages));
+    }
 
-            $router->setRoutes($this->loadedRoutesOf($router, $domains));
-        });
+    /**
+     * Adds the routes of every page to those of the controllers, and leaves out those that need a domain that is off.
+     */
+    private function registerRoutes(Router $router, DomainRegistry $domains, PageRouteRegistrar $pages): void
+    {
+        $pages->register(new CoreScreenProvider()->screens(), ['web']);
+        $pages->register($domains->classesOf(ScreenProvider::class, self::screensOf(...)), ['web', 'auth']);
+
+        $router->setRoutes($this->loadedRoutesOf($router, $domains));
     }
 
     /**

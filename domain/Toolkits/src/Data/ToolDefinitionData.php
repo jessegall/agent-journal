@@ -67,6 +67,26 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
      */
     public function renamedPrograms(array $exports): self
     {
+        $this->assertNamesEach($exports);
+
+        $renamed = [];
+
+        foreach ($this->programs as $name => $source) {
+            $renamed[$exports[$name]] = $source;
+        }
+
+        return self::from([...$this->toArray(), 'programs' => $renamed]);
+    }
+
+    /**
+     * Refuses names that leave a program out, name one the tool does not offer, or stand twice.
+     *
+     * @param  array<string, string>  $exports
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertNamesEach(array $exports): void
+    {
         $given = array_keys($exports);
         $offered = $this->availablePrograms();
 
@@ -78,14 +98,6 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
         if ($given !== $offered || ! $hasOneNameEach) {
             throw ToolkitRefused::exports();
         }
-
-        $renamed = [];
-
-        foreach ($this->programs as $name => $source) {
-            $renamed[$exports[$name]] = $source;
-        }
-
-        return self::from([...$this->toArray(), 'programs' => $renamed]);
     }
 
     /**

@@ -31,18 +31,31 @@ final class EntryTree extends JournalDto
         $level = $entries;
 
         while ($level !== []) {
-            $linked = [];
-
             foreach ($level as $entry) {
                 $found[$entry->reference->pin()] = $entry;
-
-                $linked += $entry->linkedPins();
             }
 
-            $level = array_intersect_key($this->entries, array_diff_key($linked, $found));
+            $level = array_diff_key($this->linkedFrom($level), $found);
         }
 
         return self::from(['entries' => $found]);
+    }
+
+    /**
+     * The entries of the tree the given ones name themselves, by their pins.
+     *
+     * @param  array<array-key, FrozenEntryData>  $entries
+     * @return array<string, FrozenEntryData>
+     */
+    private function linkedFrom(array $entries): array
+    {
+        $linked = [];
+
+        foreach ($entries as $entry) {
+            $linked += $entry->linkedPins();
+        }
+
+        return array_intersect_key($this->entries, $linked);
     }
 
     /**

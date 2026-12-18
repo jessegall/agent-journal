@@ -39,31 +39,12 @@ final readonly class CreateChatHandler extends CommandHandler
     public function handle(CreateChatCommand $command, Account $account): Generator
     {
         foreach ($command->hiddenProfile as $hidden) {
-            $profile = $hidden->profile;
-
-            $this->profiles->createHidden(
-                $hidden->key,
-                $profile->name,
-                $profile->program,
-                $profile->model,
-                $profile->brief,
-                $profile->effort,
-                $profile->isMainAgent,
-                $profile->access,
-                $profile->requirements,
-                $profile->excludedInstructions,
-            );
+            $this->profiles->createHidden($hidden->key, ...$hidden->profile->all());
         }
 
         $conversation = $this->startConversation($account, $command->accountId, $command->data);
 
-        foreach ($command->profileId as $profileId) {
-            $this->profiles->addAgent($profileId, $conversation->agentActorId);
-        }
-
-        foreach ($command->hiddenProfile as $hidden) {
-            $this->profiles->addHiddenAgent($hidden->key, $conversation->agentActorId);
-        }
+        $this->addToProfile($conversation->agentActorId, $command);
 
         $inbox = yield from $this->linkChat($conversation, $command->data, $command->projectId, $command->subject);
 
@@ -72,5 +53,19 @@ final readonly class CreateChatHandler extends CommandHandler
         }
 
         return $inbox;
+    }
+
+    /**
+     * Puts the chat's agent on the chosen profile or the hidden one, when the chat has either.
+     */
+    private function addToProfile(string $agentActorId, CreateChatCommand $command): void
+    {
+        foreach ($command->profileId as $profileId) {
+            $this->profiles->addAgent($profileId, $agentActorId);
+        }
+
+        foreach ($command->hiddenProfile as $hidden) {
+            $this->profiles->addHiddenAgent($hidden->key, $agentActorId);
+        }
     }
 }

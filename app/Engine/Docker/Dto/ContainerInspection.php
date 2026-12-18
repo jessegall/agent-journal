@@ -52,25 +52,39 @@ final class ContainerInspection extends JournalDto
      */
     public function reportedMounts(): array
     {
-        $configured = collect(Option::fromArraysValue($this->hostConfig, 'Mounts')->getOrElse([]))->groupBy('Target');
         $found = [];
 
         foreach ($this->mounts as $mount) {
             $target = (string) ($mount['Destination'] ?? throw MountReportInvalid::field('Destination'));
-            $entries = $configured->get($target, collect());
 
-            if (isset($found[$target]) || $entries->count() > 1) {
+            if (isset($found[$target])) {
                 throw MountReportInvalid::ambiguousTarget($target);
             }
 
-            foreach (Option::fromValue($entries->first()['VolumeOptions']['Subpath'] ?? null) as $subpath) {
-                $mount['Subpath'] = $subpath;
-            }
-
-            $found[$target] = $mount;
+            $found[$target] = [
+                ...$mount,
+                ...$this->subpathOf($target),
+            ];
         }
 
         return array_values($found);
+    }
+
+    /**
+     * The folder inside its volume the mount at the target was configured to see; nothing when it sees the whole volume.
+     *
+     * @param  string  $target
+     * @return array<string, string>
+     */
+    private function subpathOf(string $target): array
+    {
+        $configured = collect(Option::fromArraysValue($this->hostConfig, 'Mounts')->getOrElse([]))->where('Target', $target);
+
+        if ($configured->count() > 1) {
+            throw MountReportInvalid::ambiguousTarget($target);
+        }
+
+        return array_filter(['Subpath' => $configured->first()['VolumeOptions']['Subpath'] ?? null]);
     }
 
     /**

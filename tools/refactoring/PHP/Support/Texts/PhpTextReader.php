@@ -463,13 +463,11 @@ final readonly class PhpTextReader
      */
     private function keyOf(Node $node, Option $name = new None()): string
     {
-        $members = [
+        return TextKeyName::ofClass([
             ...$this->memberAround($node),
             ...$this->fieldAround($node),
             ...$name,
-        ];
-
-        return TextKeyName::ofClass(array_values($members), self::classAround($node));
+        ], self::classAround($node));
     }
 
     /**

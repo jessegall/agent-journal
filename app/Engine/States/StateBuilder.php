@@ -58,29 +58,43 @@ final readonly class StateBuilder
         $state = $this->container->make($class);
 
         foreach ($this->valuePropertiesOf($state) as $property) {
-            $name = $property->name();
-
-            $value = $values[$name] ?? null;
-            $text = Option::fromText($value);
-
-            if (self::holdsOption($property)) {
-                $property->writeTo($state, $text);
-
-                continue;
-            }
-
-            $isRequired = ! $property->hasDefault();
-
-            if ($isRequired && ($value === null || ($text->isEmpty() && $property->isPublicString()))) {
-                throw StateRefused::missingValue($class, $name);
-            }
-
-            if (array_key_exists($name, $values)) {
-                $property->writeTo($state, $value);
-            }
+            self::fill($state, $property, $values);
         }
 
         return $state;
+    }
+
+    /**
+     * Writes the saved value of the property to the state, or leaves its default when none was saved.
+     *
+     * @param  ActorState  $state
+     * @param  ReflectedProperty  $property
+     * @param  array<string, mixed>  $values
+     *
+     * @throws StateRefused when the property has no default and no value was saved
+     */
+    private static function fill(ActorState $state, ReflectedProperty $property, array $values): void
+    {
+        $name = $property->name();
+        $value = $values[$name] ?? null;
+        $text = Option::fromText($value);
+
+        if (self::holdsOption($property)) {
+            $property->writeTo($state, $text);
+
+            return;
+        }
+
+        $isBlank = $text->isEmpty() && $property->isPublicString();
+        $isMissing = $value === null || $isBlank;
+
+        if ($isMissing && ! $property->hasDefault()) {
+            throw StateRefused::missingValue($state::class, $name);
+        }
+
+        if (array_key_exists($name, $values)) {
+            $property->writeTo($state, $value);
+        }
     }
 
     /**
@@ -152,14 +166,14 @@ final readonly class StateBuilder
      */
     private function valuePropertiesOf(ActorState $state): array
     {
-        $properties = [];
+        return array_values(array_filter($this->reflectors->make($state)->properties(), self::holdsOwnValue(...)));
+    }
 
-        foreach ($this->reflectors->make($state)->properties() as $property) {
-            if ($property->isPublic() && ! $property->isStatic() && $property->name() !== self::ACTOR_ID) {
-                $properties[] = $property;
-            }
-        }
-
-        return $properties;
+    /**
+     * Whether the property is one of the state's own values: public, of the object, and not the actor it belongs to.
+     */
+    private static function holdsOwnValue(ReflectedProperty $property): bool
+    {
+        return $property->isPublic() && ! $property->isStatic() && $property->name() !== self::ACTOR_ID;
     }
 }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ActionDefinition;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Data\ChatMarkDetailData;
@@ -53,25 +56,28 @@ final readonly class MarkSummary
         }
 
         foreach ($mark->shownDetails() as $detail) {
-            $isResult = $detail->label === __('chat.listeners.mark_tool_use.result_label');
-            $isRefusal = $detail->label === __('chat.mark.refusal_label');
-
-            if ($isResult) {
-                $details[] = ChatMarkDetailData::from([
-                    'label' => $detail->label,
-                    'value' => $this->previews->title($detail->value),
-                ]);
-            }
-
-            if ($isRefusal) {
-                $details[] = ChatMarkDetailData::from([
-                    'label' => $detail->label,
-                    'value' => __('chat.mark_summary.request_refused'),
-                ]);
+            foreach ($this->publicValueOf($detail) as $value) {
+                $details[] = ChatMarkDetailData::from(['label' => $detail->label, 'value' => $value]);
             }
         }
 
         return $details;
+    }
+
+    /**
+     * What anyone in the chat reads of the detail: a tool's answer in a few words, or that the request was refused; none for
+     * any other detail.
+     *
+     * @param  ChatMarkDetailData  $detail
+     * @return Option<string>
+     */
+    private function publicValueOf(ChatMarkDetailData $detail): Option
+    {
+        return match ($detail->label) {
+            __('chat.listeners.mark_tool_use.result_label') => new Some($this->previews->title($detail->value)),
+            __('chat.mark.refusal_label') => new Some(__('chat.mark_summary.request_refused')),
+            default => new None(),
+        };
     }
 
     /**

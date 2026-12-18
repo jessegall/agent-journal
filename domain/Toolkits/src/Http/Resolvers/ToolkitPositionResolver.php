@@ -32,12 +32,12 @@ final readonly class ToolkitPositionResolver implements PageResolver
     {
         $entry = $this->request->record();
         $tree = new CatalogueEntrySource()->treeOf([$entry]);
-        $isPlaceable = $entry->type->is(EntryType::Toolkit) && ! $tree->isInBase($entry->frozen());
-        $images = [];
 
-        if (! $isPlaceable) {
-            return ToolkitPositionData::from(['block' => Optional::create(), 'images' => $images]);
+        if ($entry->type->isNot(EntryType::Toolkit) || $tree->isInBase($entry->frozen())) {
+            return ToolkitPositionData::from(['block' => Optional::create(), 'images' => []]);
         }
+
+        $images = [];
 
         foreach ($this->choices->holders() as $holder) {
             $images[] = ImageChoiceData::of($holder, $entry->key);

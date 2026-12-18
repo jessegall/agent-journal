@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\DisplayDelivery;
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProviderHooksRegistry;
@@ -48,23 +49,36 @@ final readonly class HookController
         $run = ActAsDriverRun::runOf($request);
         $hookId = (string) Str::ulid();
         $call = $hooks->callOf($request->json()->all(), $run->working_folder)->withHookId($hookId);
-        $origin = RunOrigin::of($run);
-        $isStart = $call->isOf(HookType::SessionStarted);
 
-        if ($isStart) {
-            $this->starts->admit($origin, $hookId);
+        if ($call->isOf(HookType::SessionStarted)) {
+            return new JsonResponse($this->replyToStart($hooks, $run, $call, $hookId));
         }
+
+        return new JsonResponse($hooks->replyOf($call, $this->responseTo($run, $call)));
+    }
+
+    /**
+     * The reply to a session start, which is admitted first and kept with the text it was sent.
+     *
+     * @param  ProviderHookProtocol  $hooks
+     * @param  DriverRun  $run
+     * @param  HookCall  $call
+     * @param  string  $hookId
+     * @return array{stdout?: string, stderr?: string, exitCode: int}
+     */
+    private function replyToStart(ProviderHookProtocol $hooks, DriverRun $run, HookCall $call, string $hookId): array
+    {
+        $origin = RunOrigin::of($run);
+
+        $this->starts->admit($origin, $hookId);
 
         $response = $this->responseTo($run, $call);
         $reply = $hooks->replyOf($call, $response);
+        $stdout = Option::fromValue($reply['stdout'] ?? null);
 
-        if ($isStart) {
-            $stdout = Option::fromValue($reply['stdout'] ?? null);
+        $this->prepareStart($origin, $hookId, $call, $response, $stdout);
 
-            $this->prepareStart($origin, $hookId, $call, $response, $stdout);
-        }
-
-        return new JsonResponse($reply);
+        return $reply;
     }
 
     /**

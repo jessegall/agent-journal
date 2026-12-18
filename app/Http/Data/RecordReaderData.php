@@ -266,6 +266,22 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
+     * The reader with one more titled section in its main column, or as it is when there is no line.
+     *
+     * @param  string  $title
+     * @param  list<ReaderLineData>  $lines
+     * @return static
+     */
+    public function withSectionWhenSet(string $title, array $lines): static
+    {
+        if ($lines === []) {
+            return $this;
+        }
+
+        return $this->withSection($title, $lines);
+    }
+
+    /**
      * The reader with one more titled section of lines in its main column, with how many lines it holds beside its title.
      *
      * @param  string  $title

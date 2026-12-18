@@ -284,11 +284,7 @@ final class ToolkitBuild extends RootModel
      */
     public function resume(): bool
     {
-        $abandoned = $this->active_attempt
-            ->flatMap($this->firstAttemptsNumbered(?))
-            ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->isAbandoned());
-
-        foreach ($abandoned as $attempt) {
+        foreach ($this->abandonedAttempt() as $attempt) {
             $attempt->interrupt();
 
             $this->active_attempt->clear();
@@ -296,7 +292,7 @@ final class ToolkitBuild extends RootModel
             $canTryAgain = $this->recoveries < self::AUTOMATIC_RECOVERY_LIMIT;
 
             if ($canTryAgain) {
-                $this->recoveries++;
+                $this->recoveries = $this->recoveries + 1;
                 $this->queued_at = now();
             }
 
@@ -384,22 +380,9 @@ final class ToolkitBuild extends RootModel
      */
     public function problemText(): string
     {
-        $pieces = [];
+        $pieces = array_filter($this->problemPieces());
 
-        foreach ($this->newestAttempt() as $attempt) {
-            foreach ($this->getProbesOfAttempt($attempt->number)->reject->hasPassed() as $probe) {
-                $pieces[] = $probe->problemText();
-            }
-
-            foreach ($attempt->tail as $tail) {
-                $pieces[] = $tail;
-            }
-        }
-
-        $shownPieces = array_filter($pieces);
-        $text = implode("\n\n", $shownPieces);
-
-        return trim($text);
+        return trim(implode("\n\n", $pieces));
     }
 
     /**
@@ -442,6 +425,40 @@ final class ToolkitBuild extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The attempt the build counts on, when its worker left it halfway.
+     *
+     * @return Option<ToolkitAttempt>
+     */
+    private function abandonedAttempt(): Option
+    {
+        return $this->active_attempt
+            ->flatMap($this->firstAttemptsNumbered(?))
+            ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->isAbandoned());
+    }
+
+    /**
+     * What each failed check of the newest attempt printed, and the end of what the build itself printed.
+     *
+     * @return list<string>
+     */
+    private function problemPieces(): array
+    {
+        $pieces = [];
+
+        foreach ($this->newestAttempt() as $attempt) {
+            foreach ($this->getProbesOfAttempt($attempt->number)->reject->hasPassed() as $probe) {
+                $pieces[] = $probe->problemText();
+            }
+
+            foreach ($attempt->tail as $tail) {
+                $pieces[] = $tail;
+            }
+        }
+
+        return $pieces;
+    }
 
     /**
      * Puts the build in the queue as if it were new: no attempt works on it, none is published, and it may recover by

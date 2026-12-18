@@ -57,47 +57,19 @@ final class MessagesState extends ActorState
         }
 
         if ($this->worksIn($event->inboxId)) {
-            $values = [
-                'inboxId' => $event->inboxId,
-                'numbers' => [
-                    $event->messageId => $event->number,
-                ],
-            ];
-
-            yield $this->states->build(TurnMessagesState::class, $values, $this->actorId);
+            yield $this->turnMessageOf($event);
         }
 
         foreach ($this->assignmentAnsweredBy($event) as $assignment) {
-            $values = [
-                'subject' => $assignment->subject,
-                'answers' => [
-                    $event->messageId => $event->inboxId,
-                ],
-            ];
-
-            yield $this->states->build(SubagentResultState::class, $values, $this->actorId);
+            yield $this->subagentResultOf($event, $assignment);
         }
 
         foreach ($this->assignmentBriefedBy($event) as $assignment) {
-            $values = [
-                'inboxId' => $event->inboxId,
-                'parentActorId' => $event->writerId,
-                'briefId' => $assignment->message_id,
-                'owedMessageId' => $event->messageId,
-                'owedMessageNumber' => $event->number,
-            ];
-
-            yield $this->states->build(SubagentState::class, $values, $this->actorId);
+            yield $this->assignmentWith($event, $assignment);
         }
 
         if ($this->isAskedToReply($event)) {
-            $values = [
-                'inboxId' => $event->inboxId,
-                'messageId' => $event->messageId,
-                'number' => $event->number,
-            ];
-
-            yield $this->states->build(ReplyToMessageState::class, $values, $this->actorId);
+            yield $this->replyOwedFor($event);
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
         }
     }
@@ -145,6 +117,58 @@ final class MessagesState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The message as one of the running turn.
+     */
+    private function turnMessageOf(MessageCreated $event): TurnMessagesState
+    {
+        return $this->states->build(TurnMessagesState::class, [
+            'inboxId' => $event->inboxId,
+            'numbers' => [
+                $event->messageId => $event->number,
+            ],
+        ], $this->actorId);
+    }
+
+    /**
+     * The message as the answer of a subagent to its assignment.
+     */
+    private function subagentResultOf(MessageCreated $event, AgentAssignment $assignment): SubagentResultState
+    {
+        return $this->states->build(SubagentResultState::class, [
+            'subject' => $assignment->subject,
+            'answers' => [
+                $event->messageId => $event->inboxId,
+            ],
+        ], $this->actorId);
+    }
+
+    /**
+     * The agent's assignment with the message as the one to answer.
+     */
+    private function assignmentWith(MessageCreated $event, AgentAssignment $assignment): SubagentState
+    {
+        return $this->states->build(SubagentState::class, [
+            'inboxId' => $event->inboxId,
+            'parentActorId' => $event->writerId,
+            'briefId' => $assignment->message_id,
+            'owedMessageId' => $event->messageId,
+            'owedMessageNumber' => $event->number,
+        ], $this->actorId);
+    }
+
+    /**
+     * The reply the agent owes for the message.
+     */
+    private function replyOwedFor(MessageCreated $event): ReplyToMessageState
+    {
+        return $this->states->build(ReplyToMessageState::class, [
+            'inboxId' => $event->inboxId,
+            'messageId' => $event->messageId,
+            'number' => $event->number,
+        ], $this->actorId);
+    }
 
     /**
      * The agent's own message the reaction is on, when it was given by someone whose messages start a turn; none for

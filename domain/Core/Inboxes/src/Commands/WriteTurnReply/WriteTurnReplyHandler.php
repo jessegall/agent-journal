@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\TaggedReplyParts;
 use Domain\Core\Inboxes\Dto\TaggedReplyWords;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -42,28 +43,52 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         CreateMessageData $data,
     ): Option {
         $parts = $this->taggedReply->partsOf($data->body);
-        $lead = $parts->lead;
-        $answers = [];
+        $answers = $this->answersTo($parts->replies, $actor);
+        $lead = self::leadOf($parts, $answers);
 
-        foreach ($parts->replies as $reply) {
-            $answer = $this->answerOf($actor, $reply);
-
-            if ($answer->isDefined()) {
-                $answers[] = $answer->get();
-            } else {
-                $lead .= $reply->written;
-            }
-        }
-
-        if (Option::fromText(trim($lead))->isEmpty() && $answers !== []) {
-            return Some::create($answers[0]);
+        if ($answers !== [] && Option::fromText(trim($lead))->isEmpty()) {
+            return Some::create(array_first($answers));
         }
 
         $repliesTo = $command->repliesToMessageId->map($inbox->getMessage(...));
-        $turn = $command->turnReplyIn($run);
         $leadData = CreateMessageData::from(['body' => $lead]);
 
-        return $inbox->addTurnReply($actor, $run, $repliesTo, $turn, $leadData);
+        return $inbox->addTurnReply($actor, $run, $repliesTo, $command->turnReplyIn($run), $leadData);
+    }
+
+    /**
+     * The answers the reply commands gave, each at the position of its command; a command that names no message has none.
+     *
+     * @param  list<TaggedReplyWords>  $replies
+     * @param  Actor  $actor
+     * @return array<int, Message>
+     */
+    private function answersTo(array $replies, Actor $actor): array
+    {
+        $answers = [];
+
+        foreach ($replies as $position => $reply) {
+            foreach ($this->answerOf($actor, $reply) as $answer) {
+                $answers[$position] = $answer;
+            }
+        }
+
+        return $answers;
+    }
+
+    /**
+     * The words that stay in the turn's own reply: those before the first command, and each command without an answer as it
+     * was written.
+     *
+     * @param  TaggedReplyParts  $parts
+     * @param  array<int, Message>  $answers
+     * @return string
+     */
+    private static function leadOf(TaggedReplyParts $parts, array $answers): string
+    {
+        $unanswered = array_diff_key($parts->replies, $answers);
+
+        return implode([$parts->lead, ...array_column($unanswered, 'written')]);
     }
 
     /**

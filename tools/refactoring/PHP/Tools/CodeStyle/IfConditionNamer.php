@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;
 use Override;
@@ -34,20 +32,28 @@ use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\IfQuestionAssertion;
-use Tools\Refactoring\PHP\Support\IfQuestionName;
 use Tools\Refactoring\PHP\Support\IfQuestionScope;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Fixes what NamedIfTest finds. A run without a plan prints one JSON line for each if or elseif condition that asks
- * more than one question, with the name it would give; a run given those lines with --list=<plan file> names each
- * condition by the name the reviewed plan holds: the condition moves into a private method that answers it.
+ * Fixes what NamedIfScan finds. A run without a plan prints one JSON line for each if or elseif condition that joins
+ * more than two questions; a run given those lines with --list=<plan file>, each with the name chosen for it, moves the
+ * condition into a private method of that name.
  *
  * @phpstan-type Question array{file: string, line: int, start: int, condition: string, name: string, negated: bool, review?: string, argumentTypes?: array<string, string>}
  */
 final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 {
+    /**
+     * What the plan says of a condition that needs only a name.
+     */
+    private const string NAME_ADVICE = 'Choose a name for the question.';
+
+    /**
+     * What the plan says of a condition the tool cannot move.
+     */
+    private const string EXTRACT_ADVICE = 'Extract by hand. This condition depends on its local scope or has an unknown parameter type.';
 
     // ----------[ Steps ]----------
 
@@ -91,34 +97,16 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     private function printPlan(CodebaseTree $tree): void
     {
         foreach (self::unnamedConditions($tree, 'if') as [$file, $condition]) {
-            $text = self::textOf($file, $condition);
-            $scope = IfQuestionScope::for($condition);
-            $suggestion = IfQuestionName::for($condition);
-            $name = $suggestion['name'];
-
-            $review = match (true) {
-                $scope === null => new Some('Extract by hand. This condition depends on its local scope or has an unknown parameter type.'),
-                $name->isEmpty() => new Some('Choose a name for the question.'),
-                ! self::isAvailableName($name->get(), $scope->class) => new Some('Choose a name absent from this class and its parents.'),
-                default => new None(),
-            };
+            $canExtract = IfQuestionScope::for($condition) !== null;
 
             $entry = [
                 'file' => $file->path,
                 'line' => $condition->getStartLine(),
                 'start' => $condition->getStartFilePos(),
-                'condition' => $text,
+                'condition' => self::textOf($file, $condition),
+                'negated' => $condition instanceof BooleanNot,
+                'review' => $canExtract ? self::NAME_ADVICE : self::EXTRACT_ADVICE,
             ];
-
-            foreach ($name as $suggested) {
-                $entry['name'] = $suggested;
-            }
-
-            $entry['negated'] = $suggestion['negated'];
-
-            foreach ($review as $note) {
-                $entry['review'] = $note;
-            }
 
             echo json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
         }
@@ -212,8 +200,8 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The if and elseif conditions of the files that hold the words, that ask more than one question or ask it without
-     * a name.
+     * The if and elseif conditions of the files that hold the words, that join more than two
+     * questions.
      *
      * @param  CodebaseTree  $tree
      * @param  string|list<string>  $mentioning
@@ -228,7 +216,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
                 ...$file->nodesOf(Stmt\If_::class),
                 ...$file->nodesOf(Stmt\ElseIf_::class),
             ] as $statement) {
-                if (! NamedIfScan::isNamedQuestion($statement->cond)) {
+                if (! NamedIfScan::isShortQuestion($statement->cond)) {
                     $found[] = [
                         $file,
                         $statement->cond,
@@ -466,7 +454,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         {
             private const string FIXTURE = 'tests/Fixtures/RefactorTools/NameIfConditions/Release.php';
 
-            private const string CONDITION = '$version !== null && ! ctype_digit($version)';
+            private const string CONDITION = '$version !== null && $version !== self::INITIAL && ! ctype_digit($version)';
 
             public function test_a_run_without_a_plan_prints_only_the_condition_that_asks_more_than_one_question(): void
             {

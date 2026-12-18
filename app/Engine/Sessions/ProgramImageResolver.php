@@ -140,10 +140,7 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
             return $this->held($definition, $winner);
         }
 
-        $seconds = max(1, (int) CarbonImmutable::now()->diffInSeconds($deadline)) + self::LOCK_MARGIN_SECONDS;
-        $lock = $this->keyLock($wanted, $seconds);
-
-        $lock->block($seconds);
+        $lock = $this->heldKeyLock($wanted, $deadline);
 
         try {
             return $this->obtainHeld(
@@ -204,18 +201,24 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
         $lock = $this->keyLock($change, self::LOCK_MARGIN_SECONDS);
 
         $lock->get(function () use ($change, $isNeeded): void {
-            if ($isNeeded()) {
-                return;
-            }
-
-            $tag = $change->tag->get();
-
-            $this->docker->removeImageTag($tag);
-
-            if ($this->docker->inspectImage($tag)->isEmpty()) {
-                $this->commands->dispatch(new RecordProgramImageCommand($change));
+            if (! $isNeeded()) {
+                $this->removeTag($change);
             }
         });
+    }
+
+    /**
+     * Removes the tag from Docker and records it, once Docker holds the tag no more.
+     */
+    private function removeTag(ImageChange $change): void
+    {
+        $tag = $change->tag->get();
+
+        $this->docker->removeImageTag($tag);
+
+        if ($this->docker->inspectImage($tag)->isEmpty()) {
+            $this->commands->dispatch(new RecordProgramImageCommand($change));
+        }
     }
 
     /**
@@ -393,6 +396,19 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
     private function wantedChangeOf(ImageDefinition $definition, ImageMachine $machine): ImageChange
     {
         return $this->changeTo($definition, $machine, ImageOperation::Hold, CarbonImmutable::now())->build();
+    }
+
+    /**
+     * The lock of the change's key once this process holds it, which lasts until just after the deadline.
+     */
+    private function heldKeyLock(ImageChange $change, CarbonImmutable $deadline): Lock
+    {
+        $seconds = max(1, (int) CarbonImmutable::now()->diffInSeconds($deadline)) + self::LOCK_MARGIN_SECONDS;
+        $lock = $this->keyLock($change, $seconds);
+
+        $lock->block($seconds);
+
+        return $lock;
     }
 
     /**

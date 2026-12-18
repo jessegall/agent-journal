@@ -77,12 +77,7 @@ final readonly class ToolkitImageInstaller
         $printed = new CollectedOutput();
 
         try {
-            $image = $this->assembledImage($work, $printed);
-            $driverProgram = $this->providers->of($work->provider)->programName();
-
-            foreach ($this->probes->verify($image, $work, $driverProgram) as $probe) {
-                $this->sendObservation($work, AttemptObservation::checked($work, $probe));
-            }
+            $image = $this->checkedImage($work, $printed);
         } catch (ArchiveRefused|ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused $failed) {
             $this->sendObservation($work, self::stoppedReport($work, $failed, $printed, true));
 
@@ -94,6 +89,21 @@ final readonly class ToolkitImageInstaller
         }
 
         $this->sendObservation($work, AttemptObservation::built($work, $image->digest));
+    }
+
+    /**
+     * The assembled image once each of its programs was run in it, with a report of each check.
+     */
+    private function checkedImage(BuildWork $work, CollectedOutput $printed): SourceImage
+    {
+        $image = $this->assembledImage($work, $printed);
+        $driverProgram = $this->providers->of($work->provider)->programName();
+
+        foreach ($this->probes->verify($image, $work, $driverProgram) as $probe) {
+            $this->sendObservation($work, AttemptObservation::checked($work, $probe));
+        }
+
+        return $image;
     }
 
     /**

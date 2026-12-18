@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
+use Spatie\LaravelData\Resource;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataProperty;
 use Spatie\LaravelData\Support\Skipped;
@@ -56,8 +57,18 @@ final readonly class RelatedResourceOf implements InjectsPropertyValue
             return self::emptyOf($dataProperty);
         }
 
-        $related = $payload->getRelation($dataProperty->name);
+        return self::resourcesOf($payload->getRelation($dataProperty->name), $dataProperty);
+    }
 
+    /**
+     * What the property holds for the loaded relation: the resource of one record, or the records of many.
+     *
+     * @param  mixed  $related
+     * @param  DataProperty  $property
+     * @return Option<\Spatie\LaravelData\Resource>|Collection<array-key, mixed>
+     */
+    private static function resourcesOf(mixed $related, DataProperty $property): Option|Collection
+    {
         if ($related instanceof DomainModel) {
             return new Some($related->asResource());
         }
@@ -66,7 +77,7 @@ final readonly class RelatedResourceOf implements InjectsPropertyValue
             return $related->values();
         }
 
-        return self::emptyOf($dataProperty);
+        return self::emptyOf($property);
     }
 
     /**

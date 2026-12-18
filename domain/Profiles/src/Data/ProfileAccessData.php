@@ -97,8 +97,7 @@ final class ProfileAccessData extends JournalData
             return $this->dispatchRefusal(true);
         }
 
-        $isJournalTool = $call->toolType->is(ToolType::Journal);
-        $journalToolName = $call->toolName->filter(static fn (): bool => $isJournalTool)->map(JournalTool::nameOf(...));
+        $journalToolName = self::journalToolNameOf($call);
 
         if ($journalToolName->isSameAs(new Some(self::DISPATCH_TOOL))) {
             return $this->dispatchRefusal(false);
@@ -109,6 +108,21 @@ final class ProfileAccessData extends JournalData
         }
 
         return $this->refusalOfTool($call->toolType)->orElse($this->refusalOfFiles($call->targetFiles));
+    }
+
+    /**
+     * The name of the journal tool the call is of; none for any other tool.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private static function journalToolNameOf(HookCall $call): Option
+    {
+        if ($call->toolType->isNot(ToolType::Journal)) {
+            return None::create();
+        }
+
+        return $call->toolName->map(JournalTool::nameOf(...));
     }
 
     /**

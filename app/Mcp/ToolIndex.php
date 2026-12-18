@@ -52,9 +52,9 @@ final class ToolIndex implements Contracts\ToolIndex
      * {@inheritDoc}
      */
     #[Override]
-    public function classes(): array
+    public function owners(): array
     {
-        return array_keys($this->owners);
+        return $this->owners;
     }
 
     /**
@@ -78,15 +78,6 @@ final class ToolIndex implements Contracts\ToolIndex
     public function classNamed(string $name): Option
     {
         return Option::fromArraysValue($this->named, $name);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function ownerOf(string $class): string
-    {
-        return $this->owners[$class];
     }
 
     /**

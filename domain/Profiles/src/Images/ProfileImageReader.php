@@ -44,24 +44,36 @@ final readonly class ProfileImageReader
         $profiles->load('toolkitSelection.latestChoice');
 
         $pins = [];
-        $appliedDigests = [];
 
         foreach ($profiles as $profile) {
-            $selection = Option::fromValue($profile->toolkitSelection);
-
-            $pins[$profile->id] = $selection->map(self::pinsOf(...))->getOrElse([]);
-
-            foreach ($selection->flatMap(self::appliedDigestOf(...)) as $digest) {
-                $appliedDigests[$profile->id] = $digest;
-            }
+            $pins[$profile->id] = Option::fromValue($profile->toolkitSelection)->map(self::pinsOf(...))->getOrElse([]);
         }
 
-        $images = $this->toolkits->imagesOf($pins, $appliedDigests);
+        $images = $this->toolkits->imagesOf($pins, self::appliedDigestsOf($profiles));
 
         return $profiles
             ->map(static fn (Profile $profile): NamedImage => self::namedImageOf($profile, $images[$profile->id]))
             ->values()
             ->all();
+    }
+
+    /**
+     * The digest of the applied choice of each profile that has one, by the profile's id.
+     *
+     * @param  Collection<int, Profile>  $profiles
+     * @return array<string, string>
+     */
+    private static function appliedDigestsOf(Collection $profiles): array
+    {
+        $digests = [];
+
+        foreach ($profiles as $profile) {
+            foreach (Option::fromValue($profile->toolkitSelection)->flatMap(self::appliedDigestOf(...)) as $digest) {
+                $digests[$profile->id] = $digest;
+            }
+        }
+
+        return $digests;
     }
 
     /**

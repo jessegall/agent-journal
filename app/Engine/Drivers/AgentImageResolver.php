@@ -61,12 +61,32 @@ final readonly class AgentImageResolver
     public function sourceImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
     {
         $pin = $session->flatMap(self::pinOf(...));
-        $isProviderPin = $pin->filter(self::isProviderOnly(...))->isDefined();
 
-        if ($session->isDefined() && ($pin->isEmpty() || $isProviderPin)) {
+        if ($session->isDefined() && $pin->filterNot(self::isProviderOnly(...))->isEmpty()) {
             return None::create();
         }
 
+        $offer = $this->offerFor($actor, $provider, $pin);
+
+        if ($pin->isDefined() && $offer->isEmpty()) {
+            throw ProgramStartRefused::imageUnavailable();
+        }
+
+        return $offer;
+    }
+
+    /**
+     * The image a running domain gives the start; none when no domain gives one, and refused when two do.
+     *
+     * @param  Actor  $actor
+     * @param  AccountProvider  $provider
+     * @param  Option<ProgramImageData>  $pin
+     * @return Option<ProgramImageData>
+     *
+     * @throws ProgramStartRefused
+     */
+    private function offerFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option
+    {
         $offers = [];
 
         foreach ($this->sources() as $source) {
@@ -79,11 +99,7 @@ final readonly class AgentImageResolver
             throw ProgramStartRefused::ambiguousImage();
         }
 
-        if ($pin->isDefined() && $offers === []) {
-            throw ProgramStartRefused::imageUnavailable();
-        }
-
-        return Option::fromValue($offers[0] ?? null);
+        return Option::fromValue(array_first($offers));
     }
 
     /**

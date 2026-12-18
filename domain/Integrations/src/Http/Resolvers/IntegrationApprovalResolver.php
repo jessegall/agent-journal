@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationTokenFormData;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
@@ -43,14 +44,6 @@ final readonly class IntegrationApprovalResolver implements PageResolver
         }
 
         $service = $account->service();
-
-        $values = [
-            'integration' => $account->id,
-            'approval' => $service->readsHash(),
-            'previous' => $account->reads_hash->getOrElse(IntegrationAccount::NO_READS),
-        ];
-
-        $expiry = now()->addMinutes(self::SIGNED_MINUTES);
         $login = $account->connectedLogin();
 
         $line = __('integrations.approve.line', [
@@ -66,7 +59,23 @@ final readonly class IntegrationApprovalResolver implements PageResolver
             __('integrations.approve.token_label'),
             __('integrations.approve.token_hint', ['login' => $login]),
             __('integrations.approve.submit'),
-            $this->urls->temporarySignedRoute('integrations.approve.store', $expiry, $values),
+            $this->storeAddressOf($account, $service),
         );
+    }
+
+    /**
+     * The signed address the form posts to, for the reads the service declares now.
+     */
+    private function storeAddressOf(IntegrationAccount $account, IntegrationManifestData $service): string
+    {
+        $values = [
+            'integration' => $account->id,
+            'approval' => $service->readsHash(),
+            'previous' => $account->reads_hash->getOrElse(IntegrationAccount::NO_READS),
+        ];
+
+        $expiry = now()->addMinutes(self::SIGNED_MINUTES);
+
+        return $this->urls->temporarySignedRoute('integrations.approve.store', $expiry, $values);
     }
 }

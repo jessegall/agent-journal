@@ -142,17 +142,29 @@ final readonly class IntegrationClient
         $items = [];
 
         foreach (array_slice($rows, 0, self::ITEM_LIMIT) as $row) {
-            if (! is_array($row)) {
-                throw IntegrationAccountRefused::wrongAnswer($service->name);
-            }
-
-            $title = $this->textOf($service, $row[$tool->title] ?? null, self::TITLE_CHARACTER_LIMIT, $token);
-            $detail = $this->textOf($service, $row[$tool->detail] ?? null, self::DETAIL_CHARACTER_LIMIT, $token);
-
-            $items[] = IntegrationItem::from(['title' => $title, 'detail' => $detail]);
+            $items[] = $this->itemOf($row, $service, $tool, $token);
         }
 
         return $items;
+    }
+
+    /**
+     * The title and the detail of one item of the list; refused as a wrong answer when it is no object.
+     */
+    private function itemOf(
+        mixed $item,
+        IntegrationManifestData $service,
+        IntegrationToolData $tool,
+        #[SensitiveParameter] string $token,
+    ): IntegrationItem {
+        if (! is_array($item)) {
+            throw IntegrationAccountRefused::wrongAnswer($service->name);
+        }
+
+        $title = $this->textOf($service, $item[$tool->title] ?? null, self::TITLE_CHARACTER_LIMIT, $token);
+        $detail = $this->textOf($service, $item[$tool->detail] ?? null, self::DETAIL_CHARACTER_LIMIT, $token);
+
+        return IntegrationItem::from(['title' => $title, 'detail' => $detail]);
     }
 
     /**

@@ -18,31 +18,21 @@ final class IntegrationAccountReaderData extends RecordReaderData
      */
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): RecordReaderData
     {
+        $readiness = $integrationAccount->readiness();
+        $lists = $readiness->is(IntegrationReadiness::Ready) ? $integrationAccount->listLines() : [];
+
         $reader = self::titled($integrationAccount->service_name)
             ->withIcon($integrationAccount->icon())
             ->withMeta(__('integrations.account.from_integration_account.with_meta', ['number' => $integrationAccount->number]))
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.connected_as'), $integrationAccount->login)
-            ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.run_this_line'), $integrationAccount->connect_command);
+            ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.run_this_line'), $integrationAccount->connect_command)
+            ->withField(__('integrations.account.state'), $readiness->label())
+            ->withSectionWhenSet(__('integrations.lists.title'), $lists);
 
-        $readiness = $integrationAccount->readiness();
-        $reader = $reader->withField(__('integrations.account.state'), $readiness->label());
-
-        if ($readiness->is(IntegrationReadiness::Ready)) {
-            $reader = $reader->withSection(__('integrations.lists.title'), $integrationAccount->listLines());
-        }
-
-        $isWithdrawn = $integrationAccount->approvedService()->isEmpty();
-
-        if ($isWithdrawn) {
+        if ($integrationAccount->approvedService()->isEmpty()) {
             $reader = $reader->withFact(__('integrations.account.unavailable'));
         }
 
-        $lines = $integrationAccount->importLines();
-
-        if ($lines === []) {
-            return $reader;
-        }
-
-        return $reader->withSection('Imports', $lines);
+        return $reader->withSectionWhenSet(__('integrations.account.imports'), $integrationAccount->importLines());
     }
 }

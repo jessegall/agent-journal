@@ -52,13 +52,26 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
             return ToolkitEditorReviewData::from($values);
         }
 
+        return $this->reviewed($values, $name, $pins);
+    }
+
+    /**
+     * The review with the fingerprint the toolkit is saved with, or with why it would be refused.
+     *
+     * @param  array<string, mixed>  $values
+     * @param  string  $name
+     * @param  list<string>  $pins
+     * @return ToolkitEditorReviewData
+     */
+    private function reviewed(array $values, string $name, array $pins): ToolkitEditorReviewData
+    {
         try {
             $preview = $this->previewOf($name, $pins);
+
+            return ToolkitEditorReviewData::from([...$values, 'preview' => $preview]);
         } catch (ToolkitRefused $refused) {
             return ToolkitEditorReviewData::from([...$values, 'problem' => $refused->getMessage()]);
         }
-
-        return ToolkitEditorReviewData::from([...$values, 'preview' => $preview]);
     }
 
     /**

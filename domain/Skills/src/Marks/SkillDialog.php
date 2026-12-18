@@ -59,10 +59,17 @@ final readonly class SkillDialog implements MarkDialog
             return MarkDialogData::unavailable($mark);
         }
 
-        $content = SkillMarkData::from(['html' => SafeMarkdown::htmlOf($body)]);
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
 
-        return MarkDialogData::content($mark, $component, $content, self::inspectOf($id, $number));
+        return MarkDialogData::content($mark, $component, self::contentOf($body), self::inspectOf($id, $number));
+    }
+
+    /**
+     * The body that was read, as safe HTML.
+     */
+    private static function contentOf(string $body): SkillMarkData
+    {
+        return SkillMarkData::from(['html' => SafeMarkdown::htmlOf($body)]);
     }
 
     /**

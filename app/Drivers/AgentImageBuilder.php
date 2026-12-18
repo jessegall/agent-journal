@@ -164,17 +164,8 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
     ): Contracts\DockerImage {
         $this->assertExports($sources, $exports, $baseCommands);
 
-        $stages = [];
-        $copies = [];
-
-        foreach ($sources as $index => $source) {
-            $stages[] = "FROM {$source->reference} AS part{$index}\n";
-
-            $copies[] = "COPY --from=part{$index} {$source->folder}/ {$source->folder}/\n";
-        }
-
-        $stageLines = implode($stages);
-        $copyLines = implode($copies);
+        $stageLines = self::stageLinesOf($sources);
+        $copyLines = self::copyLinesOf($sources);
         $exportLines = implode(self::exportSteps($exports));
 
         $recipe = <<<DOCKERFILE
@@ -185,6 +176,40 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
             DOCKERFILE;
 
         return $this->installImage($tag, $recipe, []);
+    }
+
+    /**
+     * The recipe lines that start a stage from each source, named by its position.
+     *
+     * @param  list<SourceImage>  $sources
+     * @return string
+     */
+    private static function stageLinesOf(array $sources): string
+    {
+        $lines = [];
+
+        foreach ($sources as $index => $source) {
+            $lines[] = "FROM {$source->reference} AS part{$index}\n";
+        }
+
+        return implode($lines);
+    }
+
+    /**
+     * The recipe lines that copy the folder of each source out of its stage.
+     *
+     * @param  list<SourceImage>  $sources
+     * @return string
+     */
+    private static function copyLinesOf(array $sources): string
+    {
+        $lines = [];
+
+        foreach ($sources as $index => $source) {
+            $lines[] = "COPY --from=part{$index} {$source->folder}/ {$source->folder}/\n";
+        }
+
+        return implode($lines);
     }
 
     /**
@@ -269,15 +294,15 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
      */
     private static function liesInSource(array $sources, string $path): bool
     {
-        $isPlainPath = preg_match(self::ABSOLUTE_PATH, $path) === 1 && ! str_contains("{$path}/", '/../');
+        $isProgramPath = preg_match(self::ABSOLUTE_PATH, $path) === 1
+            && ! str_contains("{$path}/", '/../')
+            && ! str_ends_with($path, '/bin');
 
-        foreach ($sources as $source) {
-            if ($isPlainPath && str_starts_with($path, "{$source->folder}/") && ! str_ends_with($path, '/bin')) {
-                return true;
-            }
+        if (! $isProgramPath) {
+            return false;
         }
 
-        return false;
+        return array_any($sources, static fn (SourceImage $source): bool => str_starts_with($path, "{$source->folder}/"));
     }
 
     /**

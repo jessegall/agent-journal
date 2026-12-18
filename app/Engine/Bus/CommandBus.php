@@ -91,6 +91,16 @@ final class CommandBus implements Contracts\CommandBus
 
         $result = $this->runInTransaction($command);
 
+        $this->sendCollected();
+
+        return self::receiptOf($result);
+    }
+
+    /**
+     * Sends every message the command collected, and then the event that they are sent.
+     */
+    private function sendCollected(): void
+    {
         $messages = $this->messages->pullAll();
 
         foreach ($messages as $message) {
@@ -100,8 +110,6 @@ final class CommandBus implements Contracts\CommandBus
         if ($messages !== []) {
             $this->events->dispatch(new MessagesSent());
         }
-
-        return self::receiptOf($result);
     }
 
     /**

@@ -21,6 +21,13 @@ final class BuildLineReader
 
     private bool $isCut = false;
 
+    /**
+     * What was read of a line that has not ended yet.
+     *
+     * @var list<string>
+     */
+    private array $pieces = [];
+
     public function __construct(private readonly StreamInterface $body, private readonly int $lineBytesLimit) {}
 
     /**
@@ -30,32 +37,43 @@ final class BuildLineReader
      */
     public function read(): Generator
     {
-        $pieces = [];
+        while (! $this->body->eof() && ! $this->isCut) {
+            $this->pieces[] = $this->body->read(self::CHUNK_BYTES);
 
-        while (! $this->body->eof()) {
-            $pieces[] = $this->body->read(self::CHUNK_BYTES);
-
-            $pending = implode($pieces);
-
-            while (($end = strpos($pending, "\n")) !== false) {
-                $line = trim(substr($pending, 0, $end));
-                $pending = substr($pending, $end + 1);
-
-                if (Option::fromText($line)->isDefined()) {
-                    yield $line;
-                }
-            }
-
-            $pieces = [$pending];
-
-            if (strlen($pending) > $this->lineBytesLimit) {
-                $this->isCut = true;
-
-                return;
-            }
+            yield from $this->finishedLines();
         }
 
-        foreach (Option::fromText(trim(implode($pieces))) as $line) {
+        if (! $this->isCut) {
+            yield from $this->lastLine();
+        }
+    }
+
+    /**
+     * Each line that ended in what was read, keeping what comes after the last one; cut when that is too long for a line.
+     *
+     * @return Generator<int, string>
+     */
+    private function finishedLines(): Generator
+    {
+        $lines = explode("\n", implode($this->pieces));
+        $pending = array_pop($lines);
+
+        foreach ($lines as $line) {
+            yield from Option::fromText(trim($line));
+        }
+
+        $this->pieces = [$pending];
+        $this->isCut = strlen($pending) > $this->lineBytesLimit;
+    }
+
+    /**
+     * The line the answer ended in without a line break; cut when it is no whole line.
+     *
+     * @return Generator<int, string>
+     */
+    private function lastLine(): Generator
+    {
+        foreach (Option::fromText(trim(implode($this->pieces))) as $line) {
             $this->isCut = ! json_validate($line);
 
             if (! $this->isCut) {

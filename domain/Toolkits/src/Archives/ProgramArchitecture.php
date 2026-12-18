@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Archives;
 
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 
 /**
@@ -66,17 +69,27 @@ final readonly class ProgramArchitecture
             return;
         }
 
-        $isLinuxProgram = str_starts_with($header, self::LINUX_PROGRAM_START) && strlen($header) === self::HEADER_BYTES;
+        $machine = new Some(self::MACHINES[$platform]);
 
-        if (! $isLinuxProgram) {
+        if (! self::machineOf($header)->isSameAs($machine)) {
             throw ArchiveRefused::architecture($member, $platform);
         }
+    }
 
-        $fields = unpack('v', $header, self::MACHINE_OFFSET) ?: throw ArchiveRefused::architecture($member, $platform);
-        $machine = $fields[1];
-
-        if ($machine !== self::MACHINES[$platform]) {
-            throw ArchiveRefused::architecture($member, $platform);
+    /**
+     * The processor a program is made for, as its header names it; none for a file that is no Linux program.
+     *
+     * @param  string  $header
+     * @return Option<int>
+     */
+    private static function machineOf(string $header): Option
+    {
+        if (! str_starts_with($header, self::LINUX_PROGRAM_START) || strlen($header) !== self::HEADER_BYTES) {
+            return new None();
         }
+
+        $fields = unpack('v', $header, self::MACHINE_OFFSET) ?: [];
+
+        return Option::fromValue($fields[1] ?? null);
     }
 }

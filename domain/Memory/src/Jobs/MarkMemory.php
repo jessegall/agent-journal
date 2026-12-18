@@ -62,42 +62,40 @@ final readonly class MarkMemory implements DisplayOnly, Job
     public function handle(ChatApi $chat): void
     {
         foreach ($this->origin as $origin) {
-            $key = self::KEYS[$this->tool];
-            $id = (string) Str::ulid();
-            $isWeighing = $key === self::WEIGHED;
-
-            if ($isWeighing) {
-                $chat->mark(
-                    $origin,
-                    self::class,
-                    $this->tool,
-                    $id,
-                    $key,
-                    $this->weighedPreview(),
-                );
+            if (self::KEYS[$this->tool] === self::WEIGHED) {
+                $this->mark($chat, $origin, $this->weighedPreview());
 
                 continue;
             }
 
             foreach ($this->ownMemoryOf($origin) as $memory) {
-                $payload = [
-                    'number' => $memory->number,
-                    'text' => $memory->text,
-                ];
-
                 $preview = __('memory.mark.number', ['number' => $memory->number]);
 
-                $chat->mark(
-                    $origin,
-                    self::class,
-                    $this->tool,
-                    $id,
-                    $key,
-                    $preview,
-                    $payload,
-                );
+                $this->mark($chat, $origin, $preview, ['number' => $memory->number, 'text' => $memory->text]);
             }
         }
+    }
+
+    /**
+     * Writes the mark of the tool's action once, in the chat of the run.
+     *
+     * @param  ChatApi  $chat
+     * @param  RunOrigin  $origin
+     * @param  string  $preview
+     * @param  array<string, mixed>  $payload
+     * @return void
+     */
+    private function mark(ChatApi $chat, RunOrigin $origin, string $preview, array $payload = []): void
+    {
+        $chat->mark(
+            $origin,
+            self::class,
+            $this->tool,
+            (string) Str::ulid(),
+            self::KEYS[$this->tool],
+            $preview,
+            $payload,
+        );
     }
 
     /**

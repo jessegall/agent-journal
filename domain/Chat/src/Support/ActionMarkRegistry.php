@@ -59,13 +59,30 @@ final class ActionMarkRegistry
             }
         }
 
-        foreach ($index->classes() as $class) {
-            $owner = $index->ownerOf($class);
+        $this->actions = self::actionsOf($index->owners(), $named, $defaults);
+    }
 
-            $action = $named[$class] ?? $defaults[$owner] ?? null;
+    /**
+     * The action of each tool class: the one that claims it, else the default of its domain.
+     *
+     * @param  array<class-string, string>  $owners  the engine or the domain that declares each tool class
+     * @param  array<class-string, ActionDefinition>  $named
+     * @param  array<string, ActionDefinition>  $defaults
+     * @return array<string, ActionDefinition>
+     *
+     * @throws ActionMarkConflict when a tool has neither
+     */
+    private static function actionsOf(array $owners, array $named, array $defaults): array
+    {
+        $actions = [];
 
-            $this->actions[$class] = $action ?? throw ActionMarkConflict::noAction($class, $owner);
+        foreach ($owners as $class => $owner) {
+            $actions[$class] = $named[$class]
+                ?? $defaults[$owner]
+                ?? throw ActionMarkConflict::noAction($class, $owner);
         }
+
+        return $actions;
     }
 
     /**

@@ -95,13 +95,25 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
             return SegmentClassification::unknownWithoutProgram(UnresolvedReason::UnresolvedExecutable);
         }
 
-        $written = $name->get();
-        $program = $this->rules->programNamed(basename($written));
-        $arguments = array_slice($command, 1);
-        $isNamedByPath = basename($written) !== $written;
-        $call = new ProgramCall($program, $arguments, $isNamedByPath, $depth, $this);
+        $call = $this->callOf($name->get(), array_slice($command, 1), $depth);
 
         return $this->callClassifierFor($call)->classify($call);
+    }
+
+    /**
+     * The call of the program written as a name or a path.
+     *
+     * @param  string  $written
+     * @param  list<Argument>  $arguments
+     * @param  int  $depth
+     * @return ProgramCall
+     */
+    private function callOf(string $written, array $arguments, int $depth): ProgramCall
+    {
+        $name = basename($written);
+        $isNamedByPath = $name !== $written;
+
+        return new ProgramCall($this->rules->programNamed($name), $arguments, $isNamedByPath, $depth, $this);
     }
 
     /**
