@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Models\ToolkitAttempt;
@@ -30,7 +31,7 @@ final class ToolkitBuildResource extends JournalResource
      * @param  string  $id
      * @param  string  $targetDigest
      * @param  string  $selectionDigest
-     * @param  array<string, mixed>  $target
+     * @param  BuildTargetData  $target
      * @param  BuildStatus  $status
      * @param  int  $version
      * @param  Option<int>  $activeAttempt
@@ -49,7 +50,7 @@ final class ToolkitBuildResource extends JournalResource
         public readonly string $id,
         public readonly string $targetDigest,
         public readonly string $selectionDigest,
-        public readonly array $target,
+        public readonly BuildTargetData $target,
         public readonly BuildStatus $status,
         public readonly int $version,
         public readonly Option $activeAttempt,

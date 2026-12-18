@@ -63,7 +63,7 @@ final readonly class AgentActivityFeed
          */
         $kept = $this->cache->get(self::keyOf($origin), []);
 
-        return array_map(ChatAgentActivityData::fromStored(...), $kept);
+        return array_values(ChatAgentActivityData::collect($kept));
     }
 
     /**

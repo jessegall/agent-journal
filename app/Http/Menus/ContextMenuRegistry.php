@@ -92,8 +92,11 @@ final readonly class ContextMenuRegistry
     {
         $request = self::requestOf($mark, $actor);
 
-        return $this->menuFor($request)->map(MenuReplyData::ready($opening, $request->key, $request->subject, ?))
-            ->getOrCall(static fn (): MenuReplyData => MenuReplyData::unavailable($opening, $request->key, $request->subject));
+        foreach ($this->menuFor($request) as $menu) {
+            return MenuReplyData::ready($opening, $request->key, $request->subject, $menu);
+        }
+
+        return MenuReplyData::unavailable($opening, $request->key, $request->subject);
     }
 
     /**

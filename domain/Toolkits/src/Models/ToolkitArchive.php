@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
@@ -32,7 +33,7 @@ use Override;
  * @property string $url
  * @property string $sha256
  * @property string $platform
- * @property array<array-key, mixed> $programs
+ * @property DataCollection<int, ArchiveFileData> $programs
  * @property ArchiveStatus $status
  * @property-read ClearableOption<string> $problem
  * @property-write string|Option<string> $problem
@@ -70,7 +71,7 @@ final class ToolkitArchive extends RootModel
     protected function casts(): array
     {
         return [
-            'programs' => 'array',
+            'programs' => DataCollection::asCast(ArchiveFileData::class),
             'status' => ArchiveStatus::class,
             'problem' => ClearableOption::class,
         ];
@@ -121,7 +122,7 @@ final class ToolkitArchive extends RootModel
             return;
         }
 
-        $this->programs = $findings->programRows();
+        $this->fillColumnsFrom($findings, 'programs');
 
         $this->changeStatus(ArchiveStatus::Checked);
     }
@@ -164,7 +165,7 @@ final class ToolkitArchive extends RootModel
      */
     public function programList(): array
     {
-        return array_values(ArchiveFileData::collect($this->programs));
+        return $this->programs->items();
     }
 
     // ----------[ Asserts ]----------

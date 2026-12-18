@@ -38,17 +38,4 @@ final class ChatAgentActivityData extends JournalData
     {
         return new self($key, $actorId, $line->title, $line->subject);
     }
-
-    /**
-     * The activity a cache entry kept as plain values, since the cache restores no objects.
-     *
-     * @param  array{key: string, actorId: string, title: string, subject: string|null}  $stored
-     * @return self
-     */
-    public static function fromStored(array $stored): self
-    {
-        $subject = Option::fromValue($stored['subject']);
-
-        return new self($stored['key'], $stored['actorId'], $stored['title'], $subject);
-    }
 }

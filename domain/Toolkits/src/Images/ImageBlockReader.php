@@ -94,7 +94,7 @@ final readonly class ImageBlockReader
         $leftOut = $image->leftOutCommands();
         $names = $image->tree->commandsUnder($toolkit);
 
-        return array_map(ImageCommandData::of(?, $leftOut, $clashing), $names);
+        return array_map(ImageCommandData::fromName(?, $leftOut, $clashing), $names);
     }
 
     /**

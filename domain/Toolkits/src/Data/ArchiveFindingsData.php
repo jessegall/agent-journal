@@ -26,14 +26,4 @@ final class ArchiveFindingsData extends JournalData
         public readonly array $programs,
         public readonly Option $problem = new None(),
     ) {}
-
-    /**
-     * Each program as the row a JSON column keeps.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function programRows(): array
-    {
-        return array_map(static fn (ArchiveFileData $program): array => $program->toArray(), $this->programs);
-    }
 }

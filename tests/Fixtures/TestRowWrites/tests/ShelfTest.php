@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestRowWrites;
 
-use App\Engine\Testing\Attributes\WritesRows;
+use App\Engine\Testing\Attributes\WritesRecords;
 use Illuminate\Support\Facades\DB;
 
 final class ShelfTest
@@ -15,7 +15,7 @@ final class ShelfTest
             ->insert(['label' => 'Books']);
     }
 
-    #[WritesRows('a label from an older version, which no command writes any more')]
+    #[WritesRecords('a label from an older version, which no command writes any more')]
     private function oldShelf(): void
     {
         DB::table('shelves')->insert(['label' => 'Old']);

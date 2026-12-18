@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Scripting\Attributes\Help;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
@@ -57,6 +58,7 @@ final readonly class ScriptWordValidator extends CodeValidator
         'float',
         'bool',
         'array',
+        Option::class,
     ];
 
     // ----------[ Rule ]----------
@@ -67,7 +69,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'script-words:1';
+        return 'script-words:2';
     }
 
     /**

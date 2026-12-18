@@ -28,7 +28,7 @@ final class ImageCommandData extends JournalData
      * @param  list<string>  $clashing
      * @return self
      */
-    public static function of(string $name, array $leftOut = [], array $clashing = []): self
+    public static function fromName(string $name, array $leftOut = [], array $clashing = []): self
     {
         return new self($name, in_array($name, $leftOut, true), in_array($name, $clashing, true));
     }

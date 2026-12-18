@@ -89,7 +89,7 @@ final readonly class ToolkitsApi implements DomainApi
     public function imagesOf(array $pins, array $appliedDigests): array
     {
         $references = array_map(
-            static fn (array $chosen): array => array_map(EntryReferenceData::ofPin(...), $chosen),
+            static fn (array $chosen): array => array_values(EntryReferenceData::collect($chosen)),
             $pins,
         );
 

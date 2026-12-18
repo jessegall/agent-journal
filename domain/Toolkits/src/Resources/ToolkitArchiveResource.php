@@ -8,9 +8,11 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Toolkits\Data\ArchiveFileData;
 use Domain\Toolkits\Enums\ArchiveStatus;
 use Illuminate\Support\Carbon;
 use Override;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -26,7 +28,7 @@ final class ToolkitArchiveResource extends JournalResource implements ActionNoti
      * @param  string  $url
      * @param  string  $sha256
      * @param  string  $platform
-     * @param  array<array-key, mixed>  $programs
+     * @param  list<ArchiveFileData>  $programs
      * @param  ArchiveStatus  $status
      * @param  Option<string>  $problem
      * @param  Carbon  $createdAt
@@ -40,6 +42,7 @@ final class ToolkitArchiveResource extends JournalResource implements ActionNoti
         public readonly string $url,
         public readonly string $sha256,
         public readonly string $platform,
+        #[DataCollectionOf(ArchiveFileData::class)]
         public readonly array $programs,
         public readonly ArchiveStatus $status,
         public readonly Option $problem,

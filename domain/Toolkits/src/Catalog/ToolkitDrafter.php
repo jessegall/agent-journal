@@ -229,7 +229,7 @@ final readonly class ToolkitDrafter
 
         foreach (array_unique($named) as $name) {
             if (str_contains($name, '@')) {
-                $references[] = EntryReferenceData::ofPin($name);
+                $references[] = EntryReferenceData::from($name);
 
                 continue;
             }

@@ -74,7 +74,7 @@ final class ImageBlockData extends JournalData
     public static function plain(FrozenEntryData $toolkit, EntryTree $tree, Option $href = new None()): self
     {
         $names = $tree->commandsUnder($toolkit);
-        $commands = array_map(ImageCommandData::of(?), $names);
+        $commands = array_values(ImageCommandData::collect($names));
 
         return new self($toolkit->reference->key, $toolkit->reference->version, $toolkit->name, $commands, href: $href);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -24,6 +25,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DeclaredTypeReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -57,7 +59,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'manual-data-mapping:1';
+        return 'manual-data-mapping:3';
     }
 
     /**
@@ -146,7 +148,17 @@ final readonly class ManualDataMappingValidator extends CodeValidator
         $isArrayMap = $node instanceof FuncCall && $node->name instanceof Name && $node->name->toString() === 'array_map';
         $isMapMethod = $node instanceof MethodCall && $node->name instanceof Node\Identifier && $node->name->name === 'map';
 
-        return $isArrayMap || $isMapMethod;
+        return $isArrayMap || ($isMapMethod && ! self::holdsOneValue($node->var));
+    }
+
+    /**
+     * Whether the expression is an Option, whose map() makes one value and no list.
+     */
+    private static function holdsOneValue(Expr $receiver): bool
+    {
+        $types = new DeclaredTypeReader(static fn () => null)->typesOf($receiver);
+
+        return array_any($types, ParsedFile::matchesType(?, Option::class));
     }
 
     /**
@@ -173,6 +185,12 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     private static function dataClassBuiltBy(Expr $callback, Class_ $class, string $className): string|null
     {
         if ($callback instanceof StaticCall && $callback->isPartialFunctionApplication()) {
+            $takesMoreThanItem = array_any($callback->args, static fn (Node $argument): bool => $argument instanceof Node\Arg);
+
+            if ($takesMoreThanItem) {
+                return null;
+            }
+
             $isLocalFunction = self::isProjectClass($callback->class) && ! self::givesBackSameClass($class, $callback);
 
             if ($isLocalFunction) {

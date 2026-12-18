@@ -23,7 +23,7 @@ final class EntryReferenceData extends JournalData
     /**
      * The entry a pin such as search-tools@2 names.
      */
-    public static function ofPin(string $pin): self
+    public static function fromPin(string $pin): self
     {
         [$key, $version] = explode('@', $pin, 2);
 

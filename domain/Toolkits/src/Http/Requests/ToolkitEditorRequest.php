@@ -82,6 +82,6 @@ final class ToolkitEditorRequest extends FormRequest
      */
     public function picks(): array
     {
-        return array_values(array_map(EntryReferenceData::ofPin(...), array_unique($this->array('picks'))));
+        return array_values(EntryReferenceData::collect(array_unique($this->array('picks'))));
     }
 }

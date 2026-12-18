@@ -19,7 +19,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A test seeds through the domains' APIs and commands, never by writing rows. The fault is a row written directly in a
- * test or its support (a table's insert, update or delete, forceFill, forceCreate) in a method not marked #[WritesRows]
+ * test or its support (a table's insert, update or delete, forceFill, forceCreate) in a method not marked #[WritesRecords]
  * with the reason no command can make that state. Each finding is "line<TAB>method writes rows".
  *
  * @extends CodeValidator<string>
@@ -49,7 +49,7 @@ final readonly class TestRecordWriteValidator extends CodeValidator
     /**
      * The mark.
      */
-    private const string MARK = 'WritesRows';
+    private const string MARK = 'WritesRecords';
 
     /**
      * The architecture suite.
@@ -64,7 +64,7 @@ final readonly class TestRecordWriteValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'test-row-writes:1';
+        return 'test-record-writes:2';
     }
 
     /**
@@ -113,11 +113,11 @@ final readonly class TestRecordWriteValidator extends CodeValidator
     public function message(): string
     {
         return 'Seed through the domain\'s API or its commands; a state no command can make is written in a helper marked '
-            .'#[WritesRows(\'<why>\')].';
+            .'#[WritesRecords(\'<why>\')].';
     }
 
     /**
-     * Whether the method carries #[WritesRows].
+     * Whether the method carries #[WritesRecords].
      */
     private static function isMarked(ClassMethod $method): bool
     {

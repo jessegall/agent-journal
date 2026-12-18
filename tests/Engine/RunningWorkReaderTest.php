@@ -20,6 +20,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\RecordedProgram;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -59,7 +60,7 @@ final class RunningWorkReaderTest extends EngineTestCase
 
     public function test_a_headless_turn_whose_agent_went_offline_is_no_running_work_even_after_a_tool_call(): void
     {
-        $this->mock(ProgramLauncher::class)->shouldIgnoreMissing();
+        $this->app->instance(ProgramLauncher::class, new RecordedProgram([]));
 
         $actor = $this->actor();
         $run = $this->workInRun($actor, '1');

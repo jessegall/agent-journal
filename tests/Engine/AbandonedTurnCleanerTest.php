@@ -7,7 +7,6 @@ namespace Tests\Engine;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Options\None;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -36,14 +35,13 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
 
     public function test_a_turn_of_an_agent_on_the_users_machine_ends_without_touching_a_container(): void
     {
-        $this->mock(ProgramLauncher::class)->shouldNotReceive('stopAgentContainer');
-
         $runId = $this->openRun(DriverRunType::Turn, TerminalDriver::class);
 
         $this->travel(1)->minutes();
         $this->endAbandonedTurns();
 
         $this->assertTrue($this->isEnded($runId));
+        $this->assertSame([], $this->docker->removedContainers);
     }
 
     public function test_a_turn_a_worker_still_runs_goes_on(): void

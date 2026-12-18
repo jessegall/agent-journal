@@ -313,8 +313,8 @@ final class TurnDelivery extends RootModel
     #[Scope]
     protected function containingAny(Builder $query, array $messageIds): void
     {
-        $ids = json_encode($messageIds, JSON_THROW_ON_ERROR);
+        $ids = implode(',', $messageIds);
 
-        $query->whereRaw('message_ids ??| array(select jsonb_array_elements_text(?::jsonb))', [$ids]);
+        $query->whereRaw("message_ids ??| string_to_array(?, ',')", [$ids]);
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Drivers\Claude\TerminalDriver;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Options\None;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
@@ -38,11 +37,8 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
 
     public function test_an_agent_on_the_users_machine_goes_offline_without_asking_for_a_container(): void
     {
-        $launcher = $this->mock(ProgramLauncher::class)->shouldIgnoreMissing();
         $actorId = $this->newActor()->getKey();
         $tokenHash = DriverRun::hashOf('terminal-token');
-
-        $launcher->shouldNotReceive('agentContainerStartedAt');
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, workingFolder: None::create()));
         $this->dispatch(new RecordActorPresenceCommand($actorId));

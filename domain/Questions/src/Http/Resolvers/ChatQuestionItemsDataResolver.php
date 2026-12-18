@@ -34,6 +34,6 @@ final readonly class ChatQuestionItemsDataResolver implements PageResolver
         $inboxId = $this->inbox->recordId();
         $questions = Question::query()->inInbox($inboxId)->newestNumberFirst()->get();
 
-        return $questions->map(QuestionListItemData::fromQuestion(...))->values()->all();
+        return array_values(QuestionListItemData::collect($questions->all()));
     }
 }

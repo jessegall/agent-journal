@@ -13,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Data\AttemptOutcomeData;
+use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
@@ -44,7 +45,7 @@ use Override;
  * @property string $id
  * @property string $target_digest
  * @property string $selection_digest
- * @property array<string,mixed> $target
+ * @property BuildTargetData $target
  * @property BuildStatus $status
  * @property int $version
  * @property-read ClearableOption<int> $active_attempt
@@ -114,7 +115,7 @@ final class ToolkitBuild extends RootModel
     /**
      * @column manifest \Domain\Toolkits\Data\ToolkitManifestData
      * @column status \Domain\Toolkits\Enums\BuildStatus
-     * @column target array<string,mixed>
+     * @column target \Domain\Toolkits\Data\BuildTargetData
      * @column active_attempt \App\Engine\Options\ClearableOption<int>
      * @column published_attempt \App\Engine\Options\ClearableOption<int>
      * @column queued_at \App\Engine\Options\ClearableOption<string>
@@ -126,7 +127,7 @@ final class ToolkitBuild extends RootModel
     {
         return [
             'manifest' => ToolkitManifestData::class,
-            'target' => 'array',
+            'target' => BuildTargetData::class,
             'status' => BuildStatus::class,
             'version' => 'integer',
             'active_attempt' => ClearableOption::class,
@@ -147,7 +148,6 @@ final class ToolkitBuild extends RootModel
 
         $build->fillFromData($request);
 
-        $build->target = $request->target->toArray();
         $build->queued_at = now();
 
         $build->save();
@@ -469,9 +469,9 @@ final class ToolkitBuild extends RootModel
 
         return ProgramImageData::from([
             'selectionDigest' => $this->selection_digest,
-            'providerDigest' => $this->target['providerDigest'],
-            'machine' => $this->target['machine'],
-            'platform' => $this->target['platform'],
+            'providerDigest' => $this->target->providerDigest,
+            'machine' => $this->target->machine,
+            'platform' => $this->target->platform,
             'imageDigest' => $attempt->image_digest->get(),
             'proofDigest' => $attempt->proof_digest->get(),
             'programs' => $names,
@@ -633,8 +633,8 @@ final class ToolkitBuild extends RootModel
             ->number($attempt->number)
             ->secret($claim->secret)
             ->release($claim->release)
-            ->provider($this->target['provider'])
-            ->platform($this->target['platform'])
+            ->provider($this->target->provider)
+            ->platform($this->target->platform)
             ->steps(array_values($steps))
             ->exports(array_column($installed, 'path', 'name'))
             ->programs($programs)
