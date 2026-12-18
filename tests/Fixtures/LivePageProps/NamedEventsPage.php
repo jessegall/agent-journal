@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Fixtures\LivePageProps;
 
 use App\Http\Attributes\DataResolver;
-use App\Deprecated\Http\Enums\PageData;
 use App\Http\Pages\PageObject;
 use Inertia\LiveProp;
 
@@ -15,7 +14,7 @@ use Inertia\LiveProp;
 final class NamedEventsPage extends PageObject
 {
     public function __construct(
-        #[DataResolver(NoteResolver::class, invalidatedBy: [PageData::Documents])]
+        #[DataResolver(NoteResolver::class, reloadSignals: [NoteEvent::class])]
         public readonly LiveProp|string $note,
     ) {}
 

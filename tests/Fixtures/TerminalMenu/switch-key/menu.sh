@@ -1,4 +1,4 @@
-# Stands in for the menu library: keeps the values the switch key screen was given and chooses the key the test names.
+# Mocks the menu library: keeps the values the switch key screen was given and chooses the key the test names.
 
 screen_act() {
     cp "$2" "$HOME/values"

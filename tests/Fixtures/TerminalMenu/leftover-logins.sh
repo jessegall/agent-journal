@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the question about logins earlier chats left in a project, with a stand-in screen that keeps what it was shown and
+# Runs the question about logins earlier chats left in a project, with a mock screen that keeps what it was shown and
 # gives the choice the test names.
 set -eu
 
@@ -23,7 +23,7 @@ main() {
     offer_leftover_logins_removal
 }
 
-# Stands in for the screen: keeps its name and its values, and ends as the choice the test names would.
+# Mocks the screen: keeps its name and its values, and ends as the choice the test names would.
 screen_act() {
     basename "$1" .json >> "$HOME/shown"
     cp "$2" "$HOME/values"

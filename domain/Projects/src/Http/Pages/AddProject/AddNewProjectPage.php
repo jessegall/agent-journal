@@ -12,6 +12,8 @@ use Domain\Projects\Data\NewProjectFormData;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,8 +27,8 @@ final class AddNewProjectPage extends AddProjectStepPageLayout
      * The name field's texts.
      */
     #[Computed]
-    public NewProjectFormData $form {
-        get => NewProjectFormData::from([]);
+    public ClosureLazy|NewProjectFormData $form {
+        get => Lazy::closure(fn (): NewProjectFormData => NewProjectFormData::from([]));
     }
 
     /**

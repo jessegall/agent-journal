@@ -22,7 +22,7 @@ body?: PageComponentData,
 hasTopBar: boolean,
 };
 export type AddNewProjectPage = {
-form: NewProjectFormData,
+form?: NewProjectFormData,
 createHref: string,
 createdHref: string,
 layout?: SetupStepLayoutData,
@@ -299,7 +299,7 @@ nameHint: string,
 creatingLabel: string,
 };
 export type NewProjectSetupPage = {
-form: NewProjectFormData,
+form?: NewProjectFormData,
 createHref: string,
 createdHref: string,
 header?: SetupHeaderData,

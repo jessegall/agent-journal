@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * A stand-in journal for the folder scan: it keeps each report it takes as a numbered file in REPORT_FOLDER, and
+ * A mock journal for the folder scan: it keeps each report it takes as a numbered file in REPORT_FOLDER, and
  * refuses every report while the file REFUSE_FILE exists.
  */
 

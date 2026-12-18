@@ -1,5 +1,5 @@
 #!/bin/sh
-# Loads the launcher's functions with the screen drawing and the journal's answers replaced by small stand-ins, runs the
+# Loads the launcher's functions with the screen drawing and the journal's answers replaced by small mocks, runs the
 # part of the start screen that STEP names, and writes what happened to files in the home folder: stale_refresh (a read
 # overtaken by a choice), esc (the person leaves), refused (a start the journal refuses once), unreachable (a start
 # the journal cannot be reached for), reachable (a journal that answers lets the start go on quietly) and unreached_plain
@@ -47,7 +47,7 @@ stale_refresh() {
     jq -r '.values.model' "$folder/screen.json" > "$HOME/model"
 }
 
-stand_in_screens() {
+mock_screens() {
     PRESSES=0
     POSTS=0
     menu_has_terminal() { return 0; }
@@ -56,14 +56,14 @@ stand_in_screens() {
 }
 
 esc() {
-    stand_in_screens
+    mock_screens
     screen_act() { return 1; }
     show_start_screen http://127.0.0.1:1 key /terminal/menus/v1/start > "$HOME/stdout" 2> "$HOME/stderr"
     printf '%s\n' "$?" > "$HOME/status"
 }
 
 refused() {
-    stand_in_screens
+    mock_screens
     screen_act() {
         PRESSES=$((PRESSES + 1))
         jq -r '.values.revision' "$1" >> "$HOME/shown-revisions"
@@ -86,7 +86,7 @@ refused() {
 }
 
 unreachable() {
-    stand_in_screens
+    mock_screens
     screen_act() {
         PRESSES=$((PRESSES + 1))
         [ "$PRESSES" -gt 1 ] || return 0

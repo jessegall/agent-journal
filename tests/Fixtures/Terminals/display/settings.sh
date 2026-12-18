@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stands in for the settings: they stay until the program wrote behind them.
+# Mocks the settings: they stay until the program wrote behind them.
 client=$(cd "$(dirname "$0")" && pwd)
 printf 'settings\n' > /dev/tty
 touch "$client/settings-shown"

@@ -22,7 +22,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
     private const string RUN_TOKEN = 'token-of-the-terminal-run';
 
     /**
-     * How long the stand-in program lives, in seconds, before its waiter stops.
+     * How long the mock program lives, in seconds, before its waiter stops.
      */
     private const int PROGRAM_SECONDS = 5;
 

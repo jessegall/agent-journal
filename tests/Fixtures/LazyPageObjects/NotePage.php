@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\LazyPageObjects;
 
+use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use Illuminate\Http\Request;
@@ -35,6 +36,9 @@ final class NotePage extends PageObject
     public string $title;
 
     public int|null $count;
+
+    /** @var Option<string> */
+    public Option $sender;
 
     public static NoteData $example;
 

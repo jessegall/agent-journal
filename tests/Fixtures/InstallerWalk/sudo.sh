@@ -1,14 +1,14 @@
 #!/bin/sh
-# Stands in for sudo on a walked installer's machine: a password typed once is remembered, and each command it would run
-# as administrator is kept in stand-ins/admin-calls and only acted out: Docker installed, started or removed.
+# Mocks sudo on a walked installer's machine: a password typed once is remembered, and each command it would run
+# as administrator is kept in mocks/admin-calls and only acted out: Docker installed, started or removed.
 set -eu
 
 main() {
-    local stand_ins=$HOME/stand-ins
+    local mocks=$HOME/mocks
     case "$1" in
-        -n) is_remembered "$stand_ins" ;;
-        -v) remember_password "$stand_ins" ;;
-        *) run_as_admin "$stand_ins" "$@" ;;
+        -n) is_remembered "$mocks" ;;
+        -v) remember_password "$mocks" ;;
+        *) run_as_admin "$mocks" "$@" ;;
     esac
 }
 
@@ -23,13 +23,13 @@ remember_password() {
 }
 
 run_as_admin() {
-    local stand_ins=$1
+    local mocks=$1
     shift
-    printf '%s\n' "$*" >> "$stand_ins/admin-calls"
+    printf '%s\n' "$*" >> "$mocks/admin-calls"
     case "$*" in
-        "apt-get install"*docker-ce*) install_docker "$stand_ins" ;;
+        "apt-get install"*docker-ce*) install_docker "$mocks" ;;
         apt-get*purge*docker-ce*) rm -f -- "$HOME/bin/docker" ;;
-        "systemctl start docker" | "systemctl enable --now docker") start_docker "$stand_ins" ;;
+        "systemctl start docker" | "systemctl enable --now docker") start_docker "$mocks" ;;
         tee*) cat > /dev/null ;;
     esac
 }

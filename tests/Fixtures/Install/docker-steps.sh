@@ -1,9 +1,9 @@
 #!/bin/sh
-# Runs one of the installer's Docker steps named by STEP with stand-ins for the screens, the user's id, sudo and the
+# Runs one of the installer's Docker steps named by STEP with mocks for the screens, the user's id, sudo and the
 # package commands, so a test sees which screens showed, what ran and what the log holds.
 set -eu
 
-# The steps come first, so the stand-ins below take the place of the commands they would run.
+# The steps come first, so the mocks below take the place of the commands they would run.
 # shellcheck disable=SC1091
 . "$RELEASE/resources/terminal/lib/texts.sh"
 JOURNAL_BUNDLE="$RELEASE/resources/terminal"
@@ -54,7 +54,7 @@ main() {
     esac
 }
 
-# Stands in for the screen: keeps its name and gives the choice the test named.
+# Mocks the screen: keeps its name and gives the choice the test named.
 screen_run() {
     basename "$1" .json >> "$HOME/shown"
     chosen_answer "$1" "${CHOICE:-continue}"

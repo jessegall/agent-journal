@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stands in for an agent program: prints a line every second and asks a question, so switching screens can be tried.
+# Mocks an agent program: prints a line every second and asks a question, so switching screens can be tried.
 set -u
 
 main() {

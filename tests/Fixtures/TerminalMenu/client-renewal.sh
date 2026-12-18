@@ -1,5 +1,5 @@
 #!/bin/sh
-# Loads the launcher's functions beside an installed client, puts a stand-in curl in front that plays the journal and
+# Loads the launcher's functions beside an installed client, puts a mock curl in front that plays the journal and
 # its release archive, and runs the renewal that STEP names: newer (the journal runs a newer commit), same (it runs this
 # client's commit) and failed (the archive cannot be downloaded). Writes what happened to files in the home folder.
 set -u
@@ -26,7 +26,7 @@ install_old_client() {
 }
 
 # A curl that answers the journal's commit and serves the archive when there is one.
-stand_in_curl() {
+mock_curl() {
     mkdir -p "$HOME/bin"
     # The world's bin links the real curl: replace the link, never write through it.
     rm -f "$HOME/bin/curl"
@@ -83,5 +83,5 @@ failed() {
 }
 
 install_old_client
-stand_in_curl
+mock_curl
 "$STEP"

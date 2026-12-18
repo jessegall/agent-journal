@@ -9,8 +9,8 @@ use App\Drivers\Dto\LockedFile;
 use Override;
 
 /**
- * Stands in for the downloads of an agent image's locked files: keeps each file it was asked for and writes none, as
- * the stand-in Docker builds nothing from them.
+ * Mocks the downloads of an agent image's locked files: keeps each file it was asked for and writes none, as
+ * the mock Docker builds nothing from them.
  */
 final class SeenFileSource implements LockedFileSource
 {

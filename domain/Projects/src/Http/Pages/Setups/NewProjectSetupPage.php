@@ -13,6 +13,8 @@ use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\NewProjectFormData;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,8 +28,8 @@ final class NewProjectSetupPage extends SetupStepPageLayout
      * The name field's texts.
      */
     #[Computed]
-    public NewProjectFormData $form {
-        get => NewProjectFormData::from([]);
+    public ClosureLazy|NewProjectFormData $form {
+        get => Lazy::closure(fn (): NewProjectFormData => NewProjectFormData::from([]));
     }
 
     /**

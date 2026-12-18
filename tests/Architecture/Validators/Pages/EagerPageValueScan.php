@@ -6,18 +6,12 @@ namespace Tests\Architecture\Validators\Pages;
 
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Identifier;
-use PhpParser\Node\Name;
-use PhpParser\Node\NullableType;
-use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Property;
-use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\EagerPageValueReader;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -32,36 +26,6 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class EagerPageValueScan extends CodeValidator
 {
-    /**
-     * The scalar types.
-     */
-    private const array SCALAR_TYPES = [
-        'string',
-        'int',
-        'float',
-        'bool',
-        'null',
-        'true',
-        'false',
-        'Optional',
-    ];
-
-    /**
-     * The lazy types.
-     */
-    private const array LAZY_TYPES = [
-        'ClosureLazy',
-        'InertiaLazy',
-        'InertiaDeferred',
-        'OptionalProp',
-        'DeferProp',
-        'OnceProp',
-        'MergeProp',
-        'AlwaysProp',
-        'LiveProp',
-        'ScrollProp',
-    ];
-
     // ----------[ Rule ]----------
 
     /**
@@ -70,7 +34,7 @@ final readonly class EagerPageValueScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'eager-page-values-1';
+        return 'eager-page-values-3';
     }
 
     /**
@@ -82,92 +46,15 @@ final readonly class EagerPageValueScan extends CodeValidator
         $results = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            array_push($results, ...self::faultsOf($class));
-        }
-
-        return $results;
-    }
-
-    /**
-     * @param  Class_  $class
-     * @return list<array{line: int, fault: string}>
-     */
-    private static function faultsOf(Class_ $class): array
-    {
-        if (! self::isPage($class)) {
-            return [];
-        }
-
-        $results = [];
-
-        $declared = [
-            ...self::promotedParameters($class),
-            ...$class->getProperties(),
-        ];
-
-        $properties = array_filter($declared, self::isSentValue(...));
-
-        foreach ($properties as $property) {
-            if (self::isLazyOrScalar($property->type)) {
-                continue;
-            }
-
-            $results[] = [
-                'line' => $property->getStartLine(),
-                'fault' => self::faultOf($property->type),
-            ];
-        }
-
-        return $results;
-    }
-
-    /**
-     * A page object: it extends the root page object, a layout or another page.
-     */
-    private static function isPage(Class_ $class): bool
-    {
-        $parent = $class->extends?->getLast() ?? '';
-
-        return $parent === 'PageObject' || str_ends_with($parent, 'Layout') || str_ends_with($parent, 'Page');
-    }
-
-    /**
-     * A public instance property the page sends: not static and not hidden from the browser.
-     */
-    private static function isSentValue(Param|Property $property): bool
-    {
-        $isStatic = $property instanceof Property && $property->isStatic();
-
-        return $property->isPublic() && ! $isStatic && ! self::isHidden($property);
-    }
-
-    /**
-     * @param  Param|Property  $property
-     * @return bool
-     */
-    private static function isHidden(Param|Property $property): bool
-    {
-        foreach ($property->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                if ($attribute->name->getLast() === 'Hidden') {
-                    return true;
-                }
+            foreach (EagerPageValueReader::eagerValuesOf($class) as $value) {
+                $results[] = [
+                    'line' => $value->getStartLine(),
+                    'fault' => self::faultOf($value->type),
+                ];
             }
         }
 
-        return false;
-    }
-
-    /**
-     * @param  Node|null  $type
-     * @return bool
-     */
-    private static function isLazyOrScalar(Node|null $type = null): bool
-    {
-        $members = self::membersOf($type);
-        $isScalar = $members !== [] && array_diff($members, self::SCALAR_TYPES) === [];
-
-        return $isScalar || array_intersect($members, self::LAZY_TYPES) !== [];
+        return $results;
     }
 
     /**
@@ -176,55 +63,11 @@ final readonly class EagerPageValueScan extends CodeValidator
      */
     private static function faultOf(Node|null $type = null): string
     {
-        if (in_array('Lazy', self::membersOf($type), true)) {
+        if (in_array('Lazy', EagerPageValueReader::membersOf($type), true)) {
             return 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop';
         }
 
         return 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop';
-    }
-
-    /**
-     * The type names a property's type is made of, by their short name; none for an untyped property.
-     *
-     * @param  Node|null  $type
-     * @return list<string>
-     */
-    private static function membersOf(Node|null $type = null): array
-    {
-        return match (true) {
-            $type instanceof UnionType => array_merge(...array_map(self::membersOf(...), $type->types)),
-            $type instanceof NullableType => [
-                'null',
-                ...self::membersOf($type->type),
-            ],
-            $type instanceof Name => [$type->getLast()],
-            $type instanceof Identifier => [$type->toLowerString()],
-            default => [],
-        };
-    }
-
-    /**
-     * @param  Class_  $class
-     * @return list<Param>
-     */
-    private static function promotedParameters(Class_ $class): array
-    {
-        $constructor = $class->getMethod('__construct');
-
-        if (! $constructor instanceof ClassMethod) {
-            return [];
-        }
-
-        return array_values(array_filter($constructor->params, self::isPromoted(...)));
-    }
-
-    /**
-     * @param  Param  $parameter
-     * @return bool
-     */
-    private static function isPromoted(Param $parameter): bool
-    {
-        return $parameter->flags !== 0;
     }
 
     // ----------[ Tests ]----------
@@ -250,19 +93,19 @@ final readonly class EagerPageValueScan extends CodeValidator
                         'tests/Fixtures/LazyPageObjects/NotePage.php',
                     ], [
                         [
-                            'line' => 50,
+                            'line' => 54,
                             'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop',
                         ],
                         [
-                            'line' => 18,
+                            'line' => 19,
                             'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop',
                         ],
                         [
-                            'line' => 22,
+                            'line' => 23,
                             'fault' => 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop',
                         ],
                         [
-                            'line' => 26,
+                            'line' => 27,
                             'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop',
                         ],
                     ]),
@@ -277,7 +120,10 @@ final readonly class EagerPageValueScan extends CodeValidator
                     ...DomainFileReader::domainCode(),
                 ];
 
-                $this->assertNoResults($this->faultsIn($folders));
+                $this->assertNoResults(
+                    $this->faultsIn($folders),
+                    'Give each value worked out in a get hook its lazy type with php tools/refactor lazy-page-values --apply:',
+                );
             }
 
             public function test_a_plain_object_a_plain_lazy_a_plain_list_and_a_promoted_object_are_listed(): void
@@ -288,10 +134,10 @@ final readonly class EagerPageValueScan extends CodeValidator
                 sort($locations);
 
                 $this->assertSame([
-                    'tests/Fixtures/LazyPageObjects/NotePage.php:18',
-                    'tests/Fixtures/LazyPageObjects/NotePage.php:22',
-                    'tests/Fixtures/LazyPageObjects/NotePage.php:26',
-                    'tests/Fixtures/LazyPageObjects/NotePage.php:50',
+                    'tests/Fixtures/LazyPageObjects/NotePage.php:19',
+                    'tests/Fixtures/LazyPageObjects/NotePage.php:23',
+                    'tests/Fixtures/LazyPageObjects/NotePage.php:27',
+                    'tests/Fixtures/LazyPageObjects/NotePage.php:54',
                 ], $locations);
             }
 

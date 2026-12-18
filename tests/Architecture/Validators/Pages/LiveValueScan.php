@@ -30,7 +30,7 @@ use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * What makes a live page prop any way but a LiveProp property whose #[DataResolver] names its events in `invalidatedBy`:
+ * What makes a live page prop any way but a LiveProp property whose #[DataResolver] names its events in `reloadSignals`:
  * a liveProps() list, an extraProps() that builds a prop by hand, a LiveProp whose resolver names no events, a
  * LiveProp made by hand, a clock or hash token in a page or its resolver, and a resolver that invokes a sibling's.
  *
@@ -321,7 +321,7 @@ final readonly class LiveValueScan extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A live page prop is a property typed Inertia's LiveProp whose #[Resolver] names its events in `live`: no page lists
+     * A live page prop is a property typed Inertia's LiveProp whose #[DataResolver] names its events in `reloadSignals`: no page lists
      * its live props, no extraProps() builds one by hand, and no class makes a LiveProp outside the one place that marks
      * props live.
      */

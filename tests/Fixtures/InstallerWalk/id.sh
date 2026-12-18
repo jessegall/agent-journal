@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stands in for id on a walked installer's machine: the user is tester, number 1000, who needs sudo to change the system.
+# Mocks id on a walked installer's machine: the user is tester, number 1000, who needs sudo to change the system.
 set -eu
 
 main() {

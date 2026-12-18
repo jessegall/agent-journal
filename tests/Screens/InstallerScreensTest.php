@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The installer walked end to end on its real screens: install.sh runs in a real terminal, a user presses keys, and
- * only the slow or outside steps (Docker, sudo, the packages) are stand-ins. Each generated scenario ends, shows no
+ * only the slow or outside steps (Docker, sudo, the packages) are mocks. Each generated scenario ends, shows no
  * shell fault, and finishes with a journal or leaves nothing behind. Run with composer test:screens.
  */
 #[WalkerTest]
@@ -28,7 +28,7 @@ final class InstallerScreensTest extends EngineTestCase
 {
     /**
      * What a shell writes when a script itself is broken, looked for in everything the install wrote, during its
-     * screens and after the last one, and what the Docker stand-in writes for a call nobody recorded.
+     * screens and after the last one, and what the Docker mock writes for a call nobody recorded.
      */
     private const string SHELL_FAULTS = '/: not found|syntax error|parameter not set|bad substitution|jq: error'
         .'|The recording has no response/i';

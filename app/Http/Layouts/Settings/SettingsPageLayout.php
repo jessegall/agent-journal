@@ -94,16 +94,16 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      * What the open section shows above its settings; none for a section with only its settings.
      */
     #[Computed]
-    public PageComponentData|null $sectionComponent {
-        get => $this->sectionContent()->getOrElse(null);
+    public ClosureLazy|PageComponentData|null $sectionComponent {
+        get => Lazy::closure(fn (): PageComponentData|null => $this->sectionContent()->getOrElse(null));
     }
 
     /**
      * What the open section shows below its settings; none for a section without it.
      */
     #[Computed]
-    public PageComponentData|null $sectionFooterComponent {
-        get => $this->sectionFooter()->getOrElse(null);
+    public ClosureLazy|PageComponentData|null $sectionFooterComponent {
+        get => Lazy::closure(fn (): PageComponentData|null => $this->sectionFooter()->getOrElse(null));
     }
 
     /**

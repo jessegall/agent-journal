@@ -57,7 +57,7 @@ final class SwitchKeyScriptTest extends EngineTestCase
     }
 
     /**
-     * A client bundle with the switch key script, its libraries and texts, and a stand-in for the menu library.
+     * A client bundle with the switch key script, its libraries and texts, and a mock for the menu library.
      */
     private function worldWithBundle(): RecordedDocker
     {

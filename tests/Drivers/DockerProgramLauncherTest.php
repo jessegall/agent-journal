@@ -475,7 +475,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
     }
 
     /**
-     * The receipt of an image on the stand-in Docker's machine.
+     * The receipt of an image on the mock Docker's machine.
      */
     private function receipt(string $imageDigest): ProgramImageData
     {

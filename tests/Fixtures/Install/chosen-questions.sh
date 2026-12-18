@@ -72,7 +72,7 @@ load_installer() {
     . "$RELEASE/installer/lib/install-existing.sh"
 }
 
-# Stands in for the screen: keeps its name and values, and gives the next choice as the screen would.
+# Mocks the screen: keeps its name and values, and gives the next choice as the screen would.
 fake_screen_run() {
     local screen choice count
     screen=$(basename "$1" .json)

@@ -1,4 +1,4 @@
-# Stands in for a screen of the installer: the answer it gives when the user chooses the row of the key in a list or a
+# Mocks a screen of the installer: the answer it gives when the user chooses the row of the key in a list or a
 # confirmation, with what the screen names for choosing it, so the script acts on it as it would on the real screen.
 chosen_answer() {
     jq -c --arg key "$2" '{action: "choose", key: $key}

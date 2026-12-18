@@ -123,7 +123,7 @@ final class RouteMap
     }
 
     /**
-     * The file of the map, named after what the installer, its screens and its stand-ins hold now.
+     * The file of the map, named after what the installer, its screens and its mocks hold now.
      */
     private static function path(): string
     {

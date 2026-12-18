@@ -42,7 +42,7 @@ final class InstallerMachine
 
     private readonly Filesystem $files;
 
-    private readonly string $standIns;
+    private readonly string $mockFolder;
 
     /**
      * @var array<string, string>
@@ -64,14 +64,14 @@ final class InstallerMachine
     private function __construct(public readonly RecordedDocker $docker)
     {
         $this->files = new Filesystem();
-        $this->standIns = $docker->home.'/stand-ins';
+        $this->mockFolder = $docker->home.'/mocks';
         $this->firstPort = $this->freePort();
 
-        $this->files->ensureDirectoryExists($this->standIns);
+        $this->files->ensureDirectoryExists($this->mockFolder);
 
-        $this->addStandIn('id');
-        $this->addStandIn('sudo');
-        $this->addStandIn('dpkg');
+        $this->addMock('id');
+        $this->addMock('sudo');
+        $this->addMock('dpkg');
     }
 
     /**
@@ -166,7 +166,7 @@ final class InstallerMachine
         return new MachineState(
             $folders,
             $this->docker->calls(),
-            $this->linesOf($this->standIns.'/admin-calls'),
+            $this->linesOf($this->mockFolder.'/admin-calls'),
             $this->files->exists($this->docker->home.'/bin/docker'),
             $this->temporaryEntries(),
             $this->files->exists($this->docker->home.'/.local/state/journal/install-place.json'),
@@ -175,13 +175,13 @@ final class InstallerMachine
     }
 
     /**
-     * Takes Docker off the machine; the stand-in package install puts it back, stopped until it is started.
+     * Takes Docker off the machine; the mock package install puts it back, stopped until it is started.
      */
     public function removeDocker(): self
     {
-        $this->files->copy($this->docker->home.'/bin/docker', $this->standIns.'/docker');
+        $this->files->copy($this->docker->home.'/bin/docker', $this->mockFolder.'/docker');
 
-        $this->files->chmod($this->standIns.'/docker', 0755);
+        $this->files->chmod($this->mockFolder.'/docker', 0755);
 
         $this->docker->removeTool('docker');
 
@@ -189,11 +189,11 @@ final class InstallerMachine
     }
 
     /**
-     * Docker does not answer until it is started; it answers a moment after the stand-in sudo starts it.
+     * Docker does not answer until it is started; it answers a moment after the mock sudo starts it.
      */
     public function stopDocker(): self
     {
-        $marker = $this->standIns.'/docker-stopped';
+        $marker = $this->mockFolder.'/docker-stopped';
 
         touch($marker);
 
@@ -207,7 +207,7 @@ final class InstallerMachine
      */
     public function refuseUser(): self
     {
-        $marker = $this->standIns.'/docker-refuses-user';
+        $marker = $this->mockFolder.'/docker-refuses-user';
 
         touch($marker);
 
@@ -222,7 +222,7 @@ final class InstallerMachine
      */
     public function failDockerInstall(): self
     {
-        touch($this->standIns.'/docker-install-fails');
+        touch($this->mockFolder.'/docker-install-fails');
 
         return $this;
     }
@@ -385,9 +385,9 @@ final class InstallerMachine
     }
 
     /**
-     * Puts the program's stand-in from the fixtures on the machine's PATH, in the place of the program.
+     * Puts the program's mock from the fixtures on the machine's PATH, in the place of the program.
      */
-    private function addStandIn(string $program): void
+    private function addMock(string $program): void
     {
         $script = $this->files->get(dirname(__DIR__, 2)."/Fixtures/InstallerWalk/{$program}.sh");
 
