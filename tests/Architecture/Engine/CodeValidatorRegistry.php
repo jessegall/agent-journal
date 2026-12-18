@@ -69,6 +69,7 @@ use Tests\Architecture\Validators\CodeStyle\NullableOptionScan;
 use Tests\Architecture\Validators\CodeStyle\OptionalInterfaceScan;
 use Tests\Architecture\Validators\CodeStyle\OptionComparisonValidator;
 use Tests\Architecture\Validators\CodeStyle\OptionImportValidator;
+use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tests\Architecture\Validators\CodeStyle\OverrideAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\ParameterTagValidator;
 use Tests\Architecture\Validators\CodeStyle\PublicMethodDeclarationScan;
@@ -595,6 +596,7 @@ final class CodeValidatorRegistry
         GlobalImportValidator::class,
         OptionImportValidator::class,
         OptionComparisonValidator::class,
+        OptionParameterValidator::class,
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,
