@@ -92,7 +92,7 @@ final readonly class MarkMemory implements DisplayOnly, Job
             $count = count(array_unique($this->memoryIds));
             $preview = trans_choice('memory.mark.count', $count, ['count' => $count]);
 
-            return new Some(new MarkContent($preview, []));
+            return new Some(new MarkContent([], new Some($preview)));
         }
 
         return Memory::query()->whereKey($this->memoryIds)->option()
@@ -105,9 +105,11 @@ final readonly class MarkMemory implements DisplayOnly, Job
      */
     private static function contentOf(Memory $memory): MarkContent
     {
-        return new MarkContent(__('memory.mark.number', ['number' => $memory->number]), [
+        $preview = __('memory.mark.number', ['number' => $memory->number]);
+
+        return new MarkContent([
             'number' => $memory->number,
             'text' => $memory->text,
-        ]);
+        ], new Some($preview));
     }
 }

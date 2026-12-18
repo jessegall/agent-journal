@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Parsing\Dto\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
@@ -49,7 +51,7 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
 
         $cursor->advance($opening);
 
-        $values = $this->readInside($cursor, '"');
+        $values = $this->readInside($cursor, new Some('"'));
 
         if ($cursor->isAtEnd()) {
             $cursor->refuse(
@@ -64,18 +66,18 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
     }
 
     /**
-     * Reads the values of double quoted text up to the closing character, or to the end when it is empty, as in the
+     * Reads the values of double quoted text up to the closing character, or to the end when there is none, as in the
      * body of an unquoted here document.
      *
      * @param  LexingCursor  $cursor
-     * @param  string  $closing
+     * @param  Option<string>  $closing
      * @return list<ArgumentValue>
      */
-    public function readInside(LexingCursor $cursor, string $closing): array
+    public function readInside(LexingCursor $cursor, Option $closing = new None()): array
     {
         $values = [];
 
-        while (! $cursor->isAtEnd() && (Option::fromText($closing)->isEmpty() || $cursor->peek() !== $closing)) {
+        while (! $cursor->isAtEnd() && ! $this->isAtClosing($cursor, $closing)) {
             $values[] = $this->readValue($cursor, $closing);
         }
 
@@ -83,9 +85,25 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
     }
 
     /**
-     * Reads one value of double quoted text.
+     * Whether the cursor stands on the closing character, when there is one.
+     *
+     * @param  LexingCursor  $cursor
+     * @param  Option<string>  $closing
+     * @return bool
      */
-    private function readValue(LexingCursor $cursor, string $closing): ArgumentValue
+    private function isAtClosing(LexingCursor $cursor, Option $closing = new None()): bool
+    {
+        return $closing->filter(static fn (string $character): bool => $cursor->peek() === $character)->isDefined();
+    }
+
+    /**
+     * Reads one value of double quoted text.
+     *
+     * @param  LexingCursor  $cursor
+     * @param  Option<string>  $closing
+     * @return ArgumentValue
+     */
+    private function readValue(LexingCursor $cursor, Option $closing = new None()): ArgumentValue
     {
         foreach ($this->expandingReaders() as $reader) {
             if ($reader->reads($cursor)) {
@@ -97,7 +115,9 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
             return $this->escapes->read($cursor);
         }
 
-        return $this->literals->readUntil($cursor, "\\\$`{$closing}");
+        $stops = implode(['\\$`', ...$closing]);
+
+        return $this->literals->readUntil($cursor, $stops);
     }
 
     /**

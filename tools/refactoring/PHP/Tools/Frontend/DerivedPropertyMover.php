@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Frontend;
 
 use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Illuminate\Support\Str;
 use Override;
@@ -67,7 +66,7 @@ final class DerivedPropertyMover extends RefactorTool
     {
         $import = $parent->importOf($property->child);
         $path = $import === null ? null : $parent->targetOf($import->specifier);
-        $child = $path === null ? new None() : new Some($files->codeOf($path));
+        $child = $path === null ? new None() : $files->writtenCodeOf($path);
         $attribute = ':'.Str::kebab($property->property)."=\"{$property->property}\"";
         $isOnlyThere = preg_match_all("/\\b{$property->property}\\b/", $parent->code) === 2;
 
@@ -99,15 +98,29 @@ final class DerivedPropertyMover extends RefactorTool
     }
 
     /**
+     * The code without the first stretch the pattern matches; the code as it is when nothing matches.
+     */
+    private static function withoutFirstMatch(string $pattern, string $code): string
+    {
+        if (preg_match($pattern, $code, $match, PREG_OFFSET_CAPTURE) !== 1) {
+            return $code;
+        }
+
+        [$found, $start] = $match[0];
+
+        return substr($code, 0, $start).substr($code, $start + strlen($found));
+    }
+
+    /**
      * The child with the value in its script in place of its prop.
      */
     private static function withValue(string $code, DerivedProperty $property): string
     {
-        $withoutProperty = (string) preg_replace("/\\b{$property->property}\\??: [^;}]+;?\\s*/", '', $code, 1);
+        $withoutProperty = self::withoutFirstMatch("/\\b{$property->property}\\??: [^;}]+;?\\s*/", $code);
         $named = (string) preg_replace('/^defineProps</m', 'const props = defineProps<', $withoutProperty);
         $statement = $property->statement->code;
         $hasComputed = preg_match('/import \{[^}]*\bcomputed\b/', $named) === 1;
-        $import = $hasComputed ? '' : "import { computed } from \"vue\";\n";
+        $opening = $hasComputed ? '$1' : "\$1import { computed } from \"vue\";\n";
 
         return ComponentScript::tidied((string) preg_replace(
             [
@@ -115,7 +128,7 @@ final class DerivedPropertyMover extends RefactorTool
                 '~</script>~',
             ],
             [
-                '$1'.$import,
+                $opening,
                 strtr($statement, ['$' => '\\$'])."\n</script>",
             ],
             $named,

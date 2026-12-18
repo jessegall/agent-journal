@@ -104,7 +104,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
         $waiting = Project::query()->findOrFail($project->id)->getOperation($operation->id);
 
-        $this->assertSame(StorageWorkWaiting::forWriter('Ada')->getMessage(), $waiting->outcome);
+        $this->assertSame(StorageWorkWaiting::forWriter('Ada')->getMessage(), $waiting->outcome->get());
         $this->assertSame([], $docker->removedVolumes);
     }
 
@@ -124,7 +124,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $ended = Project::query()->findOrFail($project->id)->getOperation($operation->id);
 
         $this->assertSame(StorageOperationStatus::Failed, $ended->status);
-        $this->assertSame(ProjectRefused::filesChangedSinceLooked()->getMessage(), $ended->outcome);
+        $this->assertSame(ProjectRefused::filesChangedSinceLooked()->getMessage(), $ended->outcome->get());
         $this->assertSame(ProjectStorageStatus::Ready, $copy->fresh()->status);
         $this->assertSame([], $docker->removedVolumes);
     }

@@ -223,7 +223,19 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function accountNameIn(string $login): Option
     {
         $file = CodexLogin::from(json_decode($login, true));
-        $identity = CodexIdentity::from(json_decode(self::payloadOf($file->identityToken()), true));
+
+        return $file->identityToken()->flatMap(self::emailOf(...));
+    }
+
+    /**
+     * The email an identity token names; none for a token that names none.
+     *
+     * @param  string  $token
+     * @return Option<string>
+     */
+    private static function emailOf(string $token): Option
+    {
+        $identity = CodexIdentity::from(json_decode(self::payloadOf($token), true));
 
         return Option::fromValue($identity->email);
     }

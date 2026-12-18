@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -29,26 +32,40 @@ final class DriverRunHookCallResource extends JournalResource
 
     /**
      * @param  string  $id
+     * @param  string  $driverRunId
      * @param  int  $number
      * @param  string  $event
-     * @param  array<string, mixed>  $payload
-     * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
+     * @param  array<array-key, mixed>  $payload
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
      * @param  ToolType  $toolType
+     * @param  Option<string>  $toolName
      * @param  Option<string>  $detail
-     * @param  Option<string>  $refusal  why the journal refused the call; none when it let it through
-     * @param  Option<string>  $turnId  the turn of the run the call belongs to; none for a call kept before turns
+     * @param  Option<string>  $refusal
+     * @param  Option<string>  $driverCallId
+     * @param  Option<HookDecision>  $decision
+     * @param  Option<string>  $turnId
+     * @param  Option<string>  $nativeSubagentKey
+     * @param  Option<DriverRunResource>  $root
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly string $driverRunId,
         public readonly int $number,
         public readonly string $event,
         public readonly array $payload,
-        public readonly Option $toolName,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
         public readonly ToolType $toolType,
-        public readonly Option $detail,
-        public readonly Option $refusal,
-        public readonly Option $turnId,
+        public readonly Option $toolName = new None(),
+        public readonly Option $detail = new None(),
+        public readonly Option $refusal = new None(),
+        public readonly Option $driverCallId = new None(),
+        public readonly Option $decision = new None(),
+        public readonly Option $turnId = new None(),
+        public readonly Option $nativeSubagentKey = new None(),
+        public readonly Option $root = new None(),
     ) {}
 
     /**

@@ -174,7 +174,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
 
         $this->assertSame('start', $action->json('action'));
         $this->assertSame($start->json('values.model'), $action->json('values.model'));
-        $this->assertNotSame('', $action->json('values.skipFlag'));
+        $this->assertNotNull($action->json('values.skipFlag'));
         $this->assertSame($start->json('values.skipFlag'), $action->json('values.skipFlag'));
     }
 

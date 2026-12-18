@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,12 +16,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptVersionData extends JournalData
 {
+    /**
+     * @param  int  $number
+     * @param  string  $savedBy
+     * @param  string|null  $savedAt
+     * @param  string  $source
+     * @param  bool  $isCurrent
+     * @param  Option<string>  $sourceBefore  the text of the version before it; none for the first version
+     */
     public function __construct(
         public readonly int $number,
         public readonly string $savedBy,
         public readonly string|null $savedAt,
         public readonly string $source,
-        public readonly string $sourceBefore,
         public readonly bool $isCurrent,
+        public readonly Option $sourceBefore = new None(),
     ) {}
 }

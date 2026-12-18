@@ -105,12 +105,10 @@ final class RecordAgentSessionTest extends EngineTestCase
     private function receipt(): ProgramImageData
     {
         return ProgramImageData::from([
-            'selectionDigest' => '',
             'providerDigest' => 'provider-1',
             'machine' => 'machine-1',
             'platform' => 'linux/arm64',
             'imageDigest' => 'sha256:d9e8',
-            'proofDigest' => '',
             'programs' => [],
         ]);
     }

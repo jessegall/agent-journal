@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -22,9 +24,9 @@ final class DomainTestSuiteWriter extends RefactorTool
     // ----------[ Steps ]----------
 
     /**
-     * @param  string  $root  the folder of the phpunit.xml, the project's when none is given
+     * @param  Option<string>  $root  the folder of the phpunit.xml; none for the project's
      */
-    public function __construct(private readonly string $root = '') {}
+    public function __construct(private readonly Option $root = new None()) {}
 
     /**
      * {@inheritDoc}
@@ -43,7 +45,7 @@ final class DomainTestSuiteWriter extends RefactorTool
      */
     private function writeSuites(CodebaseTree $tree): void
     {
-        $root = Option::fromText($this->root)->isEmpty() ? dirname(__DIR__, 5) : $this->root;
+        $root = $this->root->getOrElse(dirname(__DIR__, 5));
         $file = $tree->textFile("{$root}/phpunit.xml");
         $configuration = new TestSuiteConfiguration($root, $file->committedCode());
         $written = $configuration->withEverySuite();
@@ -69,7 +71,7 @@ final class DomainTestSuiteWriter extends RefactorTool
             #[Override]
             public function fixtures(): array
             {
-                $root = base_path('tests/Fixtures/RefactorTools/DomainTestSuites');
+                $root = new Some(base_path('tests/Fixtures/RefactorTools/DomainTestSuites'));
 
                 return [
                     new ToolFixtureCase('a domain without its suite gets one, named in the default suites', new DomainTestSuiteWriter($root), [

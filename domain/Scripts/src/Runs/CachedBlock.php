@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\StoreNode;
 
@@ -19,7 +21,7 @@ final readonly class CachedBlock
      * @param  string  $ownerId
      * @param  list<StoreNode>  $stores
      * @param  BlockNode  $block
-     * @param  string  $binding  the record the script belongs to, written type:id; empty for a script of everybody
+     * @param  Option<string>  $binding  its record as type:id; none for a script of everybody
      */
     public function __construct(
         public string $scriptId,
@@ -27,6 +29,6 @@ final readonly class CachedBlock
         public string $ownerId,
         public array $stores,
         public BlockNode $block,
-        public string $binding,
+        public Option $binding = new None(),
     ) {}
 }

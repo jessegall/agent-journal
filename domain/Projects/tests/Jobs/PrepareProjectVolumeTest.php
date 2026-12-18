@@ -84,7 +84,7 @@ final class PrepareProjectVolumeTest extends EngineTestCase
         $operation = $project->allOperations()->sole();
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
-        $this->assertStringContainsString($storage->location, $operation->outcome);
+        $this->assertStringContainsString($storage->location, $operation->outcome->get());
         $this->assertSame(ProjectStorageStatus::NotChecked, $storage->fresh()->status);
         $this->assertSame(1, $this->volumesNamed($storage->location));
     }

@@ -128,7 +128,20 @@ final readonly class ScriptExpression
      */
     private static function isMember(array $tokens, int $position): bool
     {
-        return in_array($tokens[$position - 1][1] ?? '', ['.', '?.'], true);
+        return self::isTokenOneOf($tokens, $position - 1, ['.', '?.']);
+    }
+
+    /**
+     * Whether a token stands at the position and is written as one of the texts.
+     *
+     * @param  list<array{string, string}>  $tokens
+     * @param  int  $position
+     * @param  list<string>  $texts
+     * @return bool
+     */
+    private static function isTokenOneOf(array $tokens, int $position, array $texts): bool
+    {
+        return isset($tokens[$position]) && in_array($tokens[$position][1], $texts, true);
     }
 
     /**
@@ -140,7 +153,7 @@ final readonly class ScriptExpression
      */
     private static function isKey(array $tokens, int $position): bool
     {
-        return ($tokens[$position + 1][1] ?? '') === ':' && in_array($tokens[$position - 1][1] ?? '', ['{', ','], true);
+        return self::isTokenOneOf($tokens, $position + 1, [':']) && self::isTokenOneOf($tokens, $position - 1, ['{', ',']);
     }
 
     /**

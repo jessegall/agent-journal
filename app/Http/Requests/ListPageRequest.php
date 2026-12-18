@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Engine\Options\Option;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -27,11 +28,13 @@ final class ListPageRequest extends FormRequest
     public const string FILTER = 'filter';
 
     /**
-     * The filter the address names; empty for none.
+     * The filter the address names; none when it names none.
+     *
+     * @return Option<string>
      */
-    public function filterValue(): string
+    public function filterValue(): Option
     {
-        return $this->string(self::FILTER)->toString();
+        return Option::fromText($this->string(self::FILTER)->toString());
     }
 
     /**

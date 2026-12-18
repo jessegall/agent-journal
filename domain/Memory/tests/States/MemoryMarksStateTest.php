@@ -38,8 +38,8 @@ final class MemoryMarksStateTest extends EngineTestCase
         $agent = $this->agent();
         $memory = $this->remember($agent, 'Keep the diff small.', 5);
 
-        $requested = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context;
-        $requestedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context;
+        $requested = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context->getOrElse('');
+        $requestedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context->getOrElse('');
         $held = $this->hook($agent, 'Stop')->decision;
         $passedOnce = $this->hook($agent, 'Stop', ['stop_hook_active' => true])->decision;
 
@@ -63,7 +63,7 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
         $this->hook($agent, 'SessionStart', ['source' => 'compact']);
 
-        $askedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context;
+        $askedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context->getOrElse('');
 
         $this->assertStringContainsString(self::SAMPLE_55_FULL, $askedAgain);
     }

@@ -12,6 +12,11 @@ use App\Engine\Options\Option;
 final readonly class NamedLocationList
 {
     /**
+     * A line: its place, then the name chosen for it after white space, when it has one.
+     */
+    private const string LINE = '/^(\S*)(?:\s+(.*))?$/s';
+
+    /**
      * @param  array<string, list<int>>  $locations  the flagged lines, by file path from the project
      * @param  array<string, string>  $names  the name chosen for each, by "file:line"
      */
@@ -32,12 +37,16 @@ final readonly class NamedLocationList
         $names = [];
 
         foreach ($lines as $line) {
-            [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
+            if (preg_match(self::LINE, trim($line), $words) !== 1) {
+                continue;
+            }
+
+            $location = $words[1];
             [$file, $number] = explode(':', $location) + [1 => '0'];
 
             $locations[$file][] = (int) $number;
 
-            if (Option::fromText($name)->isDefined()) {
+            foreach (Option::fromArraysText($words, 2) as $name) {
                 $names[$location] = $name;
             }
         }

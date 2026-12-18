@@ -175,9 +175,9 @@ final class WalkResult
      */
     public function response(): HookResponse
     {
-        $context = implode("\n", $this->context);
+        $context = Option::fromValue($this->context, [])->map(self::joinedLines(...));
 
-        return new HookResponse($this->decision, $context, $this->reason, $this->shellCommand);
+        return new HookResponse($this->decision, $this->reason, $this->shellCommand, $context);
     }
 
     /**
@@ -257,5 +257,16 @@ final class WalkResult
             $yielded instanceof BusMessage, $yielded instanceof AtomicCommandBatch => $this->messages[] = $yielded,
             default => throw StateRefused::strangeYield($source, get_debug_type($yielded)),
         };
+    }
+
+    /**
+     * The context lines as one text, a line each.
+     *
+     * @param  list<string>  $lines
+     * @return string
+     */
+    private static function joinedLines(array $lines): string
+    {
+        return implode("\n", $lines);
     }
 }

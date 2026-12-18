@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Domain\Projects\Enums\ImportDestinationStatus;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
@@ -14,10 +15,15 @@ use Domain\Projects\Models\StorageOperation;
  */
 final class ImportDestination extends JournalDto
 {
+    /**
+     * @param  ImportDestinationStatus  $status
+     * @param  string  $location
+     * @param  Option<string>  $outcome
+     */
     public function __construct(
         public readonly ImportDestinationStatus $status,
         public readonly string $location,
-        public readonly string $outcome,
+        public readonly Option $outcome,
     ) {}
 
     /**

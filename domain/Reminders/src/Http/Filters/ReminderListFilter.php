@@ -17,7 +17,7 @@ enum ReminderListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
-    case All = '';
+    case All = 'all';
     case Waiting = 'waiting';
     case Done = 'done';
 

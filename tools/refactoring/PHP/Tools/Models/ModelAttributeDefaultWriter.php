@@ -87,8 +87,12 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
             krsort($edits);
 
-            foreach ($edits as $start => [$end, $text]) {
-                $code = substr($code, 0, $start).$text.substr($code, $end);
+            foreach ($edits as $start => [$end, $pieces]) {
+                $code = implode([
+                    substr($code, 0, $start),
+                    ...$pieces,
+                    substr($code, $end),
+                ]);
             }
 
             $file->rewriteText($code);
@@ -96,12 +100,12 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     }
 
     /**
-     * The text edits of one model, by their start: each default's line taken out of create(), and the $attributes
-     * property put before the class's first method.
+     * The text edits of one model, by their start, each its end and the pieces of text put in its place: each default's
+     * line taken out of create(), and the $attributes property put before the class's first method.
      *
      * @param  Class_  $class
      * @param  string  $code
-     * @return array<int, array{int, string}>
+     * @return array<int, array{int, list<string>}>
      */
     private function editsOf(Class_ $class, string $code): array
     {
@@ -125,7 +129,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
             $edits[$lineStart] = [
                 $statement->getEndFilePos() + 2,
-                '',
+                [],
             ];
         }
 
@@ -136,7 +140,10 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
             $edits[$insertAt] = [
                 $insertAt,
-                $this->entriesText($defaults)."\n",
+                [
+                    $this->entriesText($defaults),
+                    "\n",
+                ],
             ];
 
             return $edits;
@@ -147,7 +154,9 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
         $edits[$insertAt] = [
             $insertAt,
-            $this->propertyText($defaults),
+            [
+                $this->propertyText($defaults),
+            ],
         ];
 
         return $edits;
@@ -169,11 +178,23 @@ final class ModelAttributeDefaultWriter extends RefactorTool
             return [];
         }
 
-        $item = self::newItemName($create->stmts);
+        return self::newItemName($create->stmts)->map(self::fixedDefaultsWith($class, $create->stmts, ?))->getOrElse([]);
+    }
+
+    /**
+     * The assignments of a fixed value to a column of the row create() makes in the variable of that name.
+     *
+     * @param  Class_  $class
+     * @param  array<Node\Stmt>  $statements
+     * @param  string  $item
+     * @return list<Expression>
+     */
+    private static function fixedDefaultsWith(Class_ $class, array $statements, string $item): array
+    {
         $casts = self::castsOf($class);
         $found = [];
 
-        foreach ($create->stmts as $statement) {
+        foreach ($statements as $statement) {
             $assign = $statement instanceof Expression ? $statement->expr : null;
 
             $isItemColumn = $assign instanceof Assign
@@ -182,7 +203,13 @@ final class ModelAttributeDefaultWriter extends RefactorTool
                 && $assign->var->var->name === $item
                 && $assign->var->name instanceof Identifier;
 
-            if ($isItemColumn && self::isConstant($assign->expr, $casts[$assign->var->name->toString()] ?? '')) {
+            if (! $isItemColumn) {
+                continue;
+            }
+
+            $cast = Option::fromArraysValue($casts, $assign->var->name->toString());
+
+            if (self::isConstant($assign->expr, $cast)) {
                 $found[] = $statement;
             }
         }
@@ -252,12 +279,12 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     }
 
     /**
-     * The name of the variable create() makes its row in with new self().
+     * The name of the variable create() makes its row in with new self(); none when it makes none.
      *
      * @param  array<Node\Stmt>  $statements
-     * @return string
+     * @return Option<string>
      */
-    private static function newItemName(array $statements): string
+    private static function newItemName(array $statements): Option
     {
         foreach (new NodeFinder()->findInstanceOf($statements, Assign::class) as $assign) {
             $isNewSelf = $assign->expr instanceof New_
@@ -265,11 +292,11 @@ final class ModelAttributeDefaultWriter extends RefactorTool
                 && $assign->expr->class->toString() === 'self';
 
             if ($isNewSelf && $assign->var instanceof Variable && is_string($assign->var->name)) {
-                return $assign->var->name;
+                return new Some($assign->var->name);
             }
         }
 
-        return '';
+        return new None();
     }
 
     /**
@@ -277,18 +304,26 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      * case of the enum the column is cast to.
      *
      * @param  Node  $value
-     * @param  string  $cast  the class the column is cast to, as the model's casts() names it; empty for none
+     * @param  Option<string>  $cast  the class the column is cast to, as the model's casts() names it; none for none
      * @return bool
      */
-    private static function isConstant(Node $value, string $cast): bool
+    private static function isConstant(Node $value, Option $cast): bool
     {
-        return $value instanceof String_
+        $isLiteral = $value instanceof String_
             || $value instanceof Int_
             || $value instanceof Float_
             || ($value instanceof ConstFetch && in_array($value->name->toLowerString(), ['true', 'false'], true))
-            || ($value instanceof Array_ && $value->items === [])
-            || ($cast === self::OPTION_CAST && self::isNoneCreated($value))
-            || (Option::fromText($cast)->isDefined() && self::isCaseOf($value, $cast));
+            || ($value instanceof Array_ && $value->items === []);
+
+        if ($isLiteral) {
+            return true;
+        }
+
+        foreach ($cast as $class) {
+            return ($class === self::OPTION_CAST && self::isNoneCreated($value)) || self::isCaseOf($value, $class);
+        }
+
+        return false;
     }
 
     /**

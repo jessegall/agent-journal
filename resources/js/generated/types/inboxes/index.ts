@@ -17,7 +17,7 @@ readonly body: string,
 export type CreateUploadData = {
 readonly file: undefined,
 };
-export type FileFilter = '' | 'images' | 'documents' | 'code' | 'other';
+export type FileFilter = 'all' | 'images' | 'documents' | 'code' | 'other';
 export type InboxActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -40,6 +40,11 @@ export type InboxMemberResource = {
 readonly id: string,
 readonly inboxId: string,
 readonly actorId: string,
+readonly createdAt: string,
+readonly isHidden: boolean,
+readonly openedAt: string,
+readonly tabPosition: number,
+readonly root: InboxResource | null,
 };
 export type InboxReaderData = {
 readonly title: string,
@@ -64,6 +69,13 @@ readonly foldedFacts?: string,
 export type InboxResource = {
 readonly id: string,
 readonly label: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly members: InboxMemberResource[],
+readonly messages: MessageResource[],
+readonly newestMessages: MessageResource[],
+readonly reactions: MessageReactionResource[],
+readonly uploads: UploadResource[],
 };
 export type InboxShowPage = {
 reader?: RecordReaderData,
@@ -114,7 +126,7 @@ readonly number: number,
 readonly authorId: string,
 readonly body: string,
 };
-export type MessageListFilter = '' | 'replies';
+export type MessageListFilter = 'all' | 'replies';
 export type MessageReactionData = {
 readonly reaction: Reaction,
 };
@@ -123,6 +135,8 @@ readonly id: string,
 readonly messageId: string,
 readonly actorId: string,
 readonly reaction: Reaction,
+readonly createdAt: string,
+readonly root: MessageResource | null,
 };
 export type MessageReadPayload = {
 readonly inboxId: string,
@@ -134,14 +148,21 @@ export type MessageReaderResource = {
 readonly id: string,
 readonly messageId: string,
 readonly actorId: string,
+readonly createdAt: string,
+readonly root: MessageResource | null,
 };
 export type MessageReceiptResource = {
 readonly id: string,
 readonly messageId: string,
 readonly actorId: string,
+readonly firstReadAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly lastRunId: string | null,
 readonly lastTurnId: string | null,
-readonly answerId: string | null,
 readonly answeredAt: string | null,
+readonly answerId: string | null,
+readonly root: MessageResource | null,
 };
 export type MessageResource = {
 readonly id: string,
@@ -149,7 +170,17 @@ readonly inboxId: string,
 readonly actorId: string,
 readonly number: number,
 readonly body: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly repliesToMessageId: string | null,
+readonly turnId: string | null,
+readonly closingHookId: string | null,
+readonly reactions: MessageReactionResource[],
+readonly readers: MessageReaderResource[],
+readonly receipts: MessageReceiptResource[],
+readonly repliesToMessage: MessageResource | null,
+readonly root: InboxResource | null,
+readonly uploads: UploadResource[],
 };
 export type MessageWindow = {
 readonly repliedMessages: undefined[],
@@ -194,11 +225,15 @@ readonly body: string,
 export type UploadResource = {
 readonly id: string,
 readonly inboxId: string,
-readonly messageId: string | null,
 readonly actorId: string,
 readonly name: string,
 readonly mimeType: string,
 readonly size: number,
+readonly storedPath: string,
+readonly createdAt: string,
+readonly messageId: string | null,
+readonly message: MessageResource | null,
+readonly root: InboxResource | null,
 };
 export type WaitingMessage = {
 readonly inboxId: string,

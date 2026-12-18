@@ -71,7 +71,7 @@ readonly title: string,
 readonly authorId: string,
 readonly status: string,
 };
-export type TaskListFilter = '' | 'open' | 'done';
+export type TaskListFilter = 'all' | 'open' | 'done';
 export type TaskListItemData = {
 readonly key: string,
 readonly label: string,
@@ -91,6 +91,9 @@ readonly actorId: string,
 readonly number: number,
 readonly text: string,
 readonly isImportant: boolean,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: TaskResource | null,
 };
 export type TaskReaderData = {
 readonly title: string,
@@ -119,7 +122,11 @@ readonly number: number,
 readonly title: string,
 readonly brief: string,
 readonly status: TaskStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly outcome: string | null,
+readonly lastLog: TaskLogResource | null,
+readonly logs: TaskLogResource[],
 };
 export type TaskShowPage = {
 reader?: RecordReaderData,

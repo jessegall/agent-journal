@@ -21,8 +21,8 @@
             "type": "progress",
             "key": "waiting",
             "label": "Waiting for you",
-            "done": "",
-            "total": "",
+            "done": 0,
+            "total": null,
             "showsPercent": true,
             "started": "{state.started}"
         },

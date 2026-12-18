@@ -80,11 +80,6 @@ final class ScriptValidator implements ScriptValidation
     ];
 
     /**
-     * The name the values of the handler being validated have in it, as its AS gives it.
-     */
-    private string $valuesName = '';
-
-    /**
      * Whether the handler being validated runs before a command, which it may refuse.
      */
     private bool $isBeforeCommand = false;
@@ -147,7 +142,11 @@ final class ScriptValidator implements ScriptValidation
      */
     private array $storeNamesByKept = [];
 
-    private function __construct() {}
+    /**
+     * @param  Option<string>  $valuesName  the name the values of the handler being validated have in it, as its AS
+     *                                      gives it; none before the first handler
+     */
+    private function __construct(private Option $valuesName = new None()) {}
 
     /**
      * What keeps the script from running, in the order of the script; none when it can run.
@@ -235,10 +234,13 @@ final class ScriptValidator implements ScriptValidation
      */
     private function validateKnownValue(array $path, int $line): void
     {
-        $known = [
-            $this->valuesName => $this->valueNames,
-            self::ACTOR => self::ACTOR_VALUES,
-        ];
+        $known = [];
+
+        foreach ($this->valuesName as $valuesName) {
+            $known[$valuesName] = $this->valueNames;
+        }
+
+        $known[self::ACTOR] = self::ACTOR_VALUES;
 
         $valueNames = $known[$path[0]] ?? null;
 
@@ -286,10 +288,12 @@ final class ScriptValidator implements ScriptValidation
      */
     private function refuseForeignValues(string $valuesName, int $line): void
     {
-        $this->refuse($line, __('scripts.language.validator.field.refuse', [
-            'path' => $valuesName,
-            'values' => $this->valuesName,
-        ]));
+        foreach ($this->valuesName as $handlerValuesName) {
+            $this->refuse($line, __('scripts.language.validator.field.refuse', [
+                'path' => $valuesName,
+                'values' => $handlerValuesName,
+            ]));
+        }
     }
 
     /**
@@ -354,7 +358,7 @@ final class ScriptValidator implements ScriptValidation
      */
     private function isTriggerValue(array $path): bool
     {
-        return $path[0] === $this->valuesName && count($path) === 2;
+        return $this->valuesName->select($path[0])->isDefined() && count($path) === 2;
     }
 
     /**
@@ -386,7 +390,10 @@ final class ScriptValidator implements ScriptValidation
             return;
         }
 
-        $this->validateCommandValues($name, $registered->get()->command->values(), $valueTypes, $line);
+        $parameters = self::parametersOf($registered->get()->command->values());
+        $given = self::valueTypesByName($parameters, $valueTypes);
+
+        $this->validateCommandValues($name, $parameters, $given, $line);
     }
 
     /**
@@ -403,11 +410,10 @@ final class ScriptValidator implements ScriptValidation
             return;
         }
 
-        $valueTypes = [
-            '' => $valueType,
-        ];
+        $parameters = self::parametersOf($registered->get()->page->values());
+        $given = self::singleValueTypes($parameters, $valueType);
 
-        $this->validateCommandValues($name, $registered->get()->page->values(), $valueTypes, $line);
+        $this->validateCommandValues($name, $parameters, $given, $line);
     }
 
     /**
@@ -415,15 +421,12 @@ final class ScriptValidator implements ScriptValidation
      * lacks.
      *
      * @param  string  $name
-     * @param  class-string  $valuesClass
-     * @param  array<string, Option<ScriptType>>  $valueTypes
+     * @param  array<string, ReflectedParameter>  $parameters
+     * @param  array<string, Option<ScriptType>>  $given  the types of the given values, by the names the command takes
      * @param  int  $line
      */
-    private function validateCommandValues(string $name, string $valuesClass, array $valueTypes, int $line): void
+    private function validateCommandValues(string $name, array $parameters, array $given, int $line): void
     {
-        $parameters = self::parametersOf($valuesClass);
-        $given = self::valueTypesByName($parameters, $valueTypes);
-
         foreach ($given as $valueName => $type) {
             $this->validateCommandValue($name, $parameters, $valueName, $line, $type);
         }
@@ -446,7 +449,7 @@ final class ScriptValidator implements ScriptValidation
             return $valueTypes;
         }
 
-        return self::singleValueTypes($parameters, $valueTypes);
+        return self::singleValueTypes($parameters, $valueTypes['']);
     }
 
     /**
@@ -540,17 +543,17 @@ final class ScriptValidator implements ScriptValidation
     }
 
     /**
-     * The type of one value without a name, under the name of the first value the command takes.
+     * The type of one value without a name, under the name of the first value the command or page takes.
      *
      * @param  array<string, ReflectedParameter>  $parameters
-     * @param  array<string, Option<ScriptType>>  $valueTypes
+     * @param  Option<ScriptType>  $valueType
      * @return array<string, Option<ScriptType>>
      */
-    private static function singleValueTypes(array $parameters, array $valueTypes): array
+    private static function singleValueTypes(array $parameters, Option $valueType = new None()): array
     {
         $names = array_slice(array_keys($parameters), 0, 1);
 
-        return array_fill_keys($names, $valueTypes['']);
+        return array_fill_keys($names, $valueType);
     }
 
     /**
@@ -584,7 +587,7 @@ final class ScriptValidator implements ScriptValidation
     #[Override]
     public function refuseUnderEvent(int $line, string $words): void
     {
-        $isUnderEvent = $this->valuesName === self::EVENT_VALUES;
+        $isUnderEvent = $this->valuesName->select(self::EVENT_VALUES)->isDefined();
 
         if ($isUnderEvent) {
             $this->refuse($line, __('scripts.language.validator.refuse_under_event', ['words' => $words]));
@@ -650,7 +653,7 @@ final class ScriptValidator implements ScriptValidation
             self::sharedTypes($scopeTypes, $trigger->trigger->recipients()),
         ];
 
-        $this->valuesName = $handler->valuesName;
+        $this->valuesName = new Some($handler->valuesName);
         $this->isBeforeCommand = Reflector::isStrictSubtype(self::sourceNameOf($trigger), Command::class);
         $this->valueNames = self::valueNamesOf($trigger);
         $this->valueTypes = self::valueTypesOf($trigger);
@@ -727,12 +730,14 @@ final class ScriptValidator implements ScriptValidation
             static fn (ReflectedMethod $constructor): Option => $constructor->documentationComment(),
         );
 
-        preg_match_all('~@param\s+list<(\w+)>\s+\$(\w+)~', $comment->getOrElse(''), $matches, PREG_SET_ORDER);
-
         $types = [];
 
-        foreach ($matches as [, $itemType, $name]) {
-            $types[$name] = $itemType;
+        foreach ($comment as $text) {
+            preg_match_all('~@param\s+list<(\w+)>\s+\$(\w+)~', $text, $matches, PREG_SET_ORDER);
+
+            foreach ($matches as [, $itemType, $name]) {
+                $types[$name] = $itemType;
+            }
         }
 
         return $types;
@@ -1037,7 +1042,8 @@ final class ScriptValidator implements ScriptValidation
      */
     private static function storeProblem(StoreDeclaration $store, string $reason): ScriptSyntaxError
     {
-        $alias = implode(' ', ['', self::ALIAS_WORD, self::aliasOf($store)]);
+        $aliasName = self::aliasOf($store);
+        $alias = ' '.self::ALIAS_WORD." {$aliasName}";
         $fix = ScriptFix::writeAtLineEnd($store->line, $alias);
 
         return ScriptSyntaxError::at($store->line, $reason)->withFix($fix);

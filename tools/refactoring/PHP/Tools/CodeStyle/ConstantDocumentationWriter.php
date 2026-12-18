@@ -43,7 +43,7 @@ final class ConstantDocumentationWriter extends RefactorTool
             $classes = array_filter($file->nodesOf(ClassLike::class), ConstantDocumentationValidator::isDocumented(...));
             $bare = array_merge(...array_values(array_map(ConstantDocumentationValidator::bareConstantsOf(...), $classes)));
 
-            if ($bare === [] || $file->committedCode() !== $file->code) {
+            if ($bare === [] || $file->hasNewCode()) {
                 continue;
             }
 
@@ -70,12 +70,25 @@ final class ConstantDocumentationWriter extends RefactorTool
         $line = $lines[$index];
         $indent = substr($line, 0, strspn($line, ' '));
         $text = self::sentenceOf($constant->consts[0]->name->toString());
-        $above = trim($lines[$index - 1] ?? '');
-        $gap = Option::fromText($above)->isEmpty() || str_ends_with($above, '{') ? '' : "\n";
+        $above = Option::fromArraysValue($lines, $index - 1)->map(trim(...))->flatMap(Option::fromText(...));
+        $pieces = [];
 
-        $lines[$index] = "{$gap}{$indent}/**\n{$indent} * {$text}\n{$indent} */\n{$line}";
+        if ($above->filterNot(self::opensBlock(...))->isDefined()) {
+            $pieces[] = "\n";
+        }
+
+        $pieces[] = "{$indent}/**\n{$indent} * {$text}\n{$indent} */\n{$line}";
+        $lines[$index] = implode($pieces);
 
         return $lines;
+    }
+
+    /**
+     * Whether the line opens a block, so a comment below it needs no blank line above.
+     */
+    private static function opensBlock(string $line): bool
+    {
+        return str_ends_with($line, '{');
     }
 
     /**

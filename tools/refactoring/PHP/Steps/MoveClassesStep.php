@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Steps;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Composer\Autoload\ClassLoader;
 use Override;
 use PhpParser\Comment;
@@ -109,23 +111,27 @@ final readonly class MoveClassesStep implements RefactorStep
 
     /**
      * The namespace the file stands in once the classes move: the new namespace of a moved class it declares, else the
-     * one it has.
+     * one it has; none for the global namespace.
      *
      * @param  TreeFile  $file
      * @param  array<string, string>  $moves
-     * @return string
+     * @return Option<string>
      */
-    private static function namespaceAfterMoves(TreeFile $file, array $moves): string
+    private static function namespaceAfterMoves(TreeFile $file, array $moves): Option
     {
         foreach ($file->nodesOf(ClassLike::class) as $declared) {
-            $new = $moves[$declared->namespacedName?->toString() ?? ''] ?? null;
+            if ($declared->namespacedName === null) {
+                continue;
+            }
+
+            $new = $moves[$declared->namespacedName->toString()] ?? null;
 
             if ($new !== null) {
-                return ClassNameText::namespaceOf($new);
+                return Option::fromText(ClassNameText::namespaceOf($new));
             }
         }
 
-        return $file->namespaceNode()?->name?->toString() ?? '';
+        return $file->namespaceName();
     }
 
     /**
@@ -176,10 +182,10 @@ final readonly class MoveClassesStep implements RefactorStep
      * @param  TreeFile  $file
      * @param  Name  $name
      * @param  array<string, string>  $moves
-     * @param  string  $namespace
+     * @param  Option<string>  $namespace
      * @param  array<string, string>  $shortRenames
      */
-    private function renameName(TreeFile $file, Name $name, array $moves, string $namespace, array $shortRenames): void
+    private function renameName(TreeFile $file, Name $name, array $moves, Option $namespace, array $shortRenames): void
     {
         if ($name->getAttribute('parent') instanceof UseItem) {
             return;
@@ -218,7 +224,10 @@ final readonly class MoveClassesStep implements RefactorStep
             return;
         }
 
-        if (ClassNameText::namespaceOf($new) !== $namespace && NamespacePrefix::isShortNameTaken($file, $new)) {
+        $newNamespace = Option::fromText(ClassNameText::namespaceOf($new));
+        $isNeighbour = $newNamespace->isSameAs($namespace);
+
+        if (! $isNeighbour && NamespacePrefix::isShortNameTaken($file, $new)) {
             foreach (self::writtenThroughNamespace($file, $new) as $written) {
                 self::rewriteName($name, $written);
 
@@ -226,7 +235,7 @@ final readonly class MoveClassesStep implements RefactorStep
             }
         }
 
-        if (ClassNameText::namespaceOf($new) !== $namespace) {
+        if (! $isNeighbour) {
             $file->import($new);
         }
 
@@ -265,9 +274,9 @@ final readonly class MoveClassesStep implements RefactorStep
     private static function writtenThroughNamespace(TreeFile $file, string $class): array
     {
         $parent = ClassNameText::namespaceOf($class);
-        $prefix = NamespacePrefix::of($file, $parent);
+        $prefix = NamespacePrefix::of($file, $parent)->getOrElse([]);
 
-        if ($prefix === null || Option::fromText($prefix)->isEmpty()) {
+        if ($prefix === []) {
             return [];
         }
 
@@ -275,8 +284,13 @@ final readonly class MoveClassesStep implements RefactorStep
             $file->import(NamespacePrefix::importedNamespaceOf($parent, $prefix));
         }
 
+        $pieces = [
+            ...$prefix,
+            ClassNameText::shortName($class),
+        ];
+
         return [
-            $prefix.'\\'.ClassNameText::shortName($class),
+            implode('\\', $pieces),
         ];
     }
 
@@ -286,7 +300,7 @@ final readonly class MoveClassesStep implements RefactorStep
      * @param  array<string, string>  $moves
      * @param  ClassRenamer  $renames
      * @param  array<string, string>  $shortRenames
-     * @param  string  $namespace
+     * @param  Option<string>  $namespace
      * @param  array<string, string>  $imported
      */
     private function renameComments(
@@ -295,7 +309,7 @@ final readonly class MoveClassesStep implements RefactorStep
         array $moves,
         ClassRenamer $renames,
         array $shortRenames,
-        string $namespace,
+        Option $namespace,
         array $imported,
     ): void {
         $comments = $node->getComments();
@@ -352,11 +366,16 @@ final readonly class MoveClassesStep implements RefactorStep
         $declaration->name = new Identifier(ClassNameText::shortName($new));
 
         $namespace = $file->namespaceNode();
+        $oldNamespace = $file->namespaceName();
         $newNamespace = ClassNameText::namespaceOf($new);
+        $keepsNamespace = $oldNamespace->isSameAs(new Some($newNamespace));
 
-        if ($namespace !== null && $namespace->name?->toString() !== $newNamespace) {
-            $this->importOldNeighbours($file, $namespace->name?->toString() ?? '', $old);
-            $this->importDocumentNeighbours($tree, $file, $namespace->name?->toString() ?? '', $old);
+        if ($namespace !== null && ! $keepsNamespace) {
+            $this->importOldNeighbours($file, $oldNamespace, $old);
+
+            foreach ($oldNamespace as $left) {
+                $this->importDocumentNeighbours($tree, $file, $left, $old);
+            }
 
             $namespace->name = new Name($newNamespace);
         }
@@ -367,14 +386,20 @@ final readonly class MoveClassesStep implements RefactorStep
     /**
      * Imports each class that stays in the old namespace and that the moved file names without a namespace, as it no
      * longer sits beside them.
+     *
+     * @param  TreeFile  $file
+     * @param  Option<string>  $oldNamespace  none for the global namespace
+     * @param  string  $moved
+     * @return void
      */
-    private function importOldNeighbours(TreeFile $file, string $oldNamespace, string $moved): void
+    private function importOldNeighbours(TreeFile $file, Option $oldNamespace, string $moved): void
     {
         foreach ($file->nodesOf(Name::class) as $name) {
             $resolved = CodebaseTree::resolvedNameOf($name);
+            $resolvedNamespace = Option::fromText(ClassNameText::namespaceOf($resolved));
 
             $isNeighbour = ! $name->isQualified() && ! $name->isFullyQualified() && ! $name->isSpecialClassName()
-                && ClassNameText::namespaceOf($resolved) === $oldNamespace && $this->staysBehind($resolved, $moved);
+                && $resolvedNamespace->isSameAs($oldNamespace) && $this->staysBehind($resolved, $moved);
 
             if ($isNeighbour && ! $name->getAttribute('parent') instanceof UseItem) {
                 $file->import($resolved);
@@ -429,21 +454,19 @@ final readonly class MoveClassesStep implements RefactorStep
      */
     private function pathOf(string $class): string
     {
-        $found = '';
-        $folder = '';
+        $longest = 0;
+        $best = new None();
 
         foreach (ClassLoader::getRegisteredLoaders() as $loader) {
             foreach ($loader->getPrefixesPsr4() as $prefix => $folders) {
-                if (str_starts_with($class, $prefix) && strlen($prefix) > strlen($found)) {
-                    $found = $prefix;
-                    $folder = self::normalised($folders[0]);
+                if (str_starts_with($class, $prefix) && strlen($prefix) > $longest) {
+                    $longest = strlen($prefix);
+                    $best = new Some([$prefix, self::normalised($folders[0])]);
                 }
             }
         }
 
-        if (Option::fromText($found)->isEmpty()) {
-            throw ClassMoveRefused::noLocation($class);
-        }
+        [$found, $folder] = $best->getOrThrow(ClassMoveRefused::noLocation($class));
 
         $rest = str_replace('\\', '/', substr($class, strlen($found)));
 

@@ -1,5 +1,6 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, UsageData, DeletionData, PagePanelData } from '../core';
-import { CreateMessageData } from '../inboxes';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, UsageData, DeletionData, PagePanelData, AccountResource, DriverRunResource, AgentPublicationResource } from '../core';
+import { ActorResource } from '../actors';
+import { InboxResource, MessageResource, CreateMessageData } from '../inboxes';
 export type AccountAgentsPage = {
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
@@ -150,13 +151,23 @@ readonly delete: PageActionData | null,
 };
 export type AgentAssignmentResource = {
 readonly id: string,
+readonly parentId: string,
 readonly parentActorId: string,
+readonly childId: string,
 readonly childActorId: string,
 readonly subject: string,
+readonly requestDigest: string,
+readonly inputDigest: string,
 readonly inboxId: string,
 readonly messageId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly childActor: ActorResource | null,
+readonly inbox: InboxResource | null,
+readonly message: MessageResource | null,
+readonly parentActor: ActorResource | null,
 };
-export type AgentListFilter = '' | 'journal' | 'terminal';
+export type AgentListFilter = 'all' | 'journal' | 'terminal';
 export type AgentListItemData = {
 readonly key: string,
 readonly label: string,
@@ -213,6 +224,19 @@ readonly number: number,
 readonly name: string,
 readonly driver: string,
 readonly model: string,
+readonly accountId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly effort: string,
+readonly parentId: string | null,
+readonly subagentType: SubagentType | null,
+readonly originSubject: string | null,
+readonly nativeKey: string | null,
+readonly account: AccountResource | null,
+readonly children: AgentResource[],
+readonly openRuns: DriverRunResource[],
+readonly parent: AgentResource | null,
+readonly publication: AgentPublicationResource | null,
 };
 export type AgentShowPage = {
 reader?: RecordReaderData,
@@ -302,7 +326,7 @@ export type DeliveryObservation = {
 readonly causeKey: string,
 readonly messageIds: string[],
 readonly status: TurnDeliveryStatus,
-readonly reason: string,
+readonly reason: string | null,
 };
 export type DeliveryVersionData = {
 readonly version: number,
@@ -328,7 +352,15 @@ readonly id: string,
 readonly childActorId: string,
 readonly hostActorId: string,
 readonly driverRunId: string,
+readonly sessionDigest: string,
+readonly occurrence: string,
+readonly sequence: number,
 readonly status: NativeStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly childActor: ActorResource | null,
+readonly driverRun: DriverRunResource | null,
+readonly hostActor: ActorResource | null,
 };
 export type NativeStatus = 'running' | 'finished' | 'interrupted';
 export type OccurrenceChange = {
@@ -380,8 +412,16 @@ readonly command: string,
 };
 export type TurnDeliveryResource = {
 readonly id: string,
-readonly version: number,
+readonly actorId: string,
+readonly inboxId: string,
+readonly causeKey: string,
+readonly messageIds: string[],
 readonly status: TurnDeliveryStatus,
+readonly version: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly reason: string | null,
+readonly inbox: InboxResource | null,
 };
 export type TurnDeliveryStatus = 'waiting' | 'sending' | 'accepted';
 export type UpdateAgentData = {

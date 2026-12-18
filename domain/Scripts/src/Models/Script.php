@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -59,8 +60,10 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $missing
- * @property string $binding_type
- * @property string $binding_id
+ * @property-read ClearableOption<string> $binding_type
+ * @property-write string|Option<string> $binding_type
+ * @property-read ClearableOption<string> $binding_id
+ * @property-write string|Option<string> $binding_id
  * @property-read ScriptRevision|null $newestRevision
  * @property-read Collection<int, ScriptRevision> $newestRevisions
  * @property-read int|null $newest_revisions_count
@@ -103,6 +106,8 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     protected $attributes = [
         'missing' => '[]',
+        'binding_type' => Option::NONE,
+        'binding_id' => Option::NONE,
     ];
 
     /**
@@ -115,6 +120,8 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     {
         return [
             'missing' => 'array',
+            'binding_type' => ClearableOption::class,
+            'binding_id' => ClearableOption::class,
         ];
     }
 
@@ -147,8 +154,10 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
 
         $script->setActor($actor);
 
-        $script->binding_type = $binding->map(static fn (RecordReference $record): string => $record->type)->getOrElse('');
-        $script->binding_id = $binding->map(static fn (RecordReference $record): string => $record->id)->getOrElse('');
+        foreach ($binding as $record) {
+            $script->binding_type = $record->type;
+            $script->binding_id = $record->id;
+        }
 
         $script->save();
         $script->createRevision($actor, $compiled);
@@ -241,11 +250,13 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public function binding(): Option
     {
-        if (Option::fromText($this->binding_type)->isEmpty()) {
-            return None::create();
+        foreach ($this->binding_type as $type) {
+            foreach ($this->binding_id as $id) {
+                return new Some(new RecordReference($type, $id));
+            }
         }
 
-        return new Some(new RecordReference($this->binding_type, $this->binding_id));
+        return new None();
     }
 
     // ----------[ Relations ]----------
@@ -457,7 +468,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     #[Scope]
     protected function global(Builder $query): void
     {
-        $query->where('binding_type', '');
+        $query->whereNull('binding_type');
     }
 
     /**

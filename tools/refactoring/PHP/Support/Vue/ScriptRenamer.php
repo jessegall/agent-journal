@@ -57,7 +57,7 @@ final readonly class ScriptRenamer
         usort($edits, static fn (SourceEdit $one, SourceEdit $other): int => $other->start <=> $one->start);
 
         foreach ($edits as $edit) {
-            $code = substr_replace($code, $edit->text, $edit->start, $edit->end - $edit->start);
+            $code = $edit->appliedTo($code);
         }
 
         return $code;
@@ -94,39 +94,40 @@ final readonly class ScriptRenamer
 
         $tokens = $matches[0];
         $words = array_values(array_filter($tokens, static fn (string $token): bool => Option::fromText(trim($token))->isDefined()));
-        $written = '';
+        $writtenPieces = [];
         $position = 0;
         $lists = [];
 
         foreach ($tokens as $token) {
             if (Option::fromText(trim($token))->isEmpty()) {
-                $written .= $token;
+                $writtenPieces[] = $token;
 
                 continue;
             }
 
-            $before = $words[$position - 1] ?? '';
-            $after = $words[$position + 1] ?? '';
+            $before = Option::fromArraysValue($words, $position - 1);
+            $after = Option::fromArraysValue($words, $position + 1);
 
             if ($token === '{') {
-                $lists[] = in_array($before, ['(', ',', '=', ':', '[', '?', 'return', '...'], true);
+                $lists[] = self::isOneOf($before, ['(', ',', '=', ':', '[', '?', 'return', '...']);
             } elseif ($token === '}') {
                 array_pop($lists);
             }
 
             $isInObject = array_last($lists) === true;
-            $isEntry = $isInObject && in_array($before, ['{', ','], true);
+            $isEntry = $isInObject && self::isOneOf($before, ['{', ',']);
             $name = $this->names[$token] ?? null;
 
-            $written .= match (true) {
+            $writtenPieces[] = match (true) {
                 str_starts_with($token, '`') => $this->renamedInText($token),
-                $name === null, $before === '.', $isEntry && $after === ':' => $token,
-                $isEntry && in_array($after, [',', '}'], true) => "{$token}: {$name}",
+                $name === null, self::isOneOf($before, ['.']), $isEntry && self::isOneOf($after, [':']) => $token,
+                $isEntry && self::isOneOf($after, [',', '}']) => "{$token}: {$name}",
                 default => $name,
             };
 
             $position++;
         }
+        $written = implode($writtenPieces);
 
         return $written;
     }
@@ -141,5 +142,17 @@ final readonly class ScriptRenamer
             fn (array $value): string => '${'.$this->renamedIn($value[1]).'}',
             $text,
         );
+    }
+
+    /**
+     * Whether the word is there and is one of the words.
+     *
+     * @param  Option<string>  $word
+     * @param  list<string>  $words
+     * @return bool
+     */
+    private static function isOneOf(Option $word, array $words): bool
+    {
+        return $word->filter(in_array(?, $words, true))->isDefined();
     }
 }

@@ -38,7 +38,7 @@ final class TurnMessagesState extends ActorState
     /**
      * The inbox of the running turn.
      */
-    public string $inboxId = '';
+    public string $inboxId;
 
     /**
      * The number of each message the agent has not been given yet, by the message's id.

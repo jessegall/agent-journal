@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
-use App\Engine\Options\Option;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
@@ -66,14 +65,21 @@ final class NamespaceImporter extends RefactorTool
         $parent = implode('\\', array_slice($segments, 0, -1));
         $prefix = NamespacePrefix::of($file, $parent);
 
-        if ($prefix === null) {
+        if ($prefix->isEmpty()) {
             return;
         }
 
+        $words = $prefix->get();
         $isImported = NamespacePrefix::isOutsideFileNamespace($file, $parent);
-        $imported = NamespacePrefix::importedNamespaceOf($parent, $prefix);
+        $imported = NamespacePrefix::importedNamespaceOf($parent, $words);
         $alias = (string) $item->alias;
-        $written = Option::fromText($prefix)->isEmpty() ? $item->name->getLast() : "{$prefix}\\{$item->name->getLast()}";
+
+        $pieces = [
+            ...$words,
+            $item->name->getLast(),
+        ];
+
+        $written = implode('\\', $pieces);
 
         $this->renameNames($file, $alias, $written);
         $this->renameInDocumentComments($file, $alias, $written);

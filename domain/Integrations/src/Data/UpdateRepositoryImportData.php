@@ -5,19 +5,25 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Enums\RepositoryImportStatus;
+use Domain\Projects\Dto\ImportDestination;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * The new status of an import, and why it failed when it did.
  */
 final class UpdateRepositoryImportData extends JournalData
 {
+    /**
+     * @param  RepositoryImportStatus  $status
+     * @param  Option<string>  $note  why the import failed; left out while it did not
+     */
     public function __construct(
         public readonly RepositoryImportStatus $status,
-        #[Present, Max(1000)]
-        public readonly string $note = '',
+        #[Max(1000)]
+        public readonly Option $note = new None(),
     ) {}
 
     /**
@@ -42,5 +48,13 @@ final class UpdateRepositoryImportData extends JournalData
     public static function failed(string $note): self
     {
         return self::from(['status' => RepositoryImportStatus::Failed, 'note' => $note]);
+    }
+
+    /**
+     * The end of an import whose volume could not be made, with why when its work said.
+     */
+    public static function fromImportDestination(ImportDestination $destination): self
+    {
+        return self::from(['status' => RepositoryImportStatus::Failed, 'note' => $destination->outcome]);
     }
 }

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Updates\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * One container of the installation as the updater last reported it: its name, service, number, state, health, start
@@ -22,34 +25,55 @@ final class ReportedContainer extends JournalDto
      */
     private const int FIELD_COUNT = 7;
 
+    /**
+     * @param  string  $name
+     * @param  string  $service
+     * @param  int  $number
+     * @param  string  $state
+     * @param  string  $startedAt
+     * @param  int  $restarts
+     * @param  Option<string>  $health  none for a container without a health check
+     */
     public function __construct(
         public readonly string $name,
         public readonly string $service,
         public readonly int $number,
         public readonly string $state,
-        public readonly string $health,
         public readonly string $startedAt,
         public readonly int $restarts,
+        public readonly Option $health = new None(),
     ) {}
 
     /**
-     * The container one tab-separated line of the report holds.
+     * The container one tab-separated line of the report holds; none for a line that lacks a field.
+     *
+     * @param  string  $line
+     * @return Option<self>
      */
-    public static function ofLine(string $line): self
+    public static function ofLine(string $line): Option
     {
-        $given = explode("\t", $line);
-        $fields = array_pad($given, self::FIELD_COUNT, '');
-        $name = ltrim($fields[0], '/');
+        $fields = explode("\t", $line);
 
-        return new self(
+        if (count($fields) < self::FIELD_COUNT) {
+            return None::create();
+        }
+
+        $name = ltrim($fields[0], '/');
+        $number = (int) $fields[2];
+        $restarts = (int) $fields[6];
+        $health = Option::fromText($fields[4]);
+
+        $container = new self(
             $name,
             $fields[1],
-            (int) $fields[2],
+            $number,
             $fields[3],
-            $fields[4],
             $fields[5],
-            (int) $fields[6],
+            $restarts,
+            $health,
         );
+
+        return new Some($container);
     }
 
     /**

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Scripting\Attributes\Help;
 use App\Engine\Scripting\Enums\ScriptType;
@@ -16,10 +18,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptValueData extends JournalData
 {
+    /**
+     * @param  string  $name
+     * @param  string  $type
+     * @param  Option<string>  $help  one line about the value; none when it has none
+     */
     public function __construct(
         public readonly string $name,
         public readonly string $type,
-        public readonly string $help,
+        public readonly Option $help = new None(),
     ) {}
 
     /**
@@ -33,7 +40,7 @@ final class ScriptValueData extends JournalData
         return self::from([
             'name' => $property->name(),
             'type' => self::typeOf($phpType),
-            'help' => $help->getOrElse(''),
+            'help' => $help,
         ]);
     }
 

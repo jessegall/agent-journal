@@ -160,10 +160,10 @@ final class FilledOptionWriter extends RefactorTool
      */
     private static function plainTypeOf(ClassMethod $method, string $name): array|null
     {
-        $comment = $method->getDocComment()?->getText() ?? '';
+        $comment = $method->getDocComment();
         $pattern = '/@param\s+Option<([A-Za-z_\\\\][A-Za-z0-9_\\\\]*)>\s+\$'.preg_quote($name, '/').'\b/';
 
-        if (preg_match($pattern, $comment, $match) !== 1) {
+        if ($comment === null || preg_match($pattern, $comment->getText(), $match) !== 1) {
             return null;
         }
 

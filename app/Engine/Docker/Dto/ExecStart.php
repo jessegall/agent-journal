@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * A command to run inside a running container: its arguments, the user it runs as and the folder it starts in.
@@ -12,21 +15,16 @@ use App\Engine\Data\JournalDto;
 final class ExecStart extends JournalDto
 {
     /**
-     * The container's own user, the one the agent works as.
-     */
-    private const string CONTAINER_USER = '';
-
-    /**
      * @param  list<string>  $command
-     * @param  string  $user
-     * @param  string|null  $workingFolder
      * @param  array<string, string>  $environment  what the command finds in its environment
+     * @param  Option<string>  $user  none for the container's own user, the one the agent works as
+     * @param  Option<string>  $workingFolder  none for the container's own working folder
      */
     public function __construct(
         public readonly array $command,
-        public readonly string $user,
-        public readonly string|null $workingFolder = null,
         public readonly array $environment = [],
+        public readonly Option $user = new None(),
+        public readonly Option $workingFolder = new None(),
     ) {}
 
     /**
@@ -39,7 +37,7 @@ final class ExecStart extends JournalDto
      */
     public static function inFolder(array $command, string $workingFolder, array $environment): self
     {
-        return new self($command, self::CONTAINER_USER, $workingFolder, $environment);
+        return new self($command, $environment, workingFolder: new Some($workingFolder));
     }
 
     /**
@@ -52,6 +50,6 @@ final class ExecStart extends JournalDto
      */
     public static function inContainerFolder(array $command, array $environment): self
     {
-        return new self($command, self::CONTAINER_USER, environment: $environment);
+        return new self($command, $environment);
     }
 }

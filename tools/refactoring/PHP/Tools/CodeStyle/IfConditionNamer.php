@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;
 use Override;
@@ -42,7 +44,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * more than one question, with the name it would give; a run given those lines with --list=<plan file> names each
  * condition by the name the reviewed plan holds: the condition moves into a private method that answers it.
  *
- * @phpstan-type Question array{file: string, line: int, start: int, condition: string, name: string, negated: bool, review: string, argumentTypes?: array<string, string>}
+ * @phpstan-type Question array{file: string, line: int, start: int, condition: string, name: string, negated: bool, review?: string, argumentTypes?: array<string, string>}
  */
 final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 {
@@ -95,21 +97,30 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
             $name = $suggestion['name'];
 
             $review = match (true) {
-                $scope === null => 'Extract by hand. This condition depends on its local scope or has an unknown parameter type.',
-                Option::fromText($name)->isEmpty() => 'Choose a name for the question.',
-                ! self::isAvailableName($name, $scope->class) => 'Choose a name absent from this class and its parents.',
-                default => '',
+                $scope === null => new Some('Extract by hand. This condition depends on its local scope or has an unknown parameter type.'),
+                $name->isEmpty() => new Some('Choose a name for the question.'),
+                ! self::isAvailableName($name->get(), $scope->class) => new Some('Choose a name absent from this class and its parents.'),
+                default => new None(),
             };
 
-            echo json_encode([
+            $entry = [
                 'file' => $file->path,
                 'line' => $condition->getStartLine(),
                 'start' => $condition->getStartFilePos(),
                 'condition' => $text,
-                'name' => $name,
-                'negated' => $suggestion['negated'],
-                'review' => $review,
-            ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+            ];
+
+            foreach ($name as $suggested) {
+                $entry['name'] = $suggested;
+            }
+
+            $entry['negated'] = $suggestion['negated'];
+
+            foreach ($review as $note) {
+                $entry['review'] = $note;
+            }
+
+            echo json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
         }
     }
 
@@ -159,13 +170,15 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
             return;
         }
 
-        $name = $entry['name'];
+        $chosen = Option::fromArraysText($entry, 'name');
 
-        if (Option::fromText($name)->isEmpty()) {
+        if ($chosen->isEmpty()) {
             fwrite(STDERR, "{$file->path}: line {$line}: choose a question name in the plan\n");
 
             return;
         }
+
+        $name = $chosen->get();
 
         $key = $scope->class->namespacedName?->toString().'|'.strtolower($name);
 
@@ -469,9 +482,11 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
                 $printed = (string) ob_get_clean();
 
                 $lines = array_values(array_filter(explode("\n", $printed)));
-                $entry = json_decode($lines[0] ?? '', true);
 
                 $this->assertCount(1, $lines);
+
+                $entry = json_decode($lines[0], true);
+
                 $this->assertSame($path, $entry['file']);
                 $this->assertSame(self::CONDITION, $entry['condition']);
                 $this->assertSame($start, $entry['start']);
@@ -491,7 +506,6 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
                     'condition' => self::CONDITION,
                     'name' => 'isValidVersion',
                     'negated' => false,
-                    'review' => '',
                 ];
 
                 $tree = new CodebaseTree([$path]);
@@ -520,7 +534,6 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
                     'condition' => '$version !== null',
                     'name' => 'isValidVersion',
                     'negated' => false,
-                    'review' => '',
                 ];
 
                 $tree = new CodebaseTree([$path]);

@@ -52,7 +52,7 @@ final class ScriptTestPageTest extends EngineTestCase
             ->where('test.runId', $newest->id)
             ->has('test.runs', 2)
             ->has('test.items', 1)
-            ->where('test.failedLabel', '')
+            ->where('test.failedLabel', null)
             ->etc());
 
         $this->get(route('scripts.test', [

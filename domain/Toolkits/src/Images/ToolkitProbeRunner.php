@@ -60,7 +60,7 @@ final readonly class ToolkitProbeRunner
         foreach ($programs as $program) {
             $run = $this->runOf($program, $image, $work->deadline);
             $probe = ProgramProbeData::ofRun($program, $run, $bytesLeft);
-            $bytesLeft -= strlen($probe->tail);
+            $bytesLeft -= $probe->tail->map(strlen(...))->getOrElse(0);
 
             yield $probe;
 

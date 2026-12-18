@@ -304,7 +304,7 @@ final class MethodExtraction
     {
         $pieces = [];
         $depth = 0;
-        $current = '';
+        $current = [];
 
         foreach (str_split($described) as $character) {
             $depth += match ($character) {
@@ -314,17 +314,17 @@ final class MethodExtraction
             };
 
             if ($character === '|' && $depth === 0) {
-                $pieces[] = trim($current);
+                $pieces[] = trim(implode($current));
 
-                $current = '';
+                $current = [];
 
                 continue;
             }
 
-            $current .= $character;
+            $current[] = $character;
         }
 
-        $pieces[] = trim($current);
+        $pieces[] = trim(implode($current));
 
         return $pieces;
     }

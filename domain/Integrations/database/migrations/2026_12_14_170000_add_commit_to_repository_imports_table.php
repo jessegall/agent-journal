@@ -14,8 +14,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('repository_imports', function (Blueprint $table): void {
-            $table->string('branch')->default('');
-            $table->string('commit', 64)->default('');
+            $table->string('branch');
+            $table->string('commit', 64);
 
             $table->unique(['account_id', 'repository', 'commit']);
         });

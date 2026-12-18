@@ -34,7 +34,8 @@ use Override;
  * @property-read ClearableOption<int> $exit_code
  * @property-write int|Option<int> $exit_code
  * @property int $elapsed_ms
- * @property string $tail
+ * @property-read ClearableOption<string> $tail
+ * @property-write string|Option<string> $tail
  * @property int $dropped_bytes
  * @property int $dropped_lines
  * @property Carbon|null $created_at
@@ -57,7 +58,6 @@ final class ToolkitProbe extends ChildModel
      */
     protected $attributes = [
         'elapsed_ms' => 0,
-        'tail' => '',
         'dropped_bytes' => 0,
         'dropped_lines' => 0,
     ];
@@ -66,6 +66,7 @@ final class ToolkitProbe extends ChildModel
      * @column resolved_path \App\Engine\Options\ClearableOption<string>
      * @column status \Domain\Toolkits\Enums\ProbeStatus
      * @column exit_code \App\Engine\Options\ClearableOption<int>
+     * @column tail \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -79,6 +80,7 @@ final class ToolkitProbe extends ChildModel
             'status' => ProbeStatus::class,
             'exit_code' => ClearableOption::class,
             'elapsed_ms' => 'integer',
+            'tail' => ClearableOption::class,
             'dropped_bytes' => 'integer',
             'dropped_lines' => 'integer',
         ];
@@ -141,9 +143,21 @@ final class ToolkitProbe extends ChildModel
      */
     public function problemText(): string
     {
-        $exit = $this->exit_code->map(static fn (int $code): string => "exit {$code}")->getOrElse('');
+        $pieces = [
+            $this->alias,
+        ];
 
-        return trim(implode("\n", array_filter([$this->alias, $this->tail, $exit])));
+        foreach ($this->tail as $tail) {
+            $pieces[] = $tail;
+        }
+
+        foreach ($this->exit_code as $code) {
+            $pieces[] = "exit {$code}";
+        }
+
+        $shownPieces = array_filter($pieces);
+
+        return trim(implode("\n", $shownPieces));
     }
 
     /**

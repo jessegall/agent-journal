@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Enums\TypeShape;
 use App\Engine\Reflection\Exceptions\TypeNotNamed;
 use ReflectionIntersectionType;
@@ -33,7 +36,12 @@ final readonly class DeclaredType
      */
     public array $members;
 
-    private string $name;
+    /**
+     * The one name of a named type; none for a union or an intersection.
+     *
+     * @var Option<string>
+     */
+    private Option $name;
 
     private bool $isBuiltin;
 
@@ -50,7 +58,7 @@ final readonly class DeclaredType
 
         $this->members = $this->memberTypes($type);
 
-        $this->name = $type instanceof ReflectionNamedType ? $type->getName() : '';
+        $this->name = $type instanceof ReflectionNamedType ? new Some($type->getName()) : None::create();
         $this->isBuiltin = $type instanceof ReflectionNamedType && $type->isBuiltin();
     }
 
@@ -87,7 +95,7 @@ final readonly class DeclaredType
 
         if ($this->namesClass()) {
             return [
-                $this->name,
+                ...$this->name,
             ];
         }
 
@@ -109,7 +117,7 @@ final readonly class DeclaredType
 
         if ($this->isNamed()) {
             return [
-                $this->name,
+                ...$this->name,
             ];
         }
 
@@ -121,7 +129,7 @@ final readonly class DeclaredType
      */
     public function isVoid(): bool
     {
-        return $this->shape->is(TypeShape::Named) && $this->name === 'void';
+        return $this->isNamedAs('void');
     }
 
     /**
@@ -149,11 +157,7 @@ final readonly class DeclaredType
      */
     public function name(): string
     {
-        if (! $this->isNamed()) {
-            throw TypeNotNamed::for($this->text);
-        }
-
-        return $this->name;
+        return $this->name->getOrThrow(TypeNotNamed::for($this->text));
     }
 
     /**
@@ -191,7 +195,7 @@ final readonly class DeclaredType
      */
     public function isScalar(): bool
     {
-        return $this->isNamed() && in_array($this->name, ['int', 'float', 'string', 'bool'], true);
+        return $this->isNamed() && in_array($this->name(), ['int', 'float', 'string', 'bool'], true);
     }
 
     /**
@@ -199,7 +203,7 @@ final readonly class DeclaredType
      */
     public function isNamedAs(string $name): bool
     {
-        return $this->isNamed() && $this->name === $name;
+        return $this->name->isSameAs(new Some($name));
     }
 
     /**
@@ -207,7 +211,7 @@ final readonly class DeclaredType
      */
     private function isBuiltinMatch(mixed $value): bool
     {
-        return match ($this->name) {
+        return match ($this->name()) {
             'mixed' => true,
             'int' => is_int($value),
             'float' => is_float($value) || is_int($value),
@@ -244,7 +248,9 @@ final readonly class DeclaredType
     private function acceptsValue(mixed $value): bool
     {
         if (! $this->isBuiltin()) {
-            return $value instanceof $this->name;
+            $class = $this->name();
+
+            return $value instanceof $class;
         }
 
         return $this->isBuiltinMatch($value);

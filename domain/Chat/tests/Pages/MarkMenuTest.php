@@ -35,7 +35,8 @@ final class MarkMenuTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(ChatMarkType::Working)));
+        $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Reading']);
+        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
         $copy = $this->open($mark->id, $actor)->get()->toArray()['groups'][0]['items'][0];
 
@@ -82,7 +83,8 @@ final class MarkMenuTest extends EngineTestCase
     {
         $member = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$member]);
-        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(ChatMarkType::Working)));
+        $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Reading']);
+        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
         $this->assertTrue($this->open($mark->id, $this->newActor())->isDefined());
 

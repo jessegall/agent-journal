@@ -102,8 +102,8 @@ lists and how; the base pages the query in the database, and makes items of only
   whose records come from another domain's API, or that lists them its own way, names them in `resultEvents()`.
 - `searchProvider()`: the class that filters the query to the words searched for (`SearchProvider` for a database
   query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
-- `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its case of value `''`, or else its
-  first case, shows when none is chosen. A page whose filters are not a fixed set overrides `filters()`.
+- `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its first case
+  shows when none is chosen, and its link carries no filter. A page whose filters are not a fixed set overrides `filters()`.
 - `title()`, `emptyNotice()`, `startNotice()`, `actions()`, `views()`, `note()`, `selectedKey()`, `creationForms()`.
 - `pendingAction()` with `pendingActionEvents()`: an action that shows only while there is something to do with it, such as
   Publish to 2 agents. It is one live prop beside the page's own actions, read again after each of those events.

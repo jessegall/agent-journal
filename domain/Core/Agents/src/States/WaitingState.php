@@ -29,17 +29,17 @@ final class WaitingState extends ActorState
     /**
      * The id of the wrapped segment the agent waits for.
      */
-    public string $segmentId = '';
+    public string $segmentId;
 
     /**
      * The command as the agent wrote it.
      */
-    public string $command = '';
+    public string $command;
 
     /**
      * The agent's few words on what the command does.
      */
-    public string $title = '';
+    public string $title;
 
     /**
      * The inbox the agent worked in when it began to wait; null outside one.

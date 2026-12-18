@@ -23,9 +23,9 @@ final readonly class MarkWrite
      * @param  int  $version
      * @param  MarkStep  $step
      * @param  string  $occurrence
-     * @param  Option<string>  $processId  the process the mark shows; none for any other mark
-     * @param  string  $preview  the safe muted words beside the line
      * @param  CreateChatMarkData  $data
+     * @param  Option<string>  $preview  the safe muted words beside the line; none for a bare line
+     * @param  Option<string>  $processId  the process the mark shows; none for any other mark
      * @param  Option<string>  $snapshot  the sealed content; none for a mark of public facts only
      */
     public function __construct(
@@ -35,8 +35,8 @@ final readonly class MarkWrite
         public int $version,
         public MarkStep $step,
         public string $occurrence,
-        public string $preview,
         public CreateChatMarkData $data,
+        public Option $preview = new None(),
         public Option $processId = new None(),
         public Option $snapshot = new None(),
     ) {}

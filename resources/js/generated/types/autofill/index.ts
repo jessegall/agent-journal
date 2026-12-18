@@ -1,4 +1,5 @@
 import { DialogDraftStatus } from '../core';
+import { InboxResource } from '../inboxes';
 export type CreateDraftData = {
 readonly dialog: string,
 readonly fields: DraftFieldData[],
@@ -12,10 +13,15 @@ export type DraftResource = {
 readonly id: string,
 readonly actorId: string,
 readonly dialog: string,
+readonly fields: DraftFieldData[],
 readonly sentence: string,
 readonly status: DialogDraftStatus,
 readonly values: DraftValueData[],
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly refusal: string | null,
+readonly inboxId: string | null,
+readonly inbox: InboxResource | null,
 };
 export type DraftValueData = {
 readonly name: string,

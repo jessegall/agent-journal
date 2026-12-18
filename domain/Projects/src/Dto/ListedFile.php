@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * One file of a file list: its mode, the id Git gives its contents, its size and whether Git tracks it.
@@ -44,10 +46,25 @@ final class ListedFile extends JournalDto
      */
     public static function isSameAt(string $path, array $first, array $second): bool
     {
-        $firstIdentity = array_key_exists($path, $first) ? $first[$path]->identity() : '';
-        $secondIdentity = array_key_exists($path, $second) ? $second[$path]->identity() : '';
+        $firstFile = Option::fromArraysValue($first, $path);
+        $secondFile = Option::fromArraysValue($second, $path);
 
-        return $firstIdentity === $secondIdentity;
+        return self::isSame($firstFile, $secondFile);
+    }
+
+    /**
+     * Whether two places hold the same file, or both hold none.
+     *
+     * @param  Option<self>  $first
+     * @param  Option<self>  $second
+     * @return bool
+     */
+    public static function isSame(Option $first = new None(), Option $second = new None()): bool
+    {
+        $firstIdentity = $first->map(self::identityOf(...));
+        $secondIdentity = $second->map(self::identityOf(...));
+
+        return $firstIdentity->isSameAs($secondIdentity);
     }
 
     /**
@@ -56,5 +73,13 @@ final class ListedFile extends JournalDto
     public function differsOnlyInModeFrom(self $other): bool
     {
         return $this->blob === $other->blob && $this->mode !== $other->mode;
+    }
+
+    /**
+     * The file's mode and contents id as one value.
+     */
+    private static function identityOf(self $file): string
+    {
+        return $file->identity();
     }
 }

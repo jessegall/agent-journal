@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Dto\FolderAccessReading;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -100,7 +102,7 @@ final readonly class FolderAccessGateway
      */
     private function isWaitingForAgents(): bool
     {
-        return trim($this->read($this->status)) === 'waiting';
+        return $this->read($this->status)->map(trim(...))->select('waiting')->isDefined();
     }
 
     /**
@@ -123,23 +125,38 @@ final readonly class FolderAccessGateway
      */
     private function linesOf(string $path): array
     {
-        return array_values(
-            array_filter(explode("\n", $this->read($path)), static fn (string $line): bool => Option::fromText(trim($line))->isDefined()),
-        );
+        $lines = [];
+
+        foreach ($this->read($path) as $text) {
+            $lines = explode("\n", $text);
+        }
+
+        return array_values(array_filter($lines, self::holdsText(...)));
     }
 
     /**
-     * What the file holds; nothing when it is not there.
+     * Whether the line holds more than spaces.
      */
-    private function read(string $path): string
+    private static function holdsText(string $line): bool
+    {
+        return Option::fromText(trim($line))->isDefined();
+    }
+
+    /**
+     * What the file holds; none when it is not there.
+     *
+     * @param  string  $path
+     * @return Option<string>
+     */
+    private function read(string $path): Option
     {
         $file = self::fileAt($path);
 
         if ($this->files->exists($file)) {
-            return $this->files->get($file);
+            return new Some($this->files->get($file));
         }
 
-        return '';
+        return new None();
     }
 
     /**

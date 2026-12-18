@@ -38,7 +38,7 @@ final class SubagentResultState extends ActorState
     /**
      * The subject the parent started the subagents in.
      */
-    public string $subject = '';
+    public string $subject;
 
     /**
      * The inbox of each answer not quoted yet, by the answer's id, oldest first.
@@ -170,19 +170,23 @@ final class SubagentResultState extends ActorState
     }
 
     /**
-     * The answer as the parent reads it: which subagent wrote it, where, and what it says.
+     * The answer as the parent reads it: which subagent wrote it, when it is still there, where, and what it says.
      */
     private function quoteOf(Message $message): string
     {
         $child = Agent::query()->forActorId($message->actor_id)->option();
-        $name = $child->map(static fn (Agent $agent): string => $agent->familyLabel())->getOrElse('');
 
-        return __('agents.states.subagent_results.answer', [
-            'name' => $name,
+        $values = [
             'inbox' => $message->inbox_id,
             'number' => $message->number,
             'body' => $message->body,
-        ]);
+        ];
+
+        foreach ($child as $agent) {
+            return __('agents.states.subagent_results.answer', ['name' => $agent->familyLabel(), ...$values]);
+        }
+
+        return __('agents.states.subagent_results.unnamed_answer', $values);
     }
 
     /**

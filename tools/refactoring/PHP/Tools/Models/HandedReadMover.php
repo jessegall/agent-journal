@@ -40,6 +40,7 @@ use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\ConstructorParameterRemover;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeTypeReader;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
@@ -137,20 +138,18 @@ final class HandedReadMover extends RefactorTool
         $parameter = $target === null ? null : self::parameterOf($target, $call, $place);
         $modelFile = $tree->declaringFileOf($read->model);
         $reason = self::refusalOf($tree, $handle, $read, $call, $target, $parameter);
-        $isMovable = Option::fromText($reason)->isEmpty() && $target !== null && $parameter !== null && $modelFile !== null;
+        $isMovable = $reason->isEmpty() && $target !== null && $parameter !== null && $modelFile !== null;
         $copy = $isMovable ? self::readCopyOf($read, $call, $target, $parameter, $modelFile) : null;
 
-        if (Option::fromText($reason)->isEmpty() && $copy === null) {
-            $reason = 'the read takes a value the model\'s method is not handed';
-        }
+        if ($reason->isDefined() || $copy === null) {
+            $why = $reason->getOrElse('the read takes a value the model\'s method is not handed');
 
-        if (Option::fromText($reason)->isDefined() || $copy === null) {
-            fwrite(STDERR, "by hand: {$file->path}:{$line}: {$reason}\n");
+            fwrite(STDERR, "by hand: {$file->path}:{$line}: {$why}\n");
 
             return;
         }
 
-        $name = self::nameOf($parameter);
+        $name = RelationApiWriter::parameterName($parameter);
         $statement = $read->assign->getAttribute('parent');
         $parameterPlace = (int) array_search($parameter, $target->params, true);
 
@@ -172,7 +171,15 @@ final class HandedReadMover extends RefactorTool
     }
 
     /**
-     * Why the read stays in the handler; empty when it can move.
+     * Why the read stays in the handler; none when it can move.
+     *
+     * @param  CodebaseTree  $tree
+     * @param  ClassMethod  $handle
+     * @param  HandedRead  $read
+     * @param  MethodCall|StaticCall  $call
+     * @param  ClassMethod|null  $target
+     * @param  Param|null  $parameter
+     * @return Option<string>
      */
     private static function refusalOf(
         CodebaseTree $tree,
@@ -181,17 +188,17 @@ final class HandedReadMover extends RefactorTool
         MethodCall|StaticCall $call,
         ClassMethod|null $target,
         Param|null $parameter,
-    ): string {
+    ): Option {
         return match (true) {
-            $target === null, $target->stmts === null => 'the model\'s method is not declared with a body in its own class',
-            $call instanceof StaticCall !== $target->isStatic() => 'the call and the model\'s method differ in being static',
-            $parameter === null => 'the model\'s method takes the local in a way the tool cannot follow',
-            self::usesOf($handle, $read->variable) !== 2 => 'the handler uses the local beside the call',
-            ! self::standsRightBefore($handle, $read, $call) => 'the read does not stand right before the call',
-            self::spreadsArguments($call) => 'the call spreads its arguments',
-            self::readsHandler($read) => 'the read uses the handler itself',
-            self::isHandedElsewhere($tree, $target, $call, $parameter) => 'another call of the model\'s method hands that argument',
-            default => '',
+            $target === null, $target->stmts === null => new Some('the model\'s method is not declared with a body in its own class'),
+            $call instanceof StaticCall !== $target->isStatic() => new Some('the call and the model\'s method differ in being static'),
+            $parameter === null => new Some('the model\'s method takes the local in a way the tool cannot follow'),
+            self::usesOf($handle, $read->variable) !== 2 => new Some('the handler uses the local beside the call'),
+            ! self::standsRightBefore($handle, $read, $call) => new Some('the read does not stand right before the call'),
+            self::spreadsArguments($call) => new Some('the call spreads its arguments'),
+            self::readsHandler($read) => new Some('the read uses the handler itself'),
+            self::isHandedElsewhere($tree, $target, $call, $parameter) => new Some('another call of the model\'s method hands that argument'),
+            default => new None(),
         };
     }
 
@@ -201,7 +208,12 @@ final class HandedReadMover extends RefactorTool
     private static function targetOf(CodebaseTree $tree, HandedRead $read, MethodCall|StaticCall $call): ClassMethod|null
     {
         $model = $tree->classDeclaration($read->model);
-        $name = $call->name instanceof Identifier ? $call->name->toString() : '';
+
+        if (! $call->name instanceof Identifier) {
+            return null;
+        }
+
+        $name = $call->name->toString();
 
         return $model instanceof Class_ ? $model->getMethod($name) : null;
     }
@@ -215,7 +227,7 @@ final class HandedReadMover extends RefactorTool
         $name = $argument instanceof Arg ? $argument->name?->toString() : null;
 
         foreach ($target->params as $index => $parameter) {
-            $isFilled = $name === null ? $index === $place : self::nameOf($parameter) === $name;
+            $isFilled = $name === null ? $index === $place : RelationApiWriter::parameterName($parameter) === $name;
 
             if ($isFilled && ! $parameter->variadic && $parameter->flags === 0) {
                 return $parameter;
@@ -239,7 +251,7 @@ final class HandedReadMover extends RefactorTool
             return null;
         }
 
-        $known = array_map(self::nameOf(...), array_filter($target->params, self::isNotNode(?, $parameter)));
+        $known = array_map(RelationApiWriter::parameterName(...), array_filter($target->params, self::isNotNode(?, $parameter)));
 
         if (! $target->isStatic()) {
             $known[] = self::THIS;
@@ -274,7 +286,7 @@ final class HandedReadMover extends RefactorTool
             if ($argument instanceof Arg && $parameter !== null) {
                 $values[] = [
                     $argument->value,
-                    self::nameOf($parameter),
+                    RelationApiWriter::parameterName($parameter),
                 ];
             }
         }
@@ -360,11 +372,13 @@ final class HandedReadMover extends RefactorTool
     private static function queryCopyOf(StaticCall $start, array $values, TreeFile $modelFile): Expr
     {
         $query = new StaticCall(new Name('self'), HandedReadReader::QUERY);
-        $name = $start->name instanceof Identifier ? $start->name->toString() : '';
+        $startName = $start->name;
 
-        if ($name === HandedReadReader::QUERY) {
+        if (! $startName instanceof Identifier || $startName->toString() === HandedReadReader::QUERY) {
             return $query;
         }
+
+        $name = $startName->toString();
 
         $arguments = array_map(self::partCopyOf(?, $values, $modelFile, $start), $start->args);
 
@@ -388,13 +402,12 @@ final class HandedReadMover extends RefactorTool
         $full = CodebaseTree::resolvedNameOf($name);
         $short = ClassNameText::shortName($full);
         $imported = $modelFile->imports()[strtolower($short)] ?? $full;
-        $namespace = $modelFile->namespaceNode()?->name?->toString() ?? '';
 
         if ($imported !== $full) {
             return new FullyQualified($full);
         }
 
-        if (ClassNameText::namespaceOf($full) === $namespace) {
+        if ($modelFile->sharesNamespaceWith($full)) {
             return new Name($short);
         }
 
@@ -436,11 +449,12 @@ final class HandedReadMover extends RefactorTool
     private static function startsQuery(CodebaseTree $tree, TypeFamilyIndex $types, StaticCall $start): bool
     {
         $model = $start->class instanceof Name ? new Some(CodebaseTree::resolvedNameOf($start->class)) : new None();
-        $name = $start->name instanceof Identifier ? $start->name->toString() : '';
 
-        if ($model->isEmpty() || ! $types->isBelow($model->get(), Model::class)) {
+        if ($model->isEmpty() || ! $types->isBelow($model->get(), Model::class) || ! $start->name instanceof Identifier) {
             return false;
         }
+
+        $name = $start->name->toString();
 
         $scope = $tree->methodOf($model->get(), $name);
 
@@ -511,7 +525,7 @@ final class HandedReadMover extends RefactorTool
             foreach ($file->find(self::isCallNamed(?, $name)) as $other) {
                 $isOther = $other !== $call && self::mayReach($other, $target);
 
-                if ($isOther && self::handsPlace($other, $place, self::nameOf($parameter))) {
+                if ($isOther && self::handsPlace($other, $place, RelationApiWriter::parameterName($parameter))) {
                     return true;
                 }
             }
@@ -669,14 +683,6 @@ final class HandedReadMover extends RefactorTool
     private static function isNotNode(mixed $value, mixed $given): bool
     {
         return $value !== $given;
-    }
-
-    /**
-     * The parameter's name, empty for one the tool cannot name.
-     */
-    private static function nameOf(Param $parameter): string
-    {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
     }
 
     // ----------[ Tests ]----------

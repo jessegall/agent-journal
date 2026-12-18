@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Attributes;
 
+use App\Engine\Options\Option;
 use Attribute;
 use Illuminate\Support\Collection;
 use Override;
@@ -49,9 +50,22 @@ final readonly class PlainFolders implements Cast, GetsCast
     private static function plainFolder(string $folder): string
     {
         $text = trim($folder);
-        $start = str_starts_with($text, '/') ? '/' : '';
-        $segments = array_diff(explode('/', $text), ['', '.']);
+        $parts = explode('/', $text);
+        $segments = array_filter($parts, self::isNamedPart(...));
+        $path = implode('/', $segments);
 
-        return $start.implode('/', $segments);
+        if (str_starts_with($text, '/')) {
+            return "/{$path}";
+        }
+
+        return $path;
+    }
+
+    /**
+     * Whether a part of a folder names a folder, rather than being empty or a dot on its own.
+     */
+    private static function isNamedPart(string $part): bool
+    {
+        return Option::fromText($part)->isDefined() && $part !== '.';
     }
 }

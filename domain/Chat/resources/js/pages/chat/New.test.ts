@@ -78,7 +78,7 @@ const form = {
     copyUnavailableNote: "Only for a project with Git",
     url: "/chats",
     chatNames: [
-        { project: "", name: "New chat 2", note: "You already have a chat named New chat." },
+        { project: null, name: "New chat 2", note: "You already have a chat named New chat." },
         { project: "workflows", name: "workflows", note: null },
     ],
 } as unknown as NewChatFormData;

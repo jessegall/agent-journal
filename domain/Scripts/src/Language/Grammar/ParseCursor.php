@@ -198,7 +198,11 @@ final class ParseCursor extends TokenCursor
         }
 
         if ($this->isAtType(ScriptTokenType::Unreadable)) {
-            $this->refuse(__('scripts.language.grammar.parse_cursor.next.refuse.means_nothing_here', ['text' => $this->text()]));
+            foreach ($this->text() as $text) {
+                $reason = __('scripts.language.grammar.parse_cursor.next.refuse.means_nothing_here', ['text' => $text]);
+
+                $this->refuse($reason);
+            }
         }
 
         return parent::next();
@@ -318,11 +322,13 @@ final class ParseCursor extends TokenCursor
     }
 
     /**
-     * The text of the next token; empty at the end.
+     * The text of the next token; none at the end.
+     *
+     * @return Option<string>
      */
-    public function text(): string
+    public function text(): Option
     {
-        return $this->peek()->map(static fn (ScriptToken $token): string => $token->text)->getOrElse('');
+        return $this->peek()->map(static fn (ScriptToken $token): string => $token->text);
     }
 
     // ----------[ Nesting ]----------

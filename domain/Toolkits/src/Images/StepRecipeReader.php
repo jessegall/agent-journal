@@ -104,7 +104,7 @@ final readonly class StepRecipeReader
                 'url' => $url,
                 'sha256' => $sha256,
                 'member' => new Some($member)->filter(self::isGiven(...)),
-                'memberSha256' => new Some($memberSha256)->filter(self::isGiven(...))->getOrElse(''),
+                'memberSha256' => new Some($memberSha256)->filter(self::isGiven(...)),
                 'target' => $target,
             ]);
         }

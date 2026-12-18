@@ -53,9 +53,17 @@ final class Menu
     /**
      * The title of the screen and the line under it.
      */
-    public static function header(string $title, string $line = ''): MenuHeaderData
+    public static function header(string $title, string $line): MenuHeaderData
     {
         return MenuHeaderData::of($title, Option::fromText($line));
+    }
+
+    /**
+     * The title of the screen with no line under it.
+     */
+    public static function headerWithoutLine(string $title): MenuHeaderData
+    {
+        return MenuHeaderData::of($title, None::create());
     }
 
     /**
@@ -339,6 +347,14 @@ final class Menu
         string $started,
     ): MenuProgressData {
         return MenuProgressData::work($key, $label, $done, $total, $started);
+    }
+
+    /**
+     * The work in hand whose end is not known: a spinner, its label and the time since it started.
+     */
+    public static function workSince(string $key, string $label, string $started): MenuProgressData
+    {
+        return MenuProgressData::workSince($key, $label, $started);
     }
 
     /**

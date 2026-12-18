@@ -87,10 +87,10 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     public function failed(): void
     {
         $commands = Container::getInstance()->make(CommandBus::class);
-        $reason = __('integrations.clone.failed');
+        $data = UpdateRepositoryImportData::failed(__('integrations.clone.failed'));
 
         foreach (RepositoryImport::findById($this->importId)->filter(self::isWaiting(...)) as $import) {
-            self::fail($import, $reason, $commands);
+            self::fail($import, $data, $commands);
         }
     }
 
@@ -110,7 +110,9 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         }
 
         if ($destination->hasFailed()) {
-            self::fail($import, $destination->outcome, $commands);
+            $data = UpdateRepositoryImportData::from($destination);
+
+            self::fail($import, $data, $commands);
 
             return;
         }
@@ -134,12 +136,10 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Marks the import failed with why.
+     * Marks the import failed, with why when the end says it.
      */
-    private static function fail(RepositoryImport $import, string $reason, CommandBus $commands): void
+    private static function fail(RepositoryImport $import, UpdateRepositoryImportData $data, CommandBus $commands): void
     {
-        $data = UpdateRepositoryImportData::failed($reason);
-
         $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
     }
 

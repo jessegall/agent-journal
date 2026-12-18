@@ -42,8 +42,10 @@ use Override;
  * @property ProjectCheckoutStatus $status
  * @property string $operation_id
  * @property string $generation
- * @property string $start_commit
- * @property string $branch
+ * @property-read ClearableOption<string> $start_commit
+ * @property-write string|Option<string> $start_commit
+ * @property-read ClearableOption<string> $branch
+ * @property-write string|Option<string> $branch
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property CheckoutRole $role
@@ -84,8 +86,8 @@ final class ProjectCheckout extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'start_commit' => '',
-        'branch' => '',
+        'start_commit' => Option::NONE,
+        'branch' => Option::NONE,
         'status' => ProjectCheckoutStatus::Preparing,
         'role' => CheckoutRole::Ordinary,
     ];
@@ -103,6 +105,8 @@ final class ProjectCheckout extends RootModel
             'shared_from_id' => ClearableOption::class,
             'occurrence' => ClearableOption::class,
             'assignment_inbox_id' => ClearableOption::class,
+            'start_commit' => ClearableOption::class,
+            'branch' => ClearableOption::class,
         ];
     }
 
@@ -294,9 +298,7 @@ final class ProjectCheckout extends RootModel
      */
     public function failureReason(): Option
     {
-        $outcome = $this->project->getOperation($this->operation_id)->outcome;
-
-        return Option::fromText($outcome);
+        return $this->project->getOperation($this->operation_id)->outcome;
     }
 
     /**
@@ -319,7 +321,7 @@ final class ProjectCheckout extends RootModel
     #[Scope]
     protected function activeOf(Builder $query, string $actorId): void
     {
-        $query->where('actor_id', $actorId)->where('status', '<>', ProjectCheckoutStatus::Ended);
+        $query->forActor($actorId)->where('status', '<>', ProjectCheckoutStatus::Ended);
     }
 
     /**
@@ -344,7 +346,7 @@ final class ProjectCheckout extends RootModel
     #[Scope]
     protected function sharedForOccurrence(Builder $query, string $actorId, string $occurrence): void
     {
-        $query->where('actor_id', $actorId)->where('occurrence', $occurrence);
+        $query->forActor($actorId)->where('occurrence', $occurrence);
     }
 
     /**

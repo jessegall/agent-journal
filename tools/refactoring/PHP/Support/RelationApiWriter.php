@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -19,6 +21,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
+use Tools\Refactoring\PHP\Support\Exceptions\ParameterNameMissing;
 use Tools\Refactoring\PHP\Tools\CodeGenerator;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 
@@ -128,15 +131,39 @@ final class RelationApiWriter
      */
     public function filesOf(Class_ $model, string $path): array
     {
-        $namespace = $this->apiNamespaceOf($model);
+        return self::fullNameOf($model)->map($this->filesNamed($model, $path, ?))->getOrElse([]);
+    }
+
+    /**
+     * The full name of the model's RelationApi trait; none for an anonymous class.
+     *
+     * @param  Class_  $model
+     * @return Option<string>
+     */
+    public function apiTraitOf(Class_ $model): Option
+    {
+        return self::fullNameOf($model)->map(self::apiTraitNamed(...));
+    }
+
+    /**
+     * The generated files of the model of that full name by path, as filesOf gives them.
+     *
+     * @param  Class_  $model
+     * @param  string  $path
+     * @param  string  $owner  the model's full name
+     * @return array<string, string>
+     */
+    private function filesNamed(Class_ $model, string $path, string $owner): array
+    {
+        $namespace = self::apiNamespaceOf($owner);
         $folder = dirname($path).'/Concerns/Api';
-        $modelName = $model->name?->toString() ?? '';
+        $modelName = Str::afterLast($owner, '\\');
         $taken = $this->declaredMethodNames($model);
         $files = [];
         $traits = [];
 
         foreach ($model->getMethods() as $method) {
-            $trait = $this->traitOf($model, $method, $taken);
+            $trait = $this->traitOf($model, $owner, $method, $taken);
 
             if ($trait !== null) {
                 $name = $modelName.Str::studly($method->name->toString()).'Api';
@@ -160,11 +187,14 @@ final class RelationApiWriter
     }
 
     /**
-     * The full name of the model's RelationApi trait.
+     * The full name of the RelationApi trait of the model of that full name.
      */
-    public function apiTraitOf(Class_ $model): string
+    private static function apiTraitNamed(string $owner): string
     {
-        return $this->apiNamespaceOf($model).'\\'.($model->name?->toString() ?? '').'RelationApi';
+        $namespace = self::apiNamespaceOf($owner);
+        $modelName = Str::afterLast($owner, '\\');
+
+        return "{$namespace}\\{$modelName}RelationApi";
     }
 
     /**
@@ -177,24 +207,9 @@ final class RelationApiWriter
         $creates = [];
 
         foreach ($this->tree->nodesOf(Class_::class, 'extends') as [, $model]) {
-            if (! $this->isModel($model)) {
-                continue;
-            }
-
-            $taken = $this->declaredMethodNames($model);
-
-            $this->readMethodsOf($model, $taken);
-
-            foreach ($model->getMethods() as $method) {
-                $create = $this->createOf($model, $method, $taken);
-
-                if ($create !== null) {
-                    $parent = $model->namespacedName?->toString() ?? '';
-
-                    $creates[$create['child']] ??= [
-                        $parent,
-                        $create['name'],
-                    ];
+            if ($this->isModel($model)) {
+                foreach (self::fullNameOf($model) as $parent) {
+                    $this->addCreatesOf($model, $parent, $creates);
                 }
             }
         }
@@ -203,11 +218,40 @@ final class RelationApiWriter
     }
 
     /**
+     * Notes the parent and create method name of each child the model of that full name creates.
+     *
+     * @param  Class_  $model
+     * @param  string  $parent  the model's full name
+     * @param  array<string, array{string, string}>  $creates
+     */
+    private function addCreatesOf(Class_ $model, string $parent, array &$creates): void
+    {
+        $taken = $this->declaredMethodNames($model);
+
+        $this->readMethodsOf($model, $parent, $taken);
+
+        foreach ($model->getMethods() as $method) {
+            $create = $this->createOf($model, $parent, $method, $taken);
+
+            if ($create !== null) {
+                $creates[$create['child']] ??= [
+                    $parent,
+                    $create['name'],
+                ];
+            }
+        }
+    }
+
+    /**
      * Whether the class is a concrete model of a domain.
      */
     public function isModel(Class_ $class): bool
     {
-        $parent = $class->extends === null ? '' : CodebaseTree::resolvedNameOf($class->extends);
+        if ($class->extends === null) {
+            return false;
+        }
+
+        $parent = CodebaseTree::resolvedNameOf($class->extends);
 
         return in_array($parent, self::MODEL_BASES, true) && ! $class->isAbstract();
     }
@@ -216,16 +260,17 @@ final class RelationApiWriter
      * Notes the names of every read method the model's relations generate, as filesOf takes them before any create.
      *
      * @param  Class_  $model
+     * @param  string  $owner  the model's full name
      * @param  array<string, true>  $taken
      */
-    private function readMethodsOf(Class_ $model, array &$taken): void
+    private function readMethodsOf(Class_ $model, string $owner, array &$taken): void
     {
         foreach ($model->getMethods() as $method) {
             $type = $this->relationTypeOf($method);
             $related = $this->relatedOf($model, $method, 0);
 
             if ($related !== null && $method->isPublic()) {
-                $this->readMethods($model, $type, $method, $related, $taken);
+                $this->readMethods($model, $owner, $type, $method, $related, $taken);
             }
         }
     }
@@ -234,11 +279,12 @@ final class RelationApiWriter
      * The imports and methods of one relation's trait; none for a method that is no relation with methods to write.
      *
      * @param  Class_  $model
+     * @param  string  $owner  the model's full name
      * @param  ClassMethod  $method
      * @param  array<string, true>  $taken
      * @return array{imports: list<string>, methods: list<string>}|null
      */
-    private function traitOf(Class_ $model, ClassMethod $method, array &$taken): array|null
+    private function traitOf(Class_ $model, string $owner, ClassMethod $method, array &$taken): array|null
     {
         $related = $this->relatedOf($model, $method, 0);
 
@@ -247,7 +293,7 @@ final class RelationApiWriter
         }
 
         $type = $this->relationTypeOf($method);
-        $reads = $this->readMethods($model, $type, $method, $related, $taken);
+        $reads = $this->readMethods($model, $owner, $type, $method, $related, $taken);
         $methods = $reads['methods'];
 
         $imports = [
@@ -255,7 +301,7 @@ final class RelationApiWriter
             ...$reads['imports'],
         ];
 
-        $create = $this->createOf($model, $method, $taken);
+        $create = $this->createOf($model, $owner, $method, $taken);
 
         if ($create !== null) {
             $methods[] = $create['code'];
@@ -270,7 +316,7 @@ final class RelationApiWriter
             return null;
         }
 
-        if (in_array($type, self::MANY_TYPES, true) || $method->getParams() !== []) {
+        if (self::isTypeIn($type, self::MANY_TYPES) || $method->getParams() !== []) {
             $imports[] = 'Illuminate\Database\Eloquent\Collection';
         }
 
@@ -287,32 +333,60 @@ final class RelationApiWriter
     }
 
     /**
-     * The short name of the relation type the method declares it returns.
+     * The short name of the relation type the method declares it returns; none for a method that names no class.
+     *
+     * @param  ClassMethod  $method
+     * @return Option<string>
      */
-    private function relationTypeOf(ClassMethod $method): string
+    private function relationTypeOf(ClassMethod $method): Option
     {
         if ($method->returnType instanceof Name) {
-            return $method->returnType->getLast();
+            return new Some($method->returnType->getLast());
         }
 
-        return '';
+        return new None();
+    }
+
+    /**
+     * Whether the relation type is one of the types.
+     *
+     * @param  Option<string>  $type
+     * @param  list<string>  $types
+     * @return bool
+     */
+    private static function isTypeIn(Option $type, array $types): bool
+    {
+        foreach ($type as $name) {
+            return in_array($name, $types, true);
+        }
+
+        return false;
     }
 
     /**
      * The read methods of a relation, by the number of records it holds, and the classes the values it takes name.
      *
      * @param  Class_  $model
-     * @param  string  $type
+     * @param  string  $owner  the model's full name
+     * @param  Option<string>  $type
      * @param  ClassMethod  $method
      * @param  string  $related  the full name of the related model
      * @param  array<string, true>  $taken
      * @return array{methods: list<string>, imports: list<string>}
      */
-    private function readMethods(Class_ $model, string $type, ClassMethod $method, string $related, array &$taken): array
-    {
+    private function readMethods(
+        Class_ $model,
+        string $owner,
+        Option $type,
+        ClassMethod $method,
+        string $related,
+        array &$taken,
+    ): array {
         $relation = $method->name->toString();
         $relatedName = Str::afterLast($related, '\\');
-        $owner = $model->namespacedName?->toString() ?? '';
+        $isOne = self::isTypeIn($type, self::ONE_TYPES);
+        $isLink = self::isTypeIn($type, [self::LINK_TYPE]);
+        $isRead = self::isTypeIn($type, [...self::ONE_TYPES, ...self::MANY_TYPES]);
         $imports = [];
         $signature = [];
         $arguments = [];
@@ -327,14 +401,14 @@ final class RelationApiWriter
         $query = '$this->'.$relation.'('.implode(', ', $arguments).')';
 
         $methods = match (true) {
-            in_array($type, self::ONE_TYPES, true) && $signature === [] => $this->oneMethods($relation, $relatedName),
-            $type === self::LINK_TYPE && $signature === [] && $relation === self::ROOT_RELATION => $this->rootLinkMethods(
+            $isOne && $signature === [] => $this->oneMethods($relation, $relatedName),
+            $isLink && $signature === [] && $relation === self::ROOT_RELATION => $this->rootLinkMethods(
                 $model,
                 $method,
                 $related,
             ),
-            $type === self::LINK_TYPE && $signature === [] => $this->linkMethods($model, $method, $related),
-            ! in_array($type, [...self::ONE_TYPES, ...self::MANY_TYPES], true) => [],
+            $isLink && $signature === [] => $this->linkMethods($model, $method, $related),
+            ! $isRead => [],
             $signature === [] => [
                 ...$this->manyMethods($relation, $relatedName),
                 ...$this->listMethods($relation, $relatedName, $query, $signature, $tags),
@@ -342,7 +416,7 @@ final class RelationApiWriter
             default => $this->listMethods($relation, $relatedName, $query, $signature, $tags),
         };
 
-        if ($type === self::LINK_TYPE && $related === self::ACTOR_MODEL) {
+        if ($isLink && $related === self::ACTOR_MODEL) {
             $imports[] = self::ACTOR_CONTRACTS;
         }
 
@@ -520,7 +594,8 @@ final class RelationApiWriter
     private function rootLinkMethods(Class_ $model, ClassMethod $method, string $relatedClass): array
     {
         $related = Str::afterLast($relatedClass, '\\');
-        $methods = $this->linkMethods($model, $method, $relatedClass, $related);
+        $record = new Some($related);
+        $methods = $this->linkMethods($model, $method, $relatedClass, $record);
 
         return array_intersect_key($methods, ["set{$related}" => true]);
     }
@@ -534,14 +609,14 @@ final class RelationApiWriter
      * @param  Class_  $model
      * @param  ClassMethod  $method
      * @param  string  $relatedClass  the full name of the related model
-     * @param  string  $record
+     * @param  Option<string>  $record  the name its methods take; none for the relation's own name
      * @return array<string, string>
      */
-    private function linkMethods(Class_ $model, ClassMethod $method, string $relatedClass, string $record = ''): array
+    private function linkMethods(Class_ $model, ClassMethod $method, string $relatedClass, Option $record = new None()): array
     {
         $related = Str::afterLast($relatedClass, '\\');
         $relation = $method->name->toString();
-        $record = Option::fromText($record)->isEmpty() ? Str::studly($relation) : $record;
+        $record = $record->getOrElse(Str::studly($relation));
         $words = Str::lower(Str::snake($record, ' '));
         $variable = Str::camel($related);
         $query = "\$this->{$relation}()";
@@ -579,7 +654,9 @@ final class RelationApiWriter
                 ],
                 "set{$record}({$type} \${$variable}): void",
                 [
-                    $setting,
+                    [
+                        $setting,
+                    ],
                 ],
                 isProtected: true,
             ),
@@ -591,9 +668,12 @@ final class RelationApiWriter
                 ],
                 "assign{$record}({$type} \${$variable}): void",
                 [
-                    "\$this->set{$record}(\${$variable});",
-                    '',
-                    '$this->save();',
+                    [
+                        "\$this->set{$record}(\${$variable});",
+                    ],
+                    [
+                        '$this->save();',
+                    ],
                 ],
             ),
         ];
@@ -635,7 +715,13 @@ final class RelationApiWriter
      */
     public static function mayBeEmpty(Class_ $model, string $column): bool
     {
-        $doc = $model->getDocComment()?->getText() ?? '';
+        $comment = $model->getDocComment();
+
+        if ($comment === null) {
+            return false;
+        }
+
+        $doc = $comment->getText();
         $quoted = preg_quote($column, '/');
 
         return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+|[\w\\\\]*Option<\S+>)\s+\$'.$quoted.'\b/', $doc) === 1;
@@ -701,17 +787,23 @@ final class RelationApiWriter
      * that gives only a part of the children another relation gives.
      *
      * @param  Class_  $model
+     * @param  string  $owner  the model's full name
      * @param  ClassMethod  $method
      * @param  array<string, true>  $taken
      * @return array{child: string, name: string, code: string, imports: list<string>}|null
      */
-    private function createOf(Class_ $model, ClassMethod $method, array &$taken): array|null
+    private function createOf(Class_ $model, string $owner, ClassMethod $method, array &$taken): array|null
     {
         $call = $this->relationCallOf($method);
-        $type = $call?->name instanceof Identifier ? $call->name->toString() : '';
-        $related = $call === null ? null : $this->classArgumentOf($model, $call);
+
+        if ($call === null || ! $call->name instanceof Identifier) {
+            return null;
+        }
+
+        $type = $call->name->toString();
+        $related = $this->classArgumentOf($model, $call);
         $isOwning = $related !== null && in_array($type, self::OWNING_CALLS, true) && $call->var instanceof Variable;
-        $constructor = $isOwning ? $this->childConstructorOf($related, $model) : null;
+        $constructor = $isOwning ? $this->childConstructorOf($related, $owner) : null;
 
         if ($constructor === null || $this->isNarrowed($model, $method, $related)) {
             return null;
@@ -737,7 +829,7 @@ final class RelationApiWriter
         foreach ($rest as $parameter) {
             $signature[] = $this->parameterCode($parameter, $related, $imports);
 
-            $arguments[] = ($parameter->variadic ? '...' : '').'$'.self::parameterName($parameter);
+            $arguments[] = self::argumentOf($parameter);
         }
 
         $parameterTags = self::parameterTags($constructor, $rest);
@@ -803,7 +895,7 @@ final class RelationApiWriter
     /**
      * The child's static create, when the related class is a child whose create takes the model first.
      */
-    private function childConstructorOf(string $related, Class_ $model): ClassMethod|null
+    private function childConstructorOf(string $related, string $owner): ClassMethod|null
     {
         $child = $this->tree->classDeclaration($related);
 
@@ -812,8 +904,7 @@ final class RelationApiWriter
 
         $constructor = $isChild ? $child->getMethod('create') : null;
         $first = $constructor?->getParams()[0] ?? null;
-        $modelName = $model->namespacedName?->toString() ?? '';
-        $takesParent = $first?->type instanceof Name && CodebaseTree::resolvedNameOf($first->type) === $modelName;
+        $takesParent = $first?->type instanceof Name && CodebaseTree::resolvedNameOf($first->type) === $owner;
 
         if ($takesParent && $constructor->isStatic()) {
             return $constructor;
@@ -831,7 +922,13 @@ final class RelationApiWriter
      */
     public static function parameterTags(ClassMethod $method, array $parameters): array
     {
-        $comment = $method->getDocComment()?->getText() ?? '';
+        $doc = $method->getDocComment();
+
+        if ($doc === null) {
+            return [];
+        }
+
+        $comment = $doc->getText();
         $tags = [];
 
         foreach ($parameters as $parameter) {
@@ -855,11 +952,37 @@ final class RelationApiWriter
      */
     private function parameterCode(Param $parameter, string $child, array &$imports): string
     {
-        $type = $parameter->type === null ? '' : $this->typeCode($parameter->type, $imports).' ';
-        $variadic = $parameter->variadic ? '...' : '';
-        $default = $parameter->default === null ? '' : ' = '.$this->defaultCode($parameter, $child);
+        $pieces = [];
 
-        return "{$type}{$variadic}\${$this->parameterName($parameter)}{$default}";
+        if ($parameter->type !== null) {
+            $type = $this->typeCode($parameter->type, $imports);
+
+            $pieces[] = "{$type} ";
+        }
+
+        $pieces[] = self::argumentOf($parameter);
+
+        if ($parameter->default !== null) {
+            $default = $this->defaultCode($parameter, $child);
+
+            $pieces[] = " = {$default}";
+        }
+
+        return implode($pieces);
+    }
+
+    /**
+     * The parameter's variable as an argument that hands it on, spread when the parameter is variadic.
+     */
+    private static function argumentOf(Param $parameter): string
+    {
+        $name = self::parameterName($parameter);
+
+        if ($parameter->variadic) {
+            return "...\${$name}";
+        }
+
+        return "\${$name}";
     }
 
     /**
@@ -927,7 +1050,7 @@ final class RelationApiWriter
             return $parameter->var->name;
         }
 
-        return '';
+        throw ParameterNameMissing::at($parameter->getStartLine());
     }
 
     /**
@@ -941,7 +1064,11 @@ final class RelationApiWriter
             return null;
         }
 
-        $type = $call->name instanceof Identifier ? $call->name->toString() : '';
+        if (! $call->name instanceof Identifier) {
+            return null;
+        }
+
+        $type = $call->name->toString();
 
         if (in_array($type, self::RELATION_CALLS, true)) {
             return $this->classArgumentOf($model, $call);
@@ -1024,13 +1151,26 @@ final class RelationApiWriter
     }
 
     /**
-     * The namespace of the model's generated traits.
+     * The namespace of the generated traits of the model of that full name.
      */
-    private function apiNamespaceOf(Class_ $model): string
+    private static function apiNamespaceOf(string $owner): string
     {
-        $name = $model->namespacedName?->toString() ?? '';
+        return Str::beforeLast($owner, '\\').'\Concerns\Api';
+    }
 
-        return Str::beforeLast($name, '\\').'\Concerns\Api';
+    /**
+     * The model's full name; none for an anonymous class.
+     *
+     * @param  Class_  $model
+     * @return Option<string>
+     */
+    private static function fullNameOf(Class_ $model): Option
+    {
+        foreach (Option::fromValue($model->namespacedName) as $name) {
+            return new Some($name->toString());
+        }
+
+        return new None();
     }
 
     /**
@@ -1047,11 +1187,12 @@ final class RelationApiWriter
     private function method(string $line, array $tags, string $signature, string $body, bool $isProtected = false): string
     {
         $visibility = $isProtected ? 'protected' : 'public';
-        $tagLines = '';
+        $tagLinesPieces = [];
 
         foreach ($tags as $tag) {
-            $tagLines .= "     * {$tag}\n";
+            $tagLinesPieces[] = "     * {$tag}\n";
         }
+        $tagLines = implode($tagLinesPieces);
 
         $opening = str_contains($signature, "\n") ? ' {' : "\n    {";
 
@@ -1060,12 +1201,12 @@ final class RelationApiWriter
     }
 
     /**
-     * A generated method that gives back nothing, its statements one to a line, an empty one standing for a blank line.
+     * A generated method that gives back nothing, its statements one to a line in groups, a blank line between groups.
      *
      * @param  string  $line
      * @param  list<string>  $tags
      * @param  string  $signature
-     * @param  list<string>  $statements
+     * @param  list<list<string>>  $statements
      * @param  bool  $isProtected
      * @return string
      */
@@ -1077,18 +1218,37 @@ final class RelationApiWriter
         bool $isProtected = false,
     ): string {
         $visibility = $isProtected ? 'protected' : 'public';
-        $tagLines = '';
-        $body = '';
+        $tagLinesPieces = [];
+        $bodyPieces = [];
 
         foreach ($tags as $tag) {
-            $tagLines .= "     * {$tag}\n";
+            $tagLinesPieces[] = "     * {$tag}\n";
         }
+        $tagLines = implode($tagLinesPieces);
 
-        foreach ($statements as $statement) {
-            $body .= Option::fromText($statement)->isEmpty() ? "\n" : "        {$statement}\n";
+        foreach ($statements as $group) {
+            $bodyPieces[] = self::groupCode($group);
         }
+        $body = implode("\n", $bodyPieces);
 
         return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    {$visibility} function {$signature}\n    {\n{$body}    }\n";
+    }
+
+    /**
+     * The statements of one group, one to a line.
+     *
+     * @param  list<string>  $group
+     * @return string
+     */
+    private static function groupCode(array $group): string
+    {
+        $lines = [];
+
+        foreach ($group as $statement) {
+            $lines[] = "        {$statement}\n";
+        }
+
+        return implode($lines);
     }
 
     /**
@@ -1124,11 +1284,12 @@ final class RelationApiWriter
      */
     private function traitCode(string $namespace, string $name, string $source, array $trait): string
     {
-        $imports = '';
+        $importsPieces = [];
 
         foreach ($trait['imports'] as $import) {
-            $imports .= "use {$import};\n";
+            $importsPieces[] = "use {$import};\n";
         }
+        $imports = implode($importsPieces);
 
         $methods = implode("\n", $trait['methods']);
         $mark = self::GENERATED_MARK;
@@ -1149,11 +1310,12 @@ final class RelationApiWriter
      */
     private function apiCode(string $namespace, string $name, string $model, array $traits): string
     {
-        $uses = '';
+        $usesPieces = [];
 
         foreach ($traits as $trait) {
-            $uses .= "    use {$trait};\n";
+            $usesPieces[] = "    use {$trait};\n";
         }
+        $uses = implode($usesPieces);
 
         $mark = self::GENERATED_MARK;
         $import = CodeGenerator::ATTRIBUTE;

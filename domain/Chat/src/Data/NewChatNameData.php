@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,13 +16,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class NewChatNameData extends JournalData
 {
     /**
-     * @param  string  $project  the project's value in the form, empty for no project
      * @param  string  $name
      * @param  Option<string>  $note  why the name has a number; none when it has none
+     * @param  Option<string>  $project  the project's value in the form; none for no project
      */
     public function __construct(
-        public readonly string $project,
         public readonly string $name,
-        public readonly Option $note,
+        public readonly Option $note = new None(),
+        public readonly Option $project = new None(),
     ) {}
 }

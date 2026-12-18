@@ -58,7 +58,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
             ->where('services.engine.1.restarts', 3)
             ->where('services.engine.0.cpu', '2.15%')
             ->where('services.engine.0.memory', '312.4MiB')
-            ->where('services.engine.1.cpu', '')
+            ->where('services.engine.1.cpu', null)
             ->where('services.staleNotice', null)
             ->has('services.agents', 0)
             ->missing('serviceLog')

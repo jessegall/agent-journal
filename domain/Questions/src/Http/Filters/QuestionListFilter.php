@@ -16,7 +16,7 @@ enum QuestionListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
-    case All = '';
+    case All = 'all';
     case Open = 'open';
 
     #[Override]

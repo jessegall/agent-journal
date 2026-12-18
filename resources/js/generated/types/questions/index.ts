@@ -1,4 +1,5 @@
 import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ListPageItemData } from '../core';
+import { InboxResource } from '../inboxes';
 import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
@@ -33,7 +34,7 @@ readonly number: number,
 readonly title: string,
 readonly inboxId: string,
 };
-export type QuestionListFilter = '' | 'open';
+export type QuestionListFilter = 'all' | 'open';
 export type QuestionListItemData = {
 readonly key: string,
 readonly label: string,
@@ -75,8 +76,12 @@ readonly actorId: string,
 readonly number: number,
 readonly title: string,
 readonly context: string,
-readonly answer: string | null,
 readonly status: QuestionStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly answer: string | null,
+readonly inboxId: string | null,
+readonly inbox: InboxResource | null,
 };
 export type QuestionShowPage = {
 reader?: RecordReaderData,

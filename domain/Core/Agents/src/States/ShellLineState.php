@@ -96,8 +96,8 @@ final class ShellLineState extends ActorState
     }
 
     /**
-     * The rewrite of a shell call's line and the command that keeps its segments, their texts as read in the agent's
-     * working folder; nothing when no segment is wrapped.
+     * The rewrite of a shell call's line and, for a call with an id, the command that keeps its segments, their texts as
+     * read in the agent's working folder; nothing when no segment is wrapped.
      *
      * @param  ShellCall  $shell
      * @param  ShellLine  $line
@@ -119,13 +119,15 @@ final class ShellLineState extends ActorState
 
         yield new ShellLineRewrite($wrapped->source);
 
-        yield new RecordShellSegmentsCommand(
-            $this->actorId,
-            $shell->toolCallId,
-            $shell->command,
-            $wrapped->source,
-            $segments,
-        );
+        foreach ($shell->toolCallId as $toolCallId) {
+            yield new RecordShellSegmentsCommand(
+                $this->actorId,
+                $toolCallId,
+                $shell->command,
+                $wrapped->source,
+                $segments,
+            );
+        }
     }
 
     /**

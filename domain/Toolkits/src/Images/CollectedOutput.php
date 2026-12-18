@@ -14,14 +14,21 @@ final class CollectedOutput
      */
     private const int BYTE_LIMIT = 64 * 1024;
 
-    private string $text = '';
+    /**
+     * @var list<string>
+     */
+    private array $pieces = [];
 
     /**
      * Takes the next piece.
      */
     public function add(string $piece): void
     {
-        $this->text = substr($this->text.$piece, -self::BYTE_LIMIT);
+        $this->pieces[] = $piece;
+
+        $this->pieces = [
+            substr($this->text(), -self::BYTE_LIMIT),
+        ];
     }
 
     /**
@@ -29,6 +36,6 @@ final class CollectedOutput
      */
     public function text(): string
     {
-        return $this->text;
+        return implode($this->pieces);
     }
 }

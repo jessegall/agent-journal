@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
 use App\Engine\Options\Option;
+use InvalidArgumentException;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\InterpolatedStringPart;
@@ -38,7 +39,11 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
     {
         $named = array_values(array_filter($arguments, static fn (string $argument) => Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--')));
 
-        return new self($named[0] ?? '', $named[1] ?? '');
+        $refusal = new InvalidArgumentException('Name the old path and the new one.');
+        $old = Option::fromArraysValue($named, 0)->getOrThrow($refusal);
+        $new = Option::fromArraysValue($named, 1)->getOrThrow($refusal);
+
+        return new self($old, $new);
     }
 
     /**
@@ -63,7 +68,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
         }
 
         foreach ($tree->files($this->old) as $file) {
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 

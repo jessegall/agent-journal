@@ -66,6 +66,6 @@ final class InstallRequirementsMenu extends TerminalMenu
     {
         return ListPageItemData::of($name, $label, Icon::Terminal, '')
             ->withLine("{state.found_{$name}}")
-            ->withMark("{state.state_{$name}}", '');
+            ->withMarkOnly("{state.state_{$name}}");
     }
 }

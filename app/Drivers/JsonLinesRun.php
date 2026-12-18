@@ -87,8 +87,12 @@ abstract class JsonLinesRun implements RunningDriver
 
     /**
      * Passes one piece of the program's output on to the run's listener.
+     *
+     * @param  DriverOutputType  $type
+     * @param  Option<string>  $text  none for a turn that ended without a word
+     * @return void
      */
-    final protected function deliver(DriverOutputType $type, string $text): void
+    final protected function deliver(DriverOutputType $type, Option $text = new None()): void
     {
         $this->events->output(new DriverOutput($type, $text));
     }

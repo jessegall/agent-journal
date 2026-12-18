@@ -264,7 +264,7 @@ final class ParseCursor extends TokenCursor
             return new Some(UnsupportedConstructType::ArithmeticCommand);
         }
 
-        return UnsupportedConstructType::openedBy($this->keywordOf($token));
+        return $this->keywordOf($token)->flatMap(UnsupportedConstructType::openedBy(...));
     }
 
     /**
@@ -277,13 +277,11 @@ final class ParseCursor extends TokenCursor
             return 0;
         }
 
-        $keyword = $this->keywordOf($token);
-
-        if (in_array($keyword, self::CLOSERS, true)) {
+        if ($this->isKeywordIn($token, self::CLOSERS)) {
             return -1;
         }
 
-        if (UnsupportedConstructType::openedBy($keyword)->isDefined()) {
+        if ($this->keywordOf($token)->flatMap(UnsupportedConstructType::openedBy(...))->isDefined()) {
             return 1;
         }
 
@@ -311,7 +309,7 @@ final class ParseCursor extends TokenCursor
      */
     public function isAtKeyword(string ...$keywords): bool
     {
-        return $this->isNext(fn (Token $token): bool => in_array($this->keywordOf($token), $keywords, true));
+        return $this->isNext($this->isKeywordIn(?, $keywords));
     }
 
     /**
@@ -473,33 +471,52 @@ final class ParseCursor extends TokenCursor
      */
     private function isInCommandPosition(Token $previous): bool
     {
-        $keyword = $this->keywordOf($previous);
-
-        return $previous instanceof OperatorToken || in_array($keyword, self::COMMAND_STARTERS, true);
+        return $previous instanceof OperatorToken || $this->isKeywordIn($previous, self::COMMAND_STARTERS);
     }
 
     /**
-     * The text of a token when it is an unquoted argument, the form a keyword takes, or nothing.
+     * Whether a token is an unquoted argument that is one of these keywords.
+     *
+     * @param  Token  $token
+     * @param  array<string>  $keywords
+     * @return bool
      */
-    private function keywordOf(Token $token): string
+    private function isKeywordIn(Token $token, array $keywords): bool
+    {
+        $keyword = $this->keywordOf($token)
+            ->filter(in_array(?, $keywords, true));
+
+        return $keyword->isDefined();
+    }
+
+    /**
+     * The text of a token when it is an unquoted argument, the form a keyword takes; none for any other token.
+     *
+     * @param  Token  $token
+     * @return Option<string>
+     */
+    private function keywordOf(Token $token): Option
     {
         if (! $token instanceof ArgumentToken) {
-            return '';
+            return None::create();
         }
 
         return $this->unquotedTextOf($token->argument);
     }
 
     /**
-     * The text of an argument when it is unquoted, or nothing for a quoted one.
+     * The text of an argument when it is unquoted; none for a quoted one, or one only known when the line runs.
+     *
+     * @param  Argument  $argument
+     * @return Option<string>
      */
-    private function unquotedTextOf(Argument $argument): string
+    private function unquotedTextOf(Argument $argument): Option
     {
         if ($argument->isQuoted()) {
-            return '';
+            return None::create();
         }
 
-        return $argument->literal()->getOrElse('');
+        return $argument->literal();
     }
 
     /**

@@ -18,11 +18,10 @@ final readonly class ClassNameWriter
     public static function nameFor(TreeFile $file, string $class): Name
     {
         $short = ClassNameText::shortName($class);
-        $namespace = $file->namespaceNode()?->name?->toString() ?? '';
         $imported = $file->imports()[strtolower($short)] ?? null;
         $name = new Name($short);
 
-        if ($namespace !== ClassNameText::namespaceOf($class) && $imported === null) {
+        if (! $file->sharesNamespaceWith($class) && $imported === null) {
             $file->import($class);
         }
 

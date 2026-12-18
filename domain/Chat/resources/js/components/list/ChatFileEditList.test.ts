@@ -23,7 +23,19 @@ const rows = Array.from({ length: 8 }, (_, index) => ({
 }));
 const edit: ChatFileEditData = {
     key: "c1",
-    change: { id: "c1", path: "/app/notes.md", movedFrom: null, type: "update", added: 4, removed: 4, entries: rows },
+    change: {
+        id: "c1",
+        driverRunId: "r1",
+        path: "/app/notes.md",
+        movedFrom: null,
+        type: "update",
+        added: 4,
+        removed: 4,
+        entries: rows,
+        createdAt: "2026-12-18T09:00:00Z",
+        updatedAt: "2026-12-18T09:00:00Z",
+        root: null,
+    },
     isLong: true,
     shownLines: 5,
     showAllLabel: "Show all 8 lines",

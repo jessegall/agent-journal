@@ -93,7 +93,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     {
         $files = $this->frontendFiles($tree);
         $moves = $this->withTests($this->withFolders($files));
-        $aliases = $this->aliasesOf($tree->textFile("{$this->root}/vite.config.ts")->committedCode());
+        $aliases = $this->aliasesOf($tree->textFile("{$this->root}/vite.config.ts")->writtenCode());
 
         foreach ($files as $file) {
             $path = substr($file->path, strlen($this->root) + 1);
@@ -165,19 +165,21 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The import aliases and the folders they name, longest first.
+     * The import aliases and the folders they name, longest first; the default alias alone without a config.
      *
-     * @param  string  $source
+     * @param  Option<string>  $config  the code of vite.config.ts; none when it is not there
      * @return array<string, string>
      */
-    private function aliasesOf(string $source): array
+    private function aliasesOf(Option $config): array
     {
-        preg_match_all("/'(@[\\w\\/-]*)':\\s*(?:fileURLToPath\\(new URL\\()?'([^']+)'/", $source, $matches, PREG_SET_ORDER);
-
         $aliases = ['@' => 'resources/js'];
 
-        foreach ($matches as $match) {
-            $aliases[$match[1]] = rtrim($match[2], '/');
+        foreach ($config as $source) {
+            preg_match_all("/'(@[\\w\\/-]*)':\\s*(?:fileURLToPath\\(new URL\\()?'([^']+)'/", $source, $matches, PREG_SET_ORDER);
+
+            foreach ($matches as $match) {
+                $aliases[$match[1]] = rtrim($match[2], '/');
+            }
         }
 
         uksort($aliases, fn (string $first, string $second): int => strlen($second) <=> strlen($first));
@@ -337,14 +339,22 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         $segments = [];
 
         foreach (explode('/', $path) as $segment) {
-            match ($segment) {
-                '', '.' => null,
-                '..' => array_pop($segments),
-                default => $segments[] = $segment,
-            };
+            if ($segment === '..') {
+                array_pop($segments);
+            } elseif (self::isNamedSegment($segment)) {
+                $segments[] = $segment;
+            }
         }
 
         return implode('/', $segments);
+    }
+
+    /**
+     * Whether the segment of a path names a folder or a file, rather than being empty or a dot on its own.
+     */
+    private static function isNamedSegment(string $segment): bool
+    {
+        return Option::fromText($segment)->isDefined() && $segment !== '.';
     }
 
     // ----------[ Tests ]----------

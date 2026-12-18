@@ -8,7 +8,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\OpenPage;
-use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Models\Project;
@@ -101,17 +100,30 @@ final class ProjectFilesMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
+    protected function textPrefix(): string
+    {
+        return 'terminals.menus.project_files';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function tabSections(): array
     {
-        $folder = TerminalMenuItemData::of('folder', __('terminals.menus.project_files.folder'), Icon::Terminal, '');
-        $copy = TerminalMenuItemData::of('copy', __('terminals.menus.project_files.copy'), Icon::Terminal, '');
-        $pageItem = TerminalMenuItemData::of('page', __('terminals.menus.project_files.page'), Icon::Terminal, '');
-        $send = TerminalMenuItemData::of('send', __('terminals.menus.project_files.send'), Icon::Terminal, '');
-        $get = TerminalMenuItemData::of('get', __('terminals.menus.project_files.get'), Icon::Terminal, '');
+        $folder = $this->item('folder');
+        $copy = $this->item('copy');
+        $pageItem = $this->item('page');
+        $send = $this->item('send');
+        $get = $this->item('get');
+
+        foreach ($this->connection->folder as $location) {
+            $folder = $folder->withLine($location);
+        }
 
         return [
             Menu::report('connection', [
-                $folder->withLine($this->connection->folder),
+                $folder,
                 $copy->withLine($this->connection->copyState),
             ]),
             Menu::list('files', [

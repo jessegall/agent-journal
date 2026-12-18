@@ -60,7 +60,7 @@ final class StackWalkTest extends TestDomainTestCase
 
         $this->assertSame(HookDecision::Deny, $response->decision);
         $this->assertSame(BoxValidationState::refusalOf('Rm'), $response->reason->get());
-        $this->assertSame(BoxValidationState::toolUseText(1), $response->context);
+        $this->assertSame(BoxValidationState::toolUseText(1), $response->context->getOrElse(''));
     }
 
     public function test_a_behaviour_returns_on_its_state_s_frame(): void

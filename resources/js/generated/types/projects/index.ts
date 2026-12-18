@@ -1,4 +1,5 @@
-import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, RecordCardStatus, RecordCardValueData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, RecordCardStatus, RecordCardValueData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DriverRunResource, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
+import { InboxResource } from '../inboxes';
 export type AddFolderProjectPage = {
 folderListing?: FolderListingData,
 folder?: FolderPickerData,
@@ -54,6 +55,9 @@ readonly isSeparateCopy: boolean,
 readonly includesHistory: boolean,
 };
 export type BackupDisk = 'other' | 'same' | 'unknown';
+export type BreakOffStorageOperationData = {
+readonly error: string,
+};
 export type ChangeProjectDockerData = {
 readonly action: DockerAction,
 };
@@ -69,7 +73,7 @@ readonly assignmentInboxId: string | null,
 export type CheckoutRole = 'ordinary' | 'reader' | 'native';
 export type CheckoutStart = {
 readonly commit: string,
-readonly branch: string,
+readonly branch: string | null,
 };
 export type ChooseProjectTransferData = {
 readonly path: string,
@@ -88,10 +92,10 @@ readonly mode: FolderMode,
 };
 export type CreateProjectData = {
 readonly name: string,
-readonly folder: string,
 readonly startsChat: boolean,
 readonly startsRepository: boolean,
 readonly remote?: string,
+readonly folder: string | null,
 };
 export type CreateProjectLeftover = {
 readonly projectName: string,
@@ -119,7 +123,7 @@ export type CreateSubagentCheckoutData = {
 readonly mode: DispatchMode,
 };
 export type DeleteProjectData = {
-readonly agreedDigest: string,
+readonly agreedDigest: string | null,
 };
 export type DeleteProjectStorageData = {
 readonly agreedDigest: string,
@@ -166,12 +170,21 @@ readonly isWaitingForAgents: boolean,
 export type FolderDockerResource = {
 readonly id: string,
 readonly projectId: string,
+readonly storageId: string,
+readonly generation: string,
 readonly state: ProjectDockerStatus,
+readonly usedAt: string,
+readonly grantVersion: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly writerId: string | null,
+readonly actorId: string | null,
+readonly root: ProjectResource | null,
 };
 export type FolderInspection = {
-readonly identity: string,
 readonly faults: string[],
 readonly isFinished: boolean,
+readonly identity: string | null,
 };
 export type FolderLinkWay = 'picker' | 'command';
 export type FolderPickerData = {
@@ -212,7 +225,7 @@ readonly isAvailable: boolean,
 export type ImportDestination = {
 readonly status: ImportDestinationStatus,
 readonly location: string,
-readonly outcome: string,
+readonly outcome: string | null,
 };
 export type ImportDestinationStatus = 'preparing' | 'waiting-for-files' | 'failed';
 export type Installation = {
@@ -296,7 +309,7 @@ hasTopBar: boolean,
 };
 export type PreparedCheckoutData = {
 readonly commit: string,
-readonly branch: string,
+readonly branch: string | null,
 };
 export type ProjectActionsData = {
 readonly actions: PageActionData[],
@@ -321,11 +334,18 @@ export type ProjectBackupResource = {
 readonly id: string,
 readonly projectId: string,
 readonly storageId: string,
-readonly location: string | null,
-readonly digest: string | null,
+readonly operationId: string,
+readonly generation: string,
 readonly disk: BackupDisk,
 readonly isRestoreTested: boolean,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly location: string | null,
+readonly digest: string | null,
+readonly keyReference: string | null,
 readonly restoreFault: string | null,
+readonly restoreOperationId: string | null,
+readonly project: ProjectResource | null,
 };
 export type ProjectCardData = {
 readonly label: string,
@@ -356,17 +376,28 @@ readonly id: string,
 readonly projectId: string,
 readonly actorId: string,
 readonly storageId: string,
+readonly sourceId: string,
 readonly mode: FolderMode,
 readonly status: ProjectCheckoutStatus,
-readonly startCommit: string,
-readonly branch: string,
+readonly operationId: string,
+readonly generation: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly role: CheckoutRole,
+readonly startCommit: string | null,
+readonly branch: string | null,
+readonly sharedFromId: string | null,
+readonly occurrence: string | null,
+readonly assignmentInboxId: string | null,
+readonly assignmentInbox: InboxResource | null,
+readonly project: ProjectResource | null,
 };
 export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
 export type ProjectConnection = {
 readonly name: string,
-readonly folder: string,
 readonly copyState: string,
 readonly page: string,
+readonly folder: string | null,
 };
 export type ProjectDockerData = {
 readonly note: string,
@@ -387,18 +418,35 @@ readonly id: string,
 readonly projectId: string,
 readonly projectName: string,
 readonly projectNumber: number,
+readonly actorId: string,
+readonly backups: LeftoverBackupData[],
+readonly volumes: LeftoverVolumeData[],
+readonly folderGrants: string[],
 readonly isCleaned: boolean,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly project: ProjectResource | null,
 };
 export type ProjectLinkChoice = 'keep_files';
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
 readonly status: ProjectLinkStatus,
+readonly codeExpiresAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly keepsFiles: boolean,
+readonly startsChat: boolean,
+readonly codeDigest: string | null,
 readonly folder: string | null,
 readonly remote: string | null,
+readonly keyDigest: string | null,
+readonly keyIssuedAt: string | null,
+readonly machine: string | null,
+readonly root: ProjectResource | null,
 };
 export type ProjectLinkStatus = 'waiting' | 'linked';
-export type ProjectListFilter = '' | 'ready';
+export type ProjectListFilter = 'all' | 'ready';
 export type ProjectListItemData = {
 readonly key: string,
 readonly label: string,
@@ -436,12 +484,48 @@ readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly name: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly dockerAllowed: boolean,
+readonly joinedProjectId: string | null,
+readonly remote: string | null,
+readonly backups: ProjectBackupResource[],
+readonly checkouts: ProjectCheckoutResource[],
+readonly dockerStores: FolderDockerResource[],
+readonly folderStorage: ProjectStorageResource | null,
+readonly folderStorages: ProjectStorageResource[],
+readonly foldersAwaitingAccess: ProjectStorageResource[],
+readonly joinedProject: ProjectResource | null,
+readonly lastBackup: ProjectBackupResource | null,
+readonly lastOperation: StorageOperationResource | null,
+readonly link: ProjectLinkResource | null,
+readonly newestVolumeStorage: ProjectStorageResource | null,
+readonly operations: StorageOperationResource[],
+readonly preparingOperation: StorageOperationResource | null,
+readonly readySources: ProjectStorageResource[],
+readonly runningBackup: StorageOperationResource | null,
+readonly runningOperations: StorageOperationResource[],
+readonly storages: ProjectStorageResource[],
+readonly transfers: ProjectTransferResource[],
+readonly volumeStorages: ProjectStorageResource[],
+readonly workingCheckouts: ProjectCheckoutResource[],
+readonly writtenBackups: ProjectBackupResource[],
 };
 export type ProjectRunCheckoutResource = {
 readonly id: string,
 readonly projectId: string,
 readonly driverRunId: string,
+readonly actorId: string,
 readonly checkoutId: string,
+readonly storageId: string,
+readonly storageGeneration: string,
+readonly sourceId: string,
+readonly mountDigest: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly checkout: ProjectCheckoutResource | null,
+readonly driverRun: DriverRunResource | null,
+readonly project: ProjectResource | null,
 };
 export type ProjectShowPage = {
 reader?: RecordReaderData,
@@ -468,6 +552,17 @@ readonly type: StorageType,
 readonly location: string,
 readonly generation: string,
 readonly status: ProjectStorageStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly purpose: VolumePurpose,
+readonly format: number,
+readonly freeBytes: number | null,
+readonly totalBytes: number | null,
+readonly checkedAt: string | null,
+readonly volume: VolumeInspectionData | null,
+readonly note: string | null,
+readonly identity: string | null,
+readonly root: ProjectResource | null,
 };
 export type ProjectStorageStatus = 'not-checked' | 'ready' | 'missing' | 'changed' | 'waiting-for-access' | 'refused' | 'unlinking' | 'waiting-for-files' | 'deleting';
 export type ProjectTransferResource = {
@@ -475,6 +570,19 @@ readonly id: string,
 readonly projectId: string,
 readonly direction: TransferDirection,
 readonly status: ProjectTransferStatus,
+readonly machineList: string,
+readonly machineListDigest: string,
+readonly includesHistory: boolean,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly chosenPaths: string[],
+readonly isSeparateCopy: boolean,
+readonly leftPaths: string[],
+readonly serverListDigest: string | null,
+readonly base: string | null,
+readonly preview: TransferPreviewData | null,
+readonly operationId: string | null,
+readonly root: ProjectResource | null,
 };
 export type ProjectTransferStatus = 'completed' | 'failed' | 'incomplete' | 'previewed' | 'previewing' | 'ready' | 'sending';
 export type ProjectTransfersData = {
@@ -558,8 +666,8 @@ readonly generation: string,
 readonly status: ProjectStorageStatus,
 readonly freeBytes: number | null,
 readonly totalBytes: number | null,
-readonly note: string,
-readonly identity: string,
+readonly note: string | null,
+readonly identity: string | null,
 };
 export type StorageLockResource = {
 readonly id: string,
@@ -568,20 +676,32 @@ readonly storageId: string,
 readonly actorId: string,
 readonly holderName: string,
 readonly location: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly identity: string | null,
+readonly project: ProjectResource | null,
 };
 export type StorageOperationResource = {
 readonly id: string,
 readonly projectId: string,
+readonly storageId: string,
 readonly type: StorageOperationType,
-readonly status: StorageOperationStatus,
+readonly generation: string,
 readonly progress: number,
-readonly outcome: string,
+readonly status: StorageOperationStatus,
+readonly reservedBytes: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly failedTries: number,
+readonly outcome: string | null,
+readonly agreedFiles: StorageContentsData | null,
+readonly sourceId: string | null,
+readonly root: ProjectResource | null,
 };
 export type StorageOperationStateData = {
 readonly status: StorageOperationStatus,
 readonly progress: number,
-readonly outcome: string,
+readonly outcome: string | null,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
 export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'prepare-repository' | 'unlink' | 'fill' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
@@ -632,7 +752,7 @@ readonly command: string,
 readonly choices: TransferChoiceData[],
 readonly unsupported: string[],
 };
-export type UnusedFilesFilter = '' | 'lost' | 'remakeable' | 'unrecognised';
+export type UnusedFilesFilter = 'all' | 'lost' | 'remakeable' | 'unrecognised';
 export type UnusedFilesPage = {
 deletion?: DeletionData,
 results?: ListResultsData,
@@ -673,6 +793,15 @@ readonly id: string,
 readonly name: string,
 readonly fault: VolumeFault,
 readonly madeAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly projectId: string | null,
+readonly inspection: VolumeInspectionData | null,
+readonly scratchVolumeId: string | null,
+readonly agentName: string | null,
+readonly project: ProjectResource | null,
+readonly scratchVolume: ScratchVolumeResource | null,
+readonly storage: ProjectStorageResource | null,
 };
 export type UpdateProjectData = {
 readonly name?: string,

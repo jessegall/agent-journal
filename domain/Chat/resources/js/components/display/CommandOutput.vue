@@ -10,7 +10,7 @@ import { nextTick, useTemplateRef, watch } from "vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    text: string;
+    text: string | null;
     emptyText: string;
     dialog?: boolean;
 }>();

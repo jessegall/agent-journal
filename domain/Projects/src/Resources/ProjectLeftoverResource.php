@@ -5,6 +5,12 @@ declare(strict_types=1);
 namespace Domain\Projects\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Projects\Data\LeftoverBackupData;
+use Domain\Projects\Data\LeftoverVolumeData;
+use Illuminate\Support\Carbon;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -12,6 +18,20 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class ProjectLeftoverResource extends JournalResource
 {
+    /**
+     * @param  string  $id
+     * @param  string  $projectId
+     * @param  string  $projectName
+     * @param  int  $projectNumber
+     * @param  string  $actorId
+     * @param  list<LeftoverBackupData>  $backups
+     * @param  list<LeftoverVolumeData>  $volumes
+     * @param  list<string>  $folderGrants
+     * @param  bool  $isCleaned
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  Option<ProjectResource>  $project
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -19,6 +39,15 @@ final class ProjectLeftoverResource extends JournalResource
         public readonly string $projectId,
         public readonly string $projectName,
         public readonly int $projectNumber,
+        public readonly string $actorId,
+        #[DataCollectionOf(LeftoverBackupData::class)]
+        public readonly array $backups,
+        #[DataCollectionOf(LeftoverVolumeData::class)]
+        public readonly array $volumes,
+        public readonly array $folderGrants,
         public readonly bool $isCleaned,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $project = new None(),
     ) {}
 }

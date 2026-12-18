@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use App\Engine\Options\Some;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Scalar\String_;
@@ -45,7 +46,7 @@ abstract class CodeGenerator extends RefactorTool
         foreach ($files as $path => $code) {
             $file = $tree->textFile($path);
 
-            if ($file->code !== $code) {
+            if (! $file->codeAsRead()->isSameAs(new Some($code))) {
                 $file->rewriteText($code);
             }
         }

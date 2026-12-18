@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptTestPanelData;
 use Domain\Scripts\Http\Requests\ScriptTestRunRequest;
@@ -48,11 +51,26 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
             'title' => __('scripts.test_panel.panel_of.title', ['number' => $run->number]),
             'line' => $this->lineOf($run),
             'passedLabel' => __('scripts.test_panel.panel_of.passed_label', ['passed' => $passed]),
-            'failedLabel' => $failed === 0 ? '' : __('scripts.test_panel.panel_of.failed_label', ['failed' => $failed]),
+            'failedLabel' => self::failedLabelOf($failed),
             'runs' => $run->root->testRuns()->newestFirst()->limit(self::RUNS_LIMIT)->get()->all(),
             'items' => $run->results->items(),
             'repeatHref' => route('scripts.test-runs.store', ['script' => $run->script_id, 'testRun' => $run->id]),
         ]);
+    }
+
+    /**
+     * How many cases failed, as the tab shows it; none when every case passed.
+     *
+     * @param  int  $failed
+     * @return Option<string>
+     */
+    private static function failedLabelOf(int $failed): Option
+    {
+        if ($failed === 0) {
+            return new None();
+        }
+
+        return new Some(__('scripts.test_panel.panel_of.failed_label', ['failed' => $failed]));
     }
 
     /**

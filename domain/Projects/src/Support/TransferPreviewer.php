@@ -56,11 +56,11 @@ final readonly class TransferPreviewer
             $onSource = self::fileAt($from->files, $path);
             $onDestination = self::fileAt($to->files, $path);
             $inBase = self::fileAt($base, $path);
-            $isChangedAtSource = ! self::isSame($onSource, $inBase);
-            $isChangedAtDestination = ! self::isSame($onDestination, $inBase);
+            $isChangedAtSource = ! ListedFile::isSame($onSource, $inBase);
+            $isChangedAtDestination = ! ListedFile::isSame($onDestination, $inBase);
             $isChangedOnBothSides = $isChangedAtSource && $isChangedAtDestination;
 
-            if (self::isSame($onSource, $onDestination)) {
+            if (ListedFile::isSame($onSource, $onDestination)) {
                 continue;
             }
 
@@ -88,29 +88,6 @@ final readonly class TransferPreviewer
         }
 
         return None::create();
-    }
-
-    /**
-     * Whether two places hold the same file, or both hold none.
-     *
-     * @param  Option<ListedFile>  $first
-     * @param  Option<ListedFile>  $second
-     * @return bool
-     */
-    private static function isSame(Option $first = new None(), Option $second = new None()): bool
-    {
-        $firstIdentity = $first->map(self::identityOf(...))->getOrElse('');
-        $secondIdentity = $second->map(self::identityOf(...))->getOrElse('');
-
-        return $firstIdentity === $secondIdentity;
-    }
-
-    /**
-     * The file's mode and contents id as one value.
-     */
-    private static function identityOf(ListedFile $file): string
-    {
-        return $file->identity();
     }
 
     /**

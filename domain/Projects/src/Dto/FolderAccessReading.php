@@ -71,6 +71,8 @@ final class FolderAccessReading extends JournalDto
      */
     private function noted(ProjectStorage $storage, ProjectStorageStatus $status, string $note): Option
     {
-        return new Some(StorageInspectionData::of($storage, $status, None::create(), $note));
+        $noted = StorageInspectionData::of($storage, $status, None::create(), new Some($note));
+
+        return new Some($noted);
     }
 }

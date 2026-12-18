@@ -4,6 +4,9 @@ export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
 readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: ProfileResource | null,
 };
 export type CreateHiddenProfile = {
 readonly key: string,
@@ -47,7 +50,7 @@ openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
-export type ProfileListFilter = '' | 'main-agent';
+export type ProfileListFilter = 'all' | 'main-agent';
 export type ProfileListItemData = {
 readonly key: string,
 readonly label: string,
@@ -108,10 +111,18 @@ readonly number: number,
 readonly name: string,
 readonly program: string,
 readonly model: string,
-readonly effort: string,
 readonly brief: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly isMainAgent: boolean,
 readonly access: ProfileAccessData,
 readonly requirements: ProfileRequirementData[],
+readonly effort: string,
+readonly excludedInstructions: string[],
+readonly key: string | null,
+readonly textDigest: string | null,
+readonly textActorId: string | null,
+readonly agents: AgentProfileResource[],
 };
 export type ProfileShowPage = {
 reader?: RecordReaderData,

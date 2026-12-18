@@ -1,5 +1,6 @@
 import { RecordReaderData, ListPageItemData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
+import { TaskResource } from '../tasks';
 export type ChatPlanPage = {
 record?: RecordReaderData,
 layout?: ChatLayoutData,
@@ -40,13 +41,24 @@ readonly planId: string,
 readonly position: number,
 readonly title: string,
 readonly goal: string,
-readonly taskIds: string[],
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly phaseTasks: PhaseTaskResource[],
+readonly phaseTasksFromLast: PhaseTaskResource[],
+readonly phaseTasksInOrder: PhaseTaskResource[],
+readonly root: PlanResource | null,
 };
 export type PhaseTaskResource = {
 readonly id: string,
+readonly planId: string,
 readonly phaseId: string,
 readonly taskId: string,
 readonly position: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly phase: PhaseResource | null,
+readonly root: PlanResource | null,
+readonly task: TaskResource | null,
 };
 export type PhaseViewData = {
 readonly label: string,
@@ -82,7 +94,7 @@ export type PlanCompletedPayload = {
 readonly number: number,
 readonly title: string,
 };
-export type PlanListFilter = '' | 'started' | 'draft' | 'ended';
+export type PlanListFilter = 'all' | 'started' | 'draft' | 'ended';
 export type PlanListItemData = {
 readonly key: string,
 readonly label: string,
@@ -128,6 +140,10 @@ readonly number: number,
 readonly title: string,
 readonly brief: string,
 readonly status: PlanStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly phaseTasks: PhaseTaskResource[],
+readonly phases: PhaseResource[],
 };
 export type PlanShowPage = {
 reader?: RecordReaderData,

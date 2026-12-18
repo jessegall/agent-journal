@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Options\Option;
 use Generator;
 use Illuminate\Support\Str;
 use Override;
@@ -73,24 +74,42 @@ final class RelationReadMover extends RefactorTool
         $renames = [];
 
         foreach ($this->models($tree) as [, $class]) {
-            foreach ($class->getMethods() as $method) {
-                $read = $this->onlyReadOf($class, $method);
-                $name = $method->name->toString();
-
-                if ($read !== null && $read !== $name) {
-                    $renames[] = [
-                        'method',
-                        $class->namespacedName?->toString() ?? '',
-                        $name,
-                        $read,
-                    ];
-                }
+            foreach (Option::fromValue($class->namespacedName) as $owner) {
+                array_push($renames, ...$this->onlyReadRenamesOf($class, $owner->toString()));
             }
         }
 
         if ($renames !== []) {
             new RenameMembersStep($renames, [], dirname(__DIR__, 5))($tree);
         }
+    }
+
+    /**
+     * The renames of the class's methods that are nothing more than a generated read, each to that read's name.
+     *
+     * @param  Class_  $class
+     * @param  string  $owner  the class's full name
+     * @return list<list<string>>
+     */
+    private function onlyReadRenamesOf(Class_ $class, string $owner): array
+    {
+        $renames = [];
+
+        foreach ($class->getMethods() as $method) {
+            $read = $this->onlyReadOf($class, $method);
+            $name = $method->name->toString();
+
+            if ($read !== null && $read !== $name) {
+                $renames[] = [
+                    'method',
+                    $owner,
+                    $name,
+                    $read,
+                ];
+            }
+        }
+
+        return $renames;
     }
 
     /**
@@ -200,7 +219,11 @@ final class RelationReadMover extends RefactorTool
      */
     private function generatedReadOf(Class_ $class, MethodCall $relation, MethodCall $read, array $parameters): array|null
     {
-        $base = $relation->name instanceof Identifier ? $relation->name->toString() : '';
+        if (! $relation->name instanceof Identifier || ! $read->name instanceof Identifier) {
+            return null;
+        }
+
+        $base = $relation->name->toString();
         $isPlain = $read->var === $relation;
         $returnType = $class->getMethod($base)?->returnType;
         $holdsOne = $returnType instanceof Name && in_array($returnType->getLast(), self::ONE_TYPES, true);
@@ -213,7 +236,7 @@ final class RelationReadMover extends RefactorTool
         $names = new RelationReadNamer($name, $parameters !== []);
         $record = Str::studly($name);
         $ids = $this->idsReadOf($read);
-        $action = $read->name instanceof Identifier ? $read->name->toString() : '';
+        $action = $read->name->toString();
 
         $generated = match (true) {
             $holdsOne && $action === 'option' => "find{$record}",
@@ -267,15 +290,21 @@ final class RelationReadMover extends RefactorTool
      */
     private function relationNameOf(string $base, MethodCall $read): string
     {
-        $scopes = '';
+        $scopes = [];
         $call = $read->var;
 
         while ($call instanceof MethodCall && ! $call->var instanceof Variable) {
-            $scopes = Str::studly($call->name instanceof Identifier ? $call->name->toString() : '').$scopes;
+            if ($call->name instanceof Identifier) {
+                array_unshift($scopes, Str::studly($call->name->toString()));
+            }
+
             $call = $call->var;
         }
 
-        return $base.$scopes;
+        return implode([
+            $base,
+            ...$scopes,
+        ]);
     }
 
     /**
@@ -293,9 +322,14 @@ final class RelationReadMover extends RefactorTool
         );
 
         $used = [];
+        $hasVariableName = false;
 
         foreach (new NodeFinder()->findInstanceOf($chain, Variable::class) as $variable) {
-            $used[is_string($variable->name) ? $variable->name : ''] = true;
+            if (is_string($variable->name)) {
+                $used[$variable->name] = true;
+            } else {
+                $hasVariableName = true;
+            }
         }
 
         unset($used['this']);
@@ -312,7 +346,7 @@ final class RelationReadMover extends RefactorTool
             }
         }
 
-        if ($closures === [] && $used === []) {
+        if ($closures === [] && $used === [] && ! $hasVariableName) {
             return $parameters;
         }
 
@@ -337,7 +371,11 @@ final class RelationReadMover extends RefactorTool
         string $name,
         array $parameters,
     ): void {
-        $base = $class->getMethod($relation->name instanceof Identifier ? $relation->name->toString() : '');
+        if (! $relation->name instanceof Identifier) {
+            return;
+        }
+
+        $base = $class->getMethod($relation->name->toString());
         $position = array_search($base, $class->stmts, true);
 
         if ($base === null || ! is_int($position)) {
@@ -379,21 +417,31 @@ final class RelationReadMover extends RefactorTool
         $scopes = Str::after($printer->prettyPrintExpr($read->var), $printer->prettyPrintExpr($relation).'->');
         $tags = RelationApiWriter::parameterTags($method, $parameters);
 
-        if (preg_match('/@return\s.*/', $base->getDocComment()?->getText() ?? '', $returned) === 1) {
+        $baseComment = $base->getDocComment();
+
+        if ($baseComment !== null && preg_match('/@return\s.*/', $baseComment->getText(), $returned) === 1) {
             $tags[] = trim($returned[0]);
         }
 
-        $lines = [
-            "The records of {$base->name->toString()}() that {$scopes} keeps.",
-            ...($tags === [] ? [] : [
-                '',
-                ...$tags,
-            ]),
+        $written = [
+            self::commentLineOf("The records of {$base->name->toString()}() that {$scopes} keeps."),
         ];
 
-        $written = array_map(static fn (string $line): string => rtrim("     * {$line}"), $lines);
+        if ($tags !== []) {
+            $written[] = '     *';
+
+            array_push($written, ...array_map(self::commentLineOf(...), $tags));
+        }
 
         return implode("\n", ['/**', ...$written, '     */']);
+    }
+
+    /**
+     * One line of a doc comment, without trailing spaces.
+     */
+    private static function commentLineOf(string $line): string
+    {
+        return rtrim("     * {$line}");
     }
 
     // ----------[ Tests ]----------

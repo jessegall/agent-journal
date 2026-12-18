@@ -40,7 +40,7 @@ final class CodexAccountProviderTest extends EngineTestCase
     public function test_it_names_its_own_flag_that_skips_permission_questions(): void
     {
         $this->assertSame('--dangerously-bypass-approvals-and-sandbox', new CodexAccountProvider()->skipPermissionsFlag()->get());
-        $this->assertSame('--dangerously-bypass-approvals-and-sandbox', new CodexAccountProvider()->skipFlagWhen(true));
-        $this->assertSame('', new CodexAccountProvider()->skipFlagWhen(false));
+        $this->assertSame('--dangerously-bypass-approvals-and-sandbox', new CodexAccountProvider()->skipFlagWhen(true)->get());
+        $this->assertTrue(new CodexAccountProvider()->skipFlagWhen(false)->isEmpty());
     }
 }

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Integrations\Enums\RepositoryImportStatus;
+use Domain\Projects\Resources\ProjectResource;
+use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -25,12 +28,18 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
      * @param  int  $number
      * @param  string  $accountId
      * @param  string  $repository
-     * @param  string  $folder
      * @param  RepositoryImportStatus  $status
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
      * @param  string  $branch
      * @param  string  $commit
      * @param  int  $attempt
      * @param  Option<string>  $projectId
+     * @param  Option<string>  $tokenDigest
+     * @param  Option<string>  $note
+     * @param  Option<string>  $fillOperationId
+     * @param  Option<IntegrationAccountResource>  $account
+     * @param  Option<ProjectResource>  $project
      */
     public function __construct(
         #[Ulid]
@@ -41,12 +50,18 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
         #[Ulid]
         public readonly string $accountId,
         public readonly string $repository,
-        public readonly string $folder,
         public readonly RepositoryImportStatus $status,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
         public readonly string $branch,
         public readonly string $commit,
         public readonly int $attempt,
-        public readonly Option $projectId,
+        public readonly Option $projectId = new None(),
+        public readonly Option $tokenDigest = new None(),
+        public readonly Option $note = new None(),
+        public readonly Option $fillOperationId = new None(),
+        public readonly Option $account = new None(),
+        public readonly Option $project = new None(),
     ) {}
 
     /**

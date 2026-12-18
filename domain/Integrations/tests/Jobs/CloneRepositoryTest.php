@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;
@@ -125,7 +126,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
 
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
-        $this->assertSame(__('integrations.clone.commit_gone'), $fill->outcome);
+        $this->assertSame(__('integrations.clone.commit_gone'), $fill->outcome->get());
         $this->assertSame(ProjectStorageStatus::WaitingForFiles, $project->allVolumeStorages()->sole()->status);
     }
 
@@ -145,7 +146,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
         $preparing = $project->allOperations()->firstWhere('type', StorageOperationType::PrepareVolume);
         $reason = __('integrations.clone.failed');
-        $data = UpdateStorageOperationData::failedWith($reason);
+        $data = UpdateStorageOperationData::failedWith(new Some($reason));
 
         $this->dispatch(new UpdateStorageOperationCommand($project->id, $preparing->id, $data));
 

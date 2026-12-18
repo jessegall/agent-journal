@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -77,7 +79,7 @@ final class UnusedParameterRemover extends RefactorTool
                     continue;
                 }
 
-                $className = $class->namespacedName?->toString() ?? '';
+                $className = self::nameOfClass($class);
                 $passed = CallableMethodReader::passedMethodsOf($file->nodesOf(CallLike::class));
 
                 foreach ($class->getMethods() as $method) {
@@ -92,22 +94,30 @@ final class UnusedParameterRemover extends RefactorTool
                     $untied = $hasUnread ? self::untiedCallsOf($tree, [$method->name->toString()]) : [];
 
                     foreach (array_reverse($method->params, true) as $index => $parameter) {
-                        if (! self::isRead($method, $parameter) && $untied !== []) {
-                            fwrite(STDERR, "by hand: {$className}::{$method->name} \$".self::nameOf($parameter).': '.reset($untied)." calls the method on a receiver the tool cannot tie to a class\n");
+                        if (self::isRead($method, $parameter)) {
+                            continue;
+                        }
+
+                        $parameterName = self::nameOf($parameter)->get();
+
+                        if ($untied !== []) {
+                            $owner = $className->getOrElse('class@anonymous');
+
+                            fwrite(STDERR, "by hand: {$owner}::{$method->name} \${$parameterName}: ".reset($untied)." calls the method on a receiver the tool cannot tie to a class\n");
 
                             continue;
                         }
 
-                        if (! self::isRead($method, $parameter)) {
-                            $removed[$className][$method->name->toString()][] = [
+                        foreach ($className as $owner) {
+                            $removed[$owner][$method->name->toString()][] = [
                                 $index,
-                                self::nameOf($parameter),
+                                $parameterName,
                             ];
-
-                            array_splice($method->params, $index, 1);
-
-                            $file->markChanged();
                         }
+
+                        array_splice($method->params, $index, 1);
+
+                        $file->markChanged();
                     }
                 }
             }
@@ -131,14 +141,14 @@ final class UnusedParameterRemover extends RefactorTool
 
         foreach ($tree->files() as $file) {
             foreach ($file->nodesOf(ClassLike::class) as $type) {
-                $name = $type->namespacedName?->toString() ?? '';
+                $name = self::nameOfClass($type);
                 $isContract = $type instanceof Interface_ || ($type instanceof Class_ && $type->isAbstract());
 
                 foreach ($type->getMethods() as $method) {
                     $methodName = $method->name->toString();
 
                     if ($method->stmts === null && $isContract && ! self::isDeclaredAbove($tree, $type, $methodName)) {
-                        $declarations[$name][$methodName] = [
+                        $declarations[$name->get()][$methodName] = [
                             $file,
                             $method,
                         ];
@@ -179,15 +189,19 @@ final class UnusedParameterRemover extends RefactorTool
                     [
                         $file,
                         $method,
-                        $type,
+                        new Some($type),
                     ],
                     ...$family,
                 ] as [$memberFile, $member, $owner]) {
                     foreach ($unread as $index) {
-                        $removed[$owner][$methodName][] = [
-                            $index,
-                            self::nameOf($member->params[$index]),
-                        ];
+                        $parameterName = self::nameOf($member->params[$index])->get();
+
+                        foreach ($owner as $ownerName) {
+                            $removed[$ownerName][$methodName][] = [
+                                $index,
+                                $parameterName,
+                            ];
+                        }
 
                         array_splice($member->params, $index, 1);
                     }
@@ -216,9 +230,13 @@ final class UnusedParameterRemover extends RefactorTool
 
         foreach ($methods === [] ? [] : $tree->files($methods) as $file) {
             foreach ($file->nodesOf(MethodCall::class) as $call) {
-                $name = $call->name instanceof Identifier ? $call->name->toString() : '';
+                if (! $call->name instanceof Identifier) {
+                    continue;
+                }
 
-                if (isset($wanted[$name]) && ! isset($untied[$name]) && Option::fromText(self::receiverOf($call))->isEmpty()) {
+                $name = $call->name->toString();
+
+                if (isset($wanted[$name]) && ! isset($untied[$name]) && self::receiverOf($call)->isEmpty()) {
                     $untied[$name] = "{$file->path}:{$call->getStartLine()}";
                 }
             }
@@ -232,7 +250,7 @@ final class UnusedParameterRemover extends RefactorTool
      * has no implementation or one of them is reached by its parameters' types.
      *
      * @param  ClassMethod  $declaration
-     * @param  list<array{mixed, ClassMethod, string}>  $family
+     * @param  list<array{mixed, ClassMethod, Option<string>}>  $family
      * @return list<int>
      */
     private static function unreadPlacesOf(ClassMethod $declaration, array $family): array
@@ -269,13 +287,20 @@ final class UnusedParameterRemover extends RefactorTool
 
         foreach ($tree->files($methodNames) as $file) {
             foreach ($file->find(static fn (Node $node): bool => $node instanceof MethodCall || $node instanceof StaticCall) as $call) {
-                $isCall = $call instanceof MethodCall || $call instanceof StaticCall;
-                $method = $isCall && $call->name instanceof Identifier ? $call->name->toString() : '';
-                $receiver = $isCall ? self::receiverOf($call) : '';
-                $parameters = $removed[$receiver][$method] ?? [];
+                if (! $call instanceof MethodCall && ! $call instanceof StaticCall) {
+                    continue;
+                }
 
-                if ($isCall && $parameters !== [] && self::dropsFrom($call, $parameters)) {
-                    $file->markChanged();
+                if (! $call->name instanceof Identifier) {
+                    continue;
+                }
+
+                foreach (self::receiverOf($call) as $receiver) {
+                    $parameters = $removed[$receiver][$call->name->toString()] ?? [];
+
+                    if ($parameters !== [] && self::dropsFrom($call, $parameters)) {
+                        $file->markChanged();
+                    }
                 }
             }
         }
@@ -311,9 +336,13 @@ final class UnusedParameterRemover extends RefactorTool
     }
 
     /**
-     * The class a call is made on: its receiver's class, the enclosing class for self::, static:: or $this->.
+     * The class a call is made on: its receiver's class, the enclosing class for self::, static:: or $this->; none
+     * when the tool cannot work it out.
+     *
+     * @param  MethodCall|StaticCall  $call
+     * @return Option<string>
      */
-    private static function receiverOf(MethodCall|StaticCall $call): string
+    private static function receiverOf(MethodCall|StaticCall $call): Option
     {
         if ($call instanceof MethodCall) {
             return self::classOf($call->var, $call);
@@ -325,30 +354,34 @@ final class UnusedParameterRemover extends RefactorTool
         ], true);
 
         if ($isLocal) {
-            return self::enclosing($call, Class_::class)?->namespacedName?->toString() ?? '';
+            return self::enclosingClassNameOf($call);
         }
 
         if ($call->class instanceof Name) {
-            return self::fullNameOf($call->class);
+            return new Some(self::fullNameOf($call->class));
         }
 
-        return '';
+        return new None();
     }
 
     /**
-     * The class of the expression a method is called on, empty when the tool cannot work it out.
+     * The class of the expression a method is called on; none when the tool cannot work it out.
+     *
+     * @param  Expr  $receiver
+     * @param  Node  $at
+     * @return Option<string>
      */
-    private static function classOf(Expr $receiver, Node $at): string
+    private static function classOf(Expr $receiver, Node $at): Option
     {
         if ($receiver instanceof MethodCall && $receiver->name instanceof Identifier && in_array($receiver->name->toString(), self::CLASS_ARGUMENT_CALLS, true)) {
             $argument = $receiver->args[0] ?? null;
             $value = $argument instanceof Arg ? $argument->value : null;
 
             if ($value instanceof ClassConstFetch && $value->class instanceof Name) {
-                return self::fullNameOf($value->class);
+                return new Some(self::fullNameOf($value->class));
             }
 
-            return '';
+            return new None();
         }
 
         if ($receiver instanceof PropertyFetch && $receiver->var instanceof Variable && $receiver->var->name === 'this' && $receiver->name instanceof Identifier) {
@@ -356,62 +389,97 @@ final class UnusedParameterRemover extends RefactorTool
         }
 
         if ($receiver instanceof Variable && $receiver->name === 'this') {
-            $class = self::enclosing($at, Class_::class);
-
-            if ($class instanceof Class_) {
-                return $class->namespacedName?->toString() ?? '';
-            }
-
-            return '';
+            return self::enclosingClassNameOf($at);
         }
 
         if ($receiver instanceof Variable && is_string($receiver->name)) {
             return self::variableTypeOf($at, $receiver->name);
         }
 
-        return '';
+        return new None();
     }
 
     /**
-     * The type of the enclosing class's property or promoted parameter of the name.
+     * The name of the class the node stands in; none outside a class and in an anonymous one.
+     *
+     * @param  Node  $at
+     * @return Option<string>
      */
-    private static function propertyTypeOf(Node $at, string $name): string
+    private static function enclosingClassNameOf(Node $at): Option
+    {
+        $class = self::enclosing($at, Class_::class);
+
+        if ($class instanceof Class_) {
+            return self::nameOfClass($class);
+        }
+
+        return new None();
+    }
+
+    /**
+     * The full name of the class; none for an anonymous class.
+     *
+     * @param  ClassLike  $class
+     * @return Option<string>
+     */
+    private static function nameOfClass(ClassLike $class): Option
+    {
+        if ($class->namespacedName === null) {
+            return new None();
+        }
+
+        return new Some($class->namespacedName->toString());
+    }
+
+    /**
+     * The type of the enclosing class's property or promoted parameter of the name; none when it names no class.
+     *
+     * @param  Node  $at
+     * @param  string  $name
+     * @return Option<string>
+     */
+    private static function propertyTypeOf(Node $at, string $name): Option
     {
         $class = self::enclosing($at, Class_::class);
 
         if (! $class instanceof Class_) {
-            return '';
+            return new None();
         }
 
         foreach ($class->getProperties() as $property) {
             if ($property->props[0]->name->toString() === $name && $property->type instanceof Name) {
-                return self::fullNameOf($property->type);
+                return new Some(self::fullNameOf($property->type));
             }
         }
 
         foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
-            if (self::nameOf($parameter) === $name && $parameter->type instanceof Name) {
-                return self::fullNameOf($parameter->type);
+            if (self::isNamed($parameter, $name) && $parameter->type instanceof Name) {
+                return new Some(self::fullNameOf($parameter->type));
             }
         }
 
-        return '';
+        return new None();
     }
 
     /**
-     * The type of a local: the enclosing method's parameter of the name, or what the local was assigned from.
+     * The type of a local: the enclosing method's parameter of the name, or what the local was assigned from; none
+     * when it names no class.
+     *
+     * @param  Node  $at
+     * @param  string  $name
+     * @return Option<string>
      */
-    private static function variableTypeOf(Node $at, string $name): string
+    private static function variableTypeOf(Node $at, string $name): Option
     {
         $method = self::enclosing($at, ClassMethod::class);
 
         if (! $method instanceof ClassMethod) {
-            return '';
+            return new None();
         }
 
         foreach ($method->params as $parameter) {
-            if (self::nameOf($parameter) === $name && $parameter->type instanceof Name) {
-                return self::fullNameOf($parameter->type);
+            if (self::isNamed($parameter, $name) && $parameter->type instanceof Name) {
+                return new Some(self::fullNameOf($parameter->type));
             }
         }
 
@@ -422,7 +490,7 @@ final class UnusedParameterRemover extends RefactorTool
             return self::classOf($assignment->expr, $assignment);
         }
 
-        return '';
+        return new None();
     }
 
     /**
@@ -491,22 +559,40 @@ final class UnusedParameterRemover extends RefactorTool
      */
     private static function isRead(ClassMethod $method, Param $parameter): bool
     {
-        $name = self::nameOf($parameter);
-        $reads = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
+        if ($parameter->flags !== 0) {
+            return true;
+        }
 
-        return $parameter->flags !== 0 || Option::fromText($name)->isEmpty() || $reads !== [];
+        foreach (self::nameOf($parameter) as $name) {
+            $reads = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
+
+            return $reads !== [];
+        }
+
+        return true;
     }
 
     /**
-     * The parameter's name, empty for one the tool cannot name.
+     * The parameter's name; none for one the tool cannot name.
+     *
+     * @param  Param  $parameter
+     * @return Option<string>
      */
-    private static function nameOf(Param $parameter): string
+    private static function nameOf(Param $parameter): Option
     {
         if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
-            return $parameter->var->name;
+            return new Some($parameter->var->name);
         }
 
-        return '';
+        return new None();
+    }
+
+    /**
+     * Whether the parameter has the name.
+     */
+    private static function isNamed(Param $parameter, string $name): bool
+    {
+        return self::nameOf($parameter)->isSameAs(new Some($name));
     }
 
     /**

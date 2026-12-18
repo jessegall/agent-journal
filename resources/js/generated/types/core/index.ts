@@ -1,7 +1,10 @@
 export type AccountLoginResource = {
 readonly id: string,
+readonly actorId: string,
 readonly provider: string,
 readonly status: AccountLoginStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly challengeUrl: string | null,
 readonly challengeCode: string | null,
 readonly failure: string | null,
@@ -11,6 +14,12 @@ export type AccountResource = {
 readonly id: string,
 readonly provider: string,
 readonly label: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly usedTokens: number,
+readonly actorId: string | null,
+readonly deliveryMethod: DeliveryMethod | null,
+readonly usageWeek: string | null,
 };
 export type AccountSignInData = {
 readonly value: string,
@@ -28,10 +37,18 @@ readonly id: string,
 readonly actorId: string,
 readonly depth: number,
 readonly type: string,
+readonly data: Record<string | number, any>,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly parentId: string | null,
 };
 export type ActorPresenceResource = {
+readonly id: string,
 readonly actorId: string,
+readonly lastSignAt: string,
 readonly isOnline: boolean,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type AgentActivity = {
 readonly isTurnFree: boolean,
@@ -49,11 +66,11 @@ readonly retry: PageActionData | null,
 export type AgentContainerItemData = {
 readonly container: string,
 readonly purpose: string,
-readonly owner: string,
 readonly isRunning: boolean,
 readonly statusLabel: string,
 readonly createdAt: string,
 readonly logHref: string,
+readonly owner: string | null,
 };
 export type AgentFile = {
 readonly path: PublicationPath,
@@ -63,15 +80,23 @@ readonly mode: PublicationMode,
 export type AgentPublicationResource = {
 readonly id: string,
 readonly actorId: string,
-readonly selectedDigest: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly requestedNumber: number,
+readonly selectedDigest: string | null,
 readonly deliveryFailure: string | null,
+readonly currentDigest: string | null,
+readonly newestVersion: PublicationVersionResource[],
 };
 export type AgentSessionResource = {
 readonly id: string,
 readonly actorId: string,
 readonly driver: string,
 readonly providerSessionId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly version: number,
+readonly programImage: ProgramImageData | null,
 };
 export type AndOrNode = {
 readonly items: NodeSequence,
@@ -239,7 +264,7 @@ readonly id: string,
 readonly state: ContainerState,
 readonly config: ReportedConfig,
 readonly mounts: Record<string, any>[],
-readonly imageDigest: string,
+readonly imageDigest: string | null,
 readonly hostConfig: {
 Mounts?: Record<string, any>[],
 },
@@ -273,7 +298,7 @@ readonly isRunning: boolean,
 readonly exitCode: number,
 readonly status: string,
 readonly startedAt: string,
-readonly finishedAt: string,
+readonly finishedAt: string | null,
 };
 export type ContainerSummary = {
 readonly id: string,
@@ -283,7 +308,7 @@ readonly state: string,
 readonly status: string,
 readonly created: number,
 readonly labels: Record<string, string>,
-readonly imageId: string,
+readonly imageId: string | null,
 };
 export type ContainerUsage = {
 readonly name: string,
@@ -523,6 +548,8 @@ export type DomainSwitchResource = {
 readonly id: string,
 readonly domain: string,
 readonly isOn: boolean,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type DoneSetupPage = {
 nextHref: string,
@@ -543,28 +570,56 @@ readonly hasBrandColours: boolean,
 export type DriverOutputType = 'text' | 'turn_completed' | 'turn_failed';
 export type DriverRunFileChangeResource = {
 readonly id: string,
+readonly driverRunId: string,
 readonly path: string,
-readonly movedFrom: string | null,
 readonly type: FileChangeType,
 readonly added: number,
 readonly removed: number,
 readonly entries: FileChangeEntryData[],
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly movedFrom: string | null,
+readonly root: DriverRunResource | null,
 };
 export type DriverRunHookCallResource = {
 readonly id: string,
+readonly driverRunId: string,
 readonly number: number,
 readonly event: string,
-readonly payload: Record<string, any>,
-readonly toolName: string | null,
+readonly payload: Record<string | number, any>,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly toolType: ToolType,
+readonly toolName: string | null,
 readonly detail: string | null,
 readonly refusal: string | null,
+readonly driverCallId: string | null,
+readonly decision: HookDecision | null,
 readonly turnId: string | null,
+readonly nativeSubagentKey: string | null,
+readonly root: DriverRunResource | null,
 };
 export type DriverRunResource = {
 readonly id: string,
 readonly actorId: string,
 readonly subject: string,
+readonly tokenHash: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly isEnded: boolean,
+readonly driver: string,
+readonly type: DriverRunType,
+readonly isStopRequested: boolean,
+readonly workingFolder: string | null,
+readonly programImage: ProgramImageData | null,
+readonly currentTurnId: string | null,
+readonly contextPercent: number | null,
+readonly fileChanges: DriverRunFileChangeResource[],
+readonly fileChangesInOrder: DriverRunFileChangeResource[],
+readonly hookCalls: DriverRunHookCallResource[],
+readonly newestHookCalls: DriverRunHookCallResource[],
+readonly newestTurnBounds: DriverRunHookCallResource[],
+readonly refusedStops: DriverRunHookCallResource[],
 };
 export type DriverRunToolCall = {
 readonly request: DriverRunHookCallResource,
@@ -589,29 +644,29 @@ hasTopBar: boolean,
 export type EngineServiceItemData = {
 readonly container: string,
 readonly name: string,
-readonly role: string,
 readonly isRunning: boolean,
 readonly statusLabel: string,
-readonly health: string,
 readonly startedAt: string,
 readonly restarts: number,
-readonly cpu: string,
-readonly memory: string,
 readonly logHref: string,
+readonly role: string | null,
+readonly health: string | null,
+readonly cpu: string | null,
+readonly memory: string | null,
 };
 export type ExecConfigData = {
 readonly Cmd: string[],
-readonly User: string,
-readonly WorkingDir: string,
 readonly AttachStdout: boolean,
 readonly AttachStderr: boolean,
 readonly Env: string[],
+readonly User: string | null,
+readonly WorkingDir: string | null,
 };
 export type ExecStart = {
 readonly command: string[],
-readonly user: string,
-readonly workingFolder: string | null,
 readonly environment: Record<string, string>,
+readonly user: string | null,
+readonly workingFolder: string | null,
 };
 export type ExecStartConfigData = {
 readonly Detach: boolean,
@@ -657,8 +712,8 @@ readonly notice?: PageNoticeData,
 };
 export type FilePreviewType = 'markdown' | 'text' | 'code' | 'image' | 'pdf' | 'none' | 'too-large' | 'missing';
 export type FinishProcessData = {
-readonly output: string,
 readonly exitCode?: number,
+readonly output: string | null,
 };
 export type FirstAccountDraftData = {
 readonly firstName: string,
@@ -768,10 +823,10 @@ readonly platform: string,
 readonly key: string,
 readonly tag: string,
 readonly generation: number,
-readonly ownerHash: string,
 readonly expiresAt: string,
 readonly imageDigest: string | null,
 readonly useKey: string | null,
+readonly ownerHash: string | null,
 };
 export type ImageDefinition = {
 readonly key: string,
@@ -858,6 +913,9 @@ readonly id: string,
 readonly shape: string,
 readonly program: string,
 readonly actions: string,
+readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type LengthAwarePaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
@@ -893,8 +951,13 @@ readonly syntaxActions: Action[],
 export type LineOutcome = 'complete' | 'unsupported' | 'invalid' | 'limit_exceeded';
 export type LinkResource = {
 readonly id: string,
-readonly source: string,
-readonly target: string,
+readonly actorId: string,
+readonly sourceType: string,
+readonly sourceId: string,
+readonly targetType: string,
+readonly targetId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type ListFiltersData = {
 readonly listHref: string,
@@ -1366,36 +1429,54 @@ export type ProcessResource = {
 readonly id: string,
 readonly actorId: string,
 readonly runId: string,
+readonly toolCallId: string,
 readonly command: string,
-readonly output: string | null,
 readonly status: ProcessStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly driver: string,
+readonly output: string | null,
 readonly name: string | null,
 readonly exitCode: number | null,
 readonly workingFolder: string | null,
-readonly driver: string,
 };
 export type ProcessStatus = 'running' | 'finished' | 'stopped';
 export type ProgramImageData = {
-readonly selectionDigest: string,
 readonly providerDigest: string,
 readonly machine: string,
 readonly platform: string,
 readonly imageDigest: string,
-readonly proofDigest: string,
 readonly programs: string[],
+readonly selectionDigest: string | null,
+readonly proofDigest: string | null,
 };
 export type ProgramImageResource = {
 readonly id: string,
+readonly installation: string,
+readonly machine: string,
+readonly platform: string,
 readonly contentKey: string,
 readonly privateTag: string,
 readonly generation: number,
 readonly state: ProgramImageStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly ownerHash: string | null,
+readonly expiresAt: undefined | null,
+readonly imageDigest: string | null,
+readonly lastUsedAt: string | null,
+readonly removedAt: string | null,
+readonly uses: ProgramImageUseResource[],
 };
 export type ProgramImageStatus = 'reserved' | 'published' | 'retired' | 'removed';
 export type ProgramImageUseResource = {
 readonly id: string,
 readonly programImageId: string,
 readonly reservationKey: string,
+readonly expiresAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: ProgramImageResource | null,
 };
 export type ProgramRuleSetData = {
 readonly spellings: string[],
@@ -1432,8 +1513,13 @@ readonly upToDate: string,
 export type PublicationRoot = 'program_home';
 export type PublicationVersionResource = {
 readonly id: string,
+readonly publicationId: string,
 readonly number: number,
 readonly digest: string,
+readonly files: PublishedFileData[],
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: AgentPublicationResource | null,
 };
 export type PublishedFileChangeData = {
 readonly path: string,
@@ -1579,11 +1665,13 @@ export type RemovedTextResource = {
 readonly id: string,
 readonly key: string,
 readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type ReportedConfig = {
 readonly image: string,
 readonly command: string[],
-readonly workingFolder: string,
+readonly workingFolder: string | null,
 readonly labels: Record<string, string>,
 };
 export type ReportedContainer = {
@@ -1591,9 +1679,9 @@ readonly name: string,
 readonly service: string,
 readonly number: number,
 readonly state: string,
-readonly health: string,
 readonly startedAt: string,
 readonly restarts: number,
+readonly health: string | null,
 };
 export type RequestLogData = {
 readonly items: RequestLogItemData[],
@@ -1703,11 +1791,18 @@ export type ScratchVolumeResource = {
 readonly id: string,
 readonly actorId: string,
 readonly generation: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly format: number,
+};
+export type ScreenRead = {
+readonly isOpen: boolean,
+readonly painted: string | null,
 };
 export type ScriptDelivery = {
 readonly isReadInReply: boolean,
-readonly occurrenceKey: string,
-readonly scriptName: string,
+readonly occurrenceKey: string | null,
+readonly scriptName: string | null,
 };
 export type ScriptNode = {
 type: string,
@@ -1726,8 +1821,8 @@ readonly address: string,
 readonly contextMenu: string | null,
 };
 export type SearchToolHit = {
-readonly record: string,
-readonly title: string,
+readonly record: string | null,
+readonly title: string | null,
 };
 export type SectionLinkData = {
 readonly label: string,
@@ -1880,8 +1975,11 @@ readonly domainSwitch?: DomainSwitchData,
 };
 export type SettingType = 'text' | 'number' | 'switch' | 'list';
 export type SettingValueResource = {
+readonly id: string,
 readonly key: string,
 readonly value: string | number | boolean | number[],
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type SettingsPage = {
 version?: VersionData,
@@ -1940,9 +2038,14 @@ readonly href: string | null,
 export type SetupRunChange = 'step' | 'skip' | 'complete' | 'restart';
 export type SetupRunResource = {
 readonly id: string,
+readonly actorId: string,
 readonly setup: string,
 readonly status: SetupRunStatus,
 readonly stage: number,
+readonly statusChangedAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly completedAt: string | null,
 };
 export type SetupRunStatus = 'not_started' | 'in_progress' | 'completed' | 'skipped' | 'restarted';
 export type SetupStepLayoutData = {
@@ -2050,7 +2153,7 @@ readonly state: StepState,
 };
 export type StepState = 'waiting' | 'current' | 'done' | 'failed';
 export type StopProcessData = {
-readonly output: string,
+readonly output: string | null,
 };
 export type StoredChoiceMenuActionData = {
 readonly name: string,

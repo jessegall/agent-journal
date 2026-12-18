@@ -70,7 +70,7 @@ final class ArchiveVerificationData extends JournalData
 
         return match ($archive->status) {
             ArchiveStatus::Checking => __('toolkits.archive.checking'),
-            ArchiveStatus::Refused => $archive->problem->getOrElse(''),
+            ArchiveStatus::Refused => $archive->problem->getOrElse(__('toolkits.archive.refused')),
             ArchiveStatus::Checked, ArchiveStatus::Saved => __('toolkits.archive.checked', [
                 'commands' => WordJoiner::of($commands),
             ]),

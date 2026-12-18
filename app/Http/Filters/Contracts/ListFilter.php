@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * One filter of a list page, a case of the page's filter enum: its label, and how it narrows the list's query. The
- * case of value '' shows when none is chosen.
+ * enum's first case shows when none is chosen, and its link carries no filter.
  */
 interface ListFilter
 {

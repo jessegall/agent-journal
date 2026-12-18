@@ -41,7 +41,7 @@ final class SectionDividerWriter extends RefactorTool
     private function layOutDividers(CodebaseTree $tree): void
     {
         foreach ($tree->files(['class', 'trait', 'enum', 'interface']) as $file) {
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 

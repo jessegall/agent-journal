@@ -97,9 +97,9 @@ final class SimpleCommandDraft
             return false;
         }
 
-        $text = $last->literal()->getOrElse('');
+        $withEquals = $last->literal()->filter(str_ends_with(?, '='));
 
-        return str_ends_with($text, '=') && $last->span->end === $this->end;
+        return $withEquals->isDefined() && $last->span->end === $this->end;
     }
 
     /**
@@ -154,9 +154,12 @@ final class SimpleCommandDraft
     private function isAssignment(Argument $argument): bool
     {
         $first = $argument->values[0] ?? null;
-        $text = $first === null ? '' : $first->text;
 
-        return $first !== null && ! $first->type->isQuoting() && preg_match(self::ASSIGNMENT, $text) === 1;
+        if ($first === null) {
+            return false;
+        }
+
+        return ! $first->type->isQuoting() && preg_match(self::ASSIGNMENT, $first->text) === 1;
     }
 
     /**

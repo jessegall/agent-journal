@@ -65,8 +65,8 @@ final class HookCallTest extends EngineTestCase
         $request = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: $shellCall, toolSummary: None::create());
         $finish = new HookCall('PostToolUse', 'Bash', [], ToolType::Shell, shellCall: $shellCall, toolSummary: None::create());
 
-        $this->assertSame(self::HOOK_ID, $request->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId);
-        $this->assertSame('toolu_1', $finish->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId);
+        $this->assertSame(self::HOOK_ID, $request->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId->get());
+        $this->assertSame('toolu_1', $finish->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId->get());
         $this->assertSame(self::HOOK_ID, $finish->withHookId(self::HOOK_ID)->hookId->get());
     }
 

@@ -252,10 +252,10 @@ final readonly class ScriptTriggerRunner
      */
     private static function savedValueOf(StoreNode $store, CachedBlock $cached, Contracts\Actor $actor): Option
     {
-        $actorId = $store->actorIdFor($actor);
         $scriptId = $store->scriptIdFor($cached->scriptId);
+        $actorId = $store->actorIdFor($actor);
 
-        return ScriptStoreValue::query()->of($scriptId, $actorId, $store->name)->lockForUpdate()->option();
+        return ScriptStoreValue::query()->of($store->name, $scriptId, $actorId)->lockForUpdate()->option();
     }
 
     /**
@@ -286,8 +286,6 @@ final readonly class ScriptTriggerRunner
                 continue;
             }
 
-            $scriptId = Option::fromValue($changed->scriptId)->filter(static fn (string $id): bool => Option::fromText($id)->isDefined());
-            $actorId = Option::fromValue($changed->actorId)->filter(static fn (string $id): bool => Option::fromText($id)->isDefined());
             $storeValueId = $changed->kept->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
 
             $value = $changed->change->valueAfter($changed->kept->store);
@@ -299,7 +297,7 @@ final readonly class ScriptTriggerRunner
                 ],
             ]);
 
-            yield new SetScriptStoreValueCommand($scriptId, $actorId, $storeValueId, $data);
+            yield new SetScriptStoreValueCommand($changed->scriptId, $changed->actorId, $storeValueId, $data);
         }
     }
 
@@ -332,7 +330,11 @@ final readonly class ScriptTriggerRunner
      */
     private static function isBoundFor(CachedBlock $cached, array $records): bool
     {
-        return Option::fromText($cached->binding)->isEmpty() || in_array($cached->binding, $records, true);
+        foreach ($cached->binding as $binding) {
+            return in_array($binding, $records, true);
+        }
+
+        return true;
     }
 
     /**

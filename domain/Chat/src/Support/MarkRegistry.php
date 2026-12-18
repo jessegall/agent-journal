@@ -152,7 +152,7 @@ final readonly class MarkRegistry
         );
 
         $snapshot = $this->snapshotOf($binding, $content);
-        $preview = $this->previews->subject($content->preview);
+        $preview = $content->preview->map($this->previews->subject(...));
         $data = CreateChatMarkData::ofAction($definition->preview());
 
         return new MarkWrite(
@@ -162,8 +162,8 @@ final readonly class MarkRegistry
             $definition->version,
             $source->step,
             $occurrence,
-            $preview,
             $data,
+            $preview,
             self::processIdOf($source),
             $snapshot,
         );

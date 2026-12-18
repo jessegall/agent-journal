@@ -33,7 +33,7 @@ final class ProcessReaderTest extends TestDomainTestCase
 
         $requestId = $this->listen($runId, 'PreToolUse', ShellCall::requested('call-1', self::COMMAND));
 
-        $this->listen($runId, 'PostToolUse', new ShellCall('call-1', self::COMMAND, new Some("hello\n")));
+        $this->listen($runId, 'PostToolUse', new ShellCall(self::COMMAND, new Some("hello\n"), new Some('call-1')));
 
         $process = $this->app->make(ProcessReader::class)->findByToolCall($runId, $requestId)->get();
 
@@ -53,7 +53,7 @@ final class ProcessReaderTest extends TestDomainTestCase
         $this->listen($runId, 'PostToolUse', $call);
 
         $process = $this->app->make(ProcessReader::class)->findByToolCall($runId, $requestId)->get();
-        $finish = new FinishProcessCommand($process->id, FinishProcessData::from(['output' => '']));
+        $finish = new FinishProcessCommand($process->id, FinishProcessData::from([]));
 
         $this->assertThrows(fn () => $this->dispatch($finish), ProcessRefused::class);
     }
@@ -72,7 +72,7 @@ final class ProcessReaderTest extends TestDomainTestCase
 
         $requestId = $this->listen($runId, 'PreToolUse', ShellCall::requested('call-3', self::COMMAND));
 
-        $this->listen($runId, 'PostToolUse', new ShellCall('call-3', self::COMMAND, new Some($output)));
+        $this->listen($runId, 'PostToolUse', new ShellCall(self::COMMAND, new Some($output), new Some('call-3')));
 
         $processId = $this->app->make(ProcessReader::class)->findByToolCall($runId, $requestId)->get()->id;
 

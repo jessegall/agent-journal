@@ -7,6 +7,8 @@ namespace App\Drivers\Codex;
 use App\Drivers\OneShotRun;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
 
@@ -30,7 +32,12 @@ final class ExecRun extends OneShotRun
      */
     private const string PROMPT_FROM_INPUT = '-';
 
-    private string $lastText = '';
+    /**
+     * The text of the turn's last agent message; none before the turn's first.
+     *
+     * @var Option<string>
+     */
+    private Option $lastText;
 
     /**
      * {@inheritDoc}
@@ -79,7 +86,7 @@ final class ExecRun extends OneShotRun
     #[Override]
     protected function readTurn(ProgramConnection $connection): void
     {
-        $this->lastText = '';
+        $this->lastText = None::create();
 
         foreach (self::linesOf($connection) as $text) {
             $event = ExecEvent::fromText($text);
@@ -101,7 +108,7 @@ final class ExecRun extends OneShotRun
             }
 
             if ($event->isTurnFailed()) {
-                $this->deliver(DriverOutputType::TurnFailed, $event->failureMessage());
+                $this->deliver(DriverOutputType::TurnFailed, Option::fromText($event->failureMessage()));
             }
 
             if ($event->isTurnEnd()) {
@@ -117,7 +124,7 @@ final class ExecRun extends OneShotRun
      */
     private function deliverMessage(ExecEvent $event): void
     {
-        $this->lastText = $event->agentText();
+        $this->lastText = Option::fromText($event->agentText());
 
         $this->deliver(DriverOutputType::Text, $this->lastText);
     }

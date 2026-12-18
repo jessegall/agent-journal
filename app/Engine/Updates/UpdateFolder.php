@@ -106,13 +106,13 @@ final readonly class UpdateFolder
      */
     public function containers(): array
     {
-        $report = $this->fileText('services')->getOrElse('');
-        $allLines = explode(PHP_EOL, $report);
-        $lines = array_filter($allLines);
+        $containers = [];
 
-        $containers = array_map(ReportedContainer::ofLine(...), $lines);
+        foreach ($this->reportLines('services') as $line) {
+            array_push($containers, ...ReportedContainer::ofLine($line));
+        }
 
-        return array_values($containers);
+        return $containers;
     }
 
     /**
@@ -123,9 +123,11 @@ final readonly class UpdateFolder
      */
     public function usages(): array
     {
-        $report = $this->fileText('usage')->getOrElse('');
-        $lines = array_filter(explode(PHP_EOL, $report));
-        $usages = array_map(ContainerUsage::ofLine(...), $lines);
+        $usages = [];
+
+        foreach ($this->reportLines('usage') as $line) {
+            array_push($usages, ...ContainerUsage::ofLine($line));
+        }
 
         return array_column($usages, null, 'name');
     }
@@ -180,6 +182,21 @@ final readonly class UpdateFolder
     private function fileText(string $name): Option
     {
         return Option::fromValue("{$this->folder}/{$name}")->filter($this->files->exists(...))->map($this->files->get(...));
+    }
+
+    /**
+     * The lines of a report file of the folder that hold anything; none when it is not there.
+     *
+     * @param  string  $name
+     * @return list<string>
+     */
+    private function reportLines(string $name): array
+    {
+        foreach ($this->fileText($name) as $report) {
+            return array_values(array_filter(explode(PHP_EOL, $report)));
+        }
+
+        return [];
     }
 
     /**

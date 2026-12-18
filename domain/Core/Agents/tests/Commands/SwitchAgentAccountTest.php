@@ -177,7 +177,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
     {
         $call = new HookCall('SessionStart', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
-        return $this->asActor($actor, fn (): string => $this->dispatch(new ListenHookCommand($actor->getKey(), $call))->context);
+        return $this->asActor($actor, fn (): string => $this->dispatch(new ListenHookCommand($actor->getKey(), $call))->context->getOrElse(''));
     }
 
     /**

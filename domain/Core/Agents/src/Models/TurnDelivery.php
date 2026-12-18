@@ -117,7 +117,6 @@ final class TurnDelivery extends RootModel
         $delivery->fillFromData($observation);
 
         $delivery->inbox_id = $inboxId;
-        $delivery->reason = Option::fromValue($observation->reason)->filterNot(self::isEmpty(...));
 
         $delivery->save();
 
@@ -240,16 +239,6 @@ final class TurnDelivery extends RootModel
         if ($this->status->isNot(TurnDeliveryStatus::Waiting) || $this->version !== $data->version) {
             throw AgentRefused::deliveryChanged();
         }
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Whether a reason says nothing.
-     */
-    private static function isEmpty(string $reason): bool
-    {
-        return Option::fromText($reason)->isEmpty();
     }
 
     // ----------[ Scopes ]----------

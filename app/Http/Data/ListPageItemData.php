@@ -93,6 +93,14 @@ class ListPageItemData extends JournalData implements Contextual
     }
 
     /**
+     * The item with a mark on its icon and no word that reads it, such as a state a screen fills in.
+     */
+    public function withMarkOnly(string $mark): static
+    {
+        return clone ($this, ['mark' => $mark]);
+    }
+
+    /**
      * The item with the actions shown on it, such as a restore.
      *
      * @param  list<PageActionData>  $actions

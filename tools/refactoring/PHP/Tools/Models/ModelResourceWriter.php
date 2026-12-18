@@ -105,7 +105,7 @@ final class ModelResourceWriter extends RefactorTool
         $resource = $file->imports()[strtolower($shortName)] ?? $this->inNamespaceOf($file, $shortName);
         $parameters = $this->parametersOf($tree, $resource);
 
-        if ($parameters === [] || ! $this->passesModelColumns($new, $parameters) || $file->committedCode() !== $file->code) {
+        if ($parameters === [] || ! $this->passesModelColumns($new, $parameters) || $file->hasNewCode()) {
             return [];
         }
 
@@ -219,7 +219,7 @@ final class ModelResourceWriter extends RefactorTool
             return;
         }
 
-        if ($file->committedCode() !== $file->code) {
+        if ($file->hasNewCode()) {
             return;
         }
 

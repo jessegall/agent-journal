@@ -19,7 +19,7 @@ enum ToolkitListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
-    case Toolkits = '';
+    case Toolkits = 'toolkits';
     case Tools = 'tools';
     case Local = 'local';
 

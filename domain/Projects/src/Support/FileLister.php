@@ -56,9 +56,12 @@ final readonly class FileLister
     {
         $environment = [
             'FOLDER' => self::MOUNTED_FOLDER,
-            'BASE' => $base->getOrElse(''),
             'PRIVATE_FILES' => implode("\n", $this->providers->privateFiles()),
         ];
+
+        foreach ($base as $commit) {
+            $environment['BASE'] = $commit;
+        }
 
         $source = $this->folderSources->sourceOf($storage);
 

@@ -50,7 +50,7 @@ readonly contextMenu: string | null,
 readonly value?: RecordCardValueData,
 readonly mark: IconMark | null,
 };
-export type DocumentListFilter = '' | 'open' | 'settled';
+export type DocumentListFilter = 'all' | 'open' | 'settled';
 export type DocumentListItemData = {
 readonly key: string,
 readonly label: string,
@@ -91,6 +91,10 @@ readonly title: string,
 readonly abstract: string,
 readonly body: string,
 readonly status: DocumentStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly newestRevisions: DocumentRevisionResource[],
+readonly revisions: DocumentRevisionResource[],
 };
 export type DocumentRevisionPage = {
 reader?: RecordReaderData,
@@ -111,6 +115,11 @@ readonly id: string,
 readonly documentId: string,
 readonly number: number,
 readonly actorId: string,
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+readonly createdAt: string,
+readonly root: DocumentResource | null,
 };
 export type DocumentShowPage = {
 reader?: RecordReaderData,

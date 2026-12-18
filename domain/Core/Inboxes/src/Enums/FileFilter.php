@@ -17,7 +17,7 @@ use Override;
 enum FileFilter: string implements ListFilter
 {
     use ComparesSelf;
-    case All = '';
+    case All = 'all';
     case Images = 'images';
     case Documents = 'documents';
     case Code = 'code';

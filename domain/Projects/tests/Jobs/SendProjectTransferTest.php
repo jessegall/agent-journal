@@ -73,7 +73,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $operation = $stored->getOperation($sent->operation_id->get());
         $copy = $stored->getStorage($operation->storage_id);
 
-        $this->assertSame(ProjectTransferStatus::Completed, $sent->status, $operation->outcome);
+        $this->assertSame(ProjectTransferStatus::Completed, $sent->status, $operation->outcome->getOrElse(''));
         $this->assertSame($copy->id, $stored->checkoutSource()->id);
         $this->assertTrue($stored->hasStorage($before->id));
     }

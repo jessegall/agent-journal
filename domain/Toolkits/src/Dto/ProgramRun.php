@@ -25,13 +25,13 @@ final class ProgramRun extends JournalDto
      * @param  bool  $isStarted
      * @param  Option<int>  $exitCode
      * @param  int  $elapsedMs
-     * @param  string  $printed
+     * @param  Option<string>  $printed  none for a program that never ran
      */
     public function __construct(
         public readonly bool $isStarted,
         public readonly Option $exitCode,
         public readonly int $elapsedMs,
-        public readonly string $printed,
+        public readonly Option $printed = new None(),
     ) {}
 
     /**
@@ -39,7 +39,7 @@ final class ProgramRun extends JournalDto
      */
     public static function notStarted(): self
     {
-        return new self(false, None::create(), 0, '');
+        return new self(false, None::create(), 0);
     }
 
     /**
@@ -66,9 +66,7 @@ final class ProgramRun extends JournalDto
      */
     public function resolvedPath(): Option
     {
-        $firstLine = Str::before($this->printed, "\n");
-
-        return Option::fromText($firstLine);
+        return $this->printed->flatMap(self::firstLineOf(...));
     }
 
     /**
@@ -76,8 +74,24 @@ final class ProgramRun extends JournalDto
      */
     public function output(int $bytesLeft): BoundedProgramOutput
     {
-        $rest = Str::after($this->printed, "\n");
+        foreach ($this->printed as $printed) {
+            $rest = Str::after($printed, "\n");
 
-        return BoundedProgramOutput::endOf($rest, $bytesLeft);
+            return BoundedProgramOutput::endOf($rest, $bytesLeft);
+        }
+
+        return BoundedProgramOutput::nothing();
+    }
+
+    /**
+     * The first line of the printed text; none when it is empty.
+     *
+     * @return Option<string>
+     */
+    private static function firstLineOf(string $printed): Option
+    {
+        $firstLine = Str::before($printed, "\n");
+
+        return Option::fromText($firstLine);
     }
 }

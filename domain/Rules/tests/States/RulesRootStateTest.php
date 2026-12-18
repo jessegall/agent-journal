@@ -44,6 +44,6 @@ final class RulesRootStateTest extends EngineTestCase
         $secondLine = __('rules.to_context_line.text', ['number' => $second->number, 'text' => $second->text]);
         $expected = "{$firstLine}\n{$secondLine}";
 
-        $this->assertSame($expected, $response->context);
+        $this->assertSame($expected, $response->context->getOrElse(''));
     }
 }

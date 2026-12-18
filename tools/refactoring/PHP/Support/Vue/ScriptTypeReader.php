@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 
 /**
@@ -13,12 +15,13 @@ use Closure;
 final class ScriptTypeReader
 {
     /**
-     * @var array<string, VueFile>
+     * @var array<string, Option<VueFile>>
      */
     private array $files = [];
 
     /**
-     * @param  Closure(string): string  $codeOf  the code of a file of the project, by its path from the project's folder
+     * @param  Closure(string): Option<string>  $codeOf  the code of a file of the project, by its path from the project's
+     *                                                   folder; none for a file that is not there
      */
     public function __construct(private readonly Closure $codeOf) {}
 
@@ -80,19 +83,19 @@ final class ScriptTypeReader
      */
     public function pathOf(string $name, string $path): string|null
     {
-        $file = $this->file($path);
+        foreach ($this->file($path) as $file) {
+            foreach ($file->imports() as $import) {
+                if (in_array($name, $import->named, true)) {
+                    return $file->targetOf($import->specifier) ?? $import->specifier;
+                }
+            }
 
-        foreach ($file->imports() as $import) {
-            if (in_array($name, $import->named, true)) {
-                return $file->targetOf($import->specifier) ?? $import->specifier;
+            if ($this->bodyOf($name, $file) !== null) {
+                return $path;
             }
         }
 
-        if ($this->bodyOf($name, $file) === null) {
-            return null;
-        }
-
-        return $path;
+        return null;
     }
 
     /**
@@ -105,13 +108,25 @@ final class ScriptTypeReader
         }
 
         $path = $this->pathOf($type->written, $type->path);
-        $written = $path === null ? null : $this->bodyOf($type->written, $this->file($path));
+        $written = $path === null ? null : $this->bodyIn($type->written, $path);
 
         if ($written === null) {
             return null;
         }
 
         return new ScriptType($written, (string) $path);
+    }
+
+    /**
+     * The body of the type of the name the module declares; none when it is not there or declares no such type.
+     */
+    private function bodyIn(string $name, string $path): string|null
+    {
+        foreach ($this->file($path) as $file) {
+            return $this->bodyOf($name, $file);
+        }
+
+        return null;
     }
 
     /**
@@ -137,31 +152,43 @@ final class ScriptTypeReader
     }
 
     /**
+     * The module's file; none when no file holds the module.
+     *
      * @param  string  $path
-     * @return VueFile
+     * @return Option<VueFile>
      */
-    private function file(string $path): VueFile
+    private function file(string $path): Option
     {
-        return $this->files[$path] ??= new VueFile($path, $this->codeAt($path));
+        return $this->files[$path] ??= $this->codeAt($path)->map(self::fileOf($path, ?));
     }
 
     /**
-     * The code of a module, which an import names without its extension.
+     * The module's code as a file.
      */
-    private function codeAt(string $path): string
+    private static function fileOf(string $path, string $code): VueFile
+    {
+        return new VueFile($path, $code);
+    }
+
+    /**
+     * The code of a module, which an import names without its extension: of the first of its possible files that holds
+     * code; none when no file holds the module.
+     *
+     * @param  string  $path
+     * @return Option<string>
+     */
+    private function codeAt(string $path): Option
     {
         foreach ([
-            '',
-            '.ts',
-            '/index.ts',
-        ] as $end) {
-            $code = ($this->codeOf)($path.$end);
-
-            if (Option::fromText($code)->isDefined()) {
-                return $code;
+            $path,
+            "{$path}.ts",
+            "{$path}/index.ts",
+        ] as $candidate) {
+            foreach (($this->codeOf)($candidate)->flatMap(Option::fromText(...)) as $code) {
+                return new Some($code);
             }
         }
 
-        return '';
+        return new None();
     }
 }

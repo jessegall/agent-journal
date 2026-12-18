@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Name;
@@ -68,7 +69,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
             $short = ClassNameText::shortName($interface);
 
             foreach ($tree->files($short) as $file) {
-                if ($file->committedCode() !== $file->code) {
+                if ($file->hasNewCode()) {
                     continue;
                 }
 
@@ -148,7 +149,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
 
         preg_match('/\s+(?:implements|extends)\s+$/', $head, $clause);
 
-        $length = strlen($clause[0] ?? '');
+        $length = Option::fromArraysValue($clause, 0)->map(strlen(...))->getOrElse(0);
 
         return [
             $start - $length,

@@ -596,11 +596,13 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Whether it is narrowed.
+     * Whether a search or a filter other than the enum's first case narrows the list.
      */
     private function isNarrowed(): bool
     {
-        return Option::fromText($this->searchWords())->isDefined() || Option::fromText($this->filterValue())->isDefined();
+        $narrowingFilter = $this->chosenFilter()->filterNot(self::isFirstCase(...));
+
+        return Option::fromText($this->searchWords())->isDefined() || $narrowingFilter->isDefined();
     }
 
     /**
@@ -844,7 +846,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function choiceOf(ListFilter&BackedEnum $filter): PageLinkData
     {
-        $filterValue = Option::fromValue($filter->value)->filterNot(self::isNoFilter(...))->getOrElse(null);
+        $filterValue = self::isFirstCase($filter) ? null : $filter->value;
 
         $href = $this->layoutRequest->fullUrlWithQuery([
             ListPageRequest::FILTER => $filterValue,
@@ -881,32 +883,24 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The filter of the enum the request chose: its case of value '', or else its first case, when none is chosen.
+     * The filter of the enum the request chose, or its first case when none or no known one is chosen.
      *
      * @param  class-string<ListFilter&BackedEnum>  $type
      * @return ListFilter&BackedEnum
      */
     private function filterIn(string $type): ListFilter&BackedEnum
     {
-        $value = $this->filterValue();
-
-        return $type::tryFrom($value) ?? $type::tryFrom('') ?? $type::cases()[0];
+        return $this->layoutRequest->filterValue()
+            ->flatMap(static fn (string $value): Option => Option::fromValue($type::tryFrom($value)))
+            ->getOrElse($type::cases()[0]);
     }
 
     /**
-     * The filter value the request sends; empty while none is chosen.
+     * Whether the filter is its enum's first case, the one shown while none is chosen, which leaves the list's address.
      */
-    private function filterValue(): string
+    private static function isFirstCase(ListFilter&BackedEnum $filter): bool
     {
-        return $this->layoutRequest->filterValue();
-    }
-
-    /**
-     * Whether a filter value is the empty one, which leaves the list's address.
-     */
-    private static function isNoFilter(int|string $value): bool
-    {
-        return Option::fromText($value)->isEmpty();
+        return $filter::cases()[0] === $filter;
     }
 
     /**

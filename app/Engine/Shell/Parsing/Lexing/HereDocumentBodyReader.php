@@ -116,7 +116,7 @@ final readonly class HereDocumentBodyReader
         }
 
         $range = $cursor->range($body->start, $body->end);
-        $values = $this->doubleQuotes->readInside($range, '');
+        $values = $this->doubleQuotes->readInside($range);
 
         return new Some(Argument::from(['span' => $body, 'values' => $values]));
     }

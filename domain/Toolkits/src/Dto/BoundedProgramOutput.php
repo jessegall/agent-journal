@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 
 /**
  * The end of what a program printed, as plain text of at most a number of lines and bytes, with how much before it was
@@ -22,10 +25,15 @@ final class BoundedProgramOutput extends JournalDto
      */
     private const int BYTE_LIMIT = 16 * 1024;
 
+    /**
+     * @param  int  $droppedBytes
+     * @param  int  $droppedLines
+     * @param  Option<string>  $tail  none when nothing was printed or nothing fits
+     */
     public function __construct(
-        public readonly string $tail,
         public readonly int $droppedBytes,
         public readonly int $droppedLines,
+        public readonly Option $tail = new None(),
     ) {}
 
     /**
@@ -37,8 +45,18 @@ final class BoundedProgramOutput extends JournalDto
         $lines = explode("\n", $text);
         $lastLines = implode("\n", array_slice($lines, -self::LINE_LIMIT));
         $tail = self::lastBytes($lastLines, min(self::BYTE_LIMIT, $bytesLeft));
+        $droppedBytes = strlen($text) - strlen($tail);
+        $droppedLines = substr_count($text, "\n") - substr_count($tail, "\n");
 
-        return new self($tail, strlen($text) - strlen($tail), substr_count($text, "\n") - substr_count($tail, "\n"));
+        return new self($droppedBytes, $droppedLines, Option::fromText($tail));
+    }
+
+    /**
+     * The output of a program that printed nothing.
+     */
+    public static function nothing(): self
+    {
+        return new self(0, 0);
     }
 
     /**
@@ -47,9 +65,9 @@ final class BoundedProgramOutput extends JournalDto
     private static function plainText(string $printed): string
     {
         $scrubbed = mb_scrub($printed, 'UTF-8');
-        $uncoloured = preg_replace('/\e\[[0-9;?]*[A-Za-z]/', '', $scrubbed) ?? $scrubbed;
+        $uncoloured = MatchRemover::remove('/\e\[[0-9;?]*[A-Za-z]/', $scrubbed);
 
-        return preg_replace('/[^\P{C}\n\t]/u', '', $uncoloured) ?? $uncoloured;
+        return MatchRemover::remove('/[^\P{C}\n\t]/u', $uncoloured);
     }
 
     /**
@@ -65,6 +83,6 @@ final class BoundedProgramOutput extends JournalDto
 
         $cut = substr($text, $surplus);
 
-        return preg_replace('/^[\x80-\xBF]+/', '', $cut) ?? $cut;
+        return MatchRemover::remove('/^[\x80-\xBF]+/', $cut);
     }
 }

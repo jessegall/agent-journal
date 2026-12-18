@@ -76,8 +76,8 @@ final class AgentsRootStateTest extends EngineTestCase
         ])->count();
 
         $this->assertSame(2, $converted);
-        $this->assertSame(__('agents.states.held_notices.wake'), $this->wakeOf($actorId)->context);
-        $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context);
+        $this->assertSame(__('agents.states.held_notices.wake'), $this->wakeOf($actorId)->context->getOrElse(''));
+        $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context->getOrElse(''));
     }
 
     public function test_an_answer_with_the_reply_command_to_a_message_already_replied_to_is_told_at_the_next_tool(): void
@@ -100,7 +100,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $told = __('agents.states.root.reply_dropped', ['number' => $question->number]);
 
-        $this->assertStringContainsString($told, $this->toolRequestOf($agent->getKey())->context);
+        $this->assertStringContainsString($told, $this->toolRequestOf($agent->getKey())->context->getOrElse(''));
     }
 
     /**

@@ -53,6 +53,7 @@ final class TerminalCommandMenuTest extends EngineTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnTrue();
 
         $command = implode(' ', ['npm', 'start']);

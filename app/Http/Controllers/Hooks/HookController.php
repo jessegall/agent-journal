@@ -9,6 +9,7 @@ use App\Engine\Bus\DisplayDelivery;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProviderHooksRegistry;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
@@ -57,7 +58,9 @@ final readonly class HookController
         $reply = $hooks->replyOf($call, $response);
 
         if ($isStart) {
-            $this->prepareStart($origin, $hookId, $call, $response, $reply['stdout']);
+            $stdout = Option::fromValue($reply['stdout'] ?? null);
+
+            $this->prepareStart($origin, $hookId, $call, $response, $stdout);
         }
 
         return new JsonResponse($reply);
@@ -74,13 +77,20 @@ final readonly class HookController
     /**
      * Keeps an allowed start with the exact text it was sent and says it was prepared; a refused start keeps nothing,
      * and a failure here never changes the reply.
+     *
+     * @param  RunOrigin  $origin
+     * @param  string  $hookId
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
+     * @param  Option<string>  $stdout
+     * @return void
      */
     private function prepareStart(
         RunOrigin $origin,
         string $hookId,
         HookCall $call,
         HookResponse $response,
-        string $stdout,
+        Option $stdout,
     ): void {
         if ($response->decision->isRefusal()) {
             $this->starts->forget($hookId);
@@ -96,12 +106,18 @@ final readonly class HookController
 
     /**
      * Keeps the start for the rest of the request while its event is sent, and lets go of it after.
+     *
+     * @param  RunOrigin  $origin
+     * @param  string  $hookId
+     * @param  HookCall  $call
+     * @param  Option<string>  $stdout
+     * @return void
      */
     private function announceStart(
         RunOrigin $origin,
         string $hookId,
         HookCall $call,
-        string $stdout,
+        Option $stdout,
     ): void {
         try {
             $this->starts->keep($origin, $hookId, $stdout, $call->isAfterCompaction());

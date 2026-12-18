@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
+use App\Engine\Options\Option;
 use Illuminate\Cache\CacheManager;
 
 /**
@@ -61,11 +62,15 @@ final readonly class TerminalProcessQueue
     }
 
     /**
-     * The end of what the process printed as its waiter last reported it; empty before the first report.
+     * The end of what the process printed as its waiter last reported it; none before the first report, and while it
+     * printed nothing.
+     *
+     * @param  string  $processId
+     * @return Option<string>
      */
-    public function outputOf(string $processId): string
+    public function outputOf(string $processId): Option
     {
-        return (string) $this->cache->get($this->outputKey($processId), '');
+        return Option::fromText($this->cache->get($this->outputKey($processId)));
     }
 
     /**

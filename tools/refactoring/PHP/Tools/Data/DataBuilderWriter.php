@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Data;
 
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
@@ -79,12 +80,14 @@ final class DataBuilderWriter extends CodeGenerator
                     continue;
                 }
 
+                $full = $class->namespacedName->toString();
+
                 $files = [
                     ...$files,
-                    ...$this->filesOf($file, $class, $constructor->params),
+                    ...$this->filesOf($file, $class, $full, $constructor->params),
                 ];
 
-                self::useBuilderTrait($file, $class);
+                self::useBuilderTrait($file, $class, $full);
             }
         }
 
@@ -96,12 +99,12 @@ final class DataBuilderWriter extends CodeGenerator
      *
      * @param  TreeFile  $file
      * @param  Class_  $class
+     * @param  string  $full  the class's full name
      * @param  array<Param>  $parameters
      * @return array<string, string>
      */
-    private function filesOf(TreeFile $file, Class_ $class, array $parameters): array
+    private function filesOf(TreeFile $file, Class_ $class, string $full, array $parameters): array
     {
-        $full = $class->namespacedName?->toString() ?? '';
         $short = ClassNameText::shortName($full);
         $namespace = ClassNameText::namespaceOf($full).'\\'.self::FOLDER;
         $folder = dirname($file->path).'/'.self::FOLDER;
@@ -118,7 +121,12 @@ final class DataBuilderWriter extends CodeGenerator
         $required = [];
 
         foreach ($parameters as $parameter) {
-            $name = is_string($parameter->var->name ?? null) ? $parameter->var->name : '';
+            $name = $parameter->var->name ?? null;
+
+            if (! is_string($name)) {
+                continue;
+            }
+
             $type = self::typeCode($parameter->type, $imports);
             $documentType = self::isCollection($parameter) ? 'array<mixed>' : ($documentTypes[$name] ?? null);
 
@@ -224,19 +232,27 @@ final class DataBuilderWriter extends CodeGenerator
     private static function setterCode(string $name, string $type, string|null $documentType, TreeFile $file, array &$imports): string
     {
         $words = Str::lower(Str::headline($name));
-        $tag = '';
         $isNullable = str_starts_with($type, '?') || in_array('null', explode(' | ', $type), true);
-        $default = $isNullable ? ' = null' : '';
+        $parameterCode = "{$type} \${$name}";
+
+        if ($isNullable) {
+            $parameterCode = "{$parameterCode} = null";
+        }
+
+        $pieces = [
+            "    /**\n     * The builder with the {$words} set.\n",
+        ];
 
         if ($documentType !== null) {
             self::importDocumentWords($documentType, $file, $imports);
 
-            $tag = "     *\n     * @param  {$documentType}  \${$name}\n     * @return self\n";
+            $pieces[] = "     *\n     * @param  {$documentType}  \${$name}\n     * @return self\n";
         }
 
-        return "    /**\n     * The builder with the {$words} set.\n{$tag}     */\n"
-            ."    public function {$name}({$type} \${$name}{$default}): self\n    {\n"
+        $pieces[] = "     */\n    public function {$name}({$parameterCode}): self\n    {\n"
             ."        return \$this->with('{$name}', \${$name});\n    }\n";
+
+        return implode($pieces);
     }
 
     /**
@@ -250,11 +266,28 @@ final class DataBuilderWriter extends CodeGenerator
     {
         preg_match_all('/(?<![\\\\\w$])([A-Z][A-Za-z0-9_]*)\b/', $documentType, $words);
 
-        $namespace = $file->namespaceNode()?->name?->toString() ?? '';
+        $namespace = $file->namespaceName();
 
         foreach ($words[1] as $word) {
-            $imports[] = $file->imports()[strtolower($word)] ?? "{$namespace}\\{$word}";
+            $imports[] = $file->imports()[strtolower($word)] ?? self::besideClassOf($namespace, $word);
         }
+    }
+
+    /**
+     * The full name of a class of the word that stands in the namespace, or in none.
+     *
+     * @param  Option<string>  $namespace
+     * @param  string  $word
+     * @return string
+     */
+    private static function besideClassOf(Option $namespace, string $word): string
+    {
+        $pieces = [
+            ...$namespace,
+            $word,
+        ];
+
+        return implode('\\', $pieces);
     }
 
     /**
@@ -331,9 +364,10 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * Has the class use its builder trait.
      */
-    private static function useBuilderTrait(TreeFile $file, Class_ $class): void
+    private static function useBuilderTrait(TreeFile $file, Class_ $class, string $full): void
     {
-        $short = ($class->name?->toString() ?? '').'Builder';
+        $shortName = ClassNameText::shortName($full);
+        $short = "{$shortName}Builder";
 
         foreach ($class->getTraitUses() as $use) {
             foreach ($use->traits as $trait) {
@@ -343,7 +377,7 @@ final class DataBuilderWriter extends CodeGenerator
             }
         }
 
-        $namespace = ClassNameText::namespaceOf($class->namespacedName?->toString() ?? '');
+        $namespace = ClassNameText::namespaceOf($full);
 
         $file->import("{$namespace}\\".self::FOLDER."\\{$short}");
 

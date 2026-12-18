@@ -367,8 +367,8 @@ readonly usageBar?: UsageData,
 export type ScriptNameData = {
 readonly name: string,
 readonly key: string,
-readonly valuesName: string,
 readonly values: ScriptValueData[],
+readonly valuesName: string | null,
 };
 export type ScriptPanelPageLayout = {
 reader?: RecordReaderData,
@@ -429,12 +429,28 @@ readonly id: string,
 readonly actorId: string,
 readonly name: string,
 readonly source: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly missing: string[],
+readonly bindingType: string | null,
+readonly bindingId: string | null,
+readonly newestRevision: ScriptRevisionResource | null,
+readonly newestRevisions: ScriptRevisionResource[],
+readonly newestTestRuns: ScriptTestRunResource[],
+readonly revisions: ScriptRevisionResource[],
+readonly storeValues: ScriptStoreValueResource[],
+readonly testRuns: ScriptTestRunResource[],
 };
 export type ScriptRevisionResource = {
 readonly id: string,
 readonly scriptId: string,
+readonly actorId: string,
 readonly number: number,
 readonly source: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly compiled: CompiledScriptData | null,
+readonly root: ScriptResource | null,
 };
 export type ScriptStoreItemData = {
 readonly key: string,
@@ -473,7 +489,11 @@ export type ScriptStoreValueResource = {
 readonly id: string,
 readonly name: string,
 readonly value: StoreValueData,
+readonly createdAt: string,
 readonly updatedAt: string,
+readonly scriptId: string | null,
+readonly actorId: string | null,
+readonly script: ScriptResource | null,
 };
 export type ScriptTestCaseData = {
 readonly trigger: string,
@@ -520,10 +540,10 @@ readonly runId: string,
 readonly title: string,
 readonly line: string,
 readonly passedLabel: string,
-readonly failedLabel: string,
 readonly runs: ScriptTestRunOptionData[],
 readonly items: ScriptTestItemData[],
 readonly repeatHref: string,
+readonly failedLabel: string | null,
 };
 export type ScriptTestResultData = {
 readonly case: ScriptTestCaseData,
@@ -542,21 +562,26 @@ export type ScriptTestRunResource = {
 passed: number,
 readonly id: string,
 readonly scriptId: string,
+readonly actorId: string,
 readonly number: number,
+readonly source: string,
 readonly results: ScriptTestResultData[],
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: ScriptResource | null,
 };
 export type ScriptValueData = {
 readonly name: string,
 readonly type: string,
-readonly help: string,
+readonly help: string | null,
 };
 export type ScriptVersionData = {
 readonly number: number,
 readonly savedBy: string,
 readonly savedAt: string | null,
 readonly source: string,
-readonly sourceBefore: string,
 readonly isCurrent: boolean,
+readonly sourceBefore: string | null,
 };
 export type ScriptVersionsPage = {
 versions?: ScriptVersionsPanelData,

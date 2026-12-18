@@ -17,7 +17,7 @@ final readonly class PreparedStart
     /**
      * @param  RunOrigin  $origin
      * @param  string  $hookId
-     * @param  string  $hook  the reply's text exactly as it was sent
+     * @param  Option<string>  $hook  the reply's text exactly as it was sent; none when it held nothing
      * @param  Option<string>  $file  the instruction file in use; none for an agent without one
      * @param  bool  $isFileRead  whether the instruction file could be read when the call came in
      * @param  bool  $isAfterCompaction
@@ -25,7 +25,7 @@ final readonly class PreparedStart
     public function __construct(
         public RunOrigin $origin,
         public string $hookId,
-        public string $hook,
+        public Option $hook,
         public bool $isFileRead,
         public bool $isAfterCompaction,
         public Option $file = new None(),
@@ -34,12 +34,12 @@ final readonly class PreparedStart
     /**
      * What a conversation keeps of the start for its dialog: the texts, and whether they could not be read.
      *
-     * @return array{hook: string, file: string|null, unavailable: bool}
+     * @return array{hook: string|null, file: string|null, unavailable: bool}
      */
     public function snapshot(): array
     {
         return [
-            'hook' => $this->hook,
+            'hook' => $this->hook->getOrElse(null),
             'file' => $this->file->getOrElse(null),
             'unavailable' => ! $this->isFileRead,
         ];

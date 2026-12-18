@@ -11,22 +11,34 @@ use Override;
  * The dialog that moves files between the linked machine and the journal in the direction it opens for: the command to
  * run there, and the files it would move.
  */
-final readonly class TransferDialog extends ProjectPageDialog
+final readonly class TransferDialog extends ProjectComponentDialog
 {
     /**
-     * The name.
+     * {@inheritDoc}
      */
-    protected const string NAME = 'projects.transfer.';
+    #[Override]
+    protected static function namePrefix(): string
+    {
+        return 'projects.transfer.';
+    }
 
     /**
-     * The component.
+     * {@inheritDoc}
      */
-    protected const string COMPONENT = 'components/transfer/TransferDialog';
+    #[Override]
+    protected static function component(): string
+    {
+        return 'components/transfer/TransferDialog';
+    }
 
     /**
-     * The value.
+     * {@inheritDoc}
      */
-    protected const string VALUE = 'direction';
+    #[Override]
+    protected static function valueName(): string
+    {
+        return 'direction';
+    }
 
     /**
      * {@inheritDoc}

@@ -120,7 +120,16 @@ final readonly class OperandParser
      */
     private function refuseFollowingWord(ParseCursor $cursor): void
     {
-        $word = $cursor->text();
+        foreach ($cursor->text() as $word) {
+            $this->refuseLaterWord($cursor, $word);
+        }
+    }
+
+    /**
+     * Refuses the word when it is a later word of a condition, naming the words that stand before it.
+     */
+    private function refuseLaterWord(ParseCursor $cursor, string $word): void
+    {
         $before = [];
 
         foreach ($this->registry->conditions() as $condition) {

@@ -86,15 +86,22 @@ final class LongConditionBreaker extends RefactorTool
             return;
         }
 
-        $rewritten = '';
+        $pieces = [];
 
         foreach ($tokens as $index => $token) {
             if (isset($breaks[$index])) {
-                $rewritten = rtrim($rewritten, ' ')."\n".$breaks[$index];
+                $written = implode($pieces);
+                $pieces = [
+                    rtrim($written, ' '),
+                    "\n",
+                    $breaks[$index],
+                ];
             }
 
-            $rewritten .= $token->text;
+            $pieces[] = $token->text;
         }
+
+        $rewritten = implode($pieces);
 
         $file->rewriteText($rewritten);
     }

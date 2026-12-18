@@ -9,6 +9,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use Domain\Scripts\Data\ScriptStorePanelData;
 use Domain\Scripts\Events\ScriptEvent;
+use Domain\Scripts\Events\ScriptStoreValueEvent;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Resolvers\ScriptStorePanelDataResolver;
 use Inertia\LiveProp;
@@ -24,7 +25,10 @@ final class ScriptStorePage extends ScriptPanelPageLayout
     /**
      * @var LiveProp|ScriptStorePanelData
      */
-    #[DataResolver(ScriptStorePanelDataResolver::class, reloadSignals: [ScriptEvent::class])]
+    #[DataResolver(ScriptStorePanelDataResolver::class, reloadSignals: [
+        ScriptEvent::class,
+        ScriptStoreValueEvent::class,
+    ])]
     public LiveProp|ScriptStorePanelData $store;
 
     #[Override]

@@ -109,7 +109,7 @@ final class RestoreBackupIntoVolumeTest extends EngineTestCase
         $ended = Project::query()->findOrFail($project->id)->getOperation($operation->id);
 
         $this->assertSame(StorageOperationStatus::Failed, $ended->status);
-        $this->assertSame(ProjectRefused::backupDamaged()->getMessage(), $ended->outcome);
+        $this->assertSame(ProjectRefused::backupDamaged()->getMessage(), $ended->outcome->get());
     }
 
     public function test_a_backup_whose_key_cannot_be_read_is_not_restored(): void
@@ -131,7 +131,7 @@ final class RestoreBackupIntoVolumeTest extends EngineTestCase
         $ended = Project::query()->findOrFail($project->id)->getOperation($operation->id);
 
         $this->assertSame(StorageOperationStatus::Failed, $ended->status);
-        $this->assertSame(__('projects.refused.restore_key_missing'), $ended->outcome);
+        $this->assertSame(__('projects.refused.restore_key_missing'), $ended->outcome->get());
         $this->assertCount($startedBefore, $docker->startedContainers);
     }
 

@@ -98,7 +98,6 @@ final class UndockItemsTest extends EngineTestCase
         $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
         $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
-            'output' => '',
             'exitCode' => 0,
         ])));
 
@@ -115,7 +114,6 @@ final class UndockItemsTest extends EngineTestCase
         $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
         $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
-            'output' => '',
             'exitCode' => 2,
         ])));
 

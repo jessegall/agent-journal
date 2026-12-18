@@ -26,9 +26,13 @@ interface ProcessLauncher
     public function start(ProcessStartOptions $start): bool;
 
     /**
-     * The end of what the process printed so far; empty when it printed nothing.
+     * The end of what the process printed so far; none when it printed nothing.
+     *
+     * @param  string  $actorId
+     * @param  string  $processId
+     * @return Option<string>
      */
-    public function outputOf(string $actorId, string $processId): string;
+    public function outputOf(string $actorId, string $processId): Option;
 
     /**
      * Ends the process with everything it started; nothing when it runs no more.

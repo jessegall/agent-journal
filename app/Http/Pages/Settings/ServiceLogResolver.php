@@ -6,6 +6,9 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\LogLineData;
@@ -45,10 +48,7 @@ final readonly class ServiceLogResolver implements PageResolver
     public function resolve(): ServiceLogData
     {
         $container = $this->request->container();
-        $text = $this->logOf($container);
-        $allLines = explode("\n", $text);
-        $filled = array_filter($allLines);
-        $lines = array_values($filled);
+        $lines = $this->logOf($container)->map(self::printedLinesOf(...))->getOrElse([]);
         $cutNote = __('core.pages.settings.services.cut_note', ['count' => self::LINE_LIMIT]);
         $isCut = count($lines) >= self::LINE_LIMIT;
 
@@ -60,30 +60,48 @@ final readonly class ServiceLogResolver implements PageResolver
     }
 
     /**
-     * The container's last lines: from the agent daemon for one of its containers, else as the updater wrote them.
+     * The container's last lines: from the agent daemon for one of its containers, else as the updater wrote them;
+     * none when there is no log.
+     *
+     * @param  string  $container
+     * @return Option<string>
      */
-    private function logOf(string $container): string
+    private function logOf(string $container): Option
     {
         if ($this->request->isAgentContainer()) {
             return $this->agentLogOf($container);
         }
 
-        return $this->folder->logOf($container)->getOrElse('');
+        return $this->folder->logOf($container);
     }
 
     /**
-     * The last lines of one of the agent daemon's containers; empty for one that only checks an image, as the build that
+     * The last lines of one of the agent daemon's containers; none for one that only checks an image, as the build that
      * started it shows what it printed.
+     *
+     * @param  string  $container
+     * @return Option<string>
      */
-    private function agentLogOf(string $container): string
+    private function agentLogOf(string $container): Option
     {
         $inspection = $this->docker->inspectNamed($container);
 
         if ($inspection?->hasLabel(ContainerStart::PROBE_LABEL, 'yes') === true) {
-            return '';
+            return None::create();
         }
 
-        return $this->docker->recentLogsOf($container, self::LINE_LIMIT);
+        return new Some($this->docker->recentLogsOf($container, self::LINE_LIMIT));
+    }
+
+    /**
+     * The lines of a log that hold anything, in order.
+     *
+     * @param  string  $text
+     * @return list<string>
+     */
+    private static function printedLinesOf(string $text): array
+    {
+        return array_values(array_filter(explode("\n", $text)));
     }
 
     /**

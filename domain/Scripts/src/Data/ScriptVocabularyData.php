@@ -110,7 +110,6 @@ final class ScriptVocabularyData extends JournalData
         return ScriptNameData::from([
             'name' => $registered->name(),
             'key' => $registered->key(),
-            'valuesName' => '',
             'values' => ScriptValueData::collect($values),
         ]);
     }

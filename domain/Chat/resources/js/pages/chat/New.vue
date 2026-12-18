@@ -93,7 +93,7 @@ const localWays = computed(() =>
     })),
 );
 
-const chosenName = computed(() => props.form.chatNames.find((name) => name.project === values.project));
+const chosenName = computed(() => props.form.chatNames.find((name) => (name.project ?? "") === values.project));
 const isProjectChosen = computed(() => chosenProjectValue.value !== null && !isPickingProject.value);
 const isWorkspaceShown = computed(() => isProjectChosen.value && values.project !== "" && !startCommand.value);
 const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
@@ -130,7 +130,7 @@ function workspaceItemOf(option: CreationOptionData) {
 }
 
 function chatNameOf(project: string): string {
-    return props.form.chatNames.find((name) => name.project === project)?.name ?? "";
+    return props.form.chatNames.find((name) => (name.project ?? "") === project)?.name ?? "";
 }
 
 function chooseProject(value: string): void {

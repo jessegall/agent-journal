@@ -28,18 +28,10 @@ final class CreateChatMarkData extends JournalData
         public readonly ChatMarkType $type,
         #[Trimmed]
         #[Max(200)]
-        public readonly string $subject = '',
+        public readonly string $subject,
         public readonly Icon|Optional $icon = new Optional(),
         public readonly array|Optional $details = new Optional(),
     ) {}
-
-    /**
-     * The value with only its type given.
-     */
-    public static function fromChatMarkType(ChatMarkType $type): self
-    {
-        return self::from(['type' => $type]);
-    }
 
     /**
      * The mark of the dockable's record.

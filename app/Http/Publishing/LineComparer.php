@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Publishing;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -13,9 +14,13 @@ use App\Engine\Options\Option;
 final readonly class LineComparer
 {
     /**
-     * The changed lines, the removed ones first.
+     * The changed lines, the removed ones first; a text that is none has no lines.
+     *
+     * @param  Option<string>  $before
+     * @param  Option<string>  $after
+     * @return string
      */
-    public static function changedLines(string $before, string $after): string
+    public static function changedLines(Option $before = new None(), Option $after = new None()): string
     {
         $beforeLines = self::linesOf($before);
         $afterLines = self::linesOf($after);
@@ -28,17 +33,15 @@ final readonly class LineComparer
     }
 
     /**
-     * The text's lines; none for an empty text.
+     * The text's lines; none for no text or an empty one.
      *
-     * @param  string  $text
+     * @param  Option<string>  $text
      * @return list<string>
      */
-    private static function linesOf(string $text): array
+    private static function linesOf(Option $text = new None()): array
     {
-        if (Option::fromText($text)->isEmpty()) {
-            return [];
-        }
-
-        return explode("\n", $text);
+        return $text->flatMap(Option::fromText(...))
+            ->map(explode("\n", ?))
+            ->getOrElse([]);
     }
 }

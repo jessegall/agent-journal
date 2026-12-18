@@ -34,7 +34,7 @@ final readonly class VueFileRewriter
         $code = $file->code;
 
         foreach ($edits as $edit) {
-            $code = substr_replace($code, $edit->text, $edit->start, $edit->end - $edit->start);
+            $code = $edit->appliedTo($code);
         }
 
         foreach ($candidates as $name) {
@@ -60,7 +60,7 @@ final readonly class VueFileRewriter
         }
 
         $statement = substr($file->code, $import->start, $import->end - $import->start);
-        $rest = substr_replace($file->code, '', $import->start, $import->end - $import->start);
+        $rest = substr($file->code, 0, $import->start).substr($file->code, $import->end);
         $isUsed = preg_match("/\\b{$name}\\b/", MatchRemover::remove(self::COMMENT, $rest)) === 1;
 
         if ($isUsed) {

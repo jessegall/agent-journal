@@ -12,7 +12,7 @@ import { translate } from "@shared/translate";
 
 defineProps<{
     name: string;
-    href: string;
+    href: string | null;
     isFirst: boolean;
     isLast: boolean;
 }>();

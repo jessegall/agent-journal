@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
@@ -91,7 +94,9 @@ final class ObjectParameterWriter extends RefactorTool
         $reads = [];
 
         foreach ($positions as $position) {
-            $reads[self::nameOf($method->params[$position])] = $calls[0]->getArgs()[$position]->value;
+            foreach (self::nameOf($method->params[$position]) as $parameterName) {
+                $reads[$parameterName] = $calls[0]->getArgs()[$position]->value;
+            }
         }
 
         self::readPropertiesIn($method, $reads, $name);
@@ -128,15 +133,18 @@ final class ObjectParameterWriter extends RefactorTool
     }
 
     /**
-     * The parameter's name without its dollar sign.
+     * The parameter's name without its dollar sign; none for a name the code works out.
+     *
+     * @param  Param  $parameter
+     * @return Option<string>
      */
-    private static function nameOf(Param $parameter): string
+    private static function nameOf(Param $parameter): Option
     {
         if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
-            return $parameter->var->name;
+            return new Some($parameter->var->name);
         }
 
-        return '';
+        return new None();
     }
 
     /**

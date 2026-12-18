@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Domain\Integrations\Models\IntegrationAccount;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -47,11 +48,11 @@ final class GithubCommandData extends JournalData
     }
 
     /**
-     * @param  string  $command  the command that sends the GitHub CLI's token to the journal
+     * @param  Option<string>  $command  the command that sends the GitHub CLI's token to the journal; none once it is spent
      * @param  string  $expiresAt  when the command stops working, as an ISO 8601 time
      */
     public function __construct(
-        public readonly string $command,
+        public readonly Option $command,
         public readonly string $expiresAt,
     ) {}
 
@@ -60,10 +61,9 @@ final class GithubCommandData extends JournalData
      */
     public static function fromIntegrationAccount(IntegrationAccount $account): self
     {
-        $command = $account->connect_command->getOrElse('');
         $expiresAt = $account->code_expires_at->toIso8601String();
 
-        return new self($command, $expiresAt);
+        return new self($account->connect_command, $expiresAt);
     }
 
     /**

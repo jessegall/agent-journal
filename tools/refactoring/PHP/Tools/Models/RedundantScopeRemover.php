@@ -110,19 +110,21 @@ final class RedundantScopeRemover extends RefactorTool
      */
     private function replaceCall(TreeFile $file, MethodCall $call, array $scopes): void
     {
-        $name = $call->name instanceof Identifier ? $call->name->name : '';
-
-        if (! isset($scopes[$name])) {
+        if (! $call->name instanceof Identifier || ! isset($scopes[$call->name->name])) {
             return;
         }
 
-        $builderMethod = $scopes[$name];
+        $builderMethod = $scopes[$call->name->name];
         $read = $call->getAttribute('parent');
-        $readName = $read instanceof MethodCall && $read->name instanceof Identifier ? $read->name->name : '';
-        $isFoldedRead = $builderMethod === 'whereKey' && isset(self::FIND_READS[$readName]) && $read->args === [];
+
+        $isFoldedRead = $builderMethod === 'whereKey'
+            && $read instanceof MethodCall
+            && $read->name instanceof Identifier
+            && isset(self::FIND_READS[$read->name->name])
+            && $read->args === [];
 
         if ($isFoldedRead) {
-            $find = new MethodCall($call->var, self::FIND_READS[$readName], $call->args);
+            $find = new MethodCall($call->var, self::FIND_READS[$read->name->name], $call->args);
 
             $file->replace($read, $find);
 
@@ -143,10 +145,8 @@ final class RedundantScopeRemover extends RefactorTool
      */
     private function renameStaticCall(TreeFile $file, StaticCall $call, array $scopes): void
     {
-        $name = $call->name instanceof Identifier ? $call->name->name : '';
-
-        if (isset($scopes[$name])) {
-            $call->name = new Identifier($scopes[$name]);
+        if ($call->name instanceof Identifier && isset($scopes[$call->name->name])) {
+            $call->name = new Identifier($scopes[$call->name->name]);
 
             $file->markChanged();
         }

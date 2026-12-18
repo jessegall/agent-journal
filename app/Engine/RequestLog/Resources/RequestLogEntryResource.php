@@ -16,6 +16,14 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class RequestLogEntryResource extends JournalResource
 {
+    /**
+     * @param  string  $id
+     * @param  string  $method
+     * @param  string  $path
+     * @param  int  $status
+     * @param  int  $durationMs
+     * @param  CarbonImmutable  $createdAt
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,

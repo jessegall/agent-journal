@@ -11,7 +11,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
-export type SkillListFilter = '' | 'required';
+export type SkillListFilter = 'all' | 'required';
 export type SkillListItemData = {
 readonly key: string,
 readonly label: string,
@@ -51,6 +51,8 @@ export type SkillReaderResource = {
 readonly id: string,
 readonly skillId: string,
 readonly actorId: string,
+readonly readAt: string,
+readonly root: SkillResource | null,
 };
 export type SkillReading = {
 readonly id: string,
@@ -63,10 +65,15 @@ readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly name: string,
-readonly folderName: string,
 readonly description: string,
 readonly body: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly isRequired: boolean,
+readonly folderName: string,
+readonly textDigest: string | null,
+readonly textActorId: string | null,
+readonly readers: SkillReaderResource[],
 };
 export type SkillShowPage = {
 reader?: RecordReaderData,

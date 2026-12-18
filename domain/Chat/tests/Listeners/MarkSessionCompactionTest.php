@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Options\None;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\PreparedStartRegistry;
@@ -63,7 +64,7 @@ final class MarkSessionCompactionTest extends EngineTestCase
         $run = $this->workInRun($this->current()->actor(), $chatId);
         $origin = RunOrigin::of($run);
 
-        $this->app->make(PreparedStartRegistry::class)->keep($origin, self::HOOK_ID, '', $isAfterCompaction);
+        $this->app->make(PreparedStartRegistry::class)->keep($origin, self::HOOK_ID, None::create(), $isAfterCompaction);
 
         return $origin;
     }

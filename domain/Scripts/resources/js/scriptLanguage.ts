@@ -118,7 +118,7 @@ function openingOf(source: string, vocabulary: ScriptVocabulary): Opening | unde
 }
 
 function valueOption(value: ScriptValueData, apply?: string): Completion {
-    return { label: value.name, detail: value.type, info: value.help, type: "property", apply };
+    return { label: value.name, detail: value.type, info: value.help ?? undefined, type: "property", apply };
 }
 
 function nameOptions(names: ScriptNameData[]): Completion[] {

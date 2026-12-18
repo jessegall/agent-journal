@@ -81,7 +81,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $continueAddress = route('terminals.chats.continue', $chat->id);
         $response = $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->assertOk();
 
-        $this->assertSame('', $response->json('values.skipFlag'));
+        $this->assertNull($response->json('values.skipFlag'));
     }
 
     public function test_a_model_changed_while_the_program_ran_is_used_when_the_chat_goes_on(): void

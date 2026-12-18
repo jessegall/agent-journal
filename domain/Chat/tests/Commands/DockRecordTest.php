@@ -118,7 +118,6 @@ final class DockRecordTest extends EngineTestCase
         $this->travel(4)->seconds();
 
         $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
-            'output' => '',
             'exitCode' => 0,
         ])));
 

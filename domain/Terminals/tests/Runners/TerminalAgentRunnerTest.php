@@ -69,8 +69,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
 
         $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
-        $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context;
-        $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context;
+        $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
+        $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($chat->inbox_id, $agent));
         $this->assertSame(1, DriverRun::query()->count());
@@ -106,7 +106,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
         $call = new HookCall('UserPromptSubmit', '', ['prompt' => __('agents.states.held_notices.wake')], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
-        $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context;
+        $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
         $this->assertStringContainsString($message->body, $context);
     }
@@ -142,8 +142,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
         $call = new HookCall('UserPromptSubmit', '', ['prompt' => __('agents.states.held_notices.wake')], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
-        $context = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context);
-        $again = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context);
+        $context = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse(''));
+        $again = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse(''));
 
         $this->assertStringContainsString($message->body, $context);
         $this->assertSame([], $inboxes->unreadMessageIdsOf($chat->inbox_id, $agent));
@@ -183,7 +183,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->asActor($agent, fn () => $inboxes->readMessages($chat->inbox_id, [$message->id]));
 
         $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'Go on.'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
-        $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context;
+        $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
         $this->assertStringNotContainsString($message->body, $context);
     }
@@ -193,7 +193,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $run = $this->startedChat();
         $call = new HookCall('SessionStart', '', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
-        $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context;
+        $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
@@ -214,7 +214,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->dispatch(new ListenHookCommand($run->actorId, $sessionCall));
 
-        $unchanged = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
+        $unchanged = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context->getOrElse('');
 
         $this->dispatch(new CreateUserInstructionCommand(CreateUserInstructionData::from([
             'name' => 'Deploy',
@@ -226,8 +226,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->app->call([new InstallAgentPublication($run->actorId, 2), 'handle']);
 
         $newerText = $this->app->make(InstructionComposer::class)->textFor($agent);
-        $published = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
-        $again = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
+        $published = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context->getOrElse('');
+        $again = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context->getOrElse('');
 
         $this->assertStringNotContainsString($newerText, $unchanged);
         $this->assertStringContainsString($newerText, $published);

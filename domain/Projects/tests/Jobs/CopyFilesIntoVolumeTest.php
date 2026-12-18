@@ -75,7 +75,7 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
         $operation = Project::query()->findOrFail($project->id)->getOperation($copied->id);
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
-        $this->assertSame(ProjectRefused::copyFailed()->getMessage(), $operation->outcome);
+        $this->assertSame(ProjectRefused::copyFailed()->getMessage(), $operation->outcome->get());
         $this->assertSame(StorageType::Folder, $project->getStorage($folder->id)->type);
         $this->assertSame('/projects/atlas', $project->getStorage($folder->id)->location);
     }

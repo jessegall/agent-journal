@@ -11,6 +11,7 @@ use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
+use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -54,6 +55,8 @@ final class InstallStepData extends JournalData implements EntryDefinition
      * @param  string  $platform
      * @param  list<ArchiveFileData>  $programs
      * @return self
+     *
+     * @throws ArchiveRefused
      */
     public static function ofArchive(string $key, string $url, string $sha256, string $platform, array $programs): self
     {
@@ -65,7 +68,7 @@ final class InstallStepData extends JournalData implements EntryDefinition
 
             $files[] = [
                 'member' => $program->member,
-                'sha256' => $program->sha256,
+                'sha256' => $program->sha256->getOrThrow(ArchiveRefused::notChecked()),
                 'command' => $program->command,
             ];
         }

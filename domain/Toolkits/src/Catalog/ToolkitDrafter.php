@@ -261,7 +261,7 @@ final readonly class ToolkitDrafter
      */
     public function freeKeyFor(string $name): string
     {
-        $slug = Str::slug(Str::limit($name, self::KEY_LENGTH, '')) ?: self::UNNAMED_KEY;
+        $slug = Str::slug(Str::substr($name, 0, self::KEY_LENGTH)) ?: self::UNNAMED_KEY;
         $startsWithLetter = preg_match('/^[a-z]/', $slug) === 1;
         $plain = $startsWithLetter ? $slug : "toolkit-{$slug}";
         $key = $plain;

@@ -109,8 +109,8 @@ final readonly class ServicesDataResolver implements PageResolver
             'health' => $container->health,
             'startedAt' => $container->startedAt,
             'restarts' => $container->restarts,
-            'cpu' => $usage->map(static fn (ContainerUsage $found): string => $found->cpu)->getOrElse(''),
-            'memory' => $usage->map(static fn (ContainerUsage $found): string => $found->memory)->getOrElse(''),
+            'cpu' => $usage->map(static fn (ContainerUsage $found): string => $found->cpu),
+            'memory' => $usage->map(static fn (ContainerUsage $found): string => $found->memory),
             'logHref' => route('settings.services.log', ['container' => $container->name]),
         ]);
     }
@@ -155,11 +155,14 @@ final readonly class ServicesDataResolver implements PageResolver
     }
 
     /**
-     * The name of the agent whose program the container runs; empty for a container of no agent.
+     * The name of the agent whose program the container runs; none for a container of no agent.
+     *
+     * @param  ContainerSummary  $container
+     * @return Option<string>
      */
-    private function ownerOf(ContainerSummary $container): string
+    private function ownerOf(ContainerSummary $container): Option
     {
-        return $container->actorId()->map($this->names->nameOf(...))->getOrElse('');
+        return $container->actorId()->map($this->names->nameOf(...));
     }
 
     /**
@@ -178,25 +181,38 @@ final readonly class ServicesDataResolver implements PageResolver
     }
 
     /**
-     * What the service of the journal does; empty for a service the journal does not know.
+     * What the service of the journal does; none for a service the journal does not know.
+     *
+     * @param  string  $service
+     * @return Option<string>
      */
-    private static function roleOf(string $service): string
+    private static function roleOf(string $service): Option
     {
-        return match ($service) {
-            'app' => __('core.pages.settings.services.roles.app'),
-            'web' => __('core.pages.settings.services.roles.web'),
-            'reverb' => __('core.pages.settings.services.roles.reverb'),
-            'scheduler' => __('core.pages.settings.services.roles.scheduler'),
-            'queue' => __('core.pages.settings.services.roles.queue'),
-            'turns' => __('core.pages.settings.services.roles.turns'),
-            'images' => __('core.pages.settings.services.roles.images'),
-            'signins' => __('core.pages.settings.services.roles.signins'),
-            'credentials' => __('core.pages.settings.services.roles.credentials'),
-            'postgres' => __('core.pages.settings.services.roles.postgres'),
-            'redis' => __('core.pages.settings.services.roles.redis'),
-            'agent-docker' => __('core.pages.settings.services.roles.agent_docker'),
-            default => '',
+        $key = match ($service) {
+            'app' => 'core.pages.settings.services.roles.app',
+            'web' => 'core.pages.settings.services.roles.web',
+            'reverb' => 'core.pages.settings.services.roles.reverb',
+            'scheduler' => 'core.pages.settings.services.roles.scheduler',
+            'queue' => 'core.pages.settings.services.roles.queue',
+            'turns' => 'core.pages.settings.services.roles.turns',
+            'images' => 'core.pages.settings.services.roles.images',
+            'signins' => 'core.pages.settings.services.roles.signins',
+            'credentials' => 'core.pages.settings.services.roles.credentials',
+            'postgres' => 'core.pages.settings.services.roles.postgres',
+            'redis' => 'core.pages.settings.services.roles.redis',
+            'agent-docker' => 'core.pages.settings.services.roles.agent_docker',
+            default => null,
         };
+
+        return Option::fromValue($key)->map(self::textOf(...));
+    }
+
+    /**
+     * The text of a key in the language files.
+     */
+    private static function textOf(string $key): string
+    {
+        return __($key);
     }
 
     /**

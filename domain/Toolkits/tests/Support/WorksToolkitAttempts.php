@@ -57,7 +57,6 @@ trait WorksToolkitAttempts
             'status' => $status,
             'exitCode' => new Some(0),
             'elapsedMs' => 20,
-            'tail' => '',
             'droppedBytes' => 0,
             'droppedLines' => 0,
         ]));

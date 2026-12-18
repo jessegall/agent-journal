@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
@@ -32,16 +34,18 @@ final class UpdateStorageOperationData extends JournalData
             'state' => [
                 'status' => StorageOperationStatus::Done,
                 'progress' => 1,
-                'outcome' => '',
             ],
             'result' => StorageStepResultData::nothing(),
         ]);
     }
 
     /**
-     * The end of work that failed before its first step was done, with why.
+     * The end of work that failed before its first step was done, with why when it is known.
+     *
+     * @param  Option<string>  $reason
+     * @return self
      */
-    public static function failedWith(string $reason): self
+    public static function failedWith(Option $reason = new None()): self
     {
         return self::from([
             'state' => [

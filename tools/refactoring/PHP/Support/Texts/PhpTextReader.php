@@ -180,18 +180,18 @@ final readonly class PhpTextReader
         $line = $node->getStartLine();
         $reason = $this->reasonToStay($holder, $name, $words);
 
-        if ($reason->isDefined()) {
+        foreach ($reason as $why) {
             if ($isSentence) {
-                return ProjectText::left($words, $path, $line, $reason->get());
+                return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), $why);
             }
 
             return null;
         }
 
-        $isLabel = $this->memberAround($node) === 'label';
+        $isLabel = $this->memberAround($node)->select('label')->isDefined();
 
         if ($isNamedText && ! $isLabel && $this->isCodeWord($words)) {
-            return ProjectText::left($words, $path, $line, 'a single word in small letters, so a name');
+            return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), 'a single word in small letters, so a name');
         }
 
         $isShownWord = $holder instanceof Const_ ? $this->isShown($holder, $words) : $this->isShownArgument($holder, $name, $words);
@@ -234,8 +234,13 @@ final readonly class PhpTextReader
     /**
      * Whether one word with a capital fills a plain text of a value that a page is sent, such as what stands beside a
      * choice; a parameter that says it is a name, a type or a key is left out.
+     *
+     * @param  Node  $holder
+     * @param  Option<string>  $name
+     * @param  string  $words
+     * @return bool
      */
-    private function isShownArgument(Node $holder, string $name, string $words): bool
+    private function isShownArgument(Node $holder, Option $name, string $words): bool
     {
         $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
 
@@ -244,12 +249,18 @@ final readonly class PhpTextReader
         }
 
         $written = CodebaseTree::resolvedNameOf($call->class);
-        $class = in_array($written, ['self', 'static'], true) ? self::classAround($holder) : $written;
+        $isPageValue = self::classWritten($written, $holder)->filter(self::isPageValueClass(...))->isDefined();
 
-        $isPageValue = preg_match('/\\\\Data\\\\\w+Data$/', $class) === 1
+        return $isPageValue && array_intersect(self::wordsOf($name), self::NAMING_WORDS) === [];
+    }
+
+    /**
+     * Whether the class is a value a page is sent.
+     */
+    private static function isPageValueClass(string $class): bool
+    {
+        return preg_match('/\\\\Data\\\\\w+Data$/', $class) === 1
             || array_any(self::ancestorsOf($class), static fn (string $ancestor): bool => $ancestor === JournalData::class);
-
-        return $isPageValue && array_intersect(NameWordSplitter::of($name), self::NAMING_WORDS) === [];
     }
 
     /**
@@ -274,32 +285,38 @@ final readonly class PhpTextReader
      */
     private function isLabelLocal(Node $holder): bool
     {
-        return $holder instanceof Expr\Assign && $this->namesText(TextPhrase::nameOf($holder->var));
+        if (! $holder instanceof Expr\Assign) {
+            return false;
+        }
+
+        $name = TextPhrase::nameOf($holder->var);
+
+        return $this->namesText(new Some($name));
     }
 
     /**
      * Why nobody reads the text; empty when somebody may.
      *
      * @param  Node  $holder
-     * @param  string  $name
+     * @param  Option<string>  $name
      * @param  string  $words
      * @return Option<string>
      */
-    private function reasonToStay(Node $holder, string $name, string $words): Option
+    private function reasonToStay(Node $holder, Option $name, string $words): Option
     {
         $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
-        $callName = $call === null ? '' : strtolower($this->callNameOf($call));
+        $callName = Option::fromValue($call)->flatMap(self::callNameOf(...))->map(strtolower(...));
 
         return match (true) {
-            $callName === '__' => new Some('a key'),
-            $call instanceof Attribute && ! in_array($this->callNameOf($call), self::TEXT_ATTRIBUTES, true) => new Some('a name in an attribute'),
-            in_array($callName, self::LOG_CALLS, true) => new Some('a line of a log'),
+            $callName->select('__')->isDefined() => new Some('a key'),
+            $call instanceof Attribute && ! self::isTextAttribute($call) => new Some('a name in an attribute'),
+            self::isOneOf($callName, self::LOG_CALLS) => new Some('a line of a log'),
             preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s/', $words) === 1 => new Some('a query'),
             preg_match('/^([\/~#]).*\1[a-zA-Z]*$/s', $words) === 1 => new Some('a pattern'),
             preg_match('/^\{[a-z_.]+\}$/', $words) === 1 => new Some('a value the screen fills in'),
-            $this->memberAround($holder) === 'rules' => new Some('a rule for a form'),
-            $this->memberAround($holder) === 'words' => new Some('a word of the script language'),
-            in_array($callName, self::CODE_CALLS, true) => new Some('a value the code compares or looks up'),
+            $this->memberAround($holder)->select('rules')->isDefined() => new Some('a rule for a form'),
+            $this->memberAround($holder)->select('words')->isDefined() => new Some('a word of the script language'),
+            self::isOneOf($callName, self::CODE_CALLS) => new Some('a value the code compares or looks up'),
             preg_match('/^[^\p{Lu}:].*(&&|\$\(|; |\| |>\/)|^[a-z\/.]+ -/su', $words) === 1 => new Some('a command of the shell'),
             preg_match('/^\w+<|^(\*\*\*|#) |\b[a-z]+(_[a-z]+)+ as |[a-z]+[A-Z][a-z]+ as /', $words) === 1 => new Some('a name the code reads'),
             $this->isDeveloperError($holder, $call) => new Some('an error only a developer sees'),
@@ -315,6 +332,37 @@ final readonly class PhpTextReader
     }
 
     /**
+     * Whether the attribute is one whose texts a person reads.
+     */
+    private static function isTextAttribute(Attribute $attribute): bool
+    {
+        return self::isOneOf(self::callNameOf($attribute), self::TEXT_ATTRIBUTES);
+    }
+
+    /**
+     * Whether the name is one of the names.
+     *
+     * @param  Option<string>  $name
+     * @param  list<string>  $names
+     * @return bool
+     */
+    private static function isOneOf(Option $name, array $names): bool
+    {
+        return $name->filter(in_array(?, $names, true))->isDefined();
+    }
+
+    /**
+     * The words of a name; none for a text without a name.
+     *
+     * @param  Option<string>  $name
+     * @return list<string>
+     */
+    private static function wordsOf(Option $name): array
+    {
+        return $name->map(NameWordSplitter::of(...))->getOrElse([]);
+    }
+
+    /**
      * Whether the text is one or more lines of a Dockerfile, its placeholders left out.
      */
     private function isDockerfile(string $words): bool
@@ -326,24 +374,40 @@ final readonly class PhpTextReader
 
     /**
      * Whether the constant or property is named for a shell command or a marker.
+     *
+     * @param  Node  $holder
+     * @param  Option<string>  $name
+     * @return bool
      */
-    private function namesCode(Node $holder, string $name): bool
+    private function namesCode(Node $holder, Option $name): bool
     {
         $isMember = $holder instanceof Const_ || $holder instanceof PropertyItem;
 
-        return $isMember && array_intersect(NameWordSplitter::of($name), self::CODE_NAME_WORDS) !== [];
+        return $isMember && array_intersect(self::wordsOf($name), self::CODE_NAME_WORDS) !== [];
     }
 
     /**
      * Whether the text is the description of an artisan command, which only a developer reads.
+     *
+     * @param  Node  $holder
+     * @param  Option<string>  $name
+     * @return bool
      */
-    private function isArtisanDescription(Node $holder, string $name): bool
+    private function isArtisanDescription(Node $holder, Option $name): bool
     {
-        if (! $holder instanceof PropertyItem || $name !== 'description') {
+        if (! $holder instanceof PropertyItem || $name->select('description')->isEmpty()) {
             return false;
         }
 
-        return array_any(self::ancestorsOf(self::classAround($holder)), static fn (string $ancestor): bool => $ancestor === 'Illuminate\Console\Command');
+        return self::classAround($holder)->filter(self::isArtisanCommand(...))->isDefined();
+    }
+
+    /**
+     * Whether the class is an artisan command.
+     */
+    private static function isArtisanCommand(string $class): bool
+    {
+        return array_any(self::ancestorsOf($class), static fn (string $ancestor): bool => $ancestor === 'Illuminate\Console\Command');
     }
 
     /**
@@ -355,13 +419,8 @@ final readonly class PhpTextReader
             return false;
         }
 
-        $class = CodebaseTree::resolvedNameOf($call->class);
-
-        if (in_array($class, ['self', 'static'], true)) {
-            $class = self::classAround($holder);
-        }
-
-        $ancestors = self::ancestorsOf($class);
+        $written = CodebaseTree::resolvedNameOf($call->class);
+        $ancestors = self::classWritten($written, $holder)->map(self::ancestorsOf(...))->getOrElse([]);
         $isException = array_any($ancestors, static fn (string $ancestor): bool => preg_match('/(Exception|Error)$/', $ancestor) === 1);
 
         return $isException && ! array_any($ancestors, str_ends_with(?, 'Refusal'));
@@ -394,14 +453,20 @@ final readonly class PhpTextReader
 
     /**
      * The key the place of the text gives.
+     *
+     * @param  Node  $node
+     * @param  Option<string>  $name
+     * @return string
      */
-    private function keyOf(Node $node, string $name): string
+    private function keyOf(Node $node, Option $name): string
     {
-        return TextKeyName::ofClass(self::classAround($node), [
-            $this->memberAround($node),
-            $this->fieldAround($node),
-            $name,
-        ]);
+        $members = [
+            ...$this->memberAround($node),
+            ...$this->fieldAround($node),
+            ...$name,
+        ];
+
+        return TextKeyName::ofClass(array_values($members), self::classAround($node));
     }
 
     /**
@@ -433,60 +498,97 @@ final readonly class PhpTextReader
     }
 
     /**
-     * The name the text gets in the code: its key in an array, the parameter it fills, its constant or its method.
+     * The name the text gets in the code: its key in an array, the parameter it fills, its constant or its method; none
+     * when the code gives it none.
+     *
+     * @param  Node  $holder
+     * @return Option<string>
      */
-    private function nameOf(Node $holder): string
+    private function nameOf(Node $holder): Option
     {
         return match (true) {
-            $holder instanceof ArrayItem && $holder->key instanceof Scalar\String_ => $holder->key->value,
-            $holder instanceof Const_, $holder instanceof PropertyItem => $holder->name->toString(),
-            $holder instanceof Param => RelationApiWriter::parameterName($holder),
+            $holder instanceof ArrayItem && $holder->key instanceof Scalar\String_ => new Some($holder->key->value),
+            $holder instanceof Const_, $holder instanceof PropertyItem => new Some($holder->name->toString()),
+            $holder instanceof Param => new Some(RelationApiWriter::parameterName($holder)),
             $holder instanceof Arg => $this->parameterOf($holder),
-            $holder instanceof Expr\Assign => TextPhrase::nameOf($holder->var),
+            $holder instanceof Expr\Assign => new Some(TextPhrase::nameOf($holder->var)),
             default => $this->memberAround($holder),
         };
     }
 
     /**
-     * The parameter an argument fills, or the call itself when the project does not declare it.
+     * The parameter an argument fills, or the call itself when the project does not declare it; none for a call
+     * without a written name.
+     *
+     * @param  Arg  $argument
+     * @return Option<string>
      */
-    private function parameterOf(Arg $argument): string
+    private function parameterOf(Arg $argument): Option
     {
         if ($argument->name !== null) {
-            return $argument->name->toString();
+            return new Some($argument->name->toString());
         }
 
         $call = $argument->getAttribute('parent');
         $position = (int) array_search($argument, $call->args, true);
         $class = $call->class ?? null;
-        $callName = $this->callNameOf($call);
+        $callName = self::callNameOf($call);
 
         if (! $class instanceof Name) {
             return $callName;
         }
 
-        $name = CodebaseTree::resolvedNameOf($class);
-        $type = in_array($name, ['self', 'static'], true) ? self::classAround($call) : $name;
-        $method = $call instanceof Expr\StaticCall ? $callName : '__construct';
+        $written = CodebaseTree::resolvedNameOf($class);
+        $method = $call instanceof Expr\StaticCall ? $callName : new Some('__construct');
+        $parameter = self::classWritten($written, $call)->flatMap(self::parameterAt(?, $position, $method));
 
-        if (! ParsedFile::isLoadable($type) || ! ParsedFile::reflectionOf($type)->hasMethod($method)) {
-            return $callName;
-        }
-
-        $parameters = ParsedFile::reflectionOf($type)->method($method)->parameters();
-
-        if (isset($parameters[$position])) {
-            return $parameters[$position]->name();
-        }
-
-        return $callName;
+        return $parameter->orElse($callName);
     }
 
     /**
-     * @param  Node  $call
-     * @return string
+     * The name of the parameter at the position of the class's method; none when the project does not declare it.
+     *
+     * @param  string  $type
+     * @param  int  $position
+     * @param  Option<string>  $method
+     * @return Option<string>
      */
-    private function callNameOf(Node $call): string
+    private static function parameterAt(string $type, int $position, Option $method = new None()): Option
+    {
+        foreach ($method as $name) {
+            if (ParsedFile::isLoadable($type) && ParsedFile::reflectionOf($type)->hasMethod($name)) {
+                $parameters = ParsedFile::reflectionOf($type)->method($name)->parameters();
+
+                return Option::fromValue($parameters[$position] ?? null)->map(static fn ($parameter): string => $parameter->name());
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * The class a written name stands for: the class around the node for self and static, else the name itself.
+     *
+     * @param  string  $written
+     * @param  Node  $node
+     * @return Option<string>
+     */
+    private static function classWritten(string $written, Node $node): Option
+    {
+        if (in_array($written, ['self', 'static'], true)) {
+            return self::classAround($node);
+        }
+
+        return new Some($written);
+    }
+
+    /**
+     * The name the call is written with; none for a call of a computed name or an anonymous class.
+     *
+     * @param  Node  $call
+     * @return Option<string>
+     */
+    private static function callNameOf(Node $call): Option
     {
         $name = match (true) {
             $call instanceof Expr\New_ => $call->class,
@@ -495,32 +597,39 @@ final readonly class PhpTextReader
         };
 
         return match (true) {
-            $name instanceof Name => $name->getLast(),
-            $name instanceof Identifier => $name->toString(),
-            default => '',
+            $name instanceof Name => new Some($name->getLast()),
+            $name instanceof Identifier => new Some($name->toString()),
+            default => new None(),
         };
     }
 
     /**
-     * The method, constant or property around the node.
+     * The method, constant or property around the node; none for a node outside them.
+     *
+     * @param  Node  $node
+     * @return Option<string>
      */
-    private function memberAround(Node $node): string
+    private function memberAround(Node $node): Option
     {
         while ($node !== null) {
             if ($node instanceof Stmt\ClassMethod || $node instanceof Const_ || $node instanceof PropertyItem) {
-                return $node->name->toString();
+                return new Some($node->name->toString());
             }
 
             $node = $node->getAttribute('parent');
         }
 
-        return '';
+        return new None();
     }
 
     /**
-     * The key of the array the text stands in, past the call that takes it, such as the argument a tool describes.
+     * The key of the array the text stands in, past the call that takes it, such as the argument a tool describes; none
+     * for a text in no keyed array.
+     *
+     * @param  Node  $node
+     * @return Option<string>
      */
-    private function fieldAround(Node $node): string
+    private function fieldAround(Node $node): Option
     {
         $holder = $this->holderOf($node);
 
@@ -529,31 +638,38 @@ final readonly class PhpTextReader
         }
 
         if ($holder instanceof ArrayItem && $holder->key instanceof Scalar\String_) {
-            return $holder->key->value;
+            return new Some($holder->key->value);
         }
 
-        return '';
+        return new None();
     }
 
     /**
-     * The full name of the class around the node.
+     * The full name of the named class around the node; none for a node in no named class.
+     *
+     * @param  Node  $node
+     * @return Option<string>
      */
-    public static function classAround(Node|null $node = null): string
+    public static function classAround(Node $node): Option
     {
-        while ($node !== null && (! $node instanceof Stmt\ClassLike || $node->namespacedName === null)) {
-            $node = $node->getAttribute('parent');
+        $around = $node;
+
+        while ($around !== null && (! $around instanceof Stmt\ClassLike || $around->namespacedName === null)) {
+            $around = $around->getAttribute('parent');
         }
 
-        return $node?->namespacedName->toString() ?? '';
+        return Option::fromValue($around)->map(static fn (Stmt\ClassLike $class): string => $class->namespacedName->toString());
     }
 
     /**
-     * @param  string  $name
+     * Whether the name says the value is a text.
+     *
+     * @param  Option<string>  $name
      * @return bool
      */
-    private function namesText(string $name): bool
+    private function namesText(Option $name): bool
     {
-        return array_intersect(NameWordSplitter::of($name), self::TEXT_WORDS) !== [];
+        return array_intersect(self::wordsOf($name), self::TEXT_WORDS) !== [];
     }
 
     /**

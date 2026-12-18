@@ -439,7 +439,7 @@ final class DockItem extends RootModel
     #[Scope]
     protected function openOfRecord(Builder $query, RecordReference $record): void
     {
-        $query->where('record', $record->toText())->whereNull('closed_at');
+        $query->open()->where('record', $record->toText());
     }
 
     /**
@@ -478,6 +478,6 @@ final class DockItem extends RootModel
     #[Scope]
     protected function openIn(Builder $query, string $inboxId): void
     {
-        $query->where('inbox_id', $inboxId)->whereNull('closed_at');
+        $query->open()->where('inbox_id', $inboxId);
     }
 }

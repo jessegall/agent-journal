@@ -7,6 +7,7 @@ namespace App\Engine\Docker\Support;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Support\Protobuf\ProtobufField;
 use App\Engine\Docker\Support\Protobuf\ProtobufReader;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -111,25 +112,24 @@ final readonly class BuildTrace
      */
     private static function vertexOf(string $bytes): self
     {
-        $name = '';
-        $error = '';
+        $name = None::create();
+        $error = None::create();
         $isCached = false;
         $isStarted = false;
         $isCompleted = false;
 
         foreach (ProtobufReader::fieldsOf($bytes) as $field) {
-            $name = $field->is(self::VERTEX_NAME) ? $field->text() : $name;
-            $error = $field->is(self::VERTEX_ERROR) ? $field->text() : $error;
+            $name = $field->is(self::VERTEX_NAME) ? Option::fromText($field->text()) : $name;
+            $error = $field->is(self::VERTEX_ERROR) ? Option::fromText($field->text()) : $error;
             $isCached = $field->is(self::VERTEX_CACHED) ? $field->isTrue() : $isCached;
             $isStarted = $isStarted || $field->is(self::VERTEX_STARTED);
             $isCompleted = $isCompleted || $field->is(self::VERTEX_COMPLETED);
         }
 
-        $isShown = Option::fromText($name)->isDefined() && ($isCached ? $isCompleted : $isStarted && ! $isCompleted);
-        $texts = $isShown ? ["{$name}\n"] : [];
-        $errors = Option::fromText($error)->isEmpty() ? [] : [$error];
+        $isShown = $name->isDefined() && ($isCached ? $isCompleted : $isStarted && ! $isCompleted);
+        $texts = $isShown ? [$name->get()."\n"] : [];
 
-        return new self($texts, $errors);
+        return new self($texts, iterator_to_array($error, false));
     }
 
     /**

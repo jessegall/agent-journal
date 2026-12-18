@@ -84,11 +84,11 @@ final readonly class StartMenuReader
      * The start screen of the project with the notice of that name on top, such as the chat that was not registered or the
      * choices that changed.
      */
-    public function noticedMenuOf(Project $project, StartSelection $selection, string $notice): StartMenu
+    public function noticedMenuOf(Project $project, StartSelection $selection, StartNotice $notice): StartMenu
     {
-        $shown = StartNotice::from($notice)->notice();
+        $shown = $notice->notice();
 
-        $settings = $this->settingsOf($project, $selection)->withNotice($notice, $shown);
+        $settings = $this->settingsOf($project, $selection)->withNotice($notice->value, $shown);
 
         return new StartMenu($settings);
     }
@@ -199,7 +199,7 @@ final readonly class StartMenuReader
             'wake' => $this->deliveryMethodOf($project, $provider, $selection),
             'tabChoices' => $selection->tabChoices,
             'canType' => $selection->canType,
-            'skip' => self::offeredOrFirst($selection->skip, self::SKIP_CHOICES),
+            'skip' => self::skipOf($selection),
             'name' => $selection->name,
             'folder' => self::offeredOrFirst($selection->folder, self::folderKeysOf($selection->isGitRepository)),
             'isGitRepository' => $selection->isGitRepository,
@@ -229,13 +229,18 @@ final readonly class StartMenuReader
      */
     public function valuesOf(Project $project, StartSelection $resolved): array
     {
-        $isSkipping = $resolved->skip === 'on';
+        $isSkipping = self::skipOf($resolved) === 'on';
 
-        return [
+        $values = [
             ...$resolved->values(),
-            'skipFlag' => $this->providers->of($resolved->program)->skipFlagWhen($isSkipping),
             'revision' => $this->revisionOf($project, $resolved),
         ];
+
+        foreach ($this->providers->of($resolved->program)->skipFlagWhen($isSkipping) as $skipFlag) {
+            $values['skipFlag'] = $skipFlag;
+        }
+
+        return $values;
     }
 
     /**
@@ -247,7 +252,7 @@ final readonly class StartMenuReader
         string $address,
         string $screen,
     ): TerminalMenuItemData {
-        $deliveryMethod = DeliveryMethod::from($this->resolved($project, $selection)->wake);
+        $deliveryMethod = $this->deliveryMethodFor($project, $selection);
         $choice = new PostChoice($address, $screen, 'wake');
 
         return TerminalMenuItemData::choosing('wake', __('terminals.menus.start.wake'), $deliveryMethod->label(), $choice);
@@ -467,6 +472,18 @@ final readonly class StartMenuReader
     }
 
     /**
+     * The way a waiting message reaches the program of the choices: the one chosen when it is offered, else the one the
+     * owner's local account keeps, else the program's default.
+     */
+    public function deliveryMethodFor(Project $project, StartSelection $selection): DeliveryMethod
+    {
+        $provider = $this->providerOf($selection->program);
+        $deliveryMethod = $this->deliveryMethodOf($project, $provider, $selection);
+
+        return DeliveryMethod::from($deliveryMethod);
+    }
+
+    /**
      * The way to reach the program: the one chosen when it is offered, else the one the owner's local account keeps, else
      * the program's default.
      */
@@ -477,8 +494,7 @@ final readonly class StartMenuReader
         $local = Account::query()->localOf($project->actor_id, $provider)->option();
         $keptDeliveryMethod = $local->flatMap(static fn (Account $account): Option => $account->delivery_method);
         $kept = $keptDeliveryMethod->map(static fn (DeliveryMethod $deliveryMethod): string => $deliveryMethod->value);
-        $given = Option::fromValue($selection->wake)->filter(static fn (string $wake): bool => Option::fromText($wake)->isDefined());
-        $wake = $given->orElse($kept)->getOrElse($offered[0]);
+        $wake = $selection->wake->orElse($kept)->getOrElse($offered[0]);
 
         return self::offeredOrFirst($wake, $offered);
     }
@@ -628,9 +644,19 @@ final readonly class StartMenuReader
     private function skipItemOf(StartSelection $resolved, string $address): TerminalMenuItemData
     {
         $choice = new PostChoice($address, 'start', 'skip');
-        $label = self::skipLabelOf($resolved->skip);
+        $label = self::skipLabelOf(self::skipOf($resolved));
 
         return TerminalMenuItemData::choosing('skip', __('terminals.menus.start.skip'), $label, $choice);
+    }
+
+    /**
+     * Whether the program skips its permission questions, on or off: the choice when it is offered, else the first.
+     */
+    private static function skipOf(StartSelection $selection): string
+    {
+        $skip = $selection->skip->getOrElse(self::SKIP_CHOICES[0]);
+
+        return self::offeredOrFirst($skip, self::SKIP_CHOICES);
     }
 
     /**

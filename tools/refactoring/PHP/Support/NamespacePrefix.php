@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Use_;
@@ -17,20 +19,26 @@ use PhpParser\Node\UseItem;
 final class NamespacePrefix
 {
     /**
-     * How the file names the namespace: empty when it is the file's own, the rest of it when it lies inside the
-     * file's own, otherwise its shortest ending whose first word the file leaves free, such as Bus\Contracts when
-     * Contracts is taken; none when every ending is taken.
+     * The words the file names the namespace with: none of them when it is the file's own, the rest of it when it lies
+     * inside the file's own, otherwise its shortest ending whose first word the file leaves free, such as Bus and
+     * Contracts when Contracts is taken; none when every ending is taken.
+     *
+     * @param  TreeFile  $file
+     * @param  string  $parent
+     * @return Option<list<string>>
      */
-    public static function of(TreeFile $file, string $parent): string|null
+    public static function of(TreeFile $file, string $parent): Option
     {
-        $namespace = $file->namespaceNode()?->name?->toString() ?? '';
+        $namespace = $file->namespaceName();
 
-        if ($parent === $namespace) {
-            return '';
+        if ($namespace->isSameAs(Option::fromText($parent))) {
+            return new Some([]);
         }
 
-        if (Option::fromText($namespace)->isDefined() && str_starts_with($parent, "{$namespace}\\")) {
-            return substr($parent, strlen($namespace) + 1);
+        foreach ($namespace->filter(self::holds(?, $parent)) as $own) {
+            $rest = substr($parent, strlen($own) + 1);
+
+            return new Some(explode('\\', $rest));
         }
 
         $segments = explode('\\', $parent);
@@ -40,21 +48,27 @@ final class NamespacePrefix
             $imported = implode('\\', array_slice($segments, 0, count($segments) - $length + 1));
 
             if (self::isFreeFor($file, $ending[0], $imported)) {
-                return implode('\\', $ending);
+                return new Some($ending);
             }
         }
 
-        return null;
+        return new None();
     }
 
     /**
      * The namespace the file imports to write the prefix: the namespace cut after the prefix's first word.
+     *
+     * @param  string  $parent
+     * @param  list<string>  $prefix
+     * @return string
      */
-    public static function importedNamespaceOf(string $parent, string $prefix): string
+    public static function importedNamespaceOf(string $parent, array $prefix): string
     {
-        $tail = substr($prefix, strlen(explode('\\', $prefix)[0]));
+        $segments = explode('\\', $parent);
+        $tail = array_slice($prefix, 1);
+        $kept = array_slice($segments, 0, count($segments) - count($tail));
 
-        return substr($parent, 0, strlen($parent) - strlen($tail));
+        return implode('\\', $kept);
     }
 
     /**
@@ -62,9 +76,19 @@ final class NamespacePrefix
      */
     public static function isOutsideFileNamespace(TreeFile $file, string $parent): bool
     {
-        $namespace = $file->namespaceNode()?->name?->toString() ?? '';
+        $namespace = $file->namespaceName();
+        $isOwn = $namespace->isSameAs(Option::fromText($parent));
+        $isInside = $namespace->filter(self::holds(?, $parent))->isDefined();
 
-        return $parent !== $namespace && (Option::fromText($namespace)->isEmpty() || ! str_starts_with($parent, "{$namespace}\\"));
+        return ! $isOwn && ! $isInside;
+    }
+
+    /**
+     * Whether the namespace holds the other one inside it.
+     */
+    private static function holds(string $namespace, string $parent): bool
+    {
+        return str_starts_with($parent, "{$namespace}\\");
     }
 
     /**

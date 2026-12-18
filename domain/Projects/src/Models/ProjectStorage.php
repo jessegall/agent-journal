@@ -69,7 +69,8 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read ClearableOption<VolumeInspectionData> $volume
  * @property-write VolumeInspectionData|Option<VolumeInspectionData> $volume
- * @property string $note
+ * @property-read ClearableOption<string> $note
+ * @property-write string|Option<string> $note
  * @property-read ClearableOption<string> $identity
  * @property-write string|Option<string> $identity
  * @property VolumePurpose $purpose
@@ -104,6 +105,7 @@ final class ProjectStorage extends ChildModel
         'total_bytes' => None::class,
         'checked_at' => None::class,
         'identity' => None::class,
+        'note' => None::class,
     ];
 
     /**
@@ -122,6 +124,7 @@ final class ProjectStorage extends ChildModel
             'total_bytes' => ClearableOption::class,
             'checked_at' => ClearableOption::class,
             'identity' => ClearableOption::class,
+            'note' => ClearableOption::class,
             'volume' => ClearableOption::asCast(VolumeInspectionData::class),
         ];
     }
@@ -173,9 +176,7 @@ final class ProjectStorage extends ChildModel
         $this->fillFromData($data);
         $this->generation = Str::lower((string) Str::ulid());
         $this->status = ProjectStorageStatus::NotChecked;
-        $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at, $this->identity);
-
-        $this->note = '';
+        $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at, $this->identity, $this->note);
 
         $this->save();
 
@@ -193,10 +194,7 @@ final class ProjectStorage extends ChildModel
         $this->location = $data->folder;
         $this->status = ProjectStorageStatus::NotChecked;
 
-        $this->identity->clear();
-
-        $this->note = '';
-        $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at);
+        $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at, $this->identity, $this->note);
 
         $this->save();
 
@@ -307,11 +305,13 @@ final class ProjectStorage extends ChildModel
         }
 
         $this->status = $this->isReplaced($data) ? ProjectStorageStatus::Changed : $data->status;
-        $this->fillColumnsFrom($data, 'freeBytes', 'totalBytes');
-        $this->note = $this->isReplaced($data) ? __('projects.folder_check.replaced') : $data->note;
+        $this->fillColumnsFrom($data, 'freeBytes', 'totalBytes', 'note');
 
-        $this->identity = $this->identity
-            ->orElse(Option::fromValue($data->identity)->filter(static fn (string $given): bool => Option::fromText($given)->isDefined()));
+        if ($this->isReplaced($data)) {
+            $this->note = __('projects.folder_check.replaced');
+        }
+
+        $this->identity = $this->identity->orElse($data->identity);
 
         $this->checked_at = now();
 
@@ -532,7 +532,11 @@ final class ProjectStorage extends ChildModel
      */
     private function isReplaced(StorageInspectionData $data): bool
     {
-        return Option::fromText($data->identity)->isDefined() && $this->identity->reject($data->identity)->isDefined();
+        foreach ($data->identity as $found) {
+            return $this->identity->reject($found)->isDefined();
+        }
+
+        return false;
     }
 
     /**
@@ -541,8 +545,8 @@ final class ProjectStorage extends ChildModel
     private function copyLabel(): string
     {
         foreach ($this->root->getActiveCheckoutsOn($this->id) as $checkout) {
-            if (Option::fromText($checkout->branch)->isDefined()) {
-                return __('projects.storage.label.copy_on_branch', ['branch' => $checkout->branch]);
+            foreach ($checkout->branch as $branch) {
+                return __('projects.storage.label.copy_on_branch', ['branch' => $branch]);
             }
         }
 

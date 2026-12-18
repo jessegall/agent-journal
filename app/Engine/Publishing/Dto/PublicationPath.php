@@ -7,7 +7,6 @@ namespace App\Engine\Publishing\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
-use App\Engine\Options\Option;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Container\Container;
@@ -38,10 +37,11 @@ final class PublicationPath extends JournalDto
     public static function of(PublicationRoot $root, string $relative): self
     {
         $names = explode('/', $relative);
+        $namedParts = array_filter($names, self::hasCharacters(...));
         $refused = array_intersect($names, [...self::REFUSED_NAMES, ...self::loginFileNames()]);
         $isAbsolute = str_starts_with($relative, '/') || str_starts_with($relative, '~') || str_contains($relative, '\\');
 
-        $isRefused = $isAbsolute || Option::fromText($relative)->isEmpty() || $refused !== [] || in_array('', $names, true);
+        $isRefused = $isAbsolute || $refused !== [] || count($namedParts) < count($names);
 
         if ($isRefused) {
             throw PublicationRefused::path($relative);
@@ -78,5 +78,13 @@ final class PublicationPath extends JournalDto
     public function key(): string
     {
         return "{$this->root->value}/{$this->relative}";
+    }
+
+    /**
+     * Whether a part of a path holds a name, rather than nothing.
+     */
+    private static function hasCharacters(string $name): bool
+    {
+        return strlen($name) > 0;
     }
 }

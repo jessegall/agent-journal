@@ -39,7 +39,6 @@ use Override;
  * @property int $number
  * @property string $account_id
  * @property string $repository
- * @property string $folder
  * @property RepositoryImportStatus $status
  * @property-read ClearableOption<string> $project_id
  * @property-write string|Option<string> $project_id
@@ -50,7 +49,8 @@ use Override;
  * @property int $attempt
  * @property-read ClearableOption<string> $token_digest
  * @property-write string|Option<string> $token_digest
- * @property string $note
+ * @property-read ClearableOption<string> $note
+ * @property-write string|Option<string> $note
  * @property-read ClearableOption<string> $fill_operation_id
  * @property-write string|Option<string> $fill_operation_id
  * @property-read IntegrationAccount $account
@@ -82,8 +82,7 @@ final class RepositoryImport extends RootModel implements SequentialRecord
      */
     protected $attributes = [
         'attempt' => 0,
-        'note' => '',
-        'folder' => '',
+        'note' => Option::NONE,
         'status' => RepositoryImportStatus::Waiting,
     ];
 
@@ -100,6 +99,7 @@ final class RepositoryImport extends RootModel implements SequentialRecord
             'project_id' => ClearableOption::class,
             'token_digest' => ClearableOption::class,
             'fill_operation_id' => ClearableOption::class,
+            'note' => ClearableOption::class,
         ];
     }
 
@@ -318,7 +318,6 @@ final class RepositoryImport extends RootModel implements SequentialRecord
             $this->actor_id,
             $this->status,
             $this->repository,
-            $this->folder,
             $this->project_id,
         );
     }
@@ -353,7 +352,7 @@ final class RepositoryImport extends RootModel implements SequentialRecord
     #[Scope]
     protected function cloningWithToken(Builder $query, string $tokenDigest): void
     {
-        $query->where('token_digest', $tokenDigest)->where('status', RepositoryImportStatus::Waiting);
+        $query->waiting()->where('token_digest', $tokenDigest);
     }
 
     /**

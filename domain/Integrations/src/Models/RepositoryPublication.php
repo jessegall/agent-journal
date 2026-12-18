@@ -41,7 +41,8 @@ use Override;
  * @property RepositoryPublicationStatus $status
  * @property-read ClearableOption<string> $repository
  * @property-write string|Option<string> $repository
- * @property string $note
+ * @property-read ClearableOption<string> $note
+ * @property-write string|Option<string> $note
  * @property int $attempt
  * @property-read ClearableOption<string> $token_digest
  * @property-write string|Option<string> $token_digest
@@ -76,7 +77,7 @@ final class RepositoryPublication extends RootModel
      */
     protected $attributes = [
         'attempt' => 0,
-        'note' => '',
+        'note' => Option::NONE,
         'status' => RepositoryPublicationStatus::Creating,
     ];
 
@@ -91,6 +92,7 @@ final class RepositoryPublication extends RootModel
             'visibility' => RepositoryVisibility::class,
             'repository' => ClearableOption::class,
             'token_digest' => ClearableOption::class,
+            'note' => ClearableOption::class,
         ];
     }
 

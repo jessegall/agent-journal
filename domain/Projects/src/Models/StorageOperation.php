@@ -40,7 +40,8 @@ use Override;
  * @property string $generation
  * @property int $progress
  * @property StorageOperationStatus $status
- * @property string $outcome
+ * @property-read ClearableOption<string> $outcome
+ * @property-write string|Option<string> $outcome
  * @property int $reserved_bytes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -81,7 +82,7 @@ final class StorageOperation extends ChildModel
     protected $attributes = [
         'progress' => 0,
         'failed_tries' => 0,
-        'outcome' => '',
+        'outcome' => Option::NONE,
         'status' => StorageOperationStatus::Running,
     ];
 
@@ -98,6 +99,7 @@ final class StorageOperation extends ChildModel
             'status' => StorageOperationStatus::class,
             'agreed_files' => ClearableOption::asCast(StorageContentsData::class),
             'source_id' => ClearableOption::class,
+            'outcome' => ClearableOption::class,
         ];
     }
 

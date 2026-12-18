@@ -151,16 +151,7 @@ final class Phase extends ChildModel
     #[Override]
     public function asResource(): PhaseResource
     {
-        $taskIds = $this->allPhaseTasksInOrder()->pluck('task_id')->values()->all();
-
-        return PhaseResource::from([
-            'id' => $this->id,
-            'planId' => $this->plan_id,
-            'position' => $this->position,
-            'title' => $this->title,
-            'goal' => $this->goal,
-            'taskIds' => $taskIds,
-        ]);
+        return PhaseResource::from($this);
     }
 
     // ----------[ Asserts ]----------

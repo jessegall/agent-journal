@@ -15,7 +15,7 @@ use Override;
 enum NotificationListFilter: string implements ListFilter
 {
     use ComparesSelf;
-    case All = '';
+    case All = 'all';
     case Unread = 'unread';
 
     #[Override]

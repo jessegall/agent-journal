@@ -85,12 +85,10 @@ final readonly class ProgramImageStore
         $machine = $this->docker->imageMachine();
 
         return ProgramImageData::from([
-            'selectionDigest' => '',
             'providerDigest' => $image->key,
             'machine' => $machine->id,
             'platform' => $machine->platform(),
             'imageDigest' => $image->digest,
-            'proofDigest' => '',
             'programs' => [],
         ]);
     }
@@ -244,10 +242,9 @@ final readonly class ProgramImageStore
 
         $secret = Str::random(48);
         $name = 'journal-image:'.substr($definition->key, 0, 16).'-'.strtolower((string) Str::ulid());
-        $ownerHash = hash('sha256', $secret);
+        $ownerHash = new Some(hash('sha256', $secret));
         $reserve = ImageOperation::Reserve;
-        $noDigest = None::create();
-        $reservationChange = $this->changeOf($definition, $machine, $reserve, $name, $ownerHash, $deadline, $noDigest);
+        $reservationChange = $this->changeOf($definition, $machine, $reserve, $name, $deadline, $ownerHash);
 
         $this->commands->dispatch(new RecordProgramImageCommand($reservationChange));
 
@@ -272,8 +269,8 @@ final readonly class ProgramImageStore
             $machine,
             ImageOperation::Publish,
             $name,
-            $ownerHash,
             $deadline,
+            $ownerHash,
             $builtId,
         );
 
@@ -324,7 +321,6 @@ final readonly class ProgramImageStore
             'key' => $winner->content_key,
             'tag' => $winner->private_tag,
             'generation' => $winner->generation,
-            'ownerHash' => '',
             'expiresAt' => CarbonImmutable::now()->addMinutes(self::HOLD_MINUTES_LIMIT),
             'imageDigest' => $digest,
             'useKey' => 'start:'.strtolower((string) Str::ulid()),
@@ -392,8 +388,8 @@ final readonly class ProgramImageStore
      * @param  ImageMachine  $machine
      * @param  ImageOperation  $operation
      * @param  string  $tag
-     * @param  string  $ownerHash
      * @param  CarbonImmutable  $expiresAt
+     * @param  Option<string>  $ownerHash
      * @param  Option<string>  $imageDigest
      * @return ImageChange
      */
@@ -402,8 +398,8 @@ final readonly class ProgramImageStore
         ImageMachine $machine,
         ImageOperation $operation,
         string $tag,
-        string $ownerHash,
         CarbonImmutable $expiresAt,
+        Option $ownerHash = new None(),
         Option $imageDigest = new None(),
     ): ImageChange {
         return ImageChange::from([
@@ -430,7 +426,6 @@ final readonly class ProgramImageStore
             $definition,
             $machine,
             ImageOperation::Hold,
-            '',
             '',
             CarbonImmutable::now(),
         );

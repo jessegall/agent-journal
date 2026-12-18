@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptVersionData;
 use Domain\Scripts\Data\ScriptVersionsPanelData;
@@ -48,28 +50,39 @@ final readonly class ScriptVersionsPanelDataResolver implements PageResolver
      */
     private function versionsOf(array $revisions): array
     {
-        $olderRevisions = array_slice($revisions, 1);
-        $olderSources = array_map(static fn (ScriptRevision $revision): string => $revision->source, $olderRevisions);
-
-        $sourcesBefore = [
-            ...$olderSources,
-            '',
-        ];
-
         $versions = [];
 
         foreach ($revisions as $index => $revision) {
-            $versions[] = $this->versionOf($revision, $sourcesBefore[$index], $index === 0);
+            $olderIndex = $index + 1;
+            $sourceBefore = Option::fromArraysValue($revisions, $olderIndex)->map(self::sourceOf(...));
+
+            $versions[] = $this->versionOf($revision, $index === 0, $sourceBefore);
         }
 
         return $versions;
     }
 
     /**
-     * One version with who saved it, when, and the text before it.
+     * The text of a version.
      */
-    private function versionOf(ScriptRevision $revision, string $sourceBefore, bool $isCurrent): ScriptVersionData
+    private static function sourceOf(ScriptRevision $revision): string
     {
+        return $revision->source;
+    }
+
+    /**
+     * One version with who saved it, when, and the text of the version before it, when there is one.
+     *
+     * @param  ScriptRevision  $revision
+     * @param  bool  $isCurrent
+     * @param  Option<string>  $sourceBefore
+     * @return ScriptVersionData
+     */
+    private function versionOf(
+        ScriptRevision $revision,
+        bool $isCurrent,
+        Option $sourceBefore = new None(),
+    ): ScriptVersionData {
         $savedAt = $revision->created_at?->toIso8601String();
 
         return ScriptVersionData::from([

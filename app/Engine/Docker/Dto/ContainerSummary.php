@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ExternalId;
 use Carbon\CarbonImmutable;
@@ -24,7 +25,7 @@ final class ContainerSummary extends JournalDto
      * @param  string  $status
      * @param  int  $created
      * @param  array<string, string>  $labels
-     * @param  string  $imageId  the id of the image the container runs, also when it has stopped
+     * @param  Option<string>  $imageId  the id of the image the container runs, also when it has stopped
      */
     public function __construct(
         #[MapInputName('Id')]
@@ -44,7 +45,7 @@ final class ContainerSummary extends JournalDto
         public readonly array $labels,
         #[ExternalId('Docker')]
         #[MapInputName('ImageID')]
-        public readonly string $imageId = '',
+        public readonly Option $imageId = new None(),
     ) {}
 
     /**

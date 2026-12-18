@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageDialogData;
@@ -43,21 +46,21 @@ final class ToolkitEditorData extends JournalData
     private const string COMPONENT = 'components/dialog/ToolkitDialog';
 
     /**
-     * @param  string  $name
-     * @param  string  $note  empty when there is nothing to know first
      * @param  list<string>  $held  the pins that are in it already
      * @param  list<ToolkitPickData>  $picks
      * @param  string  $saveHref
      * @param  int  $version  the version an edit is made from; 0 for a new toolkit
+     * @param  Option<string>  $name  none for a new toolkit
+     * @param  Option<string>  $note  none when there is nothing to know first
      */
     public function __construct(
-        public readonly string $name,
-        public readonly string $note,
         public readonly array $held,
         #[DataCollectionOf(ToolkitPickData::class)]
         public readonly array $picks,
         public readonly string $saveHref,
         public readonly int $version,
+        public readonly Option $name = new None(),
+        public readonly Option $note = new None(),
     ) {}
 
     /**
@@ -69,8 +72,6 @@ final class ToolkitEditorData extends JournalData
     public static function blank(array $picks): self
     {
         return self::from([
-            'name' => '',
-            'note' => '',
             'held' => [],
             'picks' => $picks,
             'saveHref' => ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class),
@@ -79,16 +80,16 @@ final class ToolkitEditorData extends JournalData
     }
 
     /**
-     * The same dialog with a name, what to know first and the pins that are in the toolkit already.
+     * The same dialog with a name, the pins that are in the toolkit already and what to know first.
      *
      * @param  string  $name
-     * @param  string  $note
      * @param  list<string>  $held
+     * @param  Option<string>  $note
      * @return self
      */
-    public function startingWith(string $name, string $note, array $held): self
+    public function startingWith(string $name, array $held, Option $note = new None()): self
     {
-        return clone ($this, ['name' => $name, 'note' => $note, 'held' => $held]);
+        return clone ($this, ['name' => new Some($name), 'held' => $held, 'note' => $note]);
     }
 
     /**

@@ -84,12 +84,17 @@ final class StartMenu extends TerminalMenu
      */
     private function nameField(): CreationFieldData
     {
-        return CreationFieldData::from([
+        $field = [
             'name' => 'name',
             'label' => __('terminals.menus.start.name'),
             'type' => CreationFieldType::Text,
             'placeholder' => null,
-            'value' => $this->settings->values['name'],
-        ]);
+        ];
+
+        foreach (Option::fromArraysValue($this->settings->values, 'name') as $name) {
+            $field['value'] = $name;
+        }
+
+        return CreationFieldData::from($field);
     }
 }

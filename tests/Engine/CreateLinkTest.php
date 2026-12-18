@@ -22,7 +22,7 @@ final class CreateLinkTest extends EngineTestCase
         $link = $this->dispatch(new CreateLinkCommand('task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
         $again = new CreateLinkCommand('plan:01JBBBBBBBBBBBBBBBBBBBBBBB', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
 
-        $this->assertSame('task:01JAAAAAAAAAAAAAAAAAAAAAAA', $link->source);
+        $this->assertSame(['task', '01JAAAAAAAAAAAAAAAAAAAAAAA'], [$link->sourceType, $link->sourceId]);
         $this->assertRaised(LinkCreated::class);
         $this->assertThrows(fn () => $this->dispatch($again), LinkRefused::class);
     }

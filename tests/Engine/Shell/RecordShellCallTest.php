@@ -135,7 +135,7 @@ final class RecordShellCallTest extends TestDomainTestCase
      */
     private function finish(string $runId, array $payload): void
     {
-        $shell = new ShellCall('', self::COMMAND, new Some(self::OUTPUT));
+        $shell = new ShellCall(self::COMMAND, new Some(self::OUTPUT));
         $call = new HookCall('PostToolUse', 'Bash', $payload, ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
         $hookId = (string) Str::ulid();
 

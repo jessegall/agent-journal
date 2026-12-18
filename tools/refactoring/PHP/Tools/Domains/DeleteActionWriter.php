@@ -67,10 +67,15 @@ final class DeleteActionWriter extends RefactorTool
     {
         foreach ($tree->files([self::LISTED]) as $file) {
             foreach ($file->nodesOf(Class_::class) as $model) {
-                $command = self::deleteCommandOf($tree, $model, $file);
+                if ($model->namespacedName === null) {
+                    continue;
+                }
+
+                $name = $model->namespacedName->toString();
+                $command = self::deleteCommandOf($tree, $model, $file, $name);
 
                 if ($command !== null && ! self::implementsActions($model)) {
-                    $this->addDelete($tree, $file, $model, $command);
+                    $this->addDelete($tree, $file, $model, $command, $name);
                 }
             }
         }
@@ -79,9 +84,8 @@ final class DeleteActionWriter extends RefactorTool
     /**
      * The model's Delete<Model>Command, when its domain declares one; none for a model that is not listed.
      */
-    private static function deleteCommandOf(CodebaseTree $tree, Class_ $model, TreeFile $file): string|null
+    private static function deleteCommandOf(CodebaseTree $tree, Class_ $model, TreeFile $file, string $name): string|null
     {
-        $name = $model->namespacedName?->toString() ?? '';
         $short = ClassNameText::shortName($name);
         $isListed = array_filter($model->implements, static fn (Name $contract): bool => $contract->getLast() === self::LISTED) !== [];
         $modelsNamespace = ClassNameText::namespaceOf($name);
@@ -117,9 +121,8 @@ final class DeleteActionWriter extends RefactorTool
     /**
      * Has the model offer its actions and writes the Data class that builds its Delete.
      */
-    private function addDelete(CodebaseTree $tree, TreeFile $file, Class_ $model, string $command): void
+    private function addDelete(CodebaseTree $tree, TreeFile $file, Class_ $model, string $command, string $name): void
     {
-        $name = $model->namespacedName?->toString() ?? '';
         $short = ClassNameText::shortName($name);
         $domain = substr(ClassNameText::namespaceOf($name), 0, -strlen('\\Models'));
         $data = "{$domain}\\Data\\{$short}ActionsData";

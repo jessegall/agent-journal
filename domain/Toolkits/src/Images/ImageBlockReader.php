@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Images;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\ReaderStateData;
 use App\Http\Enums\StateTone;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
@@ -49,19 +50,19 @@ final readonly class ImageBlockReader
             $clash = $image->clashOf($toolkit);
 
             $note = match (true) {
-                $clash->isDefined() => __('toolkits.blocks.clash', [
+                $clash->isDefined() => new Some(__('toolkits.blocks.clash', [
                     'command' => $clash->get()->command,
                     'name' => $clash->get()->rivalName,
-                ]),
+                ])),
                 $newer === null => self::noteOf($toolkit, $below, $image->tree),
-                default => self::newerNoteOf($image->tree->commandsUnder($toolkit), $newer, $newestTree),
+                default => new Some(self::newerNoteOf($image->tree->commandsUnder($toolkit), $newer, $newestTree)),
             };
 
             $newerVersion = Option::fromValue($newer)
                 ->map(static fn (FrozenEntryData $entry): int => $entry->reference->version)
                 ->getOrElse(Optional::create());
 
-            $href = array_key_exists($toolkit->reference->key, $addresses) ? $addresses[$toolkit->reference->key] : '';
+            $href = Option::fromArraysValue($addresses, $toolkit->reference->key);
 
             $blocks[] = ImageBlockData::from([
                 'key' => $toolkit->reference->key,
@@ -100,14 +101,14 @@ final readonly class ImageBlockReader
     }
 
     /**
-     * What the toolkit includes, and which of its commands a toolkit below it gives too.
+     * What the toolkit includes, and which of its commands a toolkit below it gives too; none when it does neither.
      *
      * @param  FrozenEntryData  $toolkit
      * @param  list<FrozenEntryData>  $below
      * @param  EntryTree  $tree
-     * @return string
+     * @return Option<string>
      */
-    private static function noteOf(FrozenEntryData $toolkit, array $below, EntryTree $tree): string
+    private static function noteOf(FrozenEntryData $toolkit, array $below, EntryTree $tree): Option
     {
         $included = WordJoiner::of($tree->includedIn($toolkit));
         $toolkitCommands = $tree->installedCommandsUnder($toolkit);
@@ -130,7 +131,7 @@ final readonly class ImageBlockReader
             }
         }
 
-        return implode(' ', $sentences);
+        return Option::fromText(implode(' ', $sentences));
     }
 
     /**

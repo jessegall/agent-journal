@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * A codebase the journal works in: its name and the folder it lives in on the host. Its number comes from a sequence of its own, journal-wide.
+ * A codebase the journal works in: its name. Its number comes from a sequence of its own, journal-wide.
  */
 return new class extends Migration
 {
@@ -22,7 +22,6 @@ return new class extends Migration
             $table->unsignedBigInteger('number')->unique();
 
             $table->string('name', 120);
-            $table->string('folder', 400);
 
             $table->timestampsTz();
         });

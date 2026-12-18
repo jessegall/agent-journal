@@ -88,6 +88,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnFalse();
 
         $this->startProcess();

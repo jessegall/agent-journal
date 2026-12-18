@@ -16,9 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ToolkitEntryListItemData extends ListPageItemData
 {
     /**
-     * Where the entry is now, such as 2 uses.
+     * Where the entry is now, such as 2 uses; left out until it is given.
      */
-    public string $usage = '';
+    public string|Optional $usage;
 
     /**
      * The commands the entry gives, each once.
@@ -28,9 +28,9 @@ final class ToolkitEntryListItemData extends ListPageItemData
     public array $commands = [];
 
     /**
-     * What the entry is in a few words, such as Custom · 3 commands.
+     * What the entry is in a few words, such as Custom · 3 commands; left out for a tool.
      */
-    public string $summary = '';
+    public string|Optional $summary;
 
     /**
      * The toolkit as a block to put on an image; none for a tool, or a toolkit that changes nothing on one.

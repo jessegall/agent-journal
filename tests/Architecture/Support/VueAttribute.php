@@ -60,6 +60,20 @@ final readonly class VueAttribute
     }
 
     /**
+     * The style classes the value names, one per word; none for an attribute without a value.
+     *
+     * @return list<string>
+     */
+    public function classes(): array
+    {
+        if ($this->value === null) {
+            return [];
+        }
+
+        return StyleClassReader::split($this->value);
+    }
+
+    /**
      * The attribute as it stands in a template.
      */
     public function written(): string

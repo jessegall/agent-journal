@@ -66,7 +66,7 @@ const lineTarget = useMenuTarget(() => ({
         <template v-if="isOpen && (line.refusal ?? line.output)">
             <CommandOutput
                 class="pl-7"
-                :text="line.refusal ?? line.output ?? ''"
+                :text="line.refusal ?? line.output"
                 empty-text=""
                 data-chat-terminal-output
             />

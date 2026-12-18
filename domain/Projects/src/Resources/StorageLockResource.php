@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -23,7 +25,10 @@ final class StorageLockResource extends JournalResource
      * @param  string  $actorId
      * @param  string  $holderName
      * @param  string  $location
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
      * @param  Option<string>  $identity
+     * @param  Option<ProjectResource>  $project
      */
     public function __construct(
         #[Ulid]
@@ -36,6 +41,9 @@ final class StorageLockResource extends JournalResource
         public readonly string $actorId,
         public readonly string $holderName,
         public readonly string $location,
-        public readonly Option $identity,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $identity = new None(),
+        public readonly Option $project = new None(),
     ) {}
 }

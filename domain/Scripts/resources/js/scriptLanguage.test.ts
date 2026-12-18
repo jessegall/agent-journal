@@ -31,7 +31,7 @@ const vocabulary: ScriptVocabulary = {
         {
             name: "Journal.Inboxes.Commands.CreateMessage",
             key: "CreateMessage",
-            valuesName: "",
+            valuesName: null,
             values: [{ name: "body", type: "text", help: "The text of the message." }],
         },
     ],

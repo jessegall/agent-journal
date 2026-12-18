@@ -10,6 +10,7 @@ use App\Http\Data\PageComponentData;
 use Domain\Core\Agents\Http\Layouts\AgentPanelPageLayout;
 use Domain\Scripts\Data\ScriptStorePanelData;
 use Domain\Scripts\Events\ScriptEvent;
+use Domain\Scripts\Events\ScriptStoreValueEvent;
 use Domain\Scripts\Http\Resolvers\AgentStorePanelDataResolver;
 use Inertia\LiveProp;
 use Override;
@@ -24,7 +25,10 @@ final class AgentStorePage extends AgentPanelPageLayout
     /**
      * @var LiveProp|ScriptStorePanelData
      */
-    #[DataResolver(AgentStorePanelDataResolver::class, reloadSignals: [ScriptEvent::class])]
+    #[DataResolver(AgentStorePanelDataResolver::class, reloadSignals: [
+        ScriptEvent::class,
+        ScriptStoreValueEvent::class,
+    ])]
     public LiveProp|ScriptStorePanelData $store;
 
     #[Override]

@@ -38,7 +38,7 @@ final class BreakOffStorageOperationTest extends EngineTestCase
         $operation = $this->operationOf($project, $operationId);
 
         $this->assertSame(StorageOperationStatus::Running, $operation->status);
-        $this->assertSame(__('projects.storage_job.trying_again'), $operation->outcome);
+        $this->assertSame(__('projects.storage_job.trying_again'), $operation->outcome->get());
         $this->assertRaised(StorageOperationBrokeOff::class);
     }
 
@@ -53,7 +53,7 @@ final class BreakOffStorageOperationTest extends EngineTestCase
         $operation = $this->operationOf($project, $operationId);
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
-        $this->assertSame(__('projects.storage_job.gave_up', ['error' => self::ERROR]), $operation->outcome);
+        $this->assertSame(__('projects.storage_job.gave_up', ['error' => self::ERROR]), $operation->outcome->get());
     }
 
     public function test_work_that_ended_is_refused(): void

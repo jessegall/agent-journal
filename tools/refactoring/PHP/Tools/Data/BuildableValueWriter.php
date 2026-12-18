@@ -140,8 +140,9 @@ final class BuildableValueWriter extends RefactorTool
         $chain = new StaticCall($call->class, 'builder');
 
         foreach ($array instanceof Array_ ? $array->items : [] as $item) {
-            $key = $item->key instanceof String_ ? $item->key->value : '';
-            $chain = new MethodCall($chain, $key, [new Arg($item->value)]);
+            if ($item->key instanceof String_) {
+                $chain = new MethodCall($chain, $item->key->value, [new Arg($item->value)]);
+            }
         }
 
         return new MethodCall($chain, 'build');

@@ -12,9 +12,13 @@ use Override;
 final readonly class ProjectDeleteDialog extends ProjectDeletionDialog
 {
     /**
-     * The name.
+     * {@inheritDoc}
      */
-    protected const string NAME = 'projects.delete_project.';
+    #[Override]
+    protected static function namePrefix(): string
+    {
+        return 'projects.delete_project.';
+    }
 
     /**
      * {@inheritDoc}

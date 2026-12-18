@@ -11,6 +11,7 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use Domain\Chat\Commands\ChatCommand;
@@ -34,7 +35,7 @@ final readonly class CreateChatMarkCommand extends ChatCommand implements Authen
         public CreateChatMarkData $data,
         #[Target(DriverRun::class)]
         public Option $runId = new None(),
-        #[Child(DriverRunHookCall::class, under: 'runId')]
+        #[Child(DriverRunHookCall::class, under: new Some('runId'))]
         public Option $toolCallId = new None(),
     ) {}
 }

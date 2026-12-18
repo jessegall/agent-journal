@@ -4,17 +4,26 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use PhpParser\Node;
 
 /**
- * One change a refactoring tool makes to a file's code: the text that replaces the bytes from start up to end.
+ * One change a refactoring tool makes to a file's code: the text that replaces the bytes from start up to end, or none
+ * for a change that only takes them out.
  */
 final readonly class SourceEdit
 {
+    /**
+     * @param  int  $start
+     * @param  int  $end
+     * @param  Option<string>  $text
+     */
     private function __construct(
         public int $start,
         public int $end,
-        public string $text,
+        public Option $text = new None(),
     ) {}
 
     /**
@@ -22,7 +31,7 @@ final readonly class SourceEdit
      */
     public static function replacing(Node $node, string $text): self
     {
-        return new self($node->getStartFilePos(), $node->getEndFilePos() + 1, $text);
+        return new self($node->getStartFilePos(), $node->getEndFilePos() + 1, new Some($text));
     }
 
     /**
@@ -33,7 +42,15 @@ final readonly class SourceEdit
      */
     public static function between(int $start, int $end, string $text): self
     {
-        return new self($start, $end, $text);
+        return new self($start, $end, new Some($text));
+    }
+
+    /**
+     * Takes out the bytes from start up to end.
+     */
+    public static function removing(int $start, int $end): self
+    {
+        return new self($start, $end);
     }
 
     /**
@@ -43,7 +60,7 @@ final readonly class SourceEdit
      */
     public static function inserting(int $position, string $text): self
     {
-        return new self($position, $position, $text);
+        return new self($position, $position, new Some($text));
     }
 
     /**
@@ -58,7 +75,7 @@ final readonly class SourceEdit
         $start = $lineBefore === false ? 0 : $lineBefore + 1;
         $end = $lineEnd === false ? strlen($code) : $lineEnd + 1;
 
-        return new self($start, $end, '');
+        return new self($start, $end);
     }
 
     /**
@@ -69,7 +86,23 @@ final readonly class SourceEdit
         $lines = self::removingLinesOf($code, $member);
         $hasBlankLineAfter = substr($code, $lines->end, 1) === "\n";
 
-        return new self($lines->start, $hasBlankLineAfter ? $lines->end + 1 : $lines->end, '');
+        $end = $hasBlankLineAfter ? $lines->end + 1 : $lines->end;
+
+        return new self($lines->start, $end);
+    }
+
+    /**
+     * The code with the change made, for code that starts at the offset in the file.
+     */
+    public function appliedTo(string $code, int $offset = 0): string
+    {
+        $pieces = [
+            substr($code, 0, $this->start - $offset),
+            ...$this->text,
+            substr($code, $this->end - $offset),
+        ];
+
+        return implode($pieces);
     }
 
     /**

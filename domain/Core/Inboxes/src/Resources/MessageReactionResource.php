@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -16,6 +19,14 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class MessageReactionResource extends JournalResource
 {
+    /**
+     * @param  string  $id
+     * @param  string  $messageId
+     * @param  string  $actorId
+     * @param  Reaction  $reaction
+     * @param  Carbon  $createdAt
+     * @param  Option<MessageResource>  $root
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -24,5 +35,7 @@ final class MessageReactionResource extends JournalResource
         #[Ulid]
         public readonly string $actorId,
         public readonly Reaction $reaction,
+        public readonly Carbon $createdAt,
+        public readonly Option $root = new None(),
     ) {}
 }

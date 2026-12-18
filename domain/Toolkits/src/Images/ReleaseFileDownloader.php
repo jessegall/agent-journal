@@ -75,7 +75,9 @@ final readonly class ReleaseFileDownloader
 
             $this->readers->readerOf($archive)->extract($archive, $member, "{$scratch}/program");
 
-            if ($this->files->hash("{$scratch}/program", 'sha256') !== $file->memberSha256) {
+            $digest = $this->files->hash("{$scratch}/program", 'sha256');
+
+            if ($file->memberSha256->select($digest)->isEmpty()) {
                 throw ReleaseFileRefused::digest($member);
             }
 

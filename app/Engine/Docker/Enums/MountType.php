@@ -6,6 +6,9 @@ namespace App\Engine\Docker\Enums;
 
 use App\Engine\Docker\Exceptions\MountReportInvalid;
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * What a mount brings into a container: a folder of the daemon's machine, a named volume, or an empty in-memory folder
@@ -23,14 +26,14 @@ enum MountType: string
      * for a tmpfs, which has no source.
      *
      * @param  array<string, mixed>  $reported
-     * @return string
+     * @return Option<string>
      */
-    public function sourceIn(array $reported): string
+    public function sourceIn(array $reported): Option
     {
         return match ($this) {
-            self::Volume => (string) ($reported['Name'] ?? throw MountReportInvalid::field('Name')),
-            self::Bind => (string) ($reported['Source'] ?? throw MountReportInvalid::field('Source')),
-            self::Tmpfs => '',
+            self::Volume => new Some((string) ($reported['Name'] ?? throw MountReportInvalid::field('Name'))),
+            self::Bind => new Some((string) ($reported['Source'] ?? throw MountReportInvalid::field('Source'))),
+            self::Tmpfs => None::create(),
         };
     }
 }

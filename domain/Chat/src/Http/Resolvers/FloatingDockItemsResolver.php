@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Models\DockItem;
@@ -48,8 +49,20 @@ final readonly class FloatingDockItemsResolver implements PageResolver
      */
     private function namedIds(): array
     {
-        $named = (string) $this->request->header(self::ITEMS_HEADER, '');
-        $ids = explode(',', $named);
+        $header = Option::fromText($this->request->header(self::ITEMS_HEADER));
+
+        return $header->map(self::idsIn(...))->getOrElse([]);
+    }
+
+    /**
+     * The ids the header lists, separated by commas.
+     *
+     * @param  string  $header
+     * @return list<string>
+     */
+    private static function idsIn(string $header): array
+    {
+        $ids = explode(',', $header);
 
         return array_values(array_filter($ids));
     }

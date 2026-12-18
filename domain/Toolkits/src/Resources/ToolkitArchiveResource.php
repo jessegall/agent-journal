@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Toolkits\Enums\ArchiveStatus;
+use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -17,16 +20,30 @@ final class ToolkitArchiveResource extends JournalResource implements ActionNoti
 {
     /**
      * @param  string  $id
+     * @param  string  $actorId
      * @param  string  $name
+     * @param  string  $url
+     * @param  string  $sha256
+     * @param  string  $platform
+     * @param  array<array-key, mixed>  $programs
      * @param  ArchiveStatus  $status
-     * @param  list<array<string, string>>  $programs
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  Option<string>  $problem
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly string $actorId,
         public readonly string $name,
-        public readonly ArchiveStatus $status,
+        public readonly string $url,
+        public readonly string $sha256,
+        public readonly string $platform,
         public readonly array $programs,
+        public readonly ArchiveStatus $status,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $problem = new None(),
     ) {}
 
     /**

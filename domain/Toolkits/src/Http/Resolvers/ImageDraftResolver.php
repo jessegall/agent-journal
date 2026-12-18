@@ -61,7 +61,7 @@ final readonly class ImageDraftResolver implements PageResolver
         ];
 
         if ($problem->isDefined()) {
-            return ImageDraftData::from([...$values, 'problem' => $problem->get(), 'preview' => '']);
+            return ImageDraftData::from([...$values, 'problem' => $problem]);
         }
 
         $save = SaveToolkitSelectionData::from([
@@ -73,10 +73,10 @@ final readonly class ImageDraftResolver implements PageResolver
         try {
             $preview = $this->reviewer->review($profile->asResource(), $save, $chosen)->fingerprint;
         } catch (ToolkitRefused $refused) {
-            return ImageDraftData::from([...$values, 'problem' => $refused->getMessage(), 'preview' => '']);
+            return ImageDraftData::from([...$values, 'problem' => $refused->getMessage()]);
         }
 
-        return ImageDraftData::from([...$values, 'problem' => '', 'preview' => $preview]);
+        return ImageDraftData::from([...$values, 'preview' => $preview]);
     }
 
     /**

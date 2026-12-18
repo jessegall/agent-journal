@@ -70,9 +70,27 @@ return new class extends Migration
         }
 
         foreach ($script['blocks'] as $index => $block) {
-            $script['blocks'][$index]['valuesName'] ??= $names[$block['trigger'] ?? ''] ?? 'event';
+            $script['blocks'][$index]['valuesName'] ??= self::valuesNameOf($block, $names);
         }
 
         return (string) json_encode($script);
+    }
+
+    /**
+     * The name the values of a compiled block had: the one its trigger names, or event for a block without one.
+     *
+     * @param  mixed  $block
+     * @param  array<string, string>  $names
+     * @return string
+     */
+    private static function valuesNameOf(mixed $block, array $names): string
+    {
+        $trigger = is_array($block) ? $block['trigger'] ?? null : null;
+
+        if (is_string($trigger)) {
+            return $names[$trigger] ?? 'event';
+        }
+
+        return 'event';
     }
 };

@@ -19,7 +19,7 @@ final class ProcessMarkData extends JournalData
 {
     /**
      * @param  string  $command
-     * @param  string  $output
+     * @param  Option<string>  $output  none while it printed nothing
      * @param  string  $emptyText
      * @param  int  $elapsedMs
      * @param  Option<int>  $exitCode  none while it runs, and when its driver did not report one
@@ -27,7 +27,7 @@ final class ProcessMarkData extends JournalData
      */
     public function __construct(
         public readonly string $command,
-        public readonly string $output,
+        public readonly Option $output,
         public readonly string $emptyText,
         public readonly int $elapsedMs,
         public readonly Option $exitCode,
@@ -47,7 +47,7 @@ final class ProcessMarkData extends JournalData
 
         return new self(
             $process->command,
-            $process->output->getOrElse(''),
+            $process->output,
             CommandCardData::emptyTextOf($process),
             $observation->elapsedMs($now),
             $process->exitCode,

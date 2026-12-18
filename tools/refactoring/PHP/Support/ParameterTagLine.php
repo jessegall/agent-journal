@@ -262,9 +262,11 @@ final class ParameterTagLine
      */
     private static function tagOf(ClassMethod $method, string $name, string $type): string
     {
-        $spread = self::isVariadic($method, $name) ? '...' : '';
+        if (self::isVariadic($method, $name)) {
+            return "@param  {$type}  ...\${$name}";
+        }
 
-        return "@param  {$type}  {$spread}\${$name}";
+        return "@param  {$type}  \${$name}";
     }
 
     /**

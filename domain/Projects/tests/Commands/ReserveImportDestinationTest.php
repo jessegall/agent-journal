@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
@@ -60,14 +61,14 @@ final class ReserveImportDestinationTest extends EngineTestCase
         $project = $this->project();
         $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
         $preparing = $project->firstVolumePreparationOf($project->getOperation($fill->id)->storage_id)->get();
-        $data = UpdateStorageOperationData::failedWith(self::REASON);
+        $data = UpdateStorageOperationData::failedWith(new Some(self::REASON));
 
         $this->dispatch(new UpdateStorageOperationCommand($project->id, $preparing->id, $data));
 
         $destination = $this->domain(ProjectsApi::class)->importDestinationOf($project->id, $fill->id);
 
         $this->assertSame(ImportDestinationStatus::Failed, $destination->status);
-        $this->assertSame(self::REASON, $destination->outcome);
+        $this->assertSame(self::REASON, $destination->outcome->get());
         $this->assertSame(StorageOperationStatus::Failed, $project->getOperation($fill->id)->status);
     }
 
@@ -76,7 +77,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
         $project = $this->project();
         $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
 
-        $this->domain(ProjectsApi::class)->failImportFill($project->id, $fill->id, self::REASON);
+        $this->domain(ProjectsApi::class)->failImportFill($project->id, $fill->id, new Some(self::REASON));
 
         $this->prepareVolumeOf($project, $fill);
 

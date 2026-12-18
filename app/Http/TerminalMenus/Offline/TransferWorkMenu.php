@@ -40,8 +40,8 @@ abstract class TransferWorkMenu extends TerminalMenu
     protected function sections(): array
     {
         return [
-            Menu::header($this->title()),
-            Menu::work($this->workName(), $this->workText(), '', '', '{state.started}'),
+            Menu::headerWithoutLine($this->title()),
+            Menu::workSince($this->workName(), $this->workText(), '{state.started}'),
             Menu::keys([new GoBack()]),
         ];
     }

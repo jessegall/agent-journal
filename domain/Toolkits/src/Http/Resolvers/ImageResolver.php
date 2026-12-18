@@ -153,7 +153,7 @@ final readonly class ImageResolver implements PageResolver
         $blocks = [];
 
         foreach ($choice->manifest->chosenToolkits() as $toolkit) {
-            $blocks[] = ImageBlockData::plain($toolkit, $tree, '');
+            $blocks[] = ImageBlockData::plain($toolkit, $tree);
         }
 
         return $blocks;

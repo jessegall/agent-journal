@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 use PhpParser\Lexer\Emulative;
 use PhpParser\Node;
@@ -15,6 +18,7 @@ use PhpParser\Node\UseItem;
 use PhpParser\NodeFinder;
 use PhpParser\PhpVersion;
 use PhpParser\PrettyPrinter\Standard;
+use Tools\Refactoring\PHP\Support\Exceptions\FileNotThere;
 use Tools\Refactoring\PHP\Support\Exceptions\TreeChangedAfterRewrite;
 
 /**
@@ -30,9 +34,19 @@ final class TreeFile
     public readonly string $readPath;
 
     /**
-     * The code as the last commit printed it, waiting to be written.
+     * The code the file was read with; for a file a step added, the code a step wrote for it. Refused for a file that
+     * is not there and that no step wrote.
      */
-    private string|null $committedCode = null;
+    public string $code {
+        get => $this->readCode->orElse($this->committedCode)->getOrCall($this->refuseMissingCode(...));
+    }
+
+    /**
+     * The code as the last commit printed it, waiting to be written; none before the first commit.
+     *
+     * @var Option<string>
+     */
+    private Option $committedCode;
 
     private bool $isChanged = false;
 
@@ -44,17 +58,18 @@ final class TreeFile
 
     /**
      * @param  string  $path
-     * @param  string  $code
      * @param  list<Stmt>  $original  the statements as parsed, empty for a file a step added
      * @param  list<Stmt>  $statements  the working tree the steps change
+     * @param  Option<string>  $readCode  the code as it was read; none for a file that was not there
      */
     public function __construct(
         public string $path,
-        public readonly string $code,
         private readonly array $original,
         public array $statements,
+        private readonly Option $readCode = new None(),
     ) {
         $this->readPath = $path;
+        $this->committedCode = new None();
     }
 
     /**
@@ -231,6 +246,30 @@ final class TreeFile
     }
 
     /**
+     * The name of the file's namespace; none for a file without one.
+     *
+     * @return Option<string>
+     */
+    public function namespaceName(): Option
+    {
+        foreach (Option::fromValue($this->namespaceNode()?->name) as $name) {
+            return new Some($name->toString());
+        }
+
+        return new None();
+    }
+
+    /**
+     * Whether the class stands in the file's namespace, or both stand in none.
+     */
+    public function sharesNamespaceWith(string $class): bool
+    {
+        $namespace = ClassNameText::namespaceOf($class);
+
+        return $this->namespaceName()->isSameAs(Option::fromText($namespace));
+    }
+
+    /**
      * Removes the file: nothing of it is printed, and the run deletes it.
      */
     public function delete(): void
@@ -255,11 +294,11 @@ final class TreeFile
      */
     public function rewriteText(string $code): void
     {
-        if ($code === $this->committedCode()) {
+        if ($this->writtenCode()->isSameAs(new Some($code))) {
             return;
         }
 
-        $this->committedCode = $code;
+        $this->committedCode = new Some($code);
         $this->isTextRewritten = true;
         $this->isChanged = true;
 
@@ -317,7 +356,7 @@ final class TreeFile
      */
     public function isTouched(): bool
     {
-        return $this->isDeleted || $this->isChanged || $this->committedCode !== null;
+        return $this->isDeleted || $this->isChanged || $this->committedCode->isDefined();
     }
 
     /**
@@ -361,15 +400,56 @@ final class TreeFile
      */
     public function commit(string $code): void
     {
-        $this->committedCode = $code;
+        $this->committedCode = new Some($code);
         $this->isChanged = false;
     }
 
     /**
-     * The code to write: what the last commit printed.
+     * The code to write: what the last commit printed, else the code as read; refused for a file that is not there
+     * and was never written.
      */
     public function committedCode(): string
     {
-        return $this->committedCode ?? $this->code;
+        return $this->writtenCode()->getOrCall($this->refuseMissingCode(...));
+    }
+
+    /**
+     * The code to write, what the last commit printed, else the code as read; none for a file that is not there and
+     * was never written.
+     *
+     * @return Option<string>
+     */
+    public function writtenCode(): Option
+    {
+        return $this->committedCode->orElse($this->readCode);
+    }
+
+    /**
+     * The code as it was read; none for a file that was not there.
+     *
+     * @return Option<string>
+     */
+    public function codeAsRead(): Option
+    {
+        return $this->readCode;
+    }
+
+    /**
+     * Whether a step of the run gave the file other code than it was read with: new code, code for a file that was not
+     * there, or its removal.
+     */
+    public function hasNewCode(): bool
+    {
+        return $this->isDeleted || ! $this->writtenCode()->isSameAs($this->readCode);
+    }
+
+    /**
+     * Refuses to give the code of a file that is not there.
+     *
+     * @throws FileNotThere
+     */
+    private function refuseMissingCode(): never
+    {
+        throw FileNotThere::file($this->path);
     }
 }

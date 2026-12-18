@@ -9,7 +9,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
-export type ReminderListFilter = '' | 'waiting' | 'done';
+export type ReminderListFilter = 'all' | 'waiting' | 'done';
 export type ReminderListItemData = {
 readonly dueAt: string,
 readonly state: string,
@@ -51,6 +51,8 @@ readonly number: number,
 readonly title: string,
 readonly dueAt: string,
 readonly status: ReminderStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type ReminderShowPage = {
 reader?: RecordReaderData,

@@ -120,13 +120,15 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
 
         // A file names its namespace without the trailing separator, so the files are found by the bare namespace.
         foreach ($tree->nodesOf(ClassLike::class, rtrim($from, '\\')) as [, $class]) {
-            $name = $class->namespacedName?->toString() ?? '';
+            $named = Option::fromValue($class->namespacedName?->toString());
 
-            // A second type declared in another class's file moves with that file, not on its own.
-            $hasSeparateFile = Option::fromText($name)->isDefined() && $tree->classDeclaration($name) !== null;
+            foreach ($named as $name) {
+                // A second type declared in another class's file moves with that file, not on its own.
+                $hasSeparateFile = $tree->classDeclaration($name) !== null;
 
-            if (str_starts_with($name, $from) && $hasSeparateFile) {
-                $moves[$name] = $to.substr($name, strlen($from));
+                if (str_starts_with($name, $from) && $hasSeparateFile) {
+                    $moves[$name] = $to.substr($name, strlen($from));
+                }
             }
         }
 

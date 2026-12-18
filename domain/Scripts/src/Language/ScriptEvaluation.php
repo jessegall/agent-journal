@@ -174,13 +174,7 @@ final class ScriptEvaluation implements ScriptRun
     private function addressOf(ScriptPage $page, mixed $value): Option
     {
         $valuesClass = $page->values();
-
-        $values = [
-            '' => $value,
-        ];
-
-        $input = $valuesClass::from(self::namedValues($valuesClass, $values));
-        $actorId = (string) $this->valueAt(['actor', 'id']);
+        $input = $valuesClass::from(self::firstValueOf($valuesClass, $value));
 
         return $page->addressFor($input);
     }
@@ -227,10 +221,22 @@ final class ScriptEvaluation implements ScriptRun
             return $values;
         }
 
+        return self::firstValueOf($valuesClass, $values['']);
+    }
+
+    /**
+     * The value under the name of the first value of the values class.
+     *
+     * @param  class-string  $valuesClass
+     * @param  mixed  $value
+     * @return array<string, mixed>
+     */
+    private static function firstValueOf(string $valuesClass, mixed $value): array
+    {
         $first = Reflector::of($valuesClass)->properties()[0]->name();
 
         return [
-            $first => $values[''],
+            $first => $value,
         ];
     }
 

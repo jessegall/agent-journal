@@ -7,6 +7,7 @@ namespace App\Drivers\Claude;
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Generator;
 use Override;
@@ -87,7 +88,7 @@ final class StreamJsonRun extends JsonLinesRun
     private function deliverTexts(StreamJsonEvent $event): void
     {
         foreach ($event->assistantTexts() as $text) {
-            $this->deliver(DriverOutputType::Text, $text);
+            $this->deliver(DriverOutputType::Text, new Some($text));
         }
     }
 
@@ -100,6 +101,6 @@ final class StreamJsonRun extends JsonLinesRun
 
         $this->notifyTokens($event->usedTokens());
 
-        $this->deliver($type, $event->resultText());
+        $this->deliver($type, Option::fromText($event->resultText()));
     }
 }

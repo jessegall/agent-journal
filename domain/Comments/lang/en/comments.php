@@ -61,10 +61,6 @@ return [
     'refused.reply_moved' => 'Comment :number is a reply, so it moves with the comment it replies to. Move that comment instead.',
     'refused.reply_on_other_record' => 'Comment :number was moved. Reload and reply again.',
 
-    // ----------[ Replies Note ]----------
-
-    'replies_note' => ' · reply to comment :number',
-
     // ----------[ Reply Form ]----------
 
     'reply_form.label' => 'Reply',
@@ -80,7 +76,8 @@ return [
 
     // ----------[ To Reader Line ]----------
 
-    'to_reader_line.note' => 'Comment :number:replies',
+    'to_reader_line.note' => 'Comment :number',
+    'to_reader_line.reply_note' => 'Comment :number · reply to comment :replied',
 
     // ----------[ Comment Form ]----------
 

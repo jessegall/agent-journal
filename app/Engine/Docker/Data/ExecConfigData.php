@@ -6,6 +6,8 @@ namespace App\Engine\Docker\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dto\ExecStart;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\MapOutputName;
 
 /**
@@ -16,25 +18,25 @@ final class ExecConfigData extends JournalData
 {
     /**
      * @param  list<string>  $command
-     * @param  string  $user
-     * @param  string  $workingFolder
      * @param  bool  $isOutputAttached
      * @param  bool  $isErrorAttached
      * @param  list<string>  $environment  each variable as NAME=value
+     * @param  Option<string>  $user  none for the container's own user
+     * @param  Option<string>  $workingFolder  none for the container's own working folder
      */
     public function __construct(
         #[MapOutputName('Cmd')]
         public readonly array $command,
-        #[MapOutputName('User')]
-        public readonly string $user,
-        #[MapOutputName('WorkingDir')]
-        public readonly string $workingFolder,
         #[MapOutputName('AttachStdout')]
         public readonly bool $isOutputAttached = true,
         #[MapOutputName('AttachStderr')]
         public readonly bool $isErrorAttached = true,
         #[MapOutputName('Env')]
         public readonly array $environment = [],
+        #[MapOutputName('User')]
+        public readonly Option $user = new None(),
+        #[MapOutputName('WorkingDir')]
+        public readonly Option $workingFolder = new None(),
     ) {}
 
     /**
@@ -45,7 +47,12 @@ final class ExecConfigData extends JournalData
         $names = array_keys($start->environment);
         $environment = array_map(self::entryOf(...), $names, $start->environment);
 
-        return new self($start->command, $start->user, (string) $start->workingFolder, environment: $environment);
+        return new self(
+            $start->command,
+            environment: $environment,
+            user: $start->user,
+            workingFolder: $start->workingFolder,
+        );
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Models;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
@@ -117,11 +118,13 @@ final class ConstructorsAlwaysMake extends RefactorTool
      */
     private function rewriteClass(TreeFile $file, Stmt\Class_ $class): void
     {
-        $name = $class->namespacedName?->toString() ?? '';
+        foreach (Option::fromValue($class->namespacedName) as $fullName) {
+            $name = $fullName->toString();
 
-        foreach ($class->getMethods() as $method) {
-            if (isset($this->constructors["{$name}::{$method->name}"])) {
-                $this->rewriteConstructor($file, $name, $method);
+            foreach ($class->getMethods() as $method) {
+                if (isset($this->constructors["{$name}::{$method->name}"])) {
+                    $this->rewriteConstructor($file, $name, $method);
+                }
             }
         }
 
@@ -336,31 +339,44 @@ final class ConstructorsAlwaysMake extends RefactorTool
         $apiNames = array_flip($this->constructors);
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Expr\CallLike::class) as $call) {
-            if (! self::isNamedCall($call)) {
-                continue;
-            }
+            foreach (self::callNameOf($call) as $method) {
+                $isConstructor = $call instanceof Expr\StaticCall && $this->isChangedConstructor($call, $method);
+                $isApiCall = $call instanceof Expr\MethodCall && isset($apiNames[$method]);
 
-            $method = $call->name instanceof Identifier ? $call->name->toString() : '';
-            $class = $call instanceof Expr\StaticCall && $call->class instanceof Name ? CodebaseTree::resolvedNameOf($call->class) : '';
-            $isConstructor = isset($this->constructors["{$class}::{$method}"]);
-            $isApiCall = $call instanceof Expr\MethodCall && isset($apiNames[$method]);
-
-            if ($isConstructor || $isApiCall) {
-                self::note($file, "line {$call->getStartLine()}: {$method}() now always makes the row; ask has... first where it may be there");
+                if ($isConstructor || $isApiCall) {
+                    self::note($file, "line {$call->getStartLine()}: {$method}() now always makes the row; ask has... first where it may be there");
+                }
             }
         }
     }
 
     /**
-     * @param  Node  $node
-     *
-     * @phpstan-assert-if-true Expr\StaticCall|Expr\MethodCall $node
-     *
-     * @return bool
+     * Whether the static call calls a constructor the tool changed, by its class.
      */
-    private static function isNamedCall(Node $node): bool
+    private function isChangedConstructor(Expr\StaticCall $call, string $method): bool
     {
-        return ($node instanceof Expr\StaticCall || $node instanceof Expr\MethodCall) && $node->name instanceof Identifier;
+        if (! $call->class instanceof Name) {
+            return false;
+        }
+
+        $class = CodebaseTree::resolvedNameOf($call->class);
+
+        return isset($this->constructors["{$class}::{$method}"]);
+    }
+
+    /**
+     * The name of a static or method call written as a plain name; none for any other call.
+     *
+     * @param  Node  $node
+     * @return Option<string>
+     */
+    private static function callNameOf(Node $node): Option
+    {
+        if (($node instanceof Expr\StaticCall || $node instanceof Expr\MethodCall) && $node->name instanceof Identifier) {
+            return new Some($node->name->toString());
+        }
+
+        return new None();
     }
 
     // ----------[ Shapes ]----------

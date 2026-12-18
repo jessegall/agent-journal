@@ -6,6 +6,8 @@ namespace Domain\Core\Actors\Models;
 
 use App\Engine\Actors\Contracts;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Actors\Events\ActorCreated;
 use Domain\Core\Actors\Events\ActorUpdated;
@@ -20,7 +22,8 @@ use Override;
  * @property string $id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property string $name
+ * @property-read ClearableOption<string> $name
+ * @property-write string|Option<string> $name
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -37,8 +40,19 @@ final class Actor extends RootModel implements Contracts\Actor
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'name' => '',
+        'name' => Option::NONE,
     ];
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'name' => ClearableOption::class,
+        ];
+    }
 
     // ----------[ Constructors ]----------
 
@@ -85,7 +99,7 @@ final class Actor extends RootModel implements Contracts\Actor
     #[Override]
     public function name(): string
     {
-        return $this->name;
+        return $this->name->getOrElse(__('actors.actor.unnamed'));
     }
 
     /**

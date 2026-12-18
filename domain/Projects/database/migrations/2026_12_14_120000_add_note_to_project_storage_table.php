@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('project_storage', function (Blueprint $table): void {
-            $table->text('note')->default('');
+            $table->text('note')->nullable();
 
             $table->string('status', 32)->change();
         });

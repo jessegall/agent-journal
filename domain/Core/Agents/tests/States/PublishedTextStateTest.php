@@ -33,8 +33,8 @@ final class PublishedTextStateTest extends EngineTestCase
         $tool = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
         $next = $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
 
-        $this->assertStringNotContainsString($journalText, $start->context);
-        $this->assertStringNotContainsString($journalText, $next->context);
+        $this->assertStringNotContainsString($journalText, $start->context->getOrElse(''));
+        $this->assertStringNotContainsString($journalText, $next->context->getOrElse(''));
     }
 
     public function test_an_agent_on_the_users_machine_is_given_the_journals_text_when_its_session_starts(): void
@@ -53,6 +53,6 @@ final class PublishedTextStateTest extends EngineTestCase
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
         $start = $this->dispatch(new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)));
 
-        $this->assertStringContainsString($journalText, $start->context);
+        $this->assertStringContainsString($journalText, $start->context->getOrElse(''));
     }
 }

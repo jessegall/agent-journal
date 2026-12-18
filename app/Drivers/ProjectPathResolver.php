@@ -50,11 +50,19 @@ final readonly class ProjectPathResolver
                 continue;
             }
 
-            if (! in_array($folder, ['', '.'], true)) {
+            if (self::isNamedFolder($folder)) {
                 $folders[] = $folder;
             }
         }
 
         return '/'.implode('/', $folders);
+    }
+
+    /**
+     * Whether a part of a path names a folder, rather than nothing or the folder itself.
+     */
+    private static function isNamedFolder(string $folder): bool
+    {
+        return strlen($folder) > 0 && $folder !== '.';
     }
 }

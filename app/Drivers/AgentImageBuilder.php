@@ -12,7 +12,6 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
 use Illuminate\Container\Attributes\Config;
@@ -165,19 +164,21 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
     ): Contracts\DockerImage {
         $this->assertExports($sources, $exports, $baseCommands);
 
-        $stages = '';
-        $copies = '';
+        $stages = [];
+        $copies = [];
 
         foreach ($sources as $index => $source) {
-            $stages .= "FROM {$source->reference} AS part{$index}\n";
-            $copies .= "COPY --from=part{$index} {$source->folder}/ {$source->folder}/\n";
+            $stages[] = "FROM {$source->reference} AS part{$index}\n";
+            $copies[] = "COPY --from=part{$index} {$source->folder}/ {$source->folder}/\n";
         }
 
-        $exportSteps = self::exportSteps($exports);
+        $stageLines = implode($stages);
+        $copyLines = implode($copies);
+        $exportLines = implode(self::exportSteps($exports));
 
         $recipe = <<<DOCKERFILE
-            {$stages}FROM {$provider->reference}
-            {$copies}{$exportSteps}USER agent
+            {$stageLines}FROM {$provider->reference}
+            {$copyLines}{$exportLines}USER agent
             WORKDIR /home/agent
 
             DOCKERFILE;
@@ -186,16 +187,16 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
     }
 
     /**
-     * The recipe step that links every exported program into /opt/exports, one step as each costs a container, and puts
-     * that folder last on the PATH; nothing without exports.
+     * The recipe lines, each ending in its line break, that link every exported program into /opt/exports, one step as each costs a container, and put
+     * that folder last on the PATH; none without exports.
      *
      * @param  array<string, string>  $exports
-     * @return string
+     * @return list<string>
      */
-    private static function exportSteps(array $exports): string
+    private static function exportSteps(array $exports): array
     {
         if ($exports === []) {
-            return '';
+            return [];
         }
 
         ksort($exports);
@@ -210,12 +211,11 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
 
         $links = implode(" \\\n && ", $steps);
 
-        return <<<DOCKERFILE
-            USER root
-            RUN {$links}
-            ENV PATH=\$PATH:/opt/exports
-
-            DOCKERFILE;
+        return [
+            "USER root\n",
+            "RUN {$links}\n",
+            "ENV PATH=\$PATH:/opt/exports\n",
+        ];
     }
 
     /**
@@ -365,15 +365,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         $seen = [];
 
         foreach ($files as $file) {
-            $segments = explode('/', $file->destination);
-
-            $escapes = Option::fromText($file->destination)->isEmpty() || str_starts_with($file->destination, '/') || array_intersect($segments, [
-                '..',
-                '.',
-                '',
-            ]) !== [];
-
-            if ($escapes) {
+            if (self::isEscaping($file->destination)) {
                 throw ImageContextRefused::escaping($file->destination);
             }
 
@@ -383,6 +375,25 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
 
             $seen[$file->destination] = true;
         }
+    }
+
+    /**
+     * Whether a destination is absolute, empty or holds a segment that is empty or leaves its folder.
+     */
+    private static function isEscaping(string $destination): bool
+    {
+        $segments = explode('/', $destination);
+        $plainSegments = array_filter($segments, self::isPlainSegment(...));
+
+        return str_starts_with($destination, '/') || count($plainSegments) < count($segments);
+    }
+
+    /**
+     * Whether a segment of a path names a file or folder, rather than nothing, the folder itself or its parent.
+     */
+    private static function isPlainSegment(string $segment): bool
+    {
+        return strlen($segment) > 0 && $segment !== '.' && $segment !== '..';
     }
 
     /**

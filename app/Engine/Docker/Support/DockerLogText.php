@@ -42,7 +42,7 @@ final readonly class DockerLogText
      */
     private static function readFrames(string $body): string
     {
-        $text = '';
+        $frames = [];
         $offset = 0;
 
         while (strlen($body) - $offset >= self::HEADER_BYTES) {
@@ -54,10 +54,10 @@ final readonly class DockerLogText
             }
 
             $length = $lengths[1];
-            $text .= substr($body, $offset + self::HEADER_BYTES, $length);
+            $frames[] = substr($body, $offset + self::HEADER_BYTES, $length);
             $offset += self::HEADER_BYTES + $length;
         }
 
-        return $text;
+        return implode($frames);
     }
 }

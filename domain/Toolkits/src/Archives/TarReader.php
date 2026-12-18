@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Archives;
 
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Archives\Contracts\ArchiveReader;
 use Domain\Toolkits\Archives\Dto\ArchiveMember;
@@ -102,7 +103,7 @@ final readonly class TarReader implements ArchiveReader
      */
     private static function headersOf(mixed $archive): Generator
     {
-        $longPath = '';
+        $longPath = new None();
 
         while (! gzeof($archive)) {
             $block = (string) gzread($archive, TarHeader::BLOCK_BYTES);
@@ -117,7 +118,7 @@ final readonly class TarReader implements ArchiveReader
             if ($header->namesNext()) {
                 $longPath = $header->pathIn((string) gzread($archive, $header->bytes));
             } else {
-                $longPath = '';
+                $longPath = new None();
 
                 yield $header;
             }

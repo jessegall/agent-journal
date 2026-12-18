@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
@@ -28,7 +31,7 @@ final readonly class ProfileForm
     {
         $start = ProfileStartFieldFactory::ofNew();
         $access = ProfileAccessData::from([]);
-        $fields = self::fieldsOf('', $start, '', $access, []);
+        $fields = self::fieldsOf($start, $access, []);
 
         return CreationFormData::of('profiles.create', __('profiles.form.for_new.title'), $fields, __('profiles.form.for_new.submit'), route('profiles.store'));
     }
@@ -42,11 +45,11 @@ final readonly class ProfileForm
         $url = route('profiles.update', $profile->id);
 
         $fields = self::fieldsOf(
-            $profile->name,
             ProfileStartFieldFactory::ofProfile($profile),
-            $profile->brief,
             $profile->access,
             $profile->requirements->items(),
+            new Some($profile->name),
+            new Some($profile->brief),
         );
 
         $switches = self::switchesField($profile->excluded_instructions);
@@ -61,22 +64,22 @@ final readonly class ProfileForm
      * Every field of the form with the values it shows first: what an agent starts with, what it may use and what must
      * pass before it stops.
      *
-     * @param  string  $name
      * @param  ProfileStartFieldFactory  $start
-     * @param  string  $brief
      * @param  ProfileAccessData  $access
      * @param  list<ProfileRequirementData>  $requirements
+     * @param  Option<string>  $name  none for a new profile
+     * @param  Option<string>  $brief  none for a new profile
      * @return list<CreationFieldData>
      */
     private static function fieldsOf(
-        string $name,
         ProfileStartFieldFactory $start,
-        string $brief,
         ProfileAccessData $access,
         array $requirements,
+        Option $name = new None(),
+        Option $brief = new None(),
     ): array {
         return [
-            ...self::startFields($name, $start, $brief),
+            ...self::startFields($start, $name, $brief),
             ...self::accessFields($access),
             self::requirementsField($requirements),
         ];
@@ -111,17 +114,17 @@ final readonly class ProfileForm
     /**
      * What an agent of the profile starts with.
      *
-     * @param  string  $name
      * @param  ProfileStartFieldFactory  $start
-     * @param  string  $brief
+     * @param  Option<string>  $name
+     * @param  Option<string>  $brief
      * @return list<CreationFieldData>
      */
-    private static function startFields(string $name, ProfileStartFieldFactory $start, string $brief): array
+    private static function startFields(ProfileStartFieldFactory $start, Option $name, Option $brief): array
     {
         return [
-            CreationFieldData::text('name', __('profiles.form.start_fields.label.name'), __('profiles.form.start_fields.placeholder.reviewer'), $name),
+            CreationFieldData::text('name', __('profiles.form.start_fields.label.name'), __('profiles.form.start_fields.placeholder.reviewer'), ...$name),
             ...$start->fields(),
-            CreationFieldData::markdown('brief', __('profiles.form.start_fields.label.brief'), __('profiles.form.start_fields.placeholder.how_an_agent'), $brief, ProfileInstructionReader::placeholders()),
+            CreationFieldData::markdown('brief', __('profiles.form.start_fields.label.brief'), __('profiles.form.start_fields.placeholder.how_an_agent'), ...$brief, placeholders: ProfileInstructionReader::placeholders()),
         ];
     }
 

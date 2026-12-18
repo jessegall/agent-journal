@@ -70,7 +70,8 @@ use Override;
  * @property-write string|Option<string> $occurrence
  * @property-read ClearableOption<string> $process_id
  * @property-write string|Option<string> $process_id
- * @property string $preview
+ * @property-read ClearableOption<string> $preview
+ * @property-write string|Option<string> $preview
  * @property-read ClearableOption<string> $snapshot
  * @property-write string|Option<string> $snapshot
  * @property-read Message|null $answerMessage
@@ -108,7 +109,7 @@ final class ChatMark extends RootModel
     protected $attributes = [
         'details' => '[]',
         'version' => 0,
-        'preview' => '',
+        'preview' => Option::NONE,
     ];
 
     /**
@@ -138,6 +139,7 @@ final class ChatMark extends RootModel
             'run_id' => ClearableOption::class,
             'occurrence' => ClearableOption::class,
             'process_id' => ClearableOption::class,
+            'preview' => ClearableOption::class,
             'snapshot' => ClearableOption::class,
         ];
     }

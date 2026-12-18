@@ -27,7 +27,7 @@ return new class extends Migration
             $table->string('status', 16);
             $table->string('repository', 200)->nullable();
 
-            $table->text('note');
+            $table->text('note')->nullable();
 
             $table->unsignedInteger('attempt');
             $table->string('token_digest', 64)->nullable()->index();

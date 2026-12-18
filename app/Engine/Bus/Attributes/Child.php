@@ -25,9 +25,20 @@ final class Child implements PropertyAttribute
 
     /**
      * @param  class-string<ChildModel>  $class
-     * @param  string  $under  the command's property whose target the child lives under; empty for the root target
+     * @param  Option<string>  $under  the property whose target the child lives under; none for the root target
      */
-    public function __construct(public readonly string $class, public readonly string $under = '') {}
+    public function __construct(public readonly string $class, private readonly Option $under = new None()) {}
+
+    /**
+     * The target the child lives under, from the command's targets by their property; none for the root target.
+     *
+     * @param  array<string, mixed>  $targets
+     * @return Option<mixed>
+     */
+    public function parentIn(array $targets): Option
+    {
+        return $this->under->flatMap(Option::fromArraysValue($targets, ?));
+    }
 
     /**
      * The child the property's id names under the root, loaded and locked; an Option of it for an Option of an id or

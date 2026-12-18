@@ -195,16 +195,15 @@ abstract readonly class AccountProvider implements Castable
     abstract public function skipPermissionsFlag(): Option;
 
     /**
-     * The flag the program starts with when the user chose to skip its permission questions; empty when they chose to
+     * The flag the program starts with when the user chose to skip its permission questions; none when they chose to
      * be asked, or the program always asks.
+     *
+     * @param  bool  $skipsPermissions
+     * @return Option<string>
      */
-    public function skipFlagWhen(bool $skipsPermissions): string
+    public function skipFlagWhen(bool $skipsPermissions): Option
     {
-        if ($skipsPermissions) {
-            return $this->skipPermissionsFlag()->getOrElse('');
-        }
-
-        return '';
+        return $this->skipPermissionsFlag()->filter(static fn (): bool => $skipsPermissions);
     }
 
     /**

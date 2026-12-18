@@ -98,7 +98,7 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     private function flattenTemplates(CodebaseTree $tree): void
     {
         $files = VueTree::of($tree);
-        $types = new ScriptTypeReader($files->codeOf(...));
+        $types = new ScriptTypeReader($files->writtenCodeOf(...));
         $taken = $files->names();
 
         foreach ($files->paths() as $path) {
@@ -254,19 +254,41 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     {
         $piece = $draft->piece;
 
-        [$name, $sentence] = $this->names[$piece->location()] ?? [
-            self::nameFor($piece),
-            '',
-        ];
+        $listed = Option::fromArraysValue($this->names, $piece->location());
+        $name = $listed->map(self::listedName(...))->getOrCall(static fn (): string => self::nameFor($piece));
+        $sentence = $listed->map(self::listedSentence(...))->flatMap(Option::fromText(...));
 
         throw_if(in_array($name, $taken, true), MarkupLeft::because("{$name} is taken, so give it another name with --list"));
 
         $words = ucfirst(strtolower(Str::headline($name)));
-        $component = new PieceComponent(self::folderOf($piece->file)."/{$name}.vue", $draft, Option::fromText($sentence)->isEmpty() ? "{$words}." : $sentence, $types);
+        $path = self::folderOf($piece->file)."/{$name}.vue";
+        $component = new PieceComponent($path, $draft, $sentence->getOrElse("{$words}."), $types);
 
         $component->code();
 
         return $component;
+    }
+
+    /**
+     * The name a line of the list gives a component.
+     *
+     * @param  array{string, string}  $entry
+     * @return string
+     */
+    private static function listedName(array $entry): string
+    {
+        return $entry[0];
+    }
+
+    /**
+     * The sentence a line of the list gives a component; empty when the line gives none.
+     *
+     * @param  array{string, string}  $entry
+     * @return string
+     */
+    private static function listedSentence(array $entry): string
+    {
+        return $entry[1];
     }
 
     /**
@@ -332,7 +354,7 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
             $edits[] = SourceEdit::between($piece->start(), $piece->end(), $component->usage());
 
             foreach ($component->draft->declarations as $declaration) {
-                $edits[] = SourceEdit::between($declaration->start, $declaration->end + 1, '');
+                $edits[] = SourceEdit::removing($declaration->start, $declaration->end + 1);
             }
 
             array_push($used, ...$component->draft->imports, ...$component->draft->types);

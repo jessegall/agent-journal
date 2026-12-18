@@ -30,7 +30,7 @@ final class MarkDialogData extends JournalData
      * @param  Option<JournalData>  $content  what the component draws; none for facts alone
      * @param  Option<PageActionData>  $action
      * @param  bool  $isRunning
-     * @param  string  $status  what became of what the mark stands for, in words; empty when it says nothing of that
+     * @param  Option<string>  $status  what became of what the mark stands for, in words; none when it says nothing of that
      */
     public function __construct(
         #[Ulid]
@@ -42,7 +42,7 @@ final class MarkDialogData extends JournalData
         public readonly Option $content,
         public readonly Option $action,
         public readonly bool $isRunning,
-        public readonly string $status,
+        public readonly Option $status = new None(),
     ) {}
 
     /**
@@ -61,7 +61,6 @@ final class MarkDialogData extends JournalData
             None::create(),
             None::create(),
             false,
-            '',
         );
     }
 
@@ -87,7 +86,6 @@ final class MarkDialogData extends JournalData
             new Some($content),
             $action,
             false,
-            '',
         );
     }
 
@@ -109,7 +107,7 @@ final class MarkDialogData extends JournalData
      */
     public function withStatus(bool $isRunning, string $status): self
     {
-        return clone ($this, ['isRunning' => $isRunning, 'status' => $status]);
+        return clone ($this, ['isRunning' => $isRunning, 'status' => new Some($status)]);
     }
 
     /**

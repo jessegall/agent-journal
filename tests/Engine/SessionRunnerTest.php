@@ -152,7 +152,7 @@ final class SessionRunnerTest extends EngineTestCase
         $runId = DriverRun::query()->firstOrFail()->id;
         $call = new HookCall(HookType::StopRequested->value, '', ['last_assistant_message' => $words], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
-        $response = new HookResponse(HookDecision::Deny, '', new Some('Later.'));
+        $response = new HookResponse(HookDecision::Deny, new Some('Later.'));
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, $response));
     }

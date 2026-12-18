@@ -57,7 +57,7 @@ final class UpdateRepositoryImportTest extends EngineTestCase
         $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
 
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
-        $this->assertSame($note, $fill->outcome);
+        $this->assertSame($note, $fill->outcome->get());
     }
 
     public function test_an_import_that_ended_cannot_move_again(): void

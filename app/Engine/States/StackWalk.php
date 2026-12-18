@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AnyEventReceiver;
@@ -83,6 +85,8 @@ final readonly class StackWalk
         }
 
         foreach ($result->takeChildrenToStart() as $child) {
+            $child->actorId = $state->actorId;
+
             $entered = $this->enter($child);
 
             $result->addStartedChild(new StartedChild($child, $entered));
@@ -101,12 +105,10 @@ final readonly class StackWalk
         object $input,
     ): void {
         $reflector = Reflector::of($receiver);
-        $method = self::methodFor($reflector, $handler);
+        $method = self::methodFor($reflector, $handler)->filter($reflector->hasPublicInstanceMethod(...));
 
-        $isHandled = Option::fromText($method)->isDefined() && $reflector->hasPublicInstanceMethod($method);
-
-        if ($isHandled) {
-            $this->addYields($result, $receiver, $receiver->{$method}($input));
+        foreach ($method as $name) {
+            $this->addYields($result, $receiver, $receiver->{$name}($input));
 
             return;
         }
@@ -137,35 +139,35 @@ final readonly class StackWalk
      *
      * @param  Reflector<object>  $reflector
      * @param  string|HookType  $handler
-     * @return string
+     * @return Option<string>
      */
-    private static function methodFor(Reflector $reflector, string|HookType $handler): string
+    private static function methodFor(Reflector $reflector, string|HookType $handler): Option
     {
         if ($handler instanceof HookType) {
             return self::hookMethodOf($reflector, $handler);
         }
 
-        return $handler;
+        return new Some($handler);
     }
 
     /**
-     * The name of the receiver's method marked as answering the hook type; empty when it answers none.
+     * The name of the receiver's method marked as answering the hook type; none when it answers none.
      *
      * @param  Reflector<object>  $reflector
      * @param  HookType  $type
-     * @return string
+     * @return Option<string>
      */
-    private static function hookMethodOf(Reflector $reflector, HookType $type): string
+    private static function hookMethodOf(Reflector $reflector, HookType $type): Option
     {
         foreach ($reflector->methods() as $method) {
             $hook = $method->findAttribute(Hook::class);
             $isHandler = $hook->isDefined() && $hook->get()->type === $type;
 
             if ($isHandler) {
-                return $method->name();
+                return new Some($method->name());
             }
         }
 
-        return '';
+        return None::create();
     }
 }

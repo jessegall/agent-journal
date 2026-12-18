@@ -108,7 +108,7 @@ final class ScriptStopStateTest extends EngineTestCase
         $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::from(['changes' => $changes])));
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall()));
-        $given = $response->context.$response->reason->getOrElse('');
+        $given = $response->context->getOrElse('').$response->reason->getOrElse('');
 
         $orderLine = str_replace('{file}', 'app/Order.php', self::LOOK_AGAIN);
         $invoiceLine = str_replace('{file}', 'app/Invoice.php', self::LOOK_AGAIN);
@@ -133,7 +133,7 @@ final class ScriptStopStateTest extends EngineTestCase
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall()));
 
         $this->assertNotSame(HookDecision::Deny, $response->decision);
-        $this->assertSame('', $response->context);
+        $this->assertTrue($response->context->isEmpty());
     }
 
     public function test_a_line_sent_at_a_stop_refuses_the_stop_once_a_turn(): void

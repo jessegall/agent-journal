@@ -49,7 +49,7 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function outputOf(string $actorId, string $processId): string
+    public function outputOf(string $actorId, string $processId): Option
     {
         return $this->queue->outputOf($processId);
     }

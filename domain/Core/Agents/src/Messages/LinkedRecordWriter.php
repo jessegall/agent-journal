@@ -23,9 +23,12 @@ final readonly class LinkedRecordWriter
     public function __construct(private LinkReader $links, private RecordTypeRegistry $records) {}
 
     /**
-     * The line naming each record the inbox is linked to; empty for an inbox linked to none.
+     * The line naming each record the inbox is linked to; none for an inbox linked to none.
+     *
+     * @param  Inbox  $inbox
+     * @return Option<string>
      */
-    public function lineOf(Inbox $inbox): string
+    public function lineOf(Inbox $inbox): Option
     {
         $names = [];
 
@@ -36,10 +39,12 @@ final readonly class LinkedRecordWriter
         }
 
         if ($names === []) {
-            return '';
+            return new None();
         }
 
-        return __('agents.messages.linked_record.line_of', ['value' => implode(' and ', $names)]);
+        $line = __('agents.messages.linked_record.line_of', ['value' => implode(' and ', $names)]);
+
+        return new Some($line);
     }
 
     /**
@@ -77,8 +82,14 @@ final readonly class LinkedRecordWriter
      */
     private function namedOf(RecordReference $reference, RootModel $record): string
     {
-        $label = $record instanceof ListedRecord ? " \"{$record->toListItem()->label}\"" : '';
+        $named = "{$reference->type} {$reference->id}";
 
-        return "{$reference->type} {$reference->id}{$label}";
+        if ($record instanceof ListedRecord) {
+            $label = $record->toListItem()->label;
+
+            return "{$named} \"{$label}\"";
+        }
+
+        return $named;
     }
 }

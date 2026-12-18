@@ -46,7 +46,7 @@ final class UpdateDraftTool extends CommandTool
     protected function commandFor(Request $request): Command
     {
         $draftId = $request->string('draft')->toString();
-        $inboxId = $this->inbox->id()->getOrElse('');
+        $inboxId = $this->inbox->id()->getOrThrow(DraftRefused::notWaitingHere());
         $waiting = Draft::query()->waitingInChat($inboxId)->whereKey($draftId)->option();
         $draft = $waiting->getOrThrow(DraftRefused::notWaitingHere());
 

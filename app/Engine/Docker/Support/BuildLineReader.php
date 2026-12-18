@@ -30,10 +30,11 @@ final class BuildLineReader
      */
     public function read(): Generator
     {
-        $pending = '';
+        $pieces = [];
 
         while (! $this->body->eof()) {
-            $pending .= $this->body->read(self::CHUNK_BYTES);
+            $pieces[] = $this->body->read(self::CHUNK_BYTES);
+            $pending = implode($pieces);
 
             while (($end = strpos($pending, "\n")) !== false) {
                 $line = trim(substr($pending, 0, $end));
@@ -44,12 +45,16 @@ final class BuildLineReader
                 }
             }
 
+            $pieces = [$pending];
+
             if (strlen($pending) > $this->lineBytesLimit) {
                 $this->isCut = true;
 
                 return;
             }
         }
+
+        $pending = implode($pieces);
 
         $this->isCut = Option::fromText(trim($pending))->isDefined() && ! json_validate(trim($pending));
 

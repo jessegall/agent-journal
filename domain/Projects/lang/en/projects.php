@@ -14,7 +14,7 @@ return [
 
     // ----------[ Agents Reader Extension ]----------
 
-    'agents_reader_extension.line' => ':folder :branch · :state',
+    'agents_reader_extension.line' => ':place · :state',
     'agents_reader_extension.not_writing' => 'Not editing',
     'agents_reader_extension.section' => 'Agents working here',
     'agents_reader_extension.unknown_agent' => 'An agent',
@@ -331,6 +331,7 @@ return [
     'reader.no_files' => 'This project has no files yet. Use :create for a folder on the server, or :connect to link a folder of your machine.',
     'reader.in_use' => 'In use',
     'reader.space' => ':free of :total free',
+    'reader.notice.no_reason' => 'No reason was given.',
     'reader.notice.reconnect' => 'Reconnect it, or choose another folder.',
     'reader.notice.storage' => ':storage: :status',
     'reader.on_server' => 'On this server',

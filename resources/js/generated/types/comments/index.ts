@@ -5,7 +5,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
-export type CommentListFilter = '' | 'threads' | 'replies';
+export type CommentListFilter = 'all' | 'threads' | 'replies';
 export type CommentListItemData = {
 readonly key: string,
 readonly label: string,
@@ -44,6 +44,11 @@ readonly actorId: string,
 readonly number: number,
 readonly text: string,
 readonly record: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly repliesToCommentId: string | null,
+readonly replies: CommentResource[],
+readonly repliesToComment: CommentResource | null,
 };
 export type CommentShowPage = {
 reader?: RecordReaderData,

@@ -41,7 +41,7 @@ final class ModelSectionSorter extends RefactorTool
     private function sortModels(CodebaseTree $tree): void
     {
         foreach ($tree->files('Model') as $file) {
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 

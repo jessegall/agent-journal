@@ -8,6 +8,8 @@ use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
 
@@ -88,7 +90,7 @@ final class AppServerRun extends JsonLinesRun
      */
     private function readTurn(): void
     {
-        $lastText = '';
+        $lastText = None::create();
 
         while (true) {
             $read = $this->readJson();
@@ -104,7 +106,7 @@ final class AppServerRun extends JsonLinesRun
             }
 
             if ($message->isAgentMessage()) {
-                $lastText = $message->agentText();
+                $lastText = Option::fromText($message->agentText());
 
                 $this->deliver(DriverOutputType::Text, $lastText);
             }
@@ -137,8 +139,12 @@ final class AppServerRun extends JsonLinesRun
 
     /**
      * Delivers the turn's end as completed or failed, with the last text.
+     *
+     * @param  AppServerMessage  $message
+     * @param  Option<string>  $lastText
+     * @return void
      */
-    private function endTurn(AppServerMessage $message, string $lastText): void
+    private function endTurn(AppServerMessage $message, Option $lastText): void
     {
         $type = $message->isTurnSuccessful() ? DriverOutputType::TurnCompleted : DriverOutputType::TurnFailed;
 

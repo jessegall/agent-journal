@@ -74,7 +74,7 @@ final class IdRelationWriter extends RefactorTool
                 continue;
             }
 
-            $isNameTaken = self::namesOtherClass($tree->codeOf($path), $missing['record']);
+            $isNameTaken = $tree->codeOf($path)->filter(self::namesOtherClass(?, $missing['record']))->isDefined();
 
             if ($this->canWrite($tree, $missing, $isNameTaken)) {
                 $name = $isNameTaken ? self::qualifiedNameOf($missing['record']) : ClassNameText::shortName($missing['record']);

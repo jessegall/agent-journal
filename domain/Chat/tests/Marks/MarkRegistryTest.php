@@ -109,7 +109,7 @@ final class MarkRegistryTest extends EngineTestCase
             'unavailable' => false,
         ];
 
-        $command = $this->app->make(MarkRegistry::class)->commandOf($source, MarkRegistry::START, new MarkContent('', $payload))->get();
+        $command = $this->app->make(MarkRegistry::class)->commandOf($source, MarkRegistry::START, new MarkContent($payload))->get();
         $written = $this->app->make(CommandBus::class)->dispatch($command);
 
         return ChatMark::query()->findOrFail($written->id);

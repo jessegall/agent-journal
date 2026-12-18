@@ -47,8 +47,14 @@ final readonly class ModelRelationWriter implements RefactorStep
         $paths = array_unique([...array_keys($this->methods), ...array_keys($this->traits)]);
 
         foreach ($paths as $path) {
+            $read = $tree->codeOf($path);
+
+            if ($read->isEmpty()) {
+                continue;
+            }
+
             $file = $tree->textFile($path);
-            $code = $this->withMethods($tree->codeOf($path), $this->methods[$path] ?? []);
+            $code = $this->withMethods($read->get(), $this->methods[$path] ?? []);
             $code = self::withTraits($code, $this->traits[$path] ?? []);
 
             $names = [
@@ -127,10 +133,12 @@ final readonly class ModelRelationWriter implements RefactorStep
 
         preg_match('/\G(?:    use [A-Za-z\\\\]+;\n)+/', $code, $found, 0, $classStart);
 
-        $block = $found[0] ?? '';
+        $block = Option::fromArraysValue($found, 0);
 
-        foreach (explode("\n", trim($block)) as $line) {
-            $uses[] = trim($line);
+        foreach ($block as $existing) {
+            foreach (explode("\n", trim($existing)) as $line) {
+                $uses[] = trim($line);
+            }
         }
 
         foreach ($traits as $trait) {
@@ -142,9 +150,20 @@ final readonly class ModelRelationWriter implements RefactorStep
         sort($uses);
 
         $lines = implode("\n", array_map(static fn (string $use): string => "    {$use}", $uses))."\n";
-        $after = Option::fromText($block)->isEmpty() ? "\n" : '';
+        $blockLength = $block->map(strlen(...))->getOrElse(0);
 
-        return substr($code, 0, $classStart).$lines.$after.substr($code, $classStart + strlen($block));
+        $pieces = [
+            substr($code, 0, $classStart),
+            $lines,
+        ];
+
+        if ($block->isEmpty()) {
+            $pieces[] = "\n";
+        }
+
+        $pieces[] = substr($code, $classStart + $blockLength);
+
+        return implode($pieces);
     }
 
     /**

@@ -183,9 +183,17 @@ final readonly class ProcessReader
 
         $launcher = $this->drivers->processLauncherFor($process->driver);
         $printed = $launcher->outputOf($process->actorId, $process->id);
-        $end = mb_substr($printed, -ProcessOutputColumn::END_CHARACTERS);
+        $end = $printed->map(self::endOf(...));
 
         return $process->withOutput($end);
+    }
+
+    /**
+     * The last characters of a process's output that a reader shows.
+     */
+    private static function endOf(string $printed): string
+    {
+        return mb_substr($printed, -ProcessOutputColumn::END_CHARACTERS);
     }
 
     /**

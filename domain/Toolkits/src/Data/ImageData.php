@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\ReaderStateData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -24,7 +26,6 @@ final class ImageData extends JournalData
      * @param  string  $profileId
      * @param  string  $name
      * @param  ReaderStateData  $state
-     * @param  string  $statusLine  what the build means for agents while it runs or after it failed; empty once ready
      * @param  string  $runningLine  what running agents keep; empty while none runs
      * @param  ImageStepsData|Optional  $steps  none while no build runs
      * @param  ImageRepairData|Optional  $repair  none for an image that is whole or being built
@@ -36,14 +37,14 @@ final class ImageData extends JournalData
      * @param  string  $saveHref
      * @param  string  $arrangeHref
      * @param  PageActionSetData  $actions  the menu in the header's corner
+     * @param  Option<string>  $statusLine  what the build means for agents while it runs or after it failed; none once
+     *                                      ready
      */
     public function __construct(
         #[Ulid]
         public readonly string $profileId,
         public readonly string $name,
         public readonly ReaderStateData $state,
-        #[Present]
-        public readonly string $statusLine,
         #[Present]
         public readonly string $runningLine,
         public readonly ImageStepsData|Optional $steps,
@@ -58,5 +59,6 @@ final class ImageData extends JournalData
         public readonly string $saveHref,
         public readonly string $arrangeHref,
         public readonly PageActionSetData $actions,
+        public readonly Option $statusLine = new None(),
     ) {}
 }

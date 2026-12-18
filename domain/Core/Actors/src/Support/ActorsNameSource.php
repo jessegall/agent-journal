@@ -16,6 +16,18 @@ final readonly class ActorsNameSource implements ActorNameSource
     #[Override]
     public function namesOf(array $actorIds): array
     {
-        return Actor::query()->whereKey($actorIds)->pluck('name', 'id')->all();
+        return Actor::query()->findMany($actorIds)->mapWithKeys(self::nameById(...))->all();
+    }
+
+    /**
+     * The actor's name by its id.
+     *
+     * @return array<string, string>
+     */
+    private static function nameById(Actor $actor): array
+    {
+        return [
+            $actor->id => $actor->name(),
+        ];
     }
 }

@@ -108,11 +108,11 @@ final class CompiledScriptCache
      */
     private function heldOrLoaded(Script $script, ScriptRevision $revision): Option
     {
-        $binding = $script->binding()->map(static fn (RecordReference $record): string => "{$record->type}:{$record->id}")->getOrElse('');
+        $binding = $script->binding()->map(static fn (RecordReference $record): string => $record->toText());
         $held = Option::fromValue($this->scripts[$revision->id] ?? null);
 
         $current = $held->filter(
-            static fn (CachedScript $found): bool => $found->name === $script->name && $found->binding === $binding,
+            static fn (CachedScript $found): bool => $found->name === $script->name && $found->binding->isSameAs($binding),
         );
 
         if ($current->isDefined()) {

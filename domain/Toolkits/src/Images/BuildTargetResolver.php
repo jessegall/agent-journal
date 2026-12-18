@@ -75,11 +75,10 @@ final readonly class BuildTargetResolver
     {
         $digest = $this->images
             ->existingProviderImage($provider)
-            ->map(static fn (SourceImage $image): string => $image->digest)
-            ->getOrElse('');
+            ->map(static fn (SourceImage $image): string => $image->digest);
 
         return $this->keptTarget($provider->key())
-            ->filter(static fn (BuildTargetData $target): bool => $target->providerImage === $digest);
+            ->filter(static fn (BuildTargetData $target): bool => $digest->select($target->providerImage)->isDefined());
     }
 
     /**
@@ -90,8 +89,10 @@ final readonly class BuildTargetResolver
     {
         $selection = ToolkitSelection::query()->forProfile($profileId)->active()->option();
         $driver = $this->profiles->find($profileId)->map(static fn ($profile): string => $profile->program->key());
+        $lastProvider = $selection->flatMap(static fn (ToolkitSelection $found): Option => $found->last_provider);
+        $isOnBuiltDriver = $driver->isDefined() && $driver->isSameAs($lastProvider);
 
-        return $selection->isDefined() && $driver->select($selection->get()->last_provider->getOrElse(''))->isEmpty();
+        return $selection->isDefined() && ! $isOnBuiltDriver;
     }
 
     /**

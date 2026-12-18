@@ -220,9 +220,7 @@ final class AgentPublication extends RootModel
      */
     public function isBehind(): bool
     {
-        $inUse = $this->selected_digest->getOrElse('');
-
-        return $this->current_digest->filterNot(static fn (string $digest): bool => $digest === $inUse)->isDefined();
+        return $this->current_digest->isDefined() && ! $this->current_digest->isSameAs($this->selected_digest);
     }
 
     // ----------[ Getters ]----------

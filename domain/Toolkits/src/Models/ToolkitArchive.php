@@ -113,7 +113,7 @@ final class ToolkitArchive extends RootModel
             return;
         }
 
-        if (Option::fromText($findings->problem)->isDefined()) {
+        if ($findings->problem->isDefined()) {
             $this->fillColumnsFrom($findings, 'problem');
 
             $this->changeStatus(ArchiveStatus::Refused);

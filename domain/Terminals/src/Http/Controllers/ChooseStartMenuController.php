@@ -7,8 +7,8 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Http\TerminalMenus\Actions\Start;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Terminals\Data\StartChatActionData;
+use Domain\Terminals\Enums\StartNotice;
 use Domain\Terminals\Http\Requests\ChooseStartMenuRequest;
-use Domain\Terminals\Http\Requests\StartMenuRequest;
 use Domain\Terminals\Menus\StartMenuReader;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -29,7 +29,7 @@ final readonly class ChooseStartMenuController
         $isMadeFromCurrent = $this->isMadeFromCurrentOptions($request);
 
         if (! $isMadeFromCurrent) {
-            return $this->refusal($request, StartMenuRequest::CHANGED, Response::HTTP_CONFLICT);
+            return $this->refusal($request, StartNotice::Changed, Response::HTTP_CONFLICT);
         }
 
         $isStart = $request->screen() === 'start';
@@ -71,7 +71,7 @@ final readonly class ChooseStartMenuController
         $isStart = $button === new Start()->name();
 
         if (! $isStart) {
-            return $this->refusal($request, StartMenuRequest::REFUSED, Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->refusal($request, StartNotice::Refused, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $resolved = $this->reader->resolved($project, $selection);
@@ -92,7 +92,7 @@ final readonly class ChooseStartMenuController
         $isOffered = $this->reader->isOffered($project, $selection, $item, $option);
 
         if (! $isOffered) {
-            return $this->refusal($request, StartMenuRequest::REFUSED, Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->refusal($request, StartNotice::Refused, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $chosen = $this->reader->chosen($project, $selection, $item, $option);
@@ -103,7 +103,7 @@ final readonly class ChooseStartMenuController
     /**
      * The start screen as the choices stand now, with the notice, answered with the refusal's status.
      */
-    private function refusal(ChooseStartMenuRequest $request, string $notice, int $status): Response
+    private function refusal(ChooseStartMenuRequest $request, StartNotice $notice, int $status): Response
     {
         $project = $request->project();
         $selection = $request->selection();

@@ -38,7 +38,7 @@ final class ClaudeAccountProviderTest extends EngineTestCase
     public function test_it_names_its_own_flag_that_skips_permission_questions(): void
     {
         $this->assertSame('--dangerously-skip-permissions', new ClaudeAccountProvider()->skipPermissionsFlag()->get());
-        $this->assertSame('--dangerously-skip-permissions', new ClaudeAccountProvider()->skipFlagWhen(true));
-        $this->assertSame('', new ClaudeAccountProvider()->skipFlagWhen(false));
+        $this->assertSame('--dangerously-skip-permissions', new ClaudeAccountProvider()->skipFlagWhen(true)->get());
+        $this->assertTrue(new ClaudeAccountProvider()->skipFlagWhen(false)->isEmpty());
     }
 }

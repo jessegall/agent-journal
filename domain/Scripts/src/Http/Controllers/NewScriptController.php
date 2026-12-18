@@ -23,7 +23,8 @@ final readonly class NewScriptController
      */
     public function __invoke(): RedirectResponse
     {
-        $data = CreateScriptData::from(['name' => __('scripts.new_script.untitled'), 'source' => '']);
+        $emptySource = implode([]);
+        $data = CreateScriptData::from(['name' => __('scripts.new_script.untitled'), 'source' => $emptySource]);
         $script = $this->commands->dispatch(new CreateScriptCommand(None::create(), $data));
 
         $address = route('scripts.show', $script->id);

@@ -1,9 +1,11 @@
-import { ListPageItemData, MenuNoticeData } from '../core';
+import { ListPageItemData, MenuNoticeData, DriverRunResource } from '../core';
+import { InboxResource } from '../inboxes';
+import { ProjectResource } from '../projects';
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
 };
 export type ClientCommitData = {
-readonly commit: string,
+readonly commit: string | null,
 };
 export type ContinuationProofData = {
 readonly secretDigest: string,
@@ -34,13 +36,13 @@ readonly program: string,
 readonly account: string,
 readonly model: string,
 readonly effort: string,
-readonly wake: string,
 readonly tabChoices: Record<string, string>,
 readonly canType: boolean,
-readonly skip: string,
-readonly name: string,
 readonly folder: string,
 readonly isGitRepository: boolean,
+readonly wake: string | null,
+readonly skip: string | null,
+readonly name: string | null,
 };
 export type StartSettings = {
 readonly journalName: string,
@@ -53,7 +55,25 @@ readonly refreshValues: Record<string, string>,
 };
 export type TerminalChatResource = {
 readonly id: string,
+readonly ownerId: string,
 readonly agentActorId: string,
 readonly inboxId: string,
 readonly projectId: string,
+readonly driverRunId: string,
+readonly startCode: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly isConnected: boolean,
+readonly connectedUntil: string,
+readonly version: number,
+readonly isContinueAllowed: boolean,
+readonly skipsPermissions: boolean,
+readonly canType: boolean,
+readonly continueCode: string | null,
+readonly continueSecretDigest: string | null,
+readonly continueMachine: string | null,
+readonly continueUntil: string | null,
+readonly driverRun: DriverRunResource | null,
+readonly inbox: InboxResource | null,
+readonly project: ProjectResource | null,
 };

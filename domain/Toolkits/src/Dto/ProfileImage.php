@@ -125,23 +125,25 @@ final class ProfileImage extends JournalDto
     }
 
     /**
-     * The sentence its page shows above the image while it builds or after a toolkit could not be installed; empty for
+     * The sentence its page shows above the image while it builds or after a toolkit could not be installed; none for
      * an image that is ready.
+     *
+     * @return Option<string>
      */
-    public function statusLine(): string
+    public function statusLine(): Option
     {
         $status = $this->status();
         $toolkitName = $this->stepAtHand()->flatMap($this->toolkitOfStep(...))->map(self::nameOf(...));
 
         if ($status->isOneOf(BuildStatus::Queued, BuildStatus::Building, BuildStatus::Checking)) {
-            return $toolkitName->map(self::installingLineOf(...))->getOrElse(__('toolkits.image.building'));
+            return new Some($toolkitName->map(self::installingLineOf(...))->getOrElse(__('toolkits.image.building')));
         }
 
         if ($status->isOneOf(BuildStatus::Failed, BuildStatus::Interrupted)) {
-            return $toolkitName->map(self::failedLineOf(...))->getOrElse(__('toolkits.image.failed'));
+            return new Some($toolkitName->map(self::failedLineOf(...))->getOrElse(__('toolkits.image.failed')));
         }
 
-        return '';
+        return new None();
     }
 
     /**

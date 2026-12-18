@@ -40,7 +40,7 @@ final class StateSectionSorter extends RefactorTool
     private function sortStates(CodebaseTree $tree): void
     {
         foreach ($tree->files('#[State(') as $file) {
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 

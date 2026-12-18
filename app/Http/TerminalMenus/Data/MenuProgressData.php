@@ -70,6 +70,21 @@ final class MenuProgressData extends JournalData implements MenuSection
     }
 
     /**
+     * The work in hand whose end is not known: a spinner and the time since it started.
+     */
+    public static function workSince(string $key, string $label, string $started): self
+    {
+        return new self(
+            $key,
+            $label,
+            0,
+            None::create(),
+            true,
+            new Some($started),
+        );
+    }
+
+    /**
      * The work in hand: a spinner, its bar and percent when its total is known, else the time since it started.
      */
     public static function work(string $key, string $label, string $done, string $total, string $started): self

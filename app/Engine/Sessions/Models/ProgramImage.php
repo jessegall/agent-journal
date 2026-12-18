@@ -34,7 +34,8 @@ use Override;
  * @property string $content_key
  * @property string $private_tag
  * @property int $generation
- * @property string|null $owner_hash
+ * @property-read ClearableOption<string> $owner_hash
+ * @property-write string|Option<string> $owner_hash
  * @property CarbonImmutable|null $expires_at
  * @property ProgramImageStatus $state
  * @property-read ClearableOption<string> $image_digest
@@ -66,6 +67,7 @@ final class ProgramImage extends RootModel
     /**
      * @column state \App\Engine\Sessions\Enums\ProgramImageStatus
      * @column image_digest \App\Engine\Options\ClearableOption<string>
+     * @column owner_hash \App\Engine\Options\ClearableOption<string>
      * @column last_used_at \App\Engine\Options\ClearableOption<string>
      * @column removed_at \App\Engine\Options\ClearableOption<string>
      *
@@ -78,6 +80,7 @@ final class ProgramImage extends RootModel
             'state' => ProgramImageStatus::class,
             'generation' => 'integer',
             'expires_at' => 'immutable_datetime',
+            'owner_hash' => ClearableOption::class,
             'image_digest' => ClearableOption::class,
             'last_used_at' => ClearableOption::class,
             'removed_at' => ClearableOption::class,
@@ -108,7 +111,7 @@ final class ProgramImage extends RootModel
         $this->state = ProgramImageStatus::Published;
         $this->fillColumnsFrom($change, 'imageDigest');
         $this->last_used_at = now();
-        $this->owner_hash = null;
+        $this->owner_hash->clear();
         $this->expires_at = null;
 
         $this->save();
@@ -254,7 +257,7 @@ final class ProgramImage extends RootModel
      */
     private function assertOwnedBy(ImageChange $change): void
     {
-        if ($this->owner_hash !== $change->ownerHash) {
+        if (! $this->owner_hash->isSameAs($change->ownerHash)) {
             throw ProgramImageRefused::notOwner($this->private_tag);
         }
 

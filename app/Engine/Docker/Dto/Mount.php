@@ -102,9 +102,24 @@ final class Mount extends JournalDto
      */
     public function isReportedAs(array $reported): bool
     {
-        $isSameSubpath = $this->subpath->isSameAs(Option::fromText($reported['Subpath'] ?? ''));
+        $isSameSubpath = $this->subpath->isSameAs(Option::fromArraysText($reported, 'Subpath'));
+        $isSameSource = $this->namedSource()->isSameAs($this->type->sourceIn($reported));
 
-        return $this->isSameMount($reported) && $isSameSubpath && $this->type->sourceIn($reported) === $this->source;
+        return $this->isSameMount($reported) && $isSameSubpath && $isSameSource;
+    }
+
+    /**
+     * The source the mount names; none for a tmpfs, which has no source.
+     *
+     * @return Option<string>
+     */
+    public function namedSource(): Option
+    {
+        if ($this->type->is(MountType::Tmpfs)) {
+            return None::create();
+        }
+
+        return new Some($this->source);
     }
 
     /**

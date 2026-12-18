@@ -42,7 +42,7 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
         $this->assertSame(['driver:claude', 'rg:rg', 'fd:fd'], array_column($probes, 'key'));
         $this->assertSame([true, false, false], array_column($probes, 'isEssential'));
         $this->assertSame('/opt/exports/rg', $probes[1]->resolvedPath->get());
-        $this->assertSame('ripgrep 14.1.1', $probes[1]->tail);
+        $this->assertSame('ripgrep 14.1.1', $probes[1]->tail->get());
 
         $start = $this->docker->startedContainers[1];
 
@@ -76,7 +76,7 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
             ProbeStatus::Failed,
         ], array_column($probes, 'status'));
 
-        $this->assertSame('fd: cannot open shared object file', $probes[2]->tail);
+        $this->assertSame('fd: cannot open shared object file', $probes[2]->tail->get());
         $this->assertSame(127, $probes[2]->exitCode->get());
     }
 

@@ -105,7 +105,7 @@ abstract class TestSectionWriterTestCase extends RefactorToolTestCase
             'PlainHelper',
         ];
 
-        $paths = array_map(fn (string $name): string => $this->pathOf($root, $name), $names);
+        $paths = array_map($this->pathOf($root, ?), $names);
         $tree = new CodebaseTree($paths, $root);
 
         $this->tool()->run($tree, new Committer(false), new Container());

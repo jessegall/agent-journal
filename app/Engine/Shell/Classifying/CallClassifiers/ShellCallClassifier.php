@@ -68,7 +68,7 @@ final readonly class ShellCallClassifier implements CallClassifier
             return $call->unknown(UnresolvedReason::DynamicArgument);
         }
 
-        return $call->classifyLine($cursor->text(), self::DIALECTS[$call->program])->asSegmentOf($call->program);
+        return $call->classifyLine($cursor->text()->get(), self::DIALECTS[$call->program])->asSegmentOf($call->program);
     }
 
     /**

@@ -16,7 +16,7 @@ enum ProfileListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
-    case All = '';
+    case All = 'all';
     case MainAgent = 'main-agent';
 
     #[Override]

@@ -38,7 +38,7 @@ final readonly class MarkSessionStart implements DisplayOnly
                 $start->hookId,
             );
 
-            $content = new MarkContent(payload: $start->snapshot());
+            $content = new MarkContent($start->snapshot());
 
             foreach ($this->marks->commandOf($source, MarkRegistry::START, $content) as $command) {
                 $this->commands->dispatch($command);

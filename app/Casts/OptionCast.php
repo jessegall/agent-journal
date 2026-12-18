@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Casts;
 
+use App\Engine\Domains\DomainModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\ColumnBinding;
 use App\Engine\Options\Option;
@@ -134,7 +135,19 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
             return $value;
         }
 
-        return Option::fromValue($value);
+        return Option::fromValue($value)->map(self::sentValueOf(...));
+    }
+
+    /**
+     * The value a Data holds for a given one: a related record as its Resource, anything else as it is.
+     */
+    private static function sentValueOf(mixed $value): mixed
+    {
+        if ($value instanceof DomainModel) {
+            return $value->asResource();
+        }
+
+        return $value;
     }
 
     /**

@@ -167,7 +167,11 @@ final class StateQuestionWriter extends RefactorTool
     private static function moveAnswersRead(TreeFile $file, ClassLike $class, ClassMethod $method, Assign $assign): void
     {
         foreach (new NodeFinder()->findInstanceOf($assign->expr, Variable::class) as $variable) {
-            $local = is_string($variable->name) ? $variable->name : '';
+            if (! is_string($variable->name)) {
+                continue;
+            }
+
+            $local = $variable->name;
             $isAnswer = preg_match(self::ANSWER_NAME, $local) === 1 && $class->getMethod($local) === null;
             $statement = $isAnswer ? self::onlyAssignmentOf($method, $local) : null;
 
@@ -287,7 +291,11 @@ final class StateQuestionWriter extends RefactorTool
         $parameters = [];
 
         foreach ($method->params as $parameter) {
-            $parameterName = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+            if (! $parameter->var instanceof Variable || ! is_string($parameter->var->name)) {
+                continue;
+            }
+
+            $parameterName = $parameter->var->name;
 
             if (isset($read[$parameterName]) && $parameter->type !== null && ! self::isChanged($method, $parameterName)) {
                 $parameters[] = $parameter;
@@ -469,10 +477,14 @@ final class StateQuestionWriter extends RefactorTool
     private static function ownAssertsOf(ClassLike $class, MethodCall $call): array
     {
         $called = $call->name instanceof Identifier ? $class->getMethod($call->name->toString()) : null;
-        $comment = $called?->getDocComment()?->getText() ?? '';
+        $comment = $called?->getDocComment();
         $asserts = [];
 
-        foreach (explode("\n", $comment) as $line) {
+        if ($comment === null) {
+            return $asserts;
+        }
+
+        foreach (explode("\n", $comment->getText()) as $line) {
             $tag = trim(ltrim(trim($line), '*'));
 
             if (str_starts_with($tag, '@phpstan-assert-if-true ') && str_contains($tag, '$this->')) {

@@ -95,7 +95,7 @@ final class RunningWorkReaderTest extends EngineTestCase
 
         $inTurn = $reader->lines();
 
-        $this->record($runId, 'Stop', new HookResponse(HookDecision::Deny, '', new Some('Run the tests first')));
+        $this->record($runId, 'Stop', new HookResponse(HookDecision::Deny, new Some('Run the tests first')));
 
         $afterRefusedStop = $reader->lines();
 

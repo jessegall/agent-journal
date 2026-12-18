@@ -6,10 +6,10 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dto\DiskSpace;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\ProjectStorage;
-use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -23,8 +23,8 @@ final class StorageInspectionData extends JournalData
      * @param  ProjectStorageStatus  $status
      * @param  Option<int>  $freeBytes
      * @param  Option<int>  $totalBytes
-     * @param  string  $note
-     * @param  string  $identity
+     * @param  Option<string>  $note  why the storage stands as it does; none with nothing to say
+     * @param  Option<string>  $identity  the device and inode the folder had; none when they were not read
      */
     public function __construct(
         #[Ulid]
@@ -33,10 +33,8 @@ final class StorageInspectionData extends JournalData
         public readonly ProjectStorageStatus $status,
         public readonly Option $freeBytes,
         public readonly Option $totalBytes,
-        #[Present]
-        public readonly string $note = '',
-        #[Present]
-        public readonly string $identity = '',
+        public readonly Option $note = new None(),
+        public readonly Option $identity = new None(),
     ) {}
 
     /**
@@ -45,11 +43,15 @@ final class StorageInspectionData extends JournalData
      * @param  ProjectStorage  $storage
      * @param  ProjectStorageStatus  $status
      * @param  Option<DiskSpace>  $space
-     * @param  string  $note
+     * @param  Option<string>  $note
      * @return self
      */
-    public static function of(ProjectStorage $storage, ProjectStorageStatus $status, Option $space, string $note = ''): self
-    {
+    public static function of(
+        ProjectStorage $storage,
+        ProjectStorageStatus $status,
+        Option $space,
+        Option $note = new None(),
+    ): self {
         $freeBytes = $space->map(static fn (DiskSpace $disk): int => $disk->freeBytes);
         $totalBytes = $space->map(static fn (DiskSpace $disk): int => $disk->totalBytes);
 
@@ -64,9 +66,12 @@ final class StorageInspectionData extends JournalData
     }
 
     /**
-     * The same inspection, with the device and inode the folder had.
+     * The same inspection, with the device and inode the folder had when the inspection read them.
+     *
+     * @param  Option<string>  $identity
+     * @return self
      */
-    public function withIdentity(string $identity): self
+    public function withIdentity(Option $identity): self
     {
         return clone ($this, ['identity' => $identity]);
     }

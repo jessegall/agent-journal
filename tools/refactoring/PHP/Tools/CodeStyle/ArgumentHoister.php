@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Parsing\MatchRemover;
 use Error;
 use Illuminate\Support\Str;
 use Override;
@@ -30,6 +31,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\InlineArgumentScan;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\NamedLocationList;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -155,15 +157,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $names = [];
-
-        foreach ($arguments as $line) {
-            [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
-
-            $names[$location] = $name;
-        }
-
-        return new self($names);
+        return new self(NamedLocationList::fromLines($arguments)->names);
     }
 
     /**
@@ -776,7 +770,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             return lcfirst(substr($method, 3));
         }
 
-        return preg_replace('/(?<=[a-z])(Of|For)$/', '', $method) ?? $method;
+        return MatchRemover::remove('/(?<=[a-z])(Of|For)$/', $method);
     }
 
     /**
@@ -856,7 +850,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
 
         $name = $name === null ? null : lcfirst(Str::remove('_', ucwords($name, '_')));
         $name = $name !== null && str_starts_with($name, 'get') && strlen($name) > 3 ? lcfirst(substr($name, 3)) : $name;
-        $name = $name === null ? null : preg_replace('/(?<=[a-z])(In|Of|For)$/', '', $name);
+        $name = $name === null ? null : MatchRemover::remove('/(?<=[a-z])(In|Of|For)$/', $name);
 
         // A name that starts with an action word says what is done, not what the value is.
         $isAction = $name !== null && preg_match(self::ACTION_NAME, $name) === 1;

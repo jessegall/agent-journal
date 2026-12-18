@@ -499,10 +499,10 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         $documentation = [];
 
         foreach ($parameters as $parameter) {
-            $declared = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
+            $isBuilder = $parameter->type instanceof Name && $parameter->type->getLast() === 'Builder';
             $name = RelationApiWriter::parameterName($parameter);
 
-            if ($declared === 'Builder' && $builderDocumentation !== null) {
+            if ($isBuilder && $builderDocumentation !== null) {
                 $documentation[] = "@param  {$builderDocumentation}  \${$name}";
             }
         }
@@ -516,9 +516,9 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      */
     private static function enclosingBuilderDocument(Node $node): string|null
     {
-        $documentation = MethodExtraction::enclosingMethodOf($node)?->getDocComment()?->getText() ?? '';
+        $comment = MethodExtraction::enclosingMethodOf($node)?->getDocComment();
 
-        if (preg_match('/@param\s+(Builder<[^>]+>)\s+\$/', $documentation, $match) === 1) {
+        if ($comment !== null && preg_match('/@param\s+(Builder<[^>]+>)\s+\$/', $comment->getText(), $match) === 1) {
             return $match[1];
         }
 

@@ -286,7 +286,7 @@ final class ChatNewPage extends PageObject implements Screen
         );
 
         return [
-            self::chatNameOf('', $placeholder, $taken),
+            self::chatNameOf($placeholder, $taken),
             ...array_values($projectNames),
         ];
     }
@@ -308,7 +308,9 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private static function projectChatNameOf(ProjectChoiceData $choice, array $taken): NewChatNameData
     {
-        return self::chatNameOf($choice->option->value, $choice->option->label, $taken);
+        $project = new Some($choice->option->value);
+
+        return self::chatNameOf($choice->option->label, $taken, $project);
     }
 
     /**
@@ -320,14 +322,14 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The first of the name, the name 2, the name 3 and so on that no chat of the viewer has.
+     * The first of the name, the name 2, the name 3 and so on that no chat of the viewer has, in the project or in none.
      *
-     * @param  string  $project
      * @param  string  $base
      * @param  list<string>  $taken
+     * @param  Option<string>  $project
      * @return NewChatNameData
      */
-    private static function chatNameOf(string $project, string $base, array $taken): NewChatNameData
+    private static function chatNameOf(string $base, array $taken, Option $project = new None()): NewChatNameData
     {
         $name = $base;
 

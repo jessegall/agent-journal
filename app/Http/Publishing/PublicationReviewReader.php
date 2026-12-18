@@ -134,7 +134,7 @@ final readonly class PublicationReviewReader
     {
         $change = self::changeLabelOf($isChanged);
 
-        return $this->fileChangeOf($actorId, $file->destination(), $change, $file->contents());
+        return $this->fileChangeOf($actorId, $file->destination(), $change, new Some($file->contents()));
     }
 
     /**
@@ -144,20 +144,28 @@ final readonly class PublicationReviewReader
     {
         $path = PublicationPath::fromKey($file->destination);
 
-        return $this->fileChangeOf($actorId, $path, __('core.publishing.review.removed'), '');
+        return $this->fileChangeOf($actorId, $path, __('core.publishing.review.removed'));
     }
 
     /**
-     * The file at the path as the agent would get it, against the version it has in use.
+     * The file at the path as the agent would get it, against the version it has in use; none for a file it would no
+     * longer get.
+     *
+     * @param  string  $actorId
+     * @param  PublicationPath  $path
+     * @param  string  $change
+     * @param  Option<string>  $after
+     * @return PublishedFileChangeData
      */
     private function fileChangeOf(
         string $actorId,
         PublicationPath $path,
         string $change,
-        string $after,
+        Option $after = new None(),
     ): PublishedFileChangeData {
-        $before = $this->published->read($actorId, $path)->getOrElse('');
-        $size = Number::fileSize(strlen($after));
+        $before = $this->published->read($actorId, $path);
+        $bytes = $after->map(strlen(...))->getOrElse(0);
+        $size = Number::fileSize($bytes);
 
         return PublishedFileChangeData::from([
             'path' => $path->relative,

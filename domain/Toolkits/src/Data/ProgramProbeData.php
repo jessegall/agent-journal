@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\ProgramRun;
@@ -26,9 +27,9 @@ final class ProgramProbeData extends JournalData
      * @param  ProbeStatus  $status
      * @param  Option<int>  $exitCode
      * @param  int  $elapsedMs
-     * @param  string  $tail
      * @param  int  $droppedBytes
      * @param  int  $droppedLines
+     * @param  Option<string>  $tail  none when the program printed nothing that fits
      */
     public function __construct(
         public readonly string $key,
@@ -40,9 +41,9 @@ final class ProgramProbeData extends JournalData
         public readonly ProbeStatus $status,
         public readonly Option $exitCode,
         public readonly int $elapsedMs,
-        public readonly string $tail,
         public readonly int $droppedBytes,
         public readonly int $droppedLines,
+        public readonly Option $tail = new None(),
     ) {}
 
     /**
@@ -62,9 +63,9 @@ final class ProgramProbeData extends JournalData
             $run->status(),
             $run->exitCode,
             $run->elapsedMs,
-            $output->tail,
             $output->droppedBytes,
             $output->droppedLines,
+            $output->tail,
         );
     }
 }

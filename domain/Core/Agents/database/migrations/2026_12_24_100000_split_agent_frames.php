@@ -23,7 +23,7 @@ return new class extends Migration
             $data = json_decode($root->data, true);
 
             if (! isset($published[$root->actor_id])) {
-                $digest = ['sentTextDigest' => $data['sentTextDigest'] ?? ''];
+                $digest = array_intersect_key($data, ['sentTextDigest' => true]);
 
                 $children[] = $this->childOf($root, 'agents.published_text', $digest, $tops);
             }

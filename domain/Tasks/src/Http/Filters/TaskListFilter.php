@@ -15,7 +15,7 @@ use Override;
 enum TaskListFilter: string implements ListFilter
 {
     use ComparesSelf;
-    case All = '';
+    case All = 'all';
     case Open = 'open';
     case Done = 'done';
 

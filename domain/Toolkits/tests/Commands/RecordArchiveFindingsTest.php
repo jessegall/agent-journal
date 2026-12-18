@@ -50,7 +50,7 @@ final class RecordArchiveFindingsTest extends EngineTestCase
         $archive = ToolkitArchive::query()->findOrFail($archiveId);
 
         $this->assertTrue($archive->status->is(ArchiveStatus::Checked));
-        $this->assertSame(self::PROGRAM_DIGEST, $archive->programList()[0]->sha256);
+        $this->assertSame(self::PROGRAM_DIGEST, $archive->programList()[0]->sha256->get());
         $this->assertTrue($archive->problem->isEmpty());
         $this->assertRaised(ToolkitArchiveChanged::class, self::isChecked(...));
     }
@@ -118,7 +118,6 @@ final class RecordArchiveFindingsTest extends EngineTestCase
                     'sha256' => self::PROGRAM_DIGEST,
                 ],
             ],
-            'problem' => '',
         ]);
     }
 

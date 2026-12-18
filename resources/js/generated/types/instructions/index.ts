@@ -1,4 +1,5 @@
 import { RecordReaderData, PublicationReviewData, InstructionPreviewData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ActorResource } from '../actors';
 export type CreateUserInstructionData = {
 readonly name: string,
 readonly body: string,
@@ -114,4 +115,9 @@ readonly id: string,
 readonly name: string,
 readonly body: string,
 readonly isEnabled: boolean,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly textDigest: string | null,
+readonly textActorId: string | null,
+readonly textActor: ActorResource | null,
 };

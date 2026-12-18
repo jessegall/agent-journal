@@ -23,7 +23,7 @@ return new class extends Migration
             $table->ulid('generation');
             $table->unsignedInteger('progress')->default(0);
             $table->string('status', 16);
-            $table->text('outcome')->default('');
+            $table->text('outcome')->nullable();
             $table->unsignedBigInteger('reserved_bytes');
 
             $table->timestampsTz();

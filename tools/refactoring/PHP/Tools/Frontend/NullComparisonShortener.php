@@ -34,7 +34,7 @@ final class NullComparisonShortener extends RefactorTool
     private function shortenComparisons(CodebaseTree $tree): void
     {
         $files = VueTree::of($tree);
-        $reader = new NullComparisonReader(new ScriptTypeReader($files->codeOf(...)));
+        $reader = new NullComparisonReader(new ScriptTypeReader($files->writtenCodeOf(...)));
 
         foreach ($files->paths() as $path) {
             $code = $files->codeOf($path);

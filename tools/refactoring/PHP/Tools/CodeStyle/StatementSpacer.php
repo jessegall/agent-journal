@@ -39,7 +39,7 @@ final class StatementSpacer extends RefactorTool
     private function addBlankLines(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 
@@ -64,11 +64,11 @@ final class StatementSpacer extends RefactorTool
         $written = [];
 
         foreach (explode("\n", $code) as $index => $line) {
-            $written[] = $line;
-
             if (isset($after[$index + 1])) {
-                $written[] = '';
+                $line = "{$line}\n";
             }
+
+            $written[] = $line;
         }
 
         return implode("\n", $written);

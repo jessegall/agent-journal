@@ -104,7 +104,7 @@ final class ToolkitCataloguePageTest extends EngineTestCase
         $this->get(route('toolkits.catalogue', ['mode' => 'create']))->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('editor')
             ->reloadOnly('editor', fn (AssertableInertia $reload) => $reload
-                ->where('editor.name', '')
+                ->where('editor.name', null)
                 ->where('editor.held', [])
                 ->where('editor.picks', fn ($picks): bool => collect($picks)->pluck('name')->all() === [
                     'Python',
@@ -128,7 +128,7 @@ final class ToolkitCataloguePageTest extends EngineTestCase
         ]);
 
         $this->assertSame('data-work', $review['key']);
-        $this->assertSame('', $review['problem']);
+        $this->assertNull($review['problem']);
 
         $this->assertSame(['python', 'python3', 'pip', 'pip3', 'rg'], collect($review['commands'])->sortBy(
             static fn (string $command): int|false => array_search($command, [
@@ -152,8 +152,8 @@ final class ToolkitCataloguePageTest extends EngineTestCase
 
     public function test_the_review_says_what_stops_a_toolkit_and_gives_a_second_one_of_a_name_its_toolkit_key(): void
     {
-        $this->assertSame('', $this->reviewOf(['mode' => 'create', 'named' => '', 'picks' => ['rg@1']])['preview']);
-        $this->assertSame('', $this->reviewOf(['mode' => 'create', 'named' => 'Empty', 'picks' => []])['preview']);
+        $this->assertNull($this->reviewOf(['mode' => 'create', 'named' => '', 'picks' => ['rg@1']])['preview']);
+        $this->assertNull($this->reviewOf(['mode' => 'create', 'named' => 'Empty', 'picks' => []])['preview']);
 
         $this->assertSame('search-2', $this->reviewOf([
             'mode' => 'create',

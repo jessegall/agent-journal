@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Responses;
 
+use App\Engine\Options\Option;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -53,27 +54,27 @@ final readonly class FieldLabeller
         $names = [];
 
         foreach (array_keys($refused->errors()) as $path) {
-            $names[$path] = self::labelOf($path, $labels);
+            foreach (self::labelOf($path, $labels) as $label) {
+                $names[$path] = $label;
+            }
         }
 
-        return array_filter($names);
+        return $names;
     }
 
     /**
-     * The label of the first field the path names; empty when it names none.
+     * The label of the first field the path names; none when it names none, or the form gave that field no label.
      *
      * @param  string  $path
      * @param  Collection<array-key, mixed>  $labels
-     * @return string
+     * @return Option<string>
      */
-    private static function labelOf(string $path, Collection $labels): string
+    private static function labelOf(string $path, Collection $labels): Option
     {
         $field = array_find(explode('.', $path), $labels->has(?));
 
-        if ($field === null) {
-            return '';
-        }
-
-        return (string) $labels->get($field);
+        return Option::fromValue($field)
+            ->map(static fn (string $found): string => (string) $labels->get($found))
+            ->flatMap(Option::fromText(...));
     }
 }

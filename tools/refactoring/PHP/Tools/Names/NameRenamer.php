@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Illuminate\Container\Container;
 use Override;
@@ -55,18 +57,18 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     /**
      * @param  list<array{string, string}>  $pairs  the words of each rename, as lowercase phrases
      * @param  list<string>  $types  the declaration types to rename, all when empty
-     * @param  string  $namespace
      * @param  list<string>  $paths  the folders whose names are read
      * @param  bool  $isVerb
      * @param  string  $root
+     * @param  Option<string>  $namespace  the namespace whose names are renamed; none for every namespace
      */
     public function __construct(
         private readonly array $pairs,
         private readonly array $types,
-        private readonly string $namespace,
         private readonly array $paths,
         private readonly bool $isVerb,
         private readonly string $root,
+        private readonly Option $namespace = new None(),
     ) {}
 
     /**
@@ -77,7 +79,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     {
         $pairs = [];
         $types = [];
-        $namespace = '';
+        $namespace = new None();
         $paths = [];
         $isVerb = false;
         $root = dirname(__DIR__, 5);
@@ -86,7 +88,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             match (true) {
                 str_starts_with($argument, '--map=') => $pairs = self::pairsOf(substr($argument, 6)),
                 str_starts_with($argument, '--type=') => $types = explode(',', substr($argument, 7)),
-                str_starts_with($argument, '--namespace=') => $namespace = ltrim(substr($argument, 12), '\\'),
+                str_starts_with($argument, '--namespace=') => $namespace = self::namespaceOf(substr($argument, 12)),
                 str_starts_with($argument, '--path=') => $paths[] = substr($argument, 7),
                 str_starts_with($argument, '--root=') => $root = rtrim(substr($argument, 7), '/'),
                 $argument === '--verb' => $isVerb = true,
@@ -97,10 +99,10 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         return new self(
             $pairs,
             $types,
-            $namespace,
             $paths ?: ProjectNameReader::PROJECT_FOLDERS,
             $isVerb,
             $root,
+            $namespace,
         );
     }
 
@@ -267,7 +269,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
 
         foreach ($this->pairs as [$word]) {
             $holdsWord = $holdsWord || ($this->isVerb
-                ? $isAction && ($words[0] ?? '') === $word
+                ? $isAction && Option::fromArraysValue($words, 0)->select($word)->isDefined()
                 : self::holdsPhrase($words, explode(' ', $word)));
         }
 
@@ -275,11 +277,26 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * Whether it is in namespace.
+     * The namespace an argument names, without its leading separator; none for an empty one.
+     *
+     * @param  string  $argument
+     * @return Option<string>
+     */
+    private static function namespaceOf(string $argument): Option
+    {
+        return Option::fromText(ltrim($argument, '\\'));
+    }
+
+    /**
+     * Whether the name is declared in the chosen namespace; every name is without one.
      */
     private function isInNamespace(DeclaredName $declared): bool
     {
-        return Option::fromText($this->namespace)->isEmpty() || str_starts_with($declared->owner, $this->namespace.'\\');
+        foreach ($this->namespace as $namespace) {
+            return str_starts_with($declared->owner, "{$namespace}\\");
+        }
+
+        return true;
     }
 
     /**
@@ -314,12 +331,14 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         $pairs = [];
 
         foreach (explode(',', $map) as $pair) {
-            [$old, $new] = explode(':', $pair) + [1 => ''];
+            $parts = explode(':', $pair);
+            $old = Option::fromText($parts[0]);
+            $new = Option::fromArraysText($parts, 1);
 
-            if (Option::fromText($old)->isDefined() && Option::fromText($new)->isDefined()) {
+            if ($old->isDefined() && $new->isDefined()) {
                 $pairs[] = [
-                    self::phraseOf($old),
-                    self::phraseOf($new),
+                    self::phraseOf($old->get()),
+                    self::phraseOf($new->get()),
                 ];
             }
         }
@@ -399,11 +418,13 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         $run = [];
 
         foreach ($phrase as $index => $word) {
-            if ($index > 0 && preg_match('/^[^A-Za-z0-9]$/', $segments[$at] ?? '') === 1) {
+            if ($index > 0 && self::isSeparatorAt($segments, $at)) {
                 $at++;
             }
 
-            if (strtolower($segments[$at] ?? '') !== $word) {
+            $matched = Option::fromArraysValue($segments, $at)->map(strtolower(...))->select($word);
+
+            if ($matched->isEmpty()) {
                 return [];
             }
 
@@ -413,6 +434,38 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         }
 
         return $run;
+    }
+
+    /**
+     * Whether the segment at the place is one character that separates words, such as an underscore.
+     *
+     * @param  list<string>  $segments
+     * @param  int  $at
+     * @return bool
+     */
+    private static function isSeparatorAt(array $segments, int $at): bool
+    {
+        foreach (Option::fromArraysValue($segments, $at) as $segment) {
+            return preg_match('/^[^A-Za-z0-9]$/', $segment) === 1;
+        }
+
+        return false;
+    }
+
+    /**
+     * The separator between the first two matched segments; none when they stand side by side.
+     *
+     * @param  list<string>  $segments
+     * @param  list<int>  $run
+     * @return Option<string>
+     */
+    private static function separatorOf(array $segments, array $run): Option
+    {
+        if (count($run) > 1 && $run[1] - $run[0] === 2) {
+            return new Some($segments[$run[0] + 1]);
+        }
+
+        return new None();
     }
 
     /**
@@ -427,26 +480,30 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     private static function spelledLike(array $segments, array $run, array $replacement): string
     {
         $first = $segments[$run[0]];
-        $separator = count($run) > 1 && $run[1] - $run[0] === 2 ? $segments[$run[0] + 1] : '';
+        $separator = self::separatorOf($segments, $run);
         $isUpper = $first === strtoupper($first) && ctype_alpha($first) && strlen($first) > 1;
         $words = [];
 
         foreach ($replacement as $index => $word) {
             $words[] = match (true) {
                 $isUpper => strtoupper($word),
-                Option::fromText($separator)->isEmpty() && ($index > 0 || ctype_upper($first[0])) => ucfirst($word),
+                $separator->isEmpty() && ($index > 0 || ctype_upper($first[0])) => ucfirst($word),
                 $index === 0 && ctype_upper($first[0]) => ucfirst($word),
                 default => $word,
             };
         }
 
-        $isSplit = Option::fromText($separator)->isEmpty() && count($run) === 1 && count($replacement) > 1;
+        $isSplit = $separator->isEmpty() && count($run) === 1 && count($replacement) > 1;
 
         if ($isSplit && str_contains(implode($segments), '_')) {
-            $separator = '_';
+            $separator = new Some('_');
         }
 
-        return implode($separator, $words);
+        foreach ($separator as $glue) {
+            return implode($glue, $words);
+        }
+
+        return implode($words);
     }
 
     // ----------[ Tests ]----------

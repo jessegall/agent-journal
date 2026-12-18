@@ -70,7 +70,7 @@ final class HookControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))
             ->assertOk()
-            ->assertExactJson(['stdout' => '', 'stderr' => '', 'exitCode' => 0]);
+            ->assertExactJson(['exitCode' => 0]);
 
         $this->assertRaised(HookCalled::class, fn (HookCalled $call) => $call->event === 'PreToolUse' && $call->toolName === 'Bash');
     }

@@ -11,6 +11,9 @@ use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
 
@@ -73,20 +76,23 @@ final readonly class DiskSpaceReader
             throw DiskUnreachable::of($source);
         }
 
-        return DiskSpace::fromDiskReport($report)->getOrThrow(DiskUnreachable::of($source));
+        return $report->flatMap(DiskSpace::fromDiskReport(...))->getOrThrow(DiskUnreachable::of($source));
     }
 
     /**
-     * What the container printed; nothing when its command failed.
+     * What the container printed; none when its command failed.
+     *
+     * @param  Container  $container
+     * @return Option<string>
      */
-    private function reportOf(Container $container): string
+    private function reportOf(Container $container): Option
     {
         $isMeasured = $this->docker->waitForExit($container->id, self::SECONDS_LIMIT) === 0;
 
         if ($isMeasured) {
-            return $this->docker->outputOf($container->id);
+            return new Some($this->docker->outputOf($container->id));
         }
 
-        return '';
+        return None::create();
     }
 }

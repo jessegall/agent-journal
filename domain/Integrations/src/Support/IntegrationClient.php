@@ -349,11 +349,7 @@ final readonly class IntegrationClient
      */
     private function refusalOf(IntegrationManifestData $service, mixed $errors): IntegrationAccountRefused
     {
-        $codes = [];
-
-        if (is_array($errors)) {
-            $codes = array_map(self::codeOf(...), $errors);
-        }
+        $codes = self::codesOf($errors);
 
         if (in_array(self::RATE_LIMITED, $codes, true)) {
             return IntegrationAccountRefused::throttled($service->name);
@@ -367,21 +363,39 @@ final readonly class IntegrationClient
     }
 
     /**
-     * The code a GraphQL error names in its extensions; none for any other shape.
+     * The codes the GraphQL errors name in their extensions; none for any other shape.
+     *
+     * @param  mixed  $errors
+     * @return list<string>
      */
-    private static function codeOf(mixed $error): string
+    private static function codesOf(mixed $errors): array
     {
-        if (! is_array($error)) {
-            return '';
+        $codes = [];
+
+        if (! is_array($errors)) {
+            return $codes;
         }
 
+        foreach ($errors as $error) {
+            foreach (self::codeOf($error) as $code) {
+                $codes[] = $code;
+            }
+        }
+
+        return $codes;
+    }
+
+    /**
+     * The code a GraphQL error names in its extensions; none for any other shape.
+     *
+     * @param  mixed  $error
+     * @return Option<string>
+     */
+    private static function codeOf(mixed $error): Option
+    {
         $code = data_get($error, 'extensions.code');
 
-        if (is_string($code)) {
-            return $code;
-        }
-
-        return '';
+        return Option::fromValue($code)->filter(is_string(...));
     }
 
     /**

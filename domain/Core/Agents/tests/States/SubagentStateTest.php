@@ -41,7 +41,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringContainsString($brief, $this->sessionStartOf($child)->context);
+        $this->assertStringContainsString($brief, $this->sessionStartOf($child)->context->getOrElse(''));
     }
 
     public function test_a_turn_about_another_subject_gets_no_brief(): void
@@ -51,7 +51,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, '8');
 
-        $this->assertStringNotContainsString($brief, $this->sessionStartOf($child)->context);
+        $this->assertStringNotContainsString($brief, $this->sessionStartOf($child)->context->getOrElse(''));
     }
 
     public function test_an_answer_to_the_newest_message_ends_the_assignment_and_starts_no_turn_of_the_parent(): void
@@ -62,11 +62,11 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringContainsString($followUp, $this->sessionStartOf($child)->context);
+        $this->assertStringContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
 
         $this->asActor($child, fn (): MessageResource => $this->answer($inboxId, $followUpId));
 
-        $this->assertStringNotContainsString($followUp, $this->sessionStartOf($child)->context);
+        $this->assertStringNotContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
         Queue::assertNotPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->actorId === $parent->getKey());
     }
 
@@ -82,7 +82,7 @@ final class SubagentStateTest extends EngineTestCase
         $this->assertStringContainsString(__('agents.states.subagent.brief', [
             'inbox' => $inboxId,
             'number' => 2,
-        ]), $this->sessionStartOf($child)->context);
+        ]), $this->sessionStartOf($child)->context->getOrElse(''));
     }
 
     public function test_the_parent_deleting_its_brief_withdraws_the_work(): void
@@ -96,7 +96,7 @@ final class SubagentStateTest extends EngineTestCase
         $this->assertStringNotContainsString(__('agents.states.subagent.brief', [
             'inbox' => $inboxId,
             'number' => 1,
-        ]), $this->sessionStartOf($child)->context);
+        ]), $this->sessionStartOf($child)->context->getOrElse(''));
     }
 
     public function test_deleting_the_parent_ends_the_work(): void
@@ -111,7 +111,7 @@ final class SubagentStateTest extends EngineTestCase
         $this->assertStringNotContainsString(__('agents.states.subagent.brief', [
             'inbox' => $inboxId,
             'number' => 1,
-        ]), $this->sessionStartOf($child)->context);
+        ]), $this->sessionStartOf($child)->context->getOrElse(''));
     }
 
     /**

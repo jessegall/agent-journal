@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\DeletionData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
@@ -240,7 +243,11 @@ final readonly class ProjectDeletionResolver implements PageResolver
      */
     private static function lineOf(StorageEntryData $entry): ReaderLineData
     {
-        return ReaderLineData::from(['text' => $entry->name, 'note' => self::amountOf($entry)]);
+        foreach (self::amountOf($entry) as $amount) {
+            return ReaderLineData::withNote($entry->name, $amount);
+        }
+
+        return ReaderLineData::from(['text' => $entry->name]);
     }
 
     /**
@@ -248,21 +255,36 @@ final readonly class ProjectDeletionResolver implements PageResolver
      */
     private static function labelledLineOf(StorageEntryData $entry): ReaderLineData
     {
-        $note = trim(self::titleOf($entry->type).' '.self::amountOf($entry));
+        $pieces = [self::titleOf($entry->type)];
 
-        return ReaderLineData::from(['text' => $entry->name, 'note' => $note]);
+        foreach (self::amountOf($entry) as $amount) {
+            $pieces[] = $amount;
+        }
+
+        return ReaderLineData::withNote($entry->name, implode(' ', $pieces));
     }
 
     /**
-     * The size of a file or the number of commits of a branch; nothing for the other entries.
+     * The size of a file or the number of commits of a branch; none for the other entries.
+     *
+     * @param  StorageEntryData  $entry
+     * @return Option<string>
      */
-    private static function amountOf(StorageEntryData $entry): string
+    private static function amountOf(StorageEntryData $entry): Option
     {
         return match ($entry->type) {
-            StorageEntryType::New, StorageEntryType::Ignored => Number::fileSize($entry->amount),
-            StorageEntryType::BranchCommits, StorageEntryType::SideBranch => trans_choice('projects.storage_delete_dialog.commits', $entry->amount),
-            default => '',
+            StorageEntryType::New, StorageEntryType::Ignored => new Some(Number::fileSize($entry->amount)),
+            StorageEntryType::BranchCommits, StorageEntryType::SideBranch => new Some(self::commitsOf($entry)),
+            default => new None(),
         };
+    }
+
+    /**
+     * The number of commits of a branch, in words.
+     */
+    private static function commitsOf(StorageEntryData $entry): string
+    {
+        return trans_choice('projects.storage_delete_dialog.commits', $entry->amount);
     }
 
     /**

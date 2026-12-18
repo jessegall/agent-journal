@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Override;
 use PhpToken;
@@ -145,7 +146,7 @@ final class LongCallBreaker extends RefactorTool
      *
      * @param  list<PhpToken>  $tokens
      * @param  array<int, true>  $breaks  the index of each opening bracket
-     * @param  array<int, string>  $chainBreaks  the index of each chain arrow, with the indentation of its line
+     * @param  array<int, Option<string>>  $chainBreaks  the index of each chain arrow, with the indentation of its line
      * @return string
      */
     private static function broken(array $tokens, array $breaks, array $chainBreaks): string
@@ -172,7 +173,7 @@ final class LongCallBreaker extends RefactorTool
             }
         }
 
-        $rewritten = '';
+        $pieces = [];
         $isAfterBreak = false;
 
         foreach ($tokens as $index => $token) {
@@ -185,38 +186,53 @@ final class LongCallBreaker extends RefactorTool
             $isAfterBreak = false;
 
             if (isset($trailing[$index])) {
-                $rewritten .= ',';
+                $pieces[] = ',';
             }
 
             if (isset($closings[$index])) {
-                $rewritten .= "\n".$closings[$index];
+                $pieces[] = "\n";
+                $pieces = [
+                    ...$pieces,
+                    ...$closings[$index],
+                ];
             }
 
             if (isset($chainBreaks[$index])) {
-                $rewritten = rtrim($rewritten, ' ')."\n".$chainBreaks[$index].'    ';
+                $written = implode($pieces);
+                $pieces = [
+                    rtrim($written, ' '),
+                    "\n",
+                    ...$chainBreaks[$index],
+                    '    ',
+                ];
             }
 
-            $rewritten .= $token->text;
+            $pieces[] = $token->text;
 
             $argumentIndent = $indents[$index] ?? $commas[$index] ?? null;
 
             if ($argumentIndent !== null) {
-                $rewritten .= "\n".$argumentIndent.'    ';
+                $pieces = [
+                    ...$pieces,
+                    "\n",
+                    ...$argumentIndent,
+                    '    ',
+                ];
                 $isAfterBreak = true;
             }
         }
 
-        return $rewritten;
+        return implode($pieces);
     }
 
     /**
-     * The indentation of the line the token stands on.
+     * The indentation of the line the token stands on; none for a line that starts at the left edge.
      *
      * @param  list<PhpToken>  $tokens
      * @param  int  $index
-     * @return string
+     * @return Option<string>
      */
-    private static function indentOf(array $tokens, int $index): string
+    private static function indentOf(array $tokens, int $index): Option
     {
         $line = $tokens[$index]->line;
         $first = $index;
@@ -225,14 +241,22 @@ final class LongCallBreaker extends RefactorTool
             $first--;
         }
 
-        $before = $first > 0 ? $tokens[$first - 1]->text : '';
+        $previous = $tokens[$first - 1] ?? null;
+
+        if ($previous === null) {
+            return new None();
+        }
+
+        $before = $previous->text;
         $lastBreak = strrpos($before, "\n");
 
         if ($lastBreak === false) {
-            return '';
+            return new None();
         }
 
-        return substr($before, $lastBreak + 1);
+        $indent = substr($before, $lastBreak + 1);
+
+        return Option::fromText($indent);
     }
 
     /**

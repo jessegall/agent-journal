@@ -51,22 +51,26 @@ abstract class StoreNode extends ScriptNode
     }
 
     /**
-     * The id of the actor the store keeps its value for when the script runs for the actor; empty for a store of the
+     * The id of the actor the store keeps its value for when the script runs for the actor; none for a store of the
      * script alone.
+     *
+     * @return Option<string>
      */
-    abstract public function actorIdFor(Actor $actor): string;
+    abstract public function actorIdFor(Actor $actor): Option;
 
     /**
-     * The id of the script the store keeps its value for; empty for a store every script that names it shares.
+     * The id of the script the store keeps its value for; none for a store every script that names it shares.
+     *
+     * @return Option<string>
      */
-    abstract public function scriptIdFor(string $scriptId): string;
+    abstract public function scriptIdFor(string $scriptId): Option;
 
     /**
      * Whether every script that names the store shares its value.
      */
     public function isShared(): bool
     {
-        return Option::fromText($this->scriptIdFor('script'))->isEmpty();
+        return $this->scriptIdFor('script')->isEmpty();
     }
 
     /**

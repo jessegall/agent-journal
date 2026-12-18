@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use Tools\Refactoring\PHP\Support\Exceptions\MarkupLeft;
 
@@ -213,7 +214,7 @@ final readonly class PieceComponent
      */
     private function declarations(): string
     {
-        $code = '';
+        $codePieces = [];
 
         if ($this->draft->values !== []) {
             $usesAll = array_any(
@@ -221,12 +222,16 @@ final readonly class PieceComponent
                 static fn (ScriptDeclaration $declaration): bool => $declaration->properties() !== [],
             );
 
-            $code .= ($usesAll ? 'const props = ' : '').'defineProps<{ '.implode('; ', array_map(self::field(...), array_keys($this->draft->values), $this->draft->values))." }>();\n";
+            $fields = implode('; ', array_map(self::field(...), array_keys($this->draft->values), $this->draft->values));
+            $propsCall = "defineProps<{ {$fields} }>();\n";
+
+            $codePieces[] = $usesAll ? "const props = {$propsCall}" : $propsCall;
         }
 
         foreach ($this->draft->models as $name => $type) {
-            $code .= "const {$name} = defineModel<{$type->written}>(\"{$name}\", { required: true });\n";
+            $codePieces[] = "const {$name} = defineModel<{$type->written}>(\"{$name}\", { required: true });\n";
         }
+        $code = implode($codePieces);
 
         $events = [];
 
@@ -254,6 +259,16 @@ final readonly class PieceComponent
             return "{$name}: {$type->written}";
         }
 
-        return "{$name}?: ".implode(' | ', array_diff($members, ['undefined', '']));
+        $defined = array_filter($members, self::isDefinedType(...));
+
+        return "{$name}?: ".implode(' | ', $defined);
+    }
+
+    /**
+     * Whether a member of a union type is a type a value has, and not undefined or empty.
+     */
+    private static function isDefinedType(string $member): bool
+    {
+        return $member !== 'undefined' && Option::fromText($member)->isDefined();
     }
 }

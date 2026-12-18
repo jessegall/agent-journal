@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Generator;
 use Illuminate\Support\Str;
 use Override;
@@ -21,6 +23,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Use_;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Exceptions\FileNotThere;
 use Tools\Refactoring\PHP\Support\Exceptions\TestMoveRefused;
 use Tools\Refactoring\PHP\Support\FailureSkipper;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -78,7 +81,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     /**
      * The registry's lists of the classes that hold tests, as text.
      */
-    private string $registered = '';
+    private string $registered;
 
     /**
      * The rules the tester only walks that gain tests, so they move into the list of rules it judges.
@@ -110,12 +113,10 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     private function pickTests(CodebaseTree $tree): void
     {
         $folder = $tree->root().'/'.$this->home()->testsFolder;
-        $tester = $tree->codeOf($tree->root().'/'.$this->home()->registry);
+        $registry = $tree->root().'/'.$this->home()->registry;
+        $tester = $tree->codeOf($registry)->getOrThrow(FileNotThere::file($registry));
 
-        $this->registered = implode(array_map(
-            self::listOf($tester, ?),
-            $this->home()->registryLists,
-        ));
+        $this->registered = self::listsOf($tester, $this->home()->registryLists);
 
         $tests = array_filter(
             iterator_to_array($tree->files('namespace '.$this->home()->testsNamespace.';'), false),
@@ -134,7 +135,8 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     private function pickTest(CodebaseTree $tree, TreeFile $file, string $tester): void
     {
         $class = self::classIn($file);
-        $base = $class->extends?->getAttribute('resolvedName')?->toString() ?? '';
+        $extended = Option::fromValue($class->extends?->getAttribute('resolvedName')?->toString());
+        $base = $extended->getOrThrow(TestMoveRefused::extendsNothing());
 
         if (! in_array($base, $this->home()->bases, true)) {
             throw TestMoveRefused::wrongBase($base);
@@ -144,10 +146,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $short = ClassNameText::shortName($validator);
 
         $declared = $tree->classDeclaration($validator);
-        $testClass = $class->namespacedName?->toString() ?? '';
 
         if (self::holdsTestsOf($tree, $validator, $class)) {
-            $tree->declaringFileOf($testClass)?->delete();
+            self::deleteFileOf($tree, $class);
 
             return;
         }
@@ -167,11 +168,33 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
         $this->testsByValidator[$validator] = $file;
 
-        $judged = $this->home()->judgedList;
+        $entry = " {$short}::class,";
 
-        if (Option::fromText($judged)->isDefined() && ! str_contains(self::listOf($tester, $judged), " {$short}::class,")) {
-            $this->promoted[] = $short;
+        foreach ($this->home()->judgedList as $judged) {
+            $isJudged = self::listOf($tester, $judged)->map(str_contains(?, $entry))->getOrElse(false);
+
+            if (! $isJudged) {
+                $this->promoted[] = $short;
+            }
         }
+    }
+
+    /**
+     * Deletes the file that declares the class, when it has a name and a file.
+     */
+    private static function deleteFileOf(CodebaseTree $tree, Class_ $class): void
+    {
+        foreach (Option::fromValue($class->namespacedName?->toString()) as $name) {
+            $tree->declaringFileOf($name)?->delete();
+        }
+    }
+
+    /**
+     * Whether the code holds the tests section and the function.
+     */
+    private static function holdsTestsSection(string $code, string $function): bool
+    {
+        return str_contains($code, self::TESTS_DIVIDER) && str_contains($code, $function);
     }
 
     /**
@@ -188,9 +211,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             return false;
         }
 
-        $code = $tree->codeOf($file->path);
+        $function = "function {$first->name->toString()}(";
 
-        return str_contains($code, self::TESTS_DIVIDER) && str_contains($code, "function {$first->name->toString()}(");
+        return $tree->codeOf($file->path)->filter(self::holdsTestsSection(?, $function))->isDefined();
     }
 
     /**
@@ -203,17 +226,44 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
-     * The text of one of the tester's lists of rules, from its name to its closing bracket.
+     * The text of one of the tester's lists of rules, from its name to its closing bracket; none when it has no such
+     * list.
+     *
+     * @param  string  $tester
+     * @param  string  $name
+     * @return Option<string>
      */
-    private static function listOf(string $tester, string $name): string
+    private static function listOf(string $tester, string $name): Option
     {
         $start = strpos($tester, "const array {$name} = [");
 
         if ($start === false) {
-            return '';
+            return new None();
         }
 
-        return substr($tester, $start, strpos($tester, '];', $start) - $start);
+        $length = strpos($tester, '];', $start) - $start;
+
+        return new Some(substr($tester, $start, $length));
+    }
+
+    /**
+     * The text of the tester's lists of these names that it holds, one after another.
+     *
+     * @param  string  $tester
+     * @param  list<string>  $names
+     * @return string
+     */
+    private static function listsOf(string $tester, array $names): string
+    {
+        $lists = [];
+
+        foreach ($names as $name) {
+            foreach (self::listOf($tester, $name) as $list) {
+                $lists[] = $list;
+            }
+        }
+
+        return implode($lists);
     }
 
     /**
@@ -265,9 +315,13 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $code = $file->committedCode();
 
         foreach ($this->promoted as $short) {
-            $code = str_replace(self::listOf($code, 'FACT_SCANS'), Str::remove("        {$short}::class,\n", self::listOf($code, 'FACT_SCANS')), $code);
-            $rules = self::listOf($code, 'VALIDATORS');
-            $code = str_replace($rules, "{$rules}    {$short}::class,\n    ", $code);
+            foreach (self::listOf($code, 'FACT_SCANS') as $scans) {
+                $code = str_replace($scans, Str::remove("        {$short}::class,\n", $scans), $code);
+            }
+
+            foreach (self::listOf($code, 'VALIDATORS') as $rules) {
+                $code = str_replace($rules, "{$rules}    {$short}::class,\n    ", $code);
+            }
         }
 
         $file->rewriteText($code);
@@ -280,10 +334,25 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
      */
     private function layOut(CodebaseTree $tree, TreeFile $file): void
     {
+        if ($file->isDeleted()) {
+            return;
+        }
+
         $class = self::classIn($file);
-        $validator = $class->namespacedName?->toString() ?? '';
+
+        foreach (Option::fromValue($class->namespacedName?->toString()) as $validator) {
+            $this->layOutClass($tree, $file, $class, $validator);
+        }
+    }
+
+    /**
+     * Lays out the named class of the file with its fixtures and tests at its bottom, and deletes the test that moved
+     * in.
+     */
+    private function layOutClass(CodebaseTree $tree, TreeFile $file, Class_ $class, string $validator): void
+    {
         $test = $this->testsByValidator[$validator] ?? null;
-        $code = $tree->codeOf($file->path);
+        $code = $tree->codeOf($file->path)->getOrThrow(FileNotThere::file($file->path));
         $fixtures = $class->getMethod('fixtures');
         $tests = $class->getMethod('tests');
         $isRegistered = str_contains($this->registered, ' '.ClassNameText::shortName($validator).'::class,');
@@ -296,8 +365,8 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $imports = $test === null ? [] : $this->importsFor($file, $test, ClassNameText::shortName($validator));
 
         $testsText = match (true) {
-            $test !== null => $this->testsMethodOf($tree, $test, $file->path),
-            $needsTests => $this->emptyTestsMethod(),
+            $test !== null => new Some($this->testsMethodOf($tree, $test, $file->path)),
+            $needsTests => new Some($this->emptyTestsMethod()),
             default => self::textOf($code, $tests),
         };
 
@@ -309,30 +378,49 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             $kept['body'] = $this->withBodyDivider($kept['body'], $this->withoutDividers(self::linesOf($code, $first, $first)));
         }
 
-        $fixturesText = $this->withoutDividers(self::textOf($code, $fixtures));
-        $testsText = $this->withFixturesInside($testsText, $fixturesText, ClassNameText::shortName($validator));
-        $tail = self::section(self::TESTS_DIVIDER, $testsText);
-        $laidOut = self::withImports($kept['before'], $imports).rtrim($kept['body'])."\n".$tail.$kept['after'];
+        $fixturesText = self::textOf($code, $fixtures)->map($this->withoutDividers(...));
+        $owner = ClassNameText::shortName($validator);
+        $withFixtures = $testsText->map($this->withFixturesInside(?, $owner, $fixturesText));
+        $tail = $withFixtures->flatMap(self::section(self::TESTS_DIVIDER, ?));
 
-        $file->rewriteText($laidOut);
+        $laidOut = [
+            self::withImports($kept['before'], $imports),
+            rtrim($kept['body']),
+            "\n",
+            ...$tail,
+            $kept['after'],
+        ];
+
+        $file->rewriteText(implode($laidOut));
 
         if ($test !== null) {
-            $testClass = self::classIn($test)->namespacedName?->toString() ?? '';
-
-            $tree->declaringFileOf($testClass)?->delete();
+            self::deleteFileOf($tree, self::classIn($test));
         }
     }
 
     /**
      * The tests() text with the class's own fixtures() moved into its anonymous test class, first among its members:
-     * $this becomes the class the tests are of, and so does self.
+     * $this becomes the class the tests are of, and so does self. A class without fixtures keeps its text.
+     *
+     * @param  string  $testsText
+     * @param  string  $owner
+     * @param  Option<string>  $fixtures
+     * @return string
      */
-    private function withFixturesInside(string $testsText, string $fixturesText, string $owner): string
+    private function withFixturesInside(string $testsText, string $owner, Option $fixtures = new None()): string
     {
-        if (Option::fromText($fixturesText)->isEmpty()) {
-            return $testsText;
+        foreach ($fixtures as $fixturesText) {
+            return $this->withFixturesTextInside($testsText, $owner, $fixturesText);
         }
 
+        return $testsText;
+    }
+
+    /**
+     * The tests() text with the fixtures() text moved into its anonymous test class.
+     */
+    private function withFixturesTextInside(string $testsText, string $owner, string $fixturesText): string
+    {
         $owned = [
             'public function fixtures(',
             '$this->validator',
@@ -397,13 +485,13 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     {
         $home = $this->home();
         $testCase = ClassNameText::shortName($home->testCase);
-        $static = $home->isStatic ? 'static ' : '';
+        $modifiers = $home->isStatic ? 'public static' : 'public';
         $made = $home->isStatic ? 'new class' : 'new class($this)';
 
         return "    /**\n"
             ."     * Its own tests, for what its fixtures cannot say: none written yet.\n"
             ."     */\n"
-            ."    public {$static}function tests(): {$testCase}\n"
+            ."    {$modifiers} function tests(): {$testCase}\n"
             ."    {\n"
             ."        return {$made} extends {$testCase} {};\n"
             ."    }\n";
@@ -472,17 +560,17 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     private function validatorOf(Class_ $class, string $tester): string
     {
         $named = [];
-        $lists = array_map(self::listOf($tester, ?), $this->home()->registryLists);
-        $registered = implode($lists);
+        $registered = self::listsOf($tester, $this->home()->registryLists);
 
         foreach (TreeFile::findIn($class, static fn (Node $node): bool => $node instanceof Name) as $name) {
-            $resolved = $name->getAttribute('resolvedName')?->toString() ?? '';
-            $namespace = ClassNameText::namespaceOf($resolved);
-            $isRule = in_array($namespace, $this->home()->targetNamespaces, true);
-            $short = ClassNameText::shortName($resolved);
+            foreach (Option::fromValue($name->getAttribute('resolvedName')?->toString()) as $resolved) {
+                $namespace = ClassNameText::namespaceOf($resolved);
+                $isRule = in_array($namespace, $this->home()->targetNamespaces, true);
+                $short = ClassNameText::shortName($resolved);
 
-            if ($isRule && str_contains($registered, " {$short}::class,")) {
-                $named[$resolved] = true;
+                if ($isRule && str_contains($registered, " {$short}::class,")) {
+                    $named[$resolved] = true;
+                }
             }
         }
 
@@ -496,10 +584,16 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             return $validators[0];
         }
 
-        $stem = substr($class->name?->toString() ?? '', 0, -strlen('Test'));
-        $local = array_values(array_filter($validators, $this->isNamedAs(?, $stem)));
+        foreach (Option::fromValue($class->name?->toString()) as $testName) {
+            $stem = substr($testName, 0, -strlen('Test'));
+            $local = array_values(array_filter($validators, $this->isNamedAs(?, $stem)));
 
-        return $local[0] ?? throw TestMoveRefused::severalValidators($validators);
+            foreach (Option::fromArraysValue($local, 0) as $validator) {
+                return $validator;
+            }
+        }
+
+        throw TestMoveRefused::severalValidators($validators);
     }
 
     /**
@@ -513,14 +607,14 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $singular = str_ends_with($stem, 'ies') ? substr($stem, 0, -3).'y' : rtrim($stem, 's');
 
         foreach ($this->home()->targetSuffixes as $suffix) {
-            $bare = Option::fromText($suffix)->isDefined() && str_ends_with($stem, $suffix) ? substr($stem, 0, -strlen($suffix)) : $stem;
+            $bare = str_ends_with($stem, $suffix) ? substr($stem, 0, -strlen($suffix)) : $stem;
 
             if (in_array($short, ["{$stem}{$suffix}", "{$singular}{$suffix}", $bare], true)) {
                 return true;
             }
         }
 
-        return false;
+        return $this->home()->matchesStem && in_array($short, [$stem, $singular], true);
     }
 
     /**
@@ -550,7 +644,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             throw TestMoveRefused::needsTestCase('a property the validator test case declares');
         }
 
-        $local = $class->namespacedName?->toString() ?? '';
+        $local = Option::fromValue($class->namespacedName?->toString());
 
         foreach (TreeFile::findIn($class, static fn (Node $node): bool => true) as $node) {
             self::assertAvailable($node, $methods, $properties);
@@ -560,14 +654,24 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
     /**
      * Refuses a name of another class of the tests' own namespace, which the validator's namespace would not find.
+     *
+     * @param  Node  $node
+     * @param  Option<string>  $local  the test class's own name; none for a class without one
+     * @return void
      */
-    private function assertNoNeighbour(Node $node, string $local): void
+    private function assertNoNeighbour(Node $node, Option $local = new None()): void
     {
-        $resolved = $node instanceof Name ? $node->getAttribute('resolvedName')?->toString() ?? '' : '';
-        $isNeighbour = $resolved !== $local && ClassNameText::namespaceOf($resolved) === $this->home()->testsNamespace;
+        if (! $node instanceof Name) {
+            return;
+        }
 
-        if ($isNeighbour) {
-            throw TestMoveRefused::needsTestCase($resolved);
+        foreach (Option::fromValue($node->getAttribute('resolvedName')?->toString()) as $resolved) {
+            $isLocal = $local->select($resolved)->isDefined();
+            $isNeighbour = ! $isLocal && ClassNameText::namespaceOf($resolved) === $this->home()->testsNamespace;
+
+            if ($isNeighbour) {
+                throw TestMoveRefused::needsTestCase($resolved);
+            }
         }
     }
 
@@ -596,7 +700,12 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $isHook = in_array($member, ['setUp', 'tearDown'], true);
 
         if ($isOnClass && $node->class->toLowerString() === 'parent' && ! $isHook) {
-            throw TestMoveRefused::needsTestCase('parent::'.($member ?? ''));
+            $called = [
+                'parent::',
+                ...Option::fromValue($member),
+            ];
+
+            throw TestMoveRefused::needsTestCase(implode($called));
         }
 
         if ($node instanceof PropertyFetch && $isOnItself && ! in_array($member, [
@@ -634,25 +743,27 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     {
         $class = self::classIn($test);
         $code = $tree->codeOf($test->path);
-        $first = $class->stmts[0] ?? null;
-        $last = $class->stmts[count($class->stmts) - 1] ?? null;
-        $lines = $first === null || $last === null ? '' : self::linesOf($code, $first, $last);
-        $members = self::indented(self::withFolderKept($lines, $test->path, $targetPath), 8);
+        $kept = $code->flatMap(self::membersOf($class, ?))->map(self::withFolderKept(?, $test->path, $targetPath));
+        $members = $kept->map(self::indented(?, 8));
         $comment = self::commentOf($class);
 
         $home = $this->home();
         $testCase = ClassNameText::shortName($home->testCase);
-        $static = $home->isStatic ? 'static ' : '';
+        $modifiers = $home->isStatic ? 'public static' : 'public';
         $made = $home->isStatic ? 'new class' : 'new class($this)';
 
-        return $comment
-            ."    public {$static}function tests(): {$testCase}\n"
-            ."    {\n"
-            ."        return {$made} extends {$testCase}\n"
-            ."        {\n"
-            .$members
-            ."        };\n"
-            ."    }\n";
+        $pieces = [
+            $comment,
+            "    {$modifiers} function tests(): {$testCase}\n",
+            "    {\n",
+            "        return {$made} extends {$testCase}\n",
+            "        {\n",
+            ...$members,
+            "        };\n",
+            "    }\n",
+        ];
+
+        return implode($pieces);
     }
 
     /**
@@ -713,14 +824,22 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
-     * The method's whole lines, or nothing for no method.
+     * The method's whole lines; none for no method.
+     *
+     * @param  string  $code
+     * @param  ClassMethod|null  $method
+     * @return Option<string>
      */
-    private static function textOf(string $code, ClassMethod|null $method = null): string
+    private static function textOf(string $code, ClassMethod|null $method = null): Option
     {
-        if ($method === null) {
-            return '';
-        }
+        return Option::fromValue($method)->map(self::linesOfMethod($code, ?));
+    }
 
+    /**
+     * The method's whole lines.
+     */
+    private static function linesOfMethod(string $code, ClassMethod $method): string
+    {
         return self::linesOf($code, $method, $method);
     }
 
@@ -733,14 +852,24 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     {
         $lines = explode("\n", $text);
         $indent = str_repeat(' ', $spaces);
+        $indented = [];
 
-        return implode("\n", array_map(static fn (string $line): string => Option::fromText($line)->isEmpty() ? '' : $indent.$line, $lines));
+        foreach ($lines as $line) {
+            $indented[] = Option::fromText($line)->isDefined() ? $indent.$line : $line;
+        }
+
+        return implode("\n", $indented);
     }
 
     /**
-     * The text under its divider; a divider the method's own comments carried from its last place is dropped.
+     * The text under its divider; a divider the method's own comments carried from its last place is dropped, and
+     * none is left for a text of nothing but dividers.
+     *
+     * @param  string  $divider
+     * @param  string  $text
+     * @return Option<string>
      */
-    private static function section(string $divider, string $text): string
+    private static function section(string $divider, string $text): Option
     {
         $lines = explode("\n", $text);
 
@@ -751,10 +880,14 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
         $method = ltrim(implode("\n", $kept), "\n");
 
-        if (Option::fromText($method)->isEmpty()) {
-            return '';
-        }
+        return Option::fromText($method)->map(self::underDivider($divider, ?));
+    }
 
+    /**
+     * The method under the divider, with a blank line between them.
+     */
+    private static function underDivider(string $divider, string $method): string
+    {
         return "\n{$divider}\n\n{$method}";
     }
 
@@ -803,7 +936,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
      */
     private function importsFor(TreeFile $validator, TreeFile $test, string $validatorName): array
     {
-        $members = self::membersText($test);
+        $members = self::membersOf(self::classIn($test), $test->committedCode());
         $known = $validator->imports();
         $lines = ['use '.$this->home()->testCase.';'];
 
@@ -813,7 +946,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
                 $short = $use->getAlias()->toString();
                 $isFunction = $import->type === Use_::TYPE_FUNCTION;
 
-                if (in_array($class, $this->home()->bases, true) || $short === $validatorName || ! self::mentions($members, $short)) {
+                $isMentioned = $members->map(self::mentions(?, $short))->getOrElse(false);
+
+                if (in_array($class, $this->home()->bases, true) || $short === $validatorName || ! $isMentioned) {
                     continue;
                 }
 
@@ -824,7 +959,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
                 }
 
                 if ($already === null) {
-                    $lines[] = ($isFunction ? 'use function ' : 'use ').$class.($short !== ClassNameText::shortName($class) ? " as {$short}" : '').';';
+                    $lines[] = self::importLineOf($class, $short, $isFunction);
                 }
             }
         }
@@ -833,20 +968,42 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
-     * @param  TreeFile  $test
-     * @return string
+     * The import line of the class under its short name, as a function import when it is one.
      */
-    private static function membersText(TreeFile $test): string
+    private static function importLineOf(string $class, string $short, bool $isFunction): string
     {
-        $class = self::classIn($test);
+        $pieces = [
+            $isFunction ? 'use function ' : 'use ',
+            $class,
+        ];
+
+        if ($short !== ClassNameText::shortName($class)) {
+            $pieces[] = " as {$short}";
+        }
+
+        $pieces[] = ';';
+
+        return implode($pieces);
+    }
+
+    /**
+     * The whole lines of the class's members, from the first one's comment to the last one's end; none for a class
+     * without members.
+     *
+     * @param  Class_  $class
+     * @param  string  $code
+     * @return Option<string>
+     */
+    private static function membersOf(Class_ $class, string $code): Option
+    {
         $first = $class->stmts[0] ?? null;
         $last = $class->stmts[count($class->stmts) - 1] ?? null;
 
         if ($first === null || $last === null) {
-            return '';
+            return new None();
         }
 
-        return self::linesOf($test->committedCode(), $first, $last);
+        return new Some(self::linesOf($code, $first, $last));
     }
 
     /**

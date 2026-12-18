@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Toolkits\Data\EntryDefinitionData;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -15,11 +19,29 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class ToolkitRevisionResource extends JournalResource
 {
+    /**
+     * @param  string  $id
+     * @param  string  $toolkitEntryId
+     * @param  int  $number
+     * @param  string  $name
+     * @param  EntryDefinitionData  $definition
+     * @param  string  $digest
+     * @param  list<string>  $reachableKeys
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  Option<ToolkitEntryResource>  $root
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly string $toolkitEntryId,
         public readonly int $number,
         public readonly string $name,
+        public readonly EntryDefinitionData $definition,
         public readonly string $digest,
+        public readonly array $reachableKeys,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $root = new None(),
     ) {}
 }

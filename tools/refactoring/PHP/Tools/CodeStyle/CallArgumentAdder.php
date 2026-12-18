@@ -93,7 +93,11 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
     private function addToFile(TreeFile $file): void
     {
         foreach ($file->nodesOf(Expr\New_::class) as $new) {
-            $class = $new->class instanceof Node\Name ? CodebaseTree::resolvedNameOf($new->class) : '';
+            if (! $new->class instanceof Node\Name) {
+                continue;
+            }
+
+            $class = CodebaseTree::resolvedNameOf($new->class);
 
             foreach ($this->arguments as [$named, $parameter, $value]) {
                 if ($class === $named && ! self::passes($new, $named, $parameter)) {

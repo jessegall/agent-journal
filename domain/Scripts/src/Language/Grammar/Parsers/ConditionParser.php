@@ -38,7 +38,9 @@ final readonly class ConditionParser
         $condition = $this->alternatives($cursor);
 
         if (! $cursor->isAtLineEnd()) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.condition.parse.refuse', ['cursor' => $cursor->text()]));
+            foreach ($cursor->text() as $text) {
+                $cursor->refuse(__('scripts.language.grammar.parsers.condition.parse.refuse', ['cursor' => $text]));
+            }
         }
 
         return $condition;
@@ -142,13 +144,16 @@ final readonly class ConditionParser
             return new Some($matching[0]);
         }
 
-        $started = array_filter($conditions, static fn (ScriptCondition $condition): bool => $condition::words()[0] === $cursor->text());
+        foreach ($cursor->text() as $word) {
+            $started = array_filter($conditions, static fn (ScriptCondition $condition): bool => $condition::words()[0] === $word);
+            $nextWords = array_map(self::nextWordOf(...), $started);
 
-        if ($started !== []) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.condition.next_words', [
-                'word' => $cursor->text(),
-                'next' => implode(' or ', array_map(self::nextWordOf(...), $started)),
-            ]));
+            if ($started !== []) {
+                $cursor->refuse(__('scripts.language.grammar.parsers.condition.next_words', [
+                    'word' => $word,
+                    'next' => implode(' or ', $nextWords),
+                ]));
+            }
         }
 
         return None::create();

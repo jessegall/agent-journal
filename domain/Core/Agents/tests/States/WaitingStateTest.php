@@ -105,7 +105,7 @@ final class WaitingStateTest extends EngineTestCase
 
         $reply = $this->hookOf($actorId, 'PostToolUse');
 
-        $this->assertStringContainsString(self::NOTICE, $reply->context);
+        $this->assertStringContainsString(self::NOTICE, $reply->context->getOrElse(''));
     }
 
     public function test_an_agent_whose_command_ended_keeps_working_to_read_it(): void
@@ -175,7 +175,7 @@ final class WaitingStateTest extends EngineTestCase
 
         $reply = $this->hookOf($actorId, 'PostToolUse');
 
-        $this->assertStringContainsString(self::NOTICE, $reply->context);
+        $this->assertStringContainsString(self::NOTICE, $reply->context->getOrElse(''));
         $this->assertSame(1, $this->waitCountOf($actorId));
         $this->assertSame(self::BUILD_TITLE, $this->domain(AgentsApi::class)->waitOf($actorId)->get());
     }

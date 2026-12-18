@@ -71,8 +71,8 @@ final class UpdateStorageOperationTest extends EngineTestCase
         $ready = $checkout->fresh();
 
         $this->assertSame(ProjectCheckoutStatus::Ready, $ready->status);
-        $this->assertSame(self::COMMIT, $ready->start_commit);
-        $this->assertSame('main', $ready->branch);
+        $this->assertSame(self::COMMIT, $ready->start_commit->get());
+        $this->assertSame('main', $ready->branch->get());
     }
 
     public function test_a_late_result_for_files_that_were_replaced_changes_nothing(): void

@@ -48,7 +48,7 @@ final readonly class MessageTextWriter
     public function textOf(Message $message, Actor $reader): string
     {
         $replied = $this->inboxes->repliedMessageOf($message->inbox_id, $message->id);
-        $quote = $replied->map(self::quoteOf(...))->getOrElse('');
+        $quote = $replied->map(self::quoteOf(...));
         $uploads = $this->inboxes->uploadsOfMessage($message->inbox_id, $message->id);
         $readsInContainer = self::readsUploadsInContainer($reader);
         $files = $uploads->map($this->attachmentOf(?, $readsInContainer))->all();
@@ -62,8 +62,8 @@ final readonly class MessageTextWriter
 
         $texts = array_filter([
             $origin,
-            $subject,
-            $quote,
+            ...$subject,
+            ...$quote,
             $message->body,
             ...$files,
         ], static fn (string $text): bool => Option::fromText($text)->isDefined());

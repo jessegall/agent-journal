@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Override;
 use ReflectionMethod;
@@ -79,32 +81,52 @@ final class JournalReferenceRemover extends RefactorTool
      */
     private static function withoutReferences(string $text): string
     {
-        return (string) preg_replace_callback(self::BRACKET, self::bracketWithoutReferences(...), $text);
+        preg_match_all(self::BRACKET, $text, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+        $pieces = [];
+        $position = 0;
+
+        foreach ($matches as $match) {
+            [$bracket, $start] = $match[0];
+            $length = $start - $position;
+            $pieces[] = substr($text, $position, $length);
+
+            foreach (self::bracketWithoutReferences($bracket, $match[1][0]) as $kept) {
+                $pieces[] = $kept;
+            }
+
+            $position = $start + strlen($bracket);
+        }
+
+        $pieces[] = substr($text, $position);
+
+        return implode($pieces);
     }
 
     /**
-     * The bracket without its references, or nothing when only references were in it.
+     * The bracket without its references; none when only references were in it.
      *
-     * @param  array<int, string>  $match
-     * @return string
+     * @param  string  $bracket  the bracket with the space before it
+     * @param  string  $inside  what stands between its parentheses
+     * @return Option<string>
      */
-    private static function bracketWithoutReferences(array $match): string
+    private static function bracketWithoutReferences(string $bracket, string $inside): Option
     {
-        $inside = trim($match[1], " \t\n,;");
-        $remaining = trim(MatchRemover::remove(self::REFERENCE, $match[1]), " \t\n,;");
+        $trimmed = trim($inside, " \t\n,;");
+        $remaining = trim(MatchRemover::remove(self::REFERENCE, $inside), " \t\n,;");
 
-        if (preg_match(self::EXAMPLE, $match[1]) === 1 || $remaining === $inside) {
-            return $match[0];
+        if (preg_match(self::EXAMPLE, $inside) === 1 || $remaining === $trimmed) {
+            return new Some($bracket);
         }
 
         if (Option::fromText($remaining)->isEmpty()) {
-            return '';
+            return new None();
         }
 
-        $leading = substr($match[0], 0, (int) strpos($match[0], '('));
+        $leading = substr($bracket, 0, (int) strpos($bracket, '('));
         $joined = (string) preg_replace('/\s*,\s*(?:,\s*)+/', ', ', $remaining);
 
-        return "{$leading}({$joined})";
+        return new Some("{$leading}({$joined})");
     }
 
     // ----------[ Tests ]----------

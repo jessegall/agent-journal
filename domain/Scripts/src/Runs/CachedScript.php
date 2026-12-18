@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Nodes\BlockNode;
 
@@ -12,13 +14,21 @@ use Domain\Scripts\Nodes\BlockNode;
  */
 final readonly class CachedScript
 {
+    /**
+     * @param  string  $scriptId
+     * @param  string  $name
+     * @param  string  $revisionId
+     * @param  string  $ownerId
+     * @param  CompiledScriptData  $compiled
+     * @param  Option<string>  $binding  its record as type:id; none for a script of everybody
+     */
     public function __construct(
         public string $scriptId,
         public string $name,
         public string $revisionId,
         public string $ownerId,
         public CompiledScriptData $compiled,
-        public string $binding,
+        public Option $binding = new None(),
     ) {}
 
     /**

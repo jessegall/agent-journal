@@ -48,7 +48,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -68,10 +67,10 @@ use Override;
  * @property DataCollection<int, ProfileRequirementData> $requirements
  * @property-read ClearableOption<string> $key
  * @property-write string|Option<string> $key
- * @property string $effort
  * @property string|null $text_digest
  * @property-read ClearableOption<string> $text_actor_id
  * @property-write string|Option<string> $text_actor_id
+ * @property string $effort
  * @property list<string> $excluded_instructions
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
@@ -310,7 +309,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
 
         $data = CreateProfileData::from([
-            'name' => Str::limit($copyName, self::NAME_MAXIMUM, ''),
+            'name' => mb_substr($copyName, 0, self::NAME_MAXIMUM),
             'program' => $this->program->key(),
             'model' => $this->model,
             'brief' => $this->brief,

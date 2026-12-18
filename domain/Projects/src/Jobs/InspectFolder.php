@@ -7,6 +7,7 @@ namespace Domain\Projects\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
@@ -56,13 +57,18 @@ final class InspectFolder implements BusMessage, ShouldQueue
                 $storage,
                 ProjectStorageStatus::NotChecked,
                 None::create(),
-                __('projects.folder_check.slow'),
+                new Some(__('projects.folder_check.slow')),
             );
         }
 
-        $status = $found->faults === [] ? ProjectStorageStatus::Ready : ProjectStorageStatus::Refused;
-        $note = implode(' ', $found->faults);
+        if ($found->faults === []) {
+            return StorageInspectionData::of($storage, ProjectStorageStatus::Ready, None::create())
+                ->withIdentity($found->identity);
+        }
 
-        return StorageInspectionData::of($storage, $status, None::create(), $note)->withIdentity($found->identity);
+        $note = new Some(implode(' ', $found->faults));
+
+        return StorageInspectionData::of($storage, ProjectStorageStatus::Refused, None::create(), $note)
+            ->withIdentity($found->identity);
     }
 }

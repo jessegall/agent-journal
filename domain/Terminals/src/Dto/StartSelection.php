@@ -6,12 +6,13 @@ namespace Domain\Terminals\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 
 /**
  * What a new chat in a folder starts with as the journal command last showed it: the program, the account, the model
- * and the effort by their keys, each empty when none was chosen yet.
+ * and the effort by their keys, each empty when none was chosen yet, and the choices with nothing chosen left out.
  */
 final class StartSelection extends JournalDto
 {
@@ -25,26 +26,27 @@ final class StartSelection extends JournalDto
      * @param  string  $account
      * @param  string  $model
      * @param  string  $effort
-     * @param  string  $wake
      * @param  array<string, string>  $tabChoices
      * @param  bool  $canType  whether the terminal can type a waiting message into its program
-     * @param  string  $skip  on when the program starts without asking permission for each tool, off when it asks
-     * @param  string  $name  what the chat is called, empty when the journal command names it
      * @param  string  $folder  here to work in this folder, copy to work in a separate git worktree of it
      * @param  bool  $isGitRepository  whether the folder lies in a git repository
+     * @param  Option<string>  $wake  the way a waiting message reaches the program; none when none was chosen
+     * @param  Option<string>  $skip  on when the program starts without asking permission for each tool, off when it
+     *                                asks; none when none was chosen
+     * @param  Option<string>  $name  what the chat is called; none when the journal command names it
      */
     public function __construct(
         public readonly string $program,
         public readonly string $account,
         public readonly string $model,
         public readonly string $effort,
-        public readonly string $wake = '',
         public readonly array $tabChoices = [],
         public readonly bool $canType = true,
-        public readonly string $skip = '',
-        public readonly string $name = '',
         public readonly string $folder = 'here',
         public readonly bool $isGitRepository = false,
+        public readonly Option $wake = new None(),
+        public readonly Option $skip = new None(),
+        public readonly Option $name = new None(),
     ) {}
 
     /**
@@ -90,7 +92,8 @@ final class StartSelection extends JournalDto
     }
 
     /**
-     * Each choice by its name, with what was chosen on a tab under the tab's name.
+     * Each choice by its name, with what was chosen on a tab under the tab's name; a choice that was not made is left out,
+     * and git is there only for a folder in a git repository.
      *
      * @return array<string, string>
      */
@@ -101,12 +104,24 @@ final class StartSelection extends JournalDto
             'account' => $this->account,
             'model' => $this->model,
             'effort' => $this->effort,
-            'wake' => $this->wake,
-            'skip' => $this->skip,
-            'name' => $this->name,
             'folder' => $this->folder,
-            'git' => $this->isGitRepository ? 'yes' : '',
         ];
+
+        foreach ($this->wake as $wake) {
+            $values['wake'] = $wake;
+        }
+
+        foreach ($this->skip as $skip) {
+            $values['skip'] = $skip;
+        }
+
+        foreach ($this->name as $name) {
+            $values['name'] = $name;
+        }
+
+        if ($this->isGitRepository) {
+            $values['git'] = 'yes';
+        }
 
         foreach ($this->tabChoices as $tab => $choice) {
             $values[self::TAB_PREFIX.$tab] = $choice;
@@ -120,7 +135,20 @@ final class StartSelection extends JournalDto
      */
     public function with(string $name, string $value): self
     {
-        return clone ($this, [$name => $value]);
+        return self::from([
+            'program' => $this->program,
+            'account' => $this->account,
+            'model' => $this->model,
+            'effort' => $this->effort,
+            'tabChoices' => $this->tabChoices,
+            'canType' => $this->canType,
+            'folder' => $this->folder,
+            'isGitRepository' => $this->isGitRepository,
+            'wake' => $this->wake,
+            'skip' => $this->skip,
+            'name' => $this->name,
+            $name => $value,
+        ]);
     }
 
     /**

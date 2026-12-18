@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use Tests\Architecture\Support\NameWordSplitter;
 
 /**
@@ -83,15 +86,15 @@ final class TextKeyName
     ];
 
     /**
-     * The key of a text in these members of the class, from the method inwards.
+     * The key of a text in these members of the class, from the method inwards; a text in no named class is the core's.
      *
-     * @param  string  $class
      * @param  list<string>  $members
+     * @param  Option<string>  $class
      * @return string
      */
-    public static function ofClass(string $class, array $members): string
+    public static function ofClass(array $members, Option $class = new None()): string
     {
-        $segments = explode('\\', $class);
+        $segments = $class->map(self::namespaceSegmentsOf(...))->getOrElse([]);
         $owner = array_shift($segments);
 
         if ($owner === 'Domain') {
@@ -105,11 +108,23 @@ final class TextKeyName
     }
 
     /**
+     * The parts of a class's full name.
+     *
+     * @param  string  $class
+     * @return list<string>
+     */
+    private static function namespaceSegmentsOf(string $class): array
+    {
+        return explode('\\', $class);
+    }
+
+    /**
      * The key of a text in a frontend file, named by the text's first words.
      */
     public static function ofFrontendFile(string $relativePath, string $slug): string
     {
-        $segments = explode('/', preg_replace('/\.(vue|ts)$/', '', $relativePath));
+        $withoutExtension = MatchRemover::remove('/\.(vue|ts)$/', $relativePath);
+        $segments = explode('/', $withoutExtension);
         $owner = 'core';
 
         if ($segments[0] === 'domain') {

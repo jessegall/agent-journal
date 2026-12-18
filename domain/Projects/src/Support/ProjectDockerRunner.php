@@ -192,14 +192,18 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     }
 
     /**
-     * Whether the agent holding the store has a turn that has not ended or a command running in the background.
+     * Whether the agent holding the store has a turn that has not ended or a command running in the background; a store
+     * nobody holds is not in use.
      */
     private function isInUse(FolderDocker $store): bool
     {
-        $actorId = $store->actor_id->getOrElse('');
-        $hasOpenRun = $this->runs->openRunOfActor($actorId)->isDefined();
+        foreach ($store->actor_id as $actorId) {
+            $hasOpenRun = $this->runs->openRunOfActor($actorId)->isDefined();
 
-        return $hasOpenRun || $this->processes->runningInBackgroundOf($actorId) !== [];
+            return $hasOpenRun || $this->processes->runningInBackgroundOf($actorId) !== [];
+        }
+
+        return false;
     }
 
     /**

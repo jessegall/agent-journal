@@ -361,7 +361,7 @@ final class Process extends RootModel
     #[Scope]
     protected function forRun(Builder $query, string $runId, string $actorId): void
     {
-        $query->where('run_id', $runId)->where('actor_id', $actorId);
+        $query->forActor($actorId)->where('run_id', $runId);
     }
 
     /**

@@ -83,7 +83,9 @@ final readonly class FindCallClassifier implements CallClassifier
 
                 $commands[] = $call->classifyCommand($command->get());
             } else {
-                array_push($actions, ...$this->actionsOf($cursor->text()));
+                foreach ($cursor->text() as $text) {
+                    array_push($actions, ...$this->actionsOf($text));
+                }
             }
 
             $cursor->advance();

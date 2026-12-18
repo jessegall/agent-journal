@@ -6,9 +6,13 @@ namespace Domain\Profiles\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -28,10 +32,18 @@ final class ProfileResource extends JournalResource implements ActionNotice
      * @param  string  $name
      * @param  AccountProvider  $program
      * @param  string  $model
-     * @param  string  $effort
      * @param  string  $brief
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  bool  $isMainAgent
      * @param  ProfileAccessData  $access
      * @param  list<ProfileRequirementData>  $requirements
+     * @param  string  $effort
+     * @param  list<string>  $excludedInstructions
+     * @param  Option<string>  $key
+     * @param  Option<string>  $textDigest
+     * @param  Option<string>  $textActorId
+     * @param  Collection<int, AgentProfileResource>  $agents
      */
     public function __construct(
         #[Ulid]
@@ -42,11 +54,20 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly string $name,
         public readonly AccountProvider $program,
         public readonly string $model,
-        public readonly string $effort,
         public readonly string $brief,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly bool $isMainAgent,
         public readonly ProfileAccessData $access,
         #[DataCollectionOf(ProfileRequirementData::class)]
         public readonly array $requirements,
+        public readonly string $effort,
+        public readonly array $excludedInstructions,
+        public readonly Option $key = new None(),
+        public readonly Option $textDigest = new None(),
+        public readonly Option $textActorId = new None(),
+        #[DataCollectionOf(AgentProfileResource::class)]
+        public readonly Collection $agents = new Collection(),
     ) {}
 
     /**

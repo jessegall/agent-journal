@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Override;
 use ReflectionProperty;
@@ -31,7 +32,14 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
 
     // ----------[ Steps ]----------
 
-    public function __construct(private readonly string $since, private readonly string $type) {}
+    /**
+     * @param  Option<string>  $since  the commit whose words are left out; none to print every word
+     * @param  Option<string>  $type  the one kind of name to read; none for every kind
+     */
+    public function __construct(
+        private readonly Option $since = new None(),
+        private readonly Option $type = new None(),
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -39,15 +47,21 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $options = [];
+        $since = new None();
+        $type = new None();
 
         foreach ($arguments as $argument) {
-            [$key, $value] = explode('=', $argument, 2) + [1 => ''];
+            $parts = explode('=', $argument, 2);
+            $value = Option::fromArraysText($parts, 1);
 
-            $options[$key] = $value;
+            match ($parts[0]) {
+                'since' => $since = $value,
+                'type' => $type = $value,
+                default => null,
+            };
         }
 
-        return new self($options['since'] ?? '', $options['type'] ?? '');
+        return new self($since, $type);
     }
 
     /**
@@ -68,7 +82,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
     {
         $paths = ProjectNameReader::PROJECT_FOLDERS;
         $names = array_filter(ProjectNameReader::projectNames($paths), $this->isOfType(...));
-        $known = Option::fromText($this->since)->isEmpty() ? [] : $this->wordsAt($this->since, $paths);
+        $known = $this->since->map($this->wordsAt(?, $paths))->getOrElse([]);
         $namesByWord = [];
 
         foreach ($names as $declared) {
@@ -94,7 +108,11 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
      */
     private function isOfType(DeclaredName $declared): bool
     {
-        return Option::fromText($this->type)->isEmpty() || $declared->declarationType === $this->type;
+        foreach ($this->type as $type) {
+            return $declared->declarationType === $type;
+        }
+
+        return true;
     }
 
     /**
@@ -145,26 +163,31 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
             {
                 $tool = NameWordPrinter::fromArguments(['since=abc123', 'type=method']);
 
-                $this->assertSame('abc123', $this->valueOf($tool, 'since'));
-                $this->assertSame('method', $this->valueOf($tool, 'type'));
+                $this->assertSame('abc123', $this->valueOf($tool, 'since')->get());
+                $this->assertSame('method', $this->valueOf($tool, 'type')->get());
             }
 
             public function test_no_words_narrow_nothing(): void
             {
                 $tool = NameWordPrinter::fromArguments([]);
 
-                $this->assertSame('', $this->valueOf($tool, 'since'));
-                $this->assertSame('', $this->valueOf($tool, 'type'));
+                $this->assertTrue($this->valueOf($tool, 'since')->isEmpty());
+                $this->assertTrue($this->valueOf($tool, 'type')->isEmpty());
             }
 
             public function test_a_word_without_an_equals_sign_is_an_empty_option(): void
             {
                 $tool = NameWordPrinter::fromArguments(['type']);
 
-                $this->assertSame('', $this->valueOf($tool, 'type'));
+                $this->assertTrue($this->valueOf($tool, 'type')->isEmpty());
             }
 
-            private function valueOf(NameWordPrinter $tool, string $property): string
+            /**
+             * @param  NameWordPrinter  $tool
+             * @param  string  $property
+             * @return Option<string>
+             */
+            private function valueOf(NameWordPrinter $tool, string $property): Option
             {
                 return new ReflectionProperty(NameWordPrinter::class, $property)->getValue($tool);
             }

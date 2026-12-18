@@ -1,4 +1,5 @@
 import { PageActionData, ReaderStateData, PageActionSetData, Icon, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageLinkData, StagedFile, RecordReaderData, CreationFormData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ProfileResource } from '../profiles';
 export type AddableToolkitsData = {
 readonly title: string,
 readonly newToolkit: PageActionData,
@@ -8,11 +9,11 @@ export type ArchiveFileData = {
 readonly member: string,
 readonly command: string,
 readonly arguments: string,
-readonly sha256: string,
+readonly sha256: string | null,
 };
 export type ArchiveFindingsData = {
 readonly programs: ArchiveFileData[],
-readonly problem: string,
+readonly problem: string | null,
 };
 export type ArchiveMember = {
 readonly path: string,
@@ -47,7 +48,7 @@ readonly step: string | null,
 readonly probe: ProgramProbeData | null,
 readonly imageDigest: string | null,
 readonly hasFailedInstall: boolean,
-readonly output: string,
+readonly output: string | null,
 };
 export type AttemptOperation = 'claim' | 'checkpoint' | 'finish';
 export type AttemptOutcomeData = {
@@ -65,9 +66,9 @@ readonly isEssential: boolean,
 readonly isInstalled: boolean,
 };
 export type BoundedProgramOutput = {
-readonly tail: string,
 readonly droppedBytes: number,
 readonly droppedLines: number,
+readonly tail: string | null,
 };
 export type BuildRequest = {
 readonly profileId: string,
@@ -175,13 +176,13 @@ export type ImageBlockData = {
 readonly key: string,
 readonly version: number,
 readonly name: string,
-readonly href: string,
 readonly commands: ImageCommandData[],
-readonly note: string,
 readonly isClashing: boolean,
 readonly isBusy: boolean,
 readonly mark?: ReaderStateData,
 readonly newerVersion?: number,
+readonly href: string | null,
+readonly note: string | null,
 };
 export type ImageChoiceData = {
 readonly profileId: string,
@@ -198,7 +199,6 @@ export type ImageData = {
 readonly profileId: string,
 readonly name: string,
 readonly state: ReaderStateData,
-readonly statusLine: string,
 readonly runningLine: string,
 readonly steps?: ImageStepsData,
 readonly repair?: ImageRepairData,
@@ -210,14 +210,15 @@ readonly version: number,
 readonly saveHref: string,
 readonly arrangeHref: string,
 readonly actions: PageActionSetData,
+readonly statusLine: string | null,
 };
 export type ImageDraftData = {
 readonly chosen: string[],
 readonly blocks: ImageBlockData[],
 readonly added: string[],
 readonly removed: string[],
-readonly problem: string,
-readonly preview: string,
+readonly problem: string | null,
+readonly preview: string | null,
 };
 export type ImageListItemData = {
 readonly key: string,
@@ -363,15 +364,15 @@ readonly resolvedPath: string | null,
 readonly status: ProbeStatus,
 readonly exitCode: number | null,
 readonly elapsedMs: number,
-readonly tail: string,
 readonly droppedBytes: number,
 readonly droppedLines: number,
+readonly tail: string | null,
 };
 export type ProgramRun = {
 readonly isStarted: boolean,
 readonly exitCode: number | null,
 readonly elapsedMs: number,
-readonly printed: string,
+readonly printed: string | null,
 };
 export type RecordAttemptStepData = {
 readonly step: string,
@@ -380,10 +381,10 @@ export type ReleaseFile = {
 readonly platform: string,
 readonly url: string,
 readonly sha256: string,
-readonly member: string | null,
-readonly memberSha256: string,
 readonly target: string,
 readonly isFromUser: boolean,
+readonly member: string | null,
+readonly memberSha256: string | null,
 };
 export type RetryToolkitBuildData = {
 readonly version?: number,
@@ -421,7 +422,7 @@ export type StepSource = 'shipped' | 'archive' | 'base';
 export type TarHeader = {
 readonly path: string,
 readonly bytes: number,
-readonly type: string,
+readonly type: string | null,
 };
 export type TargetChange = {
 readonly request: BuildRequest | null,
@@ -474,22 +475,59 @@ readonly verification?: ArchiveVerificationData,
 };
 export type ToolkitArchiveResource = {
 readonly id: string,
+readonly actorId: string,
 readonly name: string,
+readonly url: string,
+readonly sha256: string,
+readonly platform: string,
+readonly programs: Record<string | number, any>,
 readonly status: ArchiveStatus,
-readonly programs: Record<string, string>[],
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly problem: string | null,
 };
 export type ToolkitAttemptResource = {
 readonly id: string,
+readonly toolkitBuildId: string,
 readonly number: number,
+readonly release: string,
+readonly steps: string[],
+readonly artifactRefs: string[],
 readonly status: BuildStatus,
+readonly droppedBytes: number,
+readonly droppedLines: number,
+readonly startedAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly leaseHash: string | null,
+readonly leaseUntil: string | null,
+readonly observedTarget: string | null,
+readonly imageDigest: string | null,
+readonly proofDigest: string | null,
+readonly tail: string | null,
+readonly endedAt: string | null,
+readonly root: ToolkitBuildResource | null,
 };
 export type ToolkitBuildResource = {
 readonly id: string,
 readonly profileId: string,
-readonly profileName: string,
 readonly choiceVersion: number,
+readonly targetDigest: string,
+readonly profileName: string,
+readonly selectionDigest: string,
+readonly target: Record<string, any>,
 readonly status: BuildStatus,
 readonly version: number,
+readonly recoveries: number,
+readonly availability: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly activeAttempt: number | null,
+readonly publishedAttempt: number | null,
+readonly queuedAt: string | null,
+readonly attempts: ToolkitAttemptResource[],
+readonly probes: ToolkitProbeResource[],
+readonly selection: ToolkitSelectionResource | null,
 };
 export type ToolkitCataloguePage = {
 editor?: ToolkitEditorData,
@@ -527,9 +565,16 @@ hasTopBar: boolean,
 };
 export type ToolkitChoiceResource = {
 readonly id: string,
+readonly toolkitSelectionId: string,
 readonly number: number,
 readonly profileName: string,
+readonly manifest: ToolkitManifestData,
 readonly digest: string,
+readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly restoredFrom: number | null,
+readonly root: ToolkitSelectionResource | null,
 };
 export type ToolkitClash = {
 readonly command: string,
@@ -540,19 +585,19 @@ readonly tools: EntryReferenceData[],
 readonly includes: EntryReferenceData[],
 };
 export type ToolkitEditorData = {
-readonly name: string,
-readonly note: string,
 readonly held: string[],
 readonly picks: ToolkitPickData[],
 readonly saveHref: string,
 readonly version: number,
+readonly name: string | null,
+readonly note: string | null,
 };
 export type ToolkitEditorReviewData = {
 readonly requested: string,
 readonly key: string,
 readonly commands: string[],
-readonly problem: string,
-readonly preview: string,
+readonly problem: string | null,
+readonly preview: string | null,
 };
 export type ToolkitEntryActionsData = {
 readonly actions: PageActionData[],
@@ -561,9 +606,9 @@ readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
 export type ToolkitEntryListItemData = {
-usage: string,
+usage?: string,
 commands: string[],
-summary: string,
+summary?: string,
 block?: ImageBlockData,
 readonly key: string,
 readonly label: string,
@@ -603,6 +648,13 @@ readonly type: EntryType,
 readonly origin: EntryOrigin,
 readonly name: string,
 readonly version: number,
+readonly definition: EntryDefinitionData,
+readonly words: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly archivedAt: string | null,
+readonly latestRevision: ToolkitRevisionResource | null,
+readonly revisions: ToolkitRevisionResource[],
 };
 export type ToolkitEntryShowPage = {
 reader?: RecordReaderData,
@@ -623,7 +675,7 @@ openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
-export type ToolkitListFilter = '' | 'tools' | 'local';
+export type ToolkitListFilter = 'toolkits' | 'tools' | 'local';
 export type ToolkitManifestData = {
 readonly chosen: EntryReferenceData[],
 readonly entries: FrozenEntryData[],
@@ -644,23 +696,53 @@ readonly images: ImageChoiceData[],
 };
 export type ToolkitProbeResource = {
 readonly id: string,
+readonly toolkitBuildId: string,
 readonly attemptNumber: number,
 readonly probeKey: string,
+readonly essential: boolean,
 readonly tool: string,
 readonly alias: string,
+readonly expectedPath: string,
 readonly status: ProbeStatus,
+readonly elapsedMs: number,
+readonly droppedBytes: number,
+readonly droppedLines: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly resolvedPath: string | null,
+readonly exitCode: number | null,
+readonly tail: string | null,
+readonly root: ToolkitBuildResource | null,
 };
 export type ToolkitRevisionResource = {
 readonly id: string,
+readonly toolkitEntryId: string,
 readonly number: number,
 readonly name: string,
+readonly definition: EntryDefinitionData,
 readonly digest: string,
+readonly reachableKeys: string[],
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: ToolkitEntryResource | null,
 };
 export type ToolkitSelectionResource = {
 readonly id: string,
 readonly profileId: string,
 readonly version: number,
 readonly appliedVersion: number,
+readonly appliedKeys: string[],
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly arrangement: string[],
+readonly draft: ToolkitManifestData | null,
+readonly draftActorId: string | null,
+readonly draftAt: string | null,
+readonly lastProvider: string | null,
+readonly retiredAt: string | null,
+readonly choices: ToolkitChoiceResource[],
+readonly latestChoice: ToolkitChoiceResource | null,
+readonly profile: ProfileResource | null,
 };
 export type ToolkitVersionData = {
 readonly version: number,

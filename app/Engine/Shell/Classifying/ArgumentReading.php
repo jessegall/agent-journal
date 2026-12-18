@@ -79,7 +79,7 @@ final class ArgumentReading
      */
     private function readOption(): Option
     {
-        $text = $this->cursor->text();
+        $text = $this->cursor->text()->get();
         $options = $this->rule->optionsIn($text);
 
         if ($options === []) {

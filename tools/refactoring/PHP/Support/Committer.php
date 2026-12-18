@@ -157,8 +157,14 @@ final readonly class Committer
 
         $differ = new Differ(new StrictUnifiedDiffOutputBuilder($options));
 
-        $code = $file->isDeleted() ? '' : $file->committedCode();
+        $before = $file->codeAsRead()->getOrElse([]);
 
-        echo $differ->diff($file->code, $code);
+        if ($file->isDeleted()) {
+            echo $differ->diff($before, []);
+
+            return;
+        }
+
+        echo $differ->diff($before, $file->committedCode());
     }
 }

@@ -6,9 +6,8 @@ namespace App\Drivers;
 
 use App\Drivers\Contracts\ProgramSocket;
 use App\Engine\Drivers\Contracts\TerminalConnection;
-use App\Engine\Options\None;
+use App\Engine\Drivers\Dto\ScreenRead;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -42,12 +41,12 @@ final readonly class SocketTerminal implements TerminalConnection
      * {@inheritDoc}
      */
     #[Override]
-    public function readScreen(float $seconds): Option
+    public function readScreen(float $seconds): ScreenRead
     {
         $stream = $this->socket->stream();
 
         if (! self::isReadableWithin($stream, $seconds)) {
-            return new Some('');
+            return ScreenRead::quiet();
         }
 
         return self::chunkOf($stream);
@@ -72,21 +71,21 @@ final readonly class SocketTerminal implements TerminalConnection
     }
 
     /**
-     * The next chunk the stream holds, or none once the program closed it.
+     * The next chunk the stream holds, or a closed read once the program closed it.
      *
      * @param  resource  $stream
-     * @return Option<string>
+     * @return ScreenRead
      */
-    private static function chunkOf($stream): Option
+    private static function chunkOf($stream): ScreenRead
     {
         $bytes = fread($stream, self::CHUNK_BYTES);
         $isClosed = $bytes === false || (Option::fromText($bytes)->isEmpty() && feof($stream));
 
         if ($isClosed) {
-            return None::create();
+            return ScreenRead::closed();
         }
 
-        return new Some($bytes);
+        return ScreenRead::painted($bytes);
     }
 
     /**

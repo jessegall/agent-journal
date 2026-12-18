@@ -78,8 +78,10 @@ code. Read it before writing or changing a domain.
 - Only a handler of the model's own domain, or the model itself (a parent making its child), calls a model's `create`
   and change methods. Every other class that needs a model's values, such as a service, a calculator or a formatter,
   takes the model's Resource, so it cannot change the record.
-- Every model's Resource is generated whole from its columns and relations: a to-many relation as a collection of the
-  related resources, a single one as an optional related resource that is empty when the relation was not loaded.
+- Every model's Resource is generated whole from its columns, accessors and relations: a to-many relation as a
+  collection of the related Resources, a single one as an Option of the related Resource, both empty when the relation
+  was not loaded; a value a scope only selects is left out (`ResourceShapeValidator`, `php tools/refactor resource-shapes
+  --apply`).
 - A handler hands a model the whole record and the whole Data, never a value of one (`$data->mode`), an actor's id or an id
   of the command (`HandedPieceValidator`).
 - The Data knows what a value must look like, and the model only takes it. A value is cleaned by a cast on its property
@@ -124,6 +126,10 @@ code. Read it before writing or changing a domain.
   `Option::fromValue` (`FirstWrappedInOptionValidator`, `php tools/refactor query-option-calls --apply`).
 - No scope repeats a builder method: use `find`, `findOrFail`, `findMany`, `whereKey`, `latest` or `oldest`
   (`RedundantScopeValidator`, `php tools/refactor redundant-scopes --apply`).
+- A check stands once: a scope never writes out the whole condition of another scope of its model, it calls that scope
+  (`$query->notEnded()->...`, not `$query->where('is_ended', false)->...`), and two scopes never test exactly the same
+  thing. A scope with an `or` condition is left out, as its conditions do not all have to hold
+  (`RepeatedCheckValidator`, `php tools/refactor repeated-checks --apply`; a copy is removed by hand).
 - A numbered model declares its column on its class with the engine's `#[SequenceNumber('number')]`, and a new record
   that was not given one takes the next of the model's own sequence (`<table>_number_seq`) when it is saved. A child
   model, such as a revision or a phase (`#[SequenceNumber('position')]`), takes the highest among its root's records plus

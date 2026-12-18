@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 
@@ -19,11 +21,17 @@ final class ProjectConnection extends JournalDto
      */
     public const string OPEN_LINE = 'journal';
 
+    /**
+     * @param  string  $name
+     * @param  string  $copyState
+     * @param  string  $page
+     * @param  Option<string>  $folder  the linked folder on the machine; none while the project has no linked folder
+     */
     public function __construct(
         public readonly string $name,
-        public readonly string $folder,
         public readonly string $copyState,
         public readonly string $page,
+        public readonly Option $folder = new None(),
     ) {}
 
     /**
@@ -31,11 +39,10 @@ final class ProjectConnection extends JournalDto
      */
     public static function fromProject(Project $project): self
     {
-        $folder = $project->linkedFolder()->getOrElse('');
         $copyState = self::copyStateOf($project);
         $page = route('projects.show', $project->id);
 
-        return new self($project->name, $folder, $copyState, $page);
+        return new self($project->name, $copyState, $page, $project->linkedFolder());
     }
 
     /**

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Nodes;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Scripts\Keywords\GlobalStoreKeyword;
 use Override;
 
@@ -26,17 +28,17 @@ final class GlobalStoreNode extends StoreNode
      * {@inheritDoc}
      */
     #[Override]
-    public function actorIdFor(Actor $actor): string
+    public function actorIdFor(Actor $actor): Option
     {
-        return '';
+        return new None();
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function scriptIdFor(string $scriptId): string
+    public function scriptIdFor(string $scriptId): Option
     {
-        return '';
+        return new None();
     }
 }

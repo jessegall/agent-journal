@@ -17,7 +17,7 @@ enum RuleListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
-    case All = '';
+    case All = 'all';
     case Active = 'active';
     case Proposed = 'proposed';
 

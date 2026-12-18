@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Models\ProgramImage;
@@ -25,10 +26,10 @@ final class ImageChange extends JournalDto
      * @param  string  $key  the image's logical key
      * @param  string  $tag  the private tag Docker holds the image under
      * @param  int  $generation  the generation of the reservation the change was made under
-     * @param  string  $ownerHash  the hash of the secret of whoever reserved it
      * @param  CarbonImmutable  $expiresAt  until when a reservation or a hold lasts
      * @param  Option<string>  $imageDigest  the id Docker gave the image, once inspected
      * @param  Option<string>  $useKey  the use a hold is for
+     * @param  Option<string>  $ownerHash  the hash of the secret of whoever reserved it; none for a change by no owner
      */
     public function __construct(
         public readonly ImageOperation $operation,
@@ -39,11 +40,10 @@ final class ImageChange extends JournalDto
         #[Present]
         public readonly string $tag,
         public readonly int $generation,
-        #[Present]
-        public readonly string $ownerHash,
         public readonly CarbonImmutable $expiresAt,
         public readonly Option $imageDigest,
         public readonly Option $useKey,
+        public readonly Option $ownerHash = new None(),
     ) {}
 
     /**
@@ -59,7 +59,6 @@ final class ImageChange extends JournalDto
             'key' => $image->content_key,
             'tag' => $image->private_tag,
             'generation' => $image->generation,
-            'ownerHash' => '',
             'expiresAt' => CarbonImmutable::now(),
             'imageDigest' => $image->image_digest,
             'useKey' => null,

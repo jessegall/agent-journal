@@ -55,7 +55,7 @@ final class TrailingNullEdit
             return null;
         }
 
-        return SourceEdit::between($start, $end, '');
+        return SourceEdit::removing($start, $end);
     }
 
     /**

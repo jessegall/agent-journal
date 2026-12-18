@@ -162,18 +162,18 @@ verify_status() {
     esac
 }
 
-# The reply is one JSON object whose texts are strings and whose exit code is one a driver knows.
+# The reply is one JSON object whose texts, when given, are strings and whose exit code is one a driver knows.
 read_exit_code() {
     jq --slurp --exit-status \
         'if length == 1 then .[0] else empty end
-            | select((.stdout | type) == "string" and (.stderr | type) == "string")
+            | select((.stdout // "" | type) == "string" and (.stderr // "" | type) == "string")
             | .exitCode | select(. == 0 or . == 1 or . == 2)' \
         "$1" 2> /dev/null
 }
 
 play_reply() {
-    jq --join-output '.stdout' "$1"
-    jq --join-output '.stderr' "$1" >&2
+    jq --join-output '.stdout // empty' "$1"
+    jq --join-output '.stderr // empty' "$1" >&2
     exit "$2"
 }
 

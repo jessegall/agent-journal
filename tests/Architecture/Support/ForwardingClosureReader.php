@@ -13,6 +13,7 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
 use Tests\Support\ScanCache\NodeIndex;
 
@@ -22,6 +23,14 @@ use Tests\Support\ScanCache\NodeIndex;
  */
 final class ForwardingClosureReader
 {
+    /**
+     * The methods of a library that reads the code of the closure it is handed, so a closure given to them stays.
+     */
+    private const array SOURCE_READING_CALLS = [
+        'providedVisitorHook',
+        'connectedVisitorHook',
+    ];
+
     /**
      * Each such arrow function, with the call that replaces it.
      *
@@ -35,7 +44,7 @@ final class ForwardingClosureReader
         foreach (NodeIndex::findInstanceOf($nodes, ArrowFunction::class) as $closure) {
             $call = self::partialCallOf($closure);
 
-            if ($call !== null) {
+            if ($call !== null && ! self::isReadAsSource($closure)) {
                 $found[] = [
                     $closure,
                     $call,
@@ -44,6 +53,19 @@ final class ForwardingClosureReader
         }
 
         return $found;
+    }
+
+    /**
+     * Whether the closure is handed to a call whose library reads the closure's own code, such as the TypeScript
+     * transformer's visitor hooks: a partial call has no code of its own to read.
+     */
+    private static function isReadAsSource(ArrowFunction $closure): bool
+    {
+        $argument = $closure->getAttribute('parent');
+        $call = $argument instanceof Arg ? $argument->getAttribute('parent') : null;
+        $name = $call instanceof MethodCall && $call->name instanceof Identifier ? $call->name->toString() : null;
+
+        return in_array($name, self::SOURCE_READING_CALLS, true);
     }
 
     /**
@@ -174,7 +196,7 @@ final class ForwardingClosureReader
         $isPlain = $receiver instanceof Node\Name || $receiver instanceof Variable
             || ($receiver instanceof Expr\PropertyFetch && $receiver->var instanceof Variable);
 
-        $isNamed = $call->name instanceof Node\Identifier || $call->name instanceof Node\Name;
+        $isNamed = $call->name instanceof Identifier || $call->name instanceof Node\Name;
 
         return $isPlain && $isNamed && self::readNames($receiver, $names) === [];
     }

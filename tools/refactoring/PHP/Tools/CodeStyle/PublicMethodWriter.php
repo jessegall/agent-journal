@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use InvalidArgumentException;
 use Override;
 use PhpParser\Modifiers;
 use PhpParser\Node\Stmt\Class_;
@@ -34,7 +35,7 @@ final class PublicMethodWriter extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $method = $arguments[0] ?? '';
+        $method = $arguments[0] ?? throw new InvalidArgumentException('Name the method first.');
         $bases = array_map(self::fullNameOf(...), array_slice($arguments, 1));
 
         return new self($method, $bases);
@@ -77,6 +78,14 @@ final class PublicMethodWriter extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * Whether the class is one of the bases; an anonymous class is none.
+     */
+    private function isBase(Class_ $class): bool
+    {
+        return $class->namespacedName !== null && in_array($class->namespacedName->toString(), $this->bases, true);
+    }
+
+    /**
      * Whether the class is one of the bases or stands on one of them.
      */
     private function descendsFromBase(CodebaseTree $tree, Class_ $class): bool
@@ -84,9 +93,7 @@ final class PublicMethodWriter extends RefactorTool implements ArgumentReceiver
         $current = $class;
 
         while ($current instanceof Class_) {
-            $name = $current->namespacedName?->toString() ?? '';
-
-            if (in_array($name, $this->bases, true)) {
+            if ($this->isBase($current)) {
                 return true;
             }
 

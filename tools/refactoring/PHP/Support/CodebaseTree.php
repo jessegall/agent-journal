@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Composer\Autoload\ClassLoader;
 use Generator;
 use PhpParser\Node;
@@ -318,7 +321,7 @@ final class CodebaseTree
      */
     public function addFile(string $path, array $statements): TreeFile
     {
-        $file = new TreeFile($path, '', [], $statements);
+        $file = new TreeFile($path, [], $statements);
 
         $file->markChanged();
 
@@ -329,7 +332,7 @@ final class CodebaseTree
 
     /**
      * A file that is not PHP, such as a guideline, a list or a frontend file, as text: a step reads its code and
-     * changes it with rewriteText(), or deletes it. A file that does not exist yet starts empty.
+     * changes it with rewriteText(), or deletes it. A file that does not exist yet has no code until a step writes it.
      */
     public function textFile(string $path): TreeFile
     {
@@ -339,8 +342,8 @@ final class CodebaseTree
             return $known;
         }
 
-        $code = is_file($path) ? ParsedFile::fromPath($path)->code : '';
-        $file = new TreeFile($path, $code, [], []);
+        $readCode = is_file($path) ? new Some(ParsedFile::fromPath($path)->code) : new None();
+        $file = new TreeFile($path, [], [], $readCode);
 
         $this->lookedUp[$path] = $file;
 
@@ -348,24 +351,29 @@ final class CodebaseTree
     }
 
     /**
-     * A file's code as the steps left it: its committed code when a step changed it, else as it was read; empty for a
+     * A file's code as the steps left it: its committed code when a step changed it, else as it was read; none for a
      * file a step deleted.
+     *
+     * @param  string  $path
+     * @return Option<string>
      */
-    public function codeOf(string $path): string
+    public function codeOf(string $path): Option
     {
         $this->keepChangedResolvers();
 
         $file = $this->touched[$path] ?? null;
 
         if ($file === null) {
-            return ParsedFile::fromPath($path)->code;
+            $code = ParsedFile::fromPath($path)->code;
+
+            return new Some($code);
         }
 
         if ($file->isDeleted()) {
-            return '';
+            return new None();
         }
 
-        return $file->committedCode();
+        return $file->writtenCode();
     }
 
     /**
@@ -505,6 +513,6 @@ final class CodebaseTree
         /** @var list<Stmt> $statements the visitors clone and annotate each node, so every statement stays one */
         $statements = array_values($traverser->traverse($original));
 
-        return new TreeFile($path, $code, $original, $statements);
+        return new TreeFile($path, $original, $statements, new Some($code));
     }
 }

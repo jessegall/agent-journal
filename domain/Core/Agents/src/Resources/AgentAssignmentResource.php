@@ -5,6 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Core\Actors\Resources\ActorResource;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -15,13 +21,41 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class AgentAssignmentResource extends JournalResource
 {
+    /**
+     * @param  string  $id
+     * @param  string  $parentId
+     * @param  string  $parentActorId
+     * @param  string  $childId
+     * @param  string  $childActorId
+     * @param  string  $subject
+     * @param  string  $requestDigest
+     * @param  string  $inputDigest
+     * @param  string  $inboxId
+     * @param  string  $messageId
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  Option<ActorResource>  $childActor
+     * @param  Option<InboxResource>  $inbox
+     * @param  Option<MessageResource>  $message
+     * @param  Option<ActorResource>  $parentActor
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly string $parentId,
         public readonly string $parentActorId,
+        public readonly string $childId,
         public readonly string $childActorId,
         public readonly string $subject,
+        public readonly string $requestDigest,
+        public readonly string $inputDigest,
         public readonly string $inboxId,
         public readonly string $messageId,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $childActor = new None(),
+        public readonly Option $inbox = new None(),
+        public readonly Option $message = new None(),
+        public readonly Option $parentActor = new None(),
     ) {}
 }

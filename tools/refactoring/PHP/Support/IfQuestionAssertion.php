@@ -35,17 +35,35 @@ final class IfQuestionAssertion
                     continue;
                 }
 
-                $oneWay = $other === null ? '=' : '';
+                $written = self::assertedType($type, $other === null);
 
-                $type = str_starts_with($type, '!')
-                    ? '!'.$oneWay.self::documentedType(substr($type, 1))
-                    : $oneWay.self::documentedType($type);
-
-                $tags[] = "@phpstan-assert-if-{$answer} {$type} {$subject}";
+                $tags[] = "@phpstan-assert-if-{$answer} {$written} {$subject}";
             }
         }
 
         return $tags;
+    }
+
+    /**
+     * The type as an assert tag writes it: its negation first, then = for an assertion that holds one way only.
+     */
+    private static function assertedType(string $type, bool $isOneWay): string
+    {
+        $pieces = [];
+        $native = $type;
+
+        if (str_starts_with($type, '!')) {
+            $pieces[] = '!';
+            $native = substr($type, 1);
+        }
+
+        if ($isOneWay) {
+            $pieces[] = '=';
+        }
+
+        $pieces[] = self::documentedType($native);
+
+        return implode($pieces);
     }
 
     /**
@@ -74,14 +92,21 @@ final class IfQuestionAssertion
             return $type;
         }
 
-        $comment = Reflector::of($name)->documentationComment()->getOrElse('');
-        $arity = preg_match_all('/@template(?:-covariant|-contravariant)?\s+\w+/', $comment);
+        $arity = Reflector::of($name)->documentationComment()->map(self::templateCountOf(...))->getOrElse(0);
 
         if ($arity > 0) {
             return $type.'<'.implode(', ', array_fill(0, $arity, '*')).'>';
         }
 
         return $type;
+    }
+
+    /**
+     * The number of templates the doc comment declares.
+     */
+    private static function templateCountOf(string $comment): int
+    {
+        return (int) preg_match_all('/@template(?:-covariant|-contravariant)?\s+\w+/', $comment);
     }
 
     /**

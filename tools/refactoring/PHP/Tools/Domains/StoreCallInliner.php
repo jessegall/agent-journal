@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 use Override;
 use PhpParser\Modifiers;
@@ -126,9 +128,18 @@ final class StoreCallInliner extends RefactorTool
      */
     private function inlineInClass(TreeFile $file, Class_ $class, array $stores): void
     {
-        $className = $class->namespacedName?->toString() ?? '';
+        if ($class->namespacedName === null) {
+            return;
+        }
+
+        $className = $class->namespacedName->toString();
         $domain = self::domainOf($className);
-        $store = self::domainStoreOf($domain, $stores);
+
+        if ($domain->isEmpty()) {
+            return;
+        }
+
+        $store = self::domainStoreOf($domain->get(), $stores);
 
         if ($store === null || $className === $store) {
             return;
@@ -294,9 +305,14 @@ final class StoreCallInliner extends RefactorTool
 
         foreach ($method->params as $index => $parameter) {
             $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : null;
-            $value = $named[$name ?? ''] ?? $positional[$index] ?? $parameter->default;
 
-            if ($name === null || $parameter->variadic || $value === null) {
+            if ($name === null || $parameter->variadic) {
+                return null;
+            }
+
+            $value = $named[$name] ?? $positional[$index] ?? $parameter->default;
+
+            if ($value === null) {
                 return null;
             }
 
@@ -381,7 +397,11 @@ final class StoreCallInliner extends RefactorTool
         $members = [];
 
         foreach ($class->getProperties() as $property) {
-            $type = $property->type instanceof Name ? self::fullNameOf($property->type) : '';
+            if (! $property->type instanceof Name) {
+                continue;
+            }
+
+            $type = self::fullNameOf($property->type);
 
             foreach ($property->props as $item) {
                 $members[$item->name->toString()] = $type;
@@ -390,10 +410,10 @@ final class StoreCallInliner extends RefactorTool
 
         foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             $isPromoted = $parameter->flags !== 0;
-            $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+            $isNamed = $parameter->var instanceof Variable && is_string($parameter->var->name);
 
-            if ($isPromoted && $parameter->type instanceof Name) {
-                $members[$name] = self::fullNameOf($parameter->type);
+            if ($isPromoted && $isNamed && $parameter->type instanceof Name) {
+                $members[$parameter->var->name] = self::fullNameOf($parameter->type);
             }
         }
 
@@ -409,7 +429,9 @@ final class StoreCallInliner extends RefactorTool
         $target = $call->var;
 
         if ($target instanceof PropertyFetch && $target->var instanceof Variable && $target->var->name === 'this' && $target->name instanceof Identifier) {
-            return (self::typedMembersOf($class)[$target->name->toString()] ?? '') === $store;
+            $type = self::typedMembersOf($class)[$target->name->toString()] ?? null;
+
+            return $type === $store;
         }
 
         if ($target instanceof MethodCall && $target->name instanceof Identifier && $target->name->toString() === 'makeApi') {
@@ -419,13 +441,17 @@ final class StoreCallInliner extends RefactorTool
             return $value instanceof ClassConstFetch && $value->class instanceof Name && self::fullNameOf($value->class) === $store;
         }
 
-        return $target instanceof Variable && self::parameterTypeOf($call, $target) === $store;
+        return $target instanceof Variable && self::parameterTypeOf($call, $target)->select($store)->isDefined();
     }
 
     /**
-     * The full type name of the enclosing method's parameter the variable names, empty when it names none.
+     * The full type name of the enclosing method's parameter the variable names; none when it names none.
+     *
+     * @param  Node  $node
+     * @param  Variable  $variable
+     * @return Option<string>
      */
-    private static function parameterTypeOf(Node $node, Variable $variable): string
+    private static function parameterTypeOf(Node $node, Variable $variable): Option
     {
         $method = $node->getAttribute('parent');
 
@@ -435,11 +461,13 @@ final class StoreCallInliner extends RefactorTool
 
         foreach ($method->params ?? [] as $parameter) {
             if ($parameter->var instanceof Variable && $parameter->var->name === $variable->name && $parameter->type instanceof Name) {
-                return self::fullNameOf($parameter->type);
+                $type = self::fullNameOf($parameter->type);
+
+                return new Some($type);
             }
         }
 
-        return '';
+        return new None();
     }
 
     /**
@@ -609,7 +637,7 @@ final class StoreCallInliner extends RefactorTool
     private static function domainStoreOf(string $domain, array $stores): string|null
     {
         foreach (array_keys($stores) as $store) {
-            if (Option::fromText($domain)->isDefined() && preg_match(self::STORE_NAME, $store, $matches) === 1 && $matches[1] === $domain && self::domainOf($store) === $domain) {
+            if (preg_match(self::STORE_NAME, $store, $matches) === 1 && $matches[1] === $domain && self::domainOf($store)->select($domain)->isDefined()) {
                 return $store;
             }
         }
@@ -618,15 +646,18 @@ final class StoreCallInliner extends RefactorTool
     }
 
     /**
-     * The domain of a full class name, empty outside every domain.
+     * The domain of a full class name; none outside every domain.
+     *
+     * @param  string  $name
+     * @return Option<string>
      */
-    private static function domainOf(string $name): string
+    private static function domainOf(string $name): Option
     {
         if (preg_match(self::DOMAIN_NAMESPACE, $name, $matches) === 1) {
-            return $matches[1];
+            return new Some($matches[1]);
         }
 
-        return '';
+        return new None();
     }
 
     /**

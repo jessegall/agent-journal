@@ -67,23 +67,47 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
         $lines = [];
 
         foreach ($chats as $chat) {
-            $lines[] = $this->lineOf($chat, $agents[$chat->agent_actor_id]->name);
+            $name = $agents[$chat->agent_actor_id]->name;
+
+            $lines = [
+                ...$lines,
+                ...$this->linesOf($chat, $name),
+            ];
         }
 
         return $reader->withSection(__('terminals.continuation.section'), $lines);
     }
 
     /**
+     * The line of a waiting terminal; none when the chat holds no code or machine of a terminal.
+     *
+     * @param  TerminalChat  $chat
+     * @param  string  $name
+     * @return list<ReaderLineData>
+     */
+    private function linesOf(TerminalChat $chat, string $name): array
+    {
+        $lines = [];
+
+        foreach ($chat->continue_code as $code) {
+            foreach ($chat->continue_machine as $machine) {
+                $lines[] = $this->lineOf($chat, $name, $code, $machine);
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
      * One waiting terminal: the chat it goes on with and its machine, the code it shows, and Allow.
      */
-    private function lineOf(TerminalChat $chat, string $name): ReaderLineData
+    private function lineOf(TerminalChat $chat, string $name, string $code, string $machine): ReaderLineData
     {
         $text = __('terminals.continuation.line', [
             'chat' => $name,
-            'machine' => $chat->continue_machine->getOrElse(''),
+            'machine' => $machine,
         ]);
 
-        $code = $chat->continue_code->getOrElse('');
         $note = __('terminals.continuation.code', ['code' => $code]);
         $label = __('terminals.continuation.allow');
         $values = ['continueCode' => $code];

@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\DeleteIntegrationAccount;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Projects\ProjectsApi;
@@ -25,7 +26,7 @@ final readonly class DeleteIntegrationAccountHandler extends CommandHandler
      */
     public function handle(IntegrationAccount $account): Generator
     {
-        $reason = __('integrations.clone.disconnected');
+        $reason = new Some(__('integrations.clone.disconnected'));
 
         foreach ($account->allWaitingImports() as $import) {
             foreach ($import->fill_operation_id as $operationId) {

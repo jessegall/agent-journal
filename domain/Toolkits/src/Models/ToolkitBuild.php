@@ -9,7 +9,6 @@ use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Toolkits\Catalog\ToolkitDigest;
@@ -59,7 +58,6 @@ use Override;
  * @property-read ClearableOption<string> $queued_at
  * @property-write string|Option<string>|\DateTimeInterface $queued_at
  * @property string $availability
- * @property string $last_line
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, ToolkitAttempt> $attempts
@@ -114,7 +112,6 @@ final class ToolkitBuild extends RootModel
         'version' => 1,
         'recoveries' => 0,
         'availability' => 'absent',
-        'last_line' => '',
         'status' => BuildStatus::Queued,
     ];
 
@@ -401,7 +398,9 @@ final class ToolkitBuild extends RootModel
                 $pieces[] = $probe->problemText();
             }
 
-            $pieces[] = $attempt->tail;
+            foreach ($attempt->tail as $tail) {
+                $pieces[] = $tail;
+            }
         }
 
         $shownPieces = array_filter($pieces);
@@ -536,7 +535,9 @@ final class ToolkitBuild extends RootModel
     {
         $outcome = $this->checkedOutcome($attempt, $observed);
 
-        $attempt->finish($outcome, BoundedProgramOutput::endOf($observed->output, self::OUTPUT_BYTE_LIMIT));
+        $output = $observed->output->map(self::boundedOutputOf(...));
+
+        $attempt->finish($outcome, $output);
 
         $this->active_attempt->clear();
 
@@ -546,6 +547,14 @@ final class ToolkitBuild extends RootModel
         }
 
         $this->changeStatus($outcome->status);
+    }
+
+    /**
+     * The end of what an attempt printed that it keeps.
+     */
+    private static function boundedOutputOf(string $printed): BoundedProgramOutput
+    {
+        return BoundedProgramOutput::endOf($printed, self::OUTPUT_BYTE_LIMIT);
     }
 
     /**
@@ -569,35 +578,43 @@ final class ToolkitBuild extends RootModel
             default => BuildStatus::Ready,
         };
 
-        $proof = [
-            'target' => $this->target_digest,
-            'image' => $observed->imageDigest->getOrElse(''),
-            'steps' => $attempt->steps,
-            'checks' => $probes->map(static fn (ToolkitProbe $probe): array => $probe->asResource()->toArray())->all(),
-        ];
-
         return AttemptOutcomeData::from([
             'status' => $status,
             'refusedTools' => $refused,
             'imageDigest' => $observed->imageDigest,
-            'proofDigest' => $this->proofDigestOf($status, $proof),
+            'proofDigest' => $this->proofDigestOf($status, $attempt, $probes, $observed->imageDigest),
         ]);
     }
 
     /**
-     * The digest of the whole ordered proof, for an outcome whose image starts may use.
+     * The digest of the whole ordered proof, for an outcome whose image starts may use; none without an image.
      *
      * @param  BuildStatus  $status
-     * @param  array<string, mixed>  $proof
+     * @param  ToolkitAttempt  $attempt
+     * @param  Collection<int, ToolkitProbe>  $probes
+     * @param  Option<string>  $imageDigest
      * @return Option<string>
      */
-    private function proofDigestOf(BuildStatus $status, array $proof): Option
-    {
+    private function proofDigestOf(
+        BuildStatus $status,
+        ToolkitAttempt $attempt,
+        Collection $probes,
+        Option $imageDigest = new None(),
+    ): Option {
         if ($status->isNotOneOf(BuildStatus::Ready, BuildStatus::Partial)) {
             return None::create();
         }
 
-        return new Some(ToolkitDigest::of($proof));
+        $proof = [
+            'target' => $this->target_digest,
+            'steps' => $attempt->steps,
+            'checks' => $probes->map(static fn (ToolkitProbe $probe): array => $probe->asResource()->toArray())->all(),
+        ];
+
+        return $imageDigest->map(static fn (string $image): string => ToolkitDigest::of([
+            ...$proof,
+            'image' => $image,
+        ]));
     }
 
     /**

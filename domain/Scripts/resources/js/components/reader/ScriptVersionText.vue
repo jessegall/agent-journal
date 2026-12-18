@@ -23,7 +23,7 @@ const emit = defineEmits<{
 // ----------[ Computed ]----------
 
 const lines = computed(() => {
-    const before = new Set(props.version.sourceBefore.split("\n"));
+    const before = new Set(props.version.sourceBefore?.split("\n") ?? []);
 
     return props.version.source.split("\n").map((text) => ({ text, isChanged: !before.has(text) }));
 });

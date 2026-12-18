@@ -88,8 +88,7 @@ final class OptionComparisonWriter extends RefactorTool
             return;
         }
 
-        $name = $comparison->name instanceof Identifier ? $comparison->name->toString() : '';
-        $assertion = in_array($name, self::DIFFERING_ASSERTIONS, true) ? 'assertFalse' : 'assertTrue';
+        $assertion = self::isDifferingAssertion($comparison) ? 'assertFalse' : 'assertTrue';
         $question = self::isNoneCall($compared->value);
 
         $file->import(Option::class);
@@ -119,6 +118,15 @@ final class OptionComparisonWriter extends RefactorTool
         $file->import(Option::class);
 
         $file->replace($operation, $rewritten);
+    }
+
+    /**
+     * Whether the assertion asserts that its two values differ.
+     */
+    private static function isDifferingAssertion(MethodCall $comparison): bool
+    {
+        return $comparison->name instanceof Identifier
+            && in_array($comparison->name->toString(), self::DIFFERING_ASSERTIONS, true);
     }
 
     /**

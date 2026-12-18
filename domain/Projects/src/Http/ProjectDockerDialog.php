@@ -9,22 +9,34 @@ use Override;
 /**
  * The dialog that shows the project's own Docker and turns it on or off.
  */
-final readonly class ProjectDockerDialog extends ProjectPageDialog
+final readonly class ProjectDockerDialog extends ProjectComponentDialog
 {
     /**
-     * The name.
+     * {@inheritDoc}
      */
-    protected const string NAME = 'projects.docker.';
+    #[Override]
+    protected static function namePrefix(): string
+    {
+        return 'projects.docker.';
+    }
 
     /**
-     * The component.
+     * {@inheritDoc}
      */
-    protected const string COMPONENT = 'components/docker/ProjectDockerDialog';
+    #[Override]
+    protected static function component(): string
+    {
+        return 'components/docker/ProjectDockerDialog';
+    }
 
     /**
-     * The value.
+     * {@inheritDoc}
      */
-    protected const string VALUE = 'projectId';
+    #[Override]
+    protected static function valueName(): string
+    {
+        return 'projectId';
+    }
 
     /**
      * {@inheritDoc}

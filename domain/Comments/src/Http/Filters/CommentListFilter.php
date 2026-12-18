@@ -16,7 +16,7 @@ enum CommentListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
-    case All = '';
+    case All = 'all';
     case Threads = 'threads';
     case Replies = 'replies';
 

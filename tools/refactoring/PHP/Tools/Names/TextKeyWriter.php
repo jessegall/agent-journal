@@ -279,7 +279,9 @@ final class TextKeyWriter extends RefactorTool
         $wordsByKey = [];
 
         foreach ($texts as $text) {
-            $wordsByKey[$text->key][$text->text] = true;
+            if ($text->isMoved()) {
+                $wordsByKey[$text->key][$text->text] = true;
+            }
         }
 
         return $wordsByKey;
@@ -306,11 +308,13 @@ final class TextKeyWriter extends RefactorTool
                     array_push($texts, ...new PhpTextReader()->textsOf($file->statements, $file->path));
                 }
 
+                $moved = array_filter($texts, static fn (ProjectText $text): bool => $text->isMoved());
+
                 $this->assertSame([
                     'notes.texts.empty_notice',
                     'notes.texts.title',
                     'notes.texts.delete.confirm',
-                ], array_values(array_filter(array_column($texts, 'key'))));
+                ], array_column($moved, 'key'));
 
                 $this->assertContains(':count', explode(' ', $texts[1]->text));
                 $this->assertCount(1, array_filter($texts, static fn (ProjectText $text): bool => ! $text->isMoved()));

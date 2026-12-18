@@ -17,14 +17,14 @@ final readonly class HookResponse
     /**
      * @param  HookDecision  $decision
      * @param  Option<string>  $reason
-     * @param  string  $context
      * @param  Option<string>  $shellCommand  the line the requested shell tool runs in place of the one asked for
+     * @param  Option<string>  $context  the lines the program reads with the answer; none when there are none
      */
     public function __construct(
         public HookDecision $decision,
-        public string $context,
         public Option $reason = new None(),
         public Option $shellCommand = new None(),
+        public Option $context = new None(),
     ) {}
 
     /**
@@ -38,10 +38,10 @@ final readonly class HookResponse
     }
 
     /**
-     * An answer that neither allows nor denies, with the context lines the program reads.
+     * An answer that neither allows nor denies, with no lines for the program to read.
      */
-    public static function neutral(string $context = ''): self
+    public static function neutral(): self
     {
-        return new self(HookDecision::Neutral, $context);
+        return new self(HookDecision::Neutral);
     }
 }

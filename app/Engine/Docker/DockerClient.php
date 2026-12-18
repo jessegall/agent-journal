@@ -506,7 +506,7 @@ final readonly class DockerClient
      */
     private function containers(): PendingRequest
     {
-        return $this->endpoint('containers');
+        return $this->endpointUnder('containers');
     }
 
     /**
@@ -514,17 +514,25 @@ final readonly class DockerClient
      */
     private function exec(): PendingRequest
     {
-        return $this->endpoint('exec');
+        return $this->endpointUnder('exec');
+    }
+
+    /**
+     * A request to the Docker Engine API on the agent daemon's socket, its address relative to the API's root.
+     */
+    private function endpoint(): PendingRequest
+    {
+        return $this->http
+            ->baseUrl('http://docker')
+            ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
     }
 
     /**
      * A request to the Docker Engine API on the agent daemon's socket, its address relative to the path.
      */
-    private function endpoint(string $path = ''): PendingRequest
+    private function endpointUnder(string $path): PendingRequest
     {
-        return $this->http
-            ->baseUrl("http://docker/{$path}")
-            ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
+        return $this->endpoint()->baseUrl("http://docker/{$path}");
     }
 
     /**

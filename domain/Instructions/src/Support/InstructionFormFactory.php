@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Instructions\Support;
 
 use App\Engine\Instructions\InstructionComposer;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
@@ -35,7 +38,7 @@ final class InstructionFormFactory
      */
     public static function create(string $address): CreationFormData
     {
-        return CreationFormData::of(self::CREATE_DIALOG, __('instructions.form.create_title'), self::fieldsOf('', ''), __('instructions.form.create_submit'), $address);
+        return CreationFormData::of(self::CREATE_DIALOG, __('instructions.form.create_title'), self::fieldsOf(), __('instructions.form.create_submit'), $address);
     }
 
     /**
@@ -43,7 +46,9 @@ final class InstructionFormFactory
      */
     public static function edit(string $address, string $name, string $body): CreationFormData
     {
-        return CreationFormData::of(self::EDIT_DIALOG, __('instructions.form.edit_title'), self::fieldsOf($name, $body), __('instructions.form.edit_submit'), $address);
+        $fields = self::fieldsOf(new Some($name), new Some($body));
+
+        return CreationFormData::of(self::EDIT_DIALOG, __('instructions.form.edit_title'), $fields, __('instructions.form.edit_submit'), $address);
     }
 
     /**
@@ -57,17 +62,17 @@ final class InstructionFormFactory
     }
 
     /**
-     * The name and the Markdown of a piece.
+     * The name and the Markdown of a piece, filled with the values given; empty for a new piece.
      *
-     * @param  string  $name
-     * @param  string  $body
+     * @param  Option<string>  $name
+     * @param  Option<string>  $body
      * @return list<CreationFieldData>
      */
-    private static function fieldsOf(string $name, string $body): array
+    private static function fieldsOf(Option $name = new None(), Option $body = new None()): array
     {
         return [
-            CreationFieldData::text('name', __('instructions.form.name_label'), __('instructions.form.name_placeholder'), $name),
-            CreationFieldData::markdown('body', __('instructions.form.body_label'), __('instructions.form.body_placeholder'), $body, self::placeholders()),
+            CreationFieldData::text('name', __('instructions.form.name_label'), __('instructions.form.name_placeholder'), ...$name),
+            CreationFieldData::markdown('body', __('instructions.form.body_label'), __('instructions.form.body_placeholder'), ...$body, placeholders: self::placeholders()),
         ];
     }
 

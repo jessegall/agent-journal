@@ -70,8 +70,8 @@ final class TurnMessagesStateTest extends EngineTestCase
         $first = $this->listen(HookType::ToolFinished);
         $second = $this->listen(HookType::ToolFinished);
 
-        $this->assertStringContainsString(self::TEXT, $first->context);
-        $this->assertStringNotContainsString(self::TEXT, $second->context);
+        $this->assertStringContainsString(self::TEXT, $first->context->getOrElse(''));
+        $this->assertStringNotContainsString(self::TEXT, $second->context->getOrElse(''));
         $this->assertSame([], $this->inboxes()->unreadMessageIdsOf($this->inboxId, $this->agent));
     }
 
@@ -102,7 +102,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 
         $response = $this->listen(HookType::ToolFinished);
 
-        $this->assertStringNotContainsString(self::TEXT, $response->context);
+        $this->assertStringNotContainsString(self::TEXT, $response->context->getOrElse(''));
         $this->assertCount(1, $this->inboxes()->unreadMessageIdsOf($second->id, $this->agent));
     }
 
@@ -110,7 +110,7 @@ final class TurnMessagesStateTest extends EngineTestCase
     {
         $this->write($this->inboxId);
 
-        $this->assertStringNotContainsString(self::TEXT, $this->listen(HookType::ToolFinished)->context);
+        $this->assertStringNotContainsString(self::TEXT, $this->listen(HookType::ToolFinished)->context->getOrElse(''));
     }
 
     public function test_a_message_deleted_before_it_reached_the_agent_lets_it_stop(): void
@@ -134,7 +134,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 
         $this->dispatch(new DeleteMessageCommand($this->inboxId, $messageId));
 
-        $context = $this->listen(HookType::ToolFinished)->context;
+        $context = $this->listen(HookType::ToolFinished)->context->getOrElse('');
 
         $this->assertStringContainsString(self::SECOND_TEXT, $context);
         $this->assertStringNotContainsString(self::TEXT, $context);

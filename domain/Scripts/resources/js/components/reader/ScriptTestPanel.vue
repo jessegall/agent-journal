@@ -57,7 +57,7 @@ function repeat(): void {
                 <div class="flex items-center gap-2">
                     <h3 class="min-w-0 flex-1 truncate text-body font-semibold">{{ test.title }}</h3>
                     <span class="text-small text-tone-good" data-script-test-passed>{{ test.passedLabel }}</span>
-                    <template v-if="test.failedLabel !== ''">
+                    <template v-if="test.failedLabel">
                         <span class="text-small text-danger" data-script-test-failed>{{ test.failedLabel }}</span>
                     </template>
                     <Select

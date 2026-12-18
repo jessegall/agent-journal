@@ -55,9 +55,9 @@ final class SkillsRootStateTest extends EngineTestCase
             'id' => $skill->id,
         ]);
 
-        $this->assertStringContainsString($named, $response->context);
-        $this->assertStringContainsString($skill->id, $response->context);
-        $this->assertStringNotContainsString('Tasks', $response->context);
+        $this->assertStringContainsString($named, $response->context->getOrElse(''));
+        $this->assertStringContainsString($skill->id, $response->context->getOrElse(''));
+        $this->assertStringNotContainsString('Tasks', $response->context->getOrElse(''));
     }
 
     public function test_a_required_skill_read_in_one_session_holds_again_in_the_next_and_can_be_read_again(): void

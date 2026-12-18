@@ -49,7 +49,7 @@ final class RepositoryPickerData extends JournalData
      */
     public static function lineOf(IntegrationAccount $account): string
     {
-        $login = $account->login->getOrElse('');
+        $login = $account->connectedLogin();
 
         return __('integrations.pages.setups.github_repositories.line', ['login' => $login]);
     }

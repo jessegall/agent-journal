@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+
 /**
  * Where a kind of class keeps its own tests, and where its old test classes come from: the rules of the architecture
  * tester, or the registered refactor tools.
@@ -21,9 +25,10 @@ final readonly class TestHome
      * @param  string  $testCase
      * @param  bool  $isStatic
      * @param  list<string>  $targetSuffixes  the endings a class's name has beyond what its test is named for
-     * @param  string  $judgedList
+     * @param  bool  $matchesStem  whether a class named just as its test, without an ending, is one too
      * @param  string  $bodyDivider
      * @param  string  $ownerBase
+     * @param  Option<string>  $judgedList  the registry list of the classes it judges; none when it judges none
      */
     public function __construct(
         public string $testsFolder,
@@ -36,9 +41,10 @@ final readonly class TestHome
         public string $testCase,
         public bool $isStatic,
         public array $targetSuffixes,
-        public string $judgedList,
+        public bool $matchesStem,
         public string $bodyDivider,
         public string $ownerBase,
+        public Option $judgedList = new None(),
     ) {}
 
     /**
@@ -71,9 +77,10 @@ final readonly class TestHome
                 'Validator',
                 'Scan',
             ],
-            'VALIDATORS',
+            false,
             '    // ----------[ Rule ]----------',
             'Tests\Architecture\Engine\CodeValidator',
+            new Some('VALIDATORS'),
         );
     }
 
@@ -102,9 +109,8 @@ final readonly class TestHome
             true,
             [
                 'Tool',
-                '',
             ],
-            '',
+            true,
             '    // ----------[ Steps ]----------',
             'Tools\\Refactoring\\PHP\\Support\\RefactorTool',
         );

@@ -25,12 +25,12 @@ final readonly class PrivateHttpClient implements Contracts\PrivateHttpClient
     public function toPublicLink(PublicLink $link): PendingRequest
     {
         $options = [
-            'proxy' => '',
             'verify' => true,
             'curl' => [
                 CURLOPT_RESOLVE => [
                     $link->pinned(),
                 ],
+                CURLOPT_NOPROXY => '*',
                 CURLOPT_FRESH_CONNECT => true,
                 CURLOPT_FORBID_REUSE => true,
             ],

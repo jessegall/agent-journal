@@ -106,13 +106,13 @@ final readonly class WrapperCallClassifier implements CallClassifier
                 break;
             }
 
-            $option = $wrapper->optionFor($cursor->text());
+            $option = $cursor->text()->flatMap($wrapper->optionFor(...));
 
             if ($option->isEmpty()) {
                 return None::create();
             }
 
-            $count = $option->get()->takesNextArgument($cursor->text()) ? 2 : 1;
+            $count = $option->get()->takesNextArgument($cursor->text()->get()) ? 2 : 1;
 
             $cursor->advance($count);
         }
@@ -129,9 +129,30 @@ final readonly class WrapperCallClassifier implements CallClassifier
      */
     private function assignedVariable(WrapperRuleData $wrapper, ArgumentCursor $cursor): Option
     {
-        $isAssignment = $wrapper->takesAssignments && preg_match(self::ASSIGNMENT, $cursor->text(), $match) === 1;
+        if (! $wrapper->takesAssignments) {
+            return None::create();
+        }
 
-        if (! $isAssignment) {
+        return $cursor->text()->flatMap(self::variableIn(...));
+    }
+
+    /**
+     * Whether a program is a shell that runs the text it is given.
+     */
+    private static function isShell(string $program): bool
+    {
+        return in_array($program, self::SHELLS, true);
+    }
+
+    /**
+     * The variable an argument assigns, NAME=value; none for any other argument.
+     *
+     * @param  string  $text
+     * @return Option<string>
+     */
+    private static function variableIn(string $text): Option
+    {
+        if (preg_match(self::ASSIGNMENT, $text, $match) !== 1) {
             return None::create();
         }
 
@@ -185,7 +206,7 @@ final readonly class WrapperCallClassifier implements CallClassifier
             return $segment;
         }
 
-        $runsShell = in_array($command[0]->literal()->getOrElse(''), self::SHELLS, true);
+        $runsShell = $command[0]->literal()->filter(self::isShell(...))->isDefined();
         $isSourceUnseen = $runsShell && $wrapper->runsEchoWithoutCommand;
 
         if ($isSourceUnseen) {

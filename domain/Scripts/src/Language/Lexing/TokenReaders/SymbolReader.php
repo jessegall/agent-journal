@@ -47,9 +47,10 @@ final readonly class SymbolReader implements TokenReader
     public function read(ScriptCursor $cursor): ScriptToken
     {
         $start = $cursor->position();
-        $symbol = $this->symbolAt($cursor)->getOrElse('');
 
-        $cursor->advance(strlen($symbol));
+        foreach ($this->symbolAt($cursor) as $symbol) {
+            $cursor->advance(strlen($symbol));
+        }
 
         return $cursor->tokenFrom($start, ScriptTokenType::Symbol);
     }

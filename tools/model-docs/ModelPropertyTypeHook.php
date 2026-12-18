@@ -6,6 +6,8 @@ namespace Tools\ModelDocs;
 
 use App\Engine\Data\DataCollection;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
@@ -77,13 +79,28 @@ final class ModelPropertyTypeHook implements ModelHookInterface
             $this->typeAccessor($command, $method);
         }
 
-        $comment = $type->hasMethod('casts') ? $type->method('casts')->documentationComment()->getOrElse('') : '';
+        foreach (self::castsCommentOf($type) as $comment) {
+            preg_match_all(self::COLUMN_TAG, $comment, $tags, PREG_SET_ORDER);
 
-        preg_match_all(self::COLUMN_TAG, $comment, $tags, PREG_SET_ORDER);
-
-        foreach ($tags as [, $column, $columnType]) {
-            $command->setProperty($column, $columnType, true, true);
+            foreach ($tags as [, $column, $columnType]) {
+                $command->setProperty($column, $columnType, true, true);
+            }
         }
+    }
+
+    /**
+     * The doc comment of the model's casts(); none for a model without one or without a comment on it.
+     *
+     * @param  Reflector  $type
+     * @return Option<string>
+     */
+    private static function castsCommentOf(Reflector $type): Option
+    {
+        if ($type->hasMethod('casts')) {
+            return $type->method('casts')->documentationComment();
+        }
+
+        return new None();
     }
 
     /**
@@ -144,13 +161,16 @@ final class ModelPropertyTypeHook implements ModelHookInterface
     private function typeAccessor(ModelsCommand $command, ReflectedMethod $method): void
     {
         $isAccessor = $method->returnType()->filter(self::isAttribute(...))->isDefined();
-        $comment = $method->documentationComment()->getOrElse('');
 
-        if (! $isAccessor || preg_match(self::ACCESSOR_TYPE, $comment, $match) !== 1) {
+        if (! $isAccessor) {
             return;
         }
 
-        $command->setProperty(Str::snake($method->name()), $match[1], true, null);
+        foreach ($method->documentationComment() as $comment) {
+            if (preg_match(self::ACCESSOR_TYPE, $comment, $match) === 1) {
+                $command->setProperty(Str::snake($method->name()), $match[1], true, null);
+            }
+        }
     }
 
     /**

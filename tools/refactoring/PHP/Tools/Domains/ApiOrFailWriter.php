@@ -125,16 +125,27 @@ final class ApiOrFailWriter extends RefactorTool
      */
     private static function optionTypeOf(ClassMethod $method): string|null
     {
-        $doc = $method->getDocComment()?->getText() ?? '';
-        $start = strpos($doc, '@return Option<');
+        $doc = $method->getDocComment();
+
+        if ($doc === null) {
+            return null;
+        }
+
+        $text = $doc->getText();
+        $start = strpos($text, '@return Option<');
 
         if ($start === false) {
             return null;
         }
 
         $from = $start + strlen('@return Option<');
-        $end = strpos($doc, '>', $from);
-        $type = $end === false ? '' : substr($doc, $from, $end - $from);
+        $end = strpos($text, '>', $from);
+
+        if ($end === false) {
+            return null;
+        }
+
+        $type = substr($text, $from, $end - $from);
         $isClassName = Option::fromText($type)->isDefined() && ctype_upper($type[0]) && strpbrk($type, ' |,<') === false;
 
         return $isClassName ? $type : null;

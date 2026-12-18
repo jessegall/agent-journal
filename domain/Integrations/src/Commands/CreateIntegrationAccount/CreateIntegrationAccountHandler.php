@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\IntegrationTokenSealer;
@@ -31,7 +32,7 @@ final readonly class CreateIntegrationAccountHandler extends CommandHandler
 
         foreach ($data->token as $token) {
             $sealed = $this->sealer->seal($service, $token, $account->secretOwner());
-            $code = $account->oneTimeCode()->getOrElse('');
+            $code = $account->oneTimeCode()->getOrThrow(IntegrationAccountRefused::codeRefused());
             $update = UpdateIntegrationAccountData::connecting($code, $token, $data->approval);
 
             $account->updateWith($update, $sealed);

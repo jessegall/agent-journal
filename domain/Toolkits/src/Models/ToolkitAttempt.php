@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
@@ -34,7 +35,6 @@ use Override;
  * @property string $release
  * @property-read ClearableOption<string> $observed_target
  * @property-write string|Option<string> $observed_target
- * @property string $stage
  * @property list<string> $steps
  * @property list<string> $artifact_refs
  * @property-read ClearableOption<string> $image_digest
@@ -42,7 +42,8 @@ use Override;
  * @property-read ClearableOption<string> $proof_digest
  * @property-write string|Option<string> $proof_digest
  * @property BuildStatus $status
- * @property string $tail
+ * @property-read ClearableOption<string> $tail
+ * @property-write string|Option<string> $tail
  * @property int $dropped_bytes
  * @property int $dropped_lines
  * @property Carbon $started_at
@@ -73,10 +74,8 @@ final class ToolkitAttempt extends ChildModel
      * @var array<string, int|string|BuildStatus>
      */
     protected $attributes = [
-        'stage' => '',
         'steps' => '[]',
         'artifact_refs' => '[]',
-        'tail' => '',
         'dropped_bytes' => 0,
         'dropped_lines' => 0,
         'status' => BuildStatus::Building,
@@ -91,6 +90,7 @@ final class ToolkitAttempt extends ChildModel
      * @column image_digest \App\Engine\Options\ClearableOption<string>
      * @column proof_digest \App\Engine\Options\ClearableOption<string>
      * @column status \Domain\Toolkits\Enums\BuildStatus
+     * @column tail \App\Engine\Options\ClearableOption<string>
      * @column ended_at \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
@@ -108,6 +108,7 @@ final class ToolkitAttempt extends ChildModel
             'image_digest' => ClearableOption::class,
             'proof_digest' => ClearableOption::class,
             'status' => BuildStatus::class,
+            'tail' => ClearableOption::class,
             'dropped_bytes' => 'integer',
             'dropped_lines' => 'integer',
             'started_at' => 'datetime',
@@ -167,10 +168,17 @@ final class ToolkitAttempt extends ChildModel
 
     /**
      * Saves how the attempt ended and when with the end of what it printed, and gives up its lease.
+     *
+     * @param  AttemptOutcomeData  $outcome
+     * @param  Option<BoundedProgramOutput>  $output
+     * @return void
      */
-    public function finish(AttemptOutcomeData $outcome, BoundedProgramOutput $output): void
+    public function finish(AttemptOutcomeData $outcome, Option $output = new None()): void
     {
-        $this->fillFromData($output);
+        foreach ($output as $printed) {
+            $this->fillFromData($printed);
+        }
+
         $this->fillColumnsFrom($outcome, 'status', 'imageDigest', 'proofDigest');
         $this->ended_at = now();
 
@@ -200,7 +208,10 @@ final class ToolkitAttempt extends ChildModel
     {
         $isOpen = $this->ended_at->isEmpty();
         $isLeased = $this->lease_until->filter(static fn (string $until): bool => now()->lt($until))->isDefined();
-        $isHolder = hash_equals($this->lease_hash->getOrElse(''), $observation->secretHash());
+        $secretHash = $observation->secretHash();
+        $isHolder = $this->lease_hash
+            ->filter(hash_equals(?, $secretHash))
+            ->isDefined();
 
         return $isOpen && $isLeased && $this->isSameRelease($observation, $release) && $isHolder;
     }

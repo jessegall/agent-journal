@@ -37,7 +37,7 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
         ])));
 
         $this->assertTrue($archive->status->is(ArchiveStatus::Checked));
-        $this->assertSame(hash('sha256', $program), $archive->programList()[0]->sha256);
+        $this->assertSame(hash('sha256', $program), $archive->programList()[0]->sha256->get());
     }
 
     public function test_a_program_that_is_not_in_the_archive_is_named_with_what_is(): void

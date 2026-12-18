@@ -35,6 +35,14 @@ final class PublishedInstructionFile extends JournalDto
     }
 
     /**
+     * A file that holds no pieces, as when none is published yet.
+     */
+    public static function empty(): self
+    {
+        return new self([]);
+    }
+
+    /**
      * The text of the piece of that key.
      *
      * @param  string  $key

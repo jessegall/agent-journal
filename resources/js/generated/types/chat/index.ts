@@ -1,4 +1,5 @@
-import { Icon, DriverMarkData, ReaderSettingData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectPlaceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectPlaceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { MessageResource, InboxResource } from '../inboxes';
 import { CreateProfileData } from '../profiles';
 export type CardedRecordTypes = {
 readonly types: string[],
@@ -184,6 +185,23 @@ readonly inboxId: string,
 readonly actorId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly details: ChatMarkDetailData[],
+readonly version: number,
+readonly icon: string | null,
+readonly toolCallId: string | null,
+readonly answerMessageId: string | null,
+readonly owner: string | null,
+readonly markKey: string | null,
+readonly runId: string | null,
+readonly occurrence: string | null,
+readonly processId: string | null,
+readonly preview: string | null,
+readonly answerMessage: MessageResource | null,
+readonly inbox: InboxResource | null,
+readonly process: ProcessResource | null,
+readonly toolCall: DriverRunHookCallResource | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
 export type ChatNewPage = {
@@ -374,7 +392,7 @@ readonly model: string,
 readonly effort: string,
 };
 export type CommandCardData = {
-readonly output: string,
+readonly output: string | null,
 readonly emptyText: string,
 readonly isRunning: boolean,
 readonly stop: PageActionData | null,
@@ -434,7 +452,12 @@ readonly inboxId: string,
 readonly record: string,
 readonly isPinned: boolean,
 readonly isWaiting: boolean,
+readonly shownAt: string,
 readonly version: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly closedAt: string | null,
+readonly inbox: InboxResource | null,
 };
 export type DockItemWaitingData = {
 readonly isWaiting: boolean,
@@ -508,7 +531,7 @@ readonly component: PageComponentData | null,
 readonly content: any,
 readonly action: PageActionData | null,
 readonly isRunning: boolean,
-readonly status: string,
+readonly status: string | null,
 };
 export type MarkWriteContext = {
 readonly isRunKnown: boolean,
@@ -565,9 +588,9 @@ readonly chatNames: NewChatNameData[],
 readonly otherWaysLabel: string,
 };
 export type NewChatNameData = {
-readonly project: string,
 readonly name: string,
 readonly note: string | null,
+readonly project: string | null,
 };
 export type NewChatProfileData = {
 readonly value: string,
@@ -578,7 +601,7 @@ readonly effort: string,
 };
 export type ProcessMarkData = {
 readonly command: string,
-readonly output: string,
+readonly output: string | null,
 readonly emptyText: string,
 readonly elapsedMs: number,
 readonly exitCode: number | null,

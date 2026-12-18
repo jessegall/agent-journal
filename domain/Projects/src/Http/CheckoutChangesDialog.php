@@ -9,22 +9,34 @@ use Override;
 /**
  * The dialog that lists the files an agent changed in its checkout, and the Review action that opens it.
  */
-final readonly class CheckoutChangesDialog extends ProjectPageDialog
+final readonly class CheckoutChangesDialog extends ProjectComponentDialog
 {
     /**
-     * The name.
+     * {@inheritDoc}
      */
-    protected const string NAME = 'projects.changes.';
+    #[Override]
+    protected static function namePrefix(): string
+    {
+        return 'projects.changes.';
+    }
 
     /**
-     * The component.
+     * {@inheritDoc}
      */
-    protected const string COMPONENT = 'components/checkout/CheckoutChangesDialog';
+    #[Override]
+    protected static function component(): string
+    {
+        return 'components/checkout/CheckoutChangesDialog';
+    }
 
     /**
-     * The value.
+     * {@inheritDoc}
      */
-    protected const string VALUE = 'checkoutId';
+    #[Override]
+    protected static function valueName(): string
+    {
+        return 'checkoutId';
+    }
 
     /**
      * {@inheritDoc}

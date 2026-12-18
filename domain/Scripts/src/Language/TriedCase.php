@@ -30,7 +30,8 @@ final readonly class TriedCase
     {
         $values = array_column($this->given, 'value');
         $commands = array_map(class_basename(...), self::ofType(Command::class, $values));
-        $refusals = array_map(self::reasonOf(...), self::ofType(StateResponse::class, $values));
+        $responses = self::ofType(StateResponse::class, $values);
+        $refusals = array_merge(...array_map(self::reasonsOf(...), $responses));
         $lines = array_column(self::ofType(ContextLine::class, $values), 'text');
 
         $outputs = [
@@ -38,7 +39,7 @@ final readonly class TriedCase
             ...$refusals,
         ];
 
-        $outcome = $this->outcomeOf($refusals);
+        $outcome = $this->outcomeOf($responses);
 
         return ScriptTestResultData::from([
             'case' => $case,
@@ -54,7 +55,7 @@ final readonly class TriedCase
     /**
      * What the script did as a whole: a refusal outweighs the rest.
      *
-     * @param  list<string>  $refusals
+     * @param  list<StateResponse>  $refusals
      * @return ScriptTestOutcome
      */
     private function outcomeOf(array $refusals): ScriptTestOutcome
@@ -71,11 +72,14 @@ final readonly class TriedCase
     }
 
     /**
-     * The words a refusal gives the agent.
+     * The words a refusal gives the agent, as a list of none or one.
+     *
+     * @param  StateResponse  $refusal
+     * @return list<string>
      */
-    private static function reasonOf(StateResponse $refusal): string
+    private static function reasonsOf(StateResponse $refusal): array
     {
-        return $refusal->reason->getOrElse('');
+        return iterator_to_array($refusal->reason, false);
     }
 
     /**

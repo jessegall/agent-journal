@@ -31,7 +31,7 @@ final class AgentImageResolverTest extends EngineTestCase
     {
         $receipt = $this->resolve();
 
-        $this->assertSame('', $receipt->selectionDigest);
+        $this->assertTrue($receipt->selectionDigest->isEmpty());
         $this->assertStringStartsWith('sha256:', $receipt->imageDigest);
     }
 
@@ -39,7 +39,7 @@ final class AgentImageResolverTest extends EngineTestCase
     {
         FirstImageSource::$offer = $this->selected('selection-1');
 
-        $this->assertSame('selection-1', $this->resolve()->selectionDigest);
+        $this->assertSame('selection-1', $this->resolve()->selectionDigest->get());
     }
 
     public function test_two_offers_are_refused(): void
@@ -63,7 +63,7 @@ final class AgentImageResolverTest extends EngineTestCase
 
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', None::create());
 
-        $this->assertSame('', $this->resolve(AgentSession::query()->option())->selectionDigest);
+        $this->assertTrue($this->resolve(AgentSession::query()->option())->selectionDigest->isEmpty());
     }
 
     public function test_a_resumed_session_keeps_its_image_while_a_fresh_one_gets_the_new_offer(): void
@@ -73,8 +73,8 @@ final class AgentImageResolverTest extends EngineTestCase
 
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-old')));
 
-        $this->assertSame('selection-old', $this->resolve(AgentSession::query()->option())->selectionDigest);
-        $this->assertSame('selection-new', $this->resolve()->selectionDigest);
+        $this->assertSame('selection-old', $this->resolve(AgentSession::query()->option())->selectionDigest->get());
+        $this->assertSame('selection-new', $this->resolve()->selectionDigest->get());
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
+use App\Engine\Options\Option;
+use InvalidArgumentException;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Name;
@@ -46,10 +48,11 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $class = ltrim($arguments[0] ?? '', '\\');
-        $contract = ltrim($arguments[1] ?? '', '\\');
+        $refusal = new InvalidArgumentException('Name the class and the contract that takes its place.');
+        $class = Option::fromArraysValue($arguments, 0)->getOrThrow($refusal);
+        $contract = Option::fromArraysValue($arguments, 1)->getOrThrow($refusal);
 
-        return new self($class, $contract);
+        return new self(ltrim($class, '\\'), ltrim($contract, '\\'));
     }
 
     /**

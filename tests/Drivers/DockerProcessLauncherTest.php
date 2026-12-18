@@ -34,7 +34,7 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
         ], $this->lastExec()->command);
 
         $this->assertSame([DriverStartOptions::TOKEN_VARIABLE => 'process-token'], $this->lastExec()->environment);
-        $this->assertNull($this->lastExec()->workingFolder);
+        $this->assertTrue($this->lastExec()->workingFolder->isEmpty());
     }
 
     public function test_a_process_can_start_only_while_the_agent_has_a_container(): void
@@ -68,8 +68,8 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
 
         $this->writeOutput($process, self::PRINTED);
 
-        $this->assertSame('', $before);
-        $this->assertSame(self::PRINTED, $this->launcher()->outputOf($process->actorId, $process->id));
+        $this->assertTrue($before->isEmpty());
+        $this->assertSame(self::PRINTED, $this->launcher()->outputOf($process->actorId, $process->id)->get());
     }
 
     private function launcher(): DockerProcessLauncher

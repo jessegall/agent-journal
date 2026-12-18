@@ -51,11 +51,17 @@ final class PreparedStartRegistry
 
     /**
      * Keeps the start the run was given, with the exact text of its reply.
+     *
+     * @param  RunOrigin  $origin
+     * @param  string  $hookId
+     * @param  Option<string>  $hook  the reply's text; none when the program was given nothing to read
+     * @param  bool  $isAfterCompaction
+     * @return void
      */
     public function keep(
         RunOrigin $origin,
         string $hookId,
-        string $hook,
+        Option $hook,
         bool $isAfterCompaction,
     ): void {
         $isFileRead = array_key_exists($hookId, $this->files);

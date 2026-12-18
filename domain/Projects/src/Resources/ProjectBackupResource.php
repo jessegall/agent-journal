@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Projects\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Enums\BackupDisk;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -21,11 +23,18 @@ final class ProjectBackupResource extends JournalResource
      * @param  string  $id
      * @param  string  $projectId
      * @param  string  $storageId
-     * @param  Option<string>  $location
-     * @param  Option<string>  $digest
+     * @param  string  $operationId
+     * @param  string  $generation
      * @param  BackupDisk  $disk
      * @param  bool  $isRestoreTested
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  Option<string>  $location
+     * @param  Option<string>  $digest
+     * @param  Option<string>  $keyReference
      * @param  Option<string>  $restoreFault
+     * @param  Option<string>  $restoreOperationId
+     * @param  Option<ProjectResource>  $project
      */
     public function __construct(
         #[Ulid]
@@ -34,10 +43,17 @@ final class ProjectBackupResource extends JournalResource
         public readonly string $projectId,
         #[Ulid]
         public readonly string $storageId,
-        public readonly Option $location,
-        public readonly Option $digest,
+        public readonly string $operationId,
+        public readonly string $generation,
         public readonly BackupDisk $disk,
         public readonly bool $isRestoreTested,
-        public readonly Option $restoreFault,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $location = new None(),
+        public readonly Option $digest = new None(),
+        public readonly Option $keyReference = new None(),
+        public readonly Option $restoreFault = new None(),
+        public readonly Option $restoreOperationId = new None(),
+        public readonly Option $project = new None(),
     ) {}
 }

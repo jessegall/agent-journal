@@ -163,11 +163,7 @@ abstract class InteractiveRun implements RunningDriver
     private function waitUntilQuiet(TerminalConnection $terminal): void
     {
         for ($read = 0; $read < self::QUIET_READ_LIMIT; $read++) {
-            $screen = $terminal->readScreen(self::QUIET_SECONDS);
-
-            $isQuiet = $screen->isEmpty() || Option::fromText($screen->get())->isEmpty();
-
-            if ($isQuiet) {
+            if ($terminal->readScreen(self::QUIET_SECONDS)->isQuiet()) {
                 return;
             }
         }
@@ -193,7 +189,7 @@ abstract class InteractiveRun implements RunningDriver
                     return;
                 }
             }
-        } while ($screen->isDefined());
+        } while ($screen->isOpen);
 
         $this->failTurn();
     }
@@ -246,12 +242,12 @@ abstract class InteractiveRun implements RunningDriver
     private function completeTurn(DriverRunHookCallResource $stop): void
     {
         if ($stop->closingWords()->isEmpty()) {
-            $this->emitOutput(DriverOutputType::TurnFailed, '');
+            $this->emitOutput(DriverOutputType::TurnFailed);
 
             return;
         }
 
-        $words = $stop->closingWords()->get();
+        $words = $stop->closingWords();
 
         $this->emitOutput(DriverOutputType::Text, $words);
         $this->emitOutput(DriverOutputType::TurnCompleted, $words);
@@ -264,7 +260,7 @@ abstract class InteractiveRun implements RunningDriver
     {
         $this->closeTerminal();
 
-        $this->emitOutput(DriverOutputType::TurnFailed, '');
+        $this->emitOutput(DriverOutputType::TurnFailed);
     }
 
     /**
@@ -279,8 +275,12 @@ abstract class InteractiveRun implements RunningDriver
 
     /**
      * Passes one piece of the program's output on to the run's listener.
+     *
+     * @param  DriverOutputType  $type
+     * @param  Option<string>  $text  none for a turn that ended without a word
+     * @return void
      */
-    private function emitOutput(DriverOutputType $type, string $text): void
+    private function emitOutput(DriverOutputType $type, Option $text = new None()): void
     {
         $this->events->output(new DriverOutput($type, $text));
     }

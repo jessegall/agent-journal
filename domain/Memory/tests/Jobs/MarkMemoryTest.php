@@ -72,7 +72,7 @@ final class MarkMemoryTest extends EngineTestCase
         $mark = $this->marksOf(MarkMemory::SAVED)[0];
 
         $this->assertCount(1, $this->marksOf(MarkMemory::SAVED));
-        $this->assertSame(__('memory.mark.number', ['number' => $memory->number]), $mark->preview);
+        $this->assertSame(__('memory.mark.number', ['number' => $memory->number]), $mark->preview->get());
         $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($mark)[1]);
     }
 
@@ -85,7 +85,7 @@ final class MarkMemoryTest extends EngineTestCase
         $mark = $this->marksOf(MarkMemory::SAVED)[0];
 
         $this->assertStringNotContainsString(self::SAMPLE_TEXT, $mark->subject);
-        $this->assertStringNotContainsString(self::SAMPLE_TEXT, $mark->preview);
+        $this->assertStringNotContainsString(self::SAMPLE_TEXT, $mark->preview->get());
         $this->assertStringNotContainsString(self::SAMPLE_TEXT, (string) json_encode($mark->toArray()));
     }
 
@@ -125,7 +125,7 @@ final class MarkMemoryTest extends EngineTestCase
         $marks = $this->marksOf(MarkMemory::WEIGHED);
 
         $this->assertCount(1, $marks);
-        $this->assertSame(trans_choice('memory.mark.count', 3, ['count' => 3]), $marks[0]->preview);
+        $this->assertSame(trans_choice('memory.mark.count', 3, ['count' => 3]), $marks[0]->preview->get());
         $this->assertCount(0, $this->marksOf(MarkMemory::EDITED));
     }
 

@@ -134,7 +134,8 @@ final readonly class ChooseSettingsMenuController
     private function keepDeliveryMethod(Project $project, StartSelection $chosen): void
     {
         $local = $this->settings->localAccountOf($project, $chosen);
-        $data = UpdateAccountData::from(['deliveryMethod' => $chosen->wake]);
+        $deliveryMethod = $this->start->deliveryMethodFor($project, $chosen);
+        $data = UpdateAccountData::from($deliveryMethod);
 
         $this->commands->dispatch(new UpdateAccountCommand($local->id, $data));
     }

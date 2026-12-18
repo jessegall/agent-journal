@@ -10,7 +10,7 @@ CODE='{{ $code }}'
 SERVER='{{ $serverName }}'
 REPOSITORY='{{ $repository }}'
 BRANCH='{{ $branch }}'
-COMMIT='{{ $commit }}'
+COMMIT='@foreach ($commit as $installed){{ $installed }}@endforeach'
 STARTS_CHAT='{{ $startsChat ? 'yes' : '' }}'
 
 main() {

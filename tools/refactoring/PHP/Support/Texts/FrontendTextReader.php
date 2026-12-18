@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\FrontendTextScan;
@@ -44,14 +47,14 @@ final class FrontendTextReader
             $before = substr($code, 0, $position->start);
             $line = substr_count(substr($code, 0, $offset), "\n") + 1;
 
+            $text = ProjectText::moved($words, $path, $line, TextKeyName::FRONTEND, $position);
+            $key = TextKeyName::ofFrontendFile($relativePath, $text->slug(self::WORDS_IN_KEY));
+
             if (preg_match(self::DEVELOPER_ERROR, $before) === 1) {
-                $texts[] = ProjectText::left($words, $path, $line, 'an error only a developer sees');
+                $texts[] = ProjectText::left($words, $path, $line, $key, 'an error only a developer sees');
 
                 continue;
             }
-
-            $text = ProjectText::moved($words, $path, $line, TextKeyName::FRONTEND, $position);
-            $key = TextKeyName::ofFrontendFile($relativePath, $text->slug(self::WORDS_IN_KEY));
 
             $texts[] = $text->withKey($key);
         }
@@ -83,7 +86,11 @@ final class FrontendTextReader
             $text = trim($written);
             $position = $offset + strspn($written, " \n\t");
 
-            $texts += $this->textAt($position, $text, $position, strlen($text), '{{ ', ' }}', '"');
+            $length = strlen($text);
+            $before = new Some('{{ ');
+            $after = new Some(' }}');
+
+            $texts += $this->textAt($position, $text, $position, $length, '"', $before, $after);
         }
 
         return $texts;
@@ -106,7 +113,10 @@ final class FrontendTextReader
         foreach ($attributes[2] as $index => [$written, $offset]) {
             [$opening, $start] = $attributes[1][$index];
 
-            $texts += $this->textAt($offset, $written, $start, strlen($opening.$written), ":{$opening}", '', "'");
+            $length = strlen($opening.$written);
+            $before = new Some(":{$opening}");
+
+            $texts += $this->textAt($offset, $written, $start, $length, "'", $before);
         }
 
         return $texts;
@@ -150,7 +160,10 @@ final class FrontendTextReader
                 $isInTemplate = $offset > $template[0] && $offset < $template[1];
                 $quote = $isInTemplate ? "'" : '"';
 
-                $texts += $this->textAt($offset, $written, $offset - 1, strlen($written) + 2, '', '', $quote);
+                $start = $offset - 1;
+                $length = strlen($written) + 2;
+
+                $texts += $this->textAt($offset, $written, $start, $length, $quote);
             }
         }
 
@@ -172,13 +185,20 @@ final class FrontendTextReader
      * @param  string  $written
      * @param  int  $start
      * @param  int  $length
-     * @param  string  $before
-     * @param  string  $after
      * @param  string  $quote
+     * @param  Option<string>  $before
+     * @param  Option<string>  $after
      * @return array<int, array{string, FrontendTextPosition}>
      */
-    private function textAt(int $offset, string $written, int $start, int $length, string $before, string $after, string $quote): array
-    {
+    private function textAt(
+        int $offset,
+        string $written,
+        int $start,
+        int $length,
+        string $quote,
+        Option $before = new None(),
+        Option $after = new None(),
+    ): array {
         $arguments = [];
         $words = $this->withArguments($written, $arguments);
 
@@ -189,7 +209,7 @@ final class FrontendTextReader
         return [
             $offset => [
                 $words,
-                new FrontendTextPosition($start, $length, $before, $after, $quote, $arguments),
+                new FrontendTextPosition($start, $length, $quote, $arguments, $before, $after),
             ],
         ];
     }

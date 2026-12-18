@@ -16,7 +16,7 @@ enum MemoryListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
-    case Active = '';
+    case Active = 'active';
     case Faded = 'faded';
     case All = 'all';
 

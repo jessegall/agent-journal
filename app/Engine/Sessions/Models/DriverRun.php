@@ -17,6 +17,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Data\RecordFileChangesData;
@@ -245,7 +246,7 @@ final class DriverRun extends RootModel
             decision: $response->decision,
             wasStopped: $this->is_stop_requested,
             isAfterCompaction: $call->isAfterCompaction(),
-            turnId: $turnId,
+            turnId: new Some($turnId),
         ));
 
         foreach ($sighting as $seen) {
@@ -576,14 +577,15 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * What the agent wrote each time it wanted to stop and the journal kept it working, in order.
+     * What the agent wrote each time it wanted to stop and the journal kept it working, in order; a stop without words
+     * gives none.
      *
      * @return list<string>
      */
     public function textsOfRefusedStops(): array
     {
         return $this->allRefusedStops()
-            ->map(static fn (DriverRunHookCall $stop): string => $stop->asResource()->closingWords()->getOrElse(''))
+            ->flatMap(static fn (DriverRunHookCall $stop): array => [...$stop->asResource()->closingWords()])
             ->values()
             ->all();
     }
@@ -596,12 +598,12 @@ final class DriverRun extends RootModel
      */
     public function changedFilePaths(): array
     {
-        $folder = $this->working_folder->map(self::folderPrefixOf(...))->getOrElse('');
+        $folder = $this->working_folder->map(self::folderPrefixOf(...));
 
         return $this->allFileChangesInOrder()
             ->pluck('path')
             ->unique()
-            ->map(self::pathWithin($folder, ?))
+            ->map(self::pathWithin(?, $folder))
             ->values()
             ->all();
     }
@@ -707,13 +709,15 @@ final class DriverRun extends RootModel
 
     /**
      * The path relative to the folder when it lies inside it, else whole.
+     *
+     * @param  string  $path
+     * @param  Option<string>  $folder
+     * @return string
      */
-    private static function pathWithin(string $folder, string $path): string
+    private static function pathWithin(string $path, Option $folder = new None()): string
     {
-        $isInsideFolder = Option::fromText($folder)->isDefined() && str_starts_with($path, $folder);
-
-        if ($isInsideFolder) {
-            return substr($path, strlen($folder));
+        foreach ($folder->filter(str_starts_with($path, ?)) as $prefix) {
+            return substr($path, strlen($prefix));
         }
 
         return $path;
@@ -911,7 +915,7 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function openTurnsStartedBefore(Builder $query, CarbonInterface $started): void
     {
-        $query->where('type', DriverRunType::Turn)->where('is_ended', false)->where('created_at', '<', $started);
+        $query->notEnded()->where('type', DriverRunType::Turn)->where('created_at', '<', $started);
     }
 
     /**
@@ -924,7 +928,7 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function withOrigin(Builder $query, string $actorId, string $subject): void
     {
-        $query->where('actor_id', $actorId)->where('subject', $subject);
+        $query->withSubject($subject)->where('actor_id', $actorId);
     }
 
     /**
@@ -958,7 +962,7 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function active(Builder $query): void
     {
-        $query->where('is_ended', false)->where('is_stop_requested', false);
+        $query->notEnded()->notStopRequested();
     }
 
     /**
@@ -970,7 +974,7 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function openOfActor(Builder $query, string $actorId): void
     {
-        $query->where('actor_id', $actorId)->where('is_ended', false);
+        $query->notEnded()->where('actor_id', $actorId);
     }
 
     /**
@@ -996,7 +1000,7 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function inTurn(Builder $query): void
     {
-        $query->where('is_ended', false)->where(static fn (Builder $run) => $run
+        $query->notEnded()->where(static fn (Builder $run) => $run
             ->where(self::headlessTurnOfOnlineActor(...))
             ->orWhere(self::terminalRunInTurn(...)));
     }
@@ -1032,7 +1036,7 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function openInFolders(Builder $query, array $folders): void
     {
-        $query->whereIn('working_folder', $folders)->where('is_ended', false);
+        $query->notEnded()->whereIn('working_folder', $folders);
     }
 
     /**
@@ -1068,7 +1072,7 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function withToken(Builder $query, string $token): void
     {
-        $query->where('token_hash', self::hashOf($token))->where('is_ended', false);
+        $query->notEnded()->issuedToken($token);
     }
 
     /**

@@ -14,6 +14,8 @@ use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Generator;
 use Override;
 
@@ -100,8 +102,12 @@ abstract class OneShotRun implements RunningDriver
 
     /**
      * Passes one piece of the program's output on to the run's listener.
+     *
+     * @param  DriverOutputType  $type
+     * @param  Option<string>  $text  none for a turn that ended without a word
+     * @return void
      */
-    final protected function deliver(DriverOutputType $type, string $text): void
+    final protected function deliver(DriverOutputType $type, Option $text = new None()): void
     {
         $this->events->output(new DriverOutput($type, $text));
     }

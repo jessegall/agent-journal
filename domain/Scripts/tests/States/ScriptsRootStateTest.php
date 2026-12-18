@@ -159,8 +159,8 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => self::SAMPLE_TASK]));
 
         $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
-        $firstContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context;
-        $nextContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context;
+        $firstContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context->getOrElse('');
+        $nextContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context->getOrElse('');
 
         $this->assertSame(1, substr_count($firstContext, self::SAMPLE_SEEN));
         $this->assertStringNotContainsString(self::SAMPLE_SEEN, $nextContext);
@@ -360,7 +360,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $done = "Plan {$plan->number} is done.";
         $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
-        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context;
+        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context->getOrElse('');
 
         $this->assertContains($done, $this->notificationTextsFor($user->getKey()));
         $this->assertNotContains(self::TIDY_UP, $this->notificationTextsFor($user->getKey()));
@@ -384,7 +384,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         ])));
 
         $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
-        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context;
+        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context->getOrElse('');
 
         $authorLine = str_replace([
             '{event.number}',
@@ -503,7 +503,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $cleared = $this->dispatch(new ListenHookCommand($first->getKey(), $newCall));
 
-        $this->assertStringContainsString('stops=0', $cleared->context);
+        $this->assertStringContainsString('stops=0', $cleared->context->getOrElse(''));
         $this->assertDatabaseMissing('script_store_values', ['actor_id' => $first->getKey(), 'name' => 'stops']);
 
         $this->assertDatabaseHas('script_store_values', [
@@ -527,7 +527,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertDatabaseHas('script_store_values', [
-            'script_id' => '',
+            'script_id' => null,
             'name' => 'reviews',
             'value' => '{"value":1}',
         ]);
@@ -548,8 +548,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $this->assertStringContainsString('counted=2', $second->context);
-        $this->assertDatabaseHas('script_store_values', ['actor_id' => '', 'name' => 'runs', 'value' => '{"value":2}']);
+        $this->assertStringContainsString('counted=2', $second->context->getOrElse(''));
+        $this->assertDatabaseHas('script_store_values', ['actor_id' => null, 'name' => 'runs', 'value' => '{"value":2}']);
     }
 
     public function test_two_blocks_on_one_event_both_count(): void
@@ -566,8 +566,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $this->assertStringContainsString('counted=2', $response->context);
-        $this->assertDatabaseHas('script_store_values', ['actor_id' => '', 'name' => 'runs', 'value' => '{"value":2}']);
+        $this->assertStringContainsString('counted=2', $response->context->getOrElse(''));
+        $this->assertDatabaseHas('script_store_values', ['actor_id' => null, 'name' => 'runs', 'value' => '{"value":2}']);
     }
 
     public function test_a_second_script_reads_the_count_of_a_shared_store_the_first_one_made(): void
@@ -588,8 +588,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $startCall = new HookCall('SessionStart', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
-        $this->assertStringContainsString('reviews=2', $this->dispatch(new ListenHookCommand($agent->getKey(), $startCall))->context);
-        $this->assertDatabaseHas('script_store_values', ['script_id' => '', 'actor_id' => '', 'name' => 'reviews']);
+        $this->assertStringContainsString('reviews=2', $this->dispatch(new ListenHookCommand($agent->getKey(), $startCall))->context->getOrElse(''));
+        $this->assertDatabaseHas('script_store_values', ['script_id' => null, 'actor_id' => null, 'name' => 'reviews']);
     }
 
     public function test_a_message_in_a_chat_the_agent_is_not_in_runs_nothing(): void
@@ -625,7 +625,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'go'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
 
     public function test_a_script_without_a_scope_runs_for_nobody(): void
@@ -640,7 +640,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $this->assertNotSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+        $this->assertNotSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
 
     public function test_a_local_scope_lets_one_handler_run_where_the_script_names_none(): void
@@ -655,7 +655,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
 
     public function test_a_handler_reads_the_actor_it_runs_for(): void
@@ -670,7 +670,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
 
     public function test_a_saved_script_without_its_compiled_version_does_not_run_and_others_still_do(): void
@@ -688,7 +688,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'go'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
 
     public function test_a_stack_saved_before_the_split_gets_its_hook_and_stop_states(): void

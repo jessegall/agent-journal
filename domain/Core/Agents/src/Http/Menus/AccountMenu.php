@@ -101,7 +101,9 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
     {
         $url = ReaderActionAddress::of(UpdateAccountCommand::class, $account->id, ['notice' => __('agents.account.renamed')]);
         $label = __('agents.account.rename');
-        $fields = [CreationFieldData::text('label', __('agents.account.name_label'), '', $account->label)];
+        $nameLabel = __('agents.account.name_label');
+        $placeholder = __('agents.account.name_placeholder');
+        $fields = [CreationFieldData::text('label', $nameLabel, $placeholder, $account->label)];
 
         return CreationFormData::of(self::RENAME_DIALOG, $label, $fields, $label, $url);
     }

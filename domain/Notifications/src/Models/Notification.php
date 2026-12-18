@@ -223,6 +223,6 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     #[Scope]
     protected function unreadFor(Builder $query, string $recipient): void
     {
-        $query->where('recipient', $recipient)->where('status', NotificationStatus::Unread);
+        $query->unread()->addressedTo($recipient);
     }
 }

@@ -104,12 +104,15 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
      */
     private static function lineOf(ProjectCheckout $checkout, bool $isWriting): string
     {
-        $folder = ProjectCheckoutCardData::modeLabelOf($checkout->mode);
+        $place = [ProjectCheckoutCardData::modeLabelOf($checkout->mode)];
         $state = self::stateOf($checkout, $isWriting);
 
+        foreach ($checkout->branch as $branch) {
+            $place[] = $branch;
+        }
+
         return __('projects.agents_reader_extension.line', [
-            'folder' => $folder,
-            'branch' => $checkout->branch,
+            'place' => implode(' ', $place),
             'state' => $state,
         ]);
     }

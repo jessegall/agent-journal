@@ -49,7 +49,7 @@ final class CommandCardTest extends EngineTestCase
 
         $this->assertInstanceOf(CommandCardData::class, $card);
         $this->assertSame('make', $card->title);
-        $this->assertSame("<b>ok</b>\n", $card->output);
+        $this->assertSame("<b>ok</b>\n", $card->output->get());
         $this->assertSame(RecordCardStatus::Ended, $card->status);
         $this->assertSame(route(ChatTerminalPage::route(), ['inbox' => $chatId]), $card->href);
         $this->assertSame([IconMark::Done, ProcessOutcome::Success->label()], [$card->mark, $card->badge->label]);
@@ -64,7 +64,6 @@ final class CommandCardTest extends EngineTestCase
         $running = $this->runShellCommand($run->id, ShellCall::requested('call-2', 'sleep 9'));
 
         $this->dispatch(new FinishProcessCommand($failed->id, FinishProcessData::from([
-            'output' => '',
             'exitCode' => 2,
         ])));
 
@@ -112,6 +111,7 @@ final class CommandCardTest extends EngineTestCase
             'id' => (string) Str::ulid(),
             'actor_id' => (string) Str::ulid(),
             'run_id' => (string) Str::ulid(),
+            'tool_call_id' => 'call-1',
             'command' => 'npm run serve',
             'output' => null,
             'status' => $status,
@@ -119,6 +119,8 @@ final class CommandCardTest extends EngineTestCase
             'exit_code' => null,
             'working_folder' => null,
             'driver' => StreamJsonDriver::class,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         $started = CarbonImmutable::now()->subMinute();

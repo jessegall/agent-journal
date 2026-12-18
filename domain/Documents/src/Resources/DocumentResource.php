@@ -8,7 +8,10 @@ use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Documents\Enums\DocumentStatus;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Override;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -19,6 +22,19 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class DocumentResource extends JournalResource implements ActionNotice, CreatedNotice
 {
+    /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $title
+     * @param  string  $abstract
+     * @param  string  $body
+     * @param  DocumentStatus  $status
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  Collection<int, DocumentRevisionResource>  $newestRevisions
+     * @param  Collection<int, DocumentRevisionResource>  $revisions
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -29,6 +45,12 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
         public readonly string $abstract,
         public readonly string $body,
         public readonly DocumentStatus $status,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        #[DataCollectionOf(DocumentRevisionResource::class)]
+        public readonly Collection $newestRevisions = new Collection(),
+        #[DataCollectionOf(DocumentRevisionResource::class)]
+        public readonly Collection $revisions = new Collection(),
     ) {}
 
     /**

@@ -43,14 +43,14 @@ final class EventRecorder implements DriverListener
     public function output(DriverOutput $output): void
     {
         if ($output->type->is(DriverOutputType::Text)) {
-            $this->texts[] = $output->text;
+            $this->texts[] = $output->text->getOrElse('');
 
             return;
         }
 
         $this->turnEnds[] = $output->type;
 
-        $this->texts[] = $output->text;
+        $this->texts[] = $output->text->getOrElse('');
     }
 
     #[Override]

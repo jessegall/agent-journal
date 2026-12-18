@@ -31,6 +31,7 @@ defineOptions({
     <div class="p-5">
         <SetupStepBody :layout="layout" :next-href="isConnected ? nextHref : null">
             <WaitingCommand
+                v-if="githubCommand.command"
                 :line="githubCommand.commandLine"
                 :command="githubCommand.command"
                 :copy-label="githubCommand.copyLabel"

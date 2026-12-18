@@ -199,7 +199,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
 
         $this->assertSame(StorageOperationStatus::Running, $operation->status);
-        $this->assertSame(StorageWorkWaiting::forWriter('Ada')->getMessage(), $operation->outcome);
+        $this->assertSame(StorageWorkWaiting::forWriter('Ada')->getMessage(), $operation->outcome->get());
         $this->assertSame([], $docker->startedContainers);
     }
 
@@ -229,7 +229,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
 
         $this->assertSame(StorageOperationStatus::Running, $operation->status);
-        $this->assertSame(__('projects.storage_job.trying_again'), $operation->outcome);
+        $this->assertSame(__('projects.storage_job.trying_again'), $operation->outcome->get());
     }
 
     public function test_a_backup_that_breaks_off_on_every_try_ends_failed_with_the_error(): void
@@ -248,7 +248,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $gaveUp = __('projects.storage_job.gave_up', ['error' => self::DOCKER_ERROR]);
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
-        $this->assertSame($gaveUp, $operation->outcome);
+        $this->assertSame($gaveUp, $operation->outcome->get());
     }
 
     public function test_a_backup_that_breaks_off_once_and_then_succeeds_ends_done(): void
@@ -288,7 +288,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
-        $this->assertSame(ProjectRefused::backupLfs('assets/video.mp4')->getMessage(), $operation->outcome);
+        $this->assertSame(ProjectRefused::backupLfs('assets/video.mp4')->getMessage(), $operation->outcome->get());
         $this->assertTrue(ProjectBackup::query()->findOrFail($backup->id)->location->isEmpty());
     }
 
@@ -306,7 +306,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
-        $this->assertSame(ProjectRefused::backupFolderUnwritable()->getMessage(), $operation->outcome);
+        $this->assertSame(ProjectRefused::backupFolderUnwritable()->getMessage(), $operation->outcome->get());
     }
 
     public function test_the_script_names_a_backups_folder_it_cannot_write(): void

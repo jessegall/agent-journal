@@ -28,20 +28,33 @@ final readonly class ScriptText
      */
     public static function split(string $code, string $separators): array
     {
-        $sections = [''];
+        $sections = [
+            [],
+        ];
         $depth = 0;
 
         foreach (self::pieces($code) as $piece) {
             $depth += self::change($piece);
 
             if ($depth === 0 && strlen($piece) === 1 && str_contains($separators, $piece)) {
-                $sections[] = '';
+                $sections[] = [];
             } else {
-                $sections[count($sections) - 1] .= $piece;
+                $sections[count($sections) - 1][] = $piece;
             }
         }
 
-        return array_map(trim(...), $sections);
+        return array_map(self::joined(...), $sections);
+    }
+
+    /**
+     * The pieces of a part as one text, without the space around it.
+     *
+     * @param  list<string>  $pieces
+     * @return string
+     */
+    private static function joined(array $pieces): string
+    {
+        return trim(implode($pieces));
     }
 
     /**
@@ -50,16 +63,16 @@ final readonly class ScriptText
     public static function within(string $code, int $start): string|null
     {
         $depth = 0;
-        $inside = '';
+        $inside = [];
 
         foreach (self::pieces(substr($code, $start)) as $piece) {
             $depth += self::change($piece);
 
             if ($depth === 0) {
-                return substr($inside, 1);
+                return substr(implode($inside), 1);
             }
 
-            $inside .= $piece;
+            $inside[] = $piece;
         }
 
         return null;

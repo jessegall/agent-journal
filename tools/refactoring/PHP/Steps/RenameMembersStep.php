@@ -127,7 +127,6 @@ final readonly class RenameMembersStep implements RefactorStep
             $path = substr($file->path, strlen($this->root) + 1);
 
             $read = [
-                'code' => $file->code,
                 'statements' => $file->statements,
             ];
 
@@ -135,7 +134,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 $indexes[$path] = self::typeIndex([$path => $read]);
             }
 
-            if (isset($scopedPaths[$path]) || self::spellsAny($file->code, $names)) {
+            if (isset($scopedPaths[$path]) || $file->codeAsRead()->filter(self::spellsAny(?, $names))->isDefined()) {
                 $all[$path] = $read;
             }
         }
@@ -267,7 +266,14 @@ final readonly class RenameMembersStep implements RefactorStep
      */
     private function renamedNames(): array
     {
-        $names = array_map(static fn (array $rename): string => $rename[2] ?? '', $this->renames);
+        $names = [];
+
+        foreach ($this->renames as $rename) {
+            foreach (Option::fromArraysValue($rename, 2) as $name) {
+                $names[] = $name;
+            }
+        }
+
         $callNames = array_map(self::scopeCallName(...), $names);
 
         return array_values(array_unique(array_filter([...$names, ...$callNames])));
@@ -283,7 +289,9 @@ final readonly class RenameMembersStep implements RefactorStep
         $paths = [];
 
         foreach ($this->renames as $rename) {
-            $paths[explode(':', $rename[1] ?? '', 2)[0]] = true;
+            foreach (Option::fromArraysValue($rename, 1) as $owner) {
+                $paths[explode(':', $owner, 2)[0]] = true;
+            }
         }
 
         return $paths;
@@ -345,8 +353,8 @@ final readonly class RenameMembersStep implements RefactorStep
      * The renaming of one member or variable, worked out on the one parse: the edits per file, and the strings and the
      * calls of an unresolved receiver left to check.
      *
-     * @param  array<string, array{code: string, statements: list<Node>}>  $all
-     * @param  array<string, array{code: string, statements: list<Node>}>  $searched
+     * @param  array<string, array{statements: list<Node>}>  $all
+     * @param  array<string, array{statements: list<Node>}>  $searched
      * @param  array<string, TypeEntry>  $index
      * @param  array<string, array<string, list<Node>>>  $namedIndex
      * @param  list<string>  $rename
@@ -354,7 +362,11 @@ final readonly class RenameMembersStep implements RefactorStep
      */
     private function renameMember(array $all, array $searched, array $index, array $namedIndex, array $rename): array
     {
-        [$what, $owner, $old, $new] = array_pad($rename, 4, '');
+        if (count($rename) < 4) {
+            throw self::malformed();
+        }
+
+        [$what, $owner, $old, $new] = $rename;
 
         $types = [
             'method',
@@ -433,9 +445,9 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The files under a folder or equal to a file.
      *
-     * @param  array<string, array{code: string, statements: list<Node>}>  $all
+     * @param  array<string, array{statements: list<Node>}>  $all
      * @param  string  $path
-     * @return array<string, array{code: string, statements: list<Node>}>
+     * @return array<string, array{statements: list<Node>}>
      */
     private static function under(array $all, string $path): array
     {
@@ -504,7 +516,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The project's classes, interfaces and traits, each with the types it is related to and the members it declares.
      *
-     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @param  array<string, array{statements: list<Node>}>  $files
      * @return array<string, TypeEntry>
      */
     private static function typeIndex(array $files): array
@@ -540,10 +552,10 @@ final readonly class RenameMembersStep implements RefactorStep
                 }
 
                 $self = $type->namespacedName->toString();
-                $namespace = $type->namespacedName->slice(0, -1)?->toString() ?? '';
+                $namespace = Option::fromValue($type->namespacedName->slice(0, -1))->map(self::nameText(...));
                 $properties = [];
                 $propertyTypes = [];
-                $classStrings = self::classStringsIn($type->getDocComment()?->getText() ?? '', $imports, $namespace);
+                $classStrings = self::classStringsIn($type, $imports, $namespace);
 
                 foreach ($type->getProperties() as $property) {
                     foreach ($property->props as $item) {
@@ -551,7 +563,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
                         $propertyTypes[$item->name->toString()] = self::typeName($property->type, $self);
 
-                        $varType = self::classStringOfVar($property->getDocComment()?->getText() ?? '', $imports, $namespace);
+                        $varType = self::classStringOfVar($property, $imports, $namespace);
 
                         if ($varType !== null) {
                             $classStrings[$item->name->toString()] = $varType;
@@ -707,7 +719,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * The edits renaming a method, property or constant of the class and its family everywhere it is named, and the
      * calls and accesses whose receiver could not be resolved while another class shares the name, left for checking.
      *
-     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @param  array<string, array{statements: list<Node>}>  $files
      * @param  array<string, list<Node>>  $named
      * @param  array<string, TypeEntry>  $index
      * @param  'method'|'property'|'constant'  $what
@@ -763,12 +775,10 @@ final readonly class RenameMembersStep implements RefactorStep
             $receiverOf = static fn (Node\Expr $receiver): string => self::scopeReceiverIn($receiver, $index, $family) ?? $plainReceiverOf($receiver);
         }
 
-        if (! $isScope || $callOld === $old || $callNew === $new) {
-            $callOld = '';
-            $callNew = '';
-        }
+        $isRenamedScope = $isScope && $callOld !== $old && $callNew !== $new;
+        $scopeCall = $isRenamedScope ? new Some([$callOld, $callNew]) : new None();
 
-        $holdsFamilyClass = static fn (Node\Expr $class): bool => isset($family[self::classStringType($class, $index) ?? '']);
+        $holdsFamilyClass = static fn (Node\Expr $class): bool => self::isTypeOf(self::classStringType($class, $index), $family);
 
         foreach (array_keys($family) as $type) {
             if (in_array($new, $index[$type][$what], true)) {
@@ -778,13 +788,17 @@ final readonly class RenameMembersStep implements RefactorStep
 
         $edits = [];
         $unresolved = [];
-        $usedNames = Option::fromText($callOld)->isEmpty() ? [$old] : [$old, $callOld];
+        $usedNames = [$old];
+
+        foreach ($scopeCall as [$scopeOld]) {
+            $usedNames[] = $scopeOld;
+        }
 
         foreach ($named as $path => $nodes) {
             $found = [];
 
             foreach ($nodes as $node) {
-                array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $holdsFamilyClass, $static, $callOld, $callNew));
+                array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $holdsFamilyClass, $static, $scopeCall));
 
                 $receiver = self::instanceReceiverOf($node, $what, $usedNames);
 
@@ -999,16 +1013,23 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The class-string properties a class doc comment declares with @property, each with the full name of its class.
+     * The class-string properties a class doc comment declares with @property, each with the full name of its class;
+     * none for a class without a doc comment.
      *
-     * @param  string  $documentation
+     * @param  Node  $type
      * @param  array<string, string>  $imports
-     * @param  string  $namespace
+     * @param  Option<string>  $namespace
      * @return array<string, string>
      */
-    private static function classStringsIn(string $documentation, array $imports, string $namespace): array
+    private static function classStringsIn(Node $type, array $imports, Option $namespace): array
     {
-        preg_match_all('/@property(?:-read)?\s+class-string<([\\\\\w]+)>\s+\$(\w+)/', $documentation, $matches, PREG_SET_ORDER);
+        $comment = $type->getDocComment();
+
+        if ($comment === null) {
+            return [];
+        }
+
+        preg_match_all('/@property(?:-read)?\s+class-string<([\\\\\w]+)>\s+\$(\w+)/', $comment->getText(), $matches, PREG_SET_ORDER);
 
         $classStrings = [];
 
@@ -1022,14 +1043,16 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The full name of the class a property's @var doc comment types it as class-string of; null when it does not.
      *
-     * @param  string  $documentation
+     * @param  Node  $property
      * @param  array<string, string>  $imports
-     * @param  string  $namespace
+     * @param  Option<string>  $namespace
      * @return string|null
      */
-    private static function classStringOfVar(string $documentation, array $imports, string $namespace): string|null
+    private static function classStringOfVar(Node $property, array $imports, Option $namespace): string|null
     {
-        if (preg_match('/@var\s+class-string<([\\\\\w]+)>/', $documentation, $match) !== 1) {
+        $comment = $property->getDocComment();
+
+        if ($comment === null || preg_match('/@var\s+class-string<([\\\\\w]+)>/', $comment->getText(), $match) !== 1) {
             return null;
         }
 
@@ -1041,10 +1064,10 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  string  $written
      * @param  array<string, string>  $imports
-     * @param  string  $namespace
+     * @param  Option<string>  $namespace  none for the global namespace
      * @return string
      */
-    private static function docClassName(string $written, array $imports, string $namespace): string
+    private static function docClassName(string $written, array $imports, Option $namespace): string
     {
         if (str_starts_with($written, '\\')) {
             return ltrim($written, '\\');
@@ -1053,11 +1076,23 @@ final readonly class RenameMembersStep implements RefactorStep
         $first = explode('\\', $written)[0];
         $rest = substr($written, strlen($first));
 
-        return match (true) {
-            isset($imports[$first]) => $imports[$first].$rest,
-            Option::fromText($namespace)->isEmpty() => $written,
-            default => $namespace.'\\'.$written,
-        };
+        if (isset($imports[$first])) {
+            return $imports[$first].$rest;
+        }
+
+        foreach ($namespace as $name) {
+            return $name.'\\'.$written;
+        }
+
+        return $written;
+    }
+
+    /**
+     * The name as written in full.
+     */
+    private static function nameText(Node\Name $name): string
+    {
+        return $name->toString();
     }
 
     /**
@@ -1294,8 +1329,8 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  Closure(Node\Expr): string  $receiverOf
      * @param  Closure(Node\Expr): bool  $holdsFamilyClass
      * @param  bool  $isStatic
-     * @param  string  $callOld  the name a scope declared as scopeOpen is called by, open; empty for any other member
-     * @param  string  $callNew  the name its calls take
+     * @param  Option<array{string, string}>  $scopeCall  the old and new name a scope declared as scopeOpen is called by,
+     *                                                    open; none for any other member
      * @return list<array{int, int, string}>
      */
     private static function memberSites(
@@ -1307,8 +1342,7 @@ final readonly class RenameMembersStep implements RefactorStep
         Closure $receiverOf,
         Closure $holdsFamilyClass,
         bool $isStatic = false,
-        string $callOld = '',
-        string $callNew = '',
+        Option $scopeCall = new None(),
     ): array {
         $sites = [];
 
@@ -1325,21 +1359,21 @@ final readonly class RenameMembersStep implements RefactorStep
 
         if ($what === 'method' && $isStatic) {
             $named = match (true) {
-                $node instanceof Node\Stmt\ClassMethod => isset($family[self::declaringType($node)]) ? $node->name : null,
+                $node instanceof Node\Stmt\ClassMethod => self::isDeclaredIn($node, $family) ? $node->name : null,
                 $node instanceof Node\Expr\StaticCall && $node->class instanceof Node\Expr => $holdsFamilyClass($node->class) ? $node->name : null,
                 $node instanceof Node\Expr\StaticCall => self::doesStaticCallReach($node, $family) ? $node->name : null,
                 default => null,
             };
         } elseif ($what === 'method') {
             $named = match (true) {
-                $node instanceof Node\Stmt\ClassMethod => isset($family[self::declaringType($node)]) ? $node->name : null,
+                $node instanceof Node\Stmt\ClassMethod => self::isDeclaredIn($node, $family) ? $node->name : null,
                 $node instanceof Node\Expr\MethodCall, $node instanceof Node\Expr\NullsafeMethodCall => $receiverOf($node->var) === self::IN_FAMILY ? $node->name : null,
                 $node instanceof Node\Expr\StaticCall => $inFamily($node->class) ? $node->name : null,
                 default => null,
             };
         } elseif ($what === 'property') {
             $named = match (true) {
-                $node instanceof Node\PropertyItem => isset($family[self::declaringType($node)]) ? $node->name : null,
+                $node instanceof Node\PropertyItem => self::isDeclaredIn($node, $family) ? $node->name : null,
                 $node instanceof Node\Expr\PropertyFetch, $node instanceof Node\Expr\NullsafePropertyFetch => $receiverOf($node->var) === self::IN_FAMILY ? $node->name : null,
                 $node instanceof Node\Expr\StaticPropertyFetch => $inFamily($node->class) ? $node->name : null,
                 default => null,
@@ -1354,20 +1388,24 @@ final readonly class RenameMembersStep implements RefactorStep
             }
         } else {
             $named = match (true) {
-                $node instanceof Node\Const_, $node instanceof Node\Stmt\EnumCase => isset($family[self::declaringType($node)]) ? $node->name : null,
+                $node instanceof Node\Const_, $node instanceof Node\Stmt\EnumCase => self::isDeclaredIn($node, $family) ? $node->name : null,
                 $node instanceof Node\Expr\ClassConstFetch => $inFamily($node->class) ? $node->name : null,
                 default => null,
             };
         }
 
-        $isNamed = $named instanceof Node\Identifier;
-        $isScopeCall = $isNamed && Option::fromText($callOld)->isDefined() && ! $node instanceof Node\Stmt\ClassMethod && $named->toString() === $callOld;
+        if (! $named instanceof Node\Identifier) {
+            return $sites;
+        }
 
-        if ($isNamed && ($named->toString() === $old || $isScopeCall)) {
+        $name = $named->toString();
+        $scopeRename = $node instanceof Node\Stmt\ClassMethod ? new None() : $scopeCall->filter(static fn (array $call): bool => $call[0] === $name);
+
+        if ($name === $old || $scopeRename->isDefined()) {
             $sites[] = [
                 $named->getStartFilePos(),
                 $named->getEndFilePos(),
-                $isScopeCall ? $callNew : $new,
+                $scopeRename->map(static fn (array $call): string => $call[1])->getOrElse($new),
             ];
         }
 
@@ -1538,7 +1576,12 @@ final readonly class RenameMembersStep implements RefactorStep
     private static function staticQueryModelOf(Node\Expr\StaticCall $call, Node\Name $class, array $index): string|null
     {
         $model = self::staticClass($class);
-        $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+
+        if (! $call->name instanceof Node\Identifier) {
+            return null;
+        }
+
+        $name = $call->name->toString();
         $isQuery = $model !== null && ($name === 'query' || self::isQueryStep($name) || self::hasScope($index, $model, $name));
 
         return $isQuery ? $model : null;
@@ -1567,7 +1610,11 @@ final readonly class RenameMembersStep implements RefactorStep
             return $related;
         }
 
-        $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+        if (! $call->name instanceof Node\Identifier) {
+            return null;
+        }
+
+        $name = $call->name->toString();
         $query = self::queryModelOf($call->var, $index);
         $isStep = $query !== null && (self::isQueryStep($name) || self::hasScope($index, $query, $name));
 
@@ -1611,7 +1658,13 @@ final readonly class RenameMembersStep implements RefactorStep
      */
     private static function documentedModelOf(Node\FunctionLike $function, string $name): string|null
     {
-        $documentation = $function->getDocComment()?->getText() ?? '';
+        $comment = $function->getDocComment();
+
+        if ($comment === null) {
+            return null;
+        }
+
+        $documentation = $comment->getText();
         $pattern = '/@param\s+\\\\?[\\\\\w]+<([\\\\\w]+)[,>][^\n]*?\$'.preg_quote($name, '/').'\b/';
 
         if (preg_match($pattern, $documentation, $match) !== 1) {
@@ -1624,7 +1677,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
         $namespace = self::enclosing($function, Node\Stmt\Namespace_::class);
         $imports = $namespace === null ? [] : self::importsOf([$namespace]);
-        $namespaceName = $namespace?->name?->toString() ?? '';
+        $namespaceName = Option::fromValue($namespace?->name)->map(self::nameText(...));
 
         return self::docClassName($match[1], $imports, $namespaceName);
     }
@@ -1691,7 +1744,7 @@ final readonly class RenameMembersStep implements RefactorStep
         }
 
         if (in_array($call->class->toLowerString(), ['self', 'static', 'parent'], true)) {
-            return isset($family[self::declaringType($call)]);
+            return self::isDeclaredIn($call, $family);
         }
 
         return isset($family[self::fullName($call->class)]);
@@ -1754,7 +1807,7 @@ final readonly class RenameMembersStep implements RefactorStep
         $finder = new NodeFinder();
 
         foreach ($finder->findInstanceOf($statements, Node\Stmt\ClassMethod::class) as $method) {
-            if ($method->name->toLowerString() !== '__construct' || ! isset($family[self::declaringType($method)])) {
+            if ($method->name->toLowerString() !== '__construct' || ! self::isDeclaredIn($method, $family)) {
                 continue;
             }
 
@@ -1784,7 +1837,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The edits renaming a variable and its closure uses and @param lines.
      *
-     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @param  array<string, array{statements: list<Node>}>  $files
      * @param  string  $old
      * @param  string  $new
      * @param  int  $line
@@ -1885,11 +1938,39 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The class, interface or trait a declaration sits in, the code around it names.
+     * The class, interface or trait a declaration sits in, the code around it names; none inside an anonymous class or
+     * outside any class.
+     *
+     * @param  Node  $node
+     * @return Option<string>
      */
-    private static function declaringType(Node $node): string
+    private static function declaringType(Node $node): Option
     {
-        return self::enclosingClass($node) ?? '';
+        return Option::fromValue(self::enclosingClass($node));
+    }
+
+    /**
+     * Whether the declaration sits in a class of the family.
+     *
+     * @param  Node  $node
+     * @param  array<string, true>  $family
+     * @return bool
+     */
+    private static function isDeclaredIn(Node $node, array $family): bool
+    {
+        return self::isTypeOf(self::enclosingClass($node), $family);
+    }
+
+    /**
+     * Whether the type is known and one of the family.
+     *
+     * @param  string|null  $type
+     * @param  array<string, true>  $family
+     * @return bool
+     */
+    private static function isTypeOf(string|null $type, array $family): bool
+    {
+        return $type !== null && isset($family[$type]);
     }
 
     /**
@@ -1918,7 +1999,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The functions, methods and closures of the files that take a parameter of the name, which is no promoted property.
      *
-     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @param  array<string, array{statements: list<Node>}>  $files
      * @param  string  $name
      * @return list<Node\FunctionLike>
      */
@@ -2049,13 +2130,14 @@ final readonly class RenameMembersStep implements RefactorStep
      * a value.
      *
      * @param  Node  $call
-     * @param  string  $class
+     * @param  Option<string>  $class  none for an anonymous class
      * @param  array<string, TypeEntry>  $index
      * @return string
      */
-    private static function constructorTie(Node $call, string $class, array $index): string
+    private static function constructorTie(Node $call, Option $class, array $index): string
     {
-        $builders = array_fill_keys(self::constructorKeepersOf($index, $class), true);
+        $keepers = $class->map(self::constructorKeepersOf($index, ?))->getOrElse([]);
+        $builders = array_fill_keys($keepers, true);
         $enclosing = self::enclosingClass($call);
         $parent = $enclosing === null ? null : ($index[$enclosing]['parent'] ?? null);
 
@@ -2070,9 +2152,27 @@ final readonly class RenameMembersStep implements RefactorStep
 
         return match (true) {
             $built === self::UNKNOWN => self::UNKNOWN,
-            isset($builders[$built ?? '']) => self::IN_FAMILY,
+            self::isBuiltIn($built, $class, $builders) => self::IN_FAMILY,
             default => self::ELSEWHERE,
         };
+    }
+
+    /**
+     * Whether the call builds a class that keeps the constructor; a call that names no class built reaches the
+     * constructor of an anonymous class.
+     *
+     * @param  string|null  $built
+     * @param  Option<string>  $class
+     * @param  array<string, true>  $builders
+     * @return bool
+     */
+    private static function isBuiltIn(string|null $built, Option $class, array $builders): bool
+    {
+        if ($built === null) {
+            return $class->isEmpty();
+        }
+
+        return isset($builders[$built]);
     }
 
     /**
@@ -2120,22 +2220,41 @@ final readonly class RenameMembersStep implements RefactorStep
             return self::ELSEWHERE;
         }
 
-        $class = self::declaringType($method);
-        $members = $method->isStatic() ? self::descendantsOf($index, $class) : self::familyOf($index, $class, 'method', $name);
-        $family = array_fill_keys($members, true);
+        foreach (self::declaringType($method) as $class) {
+            $members = $method->isStatic() ? self::descendantsOf($index, $class) : self::familyOf($index, $class, 'method', $name);
+            $family = array_fill_keys($members, true);
+
+            return match (true) {
+                $call instanceof Node\Expr\StaticCall && $call->class instanceof Node\Expr => self::UNKNOWN,
+                $call instanceof Node\Expr\StaticCall => self::doesStaticCallReach($call, $family) ? self::IN_FAMILY : self::ELSEWHERE,
+                default => self::receiverIn(self::receiverType($call->var, $index), $family),
+            };
+        }
 
         return match (true) {
             $call instanceof Node\Expr\StaticCall && $call->class instanceof Node\Expr => self::UNKNOWN,
-            $call instanceof Node\Expr\StaticCall => self::doesStaticCallReach($call, $family) ? self::IN_FAMILY : self::ELSEWHERE,
-            default => self::receiverIn(self::receiverType($call->var, $index), $family),
+            $call instanceof Node\Expr\StaticCall => self::isOwnAnonymousCall($call) ? self::IN_FAMILY : self::ELSEWHERE,
+            self::receiverType($call->var, $index) === null => self::UNKNOWN,
+            default => self::ELSEWHERE,
         };
+    }
+
+    /**
+     * Whether a static call names the class it is written in, by self, static or parent, inside an anonymous class or
+     * outside any class, so it reaches a method of an anonymous class.
+     */
+    private static function isOwnAnonymousCall(Node\Expr\StaticCall $call): bool
+    {
+        $isOwnClass = $call->class instanceof Node\Name && in_array($call->class->toLowerString(), ['self', 'static', 'parent'], true);
+
+        return $isOwnClass && self::declaringType($call)->isEmpty();
     }
 
     /**
      * Every node of the files by the name it carries, in one walk: a member's name, a named argument's, a parameter's or a
      * string's value.
      *
-     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @param  array<string, array{statements: list<Node>}>  $files
      * @return array<string, array<string, list<Node>>>
      */
     private static function nameIndex(array $files): array

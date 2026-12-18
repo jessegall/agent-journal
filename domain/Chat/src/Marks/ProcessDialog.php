@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Marks;
 
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\ProcessReader;
 use App\Http\Data\PageComponentData;
@@ -45,17 +46,25 @@ final readonly class ProcessDialog implements MarkDialog
     public function read(ChatMark $mark, array $payload): MarkDialogData
     {
         $processId = $mark->process_id->filter(static fn (string $id): bool => $id === ($payload['id'] ?? null));
-        $runId = $mark->run_id->getOrElse('');
-
-        $observation = $processId->flatMap(
-            $this->processes->observation(?, $runId, $mark->actor_id),
-        );
+        $observation = $processId->flatMap($this->observationOf($mark, ?));
 
         foreach ($observation as $seen) {
             return $this->dialogOf($mark, $seen);
         }
 
         return MarkDialogData::unavailable($mark);
+    }
+
+    /**
+     * The process as it stands now in the mark's run; none for a mark without a run.
+     *
+     * @param  ChatMark  $mark
+     * @param  string  $processId
+     * @return Option<ProcessObservation>
+     */
+    private function observationOf(ChatMark $mark, string $processId): Option
+    {
+        return $mark->run_id->flatMap($this->processes->observation($processId, ?, $mark->actor_id));
     }
 
     /**

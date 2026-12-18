@@ -27,8 +27,7 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
     final public function resolve(): ScriptStorePanelData
     {
         $values = ScriptStoreValue::query()->keptForActor($this->actorId())->get()->all();
-        $scriptIdColumn = array_column($values, 'script_id');
-        $scriptIds = array_unique($scriptIdColumn);
+        $scriptIds = array_unique(array_merge(...array_map(self::scriptIdsOf(...), $values)));
         $scripts = Script::query()->findMany($scriptIds);
         $scriptNames = $scripts->pluck('name', 'id')->all();
 
@@ -89,8 +88,19 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
      */
     private static function itemOf(ScriptStoreValue $value, array $scriptNames): ScriptStoreItemData
     {
-        $scriptName = Option::fromValue($scriptNames[$value->script_id] ?? null);
+        $scriptName = $value->script_id->flatMap(Option::fromArraysValue($scriptNames, ?));
 
         return ScriptStoreItemData::ofValue($value, $scriptName->getOrCall(static fn (): string => __('scripts.agent_store_panel.deleted_script')));
+    }
+
+    /**
+     * The id of the script the value is kept for, as a list of none or one.
+     *
+     * @param  ScriptStoreValue  $value
+     * @return list<string>
+     */
+    private static function scriptIdsOf(ScriptStoreValue $value): array
+    {
+        return [...$value->script_id];
     }
 }

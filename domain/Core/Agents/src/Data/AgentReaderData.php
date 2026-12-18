@@ -7,7 +7,9 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
@@ -173,9 +175,15 @@ final class AgentReaderData extends RecordReaderData
     {
         $providerClass = $session->driver::provider();
         $program = new $providerClass()->label();
-        $programs = $session->program_image->map(self::programsOf(...))->getOrElse('');
+        $programs = $session->program_image->flatMap(self::programsOf(...));
         $lastUsed = __('agents.reader.session_used', ['time' => $session->updated_at?->since()]);
-        $note = trim("{$programs} {$lastUsed}");
+
+        $pieces = [
+            ...$programs,
+            $lastUsed,
+        ];
+
+        $note = implode(' ', $pieces);
 
         $values = [
             'session' => $session->id,
@@ -189,15 +197,20 @@ final class AgentReaderData extends RecordReaderData
     }
 
     /**
-     * The programs an image offered, as a short line.
+     * The programs an image offered, as a short line; none when it offered none.
+     *
+     * @param  ProgramImageData  $receipt
+     * @return Option<string>
      */
-    private static function programsOf(ProgramImageData $receipt): string
+    private static function programsOf(ProgramImageData $receipt): Option
     {
         if ($receipt->programs === []) {
-            return '';
+            return new None();
         }
 
-        return __('agents.reader.session_programs', ['names' => implode(', ', $receipt->programs)]);
+        $line = __('agents.reader.session_programs', ['names' => implode(', ', $receipt->programs)]);
+
+        return new Some($line);
     }
 
     /**
@@ -267,7 +280,8 @@ final class AgentReaderData extends RecordReaderData
         $more = $agent->countChildren() - $children->count();
 
         if ($more > 0) {
-            $lines[] = ReaderLineData::withNote(trans_choice('agents.reader.more_children', $more, ['count' => $more]), '');
+            $text = trans_choice('agents.reader.more_children', $more, ['count' => $more]);
+            $lines[] = ReaderLineData::from(['text' => $text]);
         }
 
         return $lines;

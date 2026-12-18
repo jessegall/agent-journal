@@ -154,7 +154,7 @@ final class ArchitectureTest extends TestCase
             $recorded = ToolFixtureCase::afterPathOf($path);
 
             $this->assertFileExists($recorded, "Record {$case->name}: php tools/refactor record-tool-fixtures");
-            $this->assertSame(file_get_contents($recorded), $tree->codeOf($path), "Fixture case {$case->name}");
+            $this->assertSame(file_get_contents($recorded), $tree->codeOf($path)->getOrElse(''), "Fixture case {$case->name}");
         }
     }
 

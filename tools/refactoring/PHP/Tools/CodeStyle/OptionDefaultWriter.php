@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -395,7 +396,9 @@ final class OptionDefaultWriter extends RefactorTool
             $isPositional = $isPositional && $new === count($arguments);
 
             if (! $isPositional) {
-                $argument = new Arg($argument->value, name: new Identifier(self::nameOf($method->params[$new])));
+                foreach (self::nameOf($method->params[$new]) as $name) {
+                    $argument = new Arg($argument->value, name: new Identifier($name));
+                }
             }
 
             $arguments[] = $argument;
@@ -405,13 +408,20 @@ final class OptionDefaultWriter extends RefactorTool
     }
 
     /**
-     * The parameter's name without its dollar sign.
+     * The parameter's name without its dollar sign; none for a name the code works out.
+     *
+     * @param  Param  $parameter
+     * @return Option<string>
      */
-    private static function nameOf(Param $parameter): string
+    private static function nameOf(Param $parameter): Option
     {
         $variable = $parameter->var;
 
-        return $variable instanceof Variable && is_string($variable->name) ? $variable->name : '';
+        if ($variable instanceof Variable && is_string($variable->name)) {
+            return new Some($variable->name);
+        }
+
+        return new None();
     }
 
     // ----------[ Tests ]----------

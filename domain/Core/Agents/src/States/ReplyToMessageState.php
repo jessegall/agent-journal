@@ -24,12 +24,12 @@ final class ReplyToMessageState extends ActorState
     /**
      * The inbox of the message.
      */
-    public string $inboxId = '';
+    public string $inboxId;
 
     /**
      * The message the agent owes an answer.
      */
-    public string $messageId = '';
+    public string $messageId;
 
     /**
      * The message's number.

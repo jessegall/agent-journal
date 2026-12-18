@@ -28,7 +28,7 @@ final class AttemptObservation extends JournalDto
      * @param  Option<ProgramProbeData>  $probe
      * @param  Option<string>  $imageDigest
      * @param  bool  $hasFailedInstall
-     * @param  string  $output  the end of what was printed before it stopped
+     * @param  Option<string>  $output  the end of what was printed before it stopped
      */
     public function __construct(
         public readonly AttemptOperation $operation,
@@ -40,7 +40,7 @@ final class AttemptObservation extends JournalDto
         public readonly Option $probe,
         public readonly Option $imageDigest,
         public readonly bool $hasFailedInstall,
-        public readonly string $output = '',
+        public readonly Option $output = new None(),
     ) {}
 
     /**
@@ -94,7 +94,7 @@ final class AttemptObservation extends JournalDto
     {
         $report = self::ofWork($work, AttemptOperation::Finish, None::create(), None::create(), $hasFailedInstall);
 
-        return clone ($report, ['output' => $output]);
+        return clone ($report, ['output' => new Some($output)]);
     }
 
     /**

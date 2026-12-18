@@ -49,11 +49,15 @@ final readonly class ConnectionMenuReader
      */
     private function connectionItemsOf(Project $project): array
     {
-        $folder = $this->projects->connectionOf($project->id)->folder;
+        $folder = TerminalMenuItemData::of('folder', __('terminals.menus.connection.folder'), Icon::Terminal, '');
         $programItems = array_map(self::programItemOf(...), $this->providers->all());
 
+        foreach ($this->projects->connectionOf($project->id)->folder as $location) {
+            $folder = $folder->withLine($location);
+        }
+
         return [
-            TerminalMenuItemData::of('folder', __('terminals.menus.connection.folder'), Icon::Terminal, '')->withLine($folder),
+            $folder,
             ...$programItems,
         ];
     }

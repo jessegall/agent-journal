@@ -6,7 +6,9 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -20,6 +22,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ArchiveFileData extends JournalData
 {
+    /**
+     * @param  string  $member
+     * @param  string  $command
+     * @param  string  $arguments
+     * @param  Option<string>  $sha256  none until the archive was checked
+     */
     public function __construct(
         #[Trimmed]
         #[Filled, Max(500)]
@@ -29,8 +37,7 @@ final class ArchiveFileData extends JournalData
         public readonly string $command,
         #[Present, Max(200)]
         public readonly string $arguments,
-        #[Present]
-        public readonly string $sha256 = '',
+        public readonly Option $sha256 = new None(),
     ) {}
 
     /**
@@ -38,7 +45,7 @@ final class ArchiveFileData extends JournalData
      */
     public function withDigest(string $sha256): self
     {
-        return clone ($this, ['sha256' => $sha256]);
+        return clone ($this, ['sha256' => new Some($sha256)]);
     }
 
     /**

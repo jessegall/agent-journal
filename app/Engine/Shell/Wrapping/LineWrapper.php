@@ -135,11 +135,28 @@ final readonly class LineWrapper
         foreach (array_reverse(array_keys($wrappable)) as $index) {
             $segment = $wrappable[$index];
             $position = $segment->program->get()->span->start;
-            $detach = $segment->join->is(Join::Background) ? self::DETACH_OPTION.' ' : '';
-            $prefix = self::WRAPPER.' '.$detach.$segments[$index]->id.' ';
+            $prefix = $this->prefixOf($segment, $segments[$index]);
             $rewritten = substr_replace($rewritten, $prefix, $position, 0);
         }
 
         return $rewritten;
+    }
+
+    /**
+     * What goes before a segment's program: the wrapper, a session of its own for a background segment, and its id.
+     */
+    private function prefixOf(CommandSegment $segment, WrappedSegmentData $wrapped): string
+    {
+        $words = [
+            self::WRAPPER,
+        ];
+
+        if ($segment->join->is(Join::Background)) {
+            $words[] = self::DETACH_OPTION;
+        }
+
+        $words[] = $wrapped->id;
+
+        return implode(' ', $words).' ';
     }
 }

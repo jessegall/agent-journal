@@ -199,7 +199,7 @@ final class ChatNewPageTest extends EngineTestCase
         $taken = __('chat.pages.new.chat_name_of.taken_note', ['name' => $project->name]);
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.chatNames.0.project', '')
+            ->where('form.chatNames.0.project', null)
             ->where('form.chatNames.0.name', 'New chat 2')
             ->where('form.chatNames.1.project', $project->id)
             ->where('form.chatNames.1.name', "{$project->name} 3")

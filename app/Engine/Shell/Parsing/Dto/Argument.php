@@ -74,7 +74,7 @@ final class Argument extends JournalDto
      */
     public static function literalOf(array $values): Option
     {
-        $text = '';
+        $pieces = [];
 
         foreach ($values as $value) {
             $literal = $value->literal();
@@ -83,10 +83,10 @@ final class Argument extends JournalDto
                 return None::create();
             }
 
-            $text .= $literal->get();
+            $pieces[] = $literal->get();
         }
 
-        return new Some($text);
+        return new Some(implode($pieces));
     }
 
     /**

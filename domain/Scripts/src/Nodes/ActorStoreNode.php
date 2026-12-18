@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Nodes;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Scripts\Keywords\ActorStoreKeyword;
 use Override;
 
@@ -26,17 +28,17 @@ final class ActorStoreNode extends StoreNode
      * {@inheritDoc}
      */
     #[Override]
-    public function actorIdFor(Actor $actor): string
+    public function actorIdFor(Actor $actor): Option
     {
-        return $actor->getKey();
+        return new Some($actor->getKey());
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function scriptIdFor(string $scriptId): string
+    public function scriptIdFor(string $scriptId): Option
     {
-        return $scriptId;
+        return new Some($scriptId);
     }
 }

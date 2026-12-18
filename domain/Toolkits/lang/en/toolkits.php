@@ -256,6 +256,7 @@ return [
 
     'archive.checking' => 'Downloading the archive and checking it',
     'archive.checked' => 'The SHA-256 matches, and :commands can be saved.',
+    'archive.refused' => 'This archive cannot be used.',
     'archive.save' => 'Save',
     'archive.saved' => '{1} Saved as a tool. Put it in a toolkit to use it.|[2,*] Saved as :count tools. Put them in a toolkit to use them.',
 

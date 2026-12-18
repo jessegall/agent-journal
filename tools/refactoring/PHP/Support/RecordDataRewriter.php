@@ -107,20 +107,24 @@ final class RecordDataRewriter extends NodeVisitorAbstract
      */
     private function staticCallOf(StaticCall $call): StaticCall|null
     {
-        $name = $call->name instanceof Identifier ? $call->name->toString() : '';
-        $class = $call->class instanceof Name ? $call->class->toString() : '';
+        if (! $call->class instanceof Name) {
+            return null;
+        }
+
+        $class = $call->class->toString();
+        $isModelMethod = self::isNamedIn($call->name, $this->context->methods);
 
         if (in_array(strtolower($class), [
             'self',
             'static',
-        ], true) && ! in_array($name, $this->context->methods, true)) {
+        ], true) && ! $isModelMethod) {
             $call->class = new FullyQualified($this->context->model);
 
             return $call;
         }
 
         $isBuilder = in_array($class, [$this->context->base, $this->context->data], true)
-            && in_array($name, self::BASE_BUILDERS, true);
+            && self::isNamedIn($call->name, self::BASE_BUILDERS);
 
         if ($isBuilder) {
             $call->class = new Name('self');
@@ -136,20 +140,30 @@ final class RecordDataRewriter extends NodeVisitorAbstract
      */
     private function constantOf(ClassConstFetch $fetch): ClassConstFetch|null
     {
-        $name = $fetch->name instanceof Identifier ? $fetch->name->toString() : '';
-
         $isModelCall = $fetch->class instanceof Name && in_array(strtolower($fetch->class->toString()), [
             'self',
             'static',
         ], true);
 
-        if (! $isModelCall || in_array($name, $this->context->constants, true)) {
+        if (! $isModelCall || self::isNamedIn($fetch->name, $this->context->constants)) {
             return null;
         }
 
         $fetch->class = new FullyQualified($this->context->model);
 
         return $fetch;
+    }
+
+    /**
+     * Whether the member is named, not worked out, and its name is one of the names.
+     *
+     * @param  Node  $name
+     * @param  list<string>  $names
+     * @return bool
+     */
+    private static function isNamedIn(Node $name, array $names): bool
+    {
+        return $name instanceof Identifier && in_array($name->toString(), $names, true);
     }
 
     /**

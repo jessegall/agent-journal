@@ -17,7 +17,7 @@ enum DocumentListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
-    case All = '';
+    case All = 'all';
     case Open = 'open';
     case Settled = 'settled';
 

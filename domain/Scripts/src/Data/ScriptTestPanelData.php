@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -37,10 +39,10 @@ final class ScriptTestPanelData extends JournalData
      * @param  string  $title
      * @param  string  $line
      * @param  string  $passedLabel
-     * @param  string  $failedLabel  empty when every case passed
      * @param  list<ScriptTestRunOptionData>  $runs  the newest first
      * @param  list<ScriptTestItemData>  $items
      * @param  string  $repeatHref
+     * @param  Option<string>  $failedLabel  none when every case passed
      */
     public function __construct(
         #[Ulid]
@@ -48,11 +50,11 @@ final class ScriptTestPanelData extends JournalData
         public readonly string $title,
         public readonly string $line,
         public readonly string $passedLabel,
-        public readonly string $failedLabel,
         #[DataCollectionOf(ScriptTestRunOptionData::class)]
         public readonly array $runs,
         #[DataCollectionOf(ScriptTestItemData::class)]
         public readonly array $items,
         public readonly string $repeatHref,
+        public readonly Option $failedLabel = new None(),
     ) {}
 }

@@ -60,7 +60,7 @@ final readonly class DeliverEventToStateStack
         $names = [];
 
         foreach ($this->types->anyEventClasses() as $class) {
-            $receiver = $this->builder->build($class, [], '');
+            $receiver = $this->builder->buildWithoutActor($class);
 
             if ($receiver instanceof AnyEventReceiver && $receiver->receivesEvent($event::class)) {
                 $names[] = StateTypeRegistry::nameOfClass($class);

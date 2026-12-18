@@ -103,10 +103,12 @@ final readonly class CommentsReaderExtension implements ReaderExtension
         foreach ($comments as $comment) {
             $shown[$comment->id] = $comment->number;
 
-            $repliedIds[] = $comment->replies_to_comment_id->getOrElse('');
+            foreach ($comment->replies_to_comment_id as $repliedId) {
+                $repliedIds[] = $repliedId;
+            }
         }
 
-        $replied = Comment::query()->onRecord($record)->whereKey(array_filter($repliedIds))->pluck('number', 'id')->all();
+        $replied = Comment::query()->onRecord($record)->whereKey($repliedIds)->pluck('number', 'id')->all();
 
         return [
             ...$replied,

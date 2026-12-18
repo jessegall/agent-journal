@@ -53,9 +53,9 @@ final class ClassifyCommandsStateTest extends EngineTestCase
 
         $again = $this->shellFinishOf($actorId, 'toolu_5', 'zork --fast other/out');
 
-        $this->assertStringContainsString(self::SAMPLE_UNKNOWN_COMMAND, $first->context);
-        $this->assertStringContainsString(LearnShellClassificationTool::NAME, $first->context);
-        $this->assertSame('', $again->context);
+        $this->assertStringContainsString(self::SAMPLE_UNKNOWN_COMMAND, $first->context->getOrElse(''));
+        $this->assertStringContainsString(LearnShellClassificationTool::NAME, $first->context->getOrElse(''));
+        $this->assertTrue($again->context->isEmpty());
     }
 
     public function test_tools_are_refused_once_the_allowed_uses_pass_without_a_classification(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Tests\Architecture\Support\FrontendLayout;
 
 /**
@@ -60,9 +61,9 @@ final class FrontendNameText
 
             [, $file, $old, $new] = $segments;
             $declaring = str_starts_with($file, '/') ? $file : "{$this->root}/{$file}";
-            $text = $edited[$declaring] ?? $this->tree->textFile($declaring)->committedCode();
+            $text = $this->writtenTextOf($declaring, $edited);
 
-            if (! self::holdsName($text, $declaring, $old)) {
+            if ($text->filter(self::holdsName(?, $declaring, $old))->isEmpty()) {
                 fwrite(STDERR, "Refused {$file} {$old}: no declaration of it there\n");
 
                 continue;
@@ -82,6 +83,22 @@ final class FrontendNameText
         }
 
         return $edited;
+    }
+
+    /**
+     * The text of the file as the renames so far left it; none when the file is not there.
+     *
+     * @param  string  $path
+     * @param  array<string, string>  $edited
+     * @return Option<string>
+     */
+    private function writtenTextOf(string $path, array $edited): Option
+    {
+        if (isset($edited[$path])) {
+            return new Some($edited[$path]);
+        }
+
+        return $this->tree->textFile($path)->writtenCode();
     }
 
     /**
@@ -287,7 +304,7 @@ final class FrontendNameText
         $length = strlen($text);
         $at = 0;
         $braces = [];
-        $quote = '';
+        $isInLiteral = false;
 
         while ($at < $length) {
             if ($template !== null && $at >= $template[0] && $at < $template[1]) {
@@ -299,34 +316,34 @@ final class FrontendNameText
             $char = $text[$at];
             $pair = substr($text, $at, 2);
 
-            if (Option::fromText($quote)->isEmpty() && $pair === '//') {
+            if (! $isInLiteral && $pair === '//') {
                 $at = self::maskedUntil($text, $masked, $at, "\n", false);
-            } elseif (Option::fromText($quote)->isEmpty() && $pair === '/*') {
+            } elseif (! $isInLiteral && $pair === '/*') {
                 $at = self::maskedUntil($text, $masked, $at, '*/', true);
-            } elseif (Option::fromText($quote)->isEmpty() && ($char === "'" || $char === '"')) {
+            } elseif (! $isInLiteral && ($char === "'" || $char === '"')) {
                 $at = self::maskedString($text, $masked, $at);
-            } elseif (Option::fromText($quote)->isEmpty() && $char === '`') {
-                $quote = '`';
+            } elseif (! $isInLiteral && $char === '`') {
+                $isInLiteral = true;
 
                 self::blank($masked, $at, 1);
 
                 $at++;
-            } elseif ($quote === '`' && $pair === '${') {
+            } elseif ($isInLiteral && $pair === '${') {
                 self::blank($masked, $at, 2);
 
                 $braces[] = 1;
 
-                $quote = '';
+                $isInLiteral = false;
                 $at += 2;
-            } elseif ($quote === '`') {
+            } elseif ($isInLiteral) {
                 $step = $char === '\\' ? 2 : 1;
-                $quote = $char === '`' ? '' : '`';
+                $isInLiteral = $char !== '`';
 
                 self::blank($masked, $at, $step);
 
                 $at += $step;
             } else {
-                [$quote, $braces] = self::bracesAfter($char, $braces);
+                [$isInLiteral, $braces] = self::bracesAfter($char, $braces);
                 $at++;
             }
         }
@@ -335,17 +352,18 @@ final class FrontendNameText
     }
 
     /**
-     * Tracks the braces of a template literal's ${...}: the literal goes on when its closing brace comes.
+     * Tracks the braces of a template literal's ${...}: whether the literal goes on, which it does when its closing
+     * brace comes, and the braces still open.
      *
      * @param  string  $char
      * @param  list<int>  $braces
-     * @return array{string, list<int>}
+     * @return array{bool, list<int>}
      */
     private static function bracesAfter(string $char, array $braces): array
     {
         if ($braces === []) {
             return [
-                '',
+                false,
                 $braces,
             ];
         }
@@ -362,13 +380,13 @@ final class FrontendNameText
             array_pop($braces);
 
             return [
-                '`',
+                true,
                 $braces,
             ];
         }
 
         return [
-            '',
+            false,
             $braces,
         ];
     }

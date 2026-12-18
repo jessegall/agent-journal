@@ -63,6 +63,7 @@ final class DockProcessOfChatTest extends EngineTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
 
         $olderChatId = $this->dockChat();
         $newerChatId = $this->dockChat();
@@ -104,6 +105,7 @@ final class DockProcessOfChatTest extends EngineTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
 
         $chatId = $this->workingChat();
 
@@ -116,7 +118,7 @@ final class DockProcessOfChatTest extends EngineTestCase
 
     public function test_a_command_of_a_chat_run_is_marked_with_its_program_and_opens_running_with_its_command(): void
     {
-        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn('');
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
 
         $chatId = $this->workingChat();
 
@@ -125,15 +127,15 @@ final class DockProcessOfChatTest extends EngineTestCase
         $mark = $this->processMarkIn($chatId);
         $dialog = $this->dialogOf($mark);
 
-        $this->assertSame('make', $mark->preview);
+        $this->assertSame('make', $mark->preview->get());
         $this->assertSame('make', $dialog->content->get()->command);
         $this->assertTrue($dialog->isRunning);
-        $this->assertSame(ProcessOutcome::Running->label(), $dialog->status);
+        $this->assertSame(ProcessOutcome::Running->label(), $dialog->status->get());
     }
 
     public function test_a_finished_command_settles_on_its_outcome_by_its_exit_code(): void
     {
-        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn('');
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
 
         $outcomes = [
             ProcessOutcome::Finished->label() => FinishProcessData::from(['output' => 'done']),
@@ -150,8 +152,8 @@ final class DockProcessOfChatTest extends EngineTestCase
             $dialog = $this->dialogOf($this->processMarkIn($chatId));
 
             $this->assertFalse($dialog->isRunning);
-            $this->assertSame($label, $dialog->status);
-            $this->assertSame($data->output, $dialog->content->get()->output);
+            $this->assertSame($label, $dialog->status->get());
+            $this->assertSame($data->output->get(), $dialog->content->get()->output->get());
         }
     }
 

@@ -63,7 +63,7 @@ final class RecordHookCallTest extends EngineTestCase
         $runId = $this->startRun();
         $payload = ['tool_input' => ['token' => 'ghp_sample']];
         $call = new HookCall('PreToolUse', 'mcp__journal__integrations_create', $payload, ToolType::Journal, shellCall: None::create(), toolSummary: Some::create('Connect ghp_sample'));
-        $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, new HookResponse(HookDecision::Deny, '', Some::create('The token ghp_sample is wrong'))));
+        $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, new HookResponse(HookDecision::Deny, Some::create('The token ghp_sample is wrong'))));
 
         $this->assertSame([], $kept->payload);
         $this->assertTrue($kept->detail->isEmpty());

@@ -95,11 +95,7 @@ final class Link extends RootModel
     #[Override]
     public function asResource(): LinkResource
     {
-        return LinkResource::from([
-            'id' => $this->id,
-            'source' => $this->source()->toText(),
-            'target' => $this->target()->toText(),
-        ]);
+        return LinkResource::from($this);
     }
 
     /**

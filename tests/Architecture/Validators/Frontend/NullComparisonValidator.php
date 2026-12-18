@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use App\Engine\Options\Option;
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -69,7 +70,7 @@ final readonly class NullComparisonValidator extends CodeValidator
             $file->path,
         ];
 
-        $types = new ScriptTypeReader(static fn (string $module): string => ParsedFile::textOf($project.$module));
+        $types = new ScriptTypeReader(static fn (string $module): Option => Option::fromText(ParsedFile::textOf($project.$module)));
         $findings = [];
 
         foreach (new NullComparisonReader($types)->comparisonsIn(new VueFile($path, $file->code)) as $comparison) {

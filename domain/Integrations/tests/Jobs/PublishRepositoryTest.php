@@ -64,7 +64,7 @@ final class PublishRepositoryTest extends EngineTestCase
         $stored = $publication->fresh();
 
         $this->assertSame(RepositoryPublicationStatus::Failed, $stored->status);
-        $this->assertSame(RepositoryPublicationRefused::nameTaken(self::TAKEN_NAME)->getMessage(), $stored->note);
+        $this->assertSame(RepositoryPublicationRefused::nameTaken(self::TAKEN_NAME)->getMessage(), $stored->note->get());
         $this->assertSame([], $this->pushes());
         $this->assertTrue($this->domain(ProjectsApi::class)->findOrFail($project->id)->remoteAddress()->isEmpty());
     }
@@ -81,7 +81,7 @@ final class PublishRepositoryTest extends EngineTestCase
         $stored = $publication->fresh();
 
         $this->assertSame(RepositoryPublicationStatus::Failed, $stored->status);
-        $this->assertSame(__('integrations.publication.push_failed'), $stored->note);
+        $this->assertSame(__('integrations.publication.push_failed'), $stored->note->get());
         $this->assertSame(self::MADE_REPOSITORY, $stored->repository->get());
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Option;
 use App\Mcp\Contracts\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Data\IntegrationManifestData;
@@ -45,10 +46,11 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
     public function handle(Request $request, CurrentActor $current, IntegrationListReader $lists): Response
     {
         $operation = $request->string('operation')->toString();
-        $words = trim($request->string('words')->toString());
+        $typed = trim($request->string('words')->toString());
+        $words = Option::fromText($typed);
         $isSurplus = array_diff(array_keys($request->all()), self::ARGUMENTS) !== [];
 
-        if ($isSurplus || mb_strlen($words) > 100 || preg_match(self::OPERATION, $operation, $parts) !== 1) {
+        if ($isSurplus || mb_strlen($typed) > 100 || preg_match(self::OPERATION, $operation, $parts) !== 1) {
             return Response::error(IntegrationAccountRefused::unavailable()->getMessage());
         }
 

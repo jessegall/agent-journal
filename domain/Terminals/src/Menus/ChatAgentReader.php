@@ -69,12 +69,13 @@ final readonly class ChatAgentReader
     public function valuesOf(TerminalChat $chat): array
     {
         $selection = $this->selectionOf($this->agentOf($chat));
-        $skipFlag = $this->providers->of($selection->program)->skipFlagWhen($chat->skips_permissions);
+        $values = $selection->values();
 
-        return [
-            ...$selection->values(),
-            'skipFlag' => $skipFlag,
-        ];
+        foreach ($this->providers->of($selection->program)->skipFlagWhen($chat->skips_permissions) as $skipFlag) {
+            $values['skipFlag'] = $skipFlag;
+        }
+
+        return $values;
     }
 
     /**

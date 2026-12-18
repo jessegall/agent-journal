@@ -20,6 +20,11 @@ use Override;
 final class RecordedHookLog implements HookLog
 {
     /**
+     * The run every recorded hook call is played back under.
+     */
+    private const string RUN_ID = 'fake-run';
+
+    /**
      * @var list<DriverRunHookCallResource>
      */
     private array $released = [];
@@ -46,7 +51,17 @@ final class RecordedHookLog implements HookLog
             $id = "fake-{$call['number']}";
             $refusal = $this->refusalOf($call['event']);
 
-            $this->released[] = new DriverRunHookCallResource($id, $call['number'], $call['event'], $call['payload'], None::create(), ToolType::Other, None::create(), $refusal, None::create());
+            $this->released[] = DriverRunHookCallResource::from([
+                'id' => $id,
+                'driver_run_id' => self::RUN_ID,
+                'number' => $call['number'],
+                'event' => $call['event'],
+                'payload' => $call['payload'],
+                'created_at' => now(),
+                'updated_at' => now(),
+                'tool_type' => ToolType::Other,
+                'refusal' => $refusal,
+            ]);
         }
     }
 

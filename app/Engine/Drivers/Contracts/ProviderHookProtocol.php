@@ -44,11 +44,12 @@ interface ProviderHookProtocol
     public function nativeSubagentOf(array $payload): Option;
 
     /**
-     * What the hook script prints and exits with to give the program the answer.
+     * What the hook script prints and exits with to give the program the answer; a stream it prints nothing on is left
+     * out.
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response
-     * @return array{stdout: string, stderr: string, exitCode: int}
+     * @return array{stdout?: string, stderr?: string, exitCode: int}
      */
     public function replyOf(HookCall $call, HookResponse $response): array;
 

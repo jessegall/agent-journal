@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Container\Container;
 use Override;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -28,10 +30,10 @@ final class ScreenTextAccepter extends RefactorTool
     // ----------[ Steps ]----------
 
     /**
-     * @param  string  $listPath
      * @param  list<string>  $folders  absolute folders to read, the validator's own when none are given
+     * @param  Option<string>  $listPath  the list of reviewed texts to write; none for the project's own
      */
-    public function __construct(private readonly string $listPath = '', private readonly array $folders = []) {}
+    public function __construct(private readonly array $folders = [], private readonly Option $listPath = new None()) {}
 
     /**
      * {@inheritDoc}
@@ -52,7 +54,8 @@ final class ScreenTextAccepter extends RefactorTool
     {
         $validator = new ScreenTextValidator();
         $folders = $this->folders === [] ? $validator->paths() : $this->folders;
-        $path = Option::fromText($this->listPath)->isEmpty() ? dirname(__DIR__, 5).'/'.self::LIST : $this->listPath;
+        $projectList = dirname(__DIR__, 5).'/'.self::LIST;
+        $path = $this->listPath->getOrElse($projectList);
         $lines = ScreenTextValidator::reviewLines(CodeValidatorRegistry::findingsInFolders($validator, $folders));
 
         $tree->textFile($path)->rewriteText(implode("\n", $lines)."\n");
@@ -137,8 +140,9 @@ final class ScreenTextAccepter extends RefactorTool
             {
                 $listPath = $this->folder.'/reviewed-texts.txt';
                 $tree = new CodebaseTree([]);
+                $tool = new ScreenTextAccepter([$this->folder], new Some($listPath));
 
-                new ScreenTextAccepter($listPath, [$this->folder])->run($tree, new Committer(false), new Container());
+                $tool->run($tree, new Committer(false), new Container());
 
                 $reviewed = explode("\n", trim($tree->textFile($listPath)->committedCode()));
 

@@ -16,7 +16,7 @@ use Override;
 enum UnusedFilesFilter: string implements ListFilter
 {
     use ComparesSelf;
-    case All = '';
+    case All = 'all';
     case Lost = 'lost';
     case Remakeable = 'remakeable';
     case Unrecognised = 'unrecognised';

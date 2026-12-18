@@ -93,7 +93,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         }
 
         foreach ($children as $child) {
-            $under = $targets[$child->under] ?? $root;
+            $under = $child->parentIn($targets)->getOrElse($root);
 
             $values[$child->parameterName()] = $child->childIn($command, self::rootFor($command, $child, $under));
         }

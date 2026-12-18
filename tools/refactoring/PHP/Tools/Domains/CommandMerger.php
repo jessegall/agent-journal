@@ -63,7 +63,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
             $merges[ltrim($fields[0], '\\')] = [
                 'replacement' => ltrim($replacement, '\\'),
                 'template' => $template->isEmpty() ? [] : array_map(trim(...), explode(',', $template->get())),
-                'imports' => array_values(array_filter(array_map(trim(...), explode(',', $fields[3] ?? '')))),
+                'imports' => Option::fromArraysText($fields, 3)->map(self::importsIn(...))->getOrElse([]),
             ];
         }
 
@@ -72,6 +72,19 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         }
 
         return new self($merges);
+    }
+
+    /**
+     * The classes a line's imports field names, separated by commas.
+     *
+     * @param  string  $field
+     * @return list<string>
+     */
+    private static function importsIn(string $field): array
+    {
+        $imports = array_map(trim(...), explode(',', $field));
+
+        return array_values(array_filter($imports));
     }
 
     /**
@@ -259,11 +272,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         $types = [];
 
         foreach ($union->types as $type) {
-            $retired = $type instanceof Name ? CodebaseTree::resolvedNameOf($type) : '';
-
-            $short = isset($this->merges[$retired])
-                ? ClassNameText::shortName($this->merges[$retired]['replacement'])
-                : null;
+            $short = $type instanceof Name ? $this->replacementShortNameOf($type) : null;
 
             $key = $short ?? 'node'.spl_object_id($type);
 
@@ -279,6 +288,20 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         }
 
         $union->types = $kept;
+    }
+
+    /**
+     * The short name of the command that replaces the type when it names a retired one; null for any other type.
+     */
+    private function replacementShortNameOf(Name $type): string|null
+    {
+        $retired = CodebaseTree::resolvedNameOf($type);
+
+        if (isset($this->merges[$retired])) {
+            return ClassNameText::shortName($this->merges[$retired]['replacement']);
+        }
+
+        return null;
     }
 
     /**
@@ -406,8 +429,8 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
      */
     private function argumentValues(Expr\New_ $call): array
     {
-        $class = $call->class instanceof Name ? CodebaseTree::resolvedNameOf($call->class) : '';
-        $parameters = self::constructorOf($class)?->getParameters() ?? [];
+        $constructor = $call->class instanceof Name ? self::constructorOf(CodebaseTree::resolvedNameOf($call->class)) : null;
+        $parameters = $constructor?->getParameters() ?? [];
         $values = [];
 
         foreach ($parameters as $parameter) {

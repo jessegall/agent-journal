@@ -218,13 +218,12 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function toReaderLine(array $numbers): ReaderLineData
     {
-        $replyKey = $this->replies_to_comment_id->getOrElse('');
-        $replied = Option::fromArraysValue($numbers, $replyKey);
-        $replies = $replied->map(self::repliesNote(...))->getOrElse('');
+        $replied = $this->replies_to_comment_id->flatMap(Option::fromArraysValue($numbers, ?));
+        $note = $replied->map($this->replyNote(...))->getOrCall($this->note(...));
 
         return ReaderLineData::from([
             'text' => $this->text,
-            'note' => __('comments.to_reader_line.note', ['number' => $this->number, 'replies' => $replies]),
+            'note' => $note,
         ]);
     }
 
@@ -315,11 +314,19 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The part of a reader line that names the comment answered.
+     * The note of a reader line that names the comment and the comment it answers.
      */
-    private static function repliesNote(int $number): string
+    private function replyNote(int $repliedNumber): string
     {
-        return __('comments.replies_note', ['number' => $number]);
+        return __('comments.to_reader_line.reply_note', ['number' => $this->number, 'replied' => $repliedNumber]);
+    }
+
+    /**
+     * The note of a reader line that names the comment.
+     */
+    private function note(): string
+    {
+        return __('comments.to_reader_line.note', ['number' => $this->number]);
     }
 
     /**

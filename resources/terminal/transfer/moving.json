@@ -12,8 +12,8 @@
             "type": "progress",
             "key": "moving",
             "label": "This can take a minute.",
-            "done": "",
-            "total": "",
+            "done": 0,
+            "total": null,
             "showsPercent": true,
             "started": "{state.started}"
         },

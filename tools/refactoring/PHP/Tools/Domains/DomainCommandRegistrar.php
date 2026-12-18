@@ -62,7 +62,11 @@ final class DomainCommandRegistrar extends RefactorTool
      */
     private static function pointAtCommand(TreeFile $file, ClassConstFetch $fetch): void
     {
-        $handler = $fetch->class instanceof Name ? $fetch->class->getAttribute('resolvedName', $fetch->class)->toString() : '';
+        if (! $fetch->class instanceof Name) {
+            return;
+        }
+
+        $handler = $fetch->class->getAttribute('resolvedName', $fetch->class)->toString();
 
         if (! str_ends_with($handler, 'Handler')) {
             return;

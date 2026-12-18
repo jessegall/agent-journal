@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
-use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -18,6 +17,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\StandaloneTernaryValidator;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\NamedLocationList;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -42,17 +42,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $names = [];
-
-        foreach ($arguments as $line) {
-            [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
-
-            if (Option::fromText($name)->isDefined()) {
-                $names[$location] = $name;
-            }
-        }
-
-        return new self($names);
+        return new self(NamedLocationList::fromLines($arguments)->names);
     }
 
     /**

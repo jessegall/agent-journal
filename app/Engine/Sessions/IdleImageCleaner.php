@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\ProgramImage;
@@ -77,7 +78,7 @@ final readonly class IdleImageCleaner
     {
         $isInContainer = array_any(
             $this->docker->containers(),
-            static fn (ContainerSummary $container): bool => $container->imageId === $digest,
+            static fn (ContainerSummary $container): bool => $container->imageId->isSameAs(new Some($digest)),
         );
 
         return $isInContainer

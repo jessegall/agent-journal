@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Data\Validation;
 
-use App\Engine\Options\None;
-use App\Engine\Options\Some;
+use App\Engine\Options\Option;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\DataCollection;
@@ -81,7 +80,7 @@ final readonly class DataValidator
 
         foreach ($this->config->getDataClass($data::class)->properties as $property) {
             $value = $data->{$property->name};
-            $isLeftOut = $value instanceof Optional || $value instanceof None;
+            $isLeftOut = $value instanceof Optional || ($value instanceof Option && $value->isEmpty());
 
             if (! $isLeftOut) {
                 $values[$property->inputMappedName ?? $property->name] = $this->plainValueOf($value);
@@ -98,7 +97,7 @@ final readonly class DataValidator
     {
         return match (true) {
             $value instanceof Data, $value instanceof Dto => $this->valuesOf($value),
-            $value instanceof Some => $this->plainValueOf($value->get()),
+            $value instanceof Option => $this->plainValueOf($value->get()),
             $value instanceof DataCollection => array_map($this->plainValueOf(...), $value->items()),
             is_array($value) => array_map($this->plainValueOf(...), $value),
             default => $value,

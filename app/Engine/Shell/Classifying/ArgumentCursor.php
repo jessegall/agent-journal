@@ -30,9 +30,11 @@ final class ArgumentCursor
     }
 
     /**
-     * The text of the argument at the cursor, or nothing when it is missing or only known when the line runs.
+     * The text of the argument at the cursor; none when it is missing or only known when the line runs.
+     *
+     * @return Option<string>
      */
-    public function text(): string
+    public function text(): Option
     {
         return $this->textAt($this->position);
     }
@@ -42,7 +44,7 @@ final class ArgumentCursor
      */
     public function hasText(): bool
     {
-        return Option::fromValue($this->arguments[$this->position] ?? null)->flatMap(self::literalOf(...))->isDefined();
+        return $this->text()->isDefined();
     }
 
     /**
@@ -50,7 +52,7 @@ final class ArgumentCursor
      */
     public function isAt(string ...$texts): bool
     {
-        return in_array($this->text(), $texts, true);
+        return $this->isTextAt($this->position, $texts);
     }
 
     /**
@@ -58,9 +60,7 @@ final class ArgumentCursor
      */
     public function isAtOption(): bool
     {
-        $text = $this->text();
-
-        return $text !== '-' && str_starts_with($text, '-');
+        return $this->text()->filter(self::isOptionText(...))->isDefined();
     }
 
     /**
@@ -91,7 +91,7 @@ final class ArgumentCursor
     public function takeUntil(string ...$texts): Option
     {
         for ($index = $this->position + 1; $index < count($this->arguments); $index++) {
-            if (in_array($this->textAt($index), $texts, true)) {
+            if ($this->isTextAt($index, $texts)) {
                 $taken = array_slice($this->arguments, $this->position + 1, $index - $this->position - 1);
 
                 $this->position = $index;
@@ -104,11 +104,36 @@ final class ArgumentCursor
     }
 
     /**
-     * The text of the argument at an index, or nothing.
+     * The text of the argument at an index; none when it is missing or only known when the line runs.
+     *
+     * @param  int  $index
+     * @return Option<string>
      */
-    private function textAt(int $index): string
+    private function textAt(int $index): Option
     {
-        return Option::fromValue($this->arguments[$index] ?? null)->flatMap(self::literalOf(...))->getOrElse('');
+        return Option::fromValue($this->arguments[$index] ?? null)->flatMap(self::literalOf(...));
+    }
+
+    /**
+     * Whether the argument at an index is one of these texts.
+     *
+     * @param  int  $index
+     * @param  array<string>  $texts
+     * @return bool
+     */
+    private function isTextAt(int $index, array $texts): bool
+    {
+        $found = $this->textAt($index)->filter(in_array(?, $texts, true));
+
+        return $found->isDefined();
+    }
+
+    /**
+     * Whether a text is written as an option: it starts with - and is not - alone.
+     */
+    private static function isOptionText(string $text): bool
+    {
+        return $text !== '-' && str_starts_with($text, '-');
     }
 
     /**

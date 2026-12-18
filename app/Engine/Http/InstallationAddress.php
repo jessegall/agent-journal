@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Http;
 
 use App\Engine\Http\Exceptions\InstallationAddressRefused;
+use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Config;
 use Override;
 
@@ -67,10 +68,10 @@ final readonly class InstallationAddress implements Contracts\InstallationAddres
      */
     private function hasNothingElse(array $parts): bool
     {
-        $path = $parts['path'] ?? '';
+        $extraPath = Option::fromArraysText($parts, 'path')->filter(static fn (mixed $path): bool => $path !== '/');
         $hasNoExtras = ! isset($parts['user']) && ! isset($parts['pass']) && ! isset($parts['query']) && ! isset($parts['fragment']);
 
-        return $hasNoExtras && in_array($path, ['', '/'], true);
+        return $hasNoExtras && $extraPath->isEmpty();
     }
 
     /**

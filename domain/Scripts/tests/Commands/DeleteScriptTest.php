@@ -64,7 +64,7 @@ final class DeleteScriptTest extends EngineTestCase
         $this->dispatch(new DeleteScriptCommand($first->id));
 
         $this->assertDatabaseHas('script_store_values', [
-            'script_id' => '',
+            'script_id' => null,
             'name' => 'reviews',
             'value' => '{"value":4}',
         ]);

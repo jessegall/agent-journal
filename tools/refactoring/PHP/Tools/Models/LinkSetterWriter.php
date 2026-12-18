@@ -107,16 +107,18 @@ final class LinkSetterWriter extends RefactorTool
      */
     private function rewriteClass(CodebaseTree $tree, TreeFile $file, Class_ $class, array $setters): void
     {
-        $name = $class->namespacedName?->toString() ?? '';
+        foreach (Option::fromValue($class->namespacedName) as $fullName) {
+            $name = $fullName->toString();
 
-        foreach ($class->getMethods() as $method) {
-            foreach (LinkSetterValidator::writesIn($method, $name) as [$assign, $target]) {
-                $column = LinkSetterValidator::columnOf($assign);
-                $setter = $setters[$target][$column] ?? null;
-                $statement = $assign->getAttribute('parent');
+            foreach ($class->getMethods() as $method) {
+                foreach (LinkSetterValidator::writesIn($method, $name) as [$assign, $target]) {
+                    $column = LinkSetterValidator::columnOf($assign);
+                    $setter = $setters[$target][$column] ?? null;
+                    $statement = $assign->getAttribute('parent');
 
-                if ($setter !== null && $statement instanceof Expression) {
-                    $this->rewriteWrite($tree, $file, $class, $statement, $assign, $setter, $target);
+                    if ($setter !== null && $statement instanceof Expression) {
+                        $this->rewriteWrite($tree, $file, $class, $statement, $assign, $setter, $target);
+                    }
                 }
             }
         }

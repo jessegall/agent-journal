@@ -152,7 +152,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
             {
                 $tool = RenameMember::fromArguments([
                     '# a comment',
-                    '',
+                    '    ',
                     'constant App\Task OPEN STARTED',
                     'with=\App\Plan,App\Phase',
                 ]);

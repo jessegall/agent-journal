@@ -45,7 +45,6 @@ final class StreamJsonRequest
 
         return [
             'type' => 'user',
-            'session_id' => '',
             'parent_tool_use_id' => null,
             'message' => $message,
         ];

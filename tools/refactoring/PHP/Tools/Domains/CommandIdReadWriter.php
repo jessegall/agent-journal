@@ -65,9 +65,14 @@ final class CommandIdReadWriter extends RefactorTool
         foreach ($tree->files('Handles') as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
                 $command = CommandIdReadValidator::handledCommandOf($class);
-                $properties = array_flip($bound[$command ?? ''] ?? []);
 
-                if ($command !== null && $properties !== [] && self::rewriteHandler($class, $command, $properties)) {
+                if ($command === null) {
+                    continue;
+                }
+
+                $properties = array_flip($bound[$command] ?? []);
+
+                if ($properties !== [] && self::rewriteHandler($class, $command, $properties)) {
                     $file->markChanged();
                 }
             }

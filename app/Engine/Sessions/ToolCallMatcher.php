@@ -45,11 +45,11 @@ final readonly class ToolCallMatcher
      */
     public function finishOf(DriverRunHookCall $request): Option
     {
-        $toolName = $request->tool_name->getOrElse('');
-
-        foreach ($request->driver_call_id as $driverCallId) {
-            if ($this->isPaired($toolName, $driverCallId)) {
-                return new Some($this->finishesOf($toolName, $driverCallId)[0]);
+        foreach ($request->tool_name as $toolName) {
+            foreach ($request->driver_call_id as $driverCallId) {
+                if ($this->isPaired($toolName, $driverCallId)) {
+                    return new Some($this->finishesOf($toolName, $driverCallId)[0]);
+                }
             }
         }
 

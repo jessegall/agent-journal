@@ -421,7 +421,7 @@ final class Account extends RootModel
     #[Scope]
     protected function heldFor(Builder $query, AccountProvider $provider): void
     {
-        $query->whereNull('actor_id')->where('provider', $provider->key());
+        $query->held()->where('provider', $provider->key());
     }
 
     /**

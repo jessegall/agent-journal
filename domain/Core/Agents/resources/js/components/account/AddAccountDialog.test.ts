@@ -71,11 +71,14 @@ const dialog = {
 
 const waitingLogin = {
     id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
+    actorId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
     provider: "codex" as const,
     status: "waiting" as const,
     challengeUrl: "https://auth.openai.com/codex/device",
     challengeCode: "FAKE-CODE1",
     failure: null,
+    createdAt: "2026-12-18T09:00:00Z",
+    updatedAt: "2026-12-18T09:00:00Z",
 };
 
 async function chooseSignIn(index: number): Promise<void> {

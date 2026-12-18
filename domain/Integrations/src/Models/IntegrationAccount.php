@@ -455,10 +455,21 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $values = [
             'number' => $this->number,
             'service' => $this->service_name,
-            'login' => $this->login->getOrElse(''),
         ];
 
-        return trim(__('integrations.account.title', $values));
+        foreach ($this->login as $login) {
+            return __('integrations.account.title_with_login', [...$values, 'login' => $login]);
+        }
+
+        return __('integrations.account.title', $values);
+    }
+
+    /**
+     * The login the account is signed in with at its service; refused for an account that is not connected yet.
+     */
+    public function connectedLogin(): string
+    {
+        return $this->login->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
     }
 
     /**
@@ -618,7 +629,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     public function assertOwnIdentity(IntegrationIdentity $identity): void
     {
         if (! $this->remote_id->isSameAs(Option::fromText($identity->remoteId))) {
-            throw IntegrationAccountRefused::otherIdentity($this->service_name, $this->login->getOrElse(''));
+            throw IntegrationAccountRefused::otherIdentity($this->service_name, $this->connectedLogin());
         }
     }
 

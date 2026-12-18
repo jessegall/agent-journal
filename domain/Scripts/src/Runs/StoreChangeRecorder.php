@@ -101,10 +101,13 @@ final class StoreChangeRecorder
     }
 
     /**
-     * The key a store is kept under: its script, its actor and its name, empty where the store is shared.
+     * The key a store is kept under: its script and its actor where it has them, and its name.
      */
     private static function keyOf(StoreNode $store, string $scriptId, Actor $actor): string
     {
-        return implode("\n", [$store->scriptIdFor($scriptId), $store->actorIdFor($actor), $store->name]);
+        $storeScriptId = $store->scriptIdFor($scriptId);
+        $actorId = $store->actorIdFor($actor);
+
+        return implode("\n", [...$storeScriptId, ...$actorId, $store->name]);
     }
 }

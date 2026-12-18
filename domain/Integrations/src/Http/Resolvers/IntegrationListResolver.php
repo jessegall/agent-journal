@@ -50,13 +50,13 @@ final readonly class IntegrationListResolver implements PageResolver
         $offered = $service->get();
         $tool = $offered->tool($key);
         $accountHref = route('integrations.show', $account->id);
-        $back = ReaderLineData::linkingTo($offered->name, $account->login->getOrElse(''), $accountHref);
+        $back = ReaderLineData::linkingTo($offered->name, $account->connectedLogin(), $accountHref);
 
         $reader = RecordReaderData::titled($tool->label())->withIcon($offered->icon())
             ->withSection(__('integrations.lists.account'), [$back]);
 
         try {
-            $items = $this->lists->itemsOf($account, $tool, '');
+            $items = $this->lists->itemsOf($account, $tool);
         } catch (IntegrationAccountRefused $refusal) {
             return $reader->withFact($refusal->getMessage());
         }

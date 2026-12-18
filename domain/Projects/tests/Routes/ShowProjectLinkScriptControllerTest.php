@@ -92,7 +92,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $commit = $this->releaseIn($home);
 
-        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test', "file://{$home}/repository"));
+        $linkAddress = $journal->address().'/link';
+
+        File::put("{$home}/link.sh", $this->scriptFor($linkAddress, 'http://journal.test', "file://{$home}/repository"));
 
         $result = Process::path($folder)
             ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
@@ -141,7 +143,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
         $commit = $this->releaseIn($home);
-        $script = $this->scriptFor($journal->address('/link'), 'http://journal.test', "file://{$home}/repository", $commit);
+        $linkAddress = $journal->address().'/link';
+
+        $script = $this->scriptFor($linkAddress, 'http://journal.test', "file://{$home}/repository", $commit);
 
         File::put("{$home}/link.sh", $script);
 
@@ -175,7 +179,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
 
-        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test'));
+        $linkAddress = $journal->address().'/link';
+
+        File::put("{$home}/link.sh", $this->scriptFor($linkAddress, 'http://journal.test'));
 
         $result = Process::path($folder)
             ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
@@ -201,7 +207,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'LINK_OUTCOME' => 'refused']);
 
-        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test'));
+        $linkAddress = $journal->address().'/link';
+
+        File::put("{$home}/link.sh", $this->scriptFor($linkAddress, 'http://journal.test'));
 
         $result = Process::path($folder)
             ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
@@ -387,7 +395,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     {
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
-        $script = $this->scriptFor($journal->address('/link'), 'http://journal.test');
+        $linkAddress = $journal->address().'/link';
+
+        $script = $this->scriptFor($linkAddress, 'http://journal.test');
 
         File::put("{$home}/link.sh", $script);
 

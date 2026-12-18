@@ -42,7 +42,7 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
 
     public function test_every_hook_of_an_agent_runs_the_handlers_that_wait_for_it(): void
@@ -64,11 +64,11 @@ final class ScriptHooksStateTest extends EngineTestCase
         foreach ($programHooks as $hookType) {
             $callCall = new HookCall($hookType->value, 'Bash', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
             $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $callCall));
-            $given .= $response->context.$response->reason->getOrElse('');
+            $given .= $response->context->getOrElse('').$response->reason->getOrElse('');
         }
 
         $nextCall = new HookCall(HookType::ToolRequested->value, 'Bash', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
-        $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context;
+        $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context->getOrElse('');
 
         foreach ($programHooks as $hookType) {
             $this->assertStringContainsString($hookType->name, $given, $hookType->name);

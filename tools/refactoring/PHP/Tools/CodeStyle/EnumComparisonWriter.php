@@ -220,7 +220,11 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
      */
     private static function isEnumOfTree(CodebaseTree $tree, ClassConstFetch $case): bool
     {
-        $class = $case->class instanceof Name ? CodebaseTree::resolvedNameOf($case->class) : '';
+        if (! $case->class instanceof Name) {
+            return false;
+        }
+
+        $class = CodebaseTree::resolvedNameOf($case->class);
 
         return $tree->classDeclaration($class) instanceof Enum_;
     }

@@ -120,8 +120,12 @@ final class RelationScopeWriter extends RefactorTool
      */
     private static function replaceCondition(CodebaseTree $tree, TreeFile $file, array $relation, MethodCall $condition): void
     {
+        if (! $condition->name instanceof Identifier) {
+            return;
+        }
+
         $related = $relation['related'];
-        $conditionName = $condition->name instanceof Identifier ? $condition->name->toString() : '';
+        $conditionName = $condition->name->toString();
         $isWhere = $conditionName === 'where' || $conditionName === 'whereNotNull';
         $scope = $isWhere ? RelationConditionReader::scopeOf($condition, $relation['method']) : null;
         $model = $tree->classDeclaration($related);

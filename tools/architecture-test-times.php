@@ -7,7 +7,13 @@ declare(strict_types=1);
  *   php tools/architecture-test-times.php <log> [<log>...]
  */
 
-$log = $argv[1] ?? '';
+if (! isset($argv[1])) {
+    fwrite(STDERR, "Usage: php tools/architecture-test-times.php <log> [<count>]\n");
+
+    exit(1);
+}
+
+$log = $argv[1];
 $count = (int) ($argv[2] ?? 10);
 $cases = [];
 

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\ScreenProvider;
 use App\Http\Screens\CoreScreenProvider;
+use InvalidArgumentException;
 use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -159,7 +163,8 @@ final class PageRouteMover extends RefactorTool
     {
         [$address, $page] = $calls['page'];
 
-        $pageName = self::classNamed($page->value);
+        $notNamed = new InvalidArgumentException('A page route names its page as X::class.');
+        $pageName = self::classNamed($page->value)->getOrThrow($notNamed);
         $file = $tree->declaringFileOf($pageName);
         $class = $file->nodesOf(Class_::class)[0];
 
@@ -212,10 +217,12 @@ final class PageRouteMover extends RefactorTool
         foreach ($values as $value) {
             if ($value instanceof String_) {
                 $items[] = new ArrayItem(new String_($value->value));
-            } else {
-                $file->import(self::classNamed($value));
+            }
 
-                $items[] = new ArrayItem(self::classConstant(self::classNamed($value)));
+            foreach (self::classNamed($value) as $class) {
+                $file->import($class);
+
+                $items[] = new ArrayItem(self::classConstant($class));
             }
         }
 
@@ -267,7 +274,8 @@ final class PageRouteMover extends RefactorTool
         $listed = [];
 
         foreach ($return->expr->items as $item) {
-            $isMoved = in_array(self::classNamed($item->value), $pages, true);
+            $named = self::classNamed($item->value);
+            $isMoved = $named->isDefined() && in_array($named->get(), $pages, true);
 
             if (! $isMoved) {
                 $listed[] = $item;
@@ -312,15 +320,20 @@ final class PageRouteMover extends RefactorTool
     }
 
     /**
-     * The full name of the class a X::class or a X::ROUTE names.
+     * The full name of the class a X::class or a X::ROUTE names; none for any other expression.
+     *
+     * @param  Expr  $expression
+     * @return Option<string>
      */
-    private static function classNamed(Expr $expression): string
+    private static function classNamed(Expr $expression): Option
     {
         if (! $expression instanceof ClassConstFetch || ! $expression->class instanceof Name) {
-            return '';
+            return new None();
         }
 
-        return CodebaseTree::resolvedNameOf($expression->class);
+        $name = CodebaseTree::resolvedNameOf($expression->class);
+
+        return new Some($name);
     }
 
     /**

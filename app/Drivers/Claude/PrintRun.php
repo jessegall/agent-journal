@@ -48,12 +48,12 @@ final class PrintRun extends OneShotRun
         $response = implode("\n", $lines);
 
         if (Option::fromText($response)->isEmpty()) {
-            $this->deliver(DriverOutputType::TurnFailed, '');
+            $this->deliver(DriverOutputType::TurnFailed);
 
             return;
         }
 
-        $this->deliver(DriverOutputType::Text, $response);
-        $this->deliver(DriverOutputType::TurnCompleted, $response);
+        $this->deliver(DriverOutputType::Text, new Some($response));
+        $this->deliver(DriverOutputType::TurnCompleted, new Some($response));
     }
 }

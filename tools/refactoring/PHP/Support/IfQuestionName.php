@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -12,14 +15,14 @@ use PhpParser\Node\Name;
 
 final class IfQuestionName
 {
-    /** @return array{name: string, negated: bool} */
+    /** @return array{name: Option<string>, negated: bool} */
     public static function for(Expr $condition): array
     {
         $numericInput = self::invalidNumericInput($condition);
 
         if ($numericInput !== null) {
             return [
-                'name' => 'isValid'.ucfirst($numericInput),
+                'name' => new Some('isValid'.ucfirst($numericInput)),
                 'negated' => true,
             ];
         }
@@ -34,93 +37,122 @@ final class IfQuestionName
     }
 
     /**
+     * The name of the question the condition asks; none for a condition the tool cannot name.
+     *
      * @param  Expr  $condition
-     * @return string
+     * @return Option<string>
      */
-    private static function suggest(Expr $condition): string
+    private static function suggest(Expr $condition): Option
     {
         return match (true) {
-            $condition instanceof Expr\FuncCall && $condition->name instanceof Name => self::functionName($condition),
-            $condition instanceof Expr\Instanceof_ && $condition->class instanceof Name => 'is'.$condition->class->getLast(),
-            $condition instanceof Expr\PropertyFetch && $condition->name instanceof Identifier => self::propertyName($condition->name->name),
-            $condition instanceof Expr\Isset_ && count($condition->vars) === 1 => 'has'.self::subject($condition->vars[0]),
-            $condition instanceof Expr\Empty_ => 'is'.self::subject($condition->expr).'Empty',
+            $condition instanceof Expr\FuncCall && $condition->name instanceof Name => self::functionName($condition, $condition->name),
+            $condition instanceof Expr\Instanceof_ && $condition->class instanceof Name => new Some('is'.$condition->class->getLast()),
+            $condition instanceof Expr\PropertyFetch && $condition->name instanceof Identifier => new Some(self::propertyName($condition->name->name)),
+            $condition instanceof Expr\Isset_ && count($condition->vars) === 1 => new Some('has'.self::subject($condition->vars[0])),
+            $condition instanceof Expr\Empty_ => new Some('is'.self::subject($condition->expr).'Empty'),
             $condition instanceof Expr\BinaryOp => self::comparisonName($condition),
-            default => '',
+            default => new None(),
         };
     }
 
     /**
+     * The name of a question a known function asks, with the subject of its first argument when it has one; none for
+     * any other function.
+     *
      * @param  Expr\FuncCall  $call
-     * @return string
+     * @param  Name  $function
+     * @return Option<string>
      */
-    private static function functionName(Expr\FuncCall $call): string
+    private static function functionName(Expr\FuncCall $call, Name $function): Option
     {
+        $words = self::functionWordsOf($function->getLast());
+
+        if ($words === []) {
+            return new None();
+        }
+
         $argument = $call->args[0] ?? null;
         $value = $argument instanceof Arg ? $argument->value : null;
-        $subject = $value === null ? '' : self::subject($value);
-        $function = $call->name instanceof Name ? $call->name->getLast() : '';
+        $subject = Option::fromValue($value)->map(self::subject(...));
 
+        $pieces = [
+            $words[0],
+            ...$subject,
+            ...array_slice($words, 1),
+        ];
+
+        return new Some(implode($pieces));
+    }
+
+    /**
+     * The words a known function's question starts and ends with, around its subject; none for any other function.
+     *
+     * @return list<string>
+     */
+    private static function functionWordsOf(string $function): array
+    {
         return match ($function) {
-            'is_array' => 'is'.$subject.'Array',
-            'is_bool' => 'is'.$subject.'Boolean',
-            'is_int' => 'is'.$subject.'Integer',
-            'is_string' => 'is'.$subject.'Text',
-            'is_float', 'is_numeric' => 'is'.$subject.'Numeric',
-            'is_resource' => 'is'.$subject.'Resource',
-            'is_object' => 'is'.$subject.'Object',
-            'is_callable' => 'is'.$subject.'Callable',
-            'is_file' => 'is'.$subject.'File',
-            'is_dir' => 'is'.$subject.'Folder',
-            'file_exists' => 'has'.$subject.'File',
-            'is_writable' => 'is'.$subject.'Writable',
-            'is_readable' => 'is'.$subject.'Readable',
-            'is_link' => 'is'.$subject.'Link',
-            'str_starts_with' => 'has'.$subject.'Prefix',
-            'str_ends_with' => 'has'.$subject.'Suffix',
-            'str_contains' => 'has'.$subject.'Substring',
-            'preg_match' => 'matches'.$subject.'Pattern',
-            'array_key_exists' => 'has'.$subject.'Key',
-            'in_array' => 'contains'.$subject,
-            'ctype_digit' => 'is'.$subject.'Numeric',
-            default => '',
+            'is_array' => ['is', 'Array'],
+            'is_bool' => ['is', 'Boolean'],
+            'is_int' => ['is', 'Integer'],
+            'is_string' => ['is', 'Text'],
+            'is_float', 'is_numeric' => ['is', 'Numeric'],
+            'is_resource' => ['is', 'Resource'],
+            'is_object' => ['is', 'Object'],
+            'is_callable' => ['is', 'Callable'],
+            'is_file' => ['is', 'File'],
+            'is_dir' => ['is', 'Folder'],
+            'file_exists' => ['has', 'File'],
+            'is_writable' => ['is', 'Writable'],
+            'is_readable' => ['is', 'Readable'],
+            'is_link' => ['is', 'Link'],
+            'str_starts_with' => ['has', 'Prefix'],
+            'str_ends_with' => ['has', 'Suffix'],
+            'str_contains' => ['has', 'Substring'],
+            'preg_match' => ['matches', 'Pattern'],
+            'array_key_exists' => ['has', 'Key'],
+            'in_array' => ['contains'],
+            'ctype_digit' => ['is', 'Numeric'],
+            default => [],
         };
     }
 
     /**
+     * The name of the question a comparison asks; none for a comparison the tool cannot name.
+     *
      * @param  Expr\BinaryOp  $condition
-     * @return string
+     * @return Option<string>
      */
-    private static function comparisonName(Expr\BinaryOp $condition): string
+    private static function comparisonName(Expr\BinaryOp $condition): Option
     {
         $subject = self::subject($condition->left);
         $other = self::subject($condition->right);
 
         if ($condition instanceof Expr\BinaryOp\Identical || $condition instanceof Expr\BinaryOp\Equal) {
-            return 'is'.$subject.'EqualTo'.$other;
+            return new Some('is'.$subject.'EqualTo'.$other);
         }
 
         if ($condition instanceof Expr\BinaryOp\NotIdentical || $condition instanceof Expr\BinaryOp\NotEqual) {
-            return 'is'.$subject.'DifferentFrom'.$other;
+            return new Some('is'.$subject.'DifferentFrom'.$other);
         }
 
         if ($condition instanceof Expr\BinaryOp\Greater || $condition instanceof Expr\BinaryOp\GreaterOrEqual) {
             if ($condition instanceof Expr\BinaryOp\Greater) {
-                return 'exceeds'.$other;
+                return new Some('exceeds'.$other);
             }
 
-            return 'is'.$subject.'AtLeast'.$other;
+            return new Some('is'.$subject.'AtLeast'.$other);
         }
 
         if ($condition instanceof Expr\BinaryOp\Smaller || $condition instanceof Expr\BinaryOp\SmallerOrEqual) {
             if ($condition instanceof Expr\BinaryOp\Smaller) {
-                return 'is'.$subject.'Below'.$other;
+                return new Some('is'.$subject.'Below'.$other);
             }
 
-            return 'is'.$subject.'AtMost'.$other;
+            return new Some('is'.$subject.'AtMost'.$other);
         }
 
-        return '';
+        return new None();
     }
 
     /**

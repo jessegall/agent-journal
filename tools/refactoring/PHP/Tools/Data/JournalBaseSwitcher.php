@@ -42,7 +42,11 @@ final class JournalBaseSwitcher extends RefactorTool
     {
         foreach ($tree->files('Spatie') as $file) {
             foreach (JournalBaseValidator::onSpatieBasesIn($file->statements) as [$class]) {
-                $spatie = $class->extends?->getAttribute('resolvedName', $class->extends)->toString() ?? '';
+                if ($class->extends === null) {
+                    continue;
+                }
+
+                $spatie = $class->extends->getAttribute('resolvedName', $class->extends)->toString();
                 $journal = JournalBaseValidator::BASES[$spatie];
 
                 $file->import($journal);

@@ -1,4 +1,5 @@
 import { SetupStepLayoutData, DialogPageData, PageComponentData, StepLineData, SetupHeaderData, Icon, PageActionData, CreationFormData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderLineData } from '../core';
+import { ProjectResource } from '../projects';
 export type AddGithubAccountsPage = {
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
@@ -98,7 +99,7 @@ copyLabel: string,
 copiedLabel: string,
 waitingLabel: string,
 expiresLabel: string,
-readonly command: string,
+readonly command: string | null,
 readonly expiresAt: string,
 };
 export type GithubCommandSetupPage = {
@@ -214,10 +215,22 @@ readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly provider: string,
-readonly serviceName: string,
 readonly status: IntegrationAccountStatus,
+readonly codeExpiresAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly connectCommand: string | null,
+readonly recipientName: string,
+readonly serviceName: string,
+readonly codeDigest: string | null,
 readonly login: string | null,
 readonly remoteId: string | null,
+readonly secretRef: string | null,
+readonly connectionHash: string | null,
+readonly readsHash: string | null,
+readonly imports: RepositoryImportResource[],
+readonly newestImports: RepositoryImportResource[],
+readonly waitingImports: RepositoryImportResource[],
 };
 export type IntegrationAccountStatus = 'waiting' | 'connected';
 export type IntegrationApprovePage = {
@@ -371,12 +384,18 @@ readonly actorId: string,
 readonly number: number,
 readonly accountId: string,
 readonly repository: string,
-readonly folder: string,
 readonly status: RepositoryImportStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly branch: string,
 readonly commit: string,
 readonly attempt: number,
 readonly projectId: string | null,
+readonly tokenDigest: string | null,
+readonly note: string | null,
+readonly fillOperationId: string | null,
+readonly account: IntegrationAccountResource | null,
+readonly project: ProjectResource | null,
 };
 export type RepositoryImportStatus = 'waiting' | 'cloned' | 'failed';
 export type RepositoryPickerData = {
@@ -392,13 +411,20 @@ readonly commit: string,
 };
 export type RepositoryPublicationResource = {
 readonly id: string,
+readonly actorId: string,
 readonly accountId: string,
 readonly projectId: string,
 readonly name: string,
 readonly visibility: RepositoryVisibility,
 readonly status: RepositoryPublicationStatus,
+readonly attempt: number,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly repository: string | null,
-readonly note: string,
+readonly note: string | null,
+readonly tokenDigest: string | null,
+readonly account: IntegrationAccountResource | null,
+readonly project: ProjectResource | null,
 };
 export type RepositoryPublicationStatus = 'creating' | 'pushing' | 'published' | 'failed';
 export type RepositoryVisibility = 'private' | 'public';
@@ -428,10 +454,10 @@ readonly approval?: string,
 };
 export type UpdateRepositoryImportData = {
 readonly status: RepositoryImportStatus,
-readonly note: string,
+readonly note: string | null,
 };
 export type UpdateRepositoryPublicationData = {
 readonly status: RepositoryPublicationStatus,
 readonly repository?: string,
-readonly note: string,
+readonly note: string | null,
 };

@@ -60,7 +60,7 @@ final readonly class SafeMarkdown
                 $entries[] = OutlineEntryData::from([
                     'level' => $node->getLevel(),
                     'text' => StringContainerHelper::getChildText($node),
-                    'anchor' => (string) $node->data->get('attributes/id', ''),
+                    'anchor' => (string) $node->data->get('attributes/id'),
                 ]);
             }
         }

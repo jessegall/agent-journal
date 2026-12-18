@@ -8,6 +8,7 @@ use Domain\Projects\Data\LinkCommandData;
 use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Models\Project;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The project the command way is connecting, read from the session.
@@ -21,10 +22,9 @@ final readonly class SetupProjectResolver
      */
     public function project(): Project
     {
-        $setupProject = SetupProjectData::fromSession($this->request->session());
-        $projectId = $setupProject->map(static fn (SetupProjectData $kept): string => $kept->projectId)->getOrElse('');
+        $kept = SetupProjectData::fromSession($this->request->session())->getOrThrow(new NotFoundHttpException());
 
-        return Project::query()->findOrFail($projectId);
+        return Project::query()->findOrFail($kept->projectId);
     }
 
     /**

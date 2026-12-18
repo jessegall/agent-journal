@@ -49,7 +49,7 @@ final class StoreInterfaceWriter extends RefactorTool
             foreach ($tree->nodesOf(Class_::class, $ending) as [$file, $class]) {
                 $short = class_basename($interface);
                 $implements = array_map(static fn (Name $name): string => $name->getLast(), $class->implements);
-                $isNamedSo = str_ends_with($class->name?->toString() ?? '', $ending);
+                $isNamedSo = $class->name !== null && str_ends_with($class->name->toString(), $ending);
 
                 if ($isNamedSo && ! in_array($short, $implements, true)) {
                     $class->implements[] = new Name($short);

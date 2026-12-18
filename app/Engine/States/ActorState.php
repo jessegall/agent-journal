@@ -13,7 +13,7 @@ abstract class ActorState extends StateReceiver
     /**
      * The actor whose stack holds the state, filled when it is built or pushed; never stored with its values.
      */
-    public string $actorId = '';
+    public string $actorId;
 
     /**
      * The receivers that answer after the state on its frame, in order.

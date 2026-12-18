@@ -239,14 +239,12 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
 
             return [
                 'stdout' => json_encode($stop, JSON_THROW_ON_ERROR),
-                'stderr' => '',
                 'exitCode' => 0,
             ];
         }
 
         if ($response->decision->is(HookDecision::Deny)) {
             return [
-                'stdout' => '',
                 'stderr' => $response->reason->get(),
                 'exitCode' => self::REFUSED_EXIT_CODE,
             ];
@@ -260,41 +258,43 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response
-     * @return array{stdout: string, stderr: string, exitCode: int}
+     * @return array{stdout?: string, stderr?: string, exitCode: int}
      */
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
         $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
-        $hasToolContext = $isToolHook && Option::fromText($response->context)->isDefined();
 
-        if ($hasToolContext) {
-            return $this->toolReplyOf($call, $response);
-        }
-
-        return [
-            'stdout' => $response->context,
-            'stderr' => '',
+        $reply = [
             'exitCode' => 0,
         ];
+
+        foreach ($response->context as $context) {
+            if ($isToolHook) {
+                return $this->toolReplyOf($call, $context);
+            }
+
+            $reply['stdout'] = $context;
+        }
+
+        return $reply;
     }
 
     /**
      * The reply to a tool hook with context lines, which a program reads only from the hook's JSON output.
      *
      * @param  HookCall  $call
-     * @param  HookResponse  $response
-     * @return array{stdout: string, stderr: string, exitCode: int}
+     * @param  string  $context
+     * @return array{stdout: string, exitCode: int}
      */
-    private function toolReplyOf(HookCall $call, HookResponse $response): array
+    private function toolReplyOf(HookCall $call, string $context): array
     {
         $output = [
             'hookEventName' => $call->event,
-            'additionalContext' => $response->context,
+            'additionalContext' => $context,
         ];
 
         return [
             'stdout' => json_encode(['hookSpecificOutput' => $output], JSON_THROW_ON_ERROR),
-            'stderr' => '',
             'exitCode' => 0,
         ];
     }
@@ -318,8 +318,6 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
 
         $output = Option::fromText($this->outputOf($hook));
 
-        $toolCallId = $hook->toolCallId()->getOrElse('');
-
-        return new Some(new ShellCall($toolCallId, $hook->shellCommand(), $output));
+        return new Some(new ShellCall($hook->shellCommand(), $output, $hook->toolCallId()));
     }
 }

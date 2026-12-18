@@ -62,7 +62,7 @@ final readonly class GitCallClassifier implements CallClassifier
         $cursor = $call->cursor();
 
         while ($cursor->isAtOption()) {
-            $width = $this->widthOf($cursor->text());
+            $width = $this->widthOf($cursor->text()->get());
 
             if ($width === 0) {
                 return $call->unknown(UnresolvedReason::UnknownOption);

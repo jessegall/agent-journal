@@ -52,7 +52,7 @@ final class ImageShowPageTest extends EngineTestCase
             ->where('image.state.label', __('toolkits.states.ready'))
             ->has('image.blocks', 0)
             ->has('image.saves', 0)
-            ->where('image.statusLine', '')
+            ->where('image.statusLine', null)
             ->missing('image.steps'));
     }
 
@@ -83,7 +83,7 @@ final class ImageShowPageTest extends EngineTestCase
                 'commands' => 'demo',
                 'name' => 'Both-Kit',
             ]))
-            ->where('image.blocks.1.note', ''));
+            ->where('image.blocks.1.note', null));
     }
 
     public function test_an_image_that_waits_for_its_build_shows_the_first_step(): void
@@ -156,7 +156,7 @@ final class ImageShowPageTest extends EngineTestCase
                 ->where('draft.blocks.0.name', 'Both-Kit')
                 ->where('draft.added', ['extra'])
                 ->where('draft.removed', [])
-                ->where('draft.problem', '')
+                ->where('draft.problem', null)
                 ->where('draft.preview', fn (string $preview): bool => $preview !== '')));
 
         $this->get($this->draftAddress([]))->assertInertia(fn (AssertableInertia $page) => $page
@@ -187,7 +187,7 @@ final class ImageShowPageTest extends EngineTestCase
         ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('draft', fn (AssertableInertia $reload) => $reload
                 ->where('draft.problem', trans_choice('toolkits.image.clash', 1, ['commands' => 'demo']))
-                ->where('draft.preview', '')
+                ->where('draft.preview', null)
                 ->where('draft.blocks.0.isClashing', true)
                 ->where('draft.blocks.0.note', __('toolkits.blocks.clash', [
                     'command' => 'demo',

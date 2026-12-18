@@ -29,9 +29,9 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, '', Some::create(self::SAMPLE_NO_SHELL_HERE)));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, Some::create(self::SAMPLE_NO_SHELL_HERE)));
 
-        $this->assertSame(['stdout' => '', 'stderr' => self::SAMPLE_NO_SHELL_HERE, 'exitCode' => 2], $reply);
+        $this->assertSame(['stderr' => self::SAMPLE_NO_SHELL_HERE, 'exitCode' => 2], $reply);
     }
 
     public function test_a_stop_ends_the_turn_with_its_reason(): void
@@ -39,11 +39,11 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, '', Some::create(self::SAMPLE_NO_SHELL_HERE)));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE)));
 
         $stop = json_encode(['continue' => false, 'stopReason' => self::SAMPLE_NO_SHELL_HERE]);
 
-        $this->assertSame(['stdout' => $stop, 'stderr' => '', 'exitCode' => 0], $reply);
+        $this->assertSame(['stdout' => $stop, 'exitCode' => 0], $reply);
     }
 
     public function test_a_rewritten_shell_line_replaces_the_command_of_the_tool_input(): void
@@ -60,7 +60,7 @@ final class HookProtocolTest extends EngineTestCase
             ],
         ], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, self::SAMPLE_READ_THE_NOTE, None::create(), Some::create(self::SAMPLE_WRAPPED_LS)));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, None::create(), Some::create(self::SAMPLE_WRAPPED_LS), Some::create(self::SAMPLE_READ_THE_NOTE)));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -80,7 +80,7 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
 
-        $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_READ_THE_NOTE));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -93,7 +93,7 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PostToolUse', 'tool_name' => 'Bash'], None::create());
 
-        $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_READ_THE_NOTE));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -108,9 +108,9 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'UserPromptSubmit'], None::create());
 
-        $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_READ_THE_NOTE));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
 
-        $this->assertSame(['stdout' => self::SAMPLE_READ_THE_NOTE, 'stderr' => '', 'exitCode' => 0], $reply);
+        $this->assertSame(['stdout' => self::SAMPLE_READ_THE_NOTE, 'exitCode' => 0], $reply);
     }
 
     public function test_each_tool_says_what_it_does_as_recorded_from_claude(): void

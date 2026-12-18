@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use Illuminate\Support\Str;
 use Symfony\Component\Finder\SplFileInfo;
 
@@ -96,7 +97,8 @@ final class Instruction extends JournalDto
     public function firstSentence(): string
     {
         $opening = Str::before($this->textUnderTitle(), "\n\n");
-        $plain = str_replace(['`', "\n"], ['', ' '], $opening);
+        $withoutCode = MatchRemover::remove('/`/', $opening);
+        $plain = str_replace("\n", ' ', $withoutCode);
         $sentence = Str::before($plain, '. ');
 
         return rtrim($sentence, '.');

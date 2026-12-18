@@ -7,6 +7,9 @@ namespace Domain\Projects\Instructions;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Instructions\Exceptions\InstructionRefused;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
 
@@ -73,11 +76,10 @@ final readonly class ImportExpander
     private function expandLine(ImportWalk $walk, string $line, int $depth): string
     {
         $segments = explode('`', $line);
-        $pattern = '/(?<=^|\s)'.preg_quote($walk->prefix, '/').'([^\s`]+)/';
 
         foreach ($segments as $index => $segment) {
             if ($index % 2 === 0) {
-                $segments[$index] = (string) preg_replace_callback($pattern, fn (array $match): string => $this->importOf($walk, $match[1], $depth), $segment);
+                $segments[$index] = $this->expandSegment($walk, $segment, $depth);
             }
         }
 
@@ -85,12 +87,42 @@ final readonly class ImportExpander
     }
 
     /**
-     * The text an import stands for: the named file expanded in turn, nothing for one of the program's own files, and the
-     * import as it is once the depth is used up; refused for a file no import may read.
+     * The part of a line outside code spans with each import replaced by the text it stands for, or left out when it
+     * stands for none.
      */
-    private function importOf(ImportWalk $walk, string $target, int $depth): string
+    private function expandSegment(ImportWalk $walk, string $segment, int $depth): string
     {
-        $path = ImportPath::resolve($walk->currentFolder(), $target);
+        $pattern = '/(?<=^|\s)'.preg_quote($walk->prefix, '/').'([^\s`]+)/';
+        $parts = preg_split($pattern, $segment, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$segment];
+        $pieces = [];
+
+        foreach ($parts as $index => $part) {
+            if ($index % 2 === 0) {
+                $pieces[] = $part;
+
+                continue;
+            }
+
+            foreach ($this->importOf($walk, $part, $depth) as $text) {
+                $pieces[] = $text;
+            }
+        }
+
+        return implode($pieces);
+    }
+
+    /**
+     * The text an import stands for: the named file expanded in turn, none for one of the program's own files, and the
+     * import as it is once the depth is used up; refused for a file no import may read.
+     *
+     * @param  ImportWalk  $walk
+     * @param  string  $target
+     * @param  int  $depth
+     * @return Option<string>
+     */
+    private function importOf(ImportWalk $walk, string $target, int $depth): Option
+    {
+        $path = ImportPath::resolve($target, $walk->currentFolder());
 
         $chain = [
             ...$walk->chain,
@@ -100,16 +132,17 @@ final readonly class ImportExpander
         $path->assertReadable($chain, $walk->chain, $walk->format->privateFiles);
 
         if (in_array($path->value, $walk->format->files, true)) {
-            return '';
+            return new None();
         }
 
         if ($depth === 0) {
-            return $walk->prefix.$target;
+            return new Some($walk->prefix.$target);
         }
 
         $text = $this->readImport($walk, $path->value, $chain);
+        $expanded = $this->expandText($walk->into($path->value), $text, $depth - 1);
 
-        return $this->expandText($walk->into($path->value), $text, $depth - 1);
+        return new Some($expanded);
     }
 
     /**

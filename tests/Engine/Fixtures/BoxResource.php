@@ -11,5 +11,9 @@ use Spatie\LaravelData\Resource;
  */
 final class BoxResource extends Resource
 {
+    /**
+     * @param  string  $id
+     * @param  string  $label
+     */
     public function __construct(public readonly string $id, public readonly string $label) {}
 }

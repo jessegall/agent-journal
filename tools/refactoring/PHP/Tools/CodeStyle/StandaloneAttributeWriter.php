@@ -38,7 +38,7 @@ final class StandaloneAttributeWriter extends RefactorTool
     private function breakAttributeLines(CodebaseTree $tree): void
     {
         foreach ($tree->files('#[') as $file) {
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 

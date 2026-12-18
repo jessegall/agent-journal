@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
 
 /**
@@ -25,9 +26,17 @@ final readonly class ScriptType
      */
     public function present(): self
     {
-        $members = array_diff(ScriptText::split($this->written, '|'), ['null', 'undefined', '']);
+        $members = array_filter(ScriptText::split($this->written, '|'), self::isPresentMember(...));
 
         return new self(implode(' | ', $members), $this->path);
+    }
+
+    /**
+     * Whether a member of the type is a type a value has, and not null, undefined or empty.
+     */
+    private static function isPresentMember(string $member): bool
+    {
+        return ! in_array($member, ['null', 'undefined'], true) && Option::fromText($member)->isDefined();
     }
 
     /**

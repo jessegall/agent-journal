@@ -42,7 +42,7 @@ final readonly class TaggedReply
      */
     public function partsOf(string $words): TaggedReplyParts
     {
-        $lead = '';
+        $leadPieces = [];
         $replies = [];
 
         foreach ($this->piecesOf($words) as $piece) {
@@ -51,11 +51,13 @@ final readonly class TaggedReply
             if ($reply->isDefined()) {
                 $replies[] = $reply->get();
             } elseif ($replies === []) {
-                $lead .= $piece;
+                $leadPieces[] = $piece;
             } else {
                 $replies[] = $this->extended(array_pop($replies), $piece);
             }
         }
+
+        $lead = implode($leadPieces);
 
         return TaggedReplyParts::from(['lead' => $lead, 'replies' => $replies]);
     }

@@ -12,8 +12,8 @@
             "type": "progress",
             "key": "comparing",
             "label": "Reading this folder",
-            "done": "",
-            "total": "",
+            "done": 0,
+            "total": null,
             "showsPercent": true,
             "started": "{state.started}"
         },

@@ -143,6 +143,6 @@ final readonly class AgentImageResolver
      */
     private static function isProviderOnly(ProgramImageData $receipt): bool
     {
-        return Option::fromText($receipt->selectionDigest)->isEmpty();
+        return $receipt->selectionDigest->isEmpty();
     }
 }

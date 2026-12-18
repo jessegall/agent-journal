@@ -14,12 +14,8 @@ final class GitCredentialRequest extends CredentialHelperRequest
      */
     public function isForHttpsHost(string $host): bool
     {
-        $lines = [
-            'protocol' => '',
-            'host' => '',
-            ...$this->linesOfGit(),
-        ];
+        $lines = $this->linesOfGit();
 
-        return $lines['protocol'] === 'https' && $lines['host'] === $host;
+        return isset($lines['protocol'], $lines['host']) && $lines['protocol'] === 'https' && $lines['host'] === $host;
     }
 }

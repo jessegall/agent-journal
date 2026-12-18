@@ -19,7 +19,7 @@
                     "href": "",
                     "icon": "term",
                     "mark": "{state.state_docker}",
-                    "markLabel": "",
+                    "markLabel": null,
                     "contextMenu": null,
                     "actions": []
                 },
@@ -30,7 +30,7 @@
                     "href": "",
                     "icon": "term",
                     "mark": "{state.state_docker_running}",
-                    "markLabel": "",
+                    "markLabel": null,
                     "contextMenu": null,
                     "actions": []
                 },
@@ -41,7 +41,7 @@
                     "href": "",
                     "icon": "term",
                     "mark": "{state.state_version}",
-                    "markLabel": "",
+                    "markLabel": null,
                     "contextMenu": null,
                     "actions": []
                 },
@@ -52,7 +52,7 @@
                     "href": "",
                     "icon": "term",
                     "mark": "{state.state_address}",
-                    "markLabel": "",
+                    "markLabel": null,
                     "contextMenu": null,
                     "actions": []
                 },
@@ -63,7 +63,7 @@
                     "href": "",
                     "icon": "term",
                     "mark": "{state.state_space}",
-                    "markLabel": "",
+                    "markLabel": null,
                     "contextMenu": null,
                     "actions": []
                 },
@@ -74,7 +74,7 @@
                     "href": "",
                     "icon": "term",
                     "mark": "{state.state_earlier}",
-                    "markLabel": "",
+                    "markLabel": null,
                     "contextMenu": null,
                     "actions": []
                 }

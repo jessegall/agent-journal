@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
-use App\Engine\Options\Option;
+use App\Engine\Drivers\Dto\ScreenRead;
 
 /**
  * The connection to a program running in a terminal: the journal types into it and reads what it paints, never parsing
@@ -18,12 +18,9 @@ interface TerminalConnection
     public function type(string $text): void;
 
     /**
-     * The bytes the program painted within the given seconds, empty when it painted nothing; none once it has exited.
-     *
-     * @param  float  $seconds
-     * @return Option<string>
+     * What the program painted within the given seconds, and whether it still runs.
      */
-    public function readScreen(float $seconds): Option;
+    public function readScreen(float $seconds): ScreenRead;
 
     /**
      * Ends the program and closes the connection.

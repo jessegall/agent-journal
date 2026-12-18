@@ -61,7 +61,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
 
     public function test_the_file_a_step_takes_lands_in_the_build_folder_as_a_program(): void
     {
-        $this->fetch(hash('sha256', self::PROGRAM), 'demo', new Some('demo-1.0/demo'));
+        $this->fetch('demo', new Some('demo-1.0/demo'), new Some(hash('sha256', self::PROGRAM)));
 
         $this->assertSame(self::PROGRAM, $this->files->get("{$this->folder}/build/demo"));
         $this->assertSame('0755', $this->files->chmod("{$this->folder}/build/demo"));
@@ -70,7 +70,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
     public function test_a_file_with_bytes_unlike_the_reviewed_ones_is_refused_and_not_stored(): void
     {
         $this->assertThrows(
-            fn () => $this->fetch(str_repeat('0', 64), 'demo', new Some('demo-1.0/demo')),
+            fn () => $this->fetch('demo', new Some('demo-1.0/demo'), new Some(str_repeat('0', 64))),
             ReleaseFileRefused::class,
         );
 
@@ -79,7 +79,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
 
     public function test_a_whole_download_is_left_packed_for_docker(): void
     {
-        $this->fetch('', 'demo.tar.gz');
+        $this->fetch('demo.tar.gz');
 
         $this->assertFileEquals("{$this->folder}/demo.tar.gz", "{$this->folder}/build/demo.tar.gz");
     }
@@ -87,12 +87,12 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
     /**
      * Fetches a release file of the served archive into the build folder.
      *
-     * @param  Option<string>  $member
-     * @param  string  $memberSha256
      * @param  string  $target
+     * @param  Option<string>  $member
+     * @param  Option<string>  $memberSha256
      * @return void
      */
-    private function fetch(string $memberSha256, string $target, Option $member = new None()): void
+    private function fetch(string $target, Option $member = new None(), Option $memberSha256 = new None()): void
     {
         $file = ReleaseFile::from([
             'platform' => 'linux/arm64',

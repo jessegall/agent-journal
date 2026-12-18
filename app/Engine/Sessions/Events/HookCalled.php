@@ -32,7 +32,7 @@ final readonly class HookCalled implements DriverRunEvent
      * @param  HookDecision  $decision
      * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came
      * @param  bool  $isAfterCompaction  whether the call starts a session again right after a compaction
-     * @param  string  $turnId
+     * @param  Option<string>  $turnId  the turn of the run the call belongs to
      */
     public function __construct(
         public string $runId,
@@ -44,12 +44,12 @@ final readonly class HookCalled implements DriverRunEvent
         public HookDecision $decision,
         public bool $wasStopped,
         public bool $isAfterCompaction,
-        public string $turnId = '',
         public Option $shell = new None(),
         public Option $detail = new None(),
         public Option $toolUseId = new None(),
         public Option $response = new None(),
         public Option $workingFolder = new None(),
+        public Option $turnId = new None(),
     ) {}
 
     /**

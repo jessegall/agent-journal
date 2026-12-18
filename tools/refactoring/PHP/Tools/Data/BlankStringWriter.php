@@ -14,6 +14,8 @@ use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp;
@@ -40,6 +42,7 @@ use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Function_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -185,6 +188,7 @@ final class BlankStringWriter extends RefactorTool
             $this->writeTextOptions(...),
             $this->writeSameValueQuestions(...),
             $this->writeMatchRemovals(...),
+            $this->writeJoinedPieces(...),
             $this->dropBlankResponseBodies(...),
             $this->dropJoinGlue(...),
             $this->listHandFixes(...),
@@ -1054,6 +1058,123 @@ final class BlankStringWriter extends RefactorTool
         $arguments = $call->getArgs();
 
         return array_all($arguments, self::isPlainArgument(...)) && BlankStringReader::isBlank($arguments[1]->value);
+    }
+
+    /**
+     * Makes every text built up from a blank string with .= a list of its pieces, joined once after the last one: a
+     * text read before its last piece is added is left.
+     */
+    private function writeJoinedPieces(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(['.=']) as $file) {
+            if (! BlankStringReader::isJudged($file->path, $tree->root())) {
+                continue;
+            }
+
+            foreach ($file->findInstances(Assign::class, self::isBlankTextStart(...)) as $start) {
+                self::writeJoinedPiecesOf($file, $start);
+            }
+        }
+    }
+
+    /**
+     * Whether the statement gives a variable a blank string as its first value.
+     */
+    private static function isBlankTextStart(Assign $assign): bool
+    {
+        $isStatement = $assign->getAttribute('parent') instanceof Expression;
+
+        $isNamedVariable = $assign->var instanceof Variable && is_string($assign->var->name);
+
+        return $isStatement && $isNamedVariable && BlankStringReader::isBlank($assign->expr);
+    }
+
+    /**
+     * Collects the pieces the text is built up from in a list, and joins them after the statement that adds the last.
+     */
+    private static function writeJoinedPiecesOf(TreeFile $file, Assign $start): void
+    {
+        /** @var Variable $variable */
+        $variable = $start->var;
+        /** @var string $name */
+        $name = $variable->name;
+        $statement = $start->getAttribute('parent');
+        $owner = $statement->getAttribute('parent');
+        /** @var list<AssignOp\Concat> $appends */
+        $appends = TreeFile::findIn(self::scopeOf($start), self::appendsTo(?, $name));
+        $isStatementAppend = array_all($appends, self::isStatementAppend(...));
+        $hasStatements = $owner instanceof Node && property_exists($owner, 'stmts') && is_array($owner->stmts);
+
+        if ($appends === [] || ! $isStatementAppend || ! $hasStatements) {
+            return;
+        }
+
+        $lastEnd = max(array_map(static fn (Node $append): int => $append->getEndFilePos(), $appends));
+        $reads = TreeFile::findIn(self::scopeOf($start), self::readsVariable(?, $name, $variable, $appends));
+        $isReadEarly = array_any($reads, static fn (Node $read): bool => $read->getStartFilePos() < $lastEnd);
+        $lastIndex = self::indexHolding($owner->stmts, $lastEnd);
+
+        if ($isReadEarly || $lastIndex === null) {
+            return;
+        }
+
+        $pieces = new Variable("{$name}Pieces");
+        $start->var = $pieces;
+        $start->expr = new Array_([], ['kind' => Array_::KIND_SHORT]);
+
+        foreach ($appends as $append) {
+            $piece = new Assign(new ArrayDimFetch(new Variable("{$name}Pieces")), $append->expr);
+
+            self::replace($file, new NodeReplacement($append, $piece));
+        }
+
+        $join = new FuncCall(new Name('implode'), [new Arg(new Variable("{$name}Pieces"))]);
+        $joined = new Expression(new Assign(new Variable($name), $join));
+
+        array_splice($owner->stmts, $lastIndex + 1, 0, [$joined]);
+
+        self::linkChildren($owner);
+
+        $file->markChanged();
+    }
+
+    /**
+     * Whether the .= stands as a statement of its own.
+     */
+    private static function isStatementAppend(Node $append): bool
+    {
+        return $append->getAttribute('parent') instanceof Expression;
+    }
+
+    /**
+     * Whether the node reads the variable, other than where the text starts or a piece is added.
+     *
+     * @param  list<Node>  $appends
+     * @return bool
+     */
+    private static function readsVariable(Node $node, string $name, Variable $started, array $appends): bool
+    {
+        $isVariable = $node instanceof Variable && $node->name === $name && $node !== $started;
+        $appended = array_map(static fn (Node $append): mixed => $append->var ?? null, $appends);
+
+        return $isVariable && ! in_array($node, $appended, true);
+    }
+
+    /**
+     * The place of the statement that holds the given end of code, none when no statement of the list holds it.
+     *
+     * @param  array<int, Node>  $statements
+     * @return int|null
+     */
+    private static function indexHolding(array $statements, int $end): int|null
+    {
+        foreach ($statements as $index => $statement) {
+            if ($statement->getStartFilePos() <= $end && $statement->getEndFilePos() >= $end) {
+                return $index;
+            }
+        }
+
+        return null;
     }
 
     /**

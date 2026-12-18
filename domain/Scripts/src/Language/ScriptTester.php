@@ -161,7 +161,7 @@ final readonly class ScriptTester
     private static function emptyOf(string $typeName): mixed
     {
         return match ($typeName) {
-            'string' => '',
+            'string' => implode([]),
             'bool' => false,
             'int' => 0,
             'float' => 0.0,

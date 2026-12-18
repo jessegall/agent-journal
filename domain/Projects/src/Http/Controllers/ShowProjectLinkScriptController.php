@@ -61,7 +61,7 @@ final readonly class ShowProjectLinkScriptController
             'journalCommand' => $this->files->get(base_path(self::LAUNCHER_PATH)),
             'repository' => $this->repository,
             'branch' => $this->branch,
-            'commit' => $this->updates->status()->installed->getOrElse(''),
+            'commit' => $this->updates->status()->installed,
             'startsChat' => $project->getLink()->starts_chat,
         ];
 

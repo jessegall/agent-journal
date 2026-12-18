@@ -105,7 +105,7 @@ final readonly class TransferApplier
      */
     public function pack(string $transferId, string $source): bool
     {
-        $this->files->put($this->archiveOf($transferId), '');
+        $this->files->put($this->archiveOf($transferId), implode([]));
 
         $this->files->chmod($this->archiveOf($transferId), self::WRITABLE_BY_AGENTS);
 
@@ -130,10 +130,17 @@ final readonly class TransferApplier
      */
     public function cloneInto(string $volume, Option $remote = new None(), Option $commit = new None()): bool
     {
-        return $this->hasWorkedOnVolume('clone', $volume, [
-            'REMOTE' => $remote->getOrElse(''),
-            'COMMIT' => $commit->getOrElse(''),
-        ]);
+        $settings = [];
+
+        foreach ($remote as $address) {
+            $settings['REMOTE'] = $address;
+        }
+
+        foreach ($commit as $sha) {
+            $settings['COMMIT'] = $sha;
+        }
+
+        return $this->hasWorkedOnVolume('clone', $volume, $settings);
     }
 
     /**

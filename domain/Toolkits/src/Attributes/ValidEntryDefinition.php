@@ -147,7 +147,18 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
             return new Some($type);
         }
 
-        return Option::fromValue(EntryType::tryFrom(is_string($type) ? $type : ''));
+        return Option::fromValue($type)->filter(is_string(...))->flatMap(self::typeNamed(...));
+    }
+
+    /**
+     * The type the text names; none for a text that names no type.
+     *
+     * @param  string  $text
+     * @return Option<EntryType>
+     */
+    private static function typeNamed(string $text): Option
+    {
+        return Option::fromValue(EntryType::tryFrom($text));
     }
 
     /**

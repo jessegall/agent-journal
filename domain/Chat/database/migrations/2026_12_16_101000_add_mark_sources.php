@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('run_id', 26)->nullable();
             $table->string('occurrence')->nullable()->unique();
             $table->string('process_id', 26)->nullable();
-            $table->string('preview', 64)->default('');
+            $table->string('preview', 64)->nullable();
 
             $table->longText('snapshot')->nullable();
 

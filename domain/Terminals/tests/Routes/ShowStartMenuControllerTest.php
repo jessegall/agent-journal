@@ -97,7 +97,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $response = $this->withToken($key)->getJson('/terminal/menus/v1/start?skip=off')->assertOk();
 
         $this->assertSame('off', $response->json('values.skip'));
-        $this->assertSame('', $response->json('values.skipFlag'));
+        $this->assertNull($response->json('values.skipFlag'));
     }
 
     public function test_a_program_that_is_gone_is_explained_also_when_the_screen_is_read_again(): void

@@ -49,16 +49,16 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         ];
 
         if (Option::fromText($name)->isEmpty() || $picks === []) {
-            return ToolkitEditorReviewData::from([...$values, 'problem' => '', 'preview' => '']);
+            return ToolkitEditorReviewData::from($values);
         }
 
         try {
             $preview = $this->previewOf($name, $pins);
         } catch (ToolkitRefused $refused) {
-            return ToolkitEditorReviewData::from([...$values, 'problem' => $refused->getMessage(), 'preview' => '']);
+            return ToolkitEditorReviewData::from([...$values, 'problem' => $refused->getMessage()]);
         }
 
-        return ToolkitEditorReviewData::from([...$values, 'problem' => '', 'preview' => $preview]);
+        return ToolkitEditorReviewData::from([...$values, 'preview' => $preview]);
     }
 
     /**

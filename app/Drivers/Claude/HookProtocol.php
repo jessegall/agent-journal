@@ -9,7 +9,6 @@ use App\Drivers\JsonHookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
 use Override;
 
@@ -90,13 +89,13 @@ final readonly class HookProtocol extends JsonHookProtocol
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response
-     * @return array{stdout: string, stderr: string, exitCode: int}
+     * @return array{stdout?: string, stderr?: string, exitCode: int}
      */
     #[Override]
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
         $isToolRequest = $call->isOf(HookType::ToolRequested);
-        $hasHookOutput = $response->shellCommand->isDefined() || Option::fromText($response->context)->isDefined();
+        $hasHookOutput = $response->shellCommand->isDefined() || $response->context->isDefined();
 
         $isPassedOn = ! $isToolRequest || ! $hasHookOutput;
 
@@ -107,14 +106,16 @@ final readonly class HookProtocol extends JsonHookProtocol
         $output = [
             'hookEventName' => HookType::ToolRequested->value,
             ...$this->rewriteOf($call, $response),
-            'additionalContext' => $response->context,
         ];
 
-        $reply = ['hookSpecificOutput' => array_filter($output, self::isFilled(...))];
+        foreach ($response->context as $context) {
+            $output['additionalContext'] = $context;
+        }
+
+        $reply = ['hookSpecificOutput' => $output];
 
         return [
             'stdout' => json_encode($reply, JSON_THROW_ON_ERROR),
-            'stderr' => '',
             'exitCode' => 0,
         ];
     }
@@ -141,14 +142,6 @@ final readonly class HookProtocol extends JsonHookProtocol
             'permissionDecision' => 'allow',
             'updatedInput' => $input,
         ];
-    }
-
-    /**
-     * Whether a value of the reply holds something.
-     */
-    private static function isFilled(mixed $value): bool
-    {
-        return Option::fromText($value)->isDefined();
     }
 
     /**

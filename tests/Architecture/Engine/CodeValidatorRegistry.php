@@ -264,7 +264,9 @@ use Tests\Architecture\Validators\Models\RedundantScopeValidator;
 use Tests\Architecture\Validators\Models\RelationConditionValidator;
 use Tests\Architecture\Validators\Models\RelationIdsValidator;
 use Tests\Architecture\Validators\Models\RelationQueryScan;
+use Tests\Architecture\Validators\Models\RepeatedCheckValidator;
 use Tests\Architecture\Validators\Models\ResourceBuildScan;
+use Tests\Architecture\Validators\Models\ResourceShapeValidator;
 use Tests\Architecture\Validators\Models\ScopeIndexValidator;
 use Tests\Architecture\Validators\Models\SequenceNumberValidator;
 use Tests\Architecture\Validators\Models\SiblingChangeValidator;
@@ -659,6 +661,8 @@ final class CodeValidatorRegistry
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,
+        RepeatedCheckValidator::class,
+        ResourceShapeValidator::class,
         ChildCreationValidator::class,
         ModelReadValidator::class,
         PrivateStepValidator::class,

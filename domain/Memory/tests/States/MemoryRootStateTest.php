@@ -36,7 +36,7 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $this->remember($agent, 'Dropped.', 0);
 
-        $lines = $this->hook($agent, 'SessionStart')->context;
+        $lines = $this->hook($agent, 'SessionStart')->context->getOrElse('');
 
         $expected = "Memory {$heavy->number} (weight 8): Heavy one.\nMemory {$light->number} (weight 2): Light one.\nMemory {$tie->number} (weight 2): Tie one.\nMemory ";
 
@@ -54,7 +54,7 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $this->dispatch(new UpdateSettingCommand(MemoryRootState::SESSION_START_MEMORY_LIMIT, 2));
 
-        $lines = $this->hook($agent, 'SessionStart')->context;
+        $lines = $this->hook($agent, 'SessionStart')->context->getOrElse('');
 
         $this->assertSame(2, substr_count($lines, 'Memory '));
     }
@@ -66,7 +66,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $kept = $this->remember($agent, $text, 3);
         $gone = $this->remember($agent, 'An old detail.', 0);
 
-        $lines = $this->hook($agent, 'SessionStart', ['source' => 'compact'])->context;
+        $lines = $this->hook($agent, 'SessionStart', ['source' => 'compact'])->context->getOrElse('');
 
         $expected = __('memory.states.root.line_of', ['number' => $kept->number, 'weight' => 3, 'memory' => $text]);
 

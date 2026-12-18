@@ -208,7 +208,7 @@ final class AgentSession extends RootModel
     #[Scope]
     protected function onChosenPrograms(Builder $query): void
     {
-        $query->whereNotNull('program_image')->where('program_image->selectionDigest', '!=', '');
+        $query->whereNotNull('program_image')->whereNotNull('program_image->selectionDigest');
     }
 
     /**

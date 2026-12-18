@@ -7,6 +7,9 @@ namespace App\Engine\Docker\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Exceptions\MountReportInvalid;
 use App\Engine\Docker\Support\ContainerDescriptor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ExternalId;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -21,7 +24,7 @@ final class ContainerInspection extends JournalDto
      * @param  ContainerState  $state
      * @param  ReportedConfig  $config
      * @param  list<array<string, mixed>>  $mounts  each mount as Docker reports it
-     * @param  string  $imageDigest  the id of the image the container runs, whatever tag it was started by
+     * @param  Option<string>  $imageDigest  the id of the image the container runs, whatever tag it was started by
      * @param  array{Mounts?: list<array<string, mixed>>}  $hostConfig  the host configuration Docker keeps, which holds
      *                                                                  each mount's options
      */
@@ -36,7 +39,7 @@ final class ContainerInspection extends JournalDto
         #[MapInputName('Mounts')]
         public readonly array $mounts = [],
         #[MapInputName('Image')]
-        public readonly string $imageDigest = '',
+        public readonly Option $imageDigest = new None(),
         #[MapInputName('HostConfig')]
         public readonly array $hostConfig = [],
     ) {}
@@ -60,7 +63,9 @@ final class ContainerInspection extends JournalDto
                 throw MountReportInvalid::ambiguousTarget($target);
             }
 
-            $mount['Subpath'] = $entries->first()['VolumeOptions']['Subpath'] ?? '';
+            foreach (Option::fromValue($entries->first()['VolumeOptions']['Subpath'] ?? null) as $subpath) {
+                $mount['Subpath'] = $subpath;
+            }
 
             $found[$target] = $mount;
         }
@@ -101,7 +106,7 @@ final class ContainerInspection extends JournalDto
      */
     public function matchesImageAndStart(ContainerStart $wanted): bool
     {
-        return $this->imageDigest === $wanted->image && $this->matchesStart($wanted->digest());
+        return $this->imageDigest->isSameAs(new Some($wanted->image)) && $this->matchesStart($wanted->digest());
     }
 
     /**

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * What an inspection of a folder found: its device and inode, each fault that stops it from being used in plain words, and
@@ -23,14 +26,14 @@ final class FolderInspection extends JournalDto
     private const string FAULT = 'fault ';
 
     /**
-     * @param  string  $identity
      * @param  list<string>  $faults
      * @param  bool  $isFinished
+     * @param  Option<string>  $identity  the device and inode of the folder; none when the inspection did not read them
      */
     public function __construct(
-        public readonly string $identity,
         public readonly array $faults,
         public readonly bool $isFinished,
+        public readonly Option $identity = new None(),
     ) {}
 
     /**
@@ -44,7 +47,7 @@ final class FolderInspection extends JournalDto
         $codes = self::faultsIn($lines);
         $faults = array_map(self::sentenceOf(...), $codes);
 
-        return new self($identity, $faults, true);
+        return new self($faults, true, $identity);
     }
 
     /**
@@ -52,7 +55,7 @@ final class FolderInspection extends JournalDto
      */
     public static function refusedByDocker(string $source): self
     {
-        return new self('', [__('projects.folder_check.refused_by_docker', ['folder' => $source])], true);
+        return new self([__('projects.folder_check.refused_by_docker', ['folder' => $source])], true);
     }
 
     /**
@@ -60,24 +63,24 @@ final class FolderInspection extends JournalDto
      */
     public static function slow(): self
     {
-        return new self('', [], false);
+        return new self([], false);
     }
 
     /**
-     * The device and inode the report names; nothing when it names none.
+     * The device and inode the report names; none when it names none.
      *
      * @param  list<string>  $lines
-     * @return string
+     * @return Option<string>
      */
-    private static function identityIn(array $lines): string
+    private static function identityIn(array $lines): Option
     {
         foreach ($lines as $line) {
             if (str_starts_with($line, self::IDENTITY)) {
-                return substr($line, strlen(self::IDENTITY));
+                return new Some(substr($line, strlen(self::IDENTITY)));
             }
         }
 
-        return '';
+        return new None();
     }
 
     /**

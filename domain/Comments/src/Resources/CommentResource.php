@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace Domain\Comments\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Override;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -17,6 +22,18 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class CommentResource extends JournalResource implements ActionNotice
 {
+    /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $text
+     * @param  string  $record
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  Option<string>  $repliesToCommentId
+     * @param  Collection<int, CommentResource>  $replies
+     * @param  Option<CommentResource>  $repliesToComment
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -25,6 +42,12 @@ final class CommentResource extends JournalResource implements ActionNotice
         public readonly int $number,
         public readonly string $text,
         public readonly string $record,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $repliesToCommentId = new None(),
+        #[DataCollectionOf(CommentResource::class)]
+        public readonly Collection $replies = new Collection(),
+        public readonly Option $repliesToComment = new None(),
     ) {}
 
     /**

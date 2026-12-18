@@ -31,7 +31,6 @@ trait EndsStorageWork
             'state' => [
                 'status' => $status,
                 'progress' => $progress,
-                'outcome' => '',
             ],
             'result' => $result,
         ]);

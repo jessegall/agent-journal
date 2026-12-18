@@ -218,7 +218,7 @@ final class SetupRun extends RootModel
     #[Scope]
     protected function forActorAndSetup(Builder $query, string $actorId, string $setup): void
     {
-        $query->where('actor_id', $actorId)->where('setup', $setup);
+        $query->forActor($actorId)->where('setup', $setup);
     }
 
     /**

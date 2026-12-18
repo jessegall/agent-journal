@@ -33,6 +33,22 @@ final readonly class StateBuilder
      */
     public function build(string $class, array $values, string $actorId): ActorState
     {
+        $state = $this->buildWithoutActor($class, $values);
+
+        $state->actorId = $actorId;
+
+        return $state;
+    }
+
+    /**
+     * Builds the state of this class from its saved values for no actor, only to ask it what it does.
+     *
+     * @param  class-string<ActorState>  $class
+     * @param  array<string, mixed>  $values
+     * @return ActorState
+     */
+    public function buildWithoutActor(string $class, array $values = []): ActorState
+    {
         $state = $this->container->make($class);
 
         foreach ($this->valuePropertiesOf($state) as $property) {
@@ -49,8 +65,6 @@ final readonly class StateBuilder
                 $property->writeTo($state, $value);
             }
         }
-
-        $state->actorId = $actorId;
 
         return $state;
     }

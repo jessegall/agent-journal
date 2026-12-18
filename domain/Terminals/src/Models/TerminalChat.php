@@ -455,7 +455,7 @@ final class TerminalChat extends RootModel
     #[Scope]
     protected function quietConnectedSince(Builder $query, CarbonInterface $time): void
     {
-        $query->where('is_connected', true)->where('connected_until', '<', $time);
+        $query->connected()->where('connected_until', '<', $time);
     }
 
     /**

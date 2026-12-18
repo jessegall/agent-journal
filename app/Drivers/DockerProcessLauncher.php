@@ -91,7 +91,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function outputOf(string $actorId, string $processId): string
+    public function outputOf(string $actorId, string $processId): Option
     {
         return $this->reader->read($this->outputFileOf($actorId, $processId), self::OUTPUT_BYTES_LIMIT);
     }

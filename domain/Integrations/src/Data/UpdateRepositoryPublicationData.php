@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Enums\RepositoryPublicationStatus;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -15,12 +16,17 @@ use Spatie\LaravelData\Optional;
  */
 final class UpdateRepositoryPublicationData extends JournalData
 {
+    /**
+     * @param  RepositoryPublicationStatus  $status
+     * @param  string|Optional  $repository
+     * @param  Option<string>  $note  why the publication failed; left out while it did not
+     */
     public function __construct(
         public readonly RepositoryPublicationStatus $status,
         #[Max(200)]
         public readonly string|Optional $repository = new Optional(),
-        #[Present, Max(1000)]
-        public readonly string $note = '',
+        #[Max(1000)]
+        public readonly Option $note = new None(),
     ) {}
 
     /**

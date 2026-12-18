@@ -118,7 +118,7 @@ final readonly class SettingsMenuReader
         $agentSelection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat));
         $selection = $agentSelection->withCanType($chat->can_type);
 
-        return $this->start->resolved($project, $selection)->wake;
+        return $this->start->deliveryMethodFor($project, $selection)->value;
     }
 
     /**

@@ -35,7 +35,7 @@ openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
-export type MemoryListFilter = '' | 'faded' | 'all';
+export type MemoryListFilter = 'active' | 'faded' | 'all';
 export type MemoryListItemData = {
 readonly key: string,
 readonly label: string,
@@ -88,6 +88,8 @@ readonly number: number,
 readonly text: string,
 readonly weight: number,
 readonly status: MemoryStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type MemoryShowPage = {
 reader?: RecordReaderData,

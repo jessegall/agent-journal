@@ -54,7 +54,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
 
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
-        $this->assertSame(__('integrations.clone.disconnected'), $fill->outcome);
+        $this->assertSame(__('integrations.clone.disconnected'), $fill->outcome->get());
         $this->assertDatabaseCount('repository_imports', 0);
     }
 

@@ -124,7 +124,9 @@ final readonly class ExtractedComponent
         $properties = [];
 
         foreach ($this->draft->values as $index => $value) {
-            $properties[] = ($value->isEvent() ? '@' : '').$this->valueNames[$index];
+            $name = $this->valueNames[$index];
+
+            $properties[] = $value->isEvent() ? "@{$name}" : $name;
         }
 
         $slots = array_map(static fn (string $slot): string => "#{$slot}", $this->slotNames);
@@ -155,13 +157,15 @@ final readonly class ExtractedComponent
     {
         $isBound = $given->isBound() || $given->isListener();
 
-        $prefix = match (true) {
-            $value->isEvent() => '@',
-            $isBound => ':',
-            default => '',
+        $kebab = Str::kebab($name);
+
+        $written = match (true) {
+            $value->isEvent() => "@{$kebab}",
+            $isBound => ":{$kebab}",
+            default => $kebab,
         };
 
-        return new VueAttribute($prefix.Str::kebab($name), $given->value, 0, 0);
+        return new VueAttribute($written, $given->value, 0, 0);
     }
 
     /**
@@ -222,7 +226,7 @@ final readonly class ExtractedComponent
         $markup = $first->source($offset, $first->element->end);
 
         foreach ($edits as $edit) {
-            $markup = substr_replace($markup, $edit->text, $edit->start - $offset, $edit->end - $edit->start);
+            $markup = $edit->appliedTo($markup, $offset);
         }
 
         return $markup;
@@ -266,10 +270,11 @@ final readonly class ExtractedComponent
 
         sort($imports);
 
-        $lines = $imports === [] ? '' : implode("\n", $imports)."\n\n";
-        $lines .= "/**\n * {$this->sentence()}\n */\n";
+        $sections = $imports === [] ? [] : [implode("\n", $imports)."\n\n"];
+        $sections[] = "/**\n * {$this->sentence()}\n */\n";
+        $sections[] = $this->declarations();
 
-        return $lines.$this->declarations();
+        return implode($sections);
     }
 
     /**
@@ -299,7 +304,17 @@ final readonly class ExtractedComponent
             $shown[] = self::articleOf($drawn)." {$drawn}";
         }
 
-        return ucfirst($article)." {$words}".($shown === [] ? '' : ' with '.self::listed($shown)).'.';
+        $pieces = [
+            ucfirst($article),
+            $words,
+        ];
+
+        if ($shown !== []) {
+            $pieces[] = 'with';
+            $pieces[] = self::listed($shown);
+        }
+
+        return implode(' ', $pieces).'.';
     }
 
     /**
@@ -344,17 +359,23 @@ final readonly class ExtractedComponent
             if ($value->isEvent()) {
                 $events[] = "{$name}: [event: {$value->type}]";
             } else {
-                $properties[] = $name.($value->isOptional() ? '?' : '').": {$value->type}";
+                $field = $value->isOptional() ? "{$name}?" : $name;
+
+                $properties[] = "{$field}: {$value->type}";
             }
         }
 
-        $code = $properties === [] ? '' : 'defineProps<'.self::typeOf($properties).">();\n";
+        $lines = [];
 
-        if ($events === []) {
-            return $code;
+        if ($properties !== []) {
+            $lines[] = 'defineProps<'.self::typeOf($properties).">();\n";
         }
 
-        return "{$code}const emit = defineEmits<".self::typeOf($events).">();\n";
+        if ($events !== []) {
+            $lines[] = 'const emit = defineEmits<'.self::typeOf($events).">();\n";
+        }
+
+        return implode($lines);
     }
 
     /**

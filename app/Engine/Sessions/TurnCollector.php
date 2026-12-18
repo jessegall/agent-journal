@@ -21,7 +21,12 @@ use Override;
  */
 final class TurnCollector implements DriverListener
 {
-    private string $finalText = '';
+    /**
+     * The text of the output that ended the turn; none for a turn that ended without a word.
+     *
+     * @var Option<string>
+     */
+    private Option $finalText;
 
     private bool $isCompleted = false;
 
@@ -47,6 +52,7 @@ final class TurnCollector implements DriverListener
     public function __construct()
     {
         $this->origin = None::create();
+        $this->finalText = None::create();
     }
 
     /**
@@ -136,7 +142,7 @@ final class TurnCollector implements DriverListener
      */
     private function writtenTexts(): array
     {
-        $texts = array_map(trim(...), [...$this->refusedStopTexts, $this->finalText]);
+        $texts = array_map(trim(...), [...$this->refusedStopTexts, ...$this->finalText]);
         $filled = array_filter($texts, static fn (string $text): bool => Option::fromText($text)->isDefined());
 
         return array_values(array_unique($filled));

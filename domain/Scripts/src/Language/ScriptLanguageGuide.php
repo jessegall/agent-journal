@@ -25,13 +25,11 @@ final readonly class ScriptLanguageGuide
         $registry = Container::getInstance()->make(ScriptRegistry::class);
         $sections = self::sectionsOf(ScriptVocabularyData::ofLanguage($registry));
 
-        $filledSections = array_filter($sections);
-
-        return implode("\n\n", $filledSections);
+        return implode("\n\n", $sections);
     }
 
     /**
-     * Each section of the guide, the order first.
+     * Each section of the guide that has lines, the order first.
      *
      * @param  ScriptVocabularyData  $language
      * @return list<string>
@@ -45,30 +43,32 @@ final readonly class ScriptLanguageGuide
 
         return [
             __('scripts.language.guide.order'),
-            self::listOf(__('scripts.language.guide.statements'), $statements),
-            self::listOf(__('scripts.language.guide.comparisons'), $comparisons),
-            self::listOf(__('scripts.language.guide.triggers'), $triggers),
-            self::listOf(__('scripts.language.guide.commands'), $commands),
-            self::listOf(__('scripts.language.guide.scopes'), self::plainLinesOf($language->scopes)),
-            self::listOf(__('scripts.language.guide.fixed_sets'), self::plainLinesOf($language->enums)),
-            self::listOf(__('scripts.language.guide.pages'), self::plainLinesOf($language->pages)),
+            ...self::listOf(__('scripts.language.guide.statements'), $statements),
+            ...self::listOf(__('scripts.language.guide.comparisons'), $comparisons),
+            ...self::listOf(__('scripts.language.guide.triggers'), $triggers),
+            ...self::listOf(__('scripts.language.guide.commands'), $commands),
+            ...self::listOf(__('scripts.language.guide.scopes'), self::plainLinesOf($language->scopes)),
+            ...self::listOf(__('scripts.language.guide.fixed_sets'), self::plainLinesOf($language->enums)),
+            ...self::listOf(__('scripts.language.guide.pages'), self::plainLinesOf($language->pages)),
         ];
     }
 
     /**
-     * A heading with its lines; nothing when there are none.
+     * A heading with its lines, as a list of one section; no section when there are no lines.
      *
      * @param  string  $heading
      * @param  list<string>  $lines
-     * @return string
+     * @return list<string>
      */
-    private static function listOf(string $heading, array $lines): string
+    private static function listOf(string $heading, array $lines): array
     {
         if ($lines === []) {
-            return '';
+            return [];
         }
 
-        return $heading."\n".implode("\n", $lines);
+        return [
+            $heading."\n".implode("\n", $lines),
+        ];
     }
 
     /**
@@ -84,12 +84,19 @@ final readonly class ScriptLanguageGuide
      */
     private static function triggerLineOf(ScriptNameData $trigger): string
     {
-        $values = array_map(
-            static fn (ScriptValueData $value): string => self::valueLineOf("{$trigger->valuesName}.{$value->name}", $value),
-            $trigger->values,
-        );
+        $values = array_map(self::triggerValueLineOf(?, $trigger), $trigger->values);
 
         return "- {$trigger->name}\n".implode("\n", $values);
+    }
+
+    /**
+     * One value of a trigger, read by the name a block gives the trigger's values, with its type and help.
+     */
+    private static function triggerValueLineOf(ScriptValueData $value, ScriptNameData $trigger): string
+    {
+        $path = implode('.', [...$trigger->valuesName, $value->name]);
+
+        return self::valueLineOf($path, $value);
     }
 
     /**
@@ -107,7 +114,9 @@ final readonly class ScriptLanguageGuide
      */
     private static function valueLineOf(string $name, ScriptValueData $value): string
     {
-        return trim("    {$name} ({$value->type}): {$value->help}", ' :');
+        $line = "    {$name} ({$value->type})";
+
+        return $value->help->map(static fn (string $help): string => "{$line}: {$help}")->getOrElse($line);
     }
 
     /**

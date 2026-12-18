@@ -22,11 +22,16 @@ final readonly class ImportPath
     public function __construct(public string $value, public bool $isOutside) {}
 
     /**
-     * The target resolved from the folder; outside when it escapes the project's root or names an absolute path.
+     * The target resolved from the folder, or from the project's root without one; outside when it escapes the root or
+     * names an absolute path.
+     *
+     * @param  string  $target
+     * @param  Option<string>  $folder
+     * @return self
      */
-    public static function resolve(string $folder, string $target): self
+    public static function resolve(string $target, Option $folder = new None()): self
     {
-        $joined = Option::fromText($folder)->isEmpty() ? $target : "{$folder}/{$target}";
+        $joined = $folder->map(static fn (string $parent): string => "{$parent}/{$target}")->getOrElse($target);
         $isAbsolute = str_starts_with($target, '/') || str_starts_with($target, '~');
 
         foreach (self::normalised($joined) as $path) {

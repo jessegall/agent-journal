@@ -8,6 +8,7 @@ use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Rules\Enums\RuleStatus;
+use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -19,6 +20,15 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class RuleResource extends JournalResource implements ActionNotice, CreatedNotice
 {
+    /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $text
+     * @param  RuleStatus  $status
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -27,6 +37,8 @@ final class RuleResource extends JournalResource implements ActionNotice, Create
         public readonly int $number,
         public readonly string $text,
         public readonly RuleStatus $status,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
     ) {}
 
     /**

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use InvalidArgumentException;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
@@ -32,9 +34,9 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
 
     /**
      * @param  string  $tag  the tag line to put on, such as @deprecated
-     * @param  string  $skip  a regular expression of the paths to leave out, or none when empty
+     * @param  Option<string>  $skip  a regular expression of the paths to leave out; none to leave out no path
      */
-    public function __construct(private readonly string $tag, private readonly string $skip = '') {}
+    public function __construct(private readonly string $tag, private readonly Option $skip = new None()) {}
 
     /**
      * {@inheritDoc}
@@ -42,18 +44,20 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $tag = '';
-        $skip = '';
+        $tag = new None();
+        $skip = new None();
 
         foreach ($arguments as $argument) {
             if (str_starts_with($argument, '--skip=')) {
-                $skip = substr($argument, 7);
-            } elseif (Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--') && Option::fromText($tag)->isEmpty()) {
-                $tag = trim($argument);
+                $skip = Option::fromText(substr($argument, 7));
+            } elseif ($tag->isEmpty() && ! str_starts_with($argument, '--')) {
+                $tag = Option::fromText(trim($argument));
             }
         }
 
-        return new self($tag, $skip);
+        $refusal = new InvalidArgumentException('Name the tag to put on, such as "@deprecated".');
+
+        return new self($tag->getOrThrow($refusal), $skip);
     }
 
     /**
@@ -75,11 +79,11 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
     private function addTags(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
-            if (Option::fromText($this->skip)->isDefined() && preg_match($this->skip, $file->path) === 1) {
+            if ($this->isSkipped($file->path)) {
                 continue;
             }
 
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 
@@ -90,6 +94,18 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
                 $file->rewriteText(self::applied($code, $insertions));
             }
         }
+    }
+
+    /**
+     * Whether the skip pattern matches the path; no path is skipped without one.
+     */
+    private function isSkipped(string $path): bool
+    {
+        foreach ($this->skip as $pattern) {
+            return preg_match($pattern, $path) === 1;
+        }
+
+        return false;
     }
 
     /**

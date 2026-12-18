@@ -23,7 +23,7 @@ final class StopTurnState extends ActorState
     /**
      * The run the user asked to stop.
      */
-    public string $runId = '';
+    public string $runId;
 
     /**
      * Whether the stop was given or no longer applies.

@@ -73,7 +73,6 @@ return new class extends Migration
 
             $table->timestampTz('queued_at')->nullable();
             $table->string('availability', 16)->default('absent');
-            $table->text('last_line')->default('');
 
             $table->timestampsTz();
             $table->unique(['profile_id', 'choice_version', 'target_digest']);
@@ -89,7 +88,6 @@ return new class extends Migration
             $table->timestampTz('lease_until')->nullable();
             $table->string('release', 64);
             $table->jsonb('observed_target')->nullable();
-            $table->string('stage', 32)->default('');
 
             $table->jsonb('steps')->default('[]');
             $table->jsonb('artifact_refs')->default('[]');
@@ -98,7 +96,7 @@ return new class extends Migration
             $table->string('proof_digest', 64)->nullable()->unique();
             $table->string('status', 16);
 
-            $table->text('tail')->default('');
+            $table->text('tail')->nullable();
 
             $table->unsignedInteger('dropped_bytes')->default(0);
             $table->unsignedInteger('dropped_lines')->default(0);
@@ -127,7 +125,7 @@ return new class extends Migration
 
             $table->integer('exit_code')->nullable();
             $table->unsignedInteger('elapsed_ms')->default(0);
-            $table->text('tail')->default('');
+            $table->text('tail')->nullable();
 
             $table->unsignedInteger('dropped_bytes')->default(0);
             $table->unsignedInteger('dropped_lines')->default(0);

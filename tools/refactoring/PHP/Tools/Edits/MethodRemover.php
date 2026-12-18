@@ -102,7 +102,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
         $short = ClassNameText::shortName($class);
 
         foreach ($tree->files("{$short}::{$method}(") as $other) {
-            if (str_contains($tree->codeOf($other->path), "{$short}::{$method}(")) {
+            if ($tree->codeOf($other->path)->filter(str_contains(?, "{$short}::{$method}("))->isDefined()) {
                 return true;
             }
         }
@@ -114,7 +114,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
             "static::{$method}(",
             "\$this->{$method}(",
         ] as $call) {
-            if (str_contains($declared, $call)) {
+            if ($declared->filter(str_contains(?, $call))->isDefined()) {
                 return true;
             }
         }
@@ -172,7 +172,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
             {
                 $tool = MethodRemover::fromArguments([
                     'App\\Shelf::unused # nothing calls it',
-                    '',
+                    '# a comment alone',
                     '\\App\\Shelf::called',
                 ]);
 

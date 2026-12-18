@@ -28,7 +28,9 @@ final readonly class ShowPushCredentialsController
     {
         $publication = RepositoryPublication::query()->pushingWithToken($request->tokenDigest())->option()->getOrCall(static fn (): never => abort(404));
 
-        abort_unless($request->isFor($publication->repository->getOrElse('')), 404);
+        $isForRepository = $publication->repository->filter($request->isFor(...))->isDefined();
+
+        abort_unless($isForRepository, 404);
 
         $account = $publication->account;
         $token = $this->credentials->open($account->githubReference(), $account->secretOwner());

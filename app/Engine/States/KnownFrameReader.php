@@ -43,7 +43,7 @@ final readonly class KnownFrameReader
     public function childCountsOf(Actor $actor): array
     {
         $frames = ActorFrame::query()->forActor($actor->getKey())->get();
-        $parentIds = $frames->map(self::parentIdOf(...))->filter()->all();
+        $parentIds = $frames->flatMap(self::parentIdsOf(...))->all();
         $none = array_fill_keys($frames->modelKeys(), 0);
 
         return [
@@ -152,11 +152,16 @@ final readonly class KnownFrameReader
     }
 
     /**
-     * The id of the frame the frame came from; an empty string for a frame no other frame yielded.
+     * The id of the frame the frame came from, as a list; empty for a frame no other frame yielded.
+     *
+     * @param  ActorFrame  $frame
+     * @return list<string>
      */
-    private static function parentIdOf(ActorFrame $frame): string
+    private static function parentIdsOf(ActorFrame $frame): array
     {
-        return $frame->parent_id->getOrElse('');
+        return [
+            ...$frame->parent_id,
+        ];
     }
 
     /**

@@ -126,6 +126,8 @@ use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 use Tools\Refactoring\PHP\Tools\Models\RelationReadMover;
 use Tools\Refactoring\PHP\Tools\Models\RelationScopeWriter;
+use Tools\Refactoring\PHP\Tools\Models\RepeatedCheckWriter;
+use Tools\Refactoring\PHP\Tools\Models\ResourceShapeWriter;
 use Tools\Refactoring\PHP\Tools\Models\ScopeStubWriter;
 use Tools\Refactoring\PHP\Tools\Models\SequenceNumberWriter;
 use Tools\Refactoring\PHP\Tools\Models\TimeTextWriter;
@@ -257,6 +259,7 @@ final class RefactorToolRegistry
         'query-option-calls' => QueryOptionCallWriter::class,
         'option-values' => OptionValueWriter::class,
         'redundant-scopes' => RedundantScopeRemover::class,
+        'repeated-checks' => RepeatedCheckWriter::class,
         'given-data' => GivenDataWriter::class,
         'private-steps' => PrivateStepInliner::class,
         'model-reads' => RelationReadMover::class,
@@ -284,6 +287,7 @@ final class RefactorToolRegistry
         'none-attributes' => NoneAttributeWriter::class,
         'change-events' => ChangeEventWriter::class,
         'resources-from-models' => ModelResourceWriter::class,
+        'resource-shapes' => ResourceShapeWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
         'id-relations' => IdRelationWriter::class,
         'link-setters' => LinkSetterWriter::class,

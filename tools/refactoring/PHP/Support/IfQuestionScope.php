@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\ActorState;
@@ -208,7 +211,7 @@ final readonly class IfQuestionScope
                     return null;
                 }
 
-                return self::typeCode($type, '');
+                return self::typeCode($type);
             }
         }
 
@@ -264,7 +267,7 @@ final readonly class IfQuestionScope
             return null;
         }
 
-        return self::typeCode($reply, $class);
+        return self::typeCode($reply, new Some($class));
     }
 
     /**
@@ -305,16 +308,21 @@ final readonly class IfQuestionScope
 
     /**
      * @param  DeclaredType  $type
-     * @param  string  $receiver
+     * @param  Option<string>  $receiver  the class static and self stand for; none outside a class
      * @return string|null
      */
-    private static function typeCode(DeclaredType $type, string $receiver): string|null
+    private static function typeCode(DeclaredType $type, Option $receiver = new None()): string|null
     {
         $native = preg_replace_callback('/[A-Za-z_][A-Za-z0-9_\\\\]*/', static function (array $token) use ($receiver): string {
             $name = $token[0];
 
             if ($name === 'static' || $name === 'self') {
-                return '\\'.$receiver;
+                $pieces = [
+                    '\\',
+                    ...$receiver,
+                ];
+
+                return implode($pieces);
             }
 
             if (! Reflector::exists($name)) {

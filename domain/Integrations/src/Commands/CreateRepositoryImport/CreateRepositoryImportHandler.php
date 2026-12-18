@@ -7,7 +7,6 @@ namespace Domain\Integrations\Commands\CreateRepositoryImport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\Option;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -29,9 +28,8 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     ) {}
 
     /**
-     * Makes, in one transaction, the project with its volume and the import of the commit the preview showed, or of the tip
-     * of the default branch when none was given, and yields the job that clones it; the same commit confirmed again gives
-     * the import it made before.
+     * Makes, in one transaction, the project with its volume and the import of the commit the preview showed, and yields
+     * the job that clones it; the same commit confirmed again gives the import it made before.
      *
      * @param  CreateRepositoryImportCommand  $command
      * @param  IntegrationAccount  $account
@@ -65,7 +63,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     }
 
     /**
-     * The repository with the branch and commit the import clones: the commit given, or the tip of the default branch now.
+     * The repository with the branch the account reads it on now and the commit given, which the import clones.
      */
     private function confirmedValuesOf(
         IntegrationAccount $account,
@@ -73,12 +71,11 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     ): CreateRepositoryImportData {
         $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
         $preview = $this->github->previewOf($token, $data->repository);
-        $commit = Option::fromText($data->commit)->isEmpty() ? $preview->commit : $data->commit;
 
         return CreateRepositoryImportData::from([
             'repository' => $data->repository,
             'branch' => $preview->branch,
-            'commit' => $commit,
+            'commit' => $data->commit,
         ]);
     }
 

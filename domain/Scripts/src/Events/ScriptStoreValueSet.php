@@ -7,7 +7,7 @@ namespace Domain\Scripts\Events;
 /**
  * A store of a script got a new value.
  */
-final readonly class ScriptStoreValueSet implements ScriptEvent
+final readonly class ScriptStoreValueSet implements ScriptStoreValueEvent
 {
-    public function __construct(public string $scriptId, public string $storeValueId) {}
+    public function __construct(public string $storeValueId) {}
 }

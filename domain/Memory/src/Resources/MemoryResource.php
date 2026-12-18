@@ -7,6 +7,7 @@ namespace Domain\Memory\Resources;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Memory\Enums\MemoryStatus;
+use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -18,6 +19,16 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class MemoryResource extends JournalResource implements CreatedNotice
 {
+    /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $text
+     * @param  int  $weight
+     * @param  MemoryStatus  $status
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -27,6 +38,8 @@ final class MemoryResource extends JournalResource implements CreatedNotice
         public readonly string $text,
         public readonly int $weight,
         public readonly MemoryStatus $status,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
     ) {}
 
     /**

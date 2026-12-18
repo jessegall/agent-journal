@@ -57,10 +57,14 @@ final readonly class ProfileImageSource implements AgentImageSource
     }
 
     /**
-     * Whether an attempt of a build here made the image.
+     * Whether an attempt of a build here made the image; never for an image with no proof of checks.
      */
     private static function isMadeHere(ProgramImageData $receipt): bool
     {
-        return ToolkitBuild::query()->withProof($receipt->proofDigest)->exists();
+        foreach ($receipt->proofDigest as $proofDigest) {
+            return ToolkitBuild::query()->withProof($proofDigest)->exists();
+        }
+
+        return false;
     }
 }

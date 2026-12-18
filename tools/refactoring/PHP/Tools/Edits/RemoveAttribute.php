@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
@@ -33,9 +34,9 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
 
     /**
      * @param  list<string>  $attributes  the attribute classes to take off
-     * @param  string  $folder  a folder name a class's path must hold, or every class when empty
+     * @param  Option<string>  $folder  a folder name a class's path must hold; none for every class
      */
-    public function __construct(private readonly array $attributes, private readonly string $folder = '') {}
+    public function __construct(private readonly array $attributes, private readonly Option $folder = new None()) {}
 
     /**
      * {@inheritDoc}
@@ -43,12 +44,12 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $folder = '';
+        $folder = new None();
         $attributes = [];
 
         foreach ($arguments as $argument) {
             if (str_starts_with($argument, '--folder=')) {
-                $folder = substr($argument, 9);
+                $folder = Option::fromText(substr($argument, 9));
             } elseif (Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--')) {
                 $attributes[] = ltrim(trim($argument), '\\');
             }
@@ -78,11 +79,11 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
             $short = ClassNameText::shortName($attribute);
 
             foreach ($tree->files($short) as $file) {
-                if ($file->committedCode() !== $file->code) {
+                if ($file->hasNewCode()) {
                     continue;
                 }
 
-                $isOutside = Option::fromText($this->folder)->isDefined() && ! str_contains($file->path, '/'.$this->folder.'/');
+                $isOutside = $this->isOutsideFolder($file->path);
                 $code = $file->committedCode();
                 $cuts = $isOutside ? [] : self::cutsOf($file->statements, $code, $attribute);
 
@@ -91,6 +92,18 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
                 }
             }
         }
+    }
+
+    /**
+     * Whether the path lies outside the folder the attribute is taken off in; no path does without a folder.
+     */
+    private function isOutsideFolder(string $path): bool
+    {
+        foreach ($this->folder as $folder) {
+            return ! str_contains($path, "/{$folder}/");
+        }
+
+        return false;
     }
 
     /**

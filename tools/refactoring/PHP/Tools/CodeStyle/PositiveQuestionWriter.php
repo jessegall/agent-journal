@@ -269,9 +269,13 @@ final class PositiveQuestionWriter extends RefactorTool
             $end++;
         }
 
-        $summary = isset($lines[1]) ? ltrim(ltrim($lines[1]), '* ') : '';
+        if ($end === 1) {
+            return;
+        }
 
-        if ($end === 1 || ! str_starts_with($summary, self::WHETHER)) {
+        $summary = ltrim(ltrim($lines[1]), '* ');
+
+        if (! str_starts_with($summary, self::WHETHER)) {
             return;
         }
 

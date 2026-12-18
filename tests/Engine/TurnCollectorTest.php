@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\TurnCollector;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -17,7 +18,7 @@ final class TurnCollectorTest extends EngineTestCase
     {
         $collector = new TurnCollector();
 
-        $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, ' '));
+        $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some(' ')));
 
         $this->assertTrue($collector->reply()->isEmpty());
     }
@@ -36,7 +37,7 @@ final class TurnCollectorTest extends EngineTestCase
     {
         $collector = new TurnCollector();
 
-        $collector->output(new DriverOutput(DriverOutputType::TurnFailed, 'Interrupted'));
+        $collector->output(new DriverOutput(DriverOutputType::TurnFailed, new Some('Interrupted')));
 
         $this->assertTrue($collector->reply()->isEmpty());
     }

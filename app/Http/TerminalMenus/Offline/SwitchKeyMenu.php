@@ -74,7 +74,7 @@ final class SwitchKeyMenu extends TerminalMenu
     protected function sections(): array
     {
         return [
-            Menu::header($this->title(), ''),
+            Menu::headerWithoutLine($this->title()),
             Menu::lead([$this->text('explain'), $this->text('off_explain')]),
             Menu::list('keys', array_map($this->keyItem(...), self::KEYS)),
             Menu::choiceKeys(),

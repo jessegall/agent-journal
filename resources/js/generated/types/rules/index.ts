@@ -9,7 +9,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
-export type RuleListFilter = '' | 'active' | 'proposed';
+export type RuleListFilter = 'all' | 'active' | 'proposed';
 export type RuleListItemData = {
 readonly key: string,
 readonly label: string,
@@ -48,6 +48,8 @@ readonly actorId: string,
 readonly number: number,
 readonly text: string,
 readonly status: RuleStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type RuleShowPage = {
 reader?: RecordReaderData,

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Closure;
 use Illuminate\Support\Str;
@@ -81,7 +83,8 @@ final readonly class ComponentDrafter
 
     /**
      * @param  non-empty-list<MarkupOccurrence>  $occurrences
-     * @param  Closure(string): string  $codeOf  the code of a file of the project, by its path from the project's folder
+     * @param  Closure(string): Option<string>  $codeOf  the code of a file of the project, by its path from the project's
+     *                                                   folder; none for a file that is not there
      */
     public function __construct(
         private array $occurrences,
@@ -193,7 +196,7 @@ final readonly class ComponentDrafter
 
                 $kept[] = ":{$attribute->plainName()}=\"{$draft->nextValueMark()}\"";
 
-                $draft = $draft->withValue($value, SourceEdit::inserting($first->start, ''));
+                $draft = $draft->withValue($value);
 
                 $moved[] = $attribute->name;
             }
@@ -228,7 +231,7 @@ final readonly class ComponentDrafter
                 continue;
             }
 
-            $classes = array_diff(StyleClassReader::split($attribute->value ?? ''), $shared);
+            $classes = array_diff($attribute->classes(), $shared);
 
             if ($attribute->name !== 'class') {
                 $staying[] = $attribute;
@@ -323,7 +326,7 @@ final readonly class ComponentDrafter
         $given = [];
 
         foreach ($elements as $element) {
-            $classes = array_diff(StyleClassReader::split($element->attribute('class')->value ?? ''), $shared);
+            $classes = array_diff($element->classes(), $shared);
 
             $given[] = $classes === [] ? null : new VueAttribute('class', implode(' ', $classes), 0, 0);
         }
@@ -341,12 +344,11 @@ final readonly class ComponentDrafter
         }
 
         $value = new ComponentValue(ComponentValue::CLASSES, [self::wordOf($first).'Class'], 'string', $given);
-        $kept = $shared === [] ? '' : self::classAttribute($shared).' ';
+        $boundClass = ":class=\"{$draft->nextValueMark()}\"";
+        $attributes = $shared === [] ? [$boundClass] : [self::classAttribute($shared), $boundClass];
+        $written = implode(' ', $attributes);
 
-        return $draft->withValue(
-            $value,
-            SourceEdit::between($static->start, $static->end, "{$kept}:class=\"{$draft->nextValueMark()}\""),
-        );
+        return $draft->withValue($value, SourceEdit::between($static->start, $static->end, $written));
     }
 
     /**
@@ -392,8 +394,8 @@ final readonly class ComponentDrafter
     {
         $event = $attribute->plainName();
         $tag = $elements[0]->tag;
-        $code = $elements[0]->isComponent() ? $this->codeOfComponent($tag) : '';
-        $isSentByComponent = preg_match("/defineEmits<.*?\\b{$event}\\b.*?>\\(/s", $code) === 1;
+        $code = $elements[0]->isComponent() ? $this->codeOfComponent($tag) : new None();
+        $isSentByComponent = $code->filter(self::emits(?, $event))->isDefined();
 
         if (! isset(self::EVENTS[$event]) || $isSentByComponent) {
             return null;
@@ -682,7 +684,7 @@ final readonly class ComponentDrafter
         $names = [];
 
         foreach ($given as $value) {
-            $isPath = preg_match('/^[\w$?.]*?([A-Za-z]\w*)$/', $value->value ?? '', $match) === 1;
+            $isPath = $value->value !== null && preg_match('/^[\w$?.]*?([A-Za-z]\w*)$/', $value->value, $match) === 1;
 
             $names[] = $isPath ? $match[1] : null;
         }
@@ -843,7 +845,7 @@ final readonly class ComponentDrafter
     private static function sharedClasses(array $elements): array
     {
         $classes = array_map(
-            static fn (VueElement $element): array => StyleClassReader::split($element->attribute('class')->value ?? ''),
+            static fn (VueElement $element): array => $element->classes(),
             $elements,
         );
 
@@ -884,10 +886,14 @@ final readonly class ComponentDrafter
             return true;
         }
 
-        $withoutTexts = MatchRemover::remove('/\'[^\']*\'|"[^"]*"/', $attribute->value ?? '');
+        if ($attribute->value === null) {
+            return false;
+        }
+
+        $withoutTexts = MatchRemover::remove('/\'[^\']*\'|"[^"]*"/', $attribute->value);
         $withoutKeys = MatchRemover::remove('/(?<=[{,])\s*[\w$]+\s*:|\b(?:true|false|null|undefined)\b/', $withoutTexts);
 
-        return ! $attribute->isDirective() && $attribute->value !== null && preg_match('/[A-Za-z_$`]/', $withoutKeys) !== 1;
+        return ! $attribute->isDirective() && preg_match('/[A-Za-z_$`]/', $withoutKeys) !== 1;
     }
 
     /**
@@ -904,36 +910,59 @@ final readonly class ComponentDrafter
         }
 
         $property = self::camel($name);
-        $code = $this->codeOfComponent($element->tag);
+        $declared = $this->codeOfComponent($element->tag)->flatMap(self::declaredTypeOf(?, $property));
 
         $componentType = "InstanceType<typeof {$element->tag}>[\"\$properties\"][\"{$property}\"]";
 
-        if (preg_match('/defineProps<\{(.*?)\}>/s', $code, $properties) !== 1
-            || preg_match("/(?:^|[;{\\s]){$property}\\??:\\s*([^;]+?)\\s*(?:;|$)/", trim($properties[1]), $type) !== 1) {
-            return $componentType;
-        }
-
-        if (preg_match('/^(?:string|number|boolean|undefined|"[^"]*"|\||\s)+$/', $type[1]) === 1) {
-            return $type[1];
-        }
-
-        return $componentType;
+        return $declared->getOrElse($componentType);
     }
 
     /**
-     * The code of a component the first place imports; empty for one of a package.
+     * The plain type the component's code declares for the property; none for a type it does not write plainly.
+     *
+     * @param  string  $code
+     * @param  string  $property
+     * @return Option<string>
      */
-    private function codeOfComponent(string $tag): string
+    private static function declaredTypeOf(string $code, string $property): Option
+    {
+        if (preg_match('/defineProps<\{(.*?)\}>/s', $code, $properties) !== 1
+            || preg_match("/(?:^|[;{\\s]){$property}\\??:\\s*([^;]+?)\\s*(?:;|$)/", trim($properties[1]), $type) !== 1) {
+            return new None();
+        }
+
+        if (preg_match('/^(?:string|number|boolean|undefined|"[^"]*"|\||\s)+$/', $type[1]) === 1) {
+            return new Some($type[1]);
+        }
+
+        return new None();
+    }
+
+    /**
+     * The code of a component the first place imports; none for one of a package.
+     *
+     * @param  string  $tag
+     * @return Option<string>
+     */
+    private function codeOfComponent(string $tag): Option
     {
         $file = $this->occurrences[0]->file;
         $import = $file->importOf($tag);
         $target = $import === null ? null : $file->targetOf($import->specifier);
 
         if ($target === null) {
-            return '';
+            return new None();
         }
 
         return ($this->codeOf)($target);
+    }
+
+    /**
+     * Whether the component's code declares that it sends the event.
+     */
+    private static function emits(string $code, string $event): bool
+    {
+        return preg_match("/defineEmits<.*?\\b{$event}\\b.*?>\\(/s", $code) === 1;
     }
 
     /**

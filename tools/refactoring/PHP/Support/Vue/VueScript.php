@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
 
 /**
@@ -156,7 +157,9 @@ final readonly class VueScript
 
         $arguments = ScriptText::split((string) ScriptText::within($this->file->code, $match[0][1] + strlen('withDefaults')), ',');
 
-        foreach (ScriptText::split(trim($arguments[1] ?? '', '{} '), ',') as $default) {
+        $defaults = Option::fromArraysValue($arguments, 1)->map(self::defaultsIn(...))->getOrElse([]);
+
+        foreach ($defaults as $default) {
             $name = trim(explode(':', $default)[0]);
 
             if (isset($fields[$name])) {
@@ -165,6 +168,17 @@ final readonly class VueScript
         }
 
         return $fields;
+    }
+
+    /**
+     * The values withDefaults gives, one per field, from the code of its second argument.
+     *
+     * @param  string  $argument
+     * @return list<string>
+     */
+    private static function defaultsIn(string $argument): array
+    {
+        return ScriptText::split(trim($argument, '{} '), ',');
     }
 
     /**

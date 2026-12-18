@@ -38,7 +38,7 @@ final class AttributeOrderWriter extends RefactorTool
     private function orderAttributes(CodebaseTree $tree): void
     {
         foreach ($tree->files('#[') as $file) {
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 

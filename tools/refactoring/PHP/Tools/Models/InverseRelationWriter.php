@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Models;
 
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use Override;
@@ -80,23 +81,27 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
      * The relations the class declares, as [owner class, method, kind, related class, arguments as written].
      *
      * @param  Class_  $class
-     * @return list<array{string, string, string, string, list<string>}>
+     * @return list<array{string, string, string, string, array<int, string>}>
      */
     private static function relationsOf(Class_ $class): array
     {
-        $owner = $class->namespacedName?->toString() ?? '';
+        foreach (Option::fromValue($class->namespacedName) as $name) {
+            $owner = $name->toString();
 
-        return array_map(static fn (array $relation): array => [
-            $owner,
-            ...$relation,
-        ], ModelRelationReader::of($class));
+            return array_map(static fn (array $relation): array => [
+                $owner,
+                ...$relation,
+            ], ModelRelationReader::of($class));
+        }
+
+        return [];
     }
 
     /**
      * The inverse each related model lacks, by the file of that model: [method name, method text].
      *
      * @param  CodebaseTree  $tree
-     * @param  list<array{string, string, string, string, list<string>}>  $relations
+     * @param  list<array{string, string, string, string, array<int, string>}>  $relations
      * @return array<string, list<array{string, string, string, string}>>
      */
     private function inversesByModel(CodebaseTree $tree, array $relations): array
@@ -151,20 +156,22 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         $namerDomain = self::domainOf($namer);
         $namedDomain = self::domainOf($named);
 
-        return Option::fromText($namedDomain)->isEmpty() || $namerDomain === $namedDomain;
+        return $namedDomain->isEmpty() || $namedDomain->isSameAs($namerDomain);
     }
 
     /**
+     * The domain the class belongs to; none for a class of core.
+     *
      * @param  string  $class
-     * @return string
+     * @return Option<string>
      */
-    private static function domainOf(string $class): string
+    private static function domainOf(string $class): Option
     {
         if (str_starts_with($class, 'Domain\\')) {
-            return DomainFolder::nameOf($class);
+            return Option::fromText(DomainFolder::nameOf($class));
         }
 
-        return '';
+        return new None();
     }
 
     /**
@@ -175,7 +182,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
      * @param  string  $owner
      * @param  string  $method
      * @param  string  $related
-     * @param  list<string>  $keys  the relation's string arguments after its model
+     * @param  array<int, string>  $keys  the relation's string arguments after its model, by their place
      * @return string
      */
     private static function inverseNameOf(string $type, string $owner, string $method, string $related, array $keys): string
@@ -195,9 +202,9 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         $isRole = $type === 'belongsTo' && ! in_array($method, $plainNames, true) && ! $isShortName;
 
         // A key that names the role the other model plays (dependent_task_id) names the belongsTo after it.
-        $keyName = Str::beforeLast($keys[0] ?? '', '_id');
-        $isKeyRole = $type !== 'belongsTo' && $keyName !== Str::snake($short) && str_ends_with($keyName, Str::snake($short));
-        $keyed = $isKeyRole ? Str::camel($keyName) : $name;
+        $model = Str::snake($short);
+        $roleKey = Option::fromArraysValue($keys, 0)->map(self::keyNameOf(...))->filter(self::isRoleOf(?, $model));
+        $keyed = $type === 'belongsTo' ? $name : $roleKey->map(Str::camel(...))->getOrElse($name);
 
         if ($isRole) {
             return $method.ucfirst($name);
@@ -207,13 +214,49 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * The key a foreign key column names: the column without its _id.
+     */
+    private static function keyNameOf(string $key): string
+    {
+        return Str::beforeLast($key, '_id');
+    }
+
+    /**
+     * Whether the key names a role the model of that snake name plays, such as dependent_task for a task.
+     */
+    private static function isRoleOf(string $keyName, string $model): bool
+    {
+        return $keyName !== $model && str_ends_with($keyName, $model);
+    }
+
+    /**
+     * The string arguments at the places, in that order, leaving out a place that holds none or an empty one.
+     *
+     * @param  array<int, string>  $arguments
+     * @param  list<int>  $places
+     * @return list<string>
+     */
+    private static function keysAt(array $arguments, array $places): array
+    {
+        $keys = [];
+
+        foreach ($places as $place) {
+            foreach (Option::fromArraysText($arguments, $place) as $key) {
+                $keys[] = $key;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
      * The inverse relation's method, written as a model writes its relations.
      *
      * @param  string  $type
      * @param  string  $owner
      * @param  string  $method
      * @param  string  $name
-     * @param  list<string>  $arguments
+     * @param  array<int, string>  $arguments  the relation's string arguments after its model, by their place
      * @return string
      */
     private static function inverseText(string $type, string $owner, string $method, string $name, array $arguments): string
@@ -223,17 +266,17 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         $inverseType = ucfirst($inverse);
 
         $keys = match ($type) {
-            'belongsToMany' => array_filter([$arguments[0] ?? '', $arguments[2] ?? '', $arguments[1] ?? '']),
+            'belongsToMany' => self::keysAt($arguments, [0, 2, 1]),
             // A belongsTo that names no key reads its method's name with _id; its inverse names that key, as the other
             // model may name its foreign key differently.
-            'belongsTo' => array_filter([
-                Option::fromText($arguments[0] ?? '')->isEmpty() ? Str::snake($method).'_id' : $arguments[0],
-                $arguments[1] ?? '',
-            ]),
-            default => array_filter([$arguments[0] ?? '', $arguments[1] ?? '']),
+            'belongsTo' => [
+                Option::fromArraysText($arguments, 0)->getOrElse(Str::snake($method).'_id'),
+                ...self::keysAt($arguments, [1]),
+            ],
+            default => self::keysAt($arguments, [0, 1]),
         };
 
-        $quoted = array_map(static fn (string $key): string => "'{$key}'", array_values($keys));
+        $quoted = array_map(static fn (string $key): string => "'{$key}'", $keys);
         $call = implode(', ', ["{$short}::class", ...$quoted]);
 
         return "    /**\n"

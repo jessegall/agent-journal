@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Writes every model's doc block anew with ide-helper, through the journal's own models command.
+ *
+ *   php tools/model-docs/write
+ */
+
+require __DIR__.'/../../vendor/autoload.php';
+
+use Barryvdh\LaravelIdeHelper\Console\ModelsCommand;
+use Illuminate\Contracts\Console\Kernel;
+use Tools\ModelDocs\ModelDocsCommand;
+
+ini_set('memory_limit', '1G');
+
+$app = require __DIR__.'/../../bootstrap/app.php';
+$app->bind(ModelsCommand::class, ModelDocsCommand::class);
+
+$kernel = $app->make(Kernel::class);
+
+exit($kernel->call('ide-helper:models', ['--write' => true, '--reset' => true, '--no-interaction' => true]));

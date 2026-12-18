@@ -179,6 +179,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     protected const string WORDS_COLUMN = 'name';
 
     /**
+     * The values a new project starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'docker_allowed' => true,
+    ];
+
+    /**
      * @return array<string, string>
      */
     #[Override]
@@ -1529,9 +1538,10 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * exactly that; an agent never agrees, so only a user can delete such a project.
      *
      * @param  array<string, StorageContentsData>  $contents
-     * @param  string  $agreedDigest
+     * @param  Option<string>  $agreedDigest
+     * @return void
      */
-    private function assertLossAgreed(array $contents, string $agreedDigest): void
+    private function assertLossAgreed(array $contents, Option $agreedDigest = new None()): void
     {
         $losesWork = array_any($contents, static fn (StorageContentsData $volume): bool => $volume->entries !== []);
 
@@ -1539,11 +1549,9 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             return;
         }
 
-        if (Option::fromText($agreedDigest)->isEmpty()) {
-            throw ProjectRefused::lossNeedsUser();
-        }
+        $agreed = $agreedDigest->getOrThrow(ProjectRefused::lossNeedsUser());
 
-        StorageContentsData::combined(array_values($contents))->assertAgreed($agreedDigest);
+        StorageContentsData::combined(array_values($contents))->assertAgreed($agreed);
     }
 
     /**
@@ -1664,9 +1672,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Ends the work that waited to fill the storage from outside, as its volume will never be made.
+     * Ends the work that waited to fill the storage from outside, as its volume will never be made, with why when known.
+     *
+     * @param  ProjectStorage  $storage
+     * @param  Option<string>  $reason
+     * @return void
      */
-    private function failFillsOf(ProjectStorage $storage, string $reason): void
+    private function failFillsOf(ProjectStorage $storage, Option $reason = new None()): void
     {
         $data = UpdateStorageOperationData::failedWith($reason);
 

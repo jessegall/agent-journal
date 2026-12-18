@@ -56,7 +56,7 @@ trait SeedsToolCalls
         HookDecision $decision = HookDecision::Neutral,
     ): string {
         $call = new HookCall('PreToolUse', $toolName, [], $type, toolSummary: Option::fromValue($detail));
-        $response = new HookResponse($decision, '');
+        $response = new HookResponse($decision);
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, $response))->id;
     }

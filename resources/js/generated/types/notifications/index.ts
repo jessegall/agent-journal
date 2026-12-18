@@ -23,7 +23,7 @@ notificationBell?: NotificationBellData,
 unreadNotifications?: number,
 recentNotificationItems: ListPageItemData[],
 };
-export type NotificationListFilter = '' | 'unread';
+export type NotificationListFilter = 'all' | 'unread';
 export type NotificationListItemData = {
 readonly key: string,
 readonly label: string,
@@ -64,6 +64,8 @@ readonly title: string,
 readonly text: string,
 readonly recipient: string,
 readonly status: NotificationStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type NotificationShowPage = {
 reader?: RecordReaderData,

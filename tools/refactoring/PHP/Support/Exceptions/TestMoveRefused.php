@@ -41,6 +41,14 @@ final class TestMoveRefused extends RuntimeException
     }
 
     /**
+     * @return self
+     */
+    public static function extendsNothing(): self
+    {
+        return new self('it extends no class, not the architecture test case');
+    }
+
+    /**
      * @param  string  $base
      * @return self
      */

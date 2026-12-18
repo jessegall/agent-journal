@@ -24,7 +24,7 @@ final readonly class UpdateHold
      */
     public function handOver(): void
     {
-        $this->files->put($this->handOverFile, '');
+        $this->files->put($this->handOverFile, implode([]));
     }
 
     /**

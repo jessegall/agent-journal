@@ -37,21 +37,21 @@ trait ScriptStoreValueScriptApi
     /**
      * Links the record's script, without saving.
      *
-     * @param  Script  $script
+     * @param  Script|Option<Script>  $script
      * @return void
      */
-    protected function setScript(Script $script): void
+    protected function setScript(Script|Option $script): void
     {
-        $this->script()->associate($script);
+        $this->script()->associate(Option::ensure($script)->getOrElse(null));
     }
 
     /**
      * Links the record's script and saves the record.
      *
-     * @param  Script  $script
+     * @param  Script|Option<Script>  $script
      * @return void
      */
-    public function assignScript(Script $script): void
+    public function assignScript(Script|Option $script): void
     {
         $this->setScript($script);
 

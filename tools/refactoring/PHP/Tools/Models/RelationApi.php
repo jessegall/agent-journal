@@ -74,7 +74,9 @@ final class RelationApi extends CodeGenerator
                         ...$files,
                     ];
 
-                    $this->useApiTrait($file, $model, $writer->apiTraitOf($model), $files !== []);
+                    foreach ($writer->apiTraitOf($model) as $apiTrait) {
+                        $this->useApiTrait($file, $model, $apiTrait, $files !== []);
+                    }
                 }
             }
         }
@@ -164,7 +166,11 @@ final class RelationApi extends CodeGenerator
      */
     private function createThroughParent(TreeFile $file, StaticCall $call, array $creates): void
     {
-        $class = $call->class instanceof Name ? CodebaseTree::resolvedNameOf($call->class) : '';
+        if (! $call->class instanceof Name) {
+            return;
+        }
+
+        $class = CodebaseTree::resolvedNameOf($call->class);
         $isCreate = $call->name instanceof Identifier && $call->name->name === 'create';
         $arguments = self::argumentsOf($call);
 
@@ -225,22 +231,22 @@ final class RelationApi extends CodeGenerator
             public function test_a_parent_gets_its_relation_traits_and_its_child_create(): void
             {
                 $tree = $this->treeAfterRun();
-                $trait = $tree->codeOf($this->path('Concerns/Api/ShelfBooksApi.php'));
-                $api = $tree->codeOf($this->path('Concerns/Api/ShelfRelationApi.php'));
+                $trait = $tree->codeOf($this->path('Concerns/Api/ShelfBooksApi.php'))->get();
+                $api = $tree->codeOf($this->path('Concerns/Api/ShelfRelationApi.php'))->get();
 
                 $this->assertStringContainsString('public function getBook(string $id): Book', $trait);
                 $this->assertStringContainsString('public function countBooks(): int', $trait);
                 $this->assertStringContainsString('protected function createBook(string $title): Book', $trait);
                 $this->assertStringContainsString('return Book::create($this, $title);', $trait);
                 $this->assertStringContainsString('use ShelfBooksApi;', $api);
-                $this->assertStringContainsString('use ShelfRelationApi;', $tree->codeOf($this->path('Shelf.php')));
+                $this->assertStringContainsString('use ShelfRelationApi;', $tree->codeOf($this->path('Shelf.php'))->get());
             }
 
             public function test_a_record_the_model_holds_the_id_of_gets_its_reads_and_its_setters(): void
             {
                 $tree = $this->treeAfterRun();
-                $shelf = $tree->codeOf($this->path('Concerns/Api/BookShelfApi.php'));
-                $lentFrom = $tree->codeOf($this->path('Concerns/Api/BookLentFromApi.php'));
+                $shelf = $tree->codeOf($this->path('Concerns/Api/BookShelfApi.php'))->get();
+                $lentFrom = $tree->codeOf($this->path('Concerns/Api/BookLentFromApi.php'))->get();
 
                 $this->assertStringContainsString('public function getShelf(): Shelf', $shelf);
                 $this->assertStringContainsString('protected function setShelf(Shelf $shelf): void', $shelf);
@@ -253,7 +259,7 @@ final class RelationApi extends CodeGenerator
 
             public function test_a_relation_that_gives_a_part_of_the_children_creates_none(): void
             {
-                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfNewestBookApi.php'));
+                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfNewestBookApi.php'))->get();
 
                 $this->assertStringContainsString('public function findNewestBook(): Option', $trait);
                 $this->assertStringNotContainsString('create', $trait);
@@ -263,8 +269,8 @@ final class RelationApi extends CodeGenerator
             {
                 $tree = $this->treeAfterRun();
 
-                $this->assertStringContainsString('$this->createBook($title)', $tree->codeOf($this->path('Shelf.php')));
-                $this->assertStringContainsString('Book::create($shelf, $title)', $tree->codeOf($this->path('Library.php')));
+                $this->assertStringContainsString('$this->createBook($title)', $tree->codeOf($this->path('Shelf.php'))->get());
+                $this->assertStringContainsString('Book::create($shelf, $title)', $tree->codeOf($this->path('Library.php'))->get());
             }
 
             public function test_a_trait_whose_relation_is_gone_is_deleted_by_its_generated_attribute(): void
@@ -282,7 +288,7 @@ final class RelationApi extends CodeGenerator
 
             public function test_a_create_imports_the_classes_only_its_doc_comment_names(): void
             {
-                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfLabelsApi.php'));
+                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfLabelsApi.php'))->get();
 
                 $this->assertStringContainsString('use Tests\Fixtures\RefactorTools\RelationApi\Paint\Color;', $trait);
                 $this->assertStringContainsString('@param  list<Color>  $colors', $trait);
@@ -290,7 +296,7 @@ final class RelationApi extends CodeGenerator
 
             public function test_a_relation_that_takes_values_gives_its_reads_the_same_values(): void
             {
-                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfLabelsInApi.php'));
+                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfLabelsInApi.php'))->get();
 
                 $this->assertStringContainsString('public function getLabelsIn(array $colors, int $limit): Collection', $trait);
                 $this->assertStringContainsString('return $this->labelsIn($colors, $limit)->get();', $trait);

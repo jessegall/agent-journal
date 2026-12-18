@@ -65,10 +65,12 @@ final readonly class PhpTextMover
             $constant = $position->getAttribute('parent');
 
             if ($constant instanceof Const_ && $constant->getAttribute('parent') instanceof ClassConst) {
-                $constants[$constant->name->toString()][PhpTextReader::classAround($constant)] = [
-                    $text,
-                    $constant,
-                ];
+                foreach (PhpTextReader::classAround($constant) as $class) {
+                    $constants[$constant->name->toString()][$class] = [
+                        $text,
+                        $constant,
+                    ];
+                }
             }
         }
 
@@ -167,7 +169,11 @@ final readonly class PhpTextMover
 
         foreach ($this->filesUsing(array_keys($constants)) as $file) {
             foreach ($file->nodesOf(Expr\ClassConstFetch::class) as $fetch) {
-                $name = $fetch->name instanceof Identifier ? $fetch->name->toString() : '';
+                if (! $fetch->name instanceof Identifier) {
+                    continue;
+                }
+
+                $name = $fetch->name->toString();
                 $class = isset($constants[$name]) ? $this->declaringClassOf($fetch, $constants[$name]) : null;
 
                 if ($class !== null) {
@@ -249,12 +255,28 @@ final readonly class PhpTextMover
             return null;
         }
 
-        $class = CodebaseTree::resolvedNameOf($fetch->class);
+        $written = CodebaseTree::resolvedNameOf($fetch->class);
 
-        if (in_array($class, ['self', 'static'], true)) {
-            $class = PhpTextReader::classAround($fetch);
+        if (in_array($written, ['self', 'static'], true)) {
+            foreach (PhpTextReader::classAround($fetch) as $class) {
+                return self::declaringAncestorOf($class, $textsByClass);
+            }
+
+            return null;
         }
 
+        return self::declaringAncestorOf($written, $textsByClass);
+    }
+
+    /**
+     * The class or the class it extends that declares one of the constants; null when none does.
+     *
+     * @param  string  $class
+     * @param  array<string, array{ProjectText, Const_}>  $textsByClass
+     * @return string|null
+     */
+    private static function declaringAncestorOf(string $class, array $textsByClass): string|null
+    {
         return array_find(PhpTextReader::ancestorsOf($class), static fn (string $ancestor): bool => isset($textsByClass[$ancestor]));
     }
 

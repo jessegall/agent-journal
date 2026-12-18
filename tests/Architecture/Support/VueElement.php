@@ -87,6 +87,22 @@ final readonly class VueElement
     }
 
     /**
+     * The style classes the element's class attribute names; none for an element without one.
+     *
+     * @return list<string>
+     */
+    public function classes(): array
+    {
+        $class = $this->attribute('class');
+
+        if ($class === null) {
+            return [];
+        }
+
+        return $class->classes();
+    }
+
+    /**
      * Whether the element is shown on a condition, once per item, or named as the content of a slot.
      */
     public function isControlled(): bool

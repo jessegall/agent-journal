@@ -51,7 +51,7 @@ final readonly class IntegrationApprovalResolver implements PageResolver
         ];
 
         $expiry = now()->addMinutes(self::SIGNED_MINUTES);
-        $login = $account->login->getOrElse('');
+        $login = $account->connectedLogin();
 
         $line = __('integrations.approve.line', [
             'name' => $service->name,

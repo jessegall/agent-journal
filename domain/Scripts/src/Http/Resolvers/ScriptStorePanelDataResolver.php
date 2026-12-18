@@ -73,7 +73,8 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
     private function itemsOf(Script $script): array
     {
         $scriptValues = $script->allStoreValues()->all();
-        $actorNames = $this->names->namesOf(array_column($scriptValues, 'actor_id'));
+        $actorIds = array_merge(...array_map(self::actorIdsOf(...), $scriptValues));
+        $actorNames = $this->names->namesOf($actorIds);
 
         $scriptItems = array_map(
             $this->itemOf(?, $actorNames),
@@ -95,9 +96,21 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
      */
     private function itemOf(ScriptStoreValue $value, array $actorNames): ScriptStoreItemData
     {
-        $whose = $actorNames[$value->actor_id] ?? __('scripts.store_panel.whose_script');
+        $actorName = $value->actor_id->flatMap(Option::fromArraysValue($actorNames, ?));
+        $whose = $actorName->getOrCall(static fn (): string => __('scripts.store_panel.whose_script'));
 
         return ScriptStoreItemData::ofValue($value, $whose);
+    }
+
+    /**
+     * The id of the actor the value is kept for, as a list of none or one.
+     *
+     * @param  ScriptStoreValue  $value
+     * @return list<string>
+     */
+    private static function actorIdsOf(ScriptStoreValue $value): array
+    {
+        return [...$value->actor_id];
     }
 
     /**

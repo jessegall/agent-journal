@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('actors', function (Blueprint $table): void {
-            $table->string('name', 120)->default('');
+            $table->string('name', 120)->nullable();
         });
     }
 };

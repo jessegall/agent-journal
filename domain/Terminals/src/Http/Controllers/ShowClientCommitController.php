@@ -15,10 +15,10 @@ final readonly class ShowClientCommitController
     public function __construct(private UpdateFolder $updates) {}
 
     /**
-     * The installed commit; empty while the journal does not know it.
+     * The installed commit; none while the journal does not know it.
      */
     public function __invoke(): ClientCommitData
     {
-        return ClientCommitData::from(['commit' => $this->updates->status()->installed->getOrElse('')]);
+        return ClientCommitData::from(['commit' => $this->updates->status()->installed]);
     }
 }

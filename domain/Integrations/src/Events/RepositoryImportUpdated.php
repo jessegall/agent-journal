@@ -19,7 +19,6 @@ final readonly class RepositoryImportUpdated implements RepositoryImportEvent
      * @param  string  $actorId
      * @param  RepositoryImportStatus  $status
      * @param  string  $repository
-     * @param  string  $folder
      * @param  Option<string>  $projectId
      */
     public function __construct(
@@ -28,7 +27,6 @@ final readonly class RepositoryImportUpdated implements RepositoryImportEvent
         public string $actorId,
         public RepositoryImportStatus $status,
         public string $repository,
-        public string $folder,
         public Option $projectId = new None(),
     ) {}
 }

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Scripting;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * Whether the actor reads a script's text in the reply of the hook it runs on, or later, with the key of what it ran on
@@ -12,10 +15,15 @@ use App\Engine\Data\JournalDto;
  */
 final class ScriptDelivery extends JournalDto
 {
+    /**
+     * @param  bool  $isReadInReply
+     * @param  Option<string>  $occurrenceKey  what the script ran on; none for text read in the reply
+     * @param  Option<string>  $scriptName  the script that sends the text; none until it is named
+     */
     private function __construct(
         public readonly bool $isReadInReply,
-        public readonly string $occurrenceKey,
-        public readonly string $scriptName = '',
+        public readonly Option $occurrenceKey = new None(),
+        public readonly Option $scriptName = new None(),
     ) {}
 
     /**
@@ -23,7 +31,7 @@ final class ScriptDelivery extends JournalDto
      */
     public static function inReply(): self
     {
-        return new self(true, '');
+        return new self(true);
     }
 
     /**
@@ -32,7 +40,7 @@ final class ScriptDelivery extends JournalDto
      */
     public static function forOccurrence(string $occurrenceKey): self
     {
-        return new self(false, $occurrenceKey);
+        return new self(false, new Some($occurrenceKey));
     }
 
     /**
@@ -40,6 +48,6 @@ final class ScriptDelivery extends JournalDto
      */
     public function forScript(string $scriptName): self
     {
-        return clone ($this, ['scriptName' => $scriptName]);
+        return clone ($this, ['scriptName' => new Some($scriptName)]);
     }
 }

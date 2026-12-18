@@ -45,6 +45,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
 
         $launcher->shouldReceive('start')->andReturnTrue();
 
@@ -55,7 +56,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 
         $this->assertDatabaseHas('storage_locks', ['actor_id' => $actor->getKey()]);
 
-        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from(['output' => ''])));
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from([])));
 
         $this->assertDatabaseMissing('storage_locks', ['actor_id' => $actor->getKey()]);
     }

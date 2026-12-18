@@ -469,7 +469,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private function actionsOf(CodebaseTree $tree, MethodCall $assertion, array $environment, Class_ $class): array
     {
-        $name = $assertion->name instanceof Identifier ? $assertion->name->toString() : '';
+        if (! $assertion->name instanceof Identifier) {
+            throw new UnexpectedValueException('a call named by an expression compares nothing a rule finds');
+        }
+
+        $name = $assertion->name->toString();
         $arguments = [];
 
         foreach (self::argumentsOf($assertion) as $argument) {
@@ -539,18 +543,19 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private function messageText(Expr $message, StaticCall $findings): string|null
     {
-        $text = '';
+        $textPieces = [];
         $isDeclaredHere = false;
 
         foreach (self::concatenated($message) as $segment) {
             if ($segment instanceof String_) {
-                $text .= $segment->value;
+                $textPieces[] = $segment->value;
             } elseif ($segment instanceof StaticCall && $this->isTesterCall($segment, 'messageOf')) {
                 $isDeclaredHere = true;
             } elseif (! self::isJoinOf($segment, $findings)) {
                 throw new UnexpectedValueException('its message is built from other values');
             }
         }
+        $text = implode($textPieces);
 
         if ($isDeclaredHere || Option::fromText(trim($text))->isEmpty()) {
             return null;
@@ -711,7 +716,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private function observeLocalFunction(CodebaseTree $tree, StaticCall $call): array
     {
-        $name = $call->name instanceof Identifier ? $call->name->toString() : '';
+        if (! $call->name instanceof Identifier) {
+            throw new UnexpectedValueException('a call named by an expression is not a helper of rule findings');
+        }
+
+        $name = $call->name->toString();
         $arguments = self::flatArguments($call);
 
         if ($name === 'validatorFaults') {
@@ -888,16 +897,32 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private static function literalOf(Node $expression): string
     {
+        return implode(self::literalPiecesOf($expression));
+    }
+
+    /**
+     * The pieces of a string the code writes out, in order; base_path() without a path adds none.
+     *
+     * @param  Node  $expression
+     * @return list<string>
+     */
+    private static function literalPiecesOf(Node $expression): array
+    {
         if ($expression instanceof String_) {
-            return $expression->value;
+            return [
+                $expression->value,
+            ];
         }
 
         if ($expression instanceof Expr\BinaryOp\Concat) {
-            return self::literalOf($expression->left).self::literalOf($expression->right);
+            return [
+                ...self::literalPiecesOf($expression->left),
+                ...self::literalPiecesOf($expression->right),
+            ];
         }
 
         if ($expression instanceof FuncCall && $expression->name instanceof Name) {
-            return self::literalOfCall($expression);
+            return self::literalPiecesOfCall($expression, $expression->name);
         }
 
         throw new UnexpectedValueException('a value it needs is not a literal');
@@ -905,19 +930,20 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
     /**
      * @param  FuncCall  $call
-     * @return string
+     * @param  Name  $name
+     * @return list<string>
      */
-    private static function literalOfCall(FuncCall $call): string
+    private static function literalPiecesOfCall(FuncCall $call, Name $name): array
     {
-        $function = $call->name instanceof Name ? $call->name->toLowerString() : '';
+        $function = $name->toLowerString();
         $arguments = self::argumentsOf($call);
 
         if ($function === 'base_path') {
             if ($arguments === []) {
-                return '';
+                return [];
             }
 
-            return self::literalOf($arguments[0]->value);
+            return self::literalPiecesOf($arguments[0]->value);
         }
 
         $list = $arguments[1]->value ?? null;
@@ -925,7 +951,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         if ($function === 'implode' && $list instanceof Array_) {
             $segments = array_map(static fn (ArrayItem $item) => self::literalOf($item->value), $list->items);
 
-            return implode(self::literalOf($arguments[0]->value), $segments);
+            return [
+                implode(self::literalOf($arguments[0]->value), $segments),
+            ];
         }
 
         throw new UnexpectedValueException("{$function}() is not a call it can read");
@@ -1133,7 +1161,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private function classConstant(ClassConstFetch $fetch, Class_ $class, int $depth): Node
     {
-        $name = $fetch->name instanceof Identifier ? $fetch->name->toString() : '';
+        if (! $fetch->name instanceof Identifier) {
+            throw new UnexpectedValueException('a constant named by an expression is not one the test declares');
+        }
+
+        $name = $fetch->name->toString();
 
         foreach ($class->stmts as $statement) {
             foreach ($statement instanceof ClassConst ? $statement->consts : [] as $constant) {
@@ -1175,7 +1207,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private function functionResult(MethodCall|StaticCall $call, array $environment, Class_ $class, int $depth): Node
     {
-        $localFunction = $class->getMethod($call->name instanceof Identifier ? $call->name->toString() : '');
+        $localFunction = $call->name instanceof Identifier ? $class->getMethod($call->name->toString()) : null;
 
         if ($localFunction === null) {
             throw new UnexpectedValueException('it calls a helper it cannot find');
@@ -1222,7 +1254,12 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $local = [];
 
         foreach ($localFunction->params as $index => $parameter) {
-            $name = is_string($parameter->var->name ?? null) ? $parameter->var->name : '';
+            $name = $parameter->var->name ?? null;
+
+            if (! is_string($name)) {
+                throw new UnexpectedValueException('a parameter of a helper it calls has no plain name');
+            }
+
             $given = $arguments[$index] ?? null;
 
             if ($parameter->variadic) {
@@ -1918,7 +1955,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         foreach ($paths as $path) {
             foreach ($this->filesAt($tree, "{$root}/{$path}", $validator->fileNames()) as $file) {
-                $facts[$file] = $validator->collect(ParsedFile::fromCode($file, $tree->codeOf($file)));
+                foreach ($tree->codeOf($file) as $code) {
+                    $facts[$file] = $validator->collect(ParsedFile::fromCode($file, $code));
+                }
             }
         }
 

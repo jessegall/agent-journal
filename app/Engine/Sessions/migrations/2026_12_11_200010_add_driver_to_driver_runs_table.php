@@ -17,7 +17,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('driver_runs', function (Blueprint $table): void {
-            $table->string('driver', 64)->default('');
+            $table->string('driver', 64);
         });
     }
 };

@@ -57,13 +57,13 @@ final class LongStringSplitter extends RefactorTool
     {
         $source = $file->committedCode();
         $lines = explode("\n", $source);
-        $rewritten = '';
+        $rewrittenPieces = [];
         $column = 0;
         $isInsideDoubleQuotes = false;
 
         foreach (PhpToken::tokenize($source) as $token) {
             $text = $token->text;
-            $line = $lines[$token->line - 1] ?? '';
+            $line = $lines[$token->line - 1];
 
             if ($token->id === ord('"')) {
                 $isInsideDoubleQuotes = ! $isInsideDoubleQuotes;
@@ -81,10 +81,11 @@ final class LongStringSplitter extends RefactorTool
                 $text = self::splitLiteral($text, $column, $indent.'    ');
             }
 
-            $rewritten .= $text;
+            $rewrittenPieces[] = $text;
             $lastNewline = strrpos($text, "\n");
             $column = $lastNewline === false ? $column + strlen($text) : strlen($text) - $lastNewline - 1;
         }
+        $rewritten = implode($rewrittenPieces);
 
         $file->rewriteText($rewritten);
     }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Resolvers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Data\EntryReferenceData;
@@ -57,9 +60,10 @@ final readonly class ToolkitEditorResolver implements PageResolver
     {
         $held = $toolkit->frozen()->linkedPins();
         $name = __('toolkits.editor.copy_of', ['name' => $toolkit->name]);
+        $note = new Some(__('toolkits.editor.copy_note'));
 
         return ToolkitEditorData::blank($this->picksBeside($held))
-            ->startingWith($name, __('toolkits.editor.copy_note'), array_keys($held));
+            ->startingWith($name, array_keys($held), $note);
     }
 
     /**
@@ -68,22 +72,25 @@ final readonly class ToolkitEditorResolver implements PageResolver
     private function edited(ToolkitEntry $toolkit): ToolkitEditorData
     {
         $held = $toolkit->frozen()->linkedPins();
+        $toolkitKey = new Some($toolkit->key);
 
-        return ToolkitEditorData::blank($this->picksBeside($held, $toolkit->key))
-            ->startingWith($toolkit->name, $this->changeNoteOf($toolkit), array_keys($held))
+        return ToolkitEditorData::blank($this->picksBeside($held, $toolkitKey))
+            ->startingWith($toolkit->name, array_keys($held), $this->changeNoteOf($toolkit))
             ->changing($toolkit);
     }
 
     /**
-     * That images keep the version they were saved with; nothing for a toolkit no image has.
+     * That images keep the version they were saved with; none for a toolkit no image has.
+     *
+     * @return Option<string>
      */
-    private function changeNoteOf(ToolkitEntry $toolkit): string
+    private function changeNoteOf(ToolkitEntry $toolkit): Option
     {
         if ($this->catalogue->profileCounts([$toolkit->key]) === []) {
-            return '';
+            return new None();
         }
 
-        return __('toolkits.editor.edit_note');
+        return new Some(__('toolkits.editor.edit_note'));
     }
 
     /**
@@ -91,17 +98,21 @@ final readonly class ToolkitEditorResolver implements PageResolver
      * command the base lacks, the toolkits first.
      *
      * @param  array<string, EntryReferenceData>  $held  by pin
-     * @param  string  $toolkitKey  the key of the toolkit itself, which cannot go in it; empty for a new one
+     * @param  Option<string>  $toolkitKey  the key of the toolkit itself, which cannot go in it; none for a new one
      * @return list<ToolkitPickData>
      */
-    private function picksBeside(array $held, string $toolkitKey = ''): array
+    private function picksBeside(array $held, Option $toolkitKey = new None()): array
     {
         $heldKeys = array_map(static fn (EntryReferenceData $pin): string => $pin->key, array_values($held));
+        $takenKeys = [
+            ...$heldKeys,
+            ...iterator_to_array($toolkitKey, false),
+        ];
 
         $others = ToolkitEntry::query()
             ->available()
             ->forTypes([EntryType::Toolkit, EntryType::Tool])
-            ->withoutKeys([...$heldKeys, $toolkitKey])
+            ->withoutKeys($takenKeys)
             ->orderedByName()
             ->get();
 

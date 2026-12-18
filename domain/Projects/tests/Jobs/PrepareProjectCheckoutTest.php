@@ -54,7 +54,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertTrue($copy->mounts[0]->isReadOnly);
         $this->assertSame($storage->location, $copy->mounts[1]->source);
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
-        $this->assertSame($branch, $checkout->fresh()->branch);
+        $this->assertSame($branch, $checkout->fresh()->branch->get());
         $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
     }
 
@@ -92,7 +92,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertEquals(WorktreeLayout::mountsOf('/projects/atlas', $storage->location, $storage->id, false), $added->mounts);
         $this->assertSame('verify', $verified->environment['MODE']);
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
-        $this->assertSame($branch, $checkout->fresh()->branch);
+        $this->assertSame($branch, $checkout->fresh()->branch->get());
     }
 
     public function test_a_worktree_that_is_not_the_one_asked_for_fails_closed(): void
@@ -108,7 +108,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->runJob($project, $checkout);
 
         $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
-        $this->assertSame(ProjectRefused::checkoutNotPrepared()->getMessage(), $project->getOperation($checkout->operation_id)->outcome);
+        $this->assertSame(ProjectRefused::checkoutNotPrepared()->getMessage(), $project->getOperation($checkout->operation_id)->outcome->get());
     }
 
     public function test_the_project_folder_is_only_read_and_confirmed(): void
@@ -123,7 +123,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertCount(1, $docker->startedContainers);
         $this->assertSame('read', $docker->startedContainers[0]->environment['MODE']);
-        $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit);
+        $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
     }
 
     public function test_a_folder_without_git_gives_no_separate_copy_and_says_why(): void
@@ -140,7 +140,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
         $this->assertSame(StorageOperationStatus::Failed, $project->getOperation($checkout->operation_id)->status);
-        $this->assertSame(ProjectRefused::noGit()->getMessage(), $project->getOperation($checkout->operation_id)->outcome);
+        $this->assertSame(ProjectRefused::noGit()->getMessage(), $project->getOperation($checkout->operation_id)->outcome->get());
     }
 
     public function test_an_empty_repository_gives_no_separate_copy_and_says_why(): void
@@ -155,7 +155,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->runJob($project, $checkout);
 
-        $this->assertSame(ProjectRefused::emptyRepository()->getMessage(), $project->getOperation($checkout->operation_id)->outcome);
+        $this->assertSame(ProjectRefused::emptyRepository()->getMessage(), $project->getOperation($checkout->operation_id)->outcome->get());
     }
 
     public function test_a_preparation_that_stopped_after_the_copy_only_confirms(): void

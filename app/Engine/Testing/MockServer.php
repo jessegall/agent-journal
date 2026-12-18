@@ -46,11 +46,11 @@ final readonly class MockServer
     }
 
     /**
-     * The server's address, with the path added.
+     * The server's address.
      */
-    public function address(string $path = ''): string
+    public function address(): string
     {
-        return "http://127.0.0.1:{$this->port}{$path}";
+        return "http://127.0.0.1:{$this->port}";
     }
 
     /**

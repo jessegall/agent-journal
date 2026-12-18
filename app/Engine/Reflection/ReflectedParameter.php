@@ -150,13 +150,29 @@ final class ReflectedParameter
      */
     public function typeAssignableTo(string $class): Option
     {
-        $name = $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->getOrElse('');
-
-        if (! is_a($name, $class, true)) {
-            return None::create();
+        foreach ($this->type() as $declared) {
+            return self::classNamed($declared->name(), $class);
         }
 
-        return new Some($name);
+        return new None();
+    }
+
+    /**
+     * The name as a class of the given type; none when it names no such class.
+     *
+     * @template TClass of object
+     *
+     * @param  string  $name
+     * @param  class-string<TClass>  $class
+     * @return Option<class-string<TClass>>
+     */
+    private static function classNamed(string $name, string $class): Option
+    {
+        if (is_a($name, $class, true)) {
+            return new Some($name);
+        }
+
+        return new None();
     }
 
     /**

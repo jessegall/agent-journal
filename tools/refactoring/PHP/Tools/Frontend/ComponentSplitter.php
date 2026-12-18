@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Frontend;
 
+use App\Engine\Options\Option;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\VueElement;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Exceptions\ArgumentMissing;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\SourceEdit;
 use Tools\Refactoring\PHP\Support\Vue\VueFile;
@@ -54,7 +56,12 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
             $paths[$value] = $path;
         }
 
-        return new self($arguments[0] ?? '', $arguments[1] ?? '', $paths);
+        $componentMissing = ArgumentMissing::at(1, 'the component with many looks');
+        $propertyMissing = ArgumentMissing::at(2, 'the prop that chooses the look');
+        $component = Option::fromArraysValue($arguments, 0)->getOrThrow($componentMissing);
+        $property = Option::fromArraysValue($arguments, 1)->getOrThrow($propertyMissing);
+
+        return new self($component, $property, $paths);
     }
 
     /**
@@ -147,7 +154,7 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
         if ($look !== null) {
             $before = substr($code, 0, $look->start);
 
-            $edits[] = SourceEdit::between(strlen(rtrim($before)), $look->end, '');
+            $edits[] = SourceEdit::removing(strlen(rtrim($before)), $look->end);
         }
 
         if ($element->openEnd !== $element->end) {

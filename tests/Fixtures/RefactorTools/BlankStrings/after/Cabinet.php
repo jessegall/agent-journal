@@ -35,11 +35,12 @@ class Cabinet
 
     public function listed(array $parts): string
     {
-        $text = '';
+        $textPieces = [];
 
         foreach ($parts as $part) {
-            $text .= $part;
+            $textPieces[] = $part;
         }
+        $text = implode($textPieces);
 
         return $text;
     }

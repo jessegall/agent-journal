@@ -100,13 +100,22 @@ final readonly class MarkPreviewFilter
     {
         $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
         $first = Option::fromValue($segments[0] ?? null);
-        $program = $first->flatMap(self::programOf(...))->map(self::baseNameOf(...))->getOrElse('');
+        $program = $first->flatMap(self::programOf(...))->map(self::baseNameOf(...));
+        $known = $program->filter(self::isKnownProgram(...));
 
-        if (in_array($program, self::KNOWN_PROGRAMS, true)) {
-            return $this->lineOf($program);
+        foreach ($known as $name) {
+            return $this->lineOf($name);
         }
 
         return $this->lineOf(__('chat.mark_preview_filter.command'));
+    }
+
+    /**
+     * Whether the program is one whose name a line may show.
+     */
+    private static function isKnownProgram(string $program): bool
+    {
+        return in_array($program, self::KNOWN_PROGRAMS, true);
     }
 
     /**

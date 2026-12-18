@@ -59,7 +59,7 @@ final class ChatTerminalPageTest extends EngineTestCase
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => "a.txt\n", 'stderr' => '']);
 
         $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: new Some('rm -rf /'));
-        $response = new HookResponse(HookDecision::Deny, '', new Some('Not allowed.'));
+        $response = new HookResponse(HookDecision::Deny, new Some('Not allowed.'));
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, $response));
 
@@ -75,6 +75,7 @@ final class ChatTerminalPageTest extends EngineTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnTrue();
 
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');

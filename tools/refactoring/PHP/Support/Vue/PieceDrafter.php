@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\VueAttribute;
 use Tests\Architecture\Support\VueElement;
@@ -359,11 +361,15 @@ final class PieceDrafter
             }
 
             foreach ($element->attributes as $attribute) {
-                $code[] = $attribute->isBound() ? (string) $attribute->value : '';
+                if ($attribute->isBound() && $attribute->value !== null) {
+                    $code[] = $attribute->value;
+                }
             }
 
             foreach ($element->children as $child) {
-                $code[] = $child instanceof VueText ? implode(';', self::valuesIn($child)) : '';
+                if ($child instanceof VueText) {
+                    $code[] = implode(';', self::valuesIn($child));
+                }
             }
         }
 
@@ -465,15 +471,17 @@ final class PieceDrafter
 
         $event = $match[1];
         $types = $this->script->eventOf($event) ?? throw MarkupLeft::because("the event {$event} is not declared");
-        $given = $match[2] ?? '';
+        $given = Option::fromArraysText($match, 2);
 
         throw_if(count($types) > 1, MarkupLeft::because("the event {$event} hands on more than one value"));
 
-        $this->readCode($given);
+        foreach ($given as $code) {
+            $this->readCode($code);
+        }
 
-        $handedOn = $types === [] ? '' : ', $event';
+        $handler = $types === [] ? "emit('{$event}')" : "emit('{$event}', \$event)";
 
-        return new PieceListener($event, $types, self::emitting($event, $given), "emit('{$event}'{$handedOn})");
+        return new PieceListener($event, $types, self::emitting($event, $given), $handler);
     }
 
     /**
@@ -501,26 +509,39 @@ final class PieceDrafter
         }
 
         $name = $match[1];
-        $given = $match[2] ?? ($value->parameters === [] ? '' : '$event');
+        $eventArgument = $value->parameters === [] ? new None() : new Some('$event');
+        $given = Option::fromArraysValue($match, 2)->orElse($eventArgument)->flatMap(Option::fromText(...));
 
-        $this->readCode($given);
+        foreach ($given as $code) {
+            $this->readCode($code);
+        }
 
-        $count = Option::fromText($given)->isEmpty() ? 0 : count(ScriptText::split($given, ','));
+        $count = $given->map(self::argumentCountOf(...))->getOrElse(0);
 
         return new PieceListener($name, array_slice($value->parameters, 0, $count), self::emitting($name, $given), $name);
     }
 
     /**
+     * The call that emits the event with what the listener is given; without a value when it is given none.
+     *
      * @param  string  $event
-     * @param  string  $given
+     * @param  Option<string>  $given
      * @return string
      */
-    private static function emitting(string $event, string $given): string
+    private static function emitting(string $event, Option $given): string
     {
-        if (Option::fromText($given)->isEmpty()) {
-            return "emit('{$event}')";
+        foreach ($given as $code) {
+            return "emit('{$event}', {$code})";
         }
 
-        return "emit('{$event}', {$given})";
+        return "emit('{$event}')";
+    }
+
+    /**
+     * How many arguments the code of a call's arguments holds.
+     */
+    private static function argumentCountOf(string $code): int
+    {
+        return count(ScriptText::split($code, ','));
     }
 }

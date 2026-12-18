@@ -104,7 +104,9 @@ final class ProjectReaderData extends RecordReaderData
     {
         $title = $operation->type->failedLabel();
 
-        return ReaderNoticeData::danger($title, $operation->outcome, Optional::create());
+        $reason = $operation->outcome->getOrElse(__('projects.reader.notice.no_reason'));
+
+        return ReaderNoticeData::danger($title, $reason, Optional::create());
     }
 
     /**
@@ -154,12 +156,12 @@ final class ProjectReaderData extends RecordReaderData
 
         $link = $project->findLink();
 
-        $usedId = $project->firstReadySource()->map(self::idOf(...))->getOrElse('');
+        $used = $project->firstReadySource();
 
         $lines = [];
 
         foreach ($storages as $storage) {
-            $lines[] = self::lineOf($storage, $usedId, $link);
+            $lines[] = self::lineOf($storage, $link, $used);
         }
 
         $backupLines = array_values([
@@ -234,11 +236,17 @@ final class ProjectReaderData extends RecordReaderData
     }
 
     /**
-     * The work on the files that failed, with the reason.
+     * The work on the files that failed, with the reason when it gave one.
      */
     private static function failedWorkLineOf(StorageOperation $operation): ReaderLineData
     {
-        return ReaderLineData::from(['text' => $operation->type->failedLabel(), 'line' => $operation->outcome]);
+        $label = $operation->type->failedLabel();
+
+        foreach ($operation->outcome as $reason) {
+            return ReaderLineData::withLineUnder($label, $reason);
+        }
+
+        return ReaderLineData::from(['text' => $label]);
     }
 
     /**
@@ -257,8 +265,8 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function backupProgressOf(StorageOperation $operation): string
     {
-        if (Option::fromText($operation->outcome)->isDefined()) {
-            return $operation->outcome;
+        foreach ($operation->outcome as $waitsFor) {
+            return $waitsFor;
         }
 
         if ($operation->progress >= BackUpProjectStorage::TESTING_PROGRESS) {
@@ -287,21 +295,28 @@ final class ProjectReaderData extends RecordReaderData
      *
      * @param  ProjectStorage  $storage
      * @param  Option<ProjectLink>  $link
-     * @param  string  $usedId  the id of the storage the project uses now
+     * @param  Option<ProjectStorage>  $used  the storage the project uses now
      * @return ReaderLineData
      */
-    private static function lineOf(ProjectStorage $storage, string $usedId, Option $link = new None()): ReaderLineData
-    {
+    private static function lineOf(
+        ProjectStorage $storage,
+        Option $link = new None(),
+        Option $used = new None(),
+    ): ReaderLineData {
         $facts = [
             self::machineNameOf($storage, $link),
-            self::stateOf($storage, $usedId),
+            self::stateOf($storage, $used),
         ];
 
-        $note = implode(' · ', $facts);
+        $pieces = [implode(' · ', $facts)];
+
+        foreach ($storage->note as $why) {
+            $pieces[] = $why;
+        }
 
         $values = [
             'text' => $storage->label(),
-            'line' => trim("{$note} {$storage->note}"),
+            'line' => implode(' ', $pieces),
             'usage' => self::spaceOf($storage)->getOrCall(Optional::create(...)),
         ];
 
@@ -370,13 +385,24 @@ final class ProjectReaderData extends RecordReaderData
     private static function withAgentWorkOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
         foreach ($project->findLink()->filter(self::isLinked(...)) as $link) {
-            $machine = $link->machine->getOrElse('');
-            $text = $link->keeps_files ? __('projects.reader.kept_on_machine', ['machine' => $machine]) : __('projects.reader.server_needs_files');
-
-            return $reader->withField(__('projects.reader.agents'), $text);
+            return $reader->withField(__('projects.reader.agents'), self::agentWorkOf($link));
         }
 
         return $reader;
+    }
+
+    /**
+     * Where agents work on the linked folder: on the machine that keeps the files, or on the server.
+     */
+    private static function agentWorkOf(ProjectLink $link): string
+    {
+        if ($link->keeps_files) {
+            foreach ($link->machine as $machine) {
+                return __('projects.reader.kept_on_machine', ['machine' => $machine]);
+            }
+        }
+
+        return __('projects.reader.server_needs_files');
     }
 
     /**
@@ -411,23 +437,19 @@ final class ProjectReaderData extends RecordReaderData
 
     /**
      * Whether the project uses the files now, or else what the last inspection found.
+     *
+     * @param  ProjectStorage  $storage
+     * @param  Option<ProjectStorage>  $used
+     * @return string
      */
-    private static function stateOf(ProjectStorage $storage, string $usedId): string
+    private static function stateOf(ProjectStorage $storage, Option $used = new None()): string
     {
-        $isInUse = $storage->id === $usedId;
+        $isInUse = $used->filter($storage->is(...))->isDefined();
 
         if ($isInUse) {
             return __('projects.reader.in_use');
         }
 
         return $storage->status->label();
-    }
-
-    /**
-     * The storage's id.
-     */
-    private static function idOf(ProjectStorage $storage): string
-    {
-        return $storage->id;
     }
 }

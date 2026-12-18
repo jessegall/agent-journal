@@ -63,8 +63,8 @@ final readonly class ServedRequestRecorder
         }
 
         $data = RecordServedRequestData::from([
-            'method' => Str::limit($request->method(), self::METHOD_LIMIT, ''),
-            'path' => Str::limit('/'.ltrim($request->path(), '/'), self::PATH_LIMIT, ''),
+            'method' => Str::substr($request->method(), 0, self::METHOD_LIMIT),
+            'path' => Str::substr('/'.ltrim($request->path(), '/'), 0, self::PATH_LIMIT),
             'status' => $response->getStatusCode(),
             'durationMs' => (int) round((microtime(true) - $startedAt) * 1000),
         ]);

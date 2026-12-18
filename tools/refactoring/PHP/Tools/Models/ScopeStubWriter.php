@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Container\Container;
 use Override;
 use PhpParser\Node;
@@ -17,6 +20,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\ScopeMethodReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Tools\CodeGenerator;
 
 /**
@@ -125,24 +129,38 @@ final class ScopeStubWriter extends CodeGenerator
      */
     private static function parameterOf(Param $parameter): string
     {
-        $type = self::typeNameOf($parameter->type);
-        $variadic = $parameter->variadic ? '...' : '';
-        $name = $parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        $pieces = [];
 
-        return trim("{$type} {$variadic}\${$name}");
+        foreach (self::typeNameOf($parameter->type) as $type) {
+            $pieces[] = "{$type} ";
+        }
+
+        if ($parameter->variadic) {
+            $pieces[] = '...';
+        }
+
+        $name = RelationApiWriter::parameterName($parameter);
+
+        $pieces[] = "\${$name}";
+
+        return implode($pieces);
     }
 
     /**
-     * The type as a doc block writes it from any namespace: a class fully qualified, a union as mixed, none as nothing.
+     * The type as a doc block writes it from any namespace: a class fully qualified, a union as mixed; none for a
+     * parameter without a type.
+     *
+     * @param  Node|null  $type
+     * @return Option<string>
      */
-    private static function typeNameOf(Node|null $type = null): string
+    private static function typeNameOf(Node|null $type = null): Option
     {
         return match (true) {
-            $type === null => '',
+            $type === null => new None(),
             $type instanceof NullableType => self::typeNameOf($type->type),
-            $type instanceof Identifier => $type->toString(),
-            $type instanceof Name => '\\'.CodebaseTree::resolvedNameOf($type),
-            default => 'mixed',
+            $type instanceof Identifier => new Some($type->toString()),
+            $type instanceof Name => new Some('\\'.CodebaseTree::resolvedNameOf($type)),
+            default => new Some('mixed'),
         };
     }
 
@@ -185,7 +203,7 @@ final class ScopeStubWriter extends CodeGenerator
 
                 new ScopeStubWriter()->run($tree, new Committer(false), new Container());
 
-                $stubs = $tree->codeOf($tree->root().'/'.ScopeStubWriter::STUB_FILE);
+                $stubs = $tree->codeOf($tree->root().'/'.ScopeStubWriter::STUB_FILE)->get();
 
                 $this->assertStringContainsString(self::SCOPE_LINE, $stubs);
                 $this->assertStringContainsString(ScopeStubWriter::key(), $stubs);

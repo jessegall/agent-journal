@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use App\Engine\Options\Option;
+use InvalidArgumentException;
 use Override;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
@@ -44,15 +45,30 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
         $options = [];
 
         foreach ($arguments as $argument) {
-            [$key, $value] = explode('=', $argument, 2) + [1 => ''];
+            $pair = explode('=', $argument, 2);
 
-            $options[$key] = $value;
+            if (count($pair) === 2) {
+                $options[$pair[0]] = $pair[1];
+            }
         }
 
-        $method = $options['method'] ?? '';
-        $order = array_map(intval(...), array_filter(explode(',', $options['order'] ?? ''), static fn (string $position) => Option::fromText($position)->isDefined()));
+        $method = $options['method'] ?? throw new InvalidArgumentException('Name the method with method=<name>.');
+        $order = Option::fromArraysValue($options, 'order')->map(self::positionsIn(...))->getOrElse([]);
 
-        return new self($method, array_values($order), $options['to'] ?? $method);
+        return new self($method, $order, $options['to'] ?? $method);
+    }
+
+    /**
+     * The positions a comma-separated order names, in its order.
+     *
+     * @param  string  $order
+     * @return list<int>
+     */
+    private static function positionsIn(string $order): array
+    {
+        $positions = array_filter(explode(',', $order), static fn (string $position) => Option::fromText($position)->isDefined());
+
+        return array_values(array_map(intval(...), $positions));
     }
 
     /**

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -50,7 +52,7 @@ final class MethodDocumentationWriter extends RefactorTool
         foreach ($tree->files(['/**']) as $file) {
             $mixed = array_filter($file->nodesOf(ClassLike::class), MixedDocumentationValidator::isMixed(...));
 
-            if ($mixed === [] || $file->committedCode() !== $file->code) {
+            if ($mixed === [] || $file->hasNewCode()) {
                 continue;
             }
 
@@ -140,12 +142,11 @@ final class MethodDocumentationWriter extends RefactorTool
     private static function withBlocks(array $lines, TreeFile $file, ClassLike $class): array
     {
         foreach (MixedDocumentationValidator::bareMethodsOf($class) as $method) {
-            $text = self::textFor($file, $method);
             $index = $method->getStartLine() - 1;
             $line = (string) $lines[$index];
             $indent = substr($line, 0, strspn($line, ' '));
 
-            if (Option::fromText($text)->isDefined()) {
+            foreach (self::textFor($file, $method) as $text) {
                 $lines[$index] = "{$indent}/**\n{$indent} * {$text}\n{$indent} */\n{$line}";
             }
         }
@@ -154,19 +155,25 @@ final class MethodDocumentationWriter extends RefactorTool
     }
 
     /**
-     * What a method's new doc block says; nothing for a method that declares no return type and overrides none.
+     * What a method's new doc block says; none for a method that declares no return type and overrides none.
+     *
+     * @param  TreeFile  $file
+     * @param  ClassMethod  $method
+     * @return Option<string>
      */
-    private static function textFor(TreeFile $file, ClassMethod $method): string
+    private static function textFor(TreeFile $file, ClassMethod $method): Option
     {
         if (OverrideAttributeValidator::isMarked($method)) {
-            return '{@inheritDoc}';
+            return new Some('{@inheritDoc}');
         }
 
         if ($method->returnType === null) {
-            return '';
+            return new None();
         }
 
-        return '@return '.DocumentedType::of($file, $method->returnType);
+        $type = DocumentedType::of($file, $method->returnType);
+
+        return new Some("@return {$type}");
     }
 
     // ----------[ Tests ]----------

@@ -77,11 +77,15 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
     }
 
     /**
-     * The reader with why the clone failed.
+     * The reader with why the clone failed, when the import says why.
      */
     private static function withFailure(RecordReaderData $reader, RepositoryImport $import): RecordReaderData
     {
-        return $reader->withField(__('integrations.reader_extension.clone_failed'), $import->note);
+        foreach ($import->note as $note) {
+            return $reader->withField(__('integrations.reader_extension.clone_failed'), $note);
+        }
+
+        return $reader;
     }
 
     /**

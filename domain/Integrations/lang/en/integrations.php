@@ -16,7 +16,8 @@ return [
     'account.recipient' => 'For',
     'account.unavailable' => 'This service is not offered right now, so the journal does not use this account. You can still disconnect it.',
     'account.state' => 'State',
-    'account.title' => '#:number :service :login',
+    'account.title' => '#:number :service',
+    'account.title_with_login' => '#:number :service :login',
 
     // ----------[ Account Refused ]----------
 

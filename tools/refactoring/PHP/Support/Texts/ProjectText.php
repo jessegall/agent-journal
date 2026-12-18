@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 
 /**
- * One text written in the code: its words with an argument for each value in them, where it stands, the key it gets, and
- * why it stays where it is, when it does.
+ * One text written in the code: its words with an argument for each value in them, where it stands, the key its place
+ * gives, and why it stays where it is, when it does.
  */
 final readonly class ProjectText
 {
@@ -20,18 +22,18 @@ final readonly class ProjectText
      * @param  string  $path
      * @param  int  $line
      * @param  string  $key
-     * @param  string  $reason
      * @param  Node|FrontendTextPosition|null  $position  the text in the code, none for one that stays
      * @param  array<string, Expr>  $arguments  the values a text in PHP holds, by their names
+     * @param  Option<string>  $reason  why the text stays; none for one that moves to its key
      */
     private function __construct(
         public string $text,
         public string $path,
         public int $line,
         public string $key,
-        public string $reason,
         public Node|FrontendTextPosition|null $position = null,
         public array $arguments = [],
+        public Option $reason = new None(),
     ) {}
 
     /**
@@ -58,26 +60,25 @@ final readonly class ProjectText
             $path,
             $line,
             $key,
-            '',
             $position,
             $arguments,
         );
     }
 
     /**
-     * A text nobody reads, which stays in the code for the reason.
+     * A text nobody reads, which stays in the code under the key its place gives, for the reason.
      */
-    public static function left(string $text, string $path, int $line, string $reason): self
+    public static function left(string $text, string $path, int $line, string $key, string $reason): self
     {
-        return new self($text, $path, $line, '', $reason);
+        return new self($text, $path, $line, $key, reason: new Some($reason));
     }
 
     /**
-     * Whether the text gets a key.
+     * Whether the text moves to its key.
      */
     public function isMoved(): bool
     {
-        return Option::fromText($this->key)->isDefined();
+        return $this->reason->isEmpty();
     }
 
     /**
@@ -90,9 +91,9 @@ final readonly class ProjectText
             $this->path,
             $this->line,
             $key,
-            $this->reason,
             $this->position,
             $this->arguments,
+            $this->reason,
         );
     }
 

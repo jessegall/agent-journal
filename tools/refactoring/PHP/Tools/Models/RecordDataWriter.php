@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
@@ -107,8 +111,12 @@ final class RecordDataWriter extends RefactorTool
      */
     private function moveBuilder(CodebaseTree $tree, TreeFile $file, Class_ $class, ClassMethod $builder, string $suffix): void
     {
-        $model = $class->namespacedName?->toString() ?? '';
-        $short = $class->name?->toString() ?? '';
+        if ($class->namespacedName === null || $class->name === null) {
+            return;
+        }
+
+        $model = $class->namespacedName->toString();
+        $short = $class->name->toString();
         $folder = dirname($file->path);
 
         if (basename($folder) !== 'Models' || ! str_ends_with(ClassNameText::namespaceOf($model), '\\Models')) {
@@ -499,18 +507,40 @@ final class RecordDataWriter extends RefactorTool
      */
     private static function importDocumentTypes(CodebaseTree $tree, TreeFile $modelFile, TreeFile $dataFile, array $moved): void
     {
-        $modelNamespace = $modelFile->namespaceNode()?->name?->toString() ?? '';
-        $dataNamespace = $dataFile->namespaceNode()?->name?->toString() ?? '';
-
         foreach (self::documentWordsOf($moved) as $word) {
-            $beside = "{$modelNamespace}\\{$word}";
-            $class = $modelFile->imports()[strtolower($word)] ?? ($tree->classDeclaration($beside) === null ? null : $beside);
-            $taken = $dataFile->imports()[strtolower($word)] ?? null;
+            $alias = strtolower($word);
+            $beside = self::classBeside($tree, $modelFile, $word);
+            $named = Option::fromArraysValue($modelFile->imports(), $alias)->orElse($beside);
+            $taken = $dataFile->imports()[$alias] ?? null;
 
-            if ($class !== null && $taken === null && ClassNameText::namespaceOf($class) !== $dataNamespace) {
-                $dataFile->import($class);
+            foreach ($named as $class) {
+                if ($taken === null && ! $dataFile->sharesNamespaceWith($class)) {
+                    $dataFile->import($class);
+                }
             }
         }
+    }
+
+    /**
+     * The class of that short name the file's namespace declares; none when it declares none or the file has no
+     * namespace.
+     *
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  string  $word
+     * @return Option<string>
+     */
+    private static function classBeside(CodebaseTree $tree, TreeFile $file, string $word): Option
+    {
+        foreach ($file->namespaceName() as $namespace) {
+            $beside = "{$namespace}\\{$word}";
+
+            if ($tree->classDeclaration($beside) !== null) {
+                return new Some($beside);
+            }
+        }
+
+        return new None();
     }
 
     /**
@@ -542,7 +572,7 @@ final class RecordDataWriter extends RefactorTool
     private function descriptionOf(RecordDataContext $context): string
     {
         $words = strtolower((string) preg_replace('/(?<!^)[A-Z]/', ' $0', ClassNameText::shortName($context->model)));
-        $article = in_array($words[0] ?? '', ['a', 'e', 'i', 'o', 'u'], true) ? 'An' : 'A';
+        $article = Str::startsWith($words, ['a', 'e', 'i', 'o', 'u']) ? 'An' : 'A';
         $shown = str_ends_with($context->data, 'ReaderData') ? 'as the reader beside its list shows it' : 'as an item of its list';
 
         return "{$article} {$words} {$shown}, built from the model.";
@@ -575,7 +605,7 @@ final class RecordDataWriter extends RefactorTool
                     return null;
                 }
 
-                if (ClassNameText::namespaceOf($class) !== ($this->file->namespaceNode()?->name?->toString() ?? '')) {
+                if (! $this->file->sharesNamespaceWith($class)) {
                     $this->file->import($class);
                 }
 

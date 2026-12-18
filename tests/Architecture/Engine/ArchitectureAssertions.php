@@ -119,7 +119,7 @@ trait ArchitectureAssertions
         $findings = [];
 
         foreach ($files as $path) {
-            $findings[$path] = $rule->collect(self::fileAfterTool($path, $tree->codeOf($path)));
+            $findings[$path] = $rule->collect(self::fileAfterTool($path, $tree->codeOf($path)->getOrElse('')));
         }
 
         return $rule->validate($findings);

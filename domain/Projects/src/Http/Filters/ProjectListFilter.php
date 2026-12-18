@@ -16,7 +16,7 @@ enum ProjectListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
-    case All = '';
+    case All = 'all';
     case Ready = 'ready';
 
     #[Override]

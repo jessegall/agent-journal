@@ -33,6 +33,7 @@ return [
     'account.used_tokens' => '{0} No tokens yet|{1} 1 token|[2,*] :count tokens',
     'account.login' => 'Login',
     'account.name_label' => 'Name',
+    'account.name_placeholder' => 'Work account',
     'account.no_agents' => 'No agents use this account yet.',
     'account.rename' => 'Rename',
     'account.renamed' => 'Account renamed.',
@@ -211,6 +212,7 @@ return [
     'states.classify_commands.refusal' => 'Classify these shell commands with :tool first, each as shown: :commands.',
     'states.waiting.notice' => 'The command you waited for, :title (:command), ended with exit code :exit_code. Read its output and carry on.',
     'states.subagent_results.answer' => "Your subagent :name answered in its inbox [inbox=:inbox, message=:number]:\n\n:body",
+    'states.subagent_results.unnamed_answer' => "Your subagent answered in its inbox [inbox=:inbox, message=:number]:\n\n:body",
     'states.subagent.brief' => 'You work as a subagent for the agent that started you. Your work is in inbox :inbox, its newest part in message :number. When it is done, answer there with what you found or changed.',
     'states.messages.reacted' => ':name reacted :reaction to your message :number.',
 

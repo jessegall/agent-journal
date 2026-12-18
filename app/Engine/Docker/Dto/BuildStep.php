@@ -66,7 +66,9 @@ final class BuildStep extends JournalDto
     {
         $decoded = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
 
-        if (($decoded['id'] ?? '') !== self::TRACE_ID) {
+        $isTrace = ($decoded['id'] ?? null) === self::TRACE_ID;
+
+        if (! $isTrace) {
             return [
                 self::from($decoded),
             ];

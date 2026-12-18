@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
+use InvalidArgumentException;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
@@ -42,7 +45,10 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
     {
         $named = array_filter($arguments, static fn (string $argument) => Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--'));
 
-        return new self(trim(array_values($named)[0] ?? ''));
+        $refusal = new InvalidArgumentException('Name the tag to take off, such as "@deprecated".');
+        $tag = Option::fromArraysValue(array_values($named), 0)->getOrThrow($refusal);
+
+        return new self(trim($tag));
     }
 
     /**
@@ -63,7 +69,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
     private function removeTags(CodebaseTree $tree): void
     {
         foreach ($tree->files('@') as $file) {
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 
@@ -77,7 +83,13 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
             krsort($replacements);
 
             foreach ($replacements as $start => [$end, $text]) {
-                $code = substr($code, 0, $start).$text.substr($code, $end + 1);
+                $pieces = [
+                    substr($code, 0, $start),
+                    ...$text,
+                    substr($code, $end + 1),
+                ];
+
+                $code = implode($pieces);
             }
 
             $file->rewriteText($code);
@@ -85,10 +97,11 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The new text of each doc comment that carries the tag, by its start, with its end.
+     * The new text of each doc comment that carries the tag, by its start, with its end; none for a comment that goes
+     * whole.
      *
      * @param  list<Node>  $statements
-     * @return array<int, array{int, string}>
+     * @return array<int, array{int, Option<string>}>
      */
     private function replacementsIn(array $statements): array
     {
@@ -114,10 +127,10 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
 
             $replacements[$document->getStartFilePos()] = $isEmpty ? [
                 $end + 1,
-                '',
+                new None(),
             ] : [
                 $end,
-                $stripped,
+                new Some($stripped),
             ];
         }
 

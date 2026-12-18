@@ -16,6 +16,13 @@ use Spatie\LaravelData\Attributes\MapInputName;
  */
 final class ContainerState extends JournalDto
 {
+    /**
+     * @param  bool  $isRunning
+     * @param  int  $exitCode
+     * @param  string  $status
+     * @param  string  $startedAt
+     * @param  Option<string>  $finishedAt  none when Docker reports no end
+     */
     public function __construct(
         #[MapInputName('Running')]
         public readonly bool $isRunning,
@@ -26,7 +33,7 @@ final class ContainerState extends JournalDto
         #[MapInputName('StartedAt')]
         public readonly string $startedAt,
         #[MapInputName('FinishedAt')]
-        public readonly string $finishedAt = '',
+        public readonly Option $finishedAt = new None(),
     ) {}
 
     /**
@@ -50,7 +57,19 @@ final class ContainerState extends JournalDto
      */
     public function hasExitedBefore(CarbonImmutable $time): bool
     {
-        return $this->hasExited() && CarbonImmutable::parse($this->finishedAt)->isBefore($time);
+        return $this->hasExited() && $this->hasFinishedBefore($time);
+    }
+
+    /**
+     * Whether Docker reports the container's command ended before the time.
+     */
+    private function hasFinishedBefore(CarbonImmutable $time): bool
+    {
+        foreach ($this->finishedAt as $finishedAt) {
+            return CarbonImmutable::parse($finishedAt)->isBefore($time);
+        }
+
+        return false;
     }
 
     /**

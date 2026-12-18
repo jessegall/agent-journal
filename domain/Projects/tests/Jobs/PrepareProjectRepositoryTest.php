@@ -67,7 +67,7 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
         $operation = $project->allOperations()->sole();
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
-        $this->assertSame(__('projects.refused.repository_not_started'), $operation->outcome);
+        $this->assertSame(__('projects.refused.repository_not_started'), $operation->outcome->get());
         $this->assertNotSame(ProjectStorageStatus::Ready, $project->allVolumeStorages()->sole()->status);
     }
 

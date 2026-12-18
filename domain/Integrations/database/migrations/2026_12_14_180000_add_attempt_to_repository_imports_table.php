@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::table('repository_imports', function (Blueprint $table): void {
             $table->unsignedInteger('attempt')->default(0);
             $table->string('token_digest', 64)->nullable()->unique();
-            $table->text('note')->default('');
+            $table->text('note')->nullable();
         });
     }
 };

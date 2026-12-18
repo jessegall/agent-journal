@@ -40,7 +40,7 @@ final class ArrayLineWriter extends RefactorTool
     private function layOutArrays(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
-            if ($file->committedCode() !== $file->code) {
+            if ($file->hasNewCode()) {
                 continue;
             }
 

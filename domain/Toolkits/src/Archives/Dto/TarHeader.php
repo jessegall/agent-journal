@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Archives\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 
 /**
@@ -24,13 +26,9 @@ final class TarHeader extends JournalDto
     private const string FIELDS = 'a100name/x24/a12size/x12/a8checksum/a1type/x100/a6magic/x82/a155prefix';
 
     /**
-     * The types of a plain file: the one of today and the one of the first tar.
+     * The type of a plain file; the first tar wrote a plain file without a type.
      */
-    private const array FILE_TYPES = [
-        '0',
-        "\0",
-        '',
-    ];
+    private const string FILE_TYPE = '0';
 
     /**
      * An entry that holds the long path of the entry after it, as GNU tar writes it.
@@ -47,34 +45,38 @@ final class TarHeader extends JournalDto
      */
     private const int NAME_BYTES_LIMIT = 65_536;
 
+    /**
+     * @param  string  $path
+     * @param  int  $bytes
+     * @param  Option<string>  $type
+     */
     public function __construct(
         public readonly string $path,
         public readonly int $bytes,
-        public readonly string $type,
+        public readonly Option $type = new None(),
     ) {}
 
     /**
      * The header in the block, with the long path the entry before it gave, when there was one.
      *
      * @param  string  $block
-     * @param  string  $longPath
+     * @param  Option<string>  $longPath
      * @return self
      *
      * @throws ArchiveRefused
      */
-    public static function fromBlock(string $block, string $longPath): self
+    public static function fromBlock(string $block, Option $longPath = new None()): self
     {
         if (strlen($block) !== self::BLOCK_BYTES || ! self::hasRightDigest($block)) {
             throw ArchiveRefused::unreadable();
         }
 
         $fields = array_map(rtrim(?, "\0 "), unpack(self::FIELDS, $block) ?: []);
-        $folder = $fields['magic'] === 'ustar' ? $fields['prefix'] : '';
-        $shortPath = ltrim("{$folder}/{$fields['name']}", '/');
-        $isFromRoot = Option::fromText($folder)->isEmpty() && str_starts_with($fields['name'], '/');
-        $path = $longPath ?: ($isFromRoot ? $fields['name'] : $shortPath);
+        $ownPath = self::ownPathOf($fields);
+        $path = $longPath->getOrElse($ownPath);
+        $type = Option::fromText($fields['type']);
 
-        return new self($path, (int) octdec($fields['size']), $fields['type']);
+        return new self($path, (int) octdec($fields['size']), $type);
     }
 
     /**
@@ -82,7 +84,7 @@ final class TarHeader extends JournalDto
      */
     public function isFile(): bool
     {
-        return in_array($this->type, self::FILE_TYPES, true);
+        return $this->type->map(self::isFileType(...))->getOrElse(true);
     }
 
     /**
@@ -90,23 +92,27 @@ final class TarHeader extends JournalDto
      */
     public function namesNext(): bool
     {
-        return in_array($this->type, [self::LONG_PATH, self::SETTINGS], true) && $this->bytes <= self::NAME_BYTES_LIMIT;
+        $isNamingType = $this->type->filter(self::isNamingType(...))->isDefined();
+
+        return $isNamingType && $this->bytes <= self::NAME_BYTES_LIMIT;
     }
 
     /**
-     * The path the entry's own bytes give the next entry; empty when they give none.
+     * The path the entry's own bytes give the next entry; none when they give none.
+     *
+     * @return Option<string>
      */
-    public function pathIn(string $bytes): string
+    public function pathIn(string $bytes): Option
     {
-        if ($this->type === self::LONG_PATH) {
-            return rtrim($bytes, "\0");
+        if ($this->type->select(self::LONG_PATH)->isDefined()) {
+            return Option::fromText(rtrim($bytes, "\0"));
         }
 
         if (preg_match('/^\d+ path=([^\n]+)$/m', $bytes, $found) === 1) {
-            return $found[1];
+            return new Some($found[1]);
         }
 
-        return '';
+        return new None();
     }
 
     /**
@@ -115,6 +121,52 @@ final class TarHeader extends JournalDto
     public function paddedBytes(): int
     {
         return (int) ceil($this->bytes / self::BLOCK_BYTES) * self::BLOCK_BYTES;
+    }
+
+    /**
+     * The path the header itself names: its name, after the folder a ustar header puts before it.
+     *
+     * @param  array<string, string>  $fields
+     * @return string
+     */
+    private static function ownPathOf(array $fields): string
+    {
+        foreach (self::folderOf($fields) as $folder) {
+            return ltrim("{$folder}/{$fields['name']}", '/');
+        }
+
+        return $fields['name'];
+    }
+
+    /**
+     * The folder a ustar header puts before the entry's name; none in an older header or when it names none.
+     *
+     * @param  array<string, string>  $fields
+     * @return Option<string>
+     */
+    private static function folderOf(array $fields): Option
+    {
+        if ($fields['magic'] !== 'ustar') {
+            return new None();
+        }
+
+        return Option::fromText($fields['prefix']);
+    }
+
+    /**
+     * Whether the type is the one of a plain file.
+     */
+    private static function isFileType(string $type): bool
+    {
+        return $type === self::FILE_TYPE;
+    }
+
+    /**
+     * Whether the type is one of an entry that holds the path of the entry after it.
+     */
+    private static function isNamingType(string $type): bool
+    {
+        return in_array($type, [self::LONG_PATH, self::SETTINGS], true);
     }
 
     /**

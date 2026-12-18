@@ -245,7 +245,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         self::assertNoComponentYet($occurrences);
         self::assertApart($occurrences, $components);
 
-        $codeOf = static fn (string $path): string => $tree->textFile($project.$path)->committedCode();
+        $codeOf = static fn (string $path): Option => $tree->textFile($project.$path)->writtenCode();
         $draft = new ComponentDrafter($occurrences, $codeOf)->draft();
 
         self::assertWorthwhile($draft);
@@ -260,7 +260,9 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         $name = $given === null ? $namer->name($taken) : $this->names[$given];
         $path = self::folderFor($occurrences, $namer->folder())."/{$name}.vue";
 
-        if (Option::fromText($tree->textFile($project.$path)->committedCode())->isDefined()) {
+        $written = $tree->textFile($project.$path)->writtenCode();
+
+        if ($written->flatMap(Option::fromText(...))->isDefined()) {
             throw MarkupLeft::because("{$path} is there already: give it another name with --list");
         }
 

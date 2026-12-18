@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\HookProtocol;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
@@ -48,7 +49,7 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PostToolUse', 'tool_name' => 'Bash'], None::create());
 
-        $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_CLASSIFY_IT));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_CLASSIFY_IT)));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 

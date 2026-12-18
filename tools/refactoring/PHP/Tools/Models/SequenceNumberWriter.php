@@ -6,6 +6,9 @@ namespace Tools\Refactoring\PHP\Tools\Models;
 
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpParser\Node;
@@ -102,7 +105,7 @@ final class SequenceNumberWriter extends RefactorTool
             $among = self::amongOf($assignment, $class);
             $refusal = self::refusalOf($assignment, $class, $among);
 
-            if ($among === null || $refusal !== null) {
+            if ($refusal !== null) {
                 $line = $assignment->statement->getStartLine();
 
                 fwrite(STDERR, "by hand: {$file->path}:{$line}: {$assignment->column}: {$refusal}\n");
@@ -123,15 +126,19 @@ final class SequenceNumberWriter extends RefactorTool
     }
 
     /**
-     * The relation the number counts among: empty for the model's whole sequence, the one belongsTo of the counted
-     * record's class otherwise, and none when the record is no parameter of such a class.
+     * The relation the number counts among: an empty one for the model's whole sequence, the one belongsTo of the
+     * counted record's class otherwise, and none when the record is no parameter of such a class.
+     *
+     * @param  SequenceNumberAssignment  $assignment
+     * @param  Class_  $class
+     * @return Option<Option<string>>
      */
-    private static function amongOf(SequenceNumberAssignment $assignment, Class_ $class): string|null
+    private static function amongOf(SequenceNumberAssignment $assignment, Class_ $class): Option
     {
         $record = $assignment->record;
 
         if ($record === null) {
-            return '';
+            return new Some(new None());
         }
 
         $recordType = $record instanceof Variable && is_string($record->name)
@@ -147,32 +154,42 @@ final class SequenceNumberWriter extends RefactorTool
         }
 
         if (count($relations) === 1) {
-            return $relations[0];
+            return new Some(new Some($relations[0]));
         }
 
-        return null;
+        return new None();
     }
 
     /**
      * The relation #[SequenceNumber] counts under for the class: its root for a child model, none for a root model.
+     *
+     * @param  Class_  $class
+     * @return Option<string>
      */
-    private static function expectedAmongOf(Class_ $class): string
+    private static function expectedAmongOf(Class_ $class): Option
     {
         $isChild = $class->extends !== null && CodebaseTree::resolvedNameOf($class->extends) === ChildModel::class;
 
-        return $isChild ? 'root' : '';
+        return $isChild ? new Some('root') : new None();
     }
 
     /**
      * Why the number is left for a hand fix; none when the attribute can take its place.
+     *
+     * @param  SequenceNumberAssignment  $assignment
+     * @param  Class_  $class
+     * @param  Option<Option<string>>  $among
+     * @return string|null
      */
-    private static function refusalOf(SequenceNumberAssignment $assignment, Class_ $class, string|null $among): string|null
+    private static function refusalOf(SequenceNumberAssignment $assignment, Class_ $class, Option $among): string|null
     {
-        if ($among === null) {
+        if ($among->isEmpty()) {
             return 'the records it counts under belong to no one belongsTo relation of the model';
         }
 
-        if ($among !== self::expectedAmongOf($class)) {
+        $expected = self::expectedAmongOf($class);
+
+        if (! $among->get()->isSameAs($expected)) {
             return 'a child model counts under its root and a root model takes its sequence';
         }
 

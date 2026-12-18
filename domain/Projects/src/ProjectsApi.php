@@ -247,9 +247,14 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
-     * Ends the work of filling an import's volume as failed, with why; the volume is left as it is.
+     * Ends the work of filling an import's volume as failed, with why when it is known; the volume is left as it is.
+     *
+     * @param  string  $projectId
+     * @param  string  $operationId
+     * @param  Option<string>  $reason
+     * @return ProjectResource
      */
-    public function failImportFill(string $projectId, string $operationId, string $reason): ProjectResource
+    public function failImportFill(string $projectId, string $operationId, Option $reason = new None()): ProjectResource
     {
         $data = UpdateStorageOperationData::failedWith($reason);
 

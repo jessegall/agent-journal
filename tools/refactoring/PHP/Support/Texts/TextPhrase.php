@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
+use App\Engine\Options\Option;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
@@ -30,7 +31,19 @@ final class TextPhrase
         'value',
     ];
 
-    public private(set) string $words = '';
+    /**
+     * The words of the text, in the order the code holds them.
+     */
+    public string $words {
+        get => implode($this->pieces);
+    }
+
+    /**
+     * The pieces of the words: each written part, and an argument for each value.
+     *
+     * @var list<string>
+     */
+    private array $pieces = [];
 
     /**
      * The value of each argument, by its name.
@@ -72,14 +85,14 @@ final class TextPhrase
     private function add(Node $node): void
     {
         if ($node instanceof Scalar\String_ || $node instanceof InterpolatedStringPart) {
-            $this->words .= $node->value;
+            $this->pieces[] = $node->value;
         } elseif ($node instanceof Scalar\InterpolatedString) {
             array_walk($node->parts, $this->add(...));
         } elseif ($node instanceof Expr\BinaryOp\Concat) {
             $this->add($node->left);
             $this->add($node->right);
         } elseif ($node instanceof Expr) {
-            $this->words .= ':'.$this->argumentFor($node);
+            $this->pieces[] = ':'.$this->argumentFor($node);
         }
     }
 
@@ -88,17 +101,17 @@ final class TextPhrase
      */
     private function argumentFor(Expr $value): string
     {
-        $owner = $value->var ?? null;
-        $ownerName = $owner instanceof Node ? self::nameOf($owner) : '';
+        $owner = Option::fromValue($value->var ?? null)->filter(static fn (mixed $var): bool => $var instanceof Node);
+        $ownerName = $owner->map(self::nameOf(...));
         $short = self::nameOf($value);
-        $isSilent = in_array($short, self::SILENT_NAMES, true) && ! in_array($ownerName, ['', 'this', 'value'], true);
-        $name = $isSilent ? $ownerName : $short;
+        $isSilent = in_array($short, self::SILENT_NAMES, true);
+        $name = $isSilent ? $ownerName->filter(self::namesOwner(...))->getOrElse($short) : $short;
 
         if ($this->isFree($name, $value)) {
             return $this->keep($name, $value);
         }
 
-        $long = "{$ownerName}_{$short}";
+        $long = $ownerName->map(static fn (string $owned): string => "{$owned}_{$short}")->getOrElse("_{$short}");
         $number = 2;
 
         while (! $this->isFree($long, $value)) {
@@ -107,6 +120,14 @@ final class TextPhrase
         }
 
         return $this->keep($long, $value);
+    }
+
+    /**
+     * Whether the name of a value's owner says what the value is, which this, value and an empty name do not.
+     */
+    private static function namesOwner(string $ownerName): bool
+    {
+        return Option::fromText($ownerName)->isDefined() && ! in_array($ownerName, ['this', 'value'], true);
     }
 
     /**

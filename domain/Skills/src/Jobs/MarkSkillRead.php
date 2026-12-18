@@ -7,6 +7,7 @@ namespace Domain\Skills\Jobs;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\ChatApi;
@@ -37,6 +38,6 @@ final readonly class MarkSkillRead implements DisplayOnly, Job
     {
         $source = new MarkSource($this->origin, self::class, ReadSkillTool::class, MarkStep::Completed, $this->id);
 
-        $chat->mark($source, self::KEY, new MarkContent($this->reading->name, $this->reading->toPayload()));
+        $chat->mark($source, self::KEY, new MarkContent($this->reading->toPayload(), new Some($this->reading->name)));
     }
 }

@@ -25,8 +25,17 @@ final readonly class UnfilledDraftRefuser
      */
     public function handle(DriverRunEnded $event): void
     {
-        $inboxId = InboxSubject::inboxIdOf($event->subject)->getOrElse('');
-        $startedAt = $this->runs->startOf($event->runId);
+        foreach (InboxSubject::inboxIdOf($event->subject) as $inboxId) {
+            $this->refuseDraftsIn($inboxId, $event->runId);
+        }
+    }
+
+    /**
+     * Refuses each draft of the chat that waited before the run started.
+     */
+    private function refuseDraftsIn(string $inboxId, string $runId): void
+    {
+        $startedAt = $this->runs->startOf($runId);
         $drafts = Draft::query()->waitingInChat($inboxId)->createdBefore($startedAt)->get();
 
         $data = UpdateDraftData::from(DialogDraftStatus::Refused);

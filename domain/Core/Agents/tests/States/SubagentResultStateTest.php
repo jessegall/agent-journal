@@ -38,8 +38,8 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $this->openRun($parent, self::INBOX_ID);
 
-        $this->assertStringContainsString(self::ANSWER, $this->toolRequestOf($parent)->context);
-        $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context);
+        $this->assertStringContainsString(self::ANSWER, $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context->getOrElse(''));
         $this->assertDatabaseHas('message_readers', ['message_id' => $answerId, 'actor_id' => $parent->getKey()]);
     }
 
@@ -50,7 +50,7 @@ final class SubagentResultStateTest extends EngineTestCase
         $this->asActor($child, fn (): string => $this->write($inboxId, self::ANSWER));
         $this->openRun($parent, '8');
 
-        $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context);
+        $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
     public function test_an_answer_the_parent_read_itself_is_not_quoted(): void
@@ -62,7 +62,7 @@ final class SubagentResultStateTest extends EngineTestCase
         $this->asActor($parent, fn () => $this->domain(InboxesApi::class)->read($inboxId, [$answerId]));
         $this->openRun($parent, self::INBOX_ID);
 
-        $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context);
+        $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
     public function test_26_answers_come_as_the_oldest_25_in_order_and_then_the_last(): void
@@ -75,8 +75,8 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $this->openRun($parent, '7');
 
-        $first = $this->toolRequestOf($parent)->context;
-        $second = $this->toolRequestOf($parent)->context;
+        $first = $this->toolRequestOf($parent)->context->getOrElse('');
+        $second = $this->toolRequestOf($parent)->context->getOrElse('');
 
         $this->assertLessThan(strpos($first, 'Answer 25.'), strpos($first, 'Answer 1.'));
         $this->assertStringNotContainsString('Answer 26.', $first);

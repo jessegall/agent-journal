@@ -30,8 +30,8 @@ return new class extends Migration
             $table->ulid('operation_id');
             $table->ulid('generation');
 
-            $table->string('start_commit', 64)->default('');
-            $table->string('branch')->default('');
+            $table->string('start_commit', 64)->nullable();
+            $table->string('branch')->nullable();
 
             $table->timestampsTz();
         });

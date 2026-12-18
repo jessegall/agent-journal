@@ -44,6 +44,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
 
         $launcher->shouldReceive('start')->andReturnTrue();
 
@@ -63,7 +64,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         Queue::assertPushed(ReplyToMessage::class, 1);
 
-        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from(['output' => ''])));
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from([])));
 
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->messageId === $message->id && $job->inboxId === $inbox->id);
         Queue::assertPushed(ReplyToMessage::class, 2);

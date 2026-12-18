@@ -44,6 +44,24 @@ final class Gate
     }
 
     /**
+     * The guest list, one name to a line.
+     *
+     * @param  list<string>  $names
+     * @return string
+     */
+    public function guestList(array $names): string
+    {
+        $linesPieces = [];
+
+        foreach ($names as $name) {
+            $linesPieces[] = "- {$name}\n";
+        }
+        $lines = implode($linesPieces);
+
+        return "Guests:\n{$lines}";
+    }
+
+    /**
      * The answer to a visitor who may not pass.
      */
     public function refusal(): Response

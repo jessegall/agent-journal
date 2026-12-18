@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
 use App\Engine\Options\Option;
+use InvalidArgumentException;
 use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
@@ -42,15 +43,22 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
         $words = array_values(array_filter($arguments, static fn (string $argument) => ! str_starts_with($argument, '--')));
         $cases = [];
 
-        foreach (explode(',', $words[1] ?? '') as $pair) {
-            [$old, $new] = explode(':', $pair) + [1 => ''];
+        foreach (Option::fromArraysValue($words, 1) as $list) {
+            foreach (explode(',', $list) as $pair) {
+                $parts = explode(':', $pair);
+                $old = Option::fromText($parts[0]);
+                $new = Option::fromArraysText($parts, 1);
 
-            if (Option::fromText($old)->isDefined() && Option::fromText($new)->isDefined()) {
-                $cases[$old] = $new;
+                if ($old->isDefined() && $new->isDefined()) {
+                    $cases[$old->get()] = $new->get();
+                }
             }
         }
 
-        return new self(ltrim($words[0] ?? '', '\\'), $cases);
+        $refusal = new InvalidArgumentException('Name the enum and its cases, such as Status Old:New.');
+        $enum = Option::fromArraysValue($words, 0)->getOrThrow($refusal);
+
+        return new self(ltrim($enum, '\\'), $cases);
     }
 
     /**

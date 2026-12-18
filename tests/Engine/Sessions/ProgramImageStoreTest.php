@@ -135,7 +135,6 @@ final class ProgramImageStoreTest extends EngineTestCase
             'key' => $key,
             'tag' => '',
             'generation' => 1,
-            'ownerHash' => '',
             'expiresAt' => CarbonImmutable::now(),
             'imageDigest' => null,
             'useKey' => null,

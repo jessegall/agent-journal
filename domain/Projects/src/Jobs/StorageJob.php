@@ -13,6 +13,7 @@ use Closure;
 use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\BreakOffStorageOperationData;
+use Domain\Projects\Data\StorageOperationStateData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -106,8 +107,9 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
                 $result = $step($project, $operation);
                 $progress = $index + 1;
                 $status = $progress === count($steps) ? StorageOperationStatus::Done : StorageOperationStatus::Running;
+                $state = StorageOperationStateData::from(['status' => $status, 'progress' => $progress]);
 
-                $this->record($commands, $status, $progress, '', $result);
+                $this->record($commands, $state, $result);
             }
         } catch (StorageWorkWaiting $waiting) {
             $this->recordNothing($commands, StorageOperationStatus::Running, $progress, $waiting->getMessage());
@@ -127,27 +129,17 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
         int $progress,
         string $outcome,
     ): void {
-        $this->record($commands, $status, $progress, $outcome, StorageStepResultData::nothing());
+        $state = StorageOperationStateData::from(['status' => $status, 'progress' => $progress, 'outcome' => $outcome]);
+
+        $this->record($commands, $state, StorageStepResultData::nothing());
     }
 
     /**
      * Writes down how far the work came, with what the step gave.
      */
-    private function record(
-        CommandBus $commands,
-        StorageOperationStatus $status,
-        int $progress,
-        string $outcome,
-        StorageStepResultData $result,
-    ): void {
-        $data = UpdateStorageOperationData::from([
-            'state' => [
-                'status' => $status,
-                'progress' => $progress,
-                'outcome' => $outcome,
-            ],
-            'result' => $result,
-        ]);
+    private function record(CommandBus $commands, StorageOperationStateData $state, StorageStepResultData $result): void
+    {
+        $data = UpdateStorageOperationData::from(['state' => $state, 'result' => $result]);
 
         $commands->dispatch(new UpdateStorageOperationCommand($this->projectId, $this->operationId, $data));
     }

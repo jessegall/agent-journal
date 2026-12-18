@@ -71,14 +71,27 @@ final class DeletedProjectsPage extends ListPageLayout
             'number' => $record->project_number,
         ]);
 
-        $time = $record->newestBackup()->map(self::timeOf(...))->getOrElse('');
-        $backupCount = count($record->backups);
-        $line = trans_choice('projects.pages.deleted_projects.backups', $backupCount, ['time' => $time]);
-
+        $line = self::backupLineOf($record);
         $restore = self::restoreActionOf($record);
         $item = ListPageItemData::of($record->id, $label, Icon::Project, $this->listHref())->withLine($line);
 
         return $item->withActions([$restore]);
+    }
+
+    /**
+     * How many backups the deleted project kept, and when its newest was made.
+     */
+    private static function backupLineOf(ProjectLeftover $leftover): string
+    {
+        $backupCount = count($leftover->backups);
+
+        foreach ($leftover->newestBackup() as $newest) {
+            $time = self::timeOf($newest);
+
+            return trans_choice('projects.pages.deleted_projects.backups', $backupCount, ['time' => $time]);
+        }
+
+        return trans_choice('projects.pages.deleted_projects.backups', $backupCount);
     }
 
     /**

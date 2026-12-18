@@ -43,7 +43,7 @@ final class InstallMenu extends TerminalMenu
     {
         return [
             Menu::mark(),
-            Menu::header($this->title()),
+            Menu::headerWithoutLine($this->title()),
             Menu::greeting([
                 __('core.terminal_menus.offline.install_menu.where'),
                 __('core.terminal_menus.offline.install_menu.browser'),

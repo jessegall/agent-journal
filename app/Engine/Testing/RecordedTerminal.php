@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Testing;
 
 use App\Engine\Drivers\Contracts\TerminalConnection;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
+use App\Engine\Drivers\Dto\ScreenRead;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use Override;
 use PHPUnit\Framework\Assert;
@@ -56,17 +54,17 @@ final class RecordedTerminal implements TerminalConnection
      * {@inheritDoc}
      */
     #[Override]
-    public function readScreen(float $seconds): Option
+    public function readScreen(float $seconds): ScreenRead
     {
         $screen = array_shift($this->screens);
 
         if ($screen === null) {
-            return None::create();
+            return ScreenRead::closed();
         }
 
         $this->hookLog->release($screen['hooks']);
 
-        return new Some($screen['bytes']);
+        return ScreenRead::painted($screen['bytes']);
     }
 
     /**

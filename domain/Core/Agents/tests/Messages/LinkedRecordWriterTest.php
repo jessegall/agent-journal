@@ -26,7 +26,7 @@ final class LinkedRecordWriterTest extends EngineTestCase
 
         $line = $this->app->make(LinkedRecordWriter::class)->lineOf($model);
 
-        $this->assertSame('', $line);
+        $this->assertTrue($line->isEmpty());
     }
 
     public function test_a_linked_record_of_another_actor_is_named(): void
@@ -42,6 +42,6 @@ final class LinkedRecordWriterTest extends EngineTestCase
 
         $line = $this->app->make(LinkedRecordWriter::class)->lineOf($model);
 
-        $this->assertStringContainsString($other->id, $line);
+        $this->assertStringContainsString($other->id, $line->get());
     }
 }

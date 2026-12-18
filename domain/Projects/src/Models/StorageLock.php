@@ -32,18 +32,19 @@ use Override;
  * @property string $actor_id
  * @property string $holder_name
  * @property string $location
- * @property Option<string> $identity
+ * @property-read ClearableOption<string> $identity
+ * @property-write string|Option<string> $identity
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Project $project
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldByOthersThan(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldNear(string $location, \App\Engine\Options\Option<string> $identity)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> onStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *

@@ -47,13 +47,15 @@ final readonly class ComponentDraft
     }
 
     /**
+     * The draft with the value, and the changes that put its mark in the markup when it has any.
+     *
      * @param  ComponentValue  $value
-     * @param  SourceEdit  $edit
+     * @param  SourceEdit  ...$edits
      * @return self
      */
-    public function withValue(ComponentValue $value, SourceEdit $edit): self
+    public function withValue(ComponentValue $value, SourceEdit ...$edits): self
     {
-        return $this->with(values: [...$this->values, $value], edits: [...$this->edits, $edit]);
+        return $this->with(values: [...$this->values, $value], edits: [...$this->edits, ...$edits]);
     }
 
     /**
