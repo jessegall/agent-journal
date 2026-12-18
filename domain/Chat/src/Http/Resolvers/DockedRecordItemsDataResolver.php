@@ -50,6 +50,7 @@ final readonly class DockedRecordItemsDataResolver implements PageResolver
     {
         $inboxId = $this->chat->recordId();
         $docked = DockItem::query()->openIn($inboxId)->inShownOrder()->get()->all();
+
         $ofPage = array_filter(
             $docked,
             static fn (DockItem $item): bool => RecordReference::fromText($item->record)->isOf($page::recordClass()),

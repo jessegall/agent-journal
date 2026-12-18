@@ -23,7 +23,7 @@ final readonly class DelegationInstructionSource implements InstructionSource
     #[Override]
     public function instructionsFor(Actor $actor): array
     {
-        if (! $this->profiles->allowsJournalDispatch($actor->getKey())) {
+        if ($this->profiles->journalDispatchRefusal($actor->getKey())->isDefined()) {
             return [];
         }
 

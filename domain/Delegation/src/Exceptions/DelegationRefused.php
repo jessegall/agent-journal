@@ -20,6 +20,14 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start the agent's own profile does not allow, with the reason and what to do.
+     */
+    public static function byProfile(string $reason): self
+    {
+        return new self('delegation.profile', $reason);
+    }
+
+    /**
      * Refuses a start for a profile whose driver has no account.
      */
     public static function noAccount(): self

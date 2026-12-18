@@ -71,19 +71,15 @@ final class AgentReaderData extends RecordReaderData
         $deliveries = TurnDelivery::query()->forActorId($agent->actor_id)->unsettled()->get();
 
         if ($deliveries->isNotEmpty()) {
-            $reader = $reader->withSection(
-                __('agents.reader.waiting'),
-                $deliveries->map(self::deliveryLineOf(...))->values()->all(),
-            );
+            $lines = $deliveries->map(self::deliveryLineOf(...))->values()->all();
+            $reader = $reader->withSection(__('agents.reader.waiting'), $lines);
         }
 
         $sessions = AgentSession::query()->forActorId($agent->actor_id)->lastUsedFirst()->get();
 
         if ($sessions->isNotEmpty()) {
-            $reader = $reader->withSection(
-                __('agents.reader.sessions'),
-                $sessions->map(self::sessionLineOf(...))->values()->all(),
-            );
+            $lines = $sessions->map(self::sessionLineOf(...))->values()->all();
+            $reader = $reader->withSection(__('agents.reader.sessions'), $lines);
         }
 
         foreach (ScratchVolume::query()->forActorId($agent->actor_id)->option() as $scratch) {

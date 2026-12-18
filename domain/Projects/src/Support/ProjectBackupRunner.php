@@ -66,10 +66,13 @@ final readonly class ProjectBackupRunner
      */
     public function backUp(string $source, string $name): ProjectBackupReport
     {
-        return $this->reportOf(new EnvironmentVariableBag()->with('JOB', 'backup')->with('SOURCE', self::SOURCE_FOLDER)->with(
-            'BACKUPS',
-            self::BACKUPS_FOLDER,
-        )->with('NAME', $name), [
+        $environment = new EnvironmentVariableBag()
+            ->with('JOB', 'backup')
+            ->with('SOURCE', self::SOURCE_FOLDER)
+            ->with('BACKUPS', self::BACKUPS_FOLDER)
+            ->with('NAME', $name);
+
+        return $this->reportOf($environment, [
             Mount::readOnly($source, self::SOURCE_FOLDER),
             Mount::writable($this->backupsFolder, self::BACKUPS_FOLDER),
         ]);

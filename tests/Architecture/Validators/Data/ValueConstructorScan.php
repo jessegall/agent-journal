@@ -56,7 +56,7 @@ final readonly class ValueConstructorScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'value-constructors-2';
+        return 'value-constructors-3';
     }
 
     /**
@@ -108,7 +108,7 @@ final readonly class ValueConstructorScan extends CodeValidator
         $returns = NodeIndex::findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
 
         foreach ($returns as $return) {
-            if (self::buildsClass($return->expr, $returned)) {
+            if (self::buildsClass($return->expr, $returned, $method)) {
                 return $returned->getLast();
             }
         }
@@ -202,9 +202,10 @@ final readonly class ValueConstructorScan extends CodeValidator
     /**
      * @param  Expr|null  $expression
      * @param  Name  $class
+     * @param  Stmt\ClassMethod  $method
      * @return bool
      */
-    private static function buildsClass(Expr|null $expression, Name $class): bool
+    private static function buildsClass(Expr|null $expression, Name $class, Stmt\ClassMethod $method): bool
     {
         if ($expression instanceof Expr\New_ && $expression->class instanceof Name) {
             return $expression->args !== [] && $expression->class->toString() === $class->toString();
@@ -213,20 +214,30 @@ final readonly class ValueConstructorScan extends CodeValidator
         if ($expression instanceof Expr\StaticCall && $expression->class instanceof Name) {
             $isFrom = $expression->name instanceof Node\Identifier && $expression->name->toString() === 'from';
 
-            return $isFrom && ! self::isGivenOneValue($expression) && $expression->class->toString() === $class->toString();
+            return $isFrom && ! self::isGivenOneValue($expression, $method) && $expression->class->toString() === $class->toString();
         }
 
         return false;
     }
 
     /**
-     * Whether from() is handed one value that a maker of the value class turns into it, such as a model.
+     * Whether from() is handed one value that a maker of the value class turns into it, such as a model, in place or in
+     * a local that holds no list of values.
      */
-    private static function isGivenOneValue(Expr\StaticCall $from): bool
+    private static function isGivenOneValue(Expr\StaticCall $from, Stmt\ClassMethod $method): bool
     {
-        $given = $from->args[0] ?? null;
+        $argument = $from->args[0] ?? null;
+        $given = $argument instanceof Node\Arg ? $argument->value : null;
 
-        return $given instanceof Node\Arg && ! $given->value instanceof Expr\Array_ && ! $given->value instanceof Expr\Variable;
+        if ($given instanceof Expr\Variable) {
+            $assignments = NodeIndex::findInstanceOf($method->stmts ?? [], Expr\Assign::class);
+            $given = array_find(
+                $assignments,
+                static fn (Expr\Assign $assignment): bool => $assignment->var instanceof Expr\Variable && $assignment->var->name === $given->name,
+            )?->expr;
+        }
+
+        return $given !== null && ! $given instanceof Expr\Array_;
     }
 
     /**

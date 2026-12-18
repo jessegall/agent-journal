@@ -314,7 +314,7 @@ final readonly class PhpTextReader
             $callName->select('__')->isDefined() => new Some('a key'),
             $call instanceof Attribute && ! self::isTextAttribute($call) => new Some('a name in an attribute'),
             self::isOneOf(self::LOG_CALLS, $callName) => new Some('a line of a log'),
-            preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s/', $words) === 1 => new Some('a query'),
+            preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s|\{ .+ \}$/', $words) === 1 => new Some('a query'),
             preg_match('/^([\/~#]).*\1[a-zA-Z]*$/s', $words) === 1 => new Some('a pattern'),
             preg_match('/^\{[a-z_.]+\}$/', $words) === 1 => new Some('a value the screen fills in'),
             $this->memberAround($holder)->select('rules')->isDefined() => new Some('a rule for a form'),

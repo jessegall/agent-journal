@@ -2,7 +2,7 @@
 import WaitingState from "@components/feedback/WaitingState.vue";
 import { watch } from "vue";
 import { useAppearance } from "@shared/useAppearance";
-import { replaceWithOtherSite } from "@/framework/otherSite";
+import { replaceWithOtherSite } from "@shared/externalSite";
 import OutcomeNotice from "../../components/feedback/OutcomeNotice.vue";
 import type { AccountSignInPage } from "@generated/types/agents";
 

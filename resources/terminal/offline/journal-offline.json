@@ -37,6 +37,10 @@
                     "href": null
                 },
                 {
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    },
                     "key": "quit",
                     "label": "Quit",
                     "line": null,

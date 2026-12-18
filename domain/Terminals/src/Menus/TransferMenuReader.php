@@ -308,10 +308,9 @@ final readonly class TransferMenuReader
             TransferDirection::Get => __('terminals.menus.transfer.nothing.get'),
         };
 
-        return Menu::notice(
-            PageNoticeData::of(Icon::Terminal, __('terminals.menus.transfer.nothing.title'), $text),
-            MenuRole::Good,
-        );
+        $notice = PageNoticeData::of(Icon::Terminal, __('terminals.menus.transfer.nothing.title'), $text);
+
+        return Menu::notice($notice, MenuRole::Good);
     }
 
     /**

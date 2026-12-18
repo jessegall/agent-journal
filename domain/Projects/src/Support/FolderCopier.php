@@ -64,12 +64,11 @@ final readonly class FolderCopier
      */
     private function run(string $mode, string $source, string $volume, bool $isVolumeReadOnly): ContainerResult
     {
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, new EnvironmentVariableBag()->with(
-            'MODE',
-            $mode,
-        ), [
+        $environment = new EnvironmentVariableBag()->with('MODE', $mode);
+
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [
             Mount::readOnly($source, self::SOURCE_FOLDER),
-            Mount::from(['source' => $volume, 'target' => self::TARGET_FOLDER, 'isReadOnly' => $isVolumeReadOnly]),
+            Mount::at($volume, self::TARGET_FOLDER, $isVolumeReadOnly),
         ], self::SECONDS_LIMIT);
     }
 }

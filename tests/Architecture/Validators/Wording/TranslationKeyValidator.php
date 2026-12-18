@@ -228,6 +228,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
             self::SCREEN => [],
             self::PARENT => [],
         ];
+
         $words = [];
 
         foreach (array_merge(...array_values($facts)) as ['type' => $type, 'key' => $key, 'position' => $position]) {
@@ -281,6 +282,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
 
         while ($class !== null) {
             array_push($found, ...($words[$class] ?? []));
+
             $class = $parents[$class] ?? null;
         }
 

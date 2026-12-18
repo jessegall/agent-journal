@@ -40,6 +40,13 @@ final class TallyCounter
         return Tally::from(trim($text));
     }
 
+    public function madeOfOneLocal(string $text): Tally
+    {
+        $trimmed = trim($text);
+
+        return Tally::from($trimmed);
+    }
+
     public function countedTally(): Tally
     {
         return new Tally($this->count);

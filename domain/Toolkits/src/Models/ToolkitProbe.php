@@ -186,6 +186,7 @@ final class ToolkitProbe extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
     /**
      * Limits the records to those with the attempt number.
      *

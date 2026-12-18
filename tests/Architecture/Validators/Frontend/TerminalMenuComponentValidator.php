@@ -34,6 +34,8 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
         'tabs',
         'progress',
         'keys',
+        'steps',
+        'space',
     ];
 
     /**
@@ -59,7 +61,7 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'terminal-menu-components:1';
+        return 'terminal-menu-components:2';
     }
 
     /**

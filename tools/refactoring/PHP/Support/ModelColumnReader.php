@@ -56,7 +56,10 @@ final readonly class ModelColumnReader
             ...self::documentSites($model->getMethod('casts')?->getDocComment(), '/@column\s+\K'.$old.'\b/', $new),
         ];
 
-        foreach ([...self::keysOf($model), ...self::scopeColumnsOf($model)] as $text) {
+        foreach ([
+            ...self::keysOf($model),
+            ...self::scopeColumnsOf($model),
+        ] as $text) {
             if ($text->value === $old) {
                 $sites[] = [
                     $text->getStartFilePos(),

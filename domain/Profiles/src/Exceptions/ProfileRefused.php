@@ -74,12 +74,4 @@ final class ProfileRefused extends DomainRefusal
     {
         return new self('profile.agent_of_hidden', __('profiles.refused.agent_of_hidden'));
     }
-
-    /**
-     * Refuses a journal subagent the agent's profile does not allow, with the reason and what to do.
-     */
-    public static function dispatch(string $reason): self
-    {
-        return new self('profile.dispatch', $reason);
-    }
 }

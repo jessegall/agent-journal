@@ -37,6 +37,16 @@ final class PackageService
         $this->ship($package);
     }
 
+    public function resourceOf(string $id): PackageResource
+    {
+        return Package::query()->findOrFail($id)->asResource();
+    }
+
+    public function labelsOf(array $ids): array
+    {
+        return Package::query()->findMany($ids)->mapWithKeys(self::labelById(...))->all();
+    }
+
     public function filterBySubquery(): void
     {
         $this->restrict(Package::query()->where('open', true));

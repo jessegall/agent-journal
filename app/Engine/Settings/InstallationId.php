@@ -23,6 +23,8 @@ final readonly class InstallationId implements Contracts\InstallationId
     #[Override]
     public function value(): string
     {
-        return SettingValue::query()->withKey(self::KEY)->firstOrFail()->text();
+        $setting = SettingValue::query()->withKey(self::KEY)->firstOrFail();
+
+        return $setting->text();
     }
 }

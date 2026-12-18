@@ -18,7 +18,6 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Data\UpdateProfileData;
-use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Collection;
@@ -127,30 +126,17 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     /**
-     * Whether the agent's profile lets it start journal subagents; an agent without a profile has no limits.
+     * Why the agent's profile refuses it a journal subagent; none when it allows one, or the agent has no profile.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
      */
-    public function allowsJournalDispatch(string $actorId): bool
+    public function journalDispatchRefusal(string $actorId): Option
     {
         return Profile::query()
             ->forAgent($actorId)
             ->option()
-            ->flatMap(static fn (Profile $profile): Option => $profile->journalDispatchRefusal())
-            ->isEmpty();
-    }
-
-    /**
-     * Refuses a journal subagent the agent's profile does not let it start; an agent without a profile has no limits.
-     */
-    public function assertJournalDispatchAllowed(string $actorId): void
-    {
-        $refusal = Profile::query()
-            ->forAgent($actorId)
-            ->option()
             ->flatMap(static fn (Profile $profile): Option => $profile->journalDispatchRefusal());
-
-        foreach ($refusal as $reason) {
-            throw ProfileRefused::dispatch($reason);
-        }
     }
 
     /**

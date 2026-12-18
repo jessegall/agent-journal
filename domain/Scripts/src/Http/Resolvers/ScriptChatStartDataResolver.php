@@ -27,8 +27,10 @@ final readonly class ScriptChatStartDataResolver implements PageResolver
     #[Override]
     public function resolve(): ChatStartData
     {
+        $url = route('scripts.chat.store', $this->request->recordId());
+
         return ChatStartData::postingTo(
-            route('scripts.chat.store', $this->request->recordId()),
+            $url,
             title: __('scripts.chat_start.title'),
             purpose: __('scripts.chat_start.purpose'),
             placeholder: __('scripts.chat_start.placeholder'),

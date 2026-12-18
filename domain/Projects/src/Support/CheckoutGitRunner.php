@@ -78,14 +78,8 @@ final readonly class CheckoutGitRunner
      */
     public function copy(GitFolder $source, string $volume, string $branch): CheckoutStart
     {
-        $result = $this->run(
-            'copy',
-            $source,
-            [
-                Mount::writable($volume, self::COPY_FOLDER),
-            ],
-            new EnvironmentVariableBag()->with('BRANCH', $branch),
-        );
+        $environment = new EnvironmentVariableBag()->with('BRANCH', $branch);
+        $result = $this->run('copy', $source, [Mount::writable($volume, self::COPY_FOLDER)], $environment);
 
         return self::reportOf($result);
     }
@@ -102,12 +96,8 @@ final readonly class CheckoutGitRunner
      */
     public function addWorktree(GitFolder $worktree, string $base): CheckoutStart
     {
-        $result = $this->run(
-            'worktree',
-            $worktree->writable(),
-            [],
-            new EnvironmentVariableBag()->with('BASE', $base),
-        );
+        $environment = new EnvironmentVariableBag()->with('BASE', $base);
+        $result = $this->run('worktree', $worktree->writable(), [], $environment);
 
         return self::reportOf($result);
     }

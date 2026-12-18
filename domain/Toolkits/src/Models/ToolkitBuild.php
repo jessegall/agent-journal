@@ -488,7 +488,7 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * Keeps a step the attempt finished or a check it made; the first check moves the build to Checking.
+     * Keeps the step the attempt finished, or else the check it made; the first check moves the build to Checking.
      */
     private function checkpoint(ToolkitAttempt $attempt, AttemptObservation $observed): void
     {
@@ -496,6 +496,8 @@ final class ToolkitBuild extends RootModel
             $attempt->recordStep(RecordAttemptStepData::from(['step' => $step]));
 
             $this->raise(new ToolkitBuildStepFinished($this->id, $this->version, $this->status));
+
+            return;
         }
 
         foreach ($observed->probe as $probe) {

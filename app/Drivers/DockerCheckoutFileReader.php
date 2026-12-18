@@ -38,10 +38,9 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     public function read(Actor $actor, string $path): Option
     {
         foreach ($this->folders->readableFolderOf($actor) as $folder) {
-            return $this->run(
-                $folder,
-                new EnvironmentVariableBag()->with('MODE', 'read')->with('FILE', $path),
-            )->fileAt($path, self::BYTES_LIMIT);
+            $environment = new EnvironmentVariableBag()->with('MODE', 'read')->with('FILE', $path);
+
+            return $this->run($folder, $environment)->fileAt($path, self::BYTES_LIMIT);
         }
 
         return None::create();
@@ -54,10 +53,13 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     public function readImported(Actor $actor, string $path, array $privateFiles): Option
     {
         foreach ($this->folders->readableFolderOf($actor) as $folder) {
-            return $this->run(
-                $folder,
-                new EnvironmentVariableBag()->with('MODE', 'read')->with('FILE', $path)->with('IMPORTED', 'yes')->with('PRIVATE_FILES', implode("\n", $privateFiles)),
-            )->fileAt($path, self::BYTES_LIMIT);
+            $environment = new EnvironmentVariableBag()
+                ->with('MODE', 'read')
+                ->with('FILE', $path)
+                ->with('IMPORTED', 'yes')
+                ->with('PRIVATE_FILES', implode("\n", $privateFiles));
+
+            return $this->run($folder, $environment)->fileAt($path, self::BYTES_LIMIT);
         }
 
         return None::create();
@@ -72,10 +74,12 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
         foreach ($this->folders->readableFolderOf($actor) as $folder) {
             $folderList = implode(' ', $folders);
 
-            $output = $this->run(
-                $folder,
-                new EnvironmentVariableBag()->with('MODE', 'list')->with('FOLDERS', $folderList)->with('NAME', $fileName),
-            );
+            $environment = new EnvironmentVariableBag()
+                ->with('MODE', 'list')
+                ->with('FOLDERS', $folderList)
+                ->with('NAME', $fileName);
+
+            $output = $this->run($folder, $environment);
 
             return $output->pathsNamed($fileName, self::FILES_LIMIT);
         }

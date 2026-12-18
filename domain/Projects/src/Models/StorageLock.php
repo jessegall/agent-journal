@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -149,13 +150,7 @@ final class StorageLock extends ChildModel
      */
     private static function foldersAround(string $location): array
     {
-        $names = array_values(
-            array_filter(
-                explode('/', $location),
-                static fn (string $name): bool => Option::fromText($name)->isDefined(),
-            ),
-        );
-
+        $names = Str::of($location)->split('#/#', flags: PREG_SPLIT_NO_EMPTY)->all();
         $folders = [];
 
         foreach (array_keys(array_slice($names, 1)) as $depth) {

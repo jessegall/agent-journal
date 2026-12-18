@@ -74,12 +74,14 @@ final readonly class ProfileStartFieldFactory
             $this->effort,
         );
 
+        $program = Option::fromText($this->program->key());
+
         return [
             CreationFieldData::choice(
                 self::PROGRAM,
                 __('profiles.start_field.fields.label.program'),
                 $this->programs(),
-                Option::fromText($this->program->key()),
+                $program,
             ),
             CreationFieldData::choice(
                 'model',

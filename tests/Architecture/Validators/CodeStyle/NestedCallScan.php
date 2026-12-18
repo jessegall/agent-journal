@@ -35,12 +35,12 @@ final readonly class NestedCallScan extends CodeValidator
     /**
      * The one record reads.
      */
-    private const string ONE_RECORD_READS = '/^(find\w*|first\w*|sole\w*)$/';
+    private const string ONE_RECORD_READS = '/^(find(?!Many$)\w*|first\w*|sole\w*)$/';
 
     /**
-     * What an optional row answers to: a transform of the option, not an action on the row.
+     * What a read row may be followed by: a transform of the option it stands in, or the Resource it is handed out as.
      */
-    private const string OPTION_METHODS = '/^(map|flatMap|filter|getOrElse|getOrCall|getOrThrow|isDefined|isEmpty|forAll|orElse|get)$/';
+    private const string TRANSFORMS = '/^(asResource|map|flatMap|filter|getOrElse|getOrCall|getOrThrow|isDefined|isEmpty|forAll|orElse|get)$/';
 
     // ----------[ Rule ]----------
 
@@ -50,7 +50,7 @@ final readonly class NestedCallScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'nested-calls-1';
+        return 'nested-calls-2';
     }
 
     /**
@@ -85,7 +85,7 @@ final readonly class NestedCallScan extends CodeValidator
             ];
         }
 
-        if ($call instanceof MethodCall && self::readsOneRecord($call->var) && ! self::isOptionCall($call)) {
+        if ($call instanceof MethodCall && self::readsOneRecord($call->var) && ! self::isTransform($call)) {
             $faults[] = [
                 'line' => $call->getStartLine(),
                 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)',
@@ -157,9 +157,9 @@ final readonly class NestedCallScan extends CodeValidator
      * @param  MethodCall  $call
      * @return bool
      */
-    private static function isOptionCall(MethodCall $call): bool
+    private static function isTransform(MethodCall $call): bool
     {
-        return $call->name instanceof Node\Identifier && self::regexMatch(self::OPTION_METHODS, $call->name->toString()) === 1;
+        return $call->name instanceof Node\Identifier && self::regexMatch(self::TRANSFORMS, $call->name->toString()) === 1;
     }
 
     /**

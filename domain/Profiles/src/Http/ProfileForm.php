@@ -183,6 +183,8 @@ final readonly class ProfileForm
      */
     private static function accessFields(ProfileAccessData $access): array
     {
+        $folders = Option::fromText(implode("\n", $access->folders));
+
         return [
             CreationFieldData::choices(
                 'tools',
@@ -203,7 +205,7 @@ final readonly class ProfileForm
                 'folders',
                 __('profiles.form.access_fields.label.folders_it_may'),
                 __('profiles.form.every_folder'),
-                Option::fromText(implode("\n", $access->folders)),
+                $folders,
                 new Some(__('profiles.form.folders_hint')),
             ),
             CreationFieldData::toggle(

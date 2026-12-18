@@ -154,7 +154,9 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function connectionOf(string $projectId): ProjectConnection
     {
-        return ProjectConnection::from(Project::query()->findOrFail($projectId));
+        $project = Project::query()->findOrFail($projectId);
+
+        return ProjectConnection::from($project);
     }
 
     /**
@@ -166,7 +168,9 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function workingFolderOf(string $projectId): Option
     {
-        return Project::query()->lockForUpdate()->findOrFail($projectId)->folderLocation();
+        $project = Project::query()->lockForUpdate()->findOrFail($projectId);
+
+        return $project->folderLocation();
     }
 
     /**

@@ -146,9 +146,6 @@ show_start_screen() {
         status=0
         screen_act "$folder/screen.json" "$folder/values.json" || status=$?
         [ "$status" -ne 0 ] || status=$(jq -r '.ended // 0' "$folder/values.json")
-        if [ "$status" = 0 ] && is_offline_screen "$folder/screen.json"; then
-            status=130
-        fi
         if [ "$status" != 0 ] || [ -s "$folder/continued" ]; then
             break
         fi
@@ -172,11 +169,6 @@ show_start_screen() {
     fi
     rm -rf -- "$folder"
     [ "$status" = 0 ] || end_start_screen "$status"
-}
-
-# Whether the screen is the offline one, whose Quit leaves the start screen.
-is_offline_screen() {
-    [ "$(jq -r '.key // ""' "$1")" = journal-offline ]
 }
 
 # Sends Start with the values of the screen the person saw, not of one read since.

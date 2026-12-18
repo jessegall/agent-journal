@@ -206,6 +206,7 @@ final readonly class RawNavigationScan extends CodeValidator
             private function isApplicationSource(string $path): bool
             {
                 return ! str_contains($path, '/resources/js/framework/')
+                    && ! str_ends_with($path, '/resources/js/shared/externalSite.ts')
                     && ! str_contains($path, '/resources/js/generated/')
                     && ! str_ends_with($path, '.test.ts')
                     && ! str_ends_with($path, '.test.js');

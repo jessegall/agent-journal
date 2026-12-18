@@ -42,9 +42,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $origin = $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun());
         $parent = $this->agents->forActorOrFail($actor);
 
-        $this->profiles->assertJournalDispatchAllowed($actor->getKey());
-
-        $request = DispatchRequest::of($origin, $command->profileId, $data);
+        $refusal = $this->profiles->journalDispatchRefusal($actor->getKey());
+        $request = DispatchRequest::of($origin, $command->profileId, $data, $refusal);
 
         $earlierAssignment = $this->agents->previousAssignment(
             $actor->getKey(),

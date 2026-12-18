@@ -78,6 +78,7 @@ final class TraitAdder extends RefactorTool implements ArgumentReceiver
             array_unshift($class->stmts, new TraitUse([$traitName]));
 
             $file->import($this->trait);
+
             $file->markChanged();
         }
     }

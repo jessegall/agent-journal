@@ -70,10 +70,12 @@ final class CommandCardData extends RecordCardData
         $outcome = ProcessOutcome::of($process);
         $value = RecordCardValueData::elapsed($observation->elapsedMs($now), $observation->isRunning());
 
+        $state = ReaderStateData::of($outcome->label(), $outcome->tone());
+
         $card = new self(
             __('chat.command_card.label'),
             $process->name->getOrElse($process->command),
-            ReaderStateData::from(['label' => $outcome->label(), 'tone' => $outcome->tone()]),
+            $state,
             self::cardStatusOf($process->status),
             $href,
             self::emptyTextOf($process),

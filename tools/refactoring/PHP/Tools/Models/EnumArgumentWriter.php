@@ -89,6 +89,7 @@ final class EnumArgumentWriter extends RefactorTool
 
             if ($case !== null) {
                 $file->replace($argument->value, $case);
+
                 $file->import($enumName);
             }
         }

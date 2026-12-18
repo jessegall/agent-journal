@@ -71,19 +71,13 @@ final class LazyPageValueWriter extends RefactorTool
             return;
         }
 
-        $closure = new ArrowFunction([
-            'expr' => $hook->body,
-            'returnType' => $property->type,
-        ]);
+        $closure = new ArrowFunction(['expr' => $hook->body, 'returnType' => $property->type]);
 
         $file->replace($hook->body, new StaticCall(new Name('Lazy'), 'closure', [new Arg($closure)]));
 
         $file->replace($property->type, new UnionType([new Name('ClosureLazy'), ...$types]));
 
-        $file->importAll([
-            Lazy::class,
-            ClosureLazy::class,
-        ]);
+        $file->importAll([Lazy::class, ClosureLazy::class]);
     }
 
     /**

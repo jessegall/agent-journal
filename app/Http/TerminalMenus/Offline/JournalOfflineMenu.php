@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\TryAgain;
@@ -59,7 +58,7 @@ final class JournalOfflineMenu extends TerminalMenu
             Menu::notice(PageNoticeData::withoutText(Icon::Terminal, __('core.terminal_menus.offline.journal_offline_menu.unreached')), MenuRole::Danger),
             Menu::list('offline', [
                 $this->item('retry')->onSelect(new TryAgain()),
-                ListPageItemData::withoutAddress('quit', __('core.terminal_menus.offline.journal_offline_menu.quit'), Icon::Terminal),
+                $this->item('quit')->onSelect(new Quit()),
             ]),
             Menu::keys([new TryAgain(), new Quit()]),
         ];
