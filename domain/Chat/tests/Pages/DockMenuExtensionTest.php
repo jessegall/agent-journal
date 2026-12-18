@@ -100,11 +100,7 @@ final class DockMenuExtensionTest extends EngineTestCase
      */
     private function menuOf(string $record): MenuData
     {
-        $request = MenuRequest::from([
-            'key' => RecordMenu::KEY,
-            'subject' => $record,
-            'actor' => $this->current()->actor(),
-        ]);
+        $request = new MenuRequest(RecordMenu::KEY, $record, $this->current()->actor());
 
         return $this->app->make(ContextMenuRegistry::class)->open($request)->get();
     }

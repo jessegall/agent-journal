@@ -91,7 +91,7 @@ final readonly class ZipReader implements ArchiveReader
             }
 
             if (! str_ends_with($entry['name'], '/')) {
-                yield ArchiveMember::from(['path' => $entry['name'], 'bytes' => $entry['size']]);
+                yield new ArchiveMember($entry['name'], $entry['size']);
             }
         }
     }

@@ -32,7 +32,7 @@ final class RemoveScratchVolume implements BusMessage, ShouldQueue
 
         $snapshots->snapshotOf($this->volume->name)->assertAgreed($this->agreedDigest);
 
-        $docker->removeVolume(VolumeRemoval::from(['volume' => $this->volume]));
+        $docker->removeVolume(new VolumeRemoval($this->volume));
     }
 
     /**

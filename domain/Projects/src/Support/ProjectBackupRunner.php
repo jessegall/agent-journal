@@ -92,7 +92,7 @@ final readonly class ProjectBackupRunner
         );
 
         $volume = $this->docker->ensureVolume($reservation);
-        $removal = VolumeRemoval::from(['volume' => VolumeInspectionData::fromVolumeInspection($volume)]);
+        $removal = new VolumeRemoval(VolumeInspectionData::fromVolumeInspection($volume));
 
         $sourceMount = Mount::readOnly($source, self::SOURCE_FOLDER);
 

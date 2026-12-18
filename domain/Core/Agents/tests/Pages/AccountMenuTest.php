@@ -67,7 +67,7 @@ final class AccountMenuTest extends EngineTestCase
 
     private function open(string $accountId, Actor $actor): Option
     {
-        $request = MenuRequest::from(['key' => AccountMenu::KEY, 'subject' => $accountId, 'actor' => $actor]);
+        $request = new MenuRequest(AccountMenu::KEY, $accountId, $actor);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }

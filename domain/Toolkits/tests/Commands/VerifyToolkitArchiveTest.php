@@ -49,10 +49,7 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
         $this->assertTrue($archive->status->is(ArchiveStatus::Refused));
 
         $this->assertSame(
-            ArchiveRefused::missing('duckdb', [ArchiveMember::from([
-                'path' => 'bin/duckdb',
-                'bytes' => 4,
-            ])])->getMessage(),
+            ArchiveRefused::missing('duckdb', [new ArchiveMember('bin/duckdb', 4)])->getMessage(),
             $archive->problem->get(),
         );
     }

@@ -6,7 +6,7 @@ namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
-use Domain\Projects\Dto\CreateStorageOperation;
+use Domain\Projects\Dto\CreateStorageOperationData;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Collection;
@@ -103,7 +103,7 @@ trait ProjectOperationsApi
      *
      * @return StorageOperation
      */
-    protected function createOperation(ProjectStorage $storage, CreateStorageOperation $data): StorageOperation
+    protected function createOperation(ProjectStorage $storage, CreateStorageOperationData $data): StorageOperation
     {
         return StorageOperation::create($this, $storage, $data);
     }

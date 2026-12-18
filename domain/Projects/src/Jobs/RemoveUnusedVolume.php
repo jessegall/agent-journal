@@ -22,6 +22,6 @@ final readonly class RemoveUnusedVolume implements Job, ShouldQueue
      */
     public function handle(UnchangedVolumeRemover $remover): void
     {
-        $remover->remove(VolumeRemoval::from(['volume' => $this->volume]));
+        $remover->remove(new VolumeRemoval($this->volume));
     }
 }

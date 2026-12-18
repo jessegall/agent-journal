@@ -270,7 +270,7 @@ final class ToolkitImage extends JournalDto
             $shared = array_intersect($commands, $this->tree->commandsUnder($other));
 
             if ($shared !== [] && $other !== $toolkit) {
-                $clash = ToolkitClash::from(['command' => array_first($shared), 'rivalName' => $other->name]);
+                $clash = new ToolkitClash(array_first($shared), $other->name);
 
                 return new Some($clash);
             }

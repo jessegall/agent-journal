@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Instructions\Contracts\InstructionSource;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
+use App\Engine\Options\None;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use Override;
 
@@ -51,12 +52,12 @@ final readonly class ProjectInstructionSource implements InstructionSource
 
         foreach ($format->files as $path) {
             foreach ($this->files->read($actor, $path) as $text) {
-                $pieces[] = Instruction::from([
-                    'key' => $path,
-                    'section' => InstructionSection::Project,
-                    'text' => $this->imports->expand($actor, $format, $path, $text),
-                    'authorId' => null,
-                ]);
+                $pieces[] = new Instruction(
+                    $path,
+                    InstructionSection::Project,
+                    $this->imports->expand($actor, $format, $path, $text),
+                    new None(),
+                );
             }
 
             $isEnough = $pieces !== [] && ! $format->readsEveryFile;

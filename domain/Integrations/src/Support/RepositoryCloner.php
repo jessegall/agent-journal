@@ -128,18 +128,18 @@ final readonly class RepositoryCloner
     {
         $this->docker->buildImage(new DockerImage(self::CLONE_IMAGE, base_path(self::DOCKERFILE)));
 
-        $start = ContainerStart::from([
-            'image' => self::CLONE_IMAGE,
-            'name' => $name,
-            'command' => [],
-            'environment' => $environment,
-            'hosts' => [
+        $start = new ContainerStart(
+            image: self::CLONE_IMAGE,
+            name: $name,
+            command: [],
+            environment: $environment,
+            hosts: [
                 self::JOURNAL_HOST => $this->journalAddress,
             ],
-            'mounts' => [
+            mounts: [
                 Mount::writable($volume, self::CONTAINER_CLONE_FOLDER),
             ],
-        ]);
+        );
 
         return $this->docker->startContainer($start)->id;
     }

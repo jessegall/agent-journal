@@ -89,7 +89,7 @@ final class MessageMenuTest extends EngineTestCase
      */
     private function open(string $messageId, Actor $actor): Option
     {
-        $request = MenuRequest::from(['key' => MessageMenu::KEY, 'subject' => $messageId, 'actor' => $actor]);
+        $request = new MenuRequest(MessageMenu::KEY, $messageId, $actor);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }

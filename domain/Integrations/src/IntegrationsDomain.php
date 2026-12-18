@@ -221,7 +221,9 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('integrations.index', __('integrations.navigation.label'), Icon::Connections, section: NavigationSection::Projects, position: 30));
+        return Navigation::of(
+            new NavigationItem('integrations.index', __('integrations.navigation.label'), Icon::Connections, section: NavigationSection::Projects, position: 30),
+        );
     }
 
     #[Override]
@@ -245,7 +247,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     public function scheduledJobs(): array
     {
         return [
-            ScheduledJob::from(['job' => ResumeCloneWork::class, 'minutes' => 1]),
+            new ScheduledJob(ResumeCloneWork::class, 1),
         ];
     }
 

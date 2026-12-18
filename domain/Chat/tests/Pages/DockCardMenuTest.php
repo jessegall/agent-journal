@@ -54,7 +54,7 @@ final class DockCardMenuTest extends EngineTestCase
      */
     private function open(string $dockItemId, Actor $actor): Option
     {
-        $request = MenuRequest::from(['key' => DockCardMenu::KEY, 'subject' => $dockItemId, 'actor' => $actor]);
+        $request = new MenuRequest(DockCardMenu::KEY, $dockItemId, $actor);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }

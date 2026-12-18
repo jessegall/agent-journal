@@ -39,7 +39,7 @@ final readonly class OperatorReader implements TokenReader
 
         $cursor->advance($length);
 
-        return OperatorToken::from(['operator' => $operator, 'sourceSpan' => $cursor->spanFrom($start)]);
+        return new OperatorToken($operator, $cursor->spanFrom($start));
     }
 
     /**

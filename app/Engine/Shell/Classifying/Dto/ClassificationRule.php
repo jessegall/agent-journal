@@ -104,7 +104,7 @@ final class ClassificationRule extends JournalDto
 
         if ($this->isNumericOption($text)) {
             return [
-                KnownOption::from(['names' => [$text]]),
+                new KnownOption(names: [$text]),
             ];
         }
 

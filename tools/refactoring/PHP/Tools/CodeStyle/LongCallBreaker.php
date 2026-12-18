@@ -17,7 +17,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Breaks each PHP line wider than 120 characters, a chain of method calls one call to a line and any other at its
- * widest call or signature. Lines that are conditions, strings or comments are left for a user.
+ * widest call or signature. A call with named arguments gets each on a line of its own when such a line opens it, or
+ * when an argument stands behind the end of an array over several lines. Lines that are conditions, strings or comments are left for a user.
  */
 final class LongCallBreaker extends RefactorTool
 {
@@ -25,6 +26,11 @@ final class LongCallBreaker extends RefactorTool
      * The limit.
      */
     private const int LIMIT = 120;
+
+    /**
+     * A line that ends an array and goes on with a named argument.
+     */
+    private const string ARGUMENT_BEHIND_ARRAY = '/^\s*\], \w+: /';
 
     // ----------[ Steps ]----------
 
@@ -62,7 +68,9 @@ final class LongCallBreaker extends RefactorTool
         $long = [];
 
         foreach ($lines as $number => $line) {
-            if (strlen($line) > self::LIMIT && ! self::isLeftForAUser($line)) {
+            $isLong = strlen($line) > self::LIMIT && ! self::isLeftForAUser($line);
+
+            if ($isLong || preg_match(self::ARGUMENT_BEHIND_ARRAY, $line) === 1) {
                 $long[] = $number + 1;
             }
         }
@@ -84,7 +92,7 @@ final class LongCallBreaker extends RefactorTool
                 continue;
             }
 
-            $open = self::widestGroupOpening($tokens, $lineNumber);
+            $open = self::namedCallOpening($tokens, $lineNumber) ?? self::widestGroupOpening($tokens, $lineNumber);
 
             if ($open !== null) {
                 $breaks[$open] = true;
@@ -175,8 +183,13 @@ final class LongCallBreaker extends RefactorTool
 
         $pieces = [];
         $isAfterBreak = false;
+        $shiftedUntil = 0;
 
         foreach ($tokens as $index => $token) {
+            if (isset($breaks[$index])) {
+                $shiftedUntil = max($shiftedUntil, self::closingOf($tokens, $index));
+            }
+
             if ($isAfterBreak && $token->id === T_WHITESPACE) {
                 $isAfterBreak = false;
 
@@ -211,6 +224,10 @@ final class LongCallBreaker extends RefactorTool
 
             $pieces[] = $token->text;
 
+            if ($index < $shiftedUntil && $token->id === T_WHITESPACE && str_contains($token->text, "\n")) {
+                $pieces[] = '    ';
+            }
+
             $argumentIndent = $indents[$index] ?? $commas[$index] ?? null;
 
             if ($argumentIndent !== null) {
@@ -229,7 +246,8 @@ final class LongCallBreaker extends RefactorTool
     }
 
     /**
-     * The indentation of the line the token stands on; none for a line that starts at the left edge.
+     * The indentation of the line the token stands on, or of the line its text starts on when it stands behind a text
+     * over several lines; none for a line that starts at the left edge.
      *
      * @param  list<PhpToken>  $tokens
      * @param  int  $index
@@ -258,6 +276,10 @@ final class LongCallBreaker extends RefactorTool
         }
 
         $indent = substr($before, $lastBreak + 1);
+
+        if (Option::fromValue(trim($indent))->isDefined()) {
+            return self::indentOf($tokens, $first - 1);
+        }
 
         return Option::fromValue($indent);
     }
@@ -289,6 +311,39 @@ final class LongCallBreaker extends RefactorTool
         $trimmed = ltrim($line);
 
         return preg_match('/^(\*|\/\/|\/\*|&&|\|\||\?|:)/', $trimmed) === 1;
+    }
+
+    /**
+     * The index of the opening bracket of the innermost call over several lines that names its first argument and stands
+     * open on the line, or null.
+     *
+     * @param  list<PhpToken>  $tokens
+     * @param  int  $lineNumber
+     * @return int|null
+     */
+    private static function namedCallOpening(array $tokens, int $lineNumber): int|null
+    {
+        $opening = null;
+
+        foreach ($tokens as $index => $token) {
+            if ($token->line > $lineNumber) {
+                break;
+            }
+
+            if (! self::isCharacter($token, '(')) {
+                continue;
+            }
+
+            $isNamed = ($tokens[$index + 1]->id ?? null) === T_STRING && ($tokens[$index + 2]->text ?? null) === ':';
+
+            $closingLine = $tokens[self::closingOf($tokens, $index)]->line;
+
+            if ($isNamed && $closingLine >= $lineNumber && $closingLine > $token->line) {
+                $opening = $index;
+            }
+        }
+
+        return $opening;
     }
 
     /**
@@ -529,6 +584,20 @@ final class LongCallBreaker extends RefactorTool
                         new LongCallBreaker(),
                         [
                             'tests/Fixtures/RefactorTools/BreakLongCalls/Chain.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a call behind a text over several lines is indented from where the text starts',
+                        new LongCallBreaker(),
+                        [
+                            'tests/Fixtures/RefactorTools/BreakLongCalls/Notice.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a long call with named arguments and an array over several lines gets each argument on a line of its own',
+                        new LongCallBreaker(),
+                        [
+                            'tests/Fixtures/RefactorTools/BreakLongCalls/NamedCall.php',
                         ],
                     ),
                     new ToolFixtureCase(

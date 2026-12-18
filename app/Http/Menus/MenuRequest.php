@@ -23,6 +23,6 @@ final class MenuRequest extends JournalDto
      */
     public static function of(string $key, string $subject, Actor $actor): self
     {
-        return self::from(['key' => $key, 'subject' => $subject, 'actor' => $actor]);
+        return new self($key, $subject, $actor);
     }
 }

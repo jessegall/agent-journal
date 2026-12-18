@@ -8,7 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Shell\Classifying\Enums\Action;
-use App\Engine\Shell\Dto\CreateLearnedClassification;
+use App\Engine\Shell\Dto\CreateLearnedClassificationData;
 use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Engine\Shell\Events\ShellClassificationUpdated;
 use App\Engine\Shell\Resources\LearnedClassificationResource;
@@ -50,10 +50,10 @@ final class LearnedClassification extends RootModel
      * Creates the actions an actor gave for a shape.
      *
      * @param  Actor  $actor
-     * @param  CreateLearnedClassification  $data
+     * @param  CreateLearnedClassificationData  $data
      * @return self
      */
-    public static function create(Actor $actor, CreateLearnedClassification $data): self
+    public static function create(Actor $actor, CreateLearnedClassificationData $data): self
     {
         $classification = new self();
 

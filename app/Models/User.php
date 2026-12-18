@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Dto\CreateFirstUser;
+use App\Engine\Actors\Dto\CreateFirstUserData;
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
 use App\Events\UserCreated;
@@ -74,7 +74,7 @@ final class User extends Auth\User implements Actor, EventRaiser
     /**
      * The journal's first user.
      */
-    public static function createFirst(CreateFirstUser $data): self
+    public static function createFirst(CreateFirstUserData $data): self
     {
         $user = new self();
 

@@ -68,7 +68,7 @@ final class SetupMenuTest extends EngineTestCase
      */
     private function open(string $setupKey, Actor $actor): Option
     {
-        $request = MenuRequest::from(['key' => SetupMenu::KEY, 'subject' => $setupKey, 'actor' => $actor]);
+        $request = new MenuRequest(SetupMenu::KEY, $setupKey, $actor);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }

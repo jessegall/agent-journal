@@ -107,14 +107,7 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
      */
     private function probeStart(): ContainerStart
     {
-        return ContainerStart::from([
-            'image' => 'sha256:d9e8',
-            'name' => 'journal-check-1',
-            'command' => [
-                'rg',
-                '--version',
-            ],
-        ]);
+        return new ContainerStart(image: 'sha256:d9e8', name: 'journal-check-1', command: ['rg', '--version']);
     }
 
     /**

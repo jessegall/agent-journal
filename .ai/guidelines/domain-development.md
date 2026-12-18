@@ -65,7 +65,7 @@ code. Read it before writing or changing a domain.
   and hands to that model's method is read in the method: `php tools/refactor handed-reads --apply` moves the read there
   when the method is handed every value it takes.
 - The same holds for every method that changes a model (`updateWith`, a verb of its own): it takes the records it works on
-  and the change's Data where one exists, never their ids. `Project::moveStorageIntoVolume`
+  and the change's Data where one exists, never their ids. `Project::switchStorage`
   takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). A loose value belongs in the Data, unless it
   comes from neither the command nor the database, such as a number from the config; then it stands after the Data:
   first the records, then the Data, then the loose values (`LooseValueOrderValidator`, `php tools/refactor
@@ -274,7 +274,7 @@ code. Read it before writing or changing a domain.
 
 ## Agents and accounts
 
-- Every agent is created on an account: `CreateAgent` takes the account as a required, loaded target. An agent from a
+- Every agent is created on an account: `CreateAgentCommand` takes the account as a required, loaded target. An agent from a
   terminal on a user's machine runs on that user's local account for its program, an account that holds no login,
   made the first time it is needed.
 
@@ -322,7 +322,8 @@ code. Read it before writing or changing a domain.
   domain class only names it. The interface of the class is the thing (`ReaderExtension`, `RecordCard`,
   `ScriptTrigger`), the interface of the domain is that name with `Provider` (`ReaderExtensionProvider::readerExtensions()`),
   and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
-  that reads records itself.
+  that reads records itself. These interfaces live with whoever reads them: in core when core itself does, in the domain
+  that reads them otherwise, which the filling domain then names in `dependencies()` (see "Core or domain").
 - A domain never listens to its own events: what follows inside a domain is done or sent by the handler of the command, or by a state (`DomainEventListenerValidator`). `listeners()` is for the events of others alone. What follows in an optional domain, such as docking a new record in the chat, is a job marked `#[RequiresOptionalDomain(...)]` that the handler yields: it calls that domain's API after the commit, and is left out while that domain is off. A job implements the bus's `Job`, and runs at once after the commit in the order it was yielded, or on the queue when it is also `ShouldQueue`.
 - What follows in one domain from an event of another is an ordinary listener in `listeners()` that dispatches a command.
   Never a listener of a special kind, and never a contract of the engine that stands in for the other domain's command.
@@ -380,12 +381,10 @@ code. Read it before writing or changing a domain.
   out from the changed files ring by ring (the classes they declare, then the files naming them, also through the
   interfaces, handlers, listeners, bindings, route names and tables they serve), at most three rings and 200 test
   methods, nearest first. It never runs the whole suite: a changed composer.lock or composer.json reaches the code
-  using the packages that changed, and a changed config file reaches the code that reads a key whose value changed. The whole run is for the
-  end of a plan.
+  using the packages that changed, and a changed config file reaches the code that reads a key whose value changed. The whole run is
+  only for when the owner asks for it.
 
 ## Old code
 
-- Every old class carries `@deprecated`; new code never uses it, and `DeprecatedUseValidator` fails on a rebuilt
-  domain that does.
-- A part is rebuilt by deleting its old code first, then writing the new domain from scratch. The rebuild list says
-  which part is being rebuilt now.
+- Code waiting for its replacement carries `@deprecated`; new code never uses it, and `DeprecatedUseValidator` fails on a
+  domain that does. See "Old code is marked and replaced whole".

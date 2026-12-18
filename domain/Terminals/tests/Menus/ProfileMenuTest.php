@@ -18,7 +18,7 @@ final class ProfileMenuTest extends EngineTestCase
 {
     public function test_the_tab_shows_a_paged_list_of_the_profiles_under_the_tabs(): void
     {
-        $frame = StartMenuTabFrame::from(['line' => 'Journal', 'tabItems' => []]);
+        $frame = new StartMenuTabFrame('Journal', []);
 
         $profileItems = [
             TerminalMenuItemData::withoutAddress('none', 'None', Icon::Terminal),

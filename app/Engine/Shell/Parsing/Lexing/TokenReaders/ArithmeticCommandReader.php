@@ -32,6 +32,6 @@ final readonly class ArithmeticCommandReader implements TokenReader
             __('core.engine.shell.parsing.lexing.token_readers.arithmetic_command.read.skip_bracketed'),
         );
 
-        return ArithmeticCommandToken::from(['sourceSpan' => $cursor->spanFrom($start)]);
+        return new ArithmeticCommandToken($cursor->spanFrom($start));
     }
 }

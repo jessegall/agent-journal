@@ -64,7 +64,7 @@ final class ToolkitManifestData extends JournalData
             $entries[$entry->reference->pin()] = $entry;
         }
 
-        return EntryTree::from(['entries' => $entries]);
+        return new EntryTree($entries);
     }
 
     /**

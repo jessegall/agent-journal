@@ -34,7 +34,7 @@ trait HoldsOneTimeCode
      */
     public function pendingCode(): PendingCode
     {
-        return PendingCode::from(['digest' => $this->code_digest, 'expiresAt' => $this->code_expires_at]);
+        return new PendingCode($this->code_digest, $this->code_expires_at);
     }
 
     /**

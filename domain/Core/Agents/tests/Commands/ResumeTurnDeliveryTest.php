@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Engine\Options\Option;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
@@ -50,15 +51,11 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
     {
         $delivery = $this->waitingDelivery();
 
-        $observation = DeliveryObservation::from([
-            'causeKey' => 'inbox:inbox-1:message-3',
-            'messageIds' => [
-                'message-1',
-                'message-2',
-                'message-3',
-            ],
-            'status' => TurnDeliveryStatus::Accepted,
-        ]);
+        $observation = new DeliveryObservation('inbox:inbox-1:message-3', [
+            'message-1',
+            'message-2',
+            'message-3',
+        ], TurnDeliveryStatus::Accepted);
 
         $this->dispatch(new RecordTurnDeliveryCommand($delivery->actor_id, $this->inboxId(), $observation));
 
@@ -75,15 +72,10 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
      */
     private function waitingDelivery(): TurnDelivery
     {
-        $observation = DeliveryObservation::from([
-            'causeKey' => 'inbox:inbox-1:message-2',
-            'messageIds' => [
-                'message-1',
-                'message-2',
-            ],
-            'status' => TurnDeliveryStatus::Waiting,
-            'reason' => 'The folder is not ready.',
-        ]);
+        $observation = new DeliveryObservation('inbox:inbox-1:message-2', [
+            'message-1',
+            'message-2',
+        ], TurnDeliveryStatus::Waiting, Option::fromValue('The folder is not ready.'));
 
         $id = $this->dispatch(new RecordTurnDeliveryCommand($this->actor()->getKey(), $this->inboxId(), $observation))->id;
 

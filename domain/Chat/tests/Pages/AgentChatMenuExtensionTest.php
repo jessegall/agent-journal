@@ -84,11 +84,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
      */
     private function groupsOf(string $agentId): array
     {
-        $request = MenuRequest::from([
-            'key' => RecordMenu::KEY,
-            'subject' => "agent:{$agentId}",
-            'actor' => $this->actor(),
-        ]);
+        $request = new MenuRequest(RecordMenu::KEY, "agent:{$agentId}", $this->actor());
 
         return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
     }

@@ -11,7 +11,7 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
 - **Closures.** A closure is never kept in a variable, never holds another closure, and never loops (`array_any`, `array_filter`, a collection's `contains`) as one side of `&&` or `||`. Write a private method named for the question it answers, and pass it on as a first-class callable: `array_map($this->stepAt(...), $places)`.
 - A closure that builds an object from several computed values is a private method too (`typedSecretAt(int $index): TypedSecret`).
 
-`tests/Architecture/InlineArgumentsTest.php` and `tests/Architecture/NestedClosuresTest.php` check this. `php tools/refactor hoist-arguments [--apply] [--list=<names file>] [--in=<folders>]` moves inline arguments into named variables, and lists those it cannot name or move safely. In the names file, each line is `<file>:<line> <name>`.
+`InlineArgumentScan` and `NestedClosureScan` check this. `php tools/refactor hoist-arguments [--apply] [--list=<names file>] [--in=<folders>]` moves inline arguments into named variables, and lists those it cannot name or move safely. In the names file, each line is `<file>:<line> <name>`.
 - **Ternaries and yield from.** A ternary or a `yield from` stands alone: the whole value of an assignment, a return,
   a yield, an array item, a match arm or an arrow function, never inside a larger expression such as an argument, the
   start of a chain (`($a ? $b : $c)->run()`) or an operand. Write it as a local named for what it holds just before the

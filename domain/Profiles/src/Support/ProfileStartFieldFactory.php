@@ -155,7 +155,7 @@ final readonly class ProfileStartFieldFactory
      */
     private static function withCurrent(array $options, CreationOptionData $current): array
     {
-        $offered = array_filter($options, static fn (CreationOptionData $option): bool => $option->isSameAs($current));
+        $offered = array_filter($options, static fn (CreationOptionData $option): bool => $option->equals($current));
 
         if ($offered !== []) {
             return $options;

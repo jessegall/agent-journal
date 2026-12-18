@@ -33,7 +33,7 @@ final readonly class ShowRecordHandler extends CommandHandler
     {
         $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $data = CreateChatMarkData::from($command->dockable);
-        $writer = MarkWriter::from(['runSubject' => $this->run->subject()]);
+        $writer = new MarkWriter($this->run->subject());
 
         $mark = ChatMark::create($actor, $inbox, $writer, None::create(), $data);
 

@@ -51,12 +51,7 @@ final readonly class ProfileBriefSource implements InstructionSource
             return None::create();
         }
 
-        $brief = Instruction::from([
-            'key' => 'profile',
-            'section' => InstructionSection::Brief,
-            'text' => $profile->brief,
-            'authorId' => $profile->text_actor_id,
-        ]);
+        $brief = new Instruction('profile', InstructionSection::Brief, $profile->brief, $profile->text_actor_id);
 
         return new Some($brief);
     }

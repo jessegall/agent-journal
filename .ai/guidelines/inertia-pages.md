@@ -14,7 +14,7 @@ node_modules, and this project's rule for pages.
   `redirectWithNotice()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
 - Declare on-demand data belonging to one page as an `OptionalProp|T` property on that page object, with
   `#[DataResolver(Reader::class)]`. The component reads it with `router.reload({ only: ["propName"], preserveErrors: true })`.
-- Have the controller render a `#[TypeScript]` page object. Declare the prop's generated type and use its
+- A page is a `#[TypeScript]` page object with its own `#[Route(...)]`, which the journal renders; no controller does. Declare the prop's generated type and use its
   `#[DataResolver(Reader::class)]` to resolve it. Use `ClosureLazy|T` for values included with the page,
   `OptionalProp|T` for values requested explicitly, and `DeferProp|T` for values fetched after the initial render.
   The server sends what is
@@ -30,12 +30,11 @@ node_modules, and this project's rule for pages.
 - Use `router.visit` when code navigates to a journal page and `router.reload({ only })` when it refreshes props.
   Keep location and history writes in the framework. Page code may read the current address.
 - Declare live data as a `LiveProp|T` page property with
-  `#[DataResolver(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]`. Choose the event group that changes the value.
+  `#[DataResolver(Reader::class, reloadSignals: [TaskEvent::class])]`, naming the event groups that change the value.
   A record's list, reader and card follow the `#[ReloadSignal(...)]` on its class (see "Pages are configured by the
   backend").
-- Configure Echo once with `configureEcho` when using Laravel's Vue Echo package and pass the built-in
-  `echo()` transport to `createInertiaApp({ live: echo() })`. When the bootstrap already owns an Echo instance,
-  give that instance to Inertia's Echo adapter. Inertia manages subscriptions and refreshes the affected props.
+- `resources/js/app.ts` gives the journal's one Echo connection to Inertia's Echo transport (`createInertiaApp({ live })`).
+  Inertia manages subscriptions and refreshes the affected props.
 - Read the value and loading state with `useProp`. Use `router.on("live", ...)` to hold an update when the UI
   needs to. Apply it later with `router.reload({ only })`. Update already-loaded props locally with
   `router.replaceProp`, `router.appendToProp`, or `router.prependToProp`. Add small request options, such as a

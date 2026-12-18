@@ -124,12 +124,7 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
      */
     private function probesWithin(int $seconds): array
     {
-        $image = SourceImage::from([
-            'key' => 'final',
-            'reference' => 'journal-toolkit-image:made',
-            'folder' => '/',
-            'digest' => 'sha256:made',
-        ]);
+        $image = new SourceImage('final', 'journal-toolkit-image:made', '/', 'sha256:made');
 
         $work = BuildWork::builder()
             ->buildId('build-1')

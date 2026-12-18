@@ -118,8 +118,10 @@ use Tests\Architecture\Validators\Data\EnvironmentArrayValidator;
 use Tests\Architecture\Validators\Data\FormattedDatesValidator;
 use Tests\Architecture\Validators\Data\HandBuiltValueValidator;
 use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
+use Tests\Architecture\Validators\Data\InstanceComparisonValidator;
 use Tests\Architecture\Validators\Data\JournalBaseValidator;
 use Tests\Architecture\Validators\Data\JsonDecodeScan;
+use Tests\Architecture\Validators\Data\KeyedDtoValidator;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
 use Tests\Architecture\Validators\Data\OneValueBuildValidator;
 use Tests\Architecture\Validators\Data\OptionCastAttributeValidator;
@@ -484,6 +486,8 @@ final class CodeValidatorRegistry
         JoinedCastValidator::class,
         OneValueBuildValidator::class,
         BlankStringValidator::class,
+        InstanceComparisonValidator::class,
+        KeyedDtoValidator::class,
         ApiOrFailValidator::class,
         JoinedCommandValidator::class,
         ConstructorOrderValidator::class,

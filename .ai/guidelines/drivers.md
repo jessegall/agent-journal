@@ -9,7 +9,7 @@
 - How a program in a terminal is woken for new work differs: typing into it, a channel of the program, or a hook in the
   background. Each driver declares the ways it has, and the user chooses one in the terminal's settings. Nothing outside the
   driver picks a way by the program's name.
-- No code asks which driver it runs on: no driver key, label, hook protocol or class is compared, matched or tested with instanceof outside that driver's own folder. What differs between drivers is declared by each driver (its adapter or capabilities) and asked of it. `DriverIdentityChecksTest` fails on such a check.
+- No code asks which driver it runs on: no driver key, label, hook protocol or class is compared, matched or tested with instanceof outside that driver's own folder. What differs between drivers is declared by each driver (its adapter or capabilities) and asked of it.
 
 ## Transcripts and how full a context is
 

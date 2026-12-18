@@ -108,8 +108,8 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     public function scheduledJobs(): array
     {
         return [
-            ScheduledJob::from(['job' => ToolkitCatalogueRefresh::class, 'minutes' => 1]),
-            ScheduledJob::from(['job' => ToolkitBuildRecovery::class, 'minutes' => 1]),
+            new ScheduledJob(ToolkitCatalogueRefresh::class, 1),
+            new ScheduledJob(ToolkitBuildRecovery::class, 1),
         ];
     }
 
@@ -210,6 +210,8 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('toolkits.index', __('toolkits.title'), Icon::Toolbox, section: NavigationSection::Knowledge, position: 50));
+        return Navigation::of(
+            new NavigationItem('toolkits.index', __('toolkits.title'), Icon::Toolbox, section: NavigationSection::Knowledge, position: 50),
+        );
     }
 }

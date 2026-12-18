@@ -41,10 +41,10 @@ final readonly class ScratchFolderReader
      */
     private function readFolder(VolumeInspection $volume): ScratchFolder
     {
-        return ScratchFolder::from([
-            'volume' => VolumeInspectionData::from($volume),
-            'isInUse' => $this->docker->isVolumeInUse($volume->name),
-            'snapshot' => $this->snapshots->snapshotOf($volume->name),
-        ]);
+        return new ScratchFolder(
+            VolumeInspectionData::from($volume),
+            $this->snapshots->snapshotOf($volume->name),
+            $this->docker->isVolumeInUse($volume->name),
+        );
     }
 }

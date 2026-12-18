@@ -6,7 +6,7 @@ namespace App\Engine\DomainSwitches\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
-use App\Engine\DomainSwitches\Dto\CreateDomainSwitch;
+use App\Engine\DomainSwitches\Dto\CreateDomainSwitchData;
 use App\Engine\DomainSwitches\Dto\SwitchedDomain;
 use App\Engine\DomainSwitches\Events\DomainSwitchUpdated;
 use App\Engine\DomainSwitches\Exceptions\DomainSwitchRefused;
@@ -63,7 +63,7 @@ final class DomainSwitch extends RootModel
     /**
      * Creates the switch of a domain, on until it is switched.
      */
-    public static function create(CreateDomainSwitch $data): self
+    public static function create(CreateDomainSwitchData $data): self
     {
         $switch = new self();
 

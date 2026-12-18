@@ -84,7 +84,7 @@ final class TraitInterfaceScan
                 array_filter(
                     $type->methods(),
                     fn (ReflectedMethod $method) => $method->isPublic()
-                        && $method->declaringClass()->name() === $type->name(),
+                        && $method->declaringClass()->equals($type),
                 ),
             ),
             true,

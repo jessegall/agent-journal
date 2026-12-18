@@ -53,33 +53,25 @@ The installed adapter declares these signatures in `vendor/inertiajs/inertia-lar
 
 ## Live and optional properties in this project
 
-Declare a live value with its resolver on the page object. Choose the `LiveEvents` group that can change the
-property, as in `domain/Chat/src/Http/Pages/Chat/ChatPage.php`:
+Declare a live value with its resolver on the page object, and name the event groups that change it, as
+`domain/Chat/src/Http/Pages/ChatActivityPage.php` does for the tools a chat used:
 
 ```php
-#[Resolver(ChatWindowDataResolver::class, invalidatedBy: LiveEvents::AGENT_ACTIVITY)]
-public readonly LiveProp|ChatWindowData $chat,
+#[DataCollectionOf(ChatActivityData::class)]
+#[DataResolver(ChatToolCallsDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
+public LiveProp|array $items;
 ```
 
-Configure Echo once with `configureEcho` when using Laravel's Vue Echo package, then use Inertia's
-`echo()` transport in `createInertiaApp({ live: echo() })`. The app's bootstrap already owns an Echo
-instance and passes it to Inertia's adapter in `resources/js/app.ts`. Inertia owns the subscriptions and
-partial reloads. Read `value`, `loading`, and `loaded` with `useProp`. Hold a live update with
+`resources/js/app.ts` gives the journal's one Echo connection to Inertia's Echo transport. Inertia owns the
+subscriptions and partial reloads. Read `value`, `loading`, and `loaded` with `useProp`. Hold a live update with
 `router.on("live", ...)` when the user needs to apply it later, then reload the prop names from the event.
 Apply local changes through `replaceProp`, `appendToProp`, or `prependToProp` on the router.
 
-The opened tool call in `domain/Chat/src/Http/Pages/Chat/ChatActivityPage.php` is an
-`OptionalProp|AgentToolCallDetailData` resolved by `#[Resolver(ToolCallDataResolver::class)]`. Read it with
-a partial reload when the user opens a call:
+A value read only on demand is an `OptionalProp`, as `$folderListing` of `app/Http/Layouts/ListPageLayout.php` with
+`#[DataResolver(FolderListingResolver::class)]`. Read it with a partial reload:
 
 ```ts
-router.reload({
-    only: ["toolCall"],
-    data: { call: callId },
-    preserveErrors: true,
-});
+router.reload({ only: ["folderListing"], data, preserveErrors: true });
 ```
 
-Use the page property for data that belongs to a single page. Use a typed loader when the read must be
-callable from any page. Put request options such as a correlation `uniqueId` on the reload and leave
-request execution to Inertia.
+Put request options such as a correlation `uniqueId` on the reload and leave request execution to Inertia.

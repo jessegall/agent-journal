@@ -118,7 +118,7 @@ final readonly class InstalledCatalogueReader
             $definition,
         );
 
-        return CatalogueChange::from(['previous' => $previous, 'review' => $this->reviewer->shipped($candidate)]);
+        return new CatalogueChange($previous, $this->reviewer->shipped($candidate));
     }
 
     /**

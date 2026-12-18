@@ -37,7 +37,7 @@ final readonly class SharedProjectsFolder
      */
     public function availability(): HostFolderAvailability
     {
-        return HostFolderAvailability::from(['isAvailable' => $this->hasHostFolders]);
+        return new HostFolderAvailability($this->hasHostFolders);
     }
 
     /**

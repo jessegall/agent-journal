@@ -70,7 +70,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
         if ($line->outcome->isNot(LineOutcome::Complete)) {
             $unreadable = SegmentClassification::unknownWithoutProgram(UnresolvedReason::UnsupportedSyntax);
 
-            return LineClassification::from(['segments' => [$unreadable], 'syntaxActions' => []]);
+            return new LineClassification([$unreadable], []);
         }
 
         return $this->classifyLineAt($line, $depth);
@@ -127,7 +127,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
             $segments[] = $this->classifySegment($segment, $depth);
         }
 
-        return LineClassification::from(['segments' => $segments, 'syntaxActions' => $this->syntax->actionsOf($line)]);
+        return new LineClassification($segments, $this->syntax->actionsOf($line));
     }
 
     /**

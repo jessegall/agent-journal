@@ -10,7 +10,7 @@ use App\Engine\Domains\Contracts\Domain;
 /**
  * The domain a new switch is for, by its class.
  */
-final class CreateDomainSwitch extends JournalDto
+final class CreateDomainSwitchData extends JournalDto
 {
     /**
      * @param  class-string<Domain>  $domain

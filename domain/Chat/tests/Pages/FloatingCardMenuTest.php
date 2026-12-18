@@ -48,7 +48,7 @@ final class FloatingCardMenuTest extends EngineTestCase
      */
     private function open(string $dockItemId, Actor $actor): Option
     {
-        $request = MenuRequest::from(['key' => FloatingCardMenu::KEY, 'subject' => $dockItemId, 'actor' => $actor]);
+        $request = new MenuRequest(FloatingCardMenu::KEY, $dockItemId, $actor);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }

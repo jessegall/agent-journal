@@ -15,7 +15,7 @@ use Spatie\LaravelData\Attributes\Validation\Present;
  * What is left of a project once it is deleted: the name and number it had, its backups, and the volumes and folder access
  * still to clean up.
  */
-final class CreateProjectLeftover extends JournalDto
+final class CreateProjectLeftoverData extends JournalDto
 {
     /**
      * @param  string  $projectName

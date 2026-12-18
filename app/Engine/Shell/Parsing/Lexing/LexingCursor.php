@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Parsing\SourceCursor;
 use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -117,13 +119,13 @@ final class LexingCursor extends SourceCursor
         $span = $this->spanFrom($start);
         $text = $span->slice($this->source);
 
-        return ArgumentValue::from([
-            'type' => $type,
-            'span' => $span,
-            'text' => $text,
-            'values' => $values,
-            'tokens' => $tokens,
-        ]);
+        return new ArgumentValue(
+            type: $type,
+            span: $span,
+            values: $values,
+            tokens: $tokens,
+            text: Option::fromValue($text),
+        );
     }
 
     /**
@@ -246,10 +248,7 @@ final class LexingCursor extends SourceCursor
      */
     private function awaitBody(HereDocument $hereDocument, int $redirectPosition): void
     {
-        $this->waitingBodies[] = WaitingHereDocument::from([
-            'hereDocument' => $hereDocument,
-            'redirectPosition' => $redirectPosition,
-        ]);
+        $this->waitingBodies[] = new WaitingHereDocument($hereDocument, $redirectPosition);
     }
 
     /**
@@ -337,16 +336,14 @@ final class LexingCursor extends SourceCursor
     {
         $text = $delimiterArgument->span->slice($this->source);
         $delimiter = $delimiterArgument->literal()->getOrElse($text);
-        $stripsTabs = $redirect->type->is(RedirectType::HereDocumentStrippingTabs);
-        $isQuoted = $delimiterArgument->isQuoted();
 
-        $hereDocument = HereDocument::from([
-            'delimiter' => $delimiter,
-            'isQuoted' => $isQuoted,
-            'stripsTabs' => $stripsTabs,
-            'body' => null,
-            'bodyArgument' => null,
-        ]);
+        $hereDocument = new HereDocument(
+            delimiter: $delimiter,
+            isQuoted: $delimiterArgument->isQuoted(),
+            stripsTabs: $redirect->type->is(RedirectType::HereDocumentStrippingTabs),
+            body: new None(),
+            bodyArgument: new None(),
+        );
 
         $redirectSpan = $redirect->span();
 

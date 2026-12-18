@@ -51,5 +51,10 @@ final class Shelf
         return Option::fromValue($book);
     }
 
+    public function bookMapped(Option $title): Option
+    {
+        return $title->flatMap(Option::fromValue(...));
+    }
+
     private function note(Book|null $book): void {}
 }

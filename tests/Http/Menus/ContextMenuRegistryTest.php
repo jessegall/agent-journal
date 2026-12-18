@@ -26,11 +26,7 @@ final class ContextMenuRegistryTest extends EngineTestCase
         $actor = $this->actor();
         $document = $this->document();
 
-        $request = MenuRequest::from([
-            'key' => RecordMenu::KEY,
-            'subject' => "document:{$document->id}",
-            'actor' => $actor,
-        ]);
+        $request = new MenuRequest(RecordMenu::KEY, "document:{$document->id}", $actor);
 
         $keys = array_column(
             $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'],
@@ -58,11 +54,7 @@ final class ContextMenuRegistryTest extends EngineTestCase
         $actor = $this->actor();
         $document = $this->document();
 
-        $request = MenuRequest::from([
-            'key' => RecordMenu::KEY,
-            'subject' => "document:{$document->id}",
-            'actor' => $actor,
-        ]);
+        $request = new MenuRequest(RecordMenu::KEY, "document:{$document->id}", $actor);
 
         $keys = array_column(
             $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'],

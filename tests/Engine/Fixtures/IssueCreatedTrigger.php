@@ -60,6 +60,6 @@ final readonly class IssueCreatedTrigger implements ScriptTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        return new Some(IssuePayload::from(['issueId' => $occurrence->issueId, 'title' => $occurrence->title]));
+        return new Some(new IssuePayload($occurrence->issueId, $occurrence->title));
     }
 }

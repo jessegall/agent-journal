@@ -103,7 +103,7 @@ final readonly class SafeMarkdown
                 $blocks = [
                     ...$blocks,
                     ...self::htmlBlockOf($renderer, $between),
-                    MarkdownBlock::from(['code' => $node->getLiteral()]),
+                    new MarkdownBlock(code: $node->getLiteral()),
                 ];
 
                 $between = [];
@@ -134,7 +134,7 @@ final readonly class SafeMarkdown
         }
 
         return [
-            MarkdownBlock::from(['html' => (string) $renderer->renderNodes($nodes)]),
+            new MarkdownBlock((string) $renderer->renderNodes($nodes)),
         ];
     }
 

@@ -14,7 +14,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
+use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunHookCallRelationApi;
@@ -104,7 +104,7 @@ final class DriverRunHookCall extends ChildModel
      * Made only by its run, as the run's call after the ones it has, under the id the journal gave the call when it has
      * one; its event carries what the program sent, as observed.
      */
-    public static function create(DriverRun $run, ObservedHookCall $observed, CreateDriverRunHookCall $data): self
+    public static function create(DriverRun $run, ObservedHookCall $observed, CreateDriverRunHookCallData $data): self
     {
         $hookCall = new self();
 

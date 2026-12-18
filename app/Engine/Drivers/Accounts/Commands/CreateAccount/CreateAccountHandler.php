@@ -26,16 +26,12 @@ final readonly class CreateAccountHandler extends CommandHandler
 
         $this->logins->write($command->accountId, $data->provider, $login);
 
-        $presence = LoginFilePresence::from([
-            'isHeld' => $this->logins->hasLogin($command->accountId, $data->provider),
-        ]);
+        $presence = new LoginFilePresence($this->logins->hasLogin($command->accountId, $data->provider));
 
         $base = DefaultAccountLabel::baseOf($data->provider);
 
-        $default = DefaultAccountLabel::from([
-            'base' => $base,
-            'taken' => Account::query()->labelledLike($base)->count(),
-        ]);
+        $taken = Account::query()->labelledLike($base)->count();
+        $default = new DefaultAccountLabel($base, $taken);
 
         return Account::create($command->accountId, $presence, $default, $data);
     }

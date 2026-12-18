@@ -30,6 +30,6 @@ final readonly class IntegrationTokenSealer
         $identity = $this->client->identityOf($service, $token);
         $reference = $this->secrets->seal($token, $owner);
 
-        return SealedIntegrationToken::from(['identity' => $identity, 'reference' => $reference]);
+        return new SealedIntegrationToken($identity, $reference);
     }
 }

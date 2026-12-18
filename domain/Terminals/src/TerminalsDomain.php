@@ -173,7 +173,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
     public function scheduledJobs(): array
     {
         return [
-            ScheduledJob::from(['job' => EndQuietTerminalRun::class, 'minutes' => 1]),
+            new ScheduledJob(EndQuietTerminalRun::class, 1),
         ];
     }
 

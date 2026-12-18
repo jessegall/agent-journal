@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
@@ -34,13 +35,7 @@ final readonly class ShellLineReader
         } catch (LineRefused $refused) {
             $diagnostic = Option::fromValue($refused->diagnostic());
 
-            return ShellLine::from([
-                'source' => $line,
-                'dialect' => $dialect,
-                'outcome' => $refused->outcome,
-                'segments' => [],
-                'diagnostic' => $diagnostic,
-            ]);
+            return new ShellLine($line, $dialect, $refused->outcome, [], $diagnostic);
         }
     }
 
@@ -72,15 +67,13 @@ final readonly class ShellLineReader
 
         $outcome = $tree->isSupported() ? LineOutcome::Complete : LineOutcome::Unsupported;
 
-        $compoundRedirects = $tree->compoundRedirects();
-
-        return ShellLine::from([
-            'source' => $line,
-            'dialect' => $dialect,
-            'outcome' => $outcome,
-            'segments' => $segments,
-            'diagnostic' => null,
-            'compoundRedirects' => $compoundRedirects,
-        ]);
+        return new ShellLine(
+            source: $line,
+            dialect: $dialect,
+            outcome: $outcome,
+            segments: $segments,
+            diagnostic: new None(),
+            compoundRedirects: $tree->compoundRedirects(),
+        );
     }
 }

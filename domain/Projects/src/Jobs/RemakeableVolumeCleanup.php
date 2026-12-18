@@ -38,7 +38,7 @@ final class RemakeableVolumeCleanup implements BusMessage, ShouldQueue
 
         foreach ($volumes as $volume) {
             foreach ($volume->inspection as $inspection) {
-                $remover->remove(VolumeRemoval::from(['volume' => $inspection]));
+                $remover->remove(new VolumeRemoval($inspection));
             }
         }
     }

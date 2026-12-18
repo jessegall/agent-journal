@@ -3,8 +3,8 @@
 - Every method has a doc comment. A method of the project's own says in one line what it does or gives back; a method
   that fills in a contract, the project's or a vendor's, needs none. Test methods and constructors are left out.
   `MethodDescriptionValidator` lists each method that lacks one.
-- In one class every method has a doc comment, or none has; constructors and tests do not count. When one method needs one, for
-  a tag or a sentence, every other gets one too: `{@inheritDoc}` where it fills in a contract, or only its return type. Where
+- A class whose methods all fill in contracts needs no doc comment on any of them. Once one method of a class has one, for a
+  tag or a sentence, every other gets one too, constructors and tests left out: `{@inheritDoc}` where it fills in a contract, or only its return type. Where
   all methods fill in a contract, a lone doc comment that adds no tag goes (`MixedDocumentationValidator`,
   `php tools/refactor doc-blocks --apply`).
 - Once anything in a class has a doc comment, the class itself or any member, every constant of the class has one too,

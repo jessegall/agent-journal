@@ -24,12 +24,7 @@ final class InstructionTest extends EngineTestCase
 
     public function test_a_file_of_the_project_is_called_by_its_path(): void
     {
-        $file = Instruction::from([
-            'key' => 'AGENTS.md',
-            'section' => InstructionSection::Project,
-            'text' => '# Rules',
-            'authorId' => null,
-        ]);
+        $file = new Instruction('AGENTS.md', InstructionSection::Project, '# Rules', new None());
 
         $this->assertSame('AGENTS.md', $file->label());
     }

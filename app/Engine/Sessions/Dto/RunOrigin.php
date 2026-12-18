@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Dto;
 
+use App\Engine\Domains\Concerns\ComparesInstances;
+use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Sessions\Models\DriverRun;
+use Override;
 
 /**
  * The run a request came from: its id, its actor and the record it works for.
  */
-final readonly class RunOrigin
+final readonly class RunOrigin implements InstanceComparator
 {
+    use ComparesInstances;
+
     public function __construct(public string $runId, public string $actorId, public string $subject) {}
 
     /**
@@ -22,11 +27,13 @@ final readonly class RunOrigin
     }
 
     /**
-     * Whether the other origin names the same run, actor and subject.
+     * {@inheritDoc}
      */
-    public function isSameAs(self $other): bool
+    #[Override]
+    public function equals(InstanceComparator $other): bool
     {
-        return $this->runId === $other->runId
+        return $other instanceof self
+            && $this->runId === $other->runId
             && $this->actorId === $other->actorId
             && $this->subject === $other->subject;
     }

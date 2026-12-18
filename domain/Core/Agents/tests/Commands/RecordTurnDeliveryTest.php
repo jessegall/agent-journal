@@ -128,11 +128,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
     {
         $newestId = array_last($messageIds);
 
-        return DeliveryObservation::from([
-            'causeKey' => "inbox:inbox-1:{$newestId}",
-            'messageIds' => $messageIds,
-            'status' => $status,
-        ]);
+        return new DeliveryObservation("inbox:inbox-1:{$newestId}", $messageIds, $status);
     }
 
     /**

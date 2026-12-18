@@ -27,6 +27,6 @@ final readonly class CommentReader implements TokenReader
 
         $cursor->moveTo($cursor->lineEnd());
 
-        return CommentToken::from(['sourceSpan' => $cursor->spanFrom($start)]);
+        return new CommentToken($cursor->spanFrom($start));
     }
 }

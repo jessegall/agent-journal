@@ -10,7 +10,7 @@ use App\Engine\Shell\Classifying\Enums\Action;
 /**
  * The shape of a segment, the program it runs and the actions an agent says it takes.
  */
-final class CreateLearnedClassification extends JournalDto
+final class CreateLearnedClassificationData extends JournalDto
 {
     /**
      * @param  string  $shape

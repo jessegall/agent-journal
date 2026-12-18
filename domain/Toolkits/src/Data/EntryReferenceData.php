@@ -54,6 +54,14 @@ final class EntryReferenceData extends JournalData
     }
 
     /**
+     * Whether the other reference names the same entry, at whichever version.
+     */
+    public function namesSameEntryAs(self $other): bool
+    {
+        return $this->key === $other->key;
+    }
+
+    /**
      * The pin as one word, such as search-tools@2.
      */
     public function pin(): string

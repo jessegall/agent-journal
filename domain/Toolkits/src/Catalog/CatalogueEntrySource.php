@@ -118,7 +118,7 @@ final readonly class CatalogueEntrySource
             $level = $this->levelUnder($level, $found);
         }
 
-        return EntryTree::from(['entries' => $found]);
+        return new EntryTree($found);
     }
 
     /**

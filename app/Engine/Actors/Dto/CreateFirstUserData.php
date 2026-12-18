@@ -9,7 +9,7 @@ use App\Engine\Data\JournalDto;
 /**
  * The name, email address and password of the journal's first user.
  */
-final class CreateFirstUser extends JournalDto
+final class CreateFirstUserData extends JournalDto
 {
     public function __construct(
         public readonly string $firstName,

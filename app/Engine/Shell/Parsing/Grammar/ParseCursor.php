@@ -174,7 +174,7 @@ final class ParseCursor extends TokenCursor
 
         $joins[] = Join::End;
 
-        return NodeSequence::from(['nodes' => $nodes, 'joins' => $joins]);
+        return new NodeSequence($nodes, $joins);
     }
 
     /**

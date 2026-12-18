@@ -73,12 +73,9 @@ final readonly class InboxTurnRunner
      */
     public function keepWaiting(string $actorId, string $inboxId, array $messageIds, DomainRefusal $refusal): void
     {
-        $observation = DeliveryObservation::from([
-            'causeKey' => self::causeKeyOf($inboxId, $messageIds),
-            'messageIds' => $messageIds,
-            'status' => TurnDeliveryStatus::Waiting,
-            'reason' => $refusal->getMessage(),
-        ]);
+        $causeKey = self::causeKeyOf($inboxId, $messageIds);
+        $reason = Option::fromValue($refusal->getMessage());
+        $observation = new DeliveryObservation($causeKey, $messageIds, TurnDeliveryStatus::Waiting, $reason);
 
         $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $observation));
     }
@@ -175,11 +172,7 @@ final readonly class InboxTurnRunner
         array $messageIds,
         TurnDeliveryStatus $status,
     ): DeliveryObservation {
-        return DeliveryObservation::from([
-            'causeKey' => self::causeKeyOf($inboxId, $messageIds),
-            'messageIds' => $messageIds,
-            'status' => $status,
-        ]);
+        return new DeliveryObservation(self::causeKeyOf($inboxId, $messageIds), $messageIds, $status);
     }
 
     /**

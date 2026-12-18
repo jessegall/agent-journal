@@ -133,7 +133,7 @@ final class MarkMenuTest extends EngineTestCase
      */
     private function open(string $markId, Actor $actor): Option
     {
-        $request = MenuRequest::from(['key' => MarkMenu::KEY, 'subject' => $markId, 'actor' => $actor]);
+        $request = new MenuRequest(MarkMenu::KEY, $markId, $actor);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }

@@ -42,7 +42,7 @@ final class OptionTernaryReader
     ];
 
     /**
-     * Whether one branch of the ternary is a Some of a value and the other a None. A condition that tells the type of
+     * Whether one branch of the ternary is a Some of a value and the other a None. A condition that checks the type of
      * the value is left out, as the type would be lost in the call of a maker.
      */
     public static function isOptionTernary(Ternary $ternary): bool

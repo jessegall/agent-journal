@@ -6,7 +6,7 @@ namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
-use Domain\Projects\Dto\CreateProjectStorage;
+use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -102,7 +102,7 @@ trait ProjectStoragesApi
      *
      * @return ProjectStorage
      */
-    protected function createStorage(CreateProjectStorage $data): ProjectStorage
+    protected function createStorage(CreateProjectStorageData $data): ProjectStorage
     {
         return ProjectStorage::create($this, $data);
     }

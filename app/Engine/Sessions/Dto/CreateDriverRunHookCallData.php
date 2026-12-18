@@ -16,7 +16,7 @@ use Spatie\LaravelData\Optional;
  * What a hook call of a run reported: the id the journal gave it, its moment, its payload, the tool it is about, the id
  * the driver gave the tool call and what the journal decided.
  */
-final class CreateDriverRunHookCall extends JournalDto
+final class CreateDriverRunHookCallData extends JournalDto
 {
     /**
      * @param  string|Optional  $id  the id the journal gave the call; left out for a call that has none

@@ -44,12 +44,7 @@ final readonly class RedirectReader implements TokenReader
 
         $cursor->advance($length);
 
-        return RedirectToken::from([
-            'type' => $type,
-            'descriptor' => $descriptor,
-            'sourceSpan' => $cursor->spanFrom($start),
-            'hereDocument' => null,
-        ]);
+        return new RedirectToken($type, $descriptor, $cursor->spanFrom($start), new None());
     }
 
     /**

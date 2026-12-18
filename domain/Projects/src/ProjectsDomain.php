@@ -349,7 +349,13 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('projects.index', __('projects.navigation.label'), Icon::Project, section: NavigationSection::Projects, position: 10),
+            new NavigationItem(
+                'projects.index',
+                __('projects.navigation.label'),
+                Icon::Project,
+                section: NavigationSection::Projects,
+                position: 10,
+            ),
         );
     }
 
@@ -391,10 +397,10 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function scheduledJobs(): array
     {
         return [
-            ScheduledJob::from(['job' => ResumeStorageWork::class, 'minutes' => 1]),
-            ScheduledJob::from(['job' => ReadFolderAccess::class, 'minutes' => 1]),
-            ScheduledJob::from(['job' => InspectInstallationStorage::class, 'minutes' => 30]),
-            ScheduledJob::from(['job' => StopIdleProjectDocker::class, 'minutes' => 1]),
+            new ScheduledJob(ResumeStorageWork::class, 1),
+            new ScheduledJob(ReadFolderAccess::class, 1),
+            new ScheduledJob(InspectInstallationStorage::class, 30),
+            new ScheduledJob(StopIdleProjectDocker::class, 1),
         ];
     }
 

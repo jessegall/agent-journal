@@ -25,7 +25,7 @@ final class ListedFile extends JournalDto
      */
     public static function of(string $mode, string $blob, int $bytes, bool $isTracked): self
     {
-        return self::from(['mode' => $mode, 'blob' => $blob, 'bytes' => $bytes, 'isTracked' => $isTracked]);
+        return new self($mode, $blob, $bytes, $isTracked);
     }
 
     /**

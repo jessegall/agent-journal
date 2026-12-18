@@ -92,7 +92,7 @@ final class BuildStep extends JournalDto
      */
     private static function printed(string $text): self
     {
-        return self::from(['stream' => $text]);
+        return new self($text);
     }
 
     /**
@@ -100,6 +100,6 @@ final class BuildStep extends JournalDto
      */
     private static function failed(string $error): self
     {
-        return self::from(['error' => $error]);
+        return new self(error: $error);
     }
 }

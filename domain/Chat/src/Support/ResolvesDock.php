@@ -26,7 +26,7 @@ trait ResolvesDock
      */
     private function cardedTypesOf(RecordCardReader $cards): CardSupport
     {
-        return CardSupport::from(['types' => $cards->cardedTypes()]);
+        return new CardSupport($cards->cardedTypes());
     }
 
     /**

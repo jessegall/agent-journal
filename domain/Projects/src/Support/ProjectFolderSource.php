@@ -136,7 +136,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      */
     private static function folderAt(string $path, array $mounts, ProjectCheckout $checkout): WorkingFolder
     {
-        return WorkingFolder::from(['path' => $path, 'mounts' => $mounts, 'key' => $checkout->mountKey()]);
+        return new WorkingFolder($path, $mounts, Option::fromValue($checkout->mountKey()));
     }
 
     /**

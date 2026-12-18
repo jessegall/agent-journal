@@ -57,14 +57,12 @@ final readonly class ToolkitDrafter
      */
     public function creationOf(CreateToolkitEntryData $data): EntryCreation
     {
-        $definition = $this->creationDefinitionOf($data);
-
-        return EntryCreation::from([
-            'key' => $this->freeKeyFor($data->name),
-            'name' => $data->name,
-            'definition' => $definition,
-            'preview' => self::previewOf($data->preview),
-        ]);
+        return new EntryCreation(
+            $this->freeKeyFor($data->name),
+            $data->name,
+            $this->creationDefinitionOf($data),
+            self::previewOf($data->preview),
+        );
     }
 
     /**
@@ -124,12 +122,7 @@ final readonly class ToolkitDrafter
         $contents = $this->referencesOf($data->contents);
         $name = $data->name instanceof Optional ? $toolkit->name : $data->name;
 
-        return EntryChange::from([
-            'version' => $data->version,
-            'name' => $name,
-            'definition' => $this->definitionOf($contents),
-            'preview' => self::previewOf($data->preview),
-        ]);
+        return new EntryChange($data->version, $name, $this->definitionOf($contents), self::previewOf($data->preview));
     }
 
     /**
@@ -139,13 +132,13 @@ final readonly class ToolkitDrafter
     {
         $revision = $data->revision instanceof Optional ? $entry->version : $data->revision;
 
-        return EntryCopy::from([
-            'revision' => $revision,
-            'key' => $this->freeKeyFor($data->name),
-            'name' => $data->name,
-            'exports' => $data->commands,
-            'preview' => self::previewOf($data->preview),
-        ]);
+        return new EntryCopy(
+            revision: $revision,
+            key: $this->freeKeyFor($data->name),
+            name: $data->name,
+            exports: $data->commands,
+            preview: self::previewOf($data->preview),
+        );
     }
 
     /**

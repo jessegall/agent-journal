@@ -97,14 +97,14 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
      */
     private function fetch(string $target, Option $member = new None(), Option $memberSha256 = new None()): void
     {
-        $file = ReleaseFile::from([
-            'platform' => 'linux/arm64',
-            'url' => 'https://example.test/demo.tar.gz',
-            'sha256' => str_repeat('a', 64),
-            'member' => $member,
-            'memberSha256' => $memberSha256,
-            'target' => $target,
-        ]);
+        $file = new ReleaseFile(
+            platform: 'linux/arm64',
+            url: 'https://example.test/demo.tar.gz',
+            sha256: str_repeat('a', 64),
+            target: $target,
+            member: $member,
+            memberSha256: $memberSha256,
+        );
 
         $this->app->instance(LockedFileSource::class, new ServedArchive($this->files, "{$this->folder}/demo.tar.gz"));
 

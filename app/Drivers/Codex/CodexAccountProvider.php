@@ -349,17 +349,17 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function instructionFiles(): InstructionFileFormat
     {
-        return InstructionFileFormat::from([
-            'files' => [
+        return new InstructionFileFormat(
+            files: [
                 'AGENTS.override.md',
                 'AGENTS.md',
             ],
-            'readsEveryFile' => false,
-            'importPrefix' => null,
-            'importDepth' => 0,
-            'maxBytes' => 32768,
-            'privateFiles' => [],
-        ]);
+            readsEveryFile: false,
+            importPrefix: new None(),
+            importDepth: 0,
+            maxBytes: Option::fromValue(32768),
+            privateFiles: [],
+        );
     }
 
     /**

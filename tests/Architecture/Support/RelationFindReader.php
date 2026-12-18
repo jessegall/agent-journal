@@ -53,7 +53,11 @@ final class RelationFindReader
      */
     public static function nameOf(MethodCall $call): string
     {
-        return $call->name instanceof Identifier ? $call->name->toString() : '';
+        if ($call->name instanceof Identifier) {
+            return $call->name->toString();
+        }
+
+        return '';
     }
 
     /**
@@ -139,7 +143,11 @@ final class RelationFindReader
         $isKept = $parent instanceof Assign && $parent->var instanceof Variable
             && $parent->getAttribute('parent') instanceof Expression;
 
-        return $isKept ? self::questionsOfLocal($parent) : [];
+        if ($isKept) {
+            return self::questionsOfLocal($parent);
+        }
+
+        return [];
     }
 
     /**

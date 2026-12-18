@@ -274,10 +274,6 @@ final readonly class ProjectDockerRunner implements ProjectDocker
      */
     private function folderAt(string $storageId, string $generation): ProjectDockerFolder
     {
-        return ProjectDockerFolder::from([
-            'root' => $this->root,
-            'storageId' => $storageId,
-            'generation' => $generation,
-        ]);
+        return new ProjectDockerFolder($this->root, $storageId, $generation);
     }
 }

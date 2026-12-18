@@ -33,7 +33,7 @@ The answer is usually an Inertia feature that already does the job.
 **1. A page reads only what it shows.** Include the visible props on the initial visit. For data belonging to
 one page that appears on demand, declare an `OptionalProp|T` property with `#[DataResolver(Reader::class)]`.
 When the user opens it, call `router.reload({ only: ["propName"], preserveErrors: true })`. Pass input in
-the reload's `data` option when the resolver needs it. Use a loader for reads that must work from any page.
+the reload's `data` option when the resolver needs it.
 
 **2. Choose the prop kind by when it is needed.**
 
@@ -45,7 +45,7 @@ the reload's `data` option when the resolver needs it. Use a loader for reads th
 | After the page shows | `DeferProp|T` with its resolver | `<Deferred data="...">` with `#fallback` |
 | Added to what is there | `Inertia::merge(...)`, `->append('data', matchOn: 'id')` | `router.reload({ only, reset })` |
 | Once per client, across pages | `Inertia::once(...)`, `->until(...)` | — |
-| Kept current by events | `LiveProp|T` with `#[DataResolver(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]` | `useProp("propName")` |
+| Kept current by events | `LiveProp|T` with `#[DataResolver(Reader::class, reloadSignals: [TaskEvent::class])]` | `useProp("propName")` |
 
 `Inertia::lazy()` is gone in v3; use `optional`. A deferred prop without `rescue: true` turns its exception into an
 error response; with it, the prop is left out and the `#rescue` slot offers a reload.
@@ -54,13 +54,11 @@ error response; with it, the prop is left out and the `#rescue` slot offers a re
 validation errors: pass `preserveErrors: true` when the reload is not the form's own submit.
 
 **4. Use Inertia for page requests.** Write through an Inertia visit or `<Form>`/`useForm` and refresh page props
-through `router.reload`. Use the generated descriptors in `@shared/loaders` for reads callable from any page.
-Use Wayfinder route objects for journal navigation.
+through `router.reload`. Use Wayfinder route objects for journal navigation.
 
 **5. Writes are visits that redirect.** A controller that changes something answers a redirect (303 after a
 non-GET); one-time data rides `Inertia::flash(...)`, read with `usePage().flash` or `onFlash`, never a shared prop
-that history would keep. A keyed write sends its request key as the `Idempotency-Key` header
-(`resources/js/framework/keyedPost.ts`).
+that history would keep.
 
 **6. Optimistic updates roll back on failure.** `router.optimistic(props => ...)`, `<Form :optimistic>` or
 `useForm(...).optimistic(...)` change the page at once; the server's answer wins on success, and validation errors,
@@ -87,10 +85,9 @@ neither interface (https://inertiajs.com/docs/v3/the-basics/responses).
 ## Live props
 
 - Declare the live value on the page with a `LiveProp|T` type and a
-  `#[DataResolver(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]` attribute. Select the events that affect the value.
-- Configure Echo once using `configureEcho` with Laravel's Vue Echo package and wire
-  `createInertiaApp({ live: echo() })` with Inertia's Echo adapter. If the bootstrap already has an Echo instance,
-  pass that instance to the built-in adapter. Inertia manages subscriptions and refreshes.
+  `#[DataResolver(Reader::class, reloadSignals: [TaskEvent::class])]` attribute. Name the event groups that change the value.
+- `resources/js/app.ts` gives the journal's one Echo connection to Inertia's Echo transport. Inertia manages
+  subscriptions and refreshes.
 - Use `useProp("propName")` for `value`, `loading`, and `loaded`. Return `false` from a
   `router.on("live", ...)` listener when the user needs to apply the update later. Then reload the held props
   with `router.reload({ only })`.
@@ -99,16 +96,16 @@ neither interface (https://inertiajs.com/docs/v3/the-basics/responses).
 
 ## Pages in this project
 
-- A page is a controller that renders its page object: one `#[TypeScript]` Spatie Data class per page in
-  `app/Http/Pages/<Area>` or the domain's `src/Http/Pages`. Declare what the page sends on its properties.
+- A page is one `#[TypeScript]` page object with its own `#[Route(...)]`, in `app/Http/Pages/<Area>` or the domain's
+  `src/Http/Pages`; the journal renders it, no controller does. Declare what the page sends on its properties.
   Choose the prop type according to when Inertia should read it, and attach its resolver.
 - The Vue page lives in its owner's `pages` folder and decides what is shown; its props are typed from the page
   object's generated type. The server sends texts and layout configuration too, and names a component only where a layout asks for one
-  (a list page's own row, `ListPage::rowComponent()`), never a window, slot or layout.
+  (a list page's own item, `ListPageLayout::itemComponent()`), never a window, slot or layout.
 
 ## Testing a page
 
-Test a page through the test journal, asserting with Inertia's fluent page assertions:
+Test a page through the engine's test case, asserting with Inertia's fluent page assertions:
 
 ```php
 $response->assertInertia(fn (Assert $page) => $page
@@ -127,5 +124,5 @@ reload. Disable SSR in tests (`Inertia::disableSsr()`).
 
 - Does the first visit build anything that is not on screen? Make it optional.
 - Does every switch reload only the part that changed, with `only` and the data it needs?
-- Did any server data travel outside an Inertia visit, reload, `useHttp` call or loader?
+- Did any server data travel outside an Inertia visit, reload or `useHttp` call?
 - Is there a page test that a hidden part is missing on the visit and arrives on its reload?

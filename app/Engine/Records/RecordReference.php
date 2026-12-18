@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
+use App\Engine\Domains\Concerns\ComparesInstances;
+use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordReferenceMalformed;
+use Override;
 
 /**
  * A record of any domain named by its type and id, written type:id.
  */
-final readonly class RecordReference
+final readonly class RecordReference implements InstanceComparator
 {
+    use ComparesInstances;
+
     /**
      * The separator.
      */
@@ -89,11 +94,14 @@ final readonly class RecordReference
     }
 
     /**
-     * Whether both references name the same record.
+     * {@inheritDoc}
      */
-    public function is(self $different): bool
+    #[Override]
+    public function equals(InstanceComparator $other): bool
     {
-        return $this->type === $different->type && $this->id === $different->id;
+        return $other instanceof self
+            && $this->type === $other->type
+            && $this->id === $other->id;
     }
 
     /**
@@ -104,6 +112,8 @@ final readonly class RecordReference
      */
     private static function isNotTwoSegments(array $segments): bool
     {
-        return count($segments) !== 2 || Option::fromValue($segments[0])->isEmpty() || Option::fromValue($segments[1])->isEmpty();
+        return count($segments) !== 2
+            || Option::fromValue($segments[0])->isEmpty()
+            || Option::fromValue($segments[1])->isEmpty();
     }
 }

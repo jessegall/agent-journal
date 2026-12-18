@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
+use App\Engine\Shell;
 use App\Engine\Shell\Classifying\Contracts;
 use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Engine\Shell\Classifying\LearnedShapeClassifier;
-use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
@@ -33,7 +33,7 @@ final class ShellServiceProvider extends ServiceProvider
         $this->app->singleton(ClassificationRuleSet::class, $this->programRules(...));
 
         $this->app->bind(Contracts\CommandClassifier::class, LearnedShapeClassifier::class);
-        $this->app->bind(ShellSegmentReader::class, ShellSegmentCache::class);
+        $this->app->bind(Shell\Contracts\ShellSegmentReader::class, ShellSegmentCache::class);
     }
 
     /**

@@ -240,7 +240,19 @@ final readonly class HandBuiltValueValidator extends CodeValidator
      */
     public static function isBuiltWithFrom(string $name, array $parents): bool
     {
-        return self::isValueClass($name, $parents) && ! self::standsOn($name, $parents, self::DTO_BASES);
+        return self::isValueClass($name, $parents) && ! self::isDto($name, $parents);
+    }
+
+    /**
+     * Whether the class is a Dto, whose values never leave the server.
+     *
+     * @param  string  $name
+     * @param  array<string, string>  $parents
+     * @return bool
+     */
+    public static function isDto(string $name, array $parents): bool
+    {
+        return self::standsOn($name, $parents, self::DTO_BASES);
     }
 
     /**

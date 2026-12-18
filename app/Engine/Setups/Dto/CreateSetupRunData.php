@@ -9,7 +9,7 @@ use App\Engine\Data\JournalDto;
 /**
  * The setup an actor goes through.
  */
-final class CreateSetupRun extends JournalDto
+final class CreateSetupRunData extends JournalDto
 {
     public function __construct(
         public readonly string $setup,

@@ -30,7 +30,7 @@ final readonly class LearnedShapeClassifier implements Contracts\CommandClassifi
         $ruled = $this->rules->classify($line);
         $segments = array_map($this->withLearned(...), $line->segments, $ruled->segments);
 
-        return LineClassification::from(['segments' => $segments, 'syntaxActions' => $ruled->syntaxActions]);
+        return new LineClassification($segments, $ruled->syntaxActions);
     }
 
     /**

@@ -1,7 +1,7 @@
 @scoped(['app/Http/**', 'routes/**', 'resources/js/**', 'domain/*/src/Http/**', 'domain/*/resources/js/**'])
 # Inertia
 
-- Inertia renders every page of the journal: a controller renders the page's page object, and the page's Vue file under its owner's `pages` folder (`resources/js/<area>/pages` or `domain/<Domain>/resources/js/pages`) decides what is shown. See "Inertia v3 in this project".
+- Inertia renders every page of the journal: a page object carries its own route and is rendered by the journal, and the page's Vue file under its owner's `pages` folder (`resources/js/<area>/pages` or `domain/<Domain>/resources/js/pages`) decides what is shown. See "Inertia v3 in this project".
 - ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
 - IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
 

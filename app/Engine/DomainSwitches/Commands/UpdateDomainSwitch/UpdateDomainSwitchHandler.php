@@ -11,7 +11,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\RunningWorkReader;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
-use App\Engine\DomainSwitches\Dto\CreateDomainSwitch;
+use App\Engine\DomainSwitches\Dto\CreateDomainSwitchData;
 use App\Engine\DomainSwitches\Dto\SwitchedDomain;
 use App\Engine\DomainSwitches\Exceptions\DomainSwitchRefused;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
@@ -38,7 +38,7 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
         $unknown = DomainSwitchRefused::unknown($command->domain);
         $domain = $this->domains->listedOf($command->domain)->getOrThrow($unknown);
         $switched = $this->switchedDomainOf($domain);
-        $created = CreateDomainSwitch::from(['domain' => $domain::class]);
+        $created = new CreateDomainSwitchData($domain::class);
         $existing = DomainSwitch::query()->forDomain($domain::class)->option();
         $switch = $existing->getOrCall(static fn (): DomainSwitch => DomainSwitch::create($created));
 
@@ -62,11 +62,11 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
             ...$this->domains->dependantsOf($domain),
         ];
 
-        return SwitchedDomain::from([
-            'label' => $domain->title(),
-            'isCore' => $domain instanceof CoreDomain,
-            'required' => $required,
-            'runningWork' => $this->work->linesOf($affected),
-        ]);
+        return new SwitchedDomain(
+            $domain->title(),
+            $domain instanceof CoreDomain,
+            $required,
+            $this->work->linesOf($affected),
+        );
     }
 }

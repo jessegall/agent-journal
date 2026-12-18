@@ -75,7 +75,7 @@ final readonly class OptionTernaryValidator extends CodeValidator
 
     /**
      * Each such ternary is found in either order; one between two filled Options, between a None and another call, or
-     * one whose condition tells the type of the value, is not.
+     * one whose condition checks the type of the value, is not.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase

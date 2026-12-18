@@ -25,7 +25,7 @@ made by the backend. The shell only draws it.
 - `php artisan terminal:files` refuses a screen that names a step or screen the release does not hold where the screen
   runs; a step of a screen the client installs lies in `resources/terminal`.
 - A key hint is an action on a key, never two texts: the action is an object that knows what it does and holds its
-  label, such as `new GoBack()`, `new Quit()`, `new Choose()`, `new GoOn()` or `new OpenLog()`, reused on every
+  label, such as `new GoBack()`, `new Quit()`, `new Choose()`, `new GoOn()` or `new ToggleLog()`, reused on every
   screen (`Menu::keys([new Choose(), new GoBack()])`); the key is a small class, such as `EscapeKey`, `EnterKey` or
   `LetterKey`, which each action names as its usual one and a screen may replace. A key's name, such as Esc, is no text
   and never stands in a language file. Neither keys nor actions are an enum: a new one is a new class.

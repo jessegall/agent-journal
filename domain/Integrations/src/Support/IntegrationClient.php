@@ -116,7 +116,7 @@ final readonly class IntegrationClient
         $remoteId = $this->idOf($service, $user[$service->signIn->subject] ?? null, $token);
         $login = $this->textOf($service, $user[$service->signIn->login] ?? null, self::LOGIN_CHARACTER_LIMIT, $token);
 
-        return IntegrationIdentity::from(['remoteId' => $remoteId, 'login' => $login]);
+        return new IntegrationIdentity($remoteId, $login);
     }
 
     /**
@@ -164,7 +164,7 @@ final readonly class IntegrationClient
         $title = $this->textOf($service, $item[$tool->title] ?? null, self::TITLE_CHARACTER_LIMIT, $token);
         $detail = $this->textOf($service, $item[$tool->detail] ?? null, self::DETAIL_CHARACTER_LIMIT, $token);
 
-        return IntegrationItem::from(['title' => $title, 'detail' => $detail]);
+        return new IntegrationItem($title, $detail);
     }
 
     /**
@@ -291,7 +291,9 @@ final readonly class IntegrationClient
 
         $limit = self::ITEM_LIMIT;
         $selection = "{$tool->source}(first: {$limit}) { nodes { {$tool->title} {$tool->detail} } }";
-        $connection = $this->arrayOf($service, $this->graphqlDataOf($service, $selection, $token)[$tool->source] ?? null);
+
+        $data = $this->graphqlDataOf($service, $selection, $token);
+        $connection = $this->arrayOf($service, $data[$tool->source] ?? null);
 
         return $this->arrayOf($service, $connection['nodes'] ?? null);
     }
@@ -337,7 +339,9 @@ final readonly class IntegrationClient
         $response = $this->send(
             $service,
             ServiceRequest::record(self::GRAPHQL_PATH),
-            static fn (PendingRequest $request): Response => $request->withHeaders(['Authorization' => $token])->post(self::GRAPHQL_PATH, $body),
+            static fn (PendingRequest $request): Response => $request
+                ->withHeaders(['Authorization' => $token])
+                ->post(self::GRAPHQL_PATH, $body),
         );
 
         $data = $this->objectOf($service, $response);

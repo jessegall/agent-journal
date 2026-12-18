@@ -38,7 +38,9 @@ final class CreateIntegrationAccountTool extends CommandTool implements Sensitiv
         $providers = $this->services->keys();
 
         return [
-            'provider' => $schema->string()->enum($providers)->description(__('integrations.mcp.tools.create_account.provider.description')),
+            'provider' => $schema->string()
+                ->enum($providers)
+                ->description(__('integrations.mcp.tools.create_account.provider.description')),
         ];
     }
 
@@ -50,15 +52,12 @@ final class CreateIntegrationAccountTool extends CommandTool implements Sensitiv
     {
         assert($result instanceof IntegrationAccountResource);
 
-        $href = $this->address->route('integrations.show', ['integration' => $result->id]);
-        $recipient = $this->names->nameOf($result->actorId);
-
-        return IntegrationAccountRequest::from([
-            'number' => $result->number,
-            'service' => $result->serviceName,
-            'href' => $href,
-            'recipient' => $recipient,
-            'note' => __('integrations.mcp.tools.create_account.note'),
-        ]);
+        return new IntegrationAccountRequest(
+            number: $result->number,
+            service: $result->serviceName,
+            href: $this->address->route('integrations.show', ['integration' => $result->id]),
+            recipient: $this->names->nameOf($result->actorId),
+            note: __('integrations.mcp.tools.create_account.note'),
+        );
     }
 }

@@ -8,7 +8,7 @@ drawn by hand.
 
 - Every text a page shows comes from the backend: titles, labels, item lines, empty states, notices, button, menu and
   form labels. A layout and a page drawn on the list page layout hold no wording of their own;
-  `tests/Architecture/PageTextsTest.php` fails on one that does. A component (a page's partial, a reader, an item
+  `PageTextValidator` fails on one that does. A component (a page's partial, a reader, an item
   component) may still look up its own words by their key.
 - A layout's configuration is a typed Data value the page object sends. The Vue page passes it on whole, never builds
   it again.
@@ -33,11 +33,10 @@ drawn by hand.
   `ListPageLayout` and is drawn by `ListPageLayout.vue`; a gallery page extends `GalleryPageLayout` and is drawn by
   `GalleryPageLayout.vue`; a setup step extends `SetupStepPageLayout` and is drawn by `SetupStepPageLayout.vue`.
 - Every abstract page object is a layout and its name ends in `Layout`, a section's own base too (`AgentsPageLayout`,
-  `TaskShowPageLayout`), and it lives in `app/Http/Layouts` or a domain's `src/Http/Layouts`; only the root
-  `PageObject` does not. `tests/Architecture/PageLayoutNamesTest.php` fails on
-  one that does not.
-- `tests/Architecture/PageLayoutBaseTest.php` fails on a Vue page that draws a kind's layout while its page object
-  does not extend that kind's base. A new kind adds its layout and base to the test's map.
+  `SettingsPageLayout`), and it lives in `app/Http/Layouts` or a domain's `src/Http/Layouts`; only the root
+  `PageObject` does not. `PageLayoutNameValidator` fails on one that does not.
+- `PageLayoutBaseValidator` fails on a Vue page that draws a kind's layout while its page object does not extend that
+  kind's base. A new kind adds its layout and base to the rule's map.
 
 ## A setup step is a SetupStepPageLayout
 
@@ -69,7 +68,7 @@ default slot, Back and the way on.
   `@shared/dialogPage`.
 - Adding a project is such a dialog: `/projects/add` and every step page extend `AddProjectStepPageLayout` or
   `DialogPageLayout`. A domain that offers a way to connect a project gives its `SetupOption` a `dialogOption()` card,
-  and a `newChatChoice()` when New chat's project list should offer it. The setup and the dialog draw a step with the
+  and a `projectListChoice()` when a list of projects to start in should offer it. The setup and the dialog draw a step with the
   same step component on `SetupStepBody`; the setup page puts it in the `step` slot of its layout. A form of a step
   sends the address it goes on to as `next` (`HasNextAddress`), so one controller serves both.
 - A list page may still open one of its own simple dialogs with `shownDialog()`; closing that dialog goes back to the
@@ -83,13 +82,14 @@ default slot, Back and the way on.
 
 ## A list page is a ListPageLayout
 
-`App\Http\Layouts\ListPageLayout` is the page object every list page extends; it sends four computed lazy props that
+`App\Http\Layouts\ListPageLayout` is the page object every list page extends; it sends the computed props that
 `resources/js/layouts/ListPageLayout.vue` draws: `results` (one page of items and its pager), `frame` (title, notices,
-actions and the components it names), `filters` and `selectedKey`. Paging reloads `results` alone. A page names what it
+actions and the components it names), `landing` (what stands beside the list while no record is open), `filters` and
+`selectedKey`. Paging reloads `results` alone. A page names what it
 lists and how; the base pages the query in the database, and makes items of only the one page it fetched.
 
-- `query()`: every record the page may list, in its order, as an Eloquent query. Records the code holds in memory, such as
-  the skills it ships, are an `ItemQuery`.
+- `query()`: every record the page may list, in its order, as a `ListSource`: `new ListQuery(...)` of the domain's own
+  models, or `new FinishedPage(...)` of one page another domain's API gave.
 - The items: a listed model implements `ListedRecord` (`toListItem()`: key, label, line, address, icon, state mark),
   and the base makes the items of the one page it fetched. The model never builds the item itself: `toListItem()` is
   `return AgentListItemData::from($this);`, and the domain's `AgentListItemData extends ListPageItemData` builds it in
@@ -99,59 +99,65 @@ lists and how; the base pages the query in the database, and makes items of only
   reload signals, in one attribute on its class: `#[ReloadSignal(TaskEvent::class)]`. Its list and its reader are read
   again after each of them, and a record card and a project choice source name theirs the same way. The signals are a
   fixed list: no method returns them (`ReloadSignalMethodValidator`, `php tools/refactor reload-signals --apply`). A page
-  whose records come from another domain's API, or that lists them its own way, names them in `resultEvents()`.
-- `searchProvider()`: the class that filters the query to the words searched for (`SearchProvider` for a database
-  query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
-- `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its first case
-  shows when none is chosen, and its link carries no filter. A page whose filters are not a fixed set overrides `filters()`.
-- `title()`, `emptyNotice()`, `startNotice()`, `actions()`, `views()`, `note()`, `selectedKey()`, `creationForms()`.
-- `pendingAction()` with `pendingActionEvents()`: an action that shows only while there is something to do with it, such as
+  whose records come from another domain's API, or that lists them its own way, names them in `resultReloadSignals()`.
+- The search is a scope of the listed model that keeps the records holding the words; a page that searches more than the
+  model's own words names its own in `searchScope()`.
+- `filterType()`: the enum of the list's filters, which implements `ListFilter`: its `label()`, and its `filter()`, which
+  narrows the query. Its first case shows when none is chosen, and its link carries no filter.
+- `title()`, `emptyNotice()`, `actions()`, `views()`, `note()`, `listHref()`, `selectedRecordKey()`, `creationForms()`.
+- `landing()`, with its `ways()`, `wayLine()`, `landingLine()` and `landingSections()`: what stands beside the list while
+  none of its records is open.
+- `pendingAction()` with `pendingActionReloadSignals()`: an action that shows only while there is something to do with it, such as
   Publish to 2 agents. It is one live prop beside the page's own actions, read again after each of those events.
 - `isListHidden()`: whether an open record takes the whole page, for content that needs the width, such as an editor. The
   list is then gone, and the record's reader shows the way back, from the prop `back` the layout gives it.
-- `itemComponent()`: null for the default item, or the path of the page's own item component from its owner's
+- `itemComponent()`: none for the default item, or the path of the page's own item component from its owner's
   `resources/js` folder, without `.vue`. A domain never writes `domain/<Domain>/...`: the journal prefixes the page's
   own domain, and core names its components from `resources/js`.
 
 ```php
 /**
+ * Every rule, newest number first: the list every rule page shows.
+ *
  * @extends ListPageLayout<Rule>
  */
-#[TypeScript]
-final class RulesPage extends ListPageLayout
+abstract class RulesPageLayout extends ListPageLayout
 {
-    public function __construct(
-        #[Hidden, FromContainer(Request::class)]
-        public readonly Request $request,
-        #[Hidden, FromContainer(RuleRepository::class)]
-        public readonly RuleRepository $rules,
-    ) {}
-
-    protected function title(): string
+    #[Override]
+    final public function title(): string
     {
-        return __('rules.pages.title');
+        return __('rules.title');
     }
 
-    protected function query(): Builder
+    #[Override]
+    final protected function query(): ListSource
     {
-        return $this->rules->query();
+        return new ListQuery(Rule::query()->newestNumberFirst());
     }
 
-    protected function itemsOf(Collection $items): array
+    #[Override]
+    final protected function emptyNotice(): PageNoticeData
     {
-        return array_values(array_map($this->itemOf(...), $items->all()));
+        return PageNoticeData::from([
+            'icon' => Icon::Lines,
+            'title' => __('rules.empty_notice.title'),
+            'text' => __('rules.empty_notice.text'),
+        ]);
     }
 
-    protected function searchProvider(): string
+    #[Override]
+    final protected function listHref(): string
     {
-        return RuleListSearch::class;
-    }
-
-    protected function emptyNotice(): PageNoticeData
-    {
-        return new PageNoticeData(Icon::Rules, __('rules.pages.empty_notice.title'), __('rules.pages.empty_notice.text'));
+        return route('rules.index');
     }
 }
+
+/**
+ * The list of rules alone.
+ */
+#[TypeScript]
+#[Route('/rules', 'rules.index')]
+final class RulesIndexPage extends RulesPageLayout {}
 ```
 
 ## A gallery page is a GalleryPageLayout
@@ -200,10 +206,8 @@ values.
   naming the inbox. What such a chat is about is its link to a record, which its agent reads above each message.
 - A child's own content is one more prop with its own resolver, read only on that child's page; the parent sends the
   children's addresses, and the frontend visits one to open or switch it and the parent's own address to close it.
-- The record a page is about comes from `<Page>PageTargetDataResolver` into `<Page>PageTargetData` (`TaskPageTargetData`),
-  sent as the prop `target`.
 - Each record a page addresses has its own named form request on the `RecordRequest` base: `ProjectRequest` names its
-  route value once (`PARAMETER`), gives the one id read (`recordId()`) and the record itself (`record()`, typed as its model), read through
+  route value once (`routeParameter()`), gives the one id read (`recordId()`) and the record itself (`record()`, typed as its model), read through
   the model's own query (never the domain's API) and answered as not found when it does not exist. A page and its resolvers take the request with
   `#[Hidden, FromContainer(ProjectRequest::class)]` and never read the route themselves. A request reads optional input
   only through `ParsesOptionalInput` (`optionalString`, `optionalInteger`), never a `filled()` guard.
@@ -211,11 +215,16 @@ values.
 ```php
 final class ProjectRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'project';
-
+    #[Override]
     public function record(): Project
     {
         return Project::query()->findOrFail($this->recordId());
+    }
+
+    #[Override]
+    protected function routeParameter(): string
+    {
+        return 'project';
     }
 }
 ```

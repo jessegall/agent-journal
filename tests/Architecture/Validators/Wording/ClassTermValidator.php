@@ -12,6 +12,7 @@ use Attribute;
 use Illuminate\Console;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\TestCase;
 use Spatie\LaravelData\Data;
@@ -99,7 +100,7 @@ final readonly class ClassTermValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'class-term:4';
+        return 'class-term:5';
     }
 
     /**
@@ -137,8 +138,11 @@ final readonly class ClassTermValidator extends CodeValidator
     {
         $findings = [];
 
-        foreach (array_merge([], ...array_values($facts)) as $fact) {
-            foreach (self::faultsOf($fact['class'], $fact['kinds']) as $why) {
+        $declared = array_merge([], ...array_values($facts));
+        $verbs = self::commandVerbsOf($declared);
+
+        foreach ($declared as $fact) {
+            foreach (self::faultsOf($fact['class'], $fact['kinds'], $verbs) as $why) {
                 $findings[] = "{$fact['path']}\t{$fact['class']}\t{$why}";
             }
         }
@@ -149,13 +153,36 @@ final readonly class ClassTermValidator extends CodeValidator
     }
 
     /**
+     * The words the commands start with, such as Create.
+     *
+     * @param  list<Declared>  $declared
+     * @return list<string>
+     */
+    private static function commandVerbsOf(array $declared): array
+    {
+        $commands = array_filter($declared, static fn (array $class): bool => in_array('command', $class['kinds'], true));
+        $verbs = array_map(self::firstWordOf(...), array_column($commands, 'class'));
+
+        return array_values(array_unique($verbs));
+    }
+
+    /**
+     * The first word of a class name.
+     */
+    private static function firstWordOf(string $name): string
+    {
+        return explode('_', Str::snake($name))[0];
+    }
+
+    /**
      * What is wrong with the name for the kinds of class it is.
      *
      * @param  string  $name
      * @param  list<string>  $types
+     * @param  list<string>  $commandVerbs  the words the commands start with
      * @return list<string>
      */
-    private static function faultsOf(string $name, array $types): array
+    private static function faultsOf(string $name, array $types, array $commandVerbs): array
     {
         $is = in_array(?, $types, true);
         $endsIn = str_ends_with($name, ?);
@@ -174,7 +201,10 @@ final readonly class ClassTermValidator extends CodeValidator
             $faults[] = 'a Resource class is named Resource';
         }
 
-        if ($endsIn('Data') && (! $is('data') || $is('dto'))) {
+        // The values of a change are named after its command, also when they never leave the server.
+        $isChangeDto = $is('dto') && in_array(self::firstWordOf($name), $commandVerbs, true);
+
+        if ($endsIn('Data') && (! $is('data') || $is('dto')) && ! $isChangeDto) {
             $faults[] = 'only a Data class is named Data';
         }
 
@@ -279,6 +309,7 @@ final readonly class ClassTermValidator extends CodeValidator
                             "tests/Fixtures/ClassTerm/HandlerMap.php\tHandlerMap\thides its kind",
                             "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta Data class is named Data",
                             "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta model or a value is never a Service",
+                            "tests/Fixtures/ClassTerm/ShelfData.php\tShelfData\tonly a Data class is named Data",
                             "tests/Fixtures/ClassTerm/ShelfLabels.php\tShelfLabels\ta working class is named for its role, never a plural of the things it handles",
                         ],
                     ),

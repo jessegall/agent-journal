@@ -79,24 +79,24 @@ final readonly class ProjectDockerDaemonLauncher
 
         $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
 
-        $start = ContainerStart::from([
-            'image' => self::IMAGE,
-            'name' => $folder->daemonName(),
-            'command' => [
+        $start = new ContainerStart(
+            image: self::IMAGE,
+            name: $folder->daemonName(),
+            command: [
                 'dockerd',
                 '--host=unix://'.self::SOCKET_FOLDER.'/docker.sock',
                 '--group=0',
             ],
-            'mounts' => [
+            mounts: [
                 Mount::writable($folder->socket(), self::SOCKET_FOLDER),
                 Mount::writable($folder->dataVolume(), self::DATA_FOLDER),
                 Mount::mask(self::ROOTFUL_DATA_FOLDER),
                 ...$projectMounts,
             ],
-            'labels' => [
+            labels: [
                 self::WRITER_LABEL => $writerId,
             ],
-        ]);
+        );
 
         $this->docker->startContainer($start->asDockerDaemonOn($writerId));
     }
@@ -119,7 +119,7 @@ final readonly class ProjectDockerDaemonLauncher
         $this->stop($folder);
 
         foreach ($this->docker->inspectVolume($folder->dataVolume()) as $found) {
-            $removal = VolumeRemoval::from(['volume' => VolumeInspectionData::fromVolumeInspection($found)]);
+            $removal = new VolumeRemoval(VolumeInspectionData::fromVolumeInspection($found));
 
             $this->docker->removeVolume($removal);
         }

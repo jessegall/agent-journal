@@ -325,19 +325,19 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function instructionFiles(): InstructionFileFormat
     {
-        return InstructionFileFormat::from([
-            'files' => [
+        return new InstructionFileFormat(
+            files: [
                 'CLAUDE.md',
                 '.claude/CLAUDE.md',
             ],
-            'readsEveryFile' => true,
-            'importPrefix' => '@',
-            'importDepth' => 4,
-            'maxBytes' => null,
-            'privateFiles' => [
+            readsEveryFile: true,
+            importPrefix: Option::fromValue('@'),
+            importDepth: 4,
+            maxBytes: new None(),
+            privateFiles: [
                 'CLAUDE.local.md',
             ],
-        ]);
+        );
     }
 
     /**

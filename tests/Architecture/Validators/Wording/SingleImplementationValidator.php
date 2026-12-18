@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
@@ -18,7 +19,7 @@ use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A class that is the only implementation of a contract carries the contract's name: per file it gives every class,
+ * A contract and its only implementation have names that share a word: per file it gives every class,
  * enum and interface with the interfaces each implements or extends, and across files the faults.
  *
  * @phpstan-type Declaration array{type: string, name: string, implements: list<string>, isAbstract: bool, line: int}
@@ -74,11 +75,12 @@ final readonly class SingleImplementationValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Name each only implementation of a contract after the contract, and import the contract as <Name>Contract.';
+        return 'Give a contract and its only implementation names that share a word, such as ShellSegmentReader and '
+            .'ShellSegmentCache. The contract is named for what it offers, the class for what it is.';
     }
 
     /**
-     * The classes that are the only implementation of a contract and so carry its name, as "file:line<TAB>fault".
+     * The classes that are the only implementation of a contract and share no word with its name, as "file:line<TAB>fault".
      *
      * @param  list<array{type: string, name: string, implements: list<string>, isAbstract: bool, file: string, line: int}>  $declarations
      * @return list<string>
@@ -111,7 +113,7 @@ final readonly class SingleImplementationValidator extends CodeValidator
             $shortName = self::shortName($only['name']);
             $contractName = self::shortName($contract);
 
-            if ($only['type'] === 'interface' || $only['isAbstract'] || $shortName === $contractName) {
+            if ($only['type'] === 'interface' || $only['isAbstract'] || self::shareAWord($shortName, $contractName)) {
                 continue;
             }
 
@@ -138,12 +140,20 @@ final readonly class SingleImplementationValidator extends CodeValidator
             }
 
             $faults[] = "{$only['file']}:{$only['line']}\tclass {$shortName} is the only implementation of {$contract}: "
-                ."name it {$contractName} and import the contract as {$contractName}Contract";
+                .'give both a name that shares a word';
         }
 
         sort($faults);
 
         return $faults;
+    }
+
+    /**
+     * Whether the two names have a word in common, such as Segment in SegmentReader and SegmentCache.
+     */
+    private static function shareAWord(string $name, string $other): bool
+    {
+        return array_intersect(Str::ucsplit($name), Str::ucsplit($other)) !== [];
     }
 
     /**
@@ -196,8 +206,8 @@ final readonly class SingleImplementationValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A contract that exactly one class implements is that class's name: the class is simply what the contract says, and
-     * imports the contract with a Contract alias. SingleImplementationValidator lists every other.
+     * An only implementation whose name shares no word with its contract is listed; one that shares a word, one of several
+     * and one of another owner are not.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -211,7 +221,7 @@ final readonly class SingleImplementationValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('every only implementation carries its contracts name', ['tests/Fixtures/SingleImplementations'], [
+                    new FixtureCase('every class and contract is read with what it implements', ['tests/Fixtures/SingleImplementations'], [
                         [
                             'type' => 'interface',
                             'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Clock',
@@ -222,6 +232,13 @@ final readonly class SingleImplementationValidator extends CodeValidator
                         [
                             'type' => 'interface',
                             'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Mailer',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\NoteReader',
                             'implements' => [],
                             'isAbstract' => false,
                             'line' => 10,
@@ -294,91 +311,9 @@ final readonly class SingleImplementationValidator extends CodeValidator
                         ],
                         [
                             'type' => 'class',
-                            'name' => 'Tests\Fixtures\SingleImplementations\TrimInputMiddleware',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Notebook',
                             'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware',
-                            ],
-                            'isAbstract' => false,
-                            'line' => 12,
-                        ],
-                    ]),
-                    new FixtureCase('an only implementation of another name is listed and named shared or other owners ones are not', ['tests/Fixtures/SingleImplementations'], [
-                        [
-                            'type' => 'interface',
-                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Clock',
-                            'implements' => [],
-                            'isAbstract' => false,
-                            'line' => 10,
-                        ],
-                        [
-                            'type' => 'interface',
-                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Mailer',
-                            'implements' => [],
-                            'isAbstract' => false,
-                            'line' => 10,
-                        ],
-                        [
-                            'type' => 'interface',
-                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware',
-                            'implements' => [],
-                            'isAbstract' => false,
-                            'line' => 10,
-                        ],
-                        [
-                            'type' => 'interface',
-                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Store',
-                            'implements' => [],
-                            'isAbstract' => false,
-                            'line' => 10,
-                        ],
-                        [
-                            'type' => 'interface',
-                            'name' => 'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger',
-                            'implements' => [],
-                            'isAbstract' => false,
-                            'line' => 10,
-                        ],
-                        [
-                            'type' => 'class',
-                            'name' => 'Tests\Fixtures\SingleImplementations\DatabaseClock',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\Clock',
-                            ],
-                            'isAbstract' => false,
-                            'line' => 12,
-                        ],
-                        [
-                            'type' => 'class',
-                            'name' => 'Tests\Fixtures\SingleImplementations\FileStore',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\Store',
-                            ],
-                            'isAbstract' => false,
-                            'line' => 12,
-                        ],
-                        [
-                            'type' => 'class',
-                            'name' => 'Tests\Fixtures\SingleImplementations\Mailer',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\Mailer',
-                            ],
-                            'isAbstract' => false,
-                            'line' => 12,
-                        ],
-                        [
-                            'type' => 'class',
-                            'name' => 'Tests\Fixtures\SingleImplementations\MemoryStore',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\Store',
-                            ],
-                            'isAbstract' => false,
-                            'line' => 12,
-                        ],
-                        [
-                            'type' => 'class',
-                            'name' => 'Tests\Fixtures\SingleImplementations\Module\TaskLedger',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger',
+                                'Tests\Fixtures\SingleImplementations\Contracts\NoteReader',
                             ],
                             'isAbstract' => false,
                             'line' => 12,
@@ -399,7 +334,7 @@ final readonly class SingleImplementationValidator extends CodeValidator
             /**
              * The how to fix.
              */
-            private const string HOW_TO_FIX = 'Name each class after its contract and import the contract as <Name>Contract: ';
+            private const string HOW_TO_FIX = 'Give a contract and its only implementation names that share a word: ';
 
             /**
              * The fixture.
@@ -407,7 +342,7 @@ final readonly class SingleImplementationValidator extends CodeValidator
             private const string FIXTURE = 'tests/Fixtures/SingleImplementations';
 
             #[TimeLimit(seconds: 10, reason: 'It parses every class of app and the domains, in a PHP process of its own.')]
-            public function test_every_only_implementation_carries_its_contracts_name(): void
+            public function test_every_only_implementation_shares_a_word_with_its_contract(): void
             {
                 $output = $this->validateOutput('app', 'domain');
 
@@ -418,7 +353,7 @@ final readonly class SingleImplementationValidator extends CodeValidator
             {
                 preg_match_all('/\tclass (\w+) is the only implementation/', $this->validateOutput(self::FIXTURE), $listed);
 
-                $this->assertSame(['DatabaseClock'], $listed[1]);
+                $this->assertSame(['Notebook'], $listed[1]);
             }
 
             /**

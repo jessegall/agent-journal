@@ -13,7 +13,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 /**
  * What a run of an actor's program is about, the hash of its token, its driver and kind, and the folder it works in.
  */
-final class CreateDriverRun extends JournalDto
+final class CreateDriverRunData extends JournalDto
 {
     /**
      * @param  string  $subject

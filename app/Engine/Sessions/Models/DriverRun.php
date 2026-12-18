@@ -22,8 +22,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Data\ToolRefusalData;
-use App\Engine\Sessions\Dto\CreateDriverRun;
-use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
+use App\Engine\Sessions\Dto\CreateDriverRunData;
+use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -176,10 +176,10 @@ final class DriverRun extends RootModel
      * Creates the driver run on the driver with the hash of its token.
      *
      * @param  Actor  $actor
-     * @param  CreateDriverRun  $data
+     * @param  CreateDriverRunData  $data
      * @return self
      */
-    public static function create(Actor $actor, CreateDriverRun $data): self
+    public static function create(Actor $actor, CreateDriverRunData $data): self
     {
         $run = new self();
 
@@ -228,7 +228,10 @@ final class DriverRun extends RootModel
 
         $this->save();
 
-        return $this->createHookCall($observed, CreateDriverRunHookCall::of($observed, $turnId, $nativeSubagentKey));
+        return $this->createHookCall(
+            $observed,
+            CreateDriverRunHookCallData::of($observed, $turnId, $nativeSubagentKey),
+        );
     }
 
     /**
@@ -721,13 +724,16 @@ final class DriverRun extends RootModel
         $toolUse = $this->toolUseOf($request->payload);
         $finish = $matcher->finishOf($request)->map($this->toolUseOfCall(...));
 
-        return DriverRunToolCall::from([
-            'request' => $request->asResource(),
-            'input' => $toolUse->input,
-            'output' => $finish->map(static fn (HookToolUse $finished): string => $finished->output),
-            'printed' => $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed),
-            'workingFolder' => $this->working_folder,
-        ]);
+        $output = $finish->map(static fn (HookToolUse $finished): string => $finished->output);
+        $printed = $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed);
+
+        return new DriverRunToolCall(
+            request: $request->asResource(),
+            input: $toolUse->input,
+            output: $output,
+            printed: $printed,
+            workingFolder: $this->working_folder,
+        );
     }
 
     /**

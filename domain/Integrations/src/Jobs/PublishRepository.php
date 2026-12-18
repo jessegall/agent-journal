@@ -147,19 +147,15 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
             return $git->resultOf($containerId);
         }
 
-        $token = Str::random(self::TOKEN_LENGTH);
-        $data = StartPushAttemptData::from(['tokenDigest' => hash('sha256', $token)]);
+        $loginToken = Str::random(self::TOKEN_LENGTH);
+        $data = StartPushAttemptData::from(['tokenDigest' => hash('sha256', $loginToken)]);
 
         $commands->dispatch(new StartPushAttemptCommand($publication->id, $data));
 
         $publication->refresh();
 
-        $attempt = PushAttempt::from([
-            'containerName' => $publication->containerName(),
-            'repository' => $publication->repository->get(),
-            'volume' => $volume,
-            'loginToken' => $token,
-        ]);
+        $repository = $publication->repository->get();
+        $attempt = new PushAttempt($publication->containerName(), $repository, $volume, $loginToken);
 
         return $git->resultOf($git->startPush($attempt));
     }

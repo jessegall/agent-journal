@@ -83,7 +83,9 @@ final readonly class ImageBlockReader
                 'command' => $clash->get()->command,
                 'name' => $clash->get()->rivalName,
             ])),
-            $newer->isDefined() => new Some(self::newerNoteOf($image->tree->commandsUnder($toolkit), $newer->get(), $newestTree)),
+            $newer->isDefined() => new Some(
+                self::newerNoteOf($image->tree->commandsUnder($toolkit), $newer->get(), $newestTree),
+            ),
             default => self::noteOf($toolkit, array_slice($image->stack, $position + 1), $image->tree),
         };
 
@@ -226,7 +228,9 @@ final readonly class ImageBlockReader
     {
         return $image->stepAtHand()
             ->flatMap($image->toolkitOfStep(...))
-            ->filter(static fn (FrozenEntryData $holder): bool => $holder->reference->key === $toolkit->reference->key)
+            ->filter(
+                static fn (FrozenEntryData $holder): bool => $holder->reference->namesSameEntryAs($toolkit->reference),
+            )
             ->isDefined();
     }
 }

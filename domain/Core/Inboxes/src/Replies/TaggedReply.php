@@ -48,7 +48,7 @@ final readonly class TaggedReply
         $lead = implode(array_slice($pieces, 0, $first));
         $replies = $this->repliesIn(array_slice($pieces, $first));
 
-        return TaggedReplyText::from(['lead' => $lead, 'replies' => $replies]);
+        return new TaggedReplyText($lead, $replies);
     }
 
     /**

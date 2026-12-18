@@ -174,7 +174,7 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
             && $node->name instanceof Identifier
             && $node->name->name === 'fromValue';
 
-        return $isFromValue && count($node->getArgs()) === 1;
+        return $isFromValue && ! $node->isPartialFunctionApplication() && count($node->getArgs()) === 1;
     }
 
     /**

@@ -113,11 +113,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
      */
     private function menuOf(string $projectId): array
     {
-        $request = MenuRequest::from([
-            'key' => RecordMenu::KEY,
-            'subject' => "project:{$projectId}",
-            'actor' => $this->actor(),
-        ]);
+        $request = new MenuRequest(RecordMenu::KEY, "project:{$projectId}", $this->actor());
 
         return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray();
     }

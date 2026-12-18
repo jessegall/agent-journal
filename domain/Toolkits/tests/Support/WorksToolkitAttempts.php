@@ -13,6 +13,7 @@ use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Dto\AttemptObservation;
+use Domain\Toolkits\Enums\AttemptOperation;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Models\ToolkitBuild;
 
@@ -104,17 +105,17 @@ trait WorksToolkitAttempts
         Option $probe = new None(),
         Option $step = new None(),
     ): void {
-        $observation = AttemptObservation::from([
-            'operation' => $operation,
-            'queuedVersion' => $queuedVersion,
-            'number' => $number,
-            'secret' => $secret,
-            'release' => $this->app->make(InstalledCatalogueReader::class)->digest(),
-            'step' => $step,
-            'probe' => $probe,
-            'imageDigest' => new Some('sha256:'.str_repeat('f', 64)),
-            'hasFailedInstall' => $hasFailedInstall,
-        ]);
+        $observation = new AttemptObservation(
+            operation: AttemptOperation::from($operation),
+            queuedVersion: $queuedVersion,
+            number: $number,
+            secret: $secret,
+            release: $this->app->make(InstalledCatalogueReader::class)->digest(),
+            step: $step,
+            probe: $probe,
+            imageDigest: new Some('sha256:'.str_repeat('f', 64)),
+            hasFailedInstall: $hasFailedInstall,
+        );
 
         $this->dispatch(new RecordToolkitAttemptCommand($build->id, $observation));
     }

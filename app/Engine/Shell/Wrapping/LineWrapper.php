@@ -82,17 +82,14 @@ final readonly class LineWrapper
     public function wrap(ShellLine $line): WrappedLine
     {
         if ($line->outcome->isNot(LineOutcome::Complete)) {
-            return WrappedLine::from(['source' => $line->source, 'segments' => []]);
+            return new WrappedLine($line->source, []);
         }
 
         $filtered = array_filter($line->segments, $this->isWrappable(...));
         $wrappable = array_values($filtered);
         $segments = array_map($this->wrappedSegmentOf($line), $wrappable);
 
-        return WrappedLine::from([
-            'source' => $this->rewrite($line->source, $wrappable, $segments),
-            'segments' => $segments,
-        ]);
+        return new WrappedLine($this->rewrite($line->source, $wrappable, $segments), $segments);
     }
 
     /**
@@ -102,7 +99,9 @@ final readonly class LineWrapper
     {
         $name = $segment->programName();
 
-        return $name->isDefined() && Option::fromValue($name->get())->isDefined() && ! in_array($name->get(), self::SHELL_BUILT_INS, true);
+        return $name->isDefined()
+            && Option::fromValue($name->get())->isDefined()
+            && ! in_array($name->get(), self::SHELL_BUILT_INS, true);
     }
 
     /**

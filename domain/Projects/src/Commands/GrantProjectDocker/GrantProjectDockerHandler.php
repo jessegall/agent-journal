@@ -20,7 +20,7 @@ final readonly class GrantProjectDockerHandler extends CommandHandler
     {
         $storage = $project->getStorage($command->storageId);
 
-        $writer = DockerWriter::from(['containerId' => $command->containerId, 'actorId' => $command->actorId]);
+        $writer = new DockerWriter($command->containerId, $command->actorId);
 
         return $project->grantDocker($storage, $writer);
     }

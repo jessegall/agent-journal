@@ -228,12 +228,7 @@ final class AgentImageBuilderTest extends EngineTestCase
         $source = $this->sourceFile('rg', 'the program');
 
         $image = $this->app->make(AgentImageBuilder::class)->installImage('journal-step-1', "FROM scratch\nCOPY rg /opt/rg\n", [
-            StagedFile::from([
-                'source' => $source,
-                'destination' => 'rg',
-                'mode' => '0755',
-                'digest' => hash('sha256', 'the program'),
-            ]),
+            new StagedFile($source, 'rg', '0755', hash('sha256', 'the program')),
         ]);
 
         $copied = "{$image->contextFolder()}/rg";
@@ -264,18 +259,8 @@ final class AgentImageBuilderTest extends EngineTestCase
         $digest = $isChanged ? hash('sha256', 'other bytes') : hash('sha256', 'bytes');
 
         $files = [
-            StagedFile::from([
-                'source' => $this->sourceFile('rg', 'rg'),
-                'destination' => 'rg',
-                'mode' => '0755',
-                'digest' => hash('sha256', 'rg'),
-            ]),
-            StagedFile::from([
-                'source' => $source,
-                'destination' => $destination,
-                'mode' => $mode,
-                'digest' => $digest,
-            ]),
+            new StagedFile($this->sourceFile('rg', 'rg'), 'rg', '0755', hash('sha256', 'rg')),
+            new StagedFile($source, $destination, $mode, $digest),
         ];
 
         $this->assertThrows(fn () => $this->app->make(AgentImageBuilder::class)->installImage('journal-step-2', 'FROM scratch', $files), ImageContextRefused::class);
@@ -335,12 +320,7 @@ final class AgentImageBuilderTest extends EngineTestCase
      */
     private function source(string $name, string $folder): SourceImage
     {
-        return SourceImage::from([
-            'key' => hash('sha256', $name),
-            'reference' => "ref-{$name}",
-            'folder' => $folder,
-            'digest' => "sha256:{$name}",
-        ]);
+        return new SourceImage(hash('sha256', $name), "ref-{$name}", $folder, "sha256:{$name}");
     }
 
     /**

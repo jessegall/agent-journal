@@ -39,11 +39,9 @@ final readonly class StartFreshSessionHandler extends CommandHandler
         $isTurnFree = TransactionLock::named($this->database, "agent-turn:{$command->agentId}")->tryAcquire();
         $session = AgentSession::query()->lockForUpdate()->findOrFail($command->sessionId);
 
-        $activity = AgentActivity::from([
-            'isTurnFree' => $isTurnFree,
-            'hasOpenRun' => $this->runs->openRunOfActor($command->agentId)->isDefined(),
-            'backgroundCommands' => count($this->processes->runningInBackgroundOf($command->agentId)),
-        ]);
+        $hasOpenRun = $this->runs->openRunOfActor($command->agentId)->isDefined();
+        $processes = $this->processes->runningInBackgroundOf($command->agentId);
+        $activity = new AgentActivity($isTurnFree, $hasOpenRun, count($processes));
 
         $session->forgetFor($agent, $data, $activity);
     }

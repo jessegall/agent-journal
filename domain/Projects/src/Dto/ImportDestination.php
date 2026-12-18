@@ -31,11 +31,7 @@ final class ImportDestination extends JournalDto
      */
     public static function of(StorageOperation $fill, ProjectStorage $storage): self
     {
-        return self::from([
-            'status' => self::statusOf($fill, $storage),
-            'location' => $storage->location,
-            'outcome' => $fill->outcome,
-        ]);
+        return new self(self::statusOf($fill, $storage), $storage->location, $fill->outcome);
     }
 
     /**

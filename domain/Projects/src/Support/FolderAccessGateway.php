@@ -82,11 +82,7 @@ final readonly class FolderAccessGateway
             $refusals[$grantId] = substr($line, strlen($grantId) + 1);
         }
 
-        return FolderAccessReading::from([
-            'givenIds' => $givenIds,
-            'refusals' => $refusals,
-            'isWaitingForAgents' => $this->isWaitingForAgents(),
-        ]);
+        return new FolderAccessReading($givenIds, $refusals, $this->isWaitingForAgents());
     }
 
     /**

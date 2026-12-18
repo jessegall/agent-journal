@@ -50,21 +50,21 @@ final class MessageWindow extends JournalDto
         $repliedMessageIds = $window->flatMap->repliedMessageIds()->unique()->values()->all();
         $replies = $inbox->getReceivedReplies($viewer, $messageIds);
 
-        return self::from([
-            'repliedMessages' => $inbox->getMessages($repliedMessageIds)->map(self::resourceOf(...)),
-            'unreadIds' => $inbox->messagesAwaitingReaderIds($viewer, $messageIds),
-            'repliedIds' => $replies->flatMap->repliedMessageIds()->unique()->values()->all(),
-            'uploads' => $inbox->getUploadsOfMessages($messageIds)->map(self::resourceOf(...)),
-            'reactions' => $inbox->getReactionsOfMessages($messageIds)->map(self::resourceOf(...)),
-        ]);
-    }
+        $repliedMessages = $inbox->getMessages($repliedMessageIds)
+            ->map(static fn (Message $message): MessageResource => $message->asResource());
 
-    /**
-     * The resource of a record of the inbox.
-     */
-    private static function resourceOf(
-        Message|Upload|MessageReaction $record,
-    ): MessageResource|UploadResource|MessageReactionResource {
-        return $record->asResource();
+        $uploads = $inbox->getUploadsOfMessages($messageIds)
+            ->map(static fn (Upload $upload): UploadResource => $upload->asResource());
+
+        $reactions = $inbox->getReactionsOfMessages($messageIds)
+            ->map(static fn (MessageReaction $reaction): MessageReactionResource => $reaction->asResource());
+
+        return new self(
+            repliedMessages: $repliedMessages,
+            unreadIds: $inbox->messagesAwaitingReaderIds($viewer, $messageIds),
+            repliedIds: $replies->flatMap->repliedMessageIds()->unique()->values()->all(),
+            uploads: $uploads,
+            reactions: $reactions,
+        );
     }
 }

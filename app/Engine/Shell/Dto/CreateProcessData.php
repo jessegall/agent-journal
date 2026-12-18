@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 /**
  * The shell command a process runs and the id the journal saved its tool request under.
  */
-final class CreateProcess extends JournalDto
+final class CreateProcessData extends JournalDto
 {
     public function __construct(
         #[Ulid]
@@ -24,6 +24,6 @@ final class CreateProcess extends JournalDto
      */
     public static function of(string $requestId, ShellCall $call): self
     {
-        return self::from(['toolCallId' => $requestId, 'command' => $call->command]);
+        return new self($requestId, $call->command);
     }
 }

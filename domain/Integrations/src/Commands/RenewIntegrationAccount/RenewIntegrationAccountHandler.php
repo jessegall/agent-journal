@@ -36,7 +36,7 @@ final readonly class RenewIntegrationAccountHandler extends CommandHandler
         $identity = $this->client->identityOf($service, $data->token);
         $owner = $account->secretOwnerFor($identity);
         $reference = $this->secrets->seal($data->token, $owner);
-        $sealed = SealedIntegrationToken::from(['identity' => $identity, 'reference' => $reference]);
+        $sealed = new SealedIntegrationToken($identity, $reference);
 
         yield new EraseAccountToken($account->renew($data, $sealed));
 

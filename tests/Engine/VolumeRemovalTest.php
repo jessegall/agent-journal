@@ -68,6 +68,6 @@ final class VolumeRemovalTest extends EngineTestCase
             'labels' => $labels,
         ]);
 
-        return VolumeRemoval::from(['volume' => $volume]);
+        return new VolumeRemoval($volume);
     }
 }

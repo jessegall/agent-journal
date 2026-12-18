@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Commands\CreateDriverRun;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Sessions\Dto\CreateDriverRun;
+use App\Engine\Sessions\Dto\CreateDriverRunData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunSubjectReader;
 
@@ -21,15 +21,15 @@ final readonly class CreateDriverRunHandler extends CommandHandler
      */
     public function handle(CreateDriverRunCommand $command, Actor $actor): DriverRun
     {
-        $data = CreateDriverRun::from([
-            'subject' => $this->subjects->subjectOf($command->inboxId),
-            'tokenHash' => $command->tokenHash,
-            'driver' => $command->driver,
-            'type' => $command->type,
-            'workingFolder' => $command->workingFolder,
-            'programImage' => $command->programImage,
-            'folderKey' => $command->folderKey,
-        ]);
+        $data = new CreateDriverRunData(
+            subject: $this->subjects->subjectOf($command->inboxId),
+            tokenHash: $command->tokenHash,
+            driver: $command->driver,
+            type: $command->type,
+            workingFolder: $command->workingFolder,
+            programImage: $command->programImage,
+            folderKey: $command->folderKey,
+        );
 
         return DriverRun::create($actor, $data);
     }

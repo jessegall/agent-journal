@@ -4,6 +4,23 @@
 - Core never names a domain built on other domains, not even in a comment, a string or an example: the words come from each domain's `dependencies()`, never a written list, and memory, rule, actor, agent, instruction, message, script, document, terminal, project and skill stay core words; a skill is a word of every program the journal runs, which reads SKILL.md files (`CoreDomainWordValidator`).
 - Core holds nothing of a domain either: no folder or request header named after it, no value of it that every page is
   sent, no file of the shell made for it. The domain adds that from its own class (`CoreDomainNameValidator`).
+- What is specific to a domain lives in that domain, its contracts included: the interfaces others fill in, their values,
+  enums, registries, exceptions and texts. The owner is whoever reads what is supplied, never who supplies it: a contract
+  only one domain reads belongs to that domain, however many others implement it. For every contract in core or the app,
+  ask who reads it:
+  1. Core itself, such as its pages, menus, command bus or search, and it works with no particular domain present? It
+     stays in core.
+  2. One domain? It moves into that domain's own `Contracts`. Kept in core it leaks the domain, also when its name stands
+     nowhere: the dependency is still there, only hidden from `dependencies()` and from every rule that reads it.
+  3. Several domains? It belongs to the domain they are all built on whose subject it is.
+- A domain that fills in another domain's contract names that domain in `dependencies()`, required or optional, like any
+  other use of it. For an optional owner a class of its own marked `#[RequiresOptionalDomain]` fills it in, never the
+  domain class.
+- Dependencies only point down: a domain the owner is built on, such as a core domain, never fills in the owner's contract
+  and knows nothing of the owner. What the owner needs to say about a lower domain it says itself: Chat writes how the
+  tools of Inboxes show in a chat, and Inboxes holds no word about it.
+- The owner asks nothing of a domain that does not name it: without its input the owner uses a default, never an error.
+  Switched off, the owner takes its contracts, and all that was supplied for them, away with it.
 - The domains everything else is built from are core domains and live in `domain/Core/<Name>`, namespace `Domain\Core\<Name>`: Actors, Agents and Inboxes. A core domain may require only core domains (`CoreDomainRequirementValidator`); every other domain lives in `domain/<Name>`, even one that requires nothing.
 - A domain is a capability the journal can run without. Each of these holds, or it belongs in core:
   1. Removable: switched off or deleted, core and every domain that does not require it still boot and work; a domain that requires it goes off with it.

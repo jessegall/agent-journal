@@ -13,6 +13,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Projects\Models\ScratchVolume;
@@ -205,14 +206,9 @@ final class AgentShowPageTest extends EngineTestCase
             effort: 'low',
         );
 
-        $observation = DeliveryObservation::from([
-            'causeKey' => 'inbox:inbox-1:message-1',
-            'messageIds' => [
-                'message-1',
-            ],
-            'status' => TurnDeliveryStatus::Waiting,
-            'reason' => 'The folder is not ready.',
-        ]);
+        $observation = new DeliveryObservation('inbox:inbox-1:message-1', [
+            'message-1',
+        ], TurnDeliveryStatus::Waiting, Option::fromValue('The folder is not ready.'));
 
         $inboxId = $this->domain(InboxesApi::class)->create('Deliveries')->id;
 

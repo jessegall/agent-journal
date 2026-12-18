@@ -6,7 +6,7 @@ namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
-use Domain\Projects\Dto\CreateProjectStorage;
+use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Models\ProjectStorage;
 
 /**
@@ -50,7 +50,7 @@ trait ProjectNewestVolumeStorageApi
      *
      * @return ProjectStorage
      */
-    protected function createNewestVolumeStorage(CreateProjectStorage $data): ProjectStorage
+    protected function createNewestVolumeStorage(CreateProjectStorageData $data): ProjectStorage
     {
         return ProjectStorage::create($this, $data);
     }

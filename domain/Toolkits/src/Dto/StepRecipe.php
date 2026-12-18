@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Dto;
 
 use App\Drivers\Dto\StagedFile;
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\FrozenEntryData;
 
 /**
@@ -36,22 +37,21 @@ final class StepRecipe extends JournalDto
         $files = [];
 
         foreach ($inputs['files'] as $file) {
-            $files[] = ReleaseFile::from([
-                'platform' => $value['platforms'][0],
-                'url' => $inputs['url'],
-                'sha256' => $inputs['sha256'],
-                'member' => $file['member'],
-                'memberSha256' => $file['sha256'],
-                'target' => "programs/{$file['command']}",
-                'isFromUser' => true,
-            ]);
+            $member = Option::fromValue($file['member']);
+            $memberSha256 = Option::fromValue($file['sha256']);
+
+            $files[] = new ReleaseFile(
+                platform: $value['platforms'][0],
+                url: $inputs['url'],
+                sha256: $inputs['sha256'],
+                target: "programs/{$file['command']}",
+                isFromUser: true,
+                member: $member,
+                memberSha256: $memberSha256,
+            );
         }
 
-        return self::from([
-            'dockerfile' => "FROM scratch\nCOPY programs/ /opt/programs/{$step->reference->key}/bin/\n",
-            'reviewedFiles' => [],
-            'releaseFiles' => $files,
-        ]);
+        return new self("FROM scratch\nCOPY programs/ /opt/programs/{$step->reference->key}/bin/\n", [], $files);
     }
 
     /**

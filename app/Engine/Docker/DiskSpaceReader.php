@@ -56,19 +56,22 @@ final readonly class DiskSpaceReader
     {
         $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
 
-        $start = ContainerStart::from([
-            'image' => self::IMAGE,
-            'name' => self::IMAGE.'-'.Str::lower((string) Str::ulid()),
-            'command' => [
+        $id = (string) Str::ulid();
+        $name = self::IMAGE.'-'.Str::lower($id);
+
+        $start = new ContainerStart(
+            image: self::IMAGE,
+            name: $name,
+            command: [
                 'df',
                 '-P',
                 '-k',
                 self::MOUNTED_FOLDER,
             ],
-            'mounts' => [
+            mounts: [
                 Mount::readOnly($source, self::MOUNTED_FOLDER),
             ],
-        ]);
+        );
 
         try {
             $report = $this->docker->withTemporaryContainer($start, $this->reportOf(...));

@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\TransactionLock;
-use App\Engine\Sessions\Dto\RecordAgentSession;
+use App\Engine\Sessions\Dto\RecordAgentSessionData;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Database\ConnectionInterface;
@@ -26,11 +26,11 @@ final readonly class RecordAgentSessionHandler extends CommandHandler
     {
         TransactionLock::named($this->database, "session:{$command->agentId}:{$command->driver}")->acquire();
 
-        $data = RecordAgentSession::from([
-            'driver' => $command->driver,
-            'providerSessionId' => $command->providerSessionId,
-            'programImage' => $run->imageForSession($agent, $command->driver),
-        ]);
+        $data = new RecordAgentSessionData(
+            $command->driver,
+            $command->providerSessionId,
+            $run->imageForSession($agent, $command->driver),
+        );
 
         return AgentSession::record($agent, $data);
     }

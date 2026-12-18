@@ -24,7 +24,7 @@ final readonly class CreateQuestionHandler extends CommandHandler
      */
     public function handle(Actor $actor, CreateQuestionData $data): Generator
     {
-        $origin = QuestionOrigin::from(['runSubject' => $this->run->subject()]);
+        $origin = new QuestionOrigin($this->run->subject());
         $question = Question::create($actor, $origin, $data);
 
         foreach ($this->run->origin() as $source) {

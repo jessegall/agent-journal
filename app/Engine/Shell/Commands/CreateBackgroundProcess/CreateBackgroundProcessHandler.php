@@ -39,7 +39,7 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
         $refusal = ProcessRefused::noActiveRun();
         $run = $this->currentRun->origin()->flatMap($this->runs->active(...))->getOrThrow($refusal);
         $launcher = $this->drivers->processLauncherFor($run->driver);
-        $readiness = ProcessReadiness::from(['refusal' => $launcher->refusalFor($actor->getKey())]);
+        $readiness = new ProcessReadiness($launcher->refusalFor($actor->getKey()));
 
         $process = Process::createInBackground($actor, $run, $readiness, $data);
 

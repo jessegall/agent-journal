@@ -58,7 +58,7 @@ final readonly class BuildTargetResolver
 
         $this->cache->forever(self::cacheKeyOf($providerKey), $target->toArray());
 
-        return TargetObservation::from(['generation' => $this->catalogue->digest(), 'target' => $target]);
+        return new TargetObservation($this->catalogue->digest(), $target);
     }
 
     /**

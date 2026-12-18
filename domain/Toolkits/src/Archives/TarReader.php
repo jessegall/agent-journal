@@ -87,7 +87,7 @@ final readonly class TarReader implements ArchiveReader
     {
         foreach (self::headersOf($archive) as $header) {
             if ($header->isFile()) {
-                yield ArchiveMember::from(['path' => $header->path, 'bytes' => $header->bytes]);
+                yield new ArchiveMember($header->path, $header->bytes);
             }
         }
     }

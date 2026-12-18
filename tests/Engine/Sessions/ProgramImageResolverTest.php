@@ -8,6 +8,7 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Enums\ProgramImageStatus;
@@ -127,16 +128,16 @@ final class ProgramImageResolverTest extends EngineTestCase
     {
         $machine = $this->docker->imageMachine();
 
-        return ImageChange::from([
-            'operation' => ImageOperation::Hold,
-            'installation' => $this->app->make(InstallationId::class)->value(),
-            'machine' => $machine->id,
-            'platform' => $machine->platform(),
-            'key' => $key,
-            'generation' => 1,
-            'expiresAt' => CarbonImmutable::now(),
-            'imageDigest' => null,
-            'useKey' => null,
-        ]);
+        return new ImageChange(
+            operation: ImageOperation::Hold,
+            installation: $this->app->make(InstallationId::class)->value(),
+            machine: $machine->id,
+            platform: $machine->platform(),
+            key: $key,
+            generation: 1,
+            expiresAt: CarbonImmutable::now(),
+            imageDigest: new None(),
+            useKey: new None(),
+        );
     }
 }

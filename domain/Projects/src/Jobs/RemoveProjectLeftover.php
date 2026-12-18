@@ -109,7 +109,7 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
         $contents = self::container(CheckoutGitRunner::class)->contentsOf(GitFolder::plain($left->volume->name));
 
         if ($contents->isAgreed($left->agreedFingerprint)) {
-            self::container(UnchangedVolumeRemover::class)->remove(VolumeRemoval::from(['volume' => $left->volume]));
+            self::container(UnchangedVolumeRemover::class)->remove(new VolumeRemoval($left->volume));
         }
     }
 

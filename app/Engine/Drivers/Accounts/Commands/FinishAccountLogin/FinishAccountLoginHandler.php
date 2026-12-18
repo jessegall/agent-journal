@@ -67,10 +67,8 @@ final readonly class FinishAccountLoginHandler extends CommandHandler
     {
         $base = DefaultAccountLabel::baseOf($login->provider);
 
-        $default = DefaultAccountLabel::from([
-            'base' => $base,
-            'taken' => Account::query()->labelledLike($base)->count(),
-        ]);
+        $taken = Account::query()->labelledLike($base)->count();
+        $default = new DefaultAccountLabel($base, $taken);
 
         Account::createForLogin($login, $default, $command->accountName);
 

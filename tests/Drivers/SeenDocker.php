@@ -219,7 +219,7 @@ final class SeenDocker implements DockerService
 
         $this->kept[$start->name] = self::inspectionOf($id, $start);
 
-        return Container::from(['id' => $id, 'name' => $start->name]);
+        return new Container($id, $start->name);
     }
 
     /**

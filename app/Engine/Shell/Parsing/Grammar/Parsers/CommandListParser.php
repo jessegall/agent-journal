@@ -24,7 +24,7 @@ final readonly class CommandListParser
 
         $items = $this->readItems($cursor);
 
-        return CommandListNode::from(['items' => $items->withLastJoinFromOutside()]);
+        return new CommandListNode($items->withLastJoinFromOutside());
     }
 
     /**
@@ -49,6 +49,6 @@ final readonly class CommandListParser
             }
         }
 
-        return NodeSequence::from(['nodes' => $nodes, 'joins' => $joins]);
+        return new NodeSequence($nodes, $joins);
     }
 }

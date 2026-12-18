@@ -86,14 +86,14 @@ final class ContainerStart extends JournalDto
     {
         $name = $image.'-'.Str::lower((string) Str::ulid());
 
-        return self::from([
-            'image' => $image,
-            'name' => $name,
-            'command' => [],
-            'environment' => $environment,
-            'mounts' => $mounts,
-            'workingFolder' => '/',
-        ]);
+        return new self(
+            image: $image,
+            name: $name,
+            command: [],
+            environment: $environment,
+            mounts: $mounts,
+            workingFolder: '/',
+        );
     }
 
     /**

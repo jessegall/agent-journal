@@ -94,7 +94,7 @@ final class ChangedFileMenuTest extends EngineTestCase
      */
     private function open(string $subject, Actor $actor): Option
     {
-        $request = MenuRequest::from(['key' => ChangedFileMenu::KEY, 'subject' => $subject, 'actor' => $actor]);
+        $request = new MenuRequest(ChangedFileMenu::KEY, $subject, $actor);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }

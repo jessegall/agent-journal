@@ -41,6 +41,8 @@ use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Data\DockerStoreFolderData;
+use Domain\Projects\Data\LeftoverBackupData;
+use Domain\Projects\Data\LeftoverVolumeData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\MoveProjectStorageData;
 use Domain\Projects\Data\NameProjectVolumeData;
@@ -55,9 +57,9 @@ use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
-use Domain\Projects\Dto\CreateProjectLeftover;
-use Domain\Projects\Dto\CreateProjectStorage;
-use Domain\Projects\Dto\CreateStorageOperation;
+use Domain\Projects\Dto\CreateProjectLeftoverData;
+use Domain\Projects\Dto\CreateProjectStorageData;
+use Domain\Projects\Dto\CreateStorageOperationData;
 use Domain\Projects\Dto\DiskReservation;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
@@ -325,7 +327,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             return;
         }
 
-        $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Folder, $data->folder));
+        $storage = $this->createStorage(CreateProjectStorageData::ofFolder($data->folder));
 
         $this->name = basename($storage->location);
 
@@ -473,7 +475,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         );
 
         $storage = $this->getStorage($preparing->storage_id);
-        $fill = $this->createOperation($storage, CreateStorageOperation::of(StorageOperationType::Fill));
+        $fill = $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Fill));
 
         $this->cancelUnusedLink();
 
@@ -530,7 +532,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $this->assertFolderNotConnected($folder);
 
         $hasFiles = $this->hasReadySources();
-        $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Folder, $folder));
+        $storage = $this->createStorage(CreateProjectStorageData::ofFolder($folder));
 
         if ($hasFiles) {
             $storage->makePrevious($this);
@@ -556,7 +558,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $storage->startDeletion($this);
 
-        $operation = $this->createOperation($storage, CreateStorageOperation::of(StorageOperationType::Delete));
+        $operation = $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Delete));
 
         $operation->agreeTo($this, $contents);
 
@@ -583,7 +585,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             }
         }
 
-        return $this->createOperation($storage, CreateStorageOperation::of(StorageOperationType::Unlink));
+        return $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Unlink));
     }
 
     /**
@@ -601,7 +603,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         $this->assertNoWorkOn($source);
 
-        return $this->createOperation($source, CreateStorageOperation::of(StorageOperationType::Backup));
+        return $this->createOperation($source, CreateStorageOperationData::of(StorageOperationType::Backup));
     }
 
     /**
@@ -1348,31 +1350,29 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * owner agreed to lose, by the id of their storage, and the folders the server gives it.
      *
      * @param  array<string, StorageContentsData>  $contents
-     * @return CreateProjectLeftover
+     * @return CreateProjectLeftoverData
      */
-    public function leftovers(array $contents): CreateProjectLeftover
+    public function leftovers(array $contents): CreateProjectLeftoverData
     {
-        $backups = $this->allWrittenBackups()->values()->all();
+        $backups = array_values(LeftoverBackupData::collect($this->allWrittenBackups()->all()));
         $volumes = [];
 
         foreach ($this->allVolumeStorages() as $storage) {
             foreach ($storage->volume as $volume) {
-                $volumes[] = [
+                $volumes[] = LeftoverVolumeData::from([
                     'volume' => $volume,
                     'agreedFingerprint' => $contents[$storage->id]->fingerprint,
-                ];
+                ]);
             }
         }
 
-        $folderGrants = $this->folderStorageIds();
-
-        return CreateProjectLeftover::from([
-            'projectName' => $this->name,
-            'projectNumber' => $this->number,
-            'backups' => $backups,
-            'volumes' => $volumes,
-            'folderGrants' => $folderGrants,
-        ]);
+        return new CreateProjectLeftoverData(
+            projectName: $this->name,
+            projectNumber: $this->number,
+            backups: $backups,
+            volumes: $volumes,
+            folderGrants: $this->folderStorageIds(),
+        );
     }
 
     /**
@@ -1913,7 +1913,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         self::assertNotHeldByOthers($source, $actorId);
 
-        return $this->createOperation($source, CreateStorageOperation::of(StorageOperationType::PrepareCheckout));
+        return $this->createOperation($source, CreateStorageOperationData::of(StorageOperationType::PrepareCheckout));
     }
 
     /**
@@ -1949,7 +1949,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $volumeData = NameProjectVolumeData::from(['purpose' => $purpose]);
         $storage = ProjectStorage::createVolume($this, $installation, $volumeData);
 
-        return $this->createOperation($storage, CreateStorageOperation::of($type, $neededBytes));
+        return $this->createOperation($storage, CreateStorageOperationData::of($type, $neededBytes));
     }
 
     /**
@@ -2032,7 +2032,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $storage = $this->findFolderStorage();
 
         if ($storage->isEmpty()) {
-            $this->createStorage(CreateProjectStorage::of(StorageType::Folder, $folder));
+            $this->createStorage(CreateProjectStorageData::ofFolder($folder));
 
             return;
         }

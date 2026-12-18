@@ -14,7 +14,7 @@ use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
-use App\Engine\Shell\Dto\CreateProcess;
+use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Models\Process;
 use App\Mcp\SensitiveToolReader;
 
@@ -38,7 +38,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
         $shells = $hookCall->startedShell($command->call)->filter($run->isActive(...));
 
         foreach ($shells as $shell) {
-            Process::create($this->actors->actorOf($run->actor_id), $run, CreateProcess::of($hookCall->id, $shell));
+            Process::create($this->actors->actorOf($run->actor_id), $run, CreateProcessData::of($hookCall->id, $shell));
         }
 
         $run->recordFileChanges(RecordFileChangesData::from(['changes' => $this->changesOf($run, $command->call)]));
@@ -55,11 +55,11 @@ final readonly class RecordHookCallHandler extends CommandHandler
      */
     private function observedCallOf(RecordHookCallCommand $command): ObservedHookCall
     {
-        return ObservedHookCall::from([
-            'call' => $command->call,
-            'response' => $command->response,
-            'isSensitive' => $this->sensitiveTools->isSensitive($command->call),
-        ]);
+        return new ObservedHookCall(
+            $command->call,
+            $command->response,
+            $this->sensitiveTools->isSensitive($command->call),
+        );
     }
 
     /**

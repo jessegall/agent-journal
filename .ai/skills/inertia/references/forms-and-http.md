@@ -88,7 +88,7 @@ The [upgrade guide](https://inertiajs.com/docs/v3/getting-started/upgrade-guide)
 ## In this project
 
 Use Wayfinder route objects with `<Form>`, `useForm`, or an Inertia visit. Submit page changes through
-`@shared/pageActions` when they need the app's standard feedback, and read one-time responses from
+`usePageActions()` from `@shared/usePageActions` when they need the app's standard feedback, and read one-time responses from
 `page.flash`. Name the props a write changes in `only` when the action redirects back to the same page.
 
 Use page props and partial reloads for browser page data. The separate machine, terminal, and sign-in

@@ -12,7 +12,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\LeftoverBackupData;
 use Domain\Projects\Data\LeftoverVolumeData;
-use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Dto\CreateProjectLeftoverData;
 use Domain\Projects\Events\ProjectLeftoverCleaned;
 use Domain\Projects\Events\ProjectLeftoverCreated;
 use Domain\Projects\Models\Concerns\Api\ProjectLeftoverRelationApi;
@@ -92,21 +92,21 @@ final class ProjectLeftover extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * What is left of the project the actor deletes, whose volumes hold these contents, by the id of their storage.
+     * What is left of the project the actor deletes.
      *
      * @param  Actor  $actor
      * @param  Project  $project
-     * @param  array<string, StorageContentsData>  $contents
+     * @param  CreateProjectLeftoverData  $data
      * @return self
      */
-    public static function create(Actor $actor, Project $project, array $contents): self
+    public static function create(Actor $actor, Project $project, CreateProjectLeftoverData $data): self
     {
         $deleted = new self();
 
         $deleted->setProject($project);
         $deleted->setActor($actor);
 
-        $deleted->fillFromData($project->leftovers($contents));
+        $deleted->fillFromData($data);
 
         $deleted->save();
 

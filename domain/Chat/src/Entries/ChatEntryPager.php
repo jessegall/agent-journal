@@ -65,11 +65,9 @@ final readonly class ChatEntryPager
         $last = Option::fromValue($above->records->last())->map(self::chronologicalPositionOf(...));
         $below = $this->newerThan($inbox, $last);
 
-        return ChatEntryPage::from([
-            'records' => $above->records->concat($below->records)->values(),
-            'previous' => $above->previous,
-            'hasNewer' => $below->hasNewer,
-        ]);
+        $records = $above->records->concat($below->records)->values();
+
+        return new ChatEntryPage($records, $above->previous, $below->hasNewer);
     }
 
     /**
@@ -91,11 +89,10 @@ final readonly class ChatEntryPager
         $marks = self::marksBefore($inbox, $size + 1, $position);
         $nearest = self::inOrder($messages, $marks)->reverse()->values();
 
-        return ChatEntryPage::from([
-            'records' => $nearest->take($size)->reverse()->values(),
-            'previous' => Option::fromValue($nearest->get($size))->map(self::chronologicalPositionOf(...)),
-            'hasNewer' => $hasNewer,
-        ]);
+        $records = $nearest->take($size)->reverse()->values();
+        $previous = Option::fromValue($nearest->get($size))->map(self::chronologicalPositionOf(...));
+
+        return new ChatEntryPage($records, $previous, $hasNewer);
     }
 
     /**
@@ -111,11 +108,9 @@ final readonly class ChatEntryPager
         $marks = self::marksAfter($inbox, self::PAGE_SIZE + 1, $position);
         $nearest = self::inOrder($messages, $marks);
 
-        return ChatEntryPage::from([
-            'records' => $nearest->take(self::PAGE_SIZE)->values(),
-            'previous' => $position,
-            'hasNewer' => $nearest->count() > self::PAGE_SIZE,
-        ]);
+        $records = $nearest->take(self::PAGE_SIZE)->values();
+
+        return new ChatEntryPage($records, $position, $nearest->count() > self::PAGE_SIZE);
     }
 
     /**

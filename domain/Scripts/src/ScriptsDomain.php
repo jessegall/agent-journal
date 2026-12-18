@@ -217,7 +217,9 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('scripts.index', __('scripts.navigation.label'), Icon::Command, section: NavigationSection::Knowledge, position: 60));
+        return Navigation::of(
+            new NavigationItem('scripts.index', __('scripts.navigation.label'), Icon::Command, section: NavigationSection::Knowledge, position: 60),
+        );
     }
 
     #[Override]
@@ -286,7 +288,7 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
     public function scheduledJobs(): array
     {
         return [
-            ScheduledJob::from(['job' => CompileScriptsAgain::class, 'minutes' => 1]),
+            new ScheduledJob(CompileScriptsAgain::class, 1),
         ];
     }
 }

@@ -46,11 +46,10 @@ final readonly class StepRecipeReader
         $stepFiles = $this->files->allFiles($stepFolder);
         $reviewed = array_values(array_filter($stepFiles, self::isReviewedFile(...)));
 
-        return StepRecipe::from([
-            'dockerfile' => $this->files->get("{$stepFolder}/Dockerfile"),
-            'reviewedFiles' => array_map($this->stagedFileOf(...), $reviewed),
-            'releaseFiles' => $this->releaseFilesOf($stepFolder),
-        ]);
+        $dockerfile = $this->files->get("{$stepFolder}/Dockerfile");
+        $reviewedFiles = array_map($this->stagedFileOf(...), $reviewed);
+
+        return new StepRecipe($dockerfile, $reviewedFiles, $this->releaseFilesOf($stepFolder));
     }
 
     /**
@@ -68,12 +67,9 @@ final readonly class StepRecipeReader
     {
         $mode = ($file->getPerms() & 0111) === 0 ? '0644' : '0755';
 
-        return StagedFile::from([
-            'source' => $file->getPathname(),
-            'destination' => $file->getRelativePathname(),
-            'mode' => $mode,
-            'digest' => $this->files->hash($file->getPathname(), 'sha256'),
-        ]);
+        $digest = (string) $this->files->hash($file->getPathname(), 'sha256');
+
+        return new StagedFile($file->getPathname(), $file->getRelativePathname(), $mode, $digest);
     }
 
     /**
@@ -98,16 +94,19 @@ final readonly class StepRecipeReader
                 continue;
             }
 
-            [$platform, $url, $sha256, $member, $memberSha256, $target] = explode("\t", $line);
+            [$platform, $url, $sha256, $memberField, $memberSha256Field, $target] = explode("\t", $line);
 
-            $files[] = ReleaseFile::from([
-                'platform' => $platform,
-                'url' => $url,
-                'sha256' => $sha256,
-                'member' => new Some($member)->filter(self::isGiven(...)),
-                'memberSha256' => new Some($memberSha256)->filter(self::isGiven(...)),
-                'target' => $target,
-            ]);
+            $member = new Some($memberField)->filter(self::isGiven(...));
+            $memberSha256 = new Some($memberSha256Field)->filter(self::isGiven(...));
+
+            $files[] = new ReleaseFile(
+                platform: $platform,
+                url: $url,
+                sha256: $sha256,
+                target: $target,
+                member: $member,
+                memberSha256: $memberSha256,
+            );
         }
 
         return $files;

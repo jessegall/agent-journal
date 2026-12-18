@@ -86,7 +86,7 @@ final class TerminalCommandMenuTest extends EngineTestCase
      */
     private function open(string $subject, Actor $actor): Option
     {
-        $request = MenuRequest::from(['key' => TerminalCommandMenu::KEY, 'subject' => $subject, 'actor' => $actor]);
+        $request = new MenuRequest(TerminalCommandMenu::KEY, $subject, $actor);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }

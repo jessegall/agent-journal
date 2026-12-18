@@ -352,7 +352,7 @@ final class Account extends RootModel
      */
     private function isDifferentProvider(AccountProvider $provider): bool
     {
-        return $this->provider->key() !== $provider->key();
+        return $this->provider->doesNotEqual($provider);
     }
 
     // ----------[ Scopes ]----------

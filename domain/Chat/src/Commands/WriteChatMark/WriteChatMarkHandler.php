@@ -30,10 +30,10 @@ final readonly class WriteChatMarkHandler extends CommandHandler
     public function handle(WriteChatMarkCommand $command, Actor $actor): Option
     {
         foreach ($this->inboxes->findLocked($command->inboxId) as $inbox) {
-            $conditions = MarkWriteContext::from([
-                'isRunKnown' => $this->runs->isRunOf($command->write->origin),
-                'isRunUnstopped' => $this->runs->isUnstoppedRun($command->write->origin),
-            ]);
+            $conditions = new MarkWriteContext(
+                $this->runs->isRunOf($command->write->origin),
+                $this->runs->isUnstoppedRun($command->write->origin),
+            );
 
             $mark = ChatMark::recordOnce($actor, $inbox, $conditions, $command->write);
 

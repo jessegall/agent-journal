@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
+use App\Engine\Domains\Concerns\ComparesInstances;
+use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -36,8 +38,9 @@ use UnitEnum;
  *
  * @implements Contracts\Reflector<T>
  */
-final class Reflector implements Contracts\Reflector
+final class Reflector implements Contracts\Reflector, InstanceComparator
 {
+    use ComparesInstances;
     use InspectsDeclaredAttributes;
 
     /**
@@ -1411,5 +1414,14 @@ final class Reflector implements Contracts\Reflector
     private static function haveDifferentKeys(array $first, array $second): bool
     {
         return array_keys($first) !== array_keys($second);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function equals(InstanceComparator $other): bool
+    {
+        return $other instanceof self && $this->name() === $other->name();
     }
 }

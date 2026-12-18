@@ -109,7 +109,7 @@ final class FileMenuTest extends EngineTestCase
      */
     private function open(string $uploadId, Actor $actor): Option
     {
-        $request = MenuRequest::from(['key' => FileMenu::KEY, 'subject' => $uploadId, 'actor' => $actor]);
+        $request = new MenuRequest(FileMenu::KEY, $uploadId, $actor);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }

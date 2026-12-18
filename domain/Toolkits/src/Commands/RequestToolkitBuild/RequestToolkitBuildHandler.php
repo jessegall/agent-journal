@@ -68,12 +68,7 @@ final readonly class RequestToolkitBuildHandler extends CommandHandler
             return $existing;
         }
 
-        $request = BuildRequest::from([
-            'manifest' => $manifest,
-            'selectionDigest' => $manifest->digest,
-            'target' => $target,
-            'targetDigest' => $targetDigest,
-        ]);
+        $request = new BuildRequest($manifest, $manifest->digest, $target, $targetDigest);
 
         $build = ToolkitBuild::create($request);
 

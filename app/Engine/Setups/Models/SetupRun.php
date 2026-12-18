@@ -11,7 +11,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Setups\Data\RecordSetupProgressData;
-use App\Engine\Setups\Dto\CreateSetupRun;
+use App\Engine\Setups\Dto\CreateSetupRunData;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Events\SetupRunMoved;
@@ -84,7 +84,7 @@ final class SetupRun extends RootModel
     /**
      * Creates the actor's run through the setup, at its first change.
      */
-    public static function create(Actor $actor, CreateSetupRun $data): self
+    public static function create(Actor $actor, CreateSetupRunData $data): self
     {
         $run = new self();
 

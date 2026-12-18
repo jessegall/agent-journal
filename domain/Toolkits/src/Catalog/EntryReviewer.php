@@ -126,11 +126,11 @@ final readonly class EntryReviewer
      */
     public function archive(ToolkitEntryResource $entry, ToolkitVersionData $data): ArchiveReview
     {
-        return ArchiveReview::from([
-            'expectedVersion' => $data->version,
-            'blockerCount' => $this->blockerCountOf($entry->key),
-            'firstBlockers' => $this->firstBlockersOf($entry->key),
-        ]);
+        return new ArchiveReview(
+            $data->version,
+            $this->blockerCountOf($entry->key),
+            $this->firstBlockersOf($entry->key),
+        );
     }
 
     /**

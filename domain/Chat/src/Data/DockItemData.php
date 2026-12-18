@@ -81,6 +81,6 @@ final class DockItemData extends JournalData
             $closeValues,
         );
 
-        return DockItemActionPair::from(['pin' => $pin, 'close' => $close]);
+        return new DockItemActionPair($pin, $close);
     }
 }

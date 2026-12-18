@@ -70,9 +70,8 @@ router.cancelAll() cancels sync, async and prefetch; options sync, async, prefet
 ## In this project
 
 `resources/js/app.ts` resolves components under each owner's `pages` folder and keeps the shell or setup
-layout mounted through visits. The controller renders the page object, whose properties provide the
+layout mounted through visits. The journal renders the page object, whose properties provide the
 Vue page's typed props.
 
 Use Wayfinder objects with `<Link>` for links to journal pages, `router.visit` for programmatic navigation,
 and `router.reload({ only })` for current-page props. Use Inertia's client prop helpers for local changes.
-Use the project's typed loaders for reads callable from any page.

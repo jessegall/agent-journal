@@ -11,6 +11,5 @@
   5. A test that fails for a new cause gets its own group.
 - When the file is empty, the drain is done: every failed test passed again by name, and the files touched by its
   fixes passed through `composer test:affected`. No full run follows.
-- A full run follows only when a fix changed something many tests share, such as a base test class,
-  a service provider, a middleware, a migration or a shared scan. Then one full run proves the whole, and a failure in
-  it starts a new file.
+- When a fix changed something many tests share, such as a base test class, a service provider, a middleware, a migration
+  or a shared scan, the suites of the domains it reaches run once more; a failure there starts a new file.

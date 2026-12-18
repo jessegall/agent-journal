@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Concerns\ComparesInstances;
+use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Enums\Icon;
+use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,8 +17,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * chosen.
  */
 #[TypeScript]
-final class CreationOptionData extends JournalData
+final class CreationOptionData extends JournalData implements InstanceComparator
 {
+    use ComparesInstances;
+
     public function __construct(
         public readonly string $value,
         public readonly string $label,
@@ -51,10 +56,13 @@ final class CreationOptionData extends JournalData
     }
 
     /**
-     * Whether the other option sends the same value for the same parent choice.
+     * {@inheritDoc}
      */
-    public function isSameAs(self $option): bool
+    #[Override]
+    public function equals(InstanceComparator $other): bool
     {
-        return $this->value === $option->value && $this->parentValue === $option->parentValue;
+        return $other instanceof self
+            && $this->value === $other->value
+            && $this->parentValue === $other->parentValue;
     }
 }

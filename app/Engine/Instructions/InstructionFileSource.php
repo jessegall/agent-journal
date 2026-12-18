@@ -78,7 +78,7 @@ final readonly class InstructionFileSource implements AgentFileSource
         $byKey = [];
 
         foreach ($pieces as $piece) {
-            $current[$piece->key] = EditedText::from(['text' => $piece->text, 'authorId' => $piece->authorId]);
+            $current[$piece->key] = new EditedText($piece->text, $piece->authorId);
 
             $byKey[$piece->key] = $piece;
         }

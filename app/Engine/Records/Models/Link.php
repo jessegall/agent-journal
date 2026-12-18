@@ -120,7 +120,7 @@ final class Link extends RootModel
      */
     public function endBeside(RecordReference $record): RecordReference
     {
-        if ($this->source()->is($record)) {
+        if ($this->source()->equals($record)) {
             return $this->target();
         }
 
@@ -134,7 +134,7 @@ final class Link extends RootModel
      */
     private static function assertNotItself(RecordReference $source, RecordReference $target): void
     {
-        if ($source->is($target)) {
+        if ($source->equals($target)) {
             throw LinkRefused::toItself($source->toText());
         }
     }
@@ -190,8 +190,12 @@ final class Link extends RootModel
     protected function joiningType(Builder $query, RecordReference $record, string $type): void
     {
         $query
-            ->where(static fn (Builder $links) => $links->where(self::endIs('source', $record))->where('target_type', $type))
-            ->orWhere(static fn (Builder $links) => $links->where(self::endIs('target', $record))->where('source_type', $type));
+            ->where(
+                static fn (Builder $links) => $links->where(self::endIs('source', $record))->where('target_type', $type),
+            )
+            ->orWhere(
+                static fn (Builder $links) => $links->where(self::endIs('target', $record))->where('source_type', $type),
+            );
     }
 
     /**

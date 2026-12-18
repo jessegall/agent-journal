@@ -42,7 +42,7 @@ final class ArgumentValue extends JournalDto
      */
     public static function of(ArgumentValueType $type, SourceSpan $span, Option $text = new None()): self
     {
-        return self::from(['type' => $type, 'span' => $span, 'text' => $text]);
+        return new self(type: $type, span: $span, text: $text);
     }
 
     /**

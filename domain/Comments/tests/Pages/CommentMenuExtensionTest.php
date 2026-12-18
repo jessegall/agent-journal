@@ -54,7 +54,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         $document = $this->document();
         $subject = "document:{$document->id}";
-        $request = MenuRequest::from(['key' => RecordMenu::KEY, 'subject' => $subject, 'actor' => $this->actor()]);
+        $request = new MenuRequest(RecordMenu::KEY, $subject, $this->actor());
         $menu = $this->app->make(ContextMenuRegistry::class)->open($request)->get();
         $form = array_find($menu->forms, static fn ($found): bool => $found->dialog === CommentForm::DIALOG);
 
@@ -115,7 +115,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
      */
     private function groupsOf(string $subject): array
     {
-        $request = MenuRequest::from(['key' => RecordMenu::KEY, 'subject' => $subject, 'actor' => $this->actor()]);
+        $request = new MenuRequest(RecordMenu::KEY, $subject, $this->actor());
 
         return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
     }

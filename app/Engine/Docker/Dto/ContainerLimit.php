@@ -20,6 +20,6 @@ final class ContainerLimit extends JournalDto
      */
     public static function of(float $cores, int $memory): self
     {
-        return self::from(['nanoCpus' => (int) round($cores * self::UNITS), 'memoryBytes' => $memory * self::UNITS]);
+        return new self((int) round($cores * self::UNITS), $memory * self::UNITS);
     }
 }

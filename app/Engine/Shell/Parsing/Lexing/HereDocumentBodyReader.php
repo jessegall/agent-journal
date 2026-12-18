@@ -50,7 +50,7 @@ final readonly class HereDocumentBodyReader
         $argument = $this->bodyArgument($cursor, $waiting, $body);
         $hereDocument = $waiting->hereDocument->withBody($body, $argument);
 
-        return HereDocumentBodyToken::from(['hereDocument' => $hereDocument, 'body' => $body]);
+        return new HereDocumentBodyToken($hereDocument, $body);
     }
 
     /**
@@ -118,6 +118,6 @@ final readonly class HereDocumentBodyReader
         $range = $cursor->range($body->start, $body->end);
         $values = $this->doubleQuotes->readInside($range);
 
-        return new Some(Argument::from(['span' => $body, 'values' => $values]));
+        return new Some(new Argument($body, $values));
     }
 }

@@ -60,10 +60,9 @@ final readonly class ArgumentReader implements TokenReader
             $values[] = $this->readValue($cursor);
         }
 
-        return ArgumentToken::from(['argument' => Argument::from([
-            'span' => $cursor->spanFrom($start),
-            'values' => $values,
-        ])]);
+        $argument = new Argument($cursor->spanFrom($start), $values);
+
+        return new ArgumentToken($argument);
     }
 
     /**

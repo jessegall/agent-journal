@@ -48,7 +48,7 @@ final readonly class ShellLexer
 
         $cursor->assertNoBodyWaits();
 
-        return LexedSource::from(['source' => $source, 'dialect' => $dialect, 'tokens' => $tokens]);
+        return new LexedSource($source, $dialect, $tokens);
     }
 
     /**

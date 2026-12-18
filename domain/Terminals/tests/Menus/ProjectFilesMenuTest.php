@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
@@ -56,7 +57,7 @@ final class ProjectFilesMenuTest extends EngineTestCase
      */
     private function frame(): StartMenuTabFrame
     {
-        return StartMenuTabFrame::from(['line' => 'Journal', 'tabItems' => []]);
+        return new StartMenuTabFrame('Journal', []);
     }
 
     /**
@@ -64,11 +65,6 @@ final class ProjectFilesMenuTest extends EngineTestCase
      */
     private function connection(): ProjectConnection
     {
-        return ProjectConnection::from([
-            'name' => 'Journal',
-            'folder' => '/Users/someone/journal',
-            'copyState' => 'Ready',
-            'page' => '/projects/7',
-        ]);
+        return new ProjectConnection('Journal', 'Ready', '/projects/7', Option::fromValue('/Users/someone/journal'));
     }
 }

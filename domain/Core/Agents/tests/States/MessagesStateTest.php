@@ -303,11 +303,11 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $launcher);
 
-        $observation = DeliveryObservation::from([
-            'causeKey' => "inbox:{$inboxId}:{$messageIds[1]}",
-            'messageIds' => $messageIds,
-            'status' => TurnDeliveryStatus::Sending,
-        ]);
+        $observation = new DeliveryObservation(
+            "inbox:{$inboxId}:{$messageIds[1]}",
+            $messageIds,
+            TurnDeliveryStatus::Sending,
+        );
 
         $this->dispatch(new RecordTurnDeliveryCommand($agent->getKey(), $inboxId, $observation));
 

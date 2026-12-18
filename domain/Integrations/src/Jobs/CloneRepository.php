@@ -157,21 +157,21 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
             return $cloner->resultOf($containerId);
         }
 
-        $token = Str::random(self::TOKEN_LENGTH);
-        $data = StartCloneAttemptData::from(['tokenDigest' => hash('sha256', $token)]);
+        $cloneToken = Str::random(self::TOKEN_LENGTH);
+        $data = StartCloneAttemptData::from(['tokenDigest' => hash('sha256', $cloneToken)]);
 
         $commands->dispatch(new StartCloneAttemptCommand($import->id, $data));
 
         $import->refresh();
 
-        $attempt = CloneAttempt::from([
-            'containerName' => $import->containerName(),
-            'repository' => $import->repository,
-            'branch' => $import->branch,
-            'commit' => $import->commit,
-            'volume' => $volume,
-            'cloneToken' => $token,
-        ]);
+        $attempt = new CloneAttempt(
+            containerName: $import->containerName(),
+            repository: $import->repository,
+            branch: $import->branch,
+            commit: $import->commit,
+            volume: $volume,
+            cloneToken: $cloneToken,
+        );
 
         return $cloner->resultOf($cloner->start($attempt));
     }

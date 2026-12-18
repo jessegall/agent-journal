@@ -62,7 +62,9 @@ use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
 use Tools\Refactoring\PHP\Tools\Data\EnvironmentBagWriter;
+use Tools\Refactoring\PHP\Tools\Data\InstanceComparisonWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
+use Tools\Refactoring\PHP\Tools\Data\KeyedDtoWriter;
 use Tools\Refactoring\PHP\Tools\Data\LazyPageValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\OneValueMethodWriter;
 use Tools\Refactoring\PHP\Tools\Data\OptionCastAttributeRemover;
@@ -298,6 +300,7 @@ final class RefactorToolRegistry
         'partial-calls' => PartialCallWriter::class,
         'cast-classes' => CastClassWriter::class,
         'one-value-methods' => OneValueMethodWriter::class,
+        'instance-comparisons' => InstanceComparisonWriter::class,
         'api-or-fails' => ApiOrFailWriter::class,
         'constructor-orders' => ConstructorOrderWriter::class,
         'loose-values-after-data' => LooseValueMover::class,
@@ -320,6 +323,7 @@ final class RefactorToolRegistry
         'data-bases' => DataBaseSwitcher::class,
         'journal-bases' => JournalBaseSwitcher::class,
         'value-from' => ValueFromWriter::class,
+        'keyed-dtos' => KeyedDtoWriter::class,
         'blank-strings' => BlankStringWriter::class,
 
         'tests-into-validators' => TestValidatorMover::class,

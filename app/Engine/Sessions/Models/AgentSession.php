@@ -15,7 +15,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Dto\AgentActivity;
-use App\Engine\Sessions\Dto\RecordAgentSession;
+use App\Engine\Sessions\Dto\RecordAgentSessionData;
 use App\Engine\Sessions\Events\AgentSessionForgotten;
 use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
 use App\Engine\Sessions\Resources\AgentSessionResource;
@@ -81,10 +81,10 @@ final class AgentSession extends RootModel
      * one up from the one it replaces.
      *
      * @param  Actor  $actor
-     * @param  RecordAgentSession  $data
+     * @param  RecordAgentSessionData  $data
      * @return self
      */
-    public static function record(Actor $actor, RecordAgentSession $data): self
+    public static function record(Actor $actor, RecordAgentSessionData $data): self
     {
         $existing = self::query()->forActor($actor)->onDriver($data->driver)->lockForUpdate()->option();
         $session = $existing->getOrCall(static fn (): self => new self());

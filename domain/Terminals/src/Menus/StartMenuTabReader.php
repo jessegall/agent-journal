@@ -8,10 +8,10 @@ use App\Http\Screens\ChildScreenRegistry;
 use App\Http\TerminalMenus\Actions\FetchMenu;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
+use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Dto\StartSelection;
 use Illuminate\Container\Attributes\Config;
-use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Reads the tabs the enabled domains add to the start screen: their items on it, and the bar of tabs each of them shows.
@@ -56,7 +56,7 @@ final readonly class StartMenuTabReader
             $tabItems[] = self::itemOf($tab, $selection, MenuTarget::Open);
         }
 
-        return StartMenuTabFrame::from(['line' => "{$this->journalName} · {$project->name}", 'tabItems' => $tabItems]);
+        return new StartMenuTabFrame("{$this->journalName} · {$project->name}", $tabItems);
     }
 
     /**

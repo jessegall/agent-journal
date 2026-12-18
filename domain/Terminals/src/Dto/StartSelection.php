@@ -84,12 +84,12 @@ final class StartSelection extends JournalDto
      */
     public static function ofAgent(AgentResource $agent, AccountProvider $provider): self
     {
-        return self::from([
-            'program' => $provider->key(),
-            'account' => $agent->accountId,
-            'model' => $agent->model->key(),
-            'effort' => $agent->effort->key(),
-        ]);
+        return new self(
+            program: new Some($provider->key()),
+            account: new Some($agent->accountId),
+            model: new Some($agent->model->key()),
+            effort: new Some($agent->effort->key()),
+        );
     }
 
     /**

@@ -69,12 +69,8 @@ final class ContainerInspectionTest extends EngineTestCase
 
     public function test_a_container_with_the_wanted_labels_on_different_bytes_is_no_match(): void
     {
-        $wanted = ContainerStart::from([
-            'image' => 'sha256:wanted',
-            'name' => 'journal-agent-1',
-            'command' => [
-                'sleep',
-            ],
+        $wanted = new ContainerStart(image: 'sha256:wanted', name: 'journal-agent-1', command: [
+            'sleep',
         ])->withDigestLabel();
 
         $labels = $wanted->labels;

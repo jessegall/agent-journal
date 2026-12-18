@@ -83,8 +83,12 @@ final readonly class ScriptTester
      * @param  array<string, mixed>  $stores
      * @return TriedCase
      */
-    private function tryTrigger(CompiledScriptData $script, RegisteredTrigger $trigger, ScriptTestCaseData $case, array $stores): TriedCase
-    {
+    private function tryTrigger(
+        CompiledScriptData $script,
+        RegisteredTrigger $trigger,
+        ScriptTestCaseData $case,
+        array $stores,
+    ): TriedCase {
         $valuesClass = $trigger->trigger->values();
 
         $values = $valuesClass::from([...self::emptyValuesOf($valuesClass), ...$case->values]);
@@ -133,7 +137,10 @@ final readonly class ScriptTester
      */
     private function triggerNamed(string $name): Option
     {
-        $trigger = array_find($this->registry->triggers(), static fn (RegisteredTrigger $found): bool => $found->name() === $name);
+        $trigger = array_find(
+            $this->registry->triggers(),
+            static fn (RegisteredTrigger $found): bool => $found->name() === $name,
+        );
 
         return Option::fromValue($trigger);
     }
@@ -192,14 +199,16 @@ final readonly class ScriptTester
      */
     private function testActor(string $typeKey): ActorPayload
     {
-        $scope = array_find($this->registry->scopes(), static fn (RegisteredScope $found): bool => $found->key() === $typeKey);
-        $type = Option::fromValue($scope)->map(static fn (RegisteredScope $found): string => $found->name())->getOrElse($typeKey);
+        $scope = array_find(
+            $this->registry->scopes(),
+            static fn (RegisteredScope $found): bool => $found->key() === $typeKey,
+        );
 
-        return ActorPayload::from([
-            'id' => self::TEST_ACTOR_ID,
-            'name' => __('scripts.language.script_tester.test_agent'),
-            'type' => $type,
-        ]);
+        $type = Option::fromValue($scope)
+            ->map(static fn (RegisteredScope $found): string => $found->name())
+            ->getOrElse($typeKey);
+
+        return new ActorPayload(self::TEST_ACTOR_ID, __('scripts.language.script_tester.test_agent'), $type);
     }
 
     /**

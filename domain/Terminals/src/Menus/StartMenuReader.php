@@ -101,27 +101,25 @@ final readonly class StartMenuReader
     private function settingsOf(ProjectResource $project, StartSelection $selection): StartSettings
     {
         $resolved = $this->resolved($project, $selection);
-        $values = $this->valuesOf($project, $resolved);
         $startAddress = route('terminals.menus.choose', [], false);
         $choiceItems = $this->choiceItemsOf($project, $resolved, $startAddress, 'start');
         $tabItems = $this->tabs->startItemsOf($project, $resolved);
-        $notices = $this->noticesOf($selection, $resolved);
 
-        return StartSettings::from([
-            'journalName' => $this->journalName,
-            'projectName' => $project->name,
-            'choiceItems' => [
+        return new StartSettings(
+            journalName: $this->journalName,
+            projectName: $project->name,
+            choiceItems: [
                 ...$choiceItems,
                 ...$this->skipItemsOf($resolved, $startAddress),
                 self::folderItemOf($resolved, $startAddress),
                 self::chatsItem(),
                 ...$tabItems,
             ],
-            'keys' => self::startKeys(),
-            'notices' => $notices,
-            'values' => $values,
-            'refreshValues' => $selection->values(),
-        ]);
+            keys: self::startKeys(),
+            notices: $this->noticesOf($selection, $resolved),
+            values: $this->valuesOf($project, $resolved),
+            refreshValues: $selection->values(),
+        );
     }
 
     /**

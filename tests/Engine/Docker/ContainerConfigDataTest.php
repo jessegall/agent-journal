@@ -14,7 +14,7 @@ final class ContainerConfigDataTest extends EngineTestCase
 {
     public function test_a_docker_daemon_gets_the_tun_device_the_lifted_protections_and_the_network_of_its_writer(): void
     {
-        $start = ContainerStart::from(['image' => 'daemon', 'name' => 'daemon-1', 'command' => ['dockerd']]);
+        $start = new ContainerStart(image: 'daemon', name: 'daemon-1', command: ['dockerd']);
 
         $hostConfig = ContainerConfigData::fromStart($start->asDockerDaemonOn('writer-1'))->toArray()['HostConfig'];
 
@@ -28,7 +28,7 @@ final class ContainerConfigDataTest extends EngineTestCase
 
     public function test_an_ordinary_container_requests_none_of_it_and_a_joined_group_is_added(): void
     {
-        $start = ContainerStart::from(['image' => 'agent', 'name' => 'agent-1', 'command' => ['sleep']]);
+        $start = new ContainerStart(image: 'agent', name: 'agent-1', command: ['sleep']);
 
         $hostConfig = ContainerConfigData::fromStart($start->withGroup('1000'))->toArray()['HostConfig'];
 

@@ -65,7 +65,7 @@ final class RecloneMenuExtensionTest extends EngineTestCase
     private function groupKeysOf(RepositoryImportResource $import): array
     {
         $subject = "project:{$import->projectId->get()}";
-        $request = MenuRequest::from(['key' => RecordMenu::KEY, 'subject' => $subject, 'actor' => $this->actor()]);
+        $request = new MenuRequest(RecordMenu::KEY, $subject, $this->actor());
         $menu = $this->app->make(ContextMenuRegistry::class)->open($request)->get();
 
         return array_column($menu->toArray()['groups'], 'key');

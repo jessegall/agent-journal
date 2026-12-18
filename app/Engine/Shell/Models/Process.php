@@ -15,7 +15,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\StopProcessData;
-use App\Engine\Shell\Dto\CreateProcess;
+use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
@@ -108,7 +108,7 @@ final class Process extends RootModel
     /**
      * Creates the process running the command in the run, as the run's actor.
      */
-    public static function create(Actor $actor, DriverRun $run, CreateProcess $data): self
+    public static function create(Actor $actor, DriverRun $run, CreateProcessData $data): self
     {
         $process = new self();
 

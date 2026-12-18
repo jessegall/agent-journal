@@ -7,7 +7,7 @@ namespace App\Engine\Shell\Segments;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Contracts\ShellSegmentReader;
+use App\Engine\Shell\Contracts;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Carbon\CarbonImmutable;
@@ -19,7 +19,7 @@ use Override;
  * Keeps the wrapped segments of each shell tool request and background process in the cache, by the id the journal
  * gave it, with when each started and stopped, and the line each requested command was rewritten to; no database.
  */
-final readonly class ShellSegmentCache implements ShellSegmentReader
+final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
 {
     /**
      * How long a tool call's segments are kept, in seconds.
@@ -240,14 +240,14 @@ final readonly class ShellSegmentCache implements ShellSegmentReader
         $stoppedAt = Option::fromValue($record['stoppedAt'] ?? null);
         $exitCode = Option::fromValue($record['exitCode'] ?? null);
 
-        return ShellSegmentTime::from([
-            'id' => $segmentId,
-            'callId' => $record['callId'],
-            'text' => $record['text'],
-            'startedAt' => $startedAt,
-            'stoppedAt' => $stoppedAt,
-            'exitCode' => $exitCode,
-        ]);
+        return new ShellSegmentTime(
+            $segmentId,
+            $record['callId'],
+            $record['text'],
+            $startedAt,
+            $stoppedAt,
+            $exitCode,
+        );
     }
 
     /**

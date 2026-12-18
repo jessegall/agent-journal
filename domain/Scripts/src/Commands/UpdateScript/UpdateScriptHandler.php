@@ -25,9 +25,13 @@ final readonly class UpdateScriptHandler extends CommandHandler
      * @param  UpdateScriptData  $data
      * @return Generator<int, mixed, mixed, Script>
      */
-    public function handle(UpdateScriptCommand $command, Script $script, Actor $actor, UpdateScriptData $data): Generator
-    {
-        $access = ScriptAccess::from(['seenSource' => $command->baseSource]);
+    public function handle(
+        UpdateScriptCommand $command,
+        Script $script,
+        Actor $actor,
+        UpdateScriptData $data,
+    ): Generator {
+        $access = new ScriptAccess($command->baseSource);
 
         $script->updateWith($actor, $access, $data);
 

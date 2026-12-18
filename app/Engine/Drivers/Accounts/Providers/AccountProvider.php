@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Providers;
 
+use App\Engine\Domains\Concerns\ComparesInstances;
+use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
@@ -26,8 +28,10 @@ use Override;
  * Whose login an account holds: a provider's program, its login file and where its program reads it. Each provider
  * extends it and is stored by its KEY.
  */
-abstract readonly class AccountProvider implements Castable
+abstract readonly class AccountProvider implements Castable, InstanceComparator
 {
+    use ComparesInstances;
+
     /**
      * The file a login's container finds the code the user pastes back in.
      */
@@ -323,5 +327,14 @@ abstract readonly class AccountProvider implements Castable
     public function loginFolder(): string
     {
         return dirname($this->loginFilePathInContainer());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function equals(InstanceComparator $other): bool
+    {
+        return $other instanceof self && $this->key() === $other->key();
     }
 }

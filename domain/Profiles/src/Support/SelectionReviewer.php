@@ -47,17 +47,19 @@ final readonly class SelectionReviewer
 
         $givenFingerprint = $data->preview instanceof Optional ? $fingerprint : $data->preview;
 
-        return SelectionReview::from([
-            'profileId' => $profile->id,
-            'profileName' => $profile->name,
-            'mode' => $data->mode,
-            'expectedVersion' => $data->version,
-            'manifest' => $manifest,
-            'arrangement' => array_map(self::keyOf(...), $data->chosen),
-            'restoreVersion' => $data->restoreVersion,
-            'fingerprint' => $fingerprint,
-            'givenFingerprint' => $givenFingerprint,
-        ]);
+        $arrangement = array_map(self::keyOf(...), $data->chosen);
+
+        return new SelectionReview(
+            profileId: $profile->id,
+            profileName: $profile->name,
+            mode: $data->mode,
+            expectedVersion: $data->version,
+            manifest: $manifest,
+            arrangement: $arrangement,
+            restoreVersion: $data->restoreVersion,
+            fingerprint: $fingerprint,
+            givenFingerprint: $givenFingerprint,
+        );
     }
 
     /**

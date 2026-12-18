@@ -29,8 +29,9 @@ walked once and every rule's facts are kept per file and shared by every worker 
   own tests pass, and it proves itself (a fixture or a test). The suite runs on demand only, `composer test:architecture`,
   never in `composer test`.
 - A fixture keeps its faults: never run a fixer over `tests/Fixtures`.
-- When a new rule first runs on the project, its findings go to the owner, with a document of how each one is fixed,
-  before they are fixed. A finding is fixed at its source, by the rule's own steps, never by loosening the rule.
+- When a new rule first runs on the project, its findings are fixed in the same piece of work, without waiting for the
+  owner; a choice one of them needs is written down (see "Decisions and agreements are written down"). A finding is fixed
+  at its source, by the rule's own steps, never by loosening the rule.
 - Never write a check of the code anywhere else: no script, detector, command or test that reads project files itself.
 
 ## A rule that knows its fix has a tool
@@ -52,7 +53,7 @@ walked once and every rule's facts are kept per file and shared by every worker 
 - The tree is parsed once, through `ParsedTreeCache` on Redis, the same cache the rules read, and never again. A step
   changes nodes in place and marks the file; reusable steps do the hard edits (`MoveClassesStep`, built with its moves). Files are
   printed with the format-preserving printer and written once, after every tool of the run.
-- A tool or step reads, writes, parses, reflects and runs nothing itself (`PureValidatorValidatorTest`); a value the
+- A tool or step reads, writes, parses, reflects and runs nothing itself (`PureValidatorValidator`); a value the
   run gives it, such as a `--list` file, comes through `ArgumentReceiver`. Fixtures are left out of the tree.
 - What a tool cannot fix safely it leaves, and the rule lists it for a hand fix; a case it refuses is fixed by
   extending the tool, never by hand.

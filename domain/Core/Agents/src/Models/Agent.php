@@ -427,7 +427,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      */
     public function runsOn(Account $account): bool
     {
-        return $this->provider()->key() === $account->provider->key();
+        return $this->provider()->equals($account->provider);
     }
 
     /**
@@ -704,7 +704,10 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     #[Scope]
     protected function runningInHostRun(Builder $query, string $runId): void
     {
-        $query->whereHas('nativeOccurrence', static fn (Builder $occurrences): Builder => $occurrences->runningIn($runId));
+        $query->whereHas(
+            'nativeOccurrence',
+            static fn (Builder $occurrences): Builder => $occurrences->runningIn($runId),
+        );
     }
 
     /**

@@ -10,7 +10,7 @@ use Domain\Projects\Enums\StorageType;
 /**
  * Where a project's files lie: a folder on the server or a volume, by its path or name.
  */
-final class CreateProjectStorage extends JournalDto
+final class CreateProjectStorageData extends JournalDto
 {
     public function __construct(
         public readonly StorageType $type,
@@ -18,10 +18,10 @@ final class CreateProjectStorage extends JournalDto
     ) {}
 
     /**
-     * The values of files of the type at the location.
+     * The values of a folder at the location.
      */
-    public static function of(StorageType $type, string $location): self
+    public static function ofFolder(string $location): self
     {
-        return self::from(['type' => $type, 'location' => $location]);
+        return new self(StorageType::Folder, $location);
     }
 }

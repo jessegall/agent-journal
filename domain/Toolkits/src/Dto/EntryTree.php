@@ -38,7 +38,7 @@ final class EntryTree extends JournalDto
             $level = array_diff_key($this->linkedFrom($level), $found);
         }
 
-        return self::from(['entries' => $found]);
+        return new self($found);
     }
 
     /**

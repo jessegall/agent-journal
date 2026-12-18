@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateStorageOperationData;
-use Domain\Projects\Dto\CreateStorageOperation;
+use Domain\Projects\Dto\CreateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Events\StorageOperationAgreed;
@@ -108,7 +108,7 @@ final class StorageOperation extends ChildModel
     /**
      * Made only by its project, for one storage, with the room on its disk it keeps while it runs.
      */
-    public static function create(Project $project, ProjectStorage $storage, CreateStorageOperation $data): self
+    public static function create(Project $project, ProjectStorage $storage, CreateStorageOperationData $data): self
     {
         $operation = new self();
 

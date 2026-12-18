@@ -88,7 +88,7 @@ final class PreparedStartRegistry
     public function get(RunOrigin $origin, string $hookId): Option
     {
         return Option::fromArraysValue($this->starts, $hookId)->filter(
-            static fn (PreparedStart $start): bool => $start->origin->isSameAs($origin),
+            static fn (PreparedStart $start): bool => $start->origin->equals($origin),
         );
     }
 

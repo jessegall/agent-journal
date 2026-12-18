@@ -136,16 +136,9 @@ final class SimpleCommandDraft
         $program = Option::fromValue($this->arguments[0] ?? null);
         $arguments = array_slice($this->arguments, 1);
 
-        $segment = CommandSegment::from([
-            'span' => $span,
-            'assignments' => $this->assignments,
-            'program' => $program,
-            'arguments' => $arguments,
-            'redirects' => $this->redirects,
-            'join' => Join::End,
-        ]);
+        $segment = new CommandSegment($span, $this->assignments, $program, $arguments, $this->redirects, Join::End);
 
-        return SimpleCommandNode::from(['segment' => $segment, 'substitutions' => $substitutions]);
+        return new SimpleCommandNode($segment, $substitutions);
     }
 
     /**

@@ -107,10 +107,7 @@ final readonly class SkillFileSource implements AgentFileSource
                 continue;
             }
 
-            $current[self::pathOf($skill)->relative] = EditedText::from([
-                'text' => self::textOf($skill),
-                'authorId' => $skill->text_actor_id,
-            ]);
+            $current[self::pathOf($skill)->relative] = new EditedText(self::textOf($skill), $skill->text_actor_id);
         }
 
         return $current;

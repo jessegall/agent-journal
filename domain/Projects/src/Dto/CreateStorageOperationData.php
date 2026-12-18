@@ -11,7 +11,7 @@ use Domain\Projects\Enums\StorageOperationType;
  * The kind of work on a storage, such as filling a new volume with a clone, and the room on its disk it keeps while it
  * runs.
  */
-final class CreateStorageOperation extends JournalDto
+final class CreateStorageOperationData extends JournalDto
 {
     public function __construct(
         public readonly StorageOperationType $type,
@@ -23,6 +23,6 @@ final class CreateStorageOperation extends JournalDto
      */
     public static function of(StorageOperationType $type, int $reservedBytes = 0): self
     {
-        return self::from(['type' => $type, 'reservedBytes' => $reservedBytes]);
+        return new self($type, $reservedBytes);
     }
 }

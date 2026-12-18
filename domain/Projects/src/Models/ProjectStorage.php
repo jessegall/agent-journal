@@ -18,7 +18,7 @@ use Domain\Projects\Data\MoveProjectStorageData;
 use Domain\Projects\Data\NameProjectVolumeData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\StorageInspectionData;
-use Domain\Projects\Dto\CreateProjectStorage;
+use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
@@ -107,6 +107,7 @@ final class ProjectStorage extends ChildModel
         'checked_at' => None::class,
         'identity' => None::class,
         'note' => None::class,
+        'volume' => None::class,
     ];
 
     /**
@@ -135,17 +136,11 @@ final class ProjectStorage extends ChildModel
     /**
      * Made only by its project, for files that lie there already. Raises the event for it.
      */
-    public static function create(Project $project, CreateProjectStorage $data): self
+    public static function create(Project $project, CreateProjectStorageData $data): self
     {
-        $storage = new self();
+        $storage = self::startedFor($project);
 
         $storage->fillFromData($data);
-
-        $storage->setProject($project);
-
-        $storage->volume->clear();
-
-        $storage->generation = Str::lower((string) Str::ulid());
 
         $storage->save();
 
@@ -160,17 +155,12 @@ final class ProjectStorage extends ChildModel
      */
     public static function createVolume(Project $project, Installation $installation, NameProjectVolumeData $data): self
     {
-        $storage = new self();
+        $storage = self::startedFor($project);
 
         $storage->fillFromData($data);
 
-        $storage->setProject($project);
-
-        $storage->volume->clear();
-
         $storage->type = StorageType::Volume;
         $storage->id = $storage->newUniqueId();
-        $storage->generation = Str::lower((string) Str::ulid());
         $storage->location = $storage->reservation($installation)->name();
 
         $storage->save();
@@ -189,7 +179,8 @@ final class ProjectStorage extends ChildModel
     {
         $this->fillFromData($data);
 
-        $this->generation = Str::lower((string) Str::ulid());
+        $this->startGeneration();
+
         $this->status = ProjectStorageStatus::NotChecked;
 
         $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at, $this->identity, $this->note);
@@ -545,6 +536,28 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * A storage of the project in its first generation, not saved yet.
+     */
+    private static function startedFor(Project $project): self
+    {
+        $storage = new self();
+
+        $storage->setProject($project);
+
+        $storage->startGeneration();
+
+        return $storage;
+    }
+
+    /**
+     * Gives the storage a new generation, as its files are others than before.
+     */
+    private function startGeneration(): void
+    {
+        $this->generation = Str::lower((string) Str::ulid());
+    }
 
     /**
      * Whether it is ignored.

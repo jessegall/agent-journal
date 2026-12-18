@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Images;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\SourceImage;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Data\ProgramProbeData;
@@ -92,12 +93,7 @@ final readonly class ToolkitProbeRunner
 
         $elapsedMs = (int) $startedAt->diffInMilliseconds(CarbonImmutable::now());
 
-        return ProgramRun::from([
-            'isStarted' => true,
-            'exitCode' => $exitCode,
-            'elapsedMs' => $elapsedMs,
-            'printed' => implode($printed),
-        ]);
+        return new ProgramRun(true, $exitCode, $elapsedMs, Option::fromValue(implode($printed)));
     }
 
     /**
@@ -106,17 +102,18 @@ final readonly class ToolkitProbeRunner
     private static function startOf(AvailableProgram $program, SourceImage $image): ContainerStart
     {
         $id = (string) Str::ulid();
+        $name = 'journal-check-'.Str::lower($id);
 
-        return ContainerStart::from([
-            'image' => $image->digest,
-            'name' => 'journal-check-'.Str::lower($id),
-            'command' => [
+        return new ContainerStart(
+            image: $image->digest,
+            name: $name,
+            command: [
                 self::SCRIPT,
                 $program->name,
                 $program->path,
                 ...$program->arguments,
             ],
-            'limit' => ContainerLimit::of(1.0, 1),
-        ]);
+            limit: ContainerLimit::of(1.0, 1),
+        );
     }
 }

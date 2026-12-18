@@ -9,6 +9,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Projects\Dto\FolderEntry;
 use App\Engine\Projects\Dto\FolderSnapshot;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
 
@@ -72,7 +73,9 @@ final class CheckoutFileOutput extends JournalDto
         $text = trim($this->body);
         $lines = explode("\n", $text);
 
-        return FolderSnapshot::from(['digest' => $lines[0], 'entries' => array_slice($lines, 1)]);
+        $entries = array_map(FolderEntry::fromString(...), array_slice($lines, 1));
+
+        return new FolderSnapshot($entries, $lines[0]);
     }
 
     /**

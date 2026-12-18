@@ -51,7 +51,7 @@ final class DeleteProjectVolume extends StorageJob
         }
 
         foreach ($storage->volume as $volume) {
-            self::container(DockerService::class)->removeVolume(VolumeRemoval::from(['volume' => $volume]));
+            self::container(DockerService::class)->removeVolume(new VolumeRemoval($volume));
         }
 
         return StorageStepResultData::nothing();

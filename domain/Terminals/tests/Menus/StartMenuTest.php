@@ -56,7 +56,11 @@ final class StartMenuTest extends EngineTestCase
         ], array_column($screen->sections, 'type'));
 
         $this->assertSame(MenuRole::Danger, $screen->sections[1]->role);
-        $this->assertSame('/terminal/menus/v1/start?program=claude&notice=not-registered', $screen->refreshAddress->get());
+
+        $this->assertSame(
+            '/terminal/menus/v1/start?program=claude&notice=not-registered',
+            $screen->refreshAddress->get(),
+        );
     }
 
     /**
@@ -64,23 +68,23 @@ final class StartMenuTest extends EngineTestCase
      */
     private function settings(): StartSettings
     {
-        $choices = [TerminalMenuItemData::withoutAddress('program', 'Program', Icon::Terminal)];
-
-        return StartSettings::from([
-            'journalName' => 'Journal',
-            'projectName' => 'Project',
-            'choiceItems' => $choices,
-            'keys' => [
+        return new StartSettings(
+            journalName: 'Journal',
+            projectName: 'Project',
+            choiceItems: [
+                TerminalMenuItemData::withoutAddress('program', 'Program', Icon::Terminal),
+            ],
+            keys: [
                 new GoBack(),
             ],
-            'notices' => [],
-            'values' => [
+            notices: [],
+            values: [
                 'program' => 'claude',
                 'name' => 'Work',
             ],
-            'refreshValues' => [
+            refreshValues: [
                 'program' => 'claude',
             ],
-        ]);
+        );
     }
 }

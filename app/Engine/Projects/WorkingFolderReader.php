@@ -37,7 +37,7 @@ final readonly class WorkingFolderReader
             }
         }
 
-        return WorkingFolder::from(['path' => self::SCRATCH_FOLDER, 'mounts' => []]);
+        return new WorkingFolder(self::SCRATCH_FOLDER, []);
     }
 
     /**

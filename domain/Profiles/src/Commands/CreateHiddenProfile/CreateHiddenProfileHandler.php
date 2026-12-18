@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\Dto\CreateHiddenProfile;
+use Domain\Profiles\Dto\CreateHiddenProfileData;
 use Domain\Profiles\Models\Profile;
 
 #[Handles(CreateHiddenProfileCommand::class)]
@@ -22,7 +22,7 @@ final readonly class CreateHiddenProfileHandler extends CommandHandler
         $hidden = Profile::query()->hiddenAs($command->key)->option();
 
         if ($hidden->isEmpty()) {
-            $hiddenData = CreateHiddenProfile::from(['key' => $command->key, 'profile' => $data]);
+            $hiddenData = new CreateHiddenProfileData($command->key, $data);
 
             return Profile::createHidden($actor, $hiddenData);
         }

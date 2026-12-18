@@ -35,7 +35,7 @@ final class AgentTasksMenuExtensionTest extends EngineTestCase
             effort: 'low',
         );
 
-        $request = MenuRequest::from(['key' => RecordMenu::KEY, 'subject' => "agent:{$agent->id}", 'actor' => $actor]);
+        $request = new MenuRequest(RecordMenu::KEY, "agent:{$agent->id}", $actor);
         $groups = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
         $tasks = array_find($groups, static fn (array $group): bool => $group['key'] === 'tasks');
 

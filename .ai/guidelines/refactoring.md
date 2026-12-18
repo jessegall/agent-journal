@@ -49,7 +49,7 @@ tool never decides anything by matching text.
   decides the scope: a tool never filters by folder and never reads the project root itself.
 - The base parses each file once, commits after each step, checks every changed PHP file still parses and writes
   once at the end. A tool never parses, reads or writes a file, never commits and never runs a process:
-  `RefactorToolsTest` and `PureValidatorValidator` fail on one that does. No tool, step or support class runs PHPStan,
+  `RefactorToolValidator` and `PureValidatorValidator` fail on one that does. No tool, step or support class runs PHPStan,
   node or any other program: what the tree cannot tell is left for a person.
 - A tool that writes code extends `CodeGenerator`: its `key()` names its output, every class it writes carries
   `#[Generated('<key>')]`, and its `writeGenerated` step writes what `generate()` gives and deletes every other file
