@@ -87,12 +87,12 @@ final class Target implements PropertyAttribute
      */
     private function foundTargetOf(Command $command, mixed $id, ActorResolver $actors): Option
     {
-        if (Reflector::matchesType($this->class, Actor::class)) {
-            return $actors->findActor((string) $id);
-        }
-
         if (Reflector::isStrictSubtype($this->class, RootModel::class)) {
             return $this->class::findLocked((string) $id);
+        }
+
+        if (Reflector::matchesType($this->class, Actor::class)) {
+            return $actors->findActor((string) $id);
         }
 
         throw TargetUnresolved::unknownType($command::class, $this->property->name(), $this->class);
@@ -103,12 +103,12 @@ final class Target implements PropertyAttribute
      */
     private function targetOf(Command $command, mixed $id, ActorResolver $actors): object
     {
-        if (Reflector::matchesType($this->class, Actor::class)) {
-            return $actors->actorOf((string) $id);
-        }
-
         if (Reflector::isStrictSubtype($this->class, RootModel::class)) {
             return $this->class::findLockedOrFail((string) $id);
+        }
+
+        if (Reflector::matchesType($this->class, Actor::class)) {
+            return $actors->actorOf((string) $id);
         }
 
         throw TargetUnresolved::unknownType($command::class, $this->property->name(), $this->class);

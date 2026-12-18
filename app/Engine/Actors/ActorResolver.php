@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\RootModel;
-use App\Engine\Options\None;
+use App\Engine\Actors\Contracts\ActorSource;
+use App\Engine\Actors\Contracts\ActorSourceProvider;
+use App\Engine\Domains\DomainObjectResolver;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -19,16 +19,16 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 final readonly class ActorResolver
 {
-    public function __construct(private RecordTypeRegistry $records) {}
+    public function __construct(private DomainObjectResolver $objects, private RecordTypeRegistry $records) {}
 
     /**
      * The actor of the id; refused when no actor has it.
      */
     public function actorOf(string $id): Actor
     {
-        $class = $this->actorRecordClass();
+        $missing = new ModelNotFoundException()->setModel(User::class, [$id]);
 
-        return $this->findActor($id)->getOrThrow(new ModelNotFoundException()->setModel($class, [$id]));
+        return $this->findActor($id)->getOrThrow($missing);
     }
 
     /**
@@ -39,10 +39,15 @@ final readonly class ActorResolver
      */
     public function findActor(string $id): Option
     {
-        $class = $this->actorRecordClass();
-        $record = $class::findById($id)->getOrCall(static fn (): User|null => User::query()->find($id));
+        foreach ($this->sources() as $source) {
+            foreach ($source->find($id) as $actor) {
+                return new Some($actor);
+            }
+        }
 
-        return Option::fromValue($record)->flatMap(self::asActor(...));
+        $user = User::query()->find($id);
+
+        return Option::fromValue($user);
     }
 
     /**
@@ -66,27 +71,23 @@ final readonly class ActorResolver
     }
 
     /**
-     * The record as an actor; none for a record that is no actor.
+     * Every source of actors the enabled domains offer.
      *
-     * @param  object  $record
-     * @return Option<Actor>
+     * @return list<ActorSource>
      */
-    private static function asActor(object $record): Option
+    private function sources(): array
     {
-        if ($record instanceof Actor) {
-            return new Some($record);
-        }
-
-        return None::create();
+        return $this->objects->objectsOf(ActorSourceProvider::class, self::sourcesOf(...));
     }
 
     /**
-     * The class of the actor records a domain offers; refused when none does.
+     * The sources of actors the domain offers.
      *
-     * @return class-string<RootModel>
+     * @param  ActorSourceProvider  $domain
+     * @return list<class-string<ActorSource>>
      */
-    private function actorRecordClass(): string
+    private static function sourcesOf(ActorSourceProvider $domain): array
     {
-        return $this->records->findClassFilling(Actor::class)->getOrThrow(RecordTypeUnknown::for(Actor::class));
+        return $domain->actorSources();
     }
 }

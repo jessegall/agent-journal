@@ -10,7 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Agents\Data\AssignmentData;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Enums\SubagentType;
 
 /**
@@ -32,9 +32,9 @@ final class FamilyLink extends JournalDto
     /**
      * The link of a journal subagent, kept in the subject the parent asked in.
      */
-    public static function journal(AssignmentData $job): self
+    public static function journal(AssignmentReceiptData $receipt): self
     {
-        return new self(SubagentType::Journal, $job->receipt->subject, None::create());
+        return new self(SubagentType::Journal, $receipt->subject, None::create());
     }
 
     /**

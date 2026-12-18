@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
@@ -16,10 +18,11 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Contracts\AwaitingState;
+use App\Engine\States\KnownFrameReader;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitEnded;
@@ -123,26 +126,24 @@ final class WaitingStateTest extends EngineTestCase
     public function test_a_new_turn_ends_the_wait(): void
     {
         $actorId = $this->waitingActor();
-        $agents = $this->domain(AgentsApi::class);
 
-        $this->assertSame(self::TITLE, $agents->waitOf($actorId)->get());
+        $this->assertSame(self::TITLE, $this->waitOf($actorId)->get());
 
         $this->recordEvents();
 
         $this->hookOf($actorId, 'SessionStart');
 
         $this->assertRaised(AgentWaitEnded::class);
-        $this->assertTrue($agents->waitOf($actorId)->isEmpty());
+        $this->assertTrue($this->waitOf($actorId)->isEmpty());
     }
 
     public function test_a_new_turn_on_a_resumed_session_ends_the_wait_too(): void
     {
         $actorId = $this->waitingActor();
-        $agents = $this->domain(AgentsApi::class);
 
         $this->hookOf($actorId, 'SessionResume');
 
-        $this->assertTrue($agents->waitOf($actorId)->isEmpty());
+        $this->assertTrue($this->waitOf($actorId)->isEmpty());
     }
 
     public function test_two_waits_for_one_command_share_one_wait_and_one_end(): void
@@ -177,7 +178,22 @@ final class WaitingStateTest extends EngineTestCase
 
         $this->assertStringContainsString(self::NOTICE, $reply->context->getOrElse(''));
         $this->assertSame(1, $this->waitCountOf($actorId));
-        $this->assertSame(self::BUILD_TITLE, $this->domain(AgentsApi::class)->waitOf($actorId)->get());
+        $this->assertSame(self::BUILD_TITLE, $this->waitOf($actorId)->get());
+    }
+
+    /**
+     * What the actor waits for now.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    private function waitOf(string $actorId): Option
+    {
+        $actor = $this->app->make(ActorResolver::class)->actorOf($actorId);
+
+        return $this->app->make(KnownFrameReader::class)
+            ->findState($actor, AwaitingState::class)
+            ->map(static fn (AwaitingState $wait): string => $wait->title);
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Models\ScratchVolume;
+use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Projects\Data\UnusedVolumeData;
@@ -31,6 +32,7 @@ final readonly class UnusedVolumeFinder
     public function __construct(
         private DockerService $docker,
         private InstallationId $installation,
+        private ScratchVolumeResolver $scratchVolumes,
         private AgentsApi $agents,
         private ActorNameReader $actorNames,
     ) {}
@@ -130,11 +132,10 @@ final readonly class UnusedVolumeFinder
      */
     private function scratchVolumesByName(): array
     {
-        $installation = $this->installation->value();
         $volumes = [];
 
         foreach (ScratchVolume::query()->get() as $scratch) {
-            $volumes[$scratch->reservation($installation)->name()] = $scratch;
+            $volumes[$this->scratchVolumes->reservationOf($scratch->asResource())->name()] = $scratch;
         }
 
         return $volumes;

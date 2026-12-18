@@ -16,6 +16,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Dispatch\Data\DispatchAgentData;
 use Domain\Dispatch\Data\DispatchedAgentData;
+use Domain\Dispatch\Dto\DispatchRequest;
 use Domain\Dispatch\Exceptions\DispatchRefused;
 use Domain\Profiles\ProfilesApi;
 use Domain\Projects\ProjectsApi;
@@ -43,16 +44,13 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $this->profiles->requireJournalDispatch($actor->getKey());
 
-        $modeKey = $data->modeKey();
-        $key = $data->key();
+        $request = DispatchRequest::of($origin, $command->profileId, $data);
+
         $earlierAssignment = $this->agents->previousAssignment(
             $actor->getKey(),
-            $origin,
-            $command->profileId,
-            $data->name,
-            $data->work,
-            $modeKey,
-            $key,
+            $request->subject,
+            $request->requestDigest,
+            $request->inputDigest,
         );
 
         foreach ($earlierAssignment as $earlier) {
@@ -86,12 +84,9 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $childActorId,
             $conversation->inboxId,
             $brief->id,
-            $origin,
-            $command->profileId,
-            $data->name,
-            $data->work,
-            $modeKey,
-            $key,
+            $request->subject,
+            $request->requestDigest,
+            $request->inputDigest,
         );
 
         $checkout = $this->projects->createSubagentCheckout(

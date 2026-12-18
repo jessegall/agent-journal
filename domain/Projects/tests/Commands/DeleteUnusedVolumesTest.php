@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Projects\Models\ScratchVolume;
+use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
@@ -29,7 +29,7 @@ final class DeleteUnusedVolumesTest extends EngineTestCase
         $actor = $this->actor();
         $docker = $this->agentsDocker();
         $left = $this->volumeOfInstallation('journal-left');
-        $scratch = ScratchVolume::of($actor->getKey());
+        $scratch = $this->dispatch(new ReserveScratchVolumeCommand($actor->getKey()));
 
         $docker->volumes = [$left];
 

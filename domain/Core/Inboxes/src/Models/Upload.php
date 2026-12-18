@@ -16,6 +16,7 @@ use App\Http\Enums\FilePreviewType;
 use App\Http\Pages\Contracts\PreviewableFile;
 use App\Http\Support\ShownFileHeaderBuilder;
 use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\Dto\UploadFolder;
 use Domain\Core\Inboxes\Events\UploadAttached;
 use Domain\Core\Inboxes\Events\UploadCreated;
 use Domain\Core\Inboxes\Events\UploadDeleted;
@@ -299,6 +300,18 @@ final class Upload extends ChildModel implements PreviewableFile
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The folder of the name on the uploads disk, made when it is not there yet.
+     */
+    public static function storedFolder(string $name): UploadFolder
+    {
+        $disk = Storage::disk(self::DISK);
+
+        $disk->makeDirectory($name);
+
+        return UploadFolder::from(['name' => $name, 'path' => $disk->path($name)]);
+    }
 
     /**
      * The stored file as a download under its own name.

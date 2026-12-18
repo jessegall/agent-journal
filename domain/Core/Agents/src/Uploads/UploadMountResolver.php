@@ -6,10 +6,10 @@ namespace Domain\Core\Agents\Uploads;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
+use Domain\Core\Inboxes\Dto\UploadFolder;
 use Domain\Core\Inboxes\InboxesApi;
-use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
 use Domain\Core\Inboxes\Resources\UploadResource;
+use Illuminate\Container\Attributes\Config;
 
 /**
  * The folders of uploaded files an agent's container holds, and where it finds one file: the shared folder and the
@@ -19,16 +19,13 @@ final readonly class UploadMountResolver
 {
     public function __construct(
         private InboxesApi $inboxes,
-        private Filesystem $files,
-        #[Config('journal.uploads.root')]
-        private string $root,
         #[Config('journal.uploads.container_root')]
         private string $containerRoot,
     ) {}
 
     /**
-     * The mounts for the folders the agent's files lie in, each made when it is not there yet, as Docker binds only a
-     * folder that exists; every turn of the agent gives the same, so its container stays while its files do.
+     * The mounts for the folders the agent's files lie in; every turn of the agent gives the same, so its container stays
+     * while its files do.
      *
      * @param  Actor  $agent
      * @return list<Mount>
@@ -51,13 +48,11 @@ final readonly class UploadMountResolver
     /**
      * The mount of a folder of the uploads volume at the same place under the container's uploads folder.
      */
-    private function folderMount(string $folder): Mount
+    private function folderMount(UploadFolder $folder): Mount
     {
-        $this->files->ensureDirectoryExists("{$this->root}/{$folder}");
-
         return Mount::from([
-            'source' => "{$this->root}/{$folder}",
-            'target' => "{$this->containerRoot}/{$folder}",
+            'source' => $folder->path,
+            'target' => "{$this->containerRoot}/{$folder->name}",
             'isReadOnly' => false,
         ]);
     }

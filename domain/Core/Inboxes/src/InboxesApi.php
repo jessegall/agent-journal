@@ -12,7 +12,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Pages\Contracts\PreviewableFile;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -40,7 +39,9 @@ use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Dto\MessageWindow;
+use Domain\Core\Inboxes\Dto\UploadFolder;
 use Domain\Core\Inboxes\Dto\WaitingMessage;
+use Domain\Core\Inboxes\Enums\FileFilter;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\InboxMember;
@@ -257,10 +258,10 @@ final readonly class InboxesApi implements DomainApi
      * @param  Actor  $member
      * @param  int  $size
      * @param  string  $words
-     * @param  ListFilter  $filter
+     * @param  FileFilter  $filter
      * @return LengthAwarePaginator<int, Upload>
      */
-    public function uploadPaginator(Actor $member, int $size, string $words, ListFilter $filter): LengthAwarePaginator
+    public function uploadPaginator(Actor $member, int $size, string $words, FileFilter $filter): LengthAwarePaginator
     {
         $inboxes = Inbox::query()->withMember($member);
         $uploads = Upload::queryUnder($inboxes)->containingWords($words);
@@ -298,21 +299,21 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The folders of the uploads volume a member's files lie in: the shared folder, then the folder of each of its
-     * inboxes that holds a file.
+     * The folders a member's files lie in, each made when it is not there yet: the shared folder, then the folder of each
+     * of its inboxes that holds a file.
      *
      * @param  Actor  $member
-     * @return list<string>
+     * @return list<UploadFolder>
      */
     public function uploadFoldersOf(Actor $member): array
     {
         $withUploads = Inbox::query()->withMember($member)->holdingUploads()->get();
         $chatFolders = $withUploads->map(static fn (Inbox $inbox): string => $inbox->uploadFolder());
 
-        return [
+        return array_map(Upload::storedFolder(...), [
             Upload::SHARED_FOLDER,
             ...$chatFolders->values()->all(),
-        ];
+        ]);
     }
 
     /**

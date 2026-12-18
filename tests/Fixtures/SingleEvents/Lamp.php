@@ -104,4 +104,39 @@ final class Lamp extends Model
             $lamp->raise(new LampDimmed());
         }
     }
+
+    public static function createLit(): self
+    {
+        $lamp = new self();
+
+        $lamp->save();
+
+        $lamp->raise(new LampCreated());
+        $lamp->toggle(true);
+
+        return $lamp;
+    }
+
+    public function end(bool $isQuiet): void
+    {
+        $this->dim($isQuiet);
+
+        $this->raise(new LampDimmed());
+    }
+
+    public function change(string $change): void
+    {
+        match ($change) {
+            'toggle' => $this->toggle(false),
+            'dim' => $this->dim(true),
+        };
+    }
+
+    public function dimAgain(self $other): void
+    {
+        $other->dim(true);
+
+        $this->dimAgain($other);
+        $this->dim(false);
+    }
 }

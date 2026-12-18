@@ -227,6 +227,10 @@ readonly isHidden: boolean,
 export type UpdateMessageData = {
 readonly body: string,
 };
+export type UploadFolder = {
+readonly name: string,
+readonly path: string,
+};
 export type UploadResource = {
 readonly id: string,
 readonly inboxId: string,

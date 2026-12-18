@@ -19,22 +19,22 @@ final class VolumeReservation extends JournalDto
         #[Ulid]
         public readonly string $installationId,
         #[Ulid]
-        public readonly string $storageId,
+        public readonly string $volumeId,
         #[Ulid]
         public readonly string $generationId,
         public readonly VolumePurpose $purpose,
     ) {}
 
     /**
-     * The reservation of the volume of one generation of a storage, for its purpose.
+     * The reservation of one generation of a volume, for its purpose, under the id its owner gives the volume.
      */
     public static function of(
         string $installationId,
-        string $storageId,
+        string $volumeId,
         string $generationId,
         VolumePurpose $purpose,
     ): self {
-        return new self($installationId, $storageId, $generationId, $purpose);
+        return new self($installationId, $volumeId, $generationId, $purpose);
     }
 
     /**
@@ -42,7 +42,7 @@ final class VolumeReservation extends JournalDto
      */
     public function name(): string
     {
-        return "journal-{$this->installationId}-{$this->storageId}-{$this->generationId}";
+        return "journal-{$this->installationId}-{$this->volumeId}-{$this->generationId}";
     }
 
     /**
@@ -54,7 +54,7 @@ final class VolumeReservation extends JournalDto
     {
         return [
             VolumeLabel::Installation->value => $this->installationId,
-            VolumeLabel::Storage->value => $this->storageId,
+            VolumeLabel::Storage->value => $this->volumeId,
             VolumeLabel::Generation->value => $this->generationId,
             VolumeLabel::Purpose->value => $this->purpose->value,
         ];

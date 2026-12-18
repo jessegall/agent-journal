@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Projects;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Projects\Models\ScratchVolume;
+use App\Engine\Docker\Dto\VolumeReservation;
+use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
+use App\Engine\Projects\Resources\ScratchVolumeResource;
 use App\Engine\Settings\Contracts\InstallationId;
 
 /**
@@ -16,6 +20,7 @@ final readonly class ScratchVolumeResolver
     public function __construct(
         private DockerService $docker,
         private InstallationId $installation,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -23,15 +28,28 @@ final readonly class ScratchVolumeResolver
      */
     public function volumeOf(string $actorId): string
     {
-        $record = ScratchVolume::of($actorId);
+        $scratch = $this->commands->dispatch(new ReserveScratchVolumeCommand($actorId));
 
-        StorageFormat::assertKnown($record->format);
+        StorageFormat::assertKnown($scratch->format);
 
-        $reservation = $record->reservation($this->installation->value());
+        $reservation = $this->reservationOf($scratch);
         $volume = $this->docker->ensureVolume($reservation);
 
         $reservation->assertMade($volume);
 
         return $volume->name;
+    }
+
+    /**
+     * The name and labels of the scratch volume in the agents' Docker.
+     */
+    public function reservationOf(ScratchVolumeResource $scratch): VolumeReservation
+    {
+        return VolumeReservation::of(
+            $this->installation->value(),
+            $scratch->id,
+            $scratch->generation,
+            VolumePurpose::Scratch,
+        );
     }
 }

@@ -15,7 +15,6 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Exceptions\StateRefused;
 use Illuminate\Container\Container;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * Every state the domains register, by the name each is stored under, with the roots of each actor type and the events
@@ -275,7 +274,7 @@ final class StateTypeRegistry
     }
 
     /**
-     * Whether the actor is of the type: an instance of it, or, for an actor known only by its id, a record of it.
+     * Whether the actor is of the type: an instance of the class, or one the type includes.
      *
      * @param  Actor  $actor
      * @param  class-string<Actor>|class-string<ActorType>  $type  a class of actor, or a type of actor that says whom it includes
@@ -287,11 +286,7 @@ final class StateTypeRegistry
             return Container::getInstance()->make($type)->includes($actor);
         }
 
-        if (Reflector::of($type)->isInstance($actor)) {
-            return true;
-        }
-
-        return Reflector::isStrictSubtype($type, Model::class) && $type::query()->find($actor->getKey()) !== null;
+        return Reflector::of($type)->isInstance($actor);
     }
 
     /**

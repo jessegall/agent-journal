@@ -29,6 +29,7 @@ use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Projects\Commands\DeleteScratchVolume\DeleteScratchVolumeCommand;
+use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
@@ -101,6 +102,7 @@ final class HandlerRegistry
         EndDriverRunCommand::class,
         ComparePublicationCommand::class,
         DeleteScratchVolumeCommand::class,
+        ReserveScratchVolumeCommand::class,
         CreatePublicationVersionCommand::class,
         CreateRemovedTextCommand::class,
         PublishAgentFilesCommand::class,

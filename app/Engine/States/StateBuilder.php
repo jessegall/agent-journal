@@ -27,10 +27,12 @@ final readonly class StateBuilder
     /**
      * Builds the state of this class from its saved values.
      *
-     * @param  class-string<ActorState>  $class
+     * @template TState of ActorState
+     *
+     * @param  class-string<TState>  $class
      * @param  array<string, mixed>  $values
      * @param  string  $actorId
-     * @return ActorState
+     * @return TState
      */
     public function build(string $class, array $values, string $actorId): ActorState
     {
@@ -44,9 +46,11 @@ final readonly class StateBuilder
     /**
      * Builds the state of this class from its saved values for no actor, only to ask it what it does.
      *
-     * @param  class-string<ActorState>  $class
+     * @template TState of ActorState
+     *
+     * @param  class-string<TState>  $class
      * @param  array<string, mixed>  $values
-     * @return ActorState
+     * @return TState
      */
     public function buildWithoutActor(string $class, array $values = []): ActorState
     {

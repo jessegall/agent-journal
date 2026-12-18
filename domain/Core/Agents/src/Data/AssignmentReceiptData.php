@@ -13,8 +13,8 @@ final class AssignmentReceiptData extends JournalData
 {
     /**
      * @param  string  $subject  what the parent was working on when it asked, such as inbox:<id>
-     * @param  string  $requestDigest  the digest of the subject and the key, or the inputs when no key was given
-     * @param  string  $inputDigest  the digest of the target, name, work and mode, so one key names one brief
+     * @param  string  $requestDigest  the digest that recognises the request when it is made again
+     * @param  string  $inputDigest  the digest of what the request asks for, so one key names one piece of work
      */
     public function __construct(
         public readonly string $subject,

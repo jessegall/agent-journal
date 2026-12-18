@@ -12,12 +12,27 @@ use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Projects\StorageFormat;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use Override;
 use Tests\Drivers\SeenDocker;
 
 #[EngineTest(ScratchVolumeResolver::class)]
 final class ScratchVolumeResolverTest extends EngineTestCase
 {
-    private const string ACTOR = '01JACTORAAAAAAAAAAAAAAAAAA';
+    /**
+     * The id of the actor whose containers and volumes the tests make.
+     */
+    private string $actorId;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actorId = $this->newActor()->getKey();
+    }
 
     public function test_the_first_call_makes_the_actor_s_scratch_volume_and_the_second_gives_the_same(): void
     {
@@ -27,8 +42,8 @@ final class ScratchVolumeResolverTest extends EngineTestCase
 
         $store = $this->app->make(ScratchVolumeResolver::class);
 
-        $first = $store->volumeOf(self::ACTOR);
-        $second = $store->volumeOf(self::ACTOR);
+        $first = $store->volumeOf($this->actorId);
+        $second = $store->volumeOf($this->actorId);
 
         $this->assertSame($first, $second);
         $this->assertCount(1, $docker->volumes);
@@ -44,12 +59,12 @@ final class ScratchVolumeResolverTest extends EngineTestCase
 
         $store = $this->app->make(ScratchVolumeResolver::class);
 
-        $store->volumeOf(self::ACTOR);
+        $store->volumeOf($this->actorId);
 
         ScratchVolume::query()->update(['format' => StorageFormat::CURRENT + 1]);
 
         $this->expectExceptionObject(StorageFormatRefused::newer());
 
-        $store->volumeOf(self::ACTOR);
+        $store->volumeOf($this->actorId);
     }
 }

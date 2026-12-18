@@ -1,6 +1,6 @@
 import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, UsageData, DeletionData, PagePanelData, AccountResource, DriverRunResource, AgentPublicationResource } from '../core';
 import { ActorResource } from '../actors';
-import { InboxResource, MessageResource, CreateMessageData } from '../inboxes';
+import { InboxResource, MessageResource } from '../inboxes';
 export type AccountAgentsPage = {
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
@@ -303,10 +303,6 @@ pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
-};
-export type AssignmentData = {
-readonly receipt: AssignmentReceiptData,
-readonly message: CreateMessageData,
 };
 export type AssignmentReceiptData = {
 readonly subject: string,

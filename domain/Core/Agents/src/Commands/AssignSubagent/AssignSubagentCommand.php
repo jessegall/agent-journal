@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\InternalCommand;
-use Domain\Core\Agents\Data\AssignmentData;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 
 /**
@@ -26,6 +26,6 @@ final readonly class AssignSubagentCommand extends Command implements InternalCo
         public string $childActorId,
         public string $inboxId,
         public string $messageId,
-        public AssignmentData $data,
+        public AssignmentReceiptData $data,
     ) {}
 }

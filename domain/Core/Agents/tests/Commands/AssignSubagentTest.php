@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
-use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
-use Domain\Core\Agents\Data\AssignmentData;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Events\SubagentLinked;
@@ -59,26 +55,24 @@ final class AssignSubagentTest extends EngineTestCase
 
     public function test_a_repeated_request_gives_back_the_first_receipt(): void
     {
-        [$parent, $child, $keyedChild] = $this->family();
+        [$parent, $child, $otherChild] = $this->family();
 
         $first = $this->assign($parent, $child, 'Read the routes.');
         $again = $this->assign($parent, $child, 'Read the routes.');
-        $keyed = $this->assign($parent, $keyedChild, 'Read the routes.', Some::create('routes'));
-        $keyedAgain = $this->assign($parent, $keyedChild, 'Read the routes.', Some::create('routes'));
+        $other = $this->assign($parent, $otherChild, 'Read the routes.', request: 'other');
 
         $this->assertSame($first->id, $again->id);
-        $this->assertSame($keyed->id, $keyedAgain->id);
-        $this->assertNotSame($first->id, $keyed->id);
+        $this->assertNotSame($first->id, $other->id);
     }
 
-    public function test_a_key_used_again_for_other_work_is_refused(): void
+    public function test_a_request_made_again_for_other_work_is_refused(): void
     {
         [$parent, $child] = $this->family();
 
-        $this->assign($parent, $child, 'Read the routes.', Some::create('routes'));
+        $this->assign($parent, $child, 'Read the routes.');
 
         $this->assertThrows(
-            fn () => $this->assign($parent, $child, 'Write the tests.', Some::create('routes')),
+            fn () => $this->assign($parent, $child, 'Write the tests.'),
             AgentRefused::class,
         );
     }
@@ -122,20 +116,24 @@ final class AssignSubagentTest extends EngineTestCase
      * @param  AgentResource  $parent
      * @param  AgentResource  $child
      * @param  string  $work
-     * @param  Option<string>  $key
+     * @param  string  $request  what recognises the request when it is made again
      * @return AgentAssignmentResource
      */
     private function assign(
         AgentResource $parent,
         AgentResource $child,
         string $work,
-        Option $key = new None(),
+        string $request = 'routes',
     ): AgentAssignmentResource {
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$this->actor()]);
         $message = $inboxes->createMessage($inbox->id, body: $work);
-        $origin = new RunOrigin('run', $parent->actorId, self::SUBJECT);
-        $data = AssignmentData::forRequest($origin, 'Reviewer', 'Routes', $work, 'read', $key);
+
+        $data = AssignmentReceiptData::from([
+            'subject' => self::SUBJECT,
+            'requestDigest' => hash('sha256', $request),
+            'inputDigest' => hash('sha256', $work),
+        ]);
 
         return $this->dispatch(
             new AssignSubagentCommand($parent->actorId, $child->actorId, $inbox->id, $message->id, $data),

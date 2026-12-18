@@ -27,20 +27,32 @@ use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use LogicException;
+use Override;
 
 #[Tests(DockerProgramLauncher::class)]
 final class DockerProgramLauncherTest extends EngineTestCase
 {
     /**
-     * The actor.
+     * The id of the actor whose containers and volumes the tests make.
      */
-    private const string ACTOR = '01JACTORAAAAAAAAAAAAAAAAAA';
+    private string $actorId;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actorId = $this->newActor()->getKey();
+    }
 
     public function test_an_agents_turns_run_in_one_container_of_its_provider_that_outlives_each_turn(): void
     {
         $docker = $this->dockerMock();
 
-        $start = new ProgramStartOptions(self::ACTOR, 'claude', [
+        $start = new ProgramStartOptions($this->actorId, 'claude', [
             '--print',
             '--model',
             'haiku',
@@ -61,7 +73,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $container = $docker->startedContainers[0];
 
-        $this->assertSame('journal-agent-01jactoraaaaaaaaaaaaaaaaaa', $container->name);
+        $this->assertSame(new AgentContainer($this->actorId)->name(), $container->name);
         $this->assertSame(['sleep', 'infinity'], $container->command);
         $this->assertSame('/projects/scratch', $container->workingFolder);
         $this->assertSame(Mount::DRIVER_STDIO_FOLDER, $container->mounts[0]->target);
@@ -91,7 +103,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $chatFiles = Mount::writable('/srv/journal/uploads/inboxes/01jinbox', '/uploads/inboxes/01jinbox');
 
         $this->app->make(DockerProgramLauncher::class)->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', accountId: None::create(), mounts: [$chatFiles]),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create(), mounts: [$chatFiles]),
         );
 
         $this->assertContains($chatFiles, $docker->startedContainers[0]->mounts);
@@ -103,14 +115,14 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $launcher = $this->app->make(DockerProgramLauncher::class);
 
         $claude = new ProgramStartOptions(
-            self::ACTOR,
+            $this->actorId,
             'claude',
             ['--print'],
             '/projects/atlas',
             accountId: None::create(),
         );
         $codex = new ProgramStartOptions(
-            '01JACTORBBBBBBBBBBBBBBBBBB',
+            $this->newActor()->getKey(),
             'codex',
             ['exec'],
             '/projects/atlas',
@@ -153,7 +165,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $docker = $this->dockerMock();
 
         $this->app->make(DockerProgramLauncher::class)->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/atlas', accountId: None::create()),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/atlas', accountId: None::create()),
         );
 
         $targets = array_map(static fn (Mount $mount): string => $mount->target, $docker->startedContainers[0]->mounts);
@@ -167,10 +179,10 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $launcher = $this->app->make(DockerProgramLauncher::class);
 
         $launcher->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
         );
         $launcher->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/site', accountId: None::create()),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/site', accountId: None::create()),
         );
 
         $this->assertCount(2, $docker->startedContainers);
@@ -223,7 +235,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $docker = $this->dockerMock();
 
         $this->app->make(DockerProgramLauncher::class)->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
         );
 
         $imageId = $docker->heldImages[$docker->builtImages[0]->name()];
@@ -239,7 +251,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         Queue::fake();
 
         $start = new ProgramStartOptions(
-            self::ACTOR,
+            $this->actorId,
             'claude',
             ['--print'],
             '/projects/scratch',
@@ -264,20 +276,20 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $launcher = $this->app->make(DockerProgramLauncher::class);
 
         $launcher->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
         );
 
-        $launcher->stopAgentContainer(self::ACTOR);
+        $launcher->stopAgentContainer($this->actorId);
 
         $this->assertSame(['container-1'], $docker->removedContainers);
-        $this->assertNull($docker->inspectNamed('journal-agent-01jactoraaaaaaaaaaaaaaaaaa'));
+        $this->assertNull($docker->inspectNamed(new AgentContainer($this->actorId)->name()));
     }
 
     public function test_a_terminal_program_runs_in_a_pseudo_terminal_of_a_separate_session(): void
     {
         $docker = $this->dockerMock();
 
-        $start = new ProgramStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', 'claude', [
+        $start = new ProgramStartOptions($this->actorId, 'claude', [
             '--model',
             'haiku',
             'Hello',
@@ -296,10 +308,10 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $launcher = $this->app->make(DockerProgramLauncher::class);
 
         $launcher->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
         );
         $launcher->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/site', accountId: None::create()),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/site', accountId: None::create()),
         );
 
         $first = $this->scratchMountOf($docker->startedContainers[0]);
@@ -317,7 +329,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $docker->startContainer(ContainerStart::from([
             'image' => 'journal-agent-claude',
-            'name' => new AgentContainer(self::ACTOR)->name(),
+            'name' => new AgentContainer($this->actorId)->name(),
             'command' => [
                 'sleep',
                 'infinity',
@@ -327,7 +339,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         File::put("{$shared}/scratch.tar.packing", 'packed');
 
         $this->app->make(DockerProgramLauncher::class)->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
         );
 
         $pack = $docker->execs[0];
@@ -362,7 +374,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         File::put($this->sharedFolder().'/scratch.tar', 'packed');
 
         $this->app->make(DockerProgramLauncher::class)->start(
-            new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
+            new ProgramStartOptions($this->actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
         );
 
         $this->assertSame('journal-scratch-unpack', $docker->execs[0]['start']->command[0]);
@@ -384,7 +396,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
      */
     private function sharedFolder(): string
     {
-        $folder = new AgentContainer(self::ACTOR)->sharedFolderIn(storage_path('framework/testing/driver-stdio'));
+        $folder = new AgentContainer($this->actorId)->sharedFolderIn(storage_path('framework/testing/driver-stdio'));
 
         File::deleteDirectory($folder);
 
@@ -403,7 +415,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $docker->heldImages['journal-image:chosen'] = 'sha256:chosen';
 
         $start = new ProgramStartOptions(
-            self::ACTOR,
+            $this->actorId,
             'claude',
             ['--print'],
             '/projects/scratch',
@@ -423,7 +435,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->dockerMock();
 
         $start = new ProgramStartOptions(
-            self::ACTOR,
+            $this->actorId,
             'claude',
             ['--print'],
             '/projects/scratch',

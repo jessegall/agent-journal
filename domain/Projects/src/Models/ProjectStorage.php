@@ -241,11 +241,11 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
-     * Takes the copy or volume away once its delete work is done. Raises the events for it.
+     * Takes the copy or volume away once its delete work is done. Raises the event for it.
      */
     public function finishDeletion(Project $project): void
     {
-        $this->deleteFor($project);
+        $this->delete();
 
         $this->raise(new ProjectStorageDeleted($project->id, $project->number));
     }

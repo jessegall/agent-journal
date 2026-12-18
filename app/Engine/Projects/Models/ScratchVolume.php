@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Projects\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
-use App\Engine\Docker\Dto\VolumeReservation;
-use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Data\DeleteScratchVolumeData;
 use App\Engine\Projects\Dto\ScratchFolder;
+use App\Engine\Projects\Events\ScratchVolumeCreated;
 use App\Engine\Projects\Events\ScratchVolumeDeleted;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
 use App\Engine\Projects\StorageFormat;
@@ -54,18 +54,19 @@ final class ScratchVolume extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The actor's scratch volume, written down the first time it is first needed.
+     * Creates the scratch volume of the actor.
      */
-    public static function of(string $actorId): self
+    public static function create(Actor $actor): self
     {
-        $volume = self::query()->forActorId($actorId)->firstOrNew();
+        $volume = new self();
 
-        if (! $volume->exists) {
-            $volume->actor_id = $actorId;
-            $volume->generation = Str::lower((string) Str::ulid());
+        $volume->setActor($actor);
 
-            $volume->save();
-        }
+        $volume->generation = Str::lower((string) Str::ulid());
+
+        $volume->save();
+
+        $volume->raise(new ScratchVolumeCreated($volume->actor_id));
 
         return $volume;
     }
@@ -92,14 +93,6 @@ final class ScratchVolume extends RootModel
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The name and labels of the volume in the agents' Docker.
-     */
-    public function reservation(string $installationId): VolumeReservation
-    {
-        return VolumeReservation::of($installationId, $this->id, $this->generation, VolumePurpose::Scratch);
-    }
 
     /**
      * {@inheritDoc}

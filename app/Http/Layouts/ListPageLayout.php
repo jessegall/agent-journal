@@ -885,10 +885,12 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The filter of the enum the request chose, or its first case when none or no known one is chosen.
      *
-     * @param  class-string<ListFilter&BackedEnum>  $type
-     * @return ListFilter&BackedEnum
+     * @template TFilter of ListFilter&BackedEnum
+     *
+     * @param  class-string<TFilter>  $type
+     * @return TFilter
      */
-    private function filterIn(string $type): ListFilter&BackedEnum
+    final protected function filterIn(string $type): ListFilter&BackedEnum
     {
         return $this->layoutRequest->filterValue()
             ->flatMap(static fn (string $value): Option => Option::fromValue($type::tryFrom($value)))

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
@@ -171,7 +172,7 @@ final class UnusedFilesPageTest extends EngineTestCase
         $docker->output = "file\nsome-digest\n2048 notes.txt\n";
 
         $actor = $this->actor();
-        $scratch = ScratchVolume::of($actor->getKey());
+        $scratch = $this->dispatch(new ReserveScratchVolumeCommand($actor->getKey()));
 
         $data = RecordUnusedVolumesData::from([
             'volumes' => [
@@ -200,7 +201,7 @@ final class UnusedFilesPageTest extends EngineTestCase
             ->reloadOnly('deletion', static fn (AssertableInertia $reload) => $reload
                 ->where('deletion.recordId', $scratch->id)));
 
-        $scratch->delete();
+        ScratchVolume::query()->sole()->delete();
 
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->has('results.items', 0));

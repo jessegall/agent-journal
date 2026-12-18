@@ -2324,7 +2324,7 @@ readonly volume: VolumeInspectionData,
 };
 export type VolumeReservation = {
 readonly installationId: string,
-readonly storageId: string,
+readonly volumeId: string,
 readonly generationId: string,
 readonly purpose: VolumePurpose,
 };

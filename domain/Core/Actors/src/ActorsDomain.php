@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Actors;
 
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
+use App\Engine\Actors\Contracts\ActorSourceProvider;
 use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
@@ -24,7 +25,7 @@ use Override;
 /**
  * The Actors domain: who acts.
  */
-final readonly class ActorsDomain implements ActorNameSourceProvider, CoreDomain, ScriptScopeProvider
+final readonly class ActorsDomain implements ActorNameSourceProvider, ActorSourceProvider, CoreDomain, ScriptScopeProvider
 {
     #[Override]
     public function title(): string
@@ -120,6 +121,14 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, CoreDomain
     {
         return [
             ActorsNameSource::class,
+        ];
+    }
+
+    #[Override]
+    public function actorSources(): array
+    {
+        return [
+            ActorsApi::class,
         ];
     }
 

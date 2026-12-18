@@ -9,17 +9,15 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
-use Domain\Core\Agents\Data\AssignmentData;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 
@@ -45,8 +43,12 @@ trait SeedsAssignments
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
         $briefId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
-        $origin = new RunOrigin('run', $parent->getKey(), InboxSubject::of('7'));
-        $data = AssignmentData::forRequest($origin, 'Reviewer', 'Routes', 'Read the routes.', 'read', None::create());
+
+        $data = AssignmentReceiptData::from([
+            'subject' => InboxSubject::of('7'),
+            'requestDigest' => hash('sha256', 'request'),
+            'inputDigest' => hash('sha256', 'Read the routes.'),
+        ]);
 
         $this->dispatch(new AssignSubagentCommand($parent->getKey(), $child->getKey(), $inbox->id, $briefId, $data));
 

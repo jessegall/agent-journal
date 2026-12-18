@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Reflection\Reflector;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Models\ActorFrame;
 
@@ -81,6 +85,28 @@ final readonly class KnownFrameReader
     public function statesOf(Actor $actor): array
     {
         return array_map($this->stateOf(...), $this->framesOf($actor));
+    }
+
+    /**
+     * The state nearest the top of the actor's stack that fills the contract; none when no state there does.
+     *
+     * @template TContract of object
+     *
+     * @param  Actor  $actor
+     * @param  class-string<TContract>  $contract
+     * @return Option<TContract>
+     */
+    public function findState(Actor $actor, string $contract): Option
+    {
+        foreach ($this->framesOf($actor) as $frame) {
+            $class = $this->types->classOf($frame->type);
+
+            if (Reflector::isStrictSubtype($class, $contract)) {
+                return new Some($this->builder->build($class, $frame->data, $frame->actor_id));
+            }
+        }
+
+        return None::create();
     }
 
     /**

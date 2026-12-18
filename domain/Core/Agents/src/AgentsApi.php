@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
@@ -12,9 +11,6 @@ use App\Engine\Drivers\Contracts\AgentNotice;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
-use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\States\KnownFrameReader;
 use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -24,7 +20,7 @@ use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\AgentReaderData;
-use Domain\Core\Agents\Data\AssignmentData;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
@@ -36,7 +32,6 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Optional;
@@ -53,30 +48,9 @@ final readonly class AgentsApi implements DomainApi
 
     public function __construct(
         private CommandBus $commands,
-        private KnownFrameReader $frames,
-        private ActorResolver $actors,
     ) {}
 
     // ----------[ Reads ]----------
-
-    /**
-     * What the actor's newest wait waits for, from the waits on its stack; none while it waits for nothing.
-     *
-     * @param  string  $actorId
-     * @return Option<string>
-     */
-    public function waitOf(string $actorId): Option
-    {
-        $actor = $this->actors->actorOf($actorId);
-
-        foreach ($this->frames->statesOf($actor) as $state) {
-            if ($state instanceof WaitingState) {
-                return new Some($state->title);
-            }
-        }
-
-        return None::create();
-    }
 
     /**
      * Finds the agent with the id, if there is one.
@@ -313,33 +287,27 @@ final readonly class AgentsApi implements DomainApi
     }
 
     /**
-     * The receipt the parent got for the same request before, refused when its key now names other work; none for a
-     * new request.
+     * The receipt of an earlier request of the same parent, refused when its key names other work now; none for a new
+     * request.
      *
      * @param  string  $parentActorId
-     * @param  RunOrigin  $origin  the run the request comes from
-     * @param  string  $target  the profile the work is for
-     * @param  string  $name
-     * @param  string  $work
-     * @param  string  $mode
-     * @param  Option<string>  $key  the key the parent gave the request; none to know it by its values
+     * @param  string  $subject  what the parent was working on when it asked
+     * @param  string  $requestDigest  the digest that recognises the request
+     * @param  string  $inputDigest  the digest of what the request asks for
      * @return Option<AgentAssignmentResource>
      */
     public function previousAssignment(
         string $parentActorId,
-        RunOrigin $origin,
-        string $target,
-        string $name,
-        string $work,
-        string $mode,
-        Option $key = new None(),
+        string $subject,
+        string $requestDigest,
+        string $inputDigest,
     ): Option {
-        $request = AssignmentData::forRequest($origin, $target, $name, $work, $mode, $key);
-        $parent = Agent::query()->forActorId($parentActorId)->option();
-        $receipt = $request->receipt;
+        $receipt = self::receiptOf($subject, $requestDigest, $inputDigest);
 
-        return $parent
-            ->flatMap(static fn (Agent $agent): Option => $agent->firstAssignmentsForRequest($receipt->requestDigest))
+        return Agent::query()
+            ->forActorId($parentActorId)
+            ->option()
+            ->flatMap(static fn (Agent $parent): Option => $parent->firstAssignmentsForRequest($requestDigest))
             ->map(static fn (AgentAssignment $earlier): AgentAssignment => $earlier->recall($receipt))
             ->map(static fn (AgentAssignment $recalled): AgentAssignmentResource => $recalled->asResource());
     }
@@ -352,12 +320,9 @@ final readonly class AgentsApi implements DomainApi
      * @param  string  $childActorId
      * @param  string  $inboxId
      * @param  string  $messageId
-     * @param  RunOrigin  $origin  the run the request comes from
-     * @param  string  $target  the profile the work is for
-     * @param  string  $name
-     * @param  string  $work
-     * @param  string  $mode
-     * @param  Option<string>  $key  the key the parent gave the request; none to know it by its values
+     * @param  string  $subject  what the parent was working on when it asked
+     * @param  string  $requestDigest  the digest that recognises the request
+     * @param  string  $inputDigest  the digest of what the request asks for
      * @return AgentAssignmentResource
      */
     public function assignSubagent(
@@ -365,15 +330,12 @@ final readonly class AgentsApi implements DomainApi
         string $childActorId,
         string $inboxId,
         string $messageId,
-        RunOrigin $origin,
-        string $target,
-        string $name,
-        string $work,
-        string $mode,
-        Option $key = new None(),
+        string $subject,
+        string $requestDigest,
+        string $inputDigest,
     ): AgentAssignmentResource {
-        $data = AssignmentData::forRequest($origin, $target, $name, $work, $mode, $key);
-        $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $data);
+        $receipt = self::receiptOf($subject, $requestDigest, $inputDigest);
+        $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $receipt);
 
         return $this->commands->dispatch($command);
     }
@@ -386,5 +348,20 @@ final readonly class AgentsApi implements DomainApi
         $data = DeleteAgentData::from([]);
 
         $this->commands->dispatch(new DeleteAgentCommand($agentId, $data));
+    }
+
+    /**
+     * The receipt with the values.
+     */
+    private static function receiptOf(
+        string $subject,
+        string $requestDigest,
+        string $inputDigest,
+    ): AssignmentReceiptData {
+        return AssignmentReceiptData::from([
+            'subject' => $subject,
+            'requestDigest' => $requestDigest,
+            'inputDigest' => $inputDigest,
+        ]);
     }
 }

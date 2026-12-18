@@ -7,13 +7,10 @@ namespace App\Engine\Projects;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\VolumeInspection;
-use App\Engine\Docker\Dto\VolumeReservation;
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Projects\Dto\ScratchFolder;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
-use App\Engine\Settings\Contracts\InstallationId;
 
 /**
  * Reads an agent's own folder as Docker holds it now.
@@ -23,7 +20,7 @@ final readonly class ScratchFolderReader
     public function __construct(
         private DockerService $docker,
         private FolderSnapshotReader $snapshots,
-        private InstallationId $installation,
+        private ScratchVolumeResolver $volumes,
     ) {}
 
     /**
@@ -34,12 +31,7 @@ final readonly class ScratchFolderReader
      */
     public function folderOf(ScratchVolumeResource $scratch): Option
     {
-        $reservation = VolumeReservation::of(
-            $this->installation->value(),
-            $scratch->id,
-            $scratch->generation,
-            VolumePurpose::Scratch,
-        );
+        $reservation = $this->volumes->reservationOf($scratch);
 
         return $this->docker->inspectVolume($reservation->name())->map($this->readFolder(...));
     }

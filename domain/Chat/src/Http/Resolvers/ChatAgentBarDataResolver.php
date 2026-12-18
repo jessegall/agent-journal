@@ -13,6 +13,8 @@ use App\Engine\Presence\PresenceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Contracts\AwaitingState;
+use App\Engine\States\KnownFrameReader;
 use App\Http\Data\UsageData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
@@ -42,6 +44,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private DriverRegistry $drivers,
         private PresenceReader $presence,
         private ActorResolver $actors,
+        private KnownFrameReader $frames,
         private ChatAgentReader $chatAgents,
         private InboxesApi $inboxes,
         private AgentsApi $agents,
@@ -182,8 +185,10 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private function waitingForOf(AgentResource $agent, bool $hasUnread): Option
     {
-        foreach ($this->agents->waitOf($agent->actorId) as $title) {
-            return new Some($title);
+        $actor = $this->actors->actorOf($agent->actorId);
+
+        foreach ($this->frames->findState($actor, AwaitingState::class) as $wait) {
+            return new Some($wait->title);
         }
 
         if ($this->isAwaited($agent, $hasUnread)) {
