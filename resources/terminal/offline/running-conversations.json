@@ -17,12 +17,12 @@
                     "key": "{row.key}",
                     "label": "{row.program}",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": "Started {row.started}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

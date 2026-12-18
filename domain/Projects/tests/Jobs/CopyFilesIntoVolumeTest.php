@@ -49,8 +49,8 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
         $this->assertSame('copy', $copy->environment['MODE']);
         $this->assertTrue($copy->mounts[0]->isReadOnly);
         $this->assertSame('compare', $compare->environment['MODE']);
-        $this->assertSame('/projects/atlas', $copy->mounts[0]->source);
-        $this->assertSame($target->location, $copy->mounts[1]->source);
+        $this->assertSame('/projects/atlas', $copy->mounts[0]->source->get());
+        $this->assertSame($target->location, $copy->mounts[1]->source->get());
         $this->assertSame(VolumePurpose::Move, $target->purpose);
         $this->assertSame(ProjectStorageStatus::Ready, $target->status);
         $this->assertSame(StorageType::Folder, $folder->fresh()->type);

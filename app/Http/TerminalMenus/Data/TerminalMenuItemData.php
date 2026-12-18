@@ -25,7 +25,7 @@ final class TerminalMenuItemData extends ListPageItemData
      */
     public static function choosing(string $key, string $label, string $line, MenuAction $action): static
     {
-        return self::of($key, $label, Icon::Terminal, '')->withLine($line)->onSelect($action);
+        return self::withoutAddress($key, $label, Icon::Terminal)->withLine($line)->onSelect($action);
     }
 
     /**

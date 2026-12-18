@@ -1,5 +1,6 @@
 import { ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, UsageData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 import { AddAccountDialogData } from '../agents';
+import { ActorResource } from '../actors';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -55,13 +56,13 @@ export type ProfileListItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type ProfilePanelPageLayout = {
 reader?: RecordReaderData,
@@ -123,6 +124,7 @@ readonly key: string | null,
 readonly textDigest: string | null,
 readonly textActorId: string | null,
 readonly agents: AgentProfileResource[],
+readonly textActor: ActorResource | null,
 };
 export type ProfileShowPage = {
 reader?: RecordReaderData,

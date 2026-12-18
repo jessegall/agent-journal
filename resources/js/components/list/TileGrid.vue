@@ -44,7 +44,7 @@ async function move(event: KeyboardEvent): Promise<void> {
     const current = props.tiles.findIndex((tile) => tile.key === currentKey);
     const next = props.tiles[current + step];
 
-    if (step === 0 || next === undefined) return;
+    if (step === 0 || next === undefined || !next.href) return;
 
     event.preventDefault();
     router.visit(next.href, { preserveScroll: true, preserveState: true });

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\Drivers\HookCall;
+use App\Drivers\Exceptions\HookPayloadInvalid;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
@@ -98,16 +98,16 @@ final readonly class HookPayload
     }
 
     /**
-     * The hook's event, such as PreToolUse.
+     * Whether the hook reports this event.
      */
-    public function eventName(): string
+    public function isEvent(HookType $hookType): bool
     {
-        return $this->line->text(self::EVENT);
+        return $this->line->isTextAt($hookType->value, self::EVENT);
     }
 
     /**
      * The event the journal answers: a session start that resumes the same session is a resume, as the session keeps
-     * everything it was given at its start.
+     * everything it was given at its start. A payload that names no event is refused.
      */
     public function callEvent(): string
     {
@@ -115,7 +115,7 @@ final readonly class HookPayload
             return HookType::SessionResumed->value;
         }
 
-        return $this->eventName();
+        return $this->line->text(self::EVENT)->getOrThrow(HookPayloadInvalid::withoutEvent());
     }
 
     /**
@@ -123,62 +123,77 @@ final readonly class HookPayload
      */
     private function isResume(): bool
     {
-        return $this->eventName() === HookType::SessionStarted->value
-            && $this->line->text(self::SESSION_SOURCE) === self::RESUME_SOURCE;
+        $isResumed = $this->line->isTextAt(self::RESUME_SOURCE, self::SESSION_SOURCE);
+
+        return $this->isEvent(HookType::SessionStarted) && $isResumed;
     }
 
     /**
-     * The identity of the native child the hook is about; empty when it is about none.
+     * The identity of the native child the hook is about; none when it is about none.
+     *
+     * @return Option<string>
      */
-    public function agentId(): string
+    public function agentId(): Option
     {
         return $this->line->text(self::AGENT_ID);
     }
 
     /**
-     * The kind of native child the hook is about; empty when the program does not say.
+     * The kind of native child the hook is about; none when the program does not say.
+     *
+     * @return Option<string>
      */
-    public function agentType(): string
+    public function agentType(): Option
     {
         return $this->line->text(self::AGENT_TYPE);
     }
 
     /**
-     * The program's own session; empty when the program does not say.
+     * The program's own session; none when the program does not say.
+     *
+     * @return Option<string>
      */
-    public function sessionId(): string
+    public function sessionId(): Option
     {
         return $this->line->text(self::SESSION_ID);
     }
 
     /**
-     * The folder the agent is in; empty when the program does not say.
+     * The folder the agent is in; none when the program does not say.
+     *
+     * @return Option<string>
      */
-    public function currentFolder(): string
+    public function currentFolder(): Option
     {
         return $this->line->text(self::CURRENT_FOLDER);
     }
 
     /**
-     * The tool the hook is about; empty when it is about none.
+     * The tool the hook is about; none when it is about none.
+     *
+     * @return Option<string>
      */
-    public function toolName(): string
+    public function toolName(): Option
     {
         return $this->line->text(self::TOOL_NAME);
     }
 
     /**
-     * The command the shell tool was given.
+     * The command the shell tool was given; none when it was given none.
+     *
+     * @return Option<string>
      */
-    public function shellCommand(): string
+    public function shellCommand(): Option
     {
         return $this->line->text(self::TOOL_INPUT, self::COMMAND);
     }
 
     /**
-     * The text the tool was given under the key; empty when the input holds no text there.
+     * The text the tool was given under the key; none when the input holds no text there.
+     *
+     * @return Option<string>
      */
-    public function toolInputText(string $key): string
+    public function toolInputText(string $key): Option
     {
         return $this->line->text(self::TOOL_INPUT, $key);
     }
@@ -206,29 +221,35 @@ final readonly class HookPayload
      */
     public function toolCallId(): Option
     {
-        return HookCall::driverId($this->line->text(self::TOOL_USE_ID));
+        return $this->line->text(self::TOOL_USE_ID);
     }
 
     /**
-     * The tool's response when it is one text.
+     * The tool's response when it is one text; none when it is not.
+     *
+     * @return Option<string>
      */
-    public function responseText(): string
+    public function responseText(): Option
     {
         return $this->line->text(self::TOOL_RESPONSE);
     }
 
     /**
-     * What the tool's response says it printed on standard output.
+     * What the tool's response says it printed on standard output; none when it printed nothing there.
+     *
+     * @return Option<string>
      */
-    public function responseStdout(): string
+    public function responseStdout(): Option
     {
         return $this->line->text(self::TOOL_RESPONSE, self::STDOUT);
     }
 
     /**
-     * What the tool's response says it printed on standard error.
+     * What the tool's response says it printed on standard error; none when it printed nothing there.
+     *
+     * @return Option<string>
      */
-    public function responseStderr(): string
+    public function responseStderr(): Option
     {
         return $this->line->text(self::TOOL_RESPONSE, self::STDERR);
     }
@@ -245,7 +266,12 @@ final readonly class HookPayload
             return new Some($this->responseJson());
         }
 
-        $printed = implode("\n", [$this->responseText(), $this->responseStdout(), $this->responseStderr()]);
+        $texts = [
+            ...$this->responseText(),
+            ...$this->responseStdout(),
+            ...$this->responseStderr(),
+        ];
+        $printed = implode("\n", $texts);
 
         return Option::fromText(trim($printed));
     }

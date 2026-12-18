@@ -29,12 +29,12 @@
                     "key": "go_on",
                     "label": "Go on",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -44,12 +44,12 @@
                     "key": "close",
                     "label": "Close",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

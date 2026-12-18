@@ -55,13 +55,13 @@ export type DocumentListItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type DocumentReaderData = {
 readonly title: string,

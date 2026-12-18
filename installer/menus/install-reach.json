@@ -23,12 +23,12 @@
                     "key": "address",
                     "label": "IP address",
                     "line": "Open it at this server's IP address and port.",
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -41,12 +41,12 @@
                     "key": "proxy",
                     "label": "Reverse proxy",
                     "line": "Your own web server sends your domain to the journal.",
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -59,12 +59,12 @@
                     "key": "served",
                     "label": "Domain with HTTPS",
                     "line": "The journal serves your domain on ports 80 and 443.",
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

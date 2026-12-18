@@ -23,12 +23,12 @@ final class ToolPayload extends JournalDto
     ) {}
 
     /**
-     * The values of the hook call.
+     * The values of the hook call, which a tool hook makes with the tool it names.
      */
     public static function fromHookCall(HookCall $call): self
     {
         $command = (string) $call->shellCommand();
 
-        return new self($call->event, $call->toolName, $command);
+        return new self($call->event, $call->toolName->get(), $command);
     }
 }

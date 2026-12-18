@@ -23,12 +23,12 @@
                     "key": "keep",
                     "label": "Keep mine",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -38,12 +38,12 @@
                     "key": "move",
                     "label": "Get the files",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ]
         },

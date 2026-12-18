@@ -23,12 +23,12 @@
                     "key": "keep",
                     "label": "Keep the journal's",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -38,12 +38,12 @@
                     "key": "move",
                     "label": "Send my files",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ]
         },

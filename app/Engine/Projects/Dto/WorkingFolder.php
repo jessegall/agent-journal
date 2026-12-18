@@ -31,7 +31,7 @@ final class WorkingFolder extends JournalDto
     {
         $mounts = $this->mountsAt($target);
 
-        return array_map(static fn (Mount $mount): Mount => Mount::readOnly($mount->source, $target), $mounts);
+        return array_map(static fn (Mount $mount): Mount => $mount->seenAt($target, true), $mounts);
     }
 
     /**
@@ -48,7 +48,7 @@ final class WorkingFolder extends JournalDto
             $isFolderMount = $mount->target === $this->path;
 
             if ($isFolderMount) {
-                $mounts[] = Mount::writable($mount->source, $target);
+                $mounts[] = $mount->seenAt($target, false);
             }
         }
 

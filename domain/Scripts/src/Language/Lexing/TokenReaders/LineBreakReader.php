@@ -17,7 +17,7 @@ final readonly class LineBreakReader implements TokenReader
     #[Override]
     public function reads(ScriptCursor $cursor): bool
     {
-        return $cursor->peek() === ScriptCursor::NEWLINE;
+        return $cursor->isAt(ScriptCursor::NEWLINE);
     }
 
     #[Override]

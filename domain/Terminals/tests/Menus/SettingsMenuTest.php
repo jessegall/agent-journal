@@ -18,7 +18,7 @@ final class SettingsMenuTest extends EngineTestCase
 {
     public function test_the_screen_lists_its_items_and_sends_the_chosen_values_back(): void
     {
-        $item = TerminalMenuItemData::of('model', 'Model', Icon::Terminal, '');
+        $item = TerminalMenuItemData::withoutAddress('model', 'Model', Icon::Terminal);
         $chosen = ['model' => 'opus'];
 
         $screen = new SettingsMenu('Ada', 'Claude', [$item], $chosen, 'off')->toMenuResponse();

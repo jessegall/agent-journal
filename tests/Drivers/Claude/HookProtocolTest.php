@@ -236,7 +236,7 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertFalse($stop->started);
         $this->assertSame($start->occurrence, $stop->occurrence);
         $this->assertSame($start->session, $stop->session);
-        $this->assertSame($start->name, $stop->name);
+        $this->assertTrue($start->name->isSameAs($stop->name));
     }
 
     public function test_the_recorded_launch_is_a_subagent_tool_and_reports_no_child_itself(): void

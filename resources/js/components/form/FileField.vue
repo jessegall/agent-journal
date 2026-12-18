@@ -10,7 +10,7 @@ import Field from "@components/form/Field.vue";
 defineProps<{
     label: string;
     accepted?: string;
-    hint?: string;
+    hint?: string | null;
     error?: string;
 }>();
 

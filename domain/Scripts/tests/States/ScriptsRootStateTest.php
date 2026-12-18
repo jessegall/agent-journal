@@ -8,6 +8,7 @@ use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
@@ -158,7 +159,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => self::SAMPLE_TASK]));
 
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
         $firstContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context->getOrElse('');
         $nextContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context->getOrElse('');
 
@@ -359,7 +360,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(PlansApi::class)->update($plan->id, UpdatePlanData::from(PlanStatus::Completed));
 
         $done = "Plan {$plan->number} is done.";
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
         $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context->getOrElse('');
 
         $this->assertContains($done, $this->notificationTextsFor($user->getKey()));
@@ -383,7 +384,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             'brief' => 'All of them',
         ])));
 
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
         $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context->getOrElse('');
 
         $authorLine = str_replace([
@@ -495,8 +496,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Third stop', 'source' => $source]));
 
-        $stopCall = new HookCall('Stop', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
-        $newCall = new HookCall('UserPromptSubmit', '', ['prompt' => 'new review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $stopCall = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $newCall = new HookCall('UserPromptSubmit', ['prompt' => 'new review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ListenHookCommand($first->getKey(), $stopCall));
         $this->dispatch(new ListenHookCommand($second->getKey(), $stopCall));
@@ -522,7 +523,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Reviews', 'source' => $source]));
 
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
@@ -542,7 +543,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Count', 'source' => $source]));
 
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
@@ -562,7 +563,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Count', 'source' => $source]));
 
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
@@ -581,12 +582,12 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Counting', 'source' => $counting]));
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Reading', 'source' => $reading]));
 
-        $promptCall = new HookCall('UserPromptSubmit', '', ['prompt' => 'a review please'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $promptCall = new HookCall('UserPromptSubmit', ['prompt' => 'a review please'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ListenHookCommand($agent->getKey(), $promptCall));
         $this->dispatch(new ListenHookCommand($agent->getKey(), $promptCall));
 
-        $startCall = new HookCall('SessionStart', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $startCall = new HookCall('SessionStart', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->assertStringContainsString('reviews=2', $this->dispatch(new ListenHookCommand($agent->getKey(), $startCall))->context->getOrElse(''));
         $this->assertDatabaseHas('script_store_values', ['script_id' => null, 'actor_id' => null, 'name' => 'reviews']);
@@ -622,7 +623,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Refused', 'source' => $source]));
 
-        $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'go'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('UserPromptSubmit', ['prompt' => 'go'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
@@ -637,7 +638,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Nobody', 'source' => $source]));
 
-        $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('UserPromptSubmit', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertNotSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
@@ -652,7 +653,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Local', 'source' => $source]));
 
-        $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('UserPromptSubmit', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
@@ -667,7 +668,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Actor', 'source' => $source]));
 
-        $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('UserPromptSubmit', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
@@ -685,7 +686,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         DB::table('script_revisions')->where('script_id', $old->id)->update(['compiled' => null]);
 
-        $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'go'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('UserPromptSubmit', ['prompt' => 'go'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));

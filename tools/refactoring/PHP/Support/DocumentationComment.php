@@ -54,6 +54,76 @@ final class DocumentationComment
     }
 
     /**
+     * The comment with a @var line of the generic type added, or a comment of that line alone when there is none.
+     *
+     * @param  Option<string>  $comment
+     * @param  string  $type  the generic type's name, such as Option
+     * @param  string  $argument  the type it holds, such as string
+     * @return string
+     */
+    public static function withVar(Option $comment, string $type, string $argument): string
+    {
+        $generic = new GenericTypeNode(new IdentifierTypeNode($type), [
+            new IdentifierTypeNode($argument),
+        ]);
+        $varComment = new Printer()->print(new PhpDocNode([new PhpDocTagNode('@var', new GenericTagValueNode((string) $generic))]));
+        [$tag] = self::parse($varComment)->children;
+
+        if ($comment->isEmpty()) {
+            return $varComment;
+        }
+
+        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $tokens = new TokenIterator(new Lexer($config)->tokenize($comment->get()));
+        $constants = new ConstExprParser($config);
+        $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
+
+        $traverser = new NodeTraverser([new CloningVisitor()]);
+        /** @var PhpDocNode $changed */
+        [$changed] = $traverser->traverse([$original]);
+
+        $changed->children[] = $tag;
+
+        return new Printer()->printFormatPreserving($changed, $original, $tokens);
+    }
+
+    /**
+     * The type the comment's @return line gives, none when it has no such line.
+     */
+    public static function returnTypeOf(string $comment): TypeNode|null
+    {
+        $returns = self::parse($comment)->getReturnTagValues();
+
+        return $returns === [] ? null : $returns[0]->type;
+    }
+
+    /**
+     * The type the comment's @var line gives the variable of that name, none when it has no such line.
+     */
+    public static function varTypeOf(string $comment, string $variable): TypeNode|null
+    {
+        foreach (self::parse($comment)->getVarTagValues() as $tag) {
+            if ($tag->variableName === "\${$variable}") {
+                return $tag->type;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The comment's nodes, read by the doc comment parser.
+     */
+    private static function parse(string $comment): PhpDocNode
+    {
+        $config = new ParserConfig([]);
+        $constants = new ConstExprParser($config);
+        $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
+
+        return new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
+    }
+
+    /**
      * The type each @param tag of the comment gives its parameter, by the parameter's name without its $.
      *
      * @param  string  $comment

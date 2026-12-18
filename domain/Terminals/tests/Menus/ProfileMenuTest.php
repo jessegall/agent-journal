@@ -22,8 +22,8 @@ final class ProfileMenuTest extends EngineTestCase
         $frame = StartMenuTabFrame::from(['line' => 'Journal', 'tabItems' => []]);
 
         $profileItems = [
-            TerminalMenuItemData::of('none', 'None', Icon::Terminal, ''),
-            TerminalMenuItemData::of('reviewer', 'Reviewer', Icon::Terminal, ''),
+            TerminalMenuItemData::withoutAddress('none', 'None', Icon::Terminal),
+            TerminalMenuItemData::withoutAddress('reviewer', 'Reviewer', Icon::Terminal),
         ];
 
         $screen = new ProfileMenu($frame, $profileItems)->toMenuResponse();

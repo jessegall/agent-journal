@@ -120,11 +120,16 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
      */
     private function settingsOf(Agent $host, NativeSubagentData $report): CreateAgentData
     {
-        return CreateAgentData::from([
-            'name' => $report->name,
+        $settings = [
             'driver' => $host->driver::key(),
             'model' => $host->model->key(),
             'effort' => $host->effort->key(),
-        ]);
+        ];
+
+        foreach ($report->name as $name) {
+            $settings['name'] = $name;
+        }
+
+        return CreateAgentData::from($settings);
     }
 }

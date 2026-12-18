@@ -87,7 +87,7 @@ final readonly class StreamJsonEvent
      */
     public function is(StreamJsonEventType $type): bool
     {
-        return $this->line->text(self::TYPE) === $type->value;
+        return $this->line->isTextAt($type->value, self::TYPE);
     }
 
     /**
@@ -104,7 +104,7 @@ final readonly class StreamJsonEvent
      */
     public function isResult(): bool
     {
-        $hasOrigin = Option::fromText($this->line->text(self::ORIGIN, self::ORIGIN_TYPE))->isDefined();
+        $hasOrigin = $this->line->text(self::ORIGIN, self::ORIGIN_TYPE)->isDefined();
 
         return $this->is(StreamJsonEventType::Result) && ! $hasOrigin;
     }
@@ -131,8 +131,8 @@ final readonly class StreamJsonEvent
         $texts = [];
 
         foreach ($this->line->entries(self::MESSAGE, self::CONTENT) as $block) {
-            if ($block->text(self::TYPE) === self::TEXT_BLOCK) {
-                $texts[] = $block->text(self::TEXT);
+            if ($block->isTextAt(self::TEXT_BLOCK, self::TYPE)) {
+                array_push($texts, ...$block->text(self::TEXT));
             }
         }
 
@@ -166,9 +166,11 @@ final readonly class StreamJsonEvent
     }
 
     /**
-     * The text of the turn's result.
+     * The text of the turn's result; none for a result without one.
+     *
+     * @return Option<string>
      */
-    public function resultText(): string
+    public function resultText(): Option
     {
         return $this->line->text(self::RESULT);
     }

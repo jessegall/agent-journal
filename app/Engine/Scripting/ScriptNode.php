@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Scripting;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
@@ -44,9 +45,11 @@ abstract class ScriptNode extends JournalData implements PropertyMorphableData
     abstract public function keyword(): string;
 
     /**
-     * What follows the word, as the flow shows it.
+     * What follows the word, as the flow shows it; none for a statement that shows only its word.
+     *
+     * @return Option<string>
      */
-    abstract public function summary(): string;
+    abstract public function summary(): Option;
 
     /**
      * Runs the statement and gives what it says to the actor or sends to the bus.

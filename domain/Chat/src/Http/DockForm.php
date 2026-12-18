@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http;
 
+use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -32,7 +33,7 @@ final class DockForm
         $url = ReaderActionAddress::withoutRecord(CreateDockItemCommand::class, ['record' => $record]);
         $label = __('chat.dock_form.label');
         $firstChat = $chats[0]->value;
-        $fields = [CreationFieldData::choice('inbox', __('chat.dock_form.chat_label'), $chats, $firstChat)];
+        $fields = [CreationFieldData::choice('inbox', __('chat.dock_form.chat_label'), $chats, Option::fromText($firstChat))];
 
         return CreationFormData::of(self::DIALOG, $label, $fields, $label, $url);
     }

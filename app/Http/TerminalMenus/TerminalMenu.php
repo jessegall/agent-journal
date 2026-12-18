@@ -111,7 +111,7 @@ abstract class TerminalMenu implements Screen
      */
     protected function item(string $key): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($key, $this->text($key), Icon::Terminal, '');
+        return TerminalMenuItemData::withoutAddress($key, $this->text($key), Icon::Terminal);
     }
 
     /**

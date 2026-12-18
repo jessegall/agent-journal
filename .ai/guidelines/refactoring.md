@@ -4,6 +4,22 @@ A rename, a move or any change that repeats across files is made by a tool run t
 by hand, by search and replace, or by a one-off script. A tool works on the syntax tree, so it changes every reference
 and nothing else.
 
+## A tool reads and changes the syntax tree, nothing else
+
+Owner 88498 to 88503: a change of the code is never made with a text script, sed, a Python snippet or a regex, and a
+tool never decides anything by matching text.
+
+- A tool finds what it changes by walking the syntax tree: each node knows its parent, a call resolves to the method it
+  reaches (`CallTargetReader`, `MethodCallIndex`), a type to what it extends and implements (`TypeFamilyIndex`), a
+  value to its declared type (`TreeTypeReader`). A doc comment is read with its parser (`DocumentationComment`), never
+  with a regex.
+- No `preg_match`, `preg_replace`, `str_contains` or other matching on code or names inside a tool, a step or a
+  support class: a name, a type and a call are nodes, compared as nodes.
+- A value is followed through the tree from where it starts: the parameter it fills, the property it is given, the
+  method that returns it and every caller and every method of that method's family, to every place that reads it. A
+  tool that stops where the value goes on is extended to follow it, never finished by hand.
+- What the tree cannot tell, the tool lists for a person with the place where it stopped; it never guesses.
+
 ## Running a tool
 
 - `php tools/refactor <tool> [<tool>...] [--in=<folder>,...]` shows each change as a diff and writes nothing. Read it,

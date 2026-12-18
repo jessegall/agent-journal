@@ -19,7 +19,7 @@ final class TransferMenuTest extends EngineTestCase
 {
     public function test_a_step_with_items_to_choose_offers_enter_and_back(): void
     {
-        $items = [TerminalMenuItemData::of('file', 'a.txt', Icon::Terminal, '')];
+        $items = [TerminalMenuItemData::withoutAddress('file', 'a.txt', Icon::Terminal)];
         $menu = new TransferMenu('Send', 'line', [Menu::list('files', $items)], ['id' => '7'], new Some('/terminal/menus/v1/transfer'));
 
         $screen = $menu->toMenuResponse();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\JsonLine;
+use App\Engine\Options\Option;
 
 /**
  * One JSON-RPC message the Codex app server wrote, read by the questions the run puts to it.
@@ -120,13 +121,15 @@ final readonly class AppServerMessage
      */
     public function isResponseTo(string $id): bool
     {
-        return $this->line->text(self::ID) === $id;
+        return $this->line->isTextAt($id, self::ID);
     }
 
     /**
-     * The id of the thread an answer names.
+     * The id of the thread an answer names; none when it names none.
+     *
+     * @return Option<string>
      */
-    public function threadId(): string
+    public function threadId(): Option
     {
         return $this->line->text(...self::THREAD_ID);
     }
@@ -136,15 +139,19 @@ final readonly class AppServerMessage
      */
     public function isAgentMessage(): bool
     {
-        $isItem = $this->line->text(self::METHOD) === self::ITEM_COMPLETED;
+        $isItem = $this->line->isTextAt(self::ITEM_COMPLETED, self::METHOD);
 
-        return $isItem && $this->line->text(...self::ITEM_TYPE) === __('core.drivers.codex.app_server_message.agent_message');
+        $agentMessage = __('core.drivers.codex.app_server_message.agent_message');
+
+        return $isItem && $this->line->isTextAt($agentMessage, ...self::ITEM_TYPE);
     }
 
     /**
-     * The text of a finished agent message.
+     * The text of a finished agent message; none for a message without words.
+     *
+     * @return Option<string>
      */
-    public function agentText(): string
+    public function agentText(): Option
     {
         return $this->line->text(...self::ITEM_TEXT);
     }
@@ -154,7 +161,7 @@ final readonly class AppServerMessage
      */
     public function isTokenUsage(): bool
     {
-        return $this->line->text(self::METHOD) === self::TOKEN_USAGE_UPDATED;
+        return $this->line->isTextAt(self::TOKEN_USAGE_UPDATED, self::METHOD);
     }
 
     /**
@@ -178,7 +185,7 @@ final readonly class AppServerMessage
      */
     public function isTurnCompleted(): bool
     {
-        return $this->line->text(self::METHOD) === self::TURN_COMPLETED;
+        return $this->line->isTextAt(self::TURN_COMPLETED, self::METHOD);
     }
 
     /**
@@ -186,6 +193,6 @@ final readonly class AppServerMessage
      */
     public function isTurnSuccessful(): bool
     {
-        return $this->line->text(...self::TURN_STATUS) === self::COMPLETED_STATUS;
+        return $this->line->isTextAt(self::COMPLETED_STATUS, ...self::TURN_STATUS);
     }
 }

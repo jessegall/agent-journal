@@ -131,7 +131,7 @@ final class ProgramImage extends RootModel
     {
         $this->assertPublished($change);
 
-        $useKey = $change->useKey->getOrThrow(ProgramImageRefused::missing($change->tag));
+        $useKey = $change->useKey->getOrThrow(ProgramImageRefused::missing($change->tag->get()));
 
         foreach ($this->firstUseOfKey($useKey) as $use) {
             $use->renew($change);
@@ -233,7 +233,7 @@ final class ProgramImage extends RootModel
      */
     public static function record(ImageChange $change): self
     {
-        $current = self::query()->withTag($change->tag)->lockForUpdate()->option();
+        $current = self::query()->withTag($change->tag->get())->lockForUpdate()->option();
         $winner = self::query()->winnerFor($change)->lockForUpdate()->option();
 
         return match ($change->operation) {
@@ -280,7 +280,7 @@ final class ProgramImage extends RootModel
     private function assertPublished(ImageChange $change): void
     {
         if ($this->state->isNot(ProgramImageStatus::Published)) {
-            throw ProgramImageRefused::missing($change->tag);
+            throw ProgramImageRefused::missing($change->tag->get());
         }
     }
 
@@ -310,7 +310,7 @@ final class ProgramImage extends RootModel
         $image = new self();
         $image->fillColumnsFrom($change, 'installation', 'machine', 'platform');
         $image->content_key = $change->key;
-        $image->private_tag = $change->tag;
+        $image->private_tag = $change->tag->get();
         $image->fillColumnsFrom($change, 'generation', 'ownerHash', 'expiresAt');
         $image->state = ProgramImageStatus::Reserved;
 
@@ -330,7 +330,7 @@ final class ProgramImage extends RootModel
      */
     private static function existing(Option $current, ImageChange $change): self
     {
-        return $current->getOrThrow(ProgramImageRefused::missing($change->tag));
+        return $current->getOrThrow(ProgramImageRefused::missing($change->tag->get()));
     }
 
     // ----------[ Scopes ]----------

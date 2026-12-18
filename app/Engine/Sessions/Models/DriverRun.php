@@ -236,7 +236,7 @@ final class DriverRun extends RootModel
             $this->actor_id,
             $this->subject,
             $call->event,
-            $call->toolName,
+            toolName: $call->toolName,
             shell: $call->shellCall,
             detail: $call->toolSummary,
             toolUseId: $call->toolUseId(),

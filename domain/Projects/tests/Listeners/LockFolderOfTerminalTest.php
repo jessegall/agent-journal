@@ -41,7 +41,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
             'holder_name' => $terminal->name(),
         ]);
 
-        $call = new HookCall(HookType::SessionEnded->value, '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(HookType::SessionEnded->value, [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 

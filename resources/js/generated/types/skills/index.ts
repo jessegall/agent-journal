@@ -1,4 +1,5 @@
 import { PageActionData, CreationFormData, Icon, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, PublicationReviewData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { ActorResource } from '../actors';
 export type CreateSkillData = {
 readonly name: string,
 readonly description: string,
@@ -16,13 +17,13 @@ export type SkillListItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type SkillMarkData = {
 readonly html: string,
@@ -74,6 +75,7 @@ readonly folderName: string,
 readonly textDigest: string | null,
 readonly textActorId: string | null,
 readonly readers: SkillReaderResource[],
+readonly textActor: ActorResource | null,
 };
 export type SkillShowPage = {
 reader?: RecordReaderData,

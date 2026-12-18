@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -112,7 +113,7 @@ final class DriverRunStoreTest extends EngineTestCase
      */
     private function recordRead(string $runId, string $event, array $payload): void
     {
-        $call = new HookCall($event, 'Read', $payload, ToolType::Read, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall($event, $payload, ToolType::Read, toolName: new Some('Read'), shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 
 /**
@@ -18,22 +20,43 @@ final readonly class ProjectPathResolver
     private const string PARENT = '..';
 
     /**
-     * @param  string  $projectFolder  the root of the project
-     * @param  string  $currentFolder  the folder the agent is in, which a relative path starts from
+     * The root folder of the machine, which starts a whole path.
      */
-    public function __construct(private string $projectFolder, private string $currentFolder) {}
+    private const string ROOT = '/';
+
+    /**
+     * @param  Option<string>  $projectFolder  the root of the project; none while it is not known
+     * @param  Option<string>  $currentFolder  the folder the agent is in, which a relative path starts from
+     */
+    public function __construct(
+        private Option $projectFolder = new None(),
+        private Option $currentFolder = new None(),
+    ) {}
 
     /**
      * The file's path from the root of the project.
      */
     public function resolve(string $path): string
     {
-        $isWhole = str_starts_with($path, '/');
-        $wholePath = $isWhole ? $path : "{$this->currentFolder}/{$path}";
-        $file = self::plain($wholePath);
-        $root = Str::finish(self::plain($this->projectFolder), '/');
+        $file = self::plain($this->wholePathOf($path));
+        $rootFolder = $this->projectFolder->map(self::plain(...))->getOrElse(self::ROOT);
+        $root = Str::finish($rootFolder, self::ROOT);
 
         return Str::chopStart($file, $root);
+    }
+
+    /**
+     * The path from the root of the machine: a relative one starts in the agent's folder.
+     */
+    private function wholePathOf(string $path): string
+    {
+        $isWhole = str_starts_with($path, self::ROOT);
+
+        if ($isWhole) {
+            return $path;
+        }
+
+        return $this->currentFolder->map(static fn (string $folder): string => "{$folder}/{$path}")->getOrElse($path);
     }
 
     /**

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,10 +16,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PageNoticeData extends JournalData
 {
+    /**
+     * @param  Icon  $icon
+     * @param  string  $title
+     * @param  Option<string>  $text
+     */
     public function __construct(
         public readonly Icon $icon,
         public readonly string $title,
-        public readonly string $text,
+        public readonly Option $text = new None(),
     ) {}
 
     /**
@@ -25,6 +32,14 @@ final class PageNoticeData extends JournalData
      */
     public static function of(Icon $icon, string $title, string $text): self
     {
-        return new self($icon, $title, $text);
+        return self::from(['icon' => $icon, 'title' => $title, 'text' => $text]);
+    }
+
+    /**
+     * The notice with its icon and title and no text under it.
+     */
+    public static function withoutText(Icon $icon, string $title): self
+    {
+        return self::from(['icon' => $icon, 'title' => $title]);
     }
 }

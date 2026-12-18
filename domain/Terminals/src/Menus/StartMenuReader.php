@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\Choose;
@@ -190,33 +191,49 @@ final readonly class StartMenuReader
         $accounts = array_column($this->accountOptionsOf($project, $provider), 'key');
         $models = array_map(static fn (DriverModel $model): string => $model->key(), $provider->models());
         $efforts = array_map(static fn (DriverEffort $effort): string => $effort->key(), $provider->efforts());
+        $folder = new Some($selection->folder);
 
         return StartSelection::from([
             'program' => $provider->key(),
             'account' => self::offeredOrFirst($selection->account, $accounts),
             'model' => self::offeredOrFirst($selection->model, $models),
-            'effort' => in_array($selection->effort, $efforts, true) ? $selection->effort : $provider->defaultEffort()->key(),
+            'effort' => self::offeredOr($selection->effort, $efforts, $provider->defaultEffort()->key()),
             'wake' => $this->deliveryMethodOf($project, $provider, $selection),
             'tabChoices' => $selection->tabChoices,
             'canType' => $selection->canType,
             'skip' => self::skipOf($selection),
             'name' => $selection->name,
-            'folder' => self::offeredOrFirst($selection->folder, self::folderKeysOf($selection->isGitRepository)),
+            'folder' => self::offeredOrFirst($folder, self::folderKeysOf($selection->isGitRepository)),
             'isGitRepository' => $selection->isGitRepository,
         ]);
     }
 
     /**
-     * The provider of the key, or the first provider when no provider has it.
+     * The provider of the program's key, or the first provider when none was chosen or no provider has it.
+     *
+     * @param  Option<string>  $program
+     * @return AccountProvider
      */
-    private function providerOf(string $key): AccountProvider
+    public function providerOf(Option $program): AccountProvider
     {
-        $isOffered = in_array($key, $this->providers->keys(), true);
+        $offered = $program->filter($this->isOfferedProgram(...));
 
-        if ($isOffered) {
-            return $this->providers->of($key);
-        }
+        return $offered->map($this->providers->of(...))->getOrCall($this->firstProvider(...));
+    }
 
+    /**
+     * Whether a provider has the program's key.
+     */
+    private function isOfferedProgram(string $key): bool
+    {
+        return in_array($key, $this->providers->keys(), true);
+    }
+
+    /**
+     * The first provider the journal offers.
+     */
+    private function firstProvider(): AccountProvider
+    {
         return $this->providers->all()[0];
     }
 
@@ -236,7 +253,7 @@ final readonly class StartMenuReader
             'revision' => $this->revisionOf($project, $resolved),
         ];
 
-        foreach ($this->providers->of($resolved->program)->skipFlagWhen($isSkipping) as $skipFlag) {
+        foreach ($this->providerOf($resolved->program)->skipFlagWhen($isSkipping) as $skipFlag) {
             $values['skipFlag'] = $skipFlag;
         }
 
@@ -269,20 +286,32 @@ final readonly class StartMenuReader
      */
     public function choiceItemsOf(Project $project, StartSelection $resolved, string $address, string $screen): array
     {
-        $provider = $this->providers->of($resolved->program);
+        $provider = $this->providerOf($resolved->program);
         $accounts = $this->accountOptionsOf($project, $provider);
-        $account = self::labelOfKey($accounts, $resolved->account);
         $programChoice = new PostChoice($address, $screen, 'program');
         $accountChoice = new PostChoice($address, $screen, 'account');
         $modelChoice = new PostChoice($address, $screen, 'model');
         $effortChoice = new PostChoice($address, $screen, 'effort');
 
-        return [
+        $items = [
             TerminalMenuItemData::choosing('program', __('terminals.menus.start.program'), $provider->label(), $programChoice),
-            TerminalMenuItemData::choosing('account', __('terminals.menus.start.account'), $account, $accountChoice),
-            TerminalMenuItemData::choosing('model', __('terminals.menus.start.model'), $resolved->model, $modelChoice),
-            TerminalMenuItemData::choosing('effort', __('terminals.menus.start.effort'), $resolved->effort, $effortChoice),
         ];
+
+        foreach ($resolved->account as $accountId) {
+            $account = self::labelOfKey($accounts, $accountId);
+
+            $items[] = TerminalMenuItemData::choosing('account', __('terminals.menus.start.account'), $account, $accountChoice);
+        }
+
+        foreach ($resolved->model as $model) {
+            $items[] = TerminalMenuItemData::choosing('model', __('terminals.menus.start.model'), $model, $modelChoice);
+        }
+
+        foreach ($resolved->effort as $effort) {
+            $items[] = TerminalMenuItemData::choosing('effort', __('terminals.menus.start.effort'), $effort, $effortChoice);
+        }
+
+        return $items;
     }
 
     /**
@@ -354,7 +383,7 @@ final readonly class StartMenuReader
      */
     private static function folderOption(string $folder): TerminalMenuItemData
     {
-        $option = TerminalMenuItemData::of($folder, self::folderLabelOf($folder), Icon::Terminal, '');
+        $option = TerminalMenuItemData::withoutAddress($folder, self::folderLabelOf($folder), Icon::Terminal);
 
         return $option->withLine(self::folderLineOf($folder));
     }
@@ -375,8 +404,9 @@ final readonly class StartMenuReader
             'account',
             'model',
         ] as $item) {
-            $given = $selection->values()[$item];
-            $isGone = Option::fromText($given)->isDefined() && $given !== $resolved->values()[$item];
+            $given = Option::fromArraysValue($selection->values(), $item);
+            $kept = Option::fromArraysValue($resolved->values(), $item);
+            $isGone = $given->isDefined() && ! $given->isSameAs($kept);
 
             if ($isGone) {
                 $title = self::goneTitleOf($item);
@@ -399,7 +429,7 @@ final readonly class StartMenuReader
      */
     private function optionsOf(Project $project, StartSelection $resolved, string $item): array
     {
-        $provider = $this->providers->of($resolved->program);
+        $provider = $this->providerOf($resolved->program);
 
         return match ($item) {
             'program' => array_map(self::programOption(...), $this->providers->all()),
@@ -494,7 +524,7 @@ final readonly class StartMenuReader
         $local = Account::query()->localOf($project->actor_id, $provider)->option();
         $keptDeliveryMethod = $local->flatMap(static fn (Account $account): Option => $account->delivery_method);
         $kept = $keptDeliveryMethod->map(static fn (DeliveryMethod $deliveryMethod): string => $deliveryMethod->value);
-        $wake = $selection->wake->orElse($kept)->getOrElse($offered[0]);
+        $wake = $selection->wake->orElse($kept);
 
         return self::offeredOrFirst($wake, $offered);
     }
@@ -528,19 +558,26 @@ final readonly class StartMenuReader
     /**
      * The value when it is among the offered ones, else the first offered one.
      *
-     * @param  string  $value
+     * @param  Option<string>  $value
      * @param  list<string>  $offered
      * @return string
      */
-    private static function offeredOrFirst(string $value, array $offered): string
+    private static function offeredOrFirst(Option $value, array $offered): string
     {
-        $isOffered = in_array($value, $offered, true);
+        return self::offeredOr($value, $offered, $offered[0]);
+    }
 
-        if ($isOffered) {
-            return $value;
-        }
-
-        return $offered[0];
+    /**
+     * The value when it is among the offered ones, else the fallback.
+     *
+     * @param  Option<string>  $value
+     * @param  list<string>  $offered
+     * @param  string  $fallback
+     * @return string
+     */
+    private static function offeredOr(Option $value, array $offered, string $fallback): string
+    {
+        return $value->filter(static fn (string $choice): bool => in_array($choice, $offered, true))->getOrElse($fallback);
     }
 
     /**
@@ -596,7 +633,7 @@ final readonly class StartMenuReader
      */
     private static function programOption(AccountProvider $provider): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($provider->key(), $provider->label(), Icon::Terminal, '');
+        return TerminalMenuItemData::withoutAddress($provider->key(), $provider->label(), Icon::Terminal);
     }
 
     /**
@@ -607,7 +644,7 @@ final readonly class StartMenuReader
      */
     private static function accountOption(array $account): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($account['key'], $account['label'], Icon::Terminal, '');
+        return TerminalMenuItemData::withoutAddress($account['key'], $account['label'], Icon::Terminal);
     }
 
     /**
@@ -615,7 +652,7 @@ final readonly class StartMenuReader
      */
     private static function modelOption(DriverModel $model): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($model->key(), $model->key(), Icon::Terminal, '');
+        return TerminalMenuItemData::withoutAddress($model->key(), $model->key(), Icon::Terminal);
     }
 
     /**
@@ -627,7 +664,7 @@ final readonly class StartMenuReader
      */
     private function skipItemsOf(StartSelection $resolved, string $address): array
     {
-        $canSkip = $this->providers->of($resolved->program)->skipPermissionsFlag()->isDefined();
+        $canSkip = $this->providerOf($resolved->program)->skipPermissionsFlag()->isDefined();
 
         if (! $canSkip) {
             return [];
@@ -654,9 +691,7 @@ final readonly class StartMenuReader
      */
     private static function skipOf(StartSelection $selection): string
     {
-        $skip = $selection->skip->getOrElse(self::SKIP_CHOICES[0]);
-
-        return self::offeredOrFirst($skip, self::SKIP_CHOICES);
+        return self::offeredOrFirst($selection->skip, self::SKIP_CHOICES);
     }
 
     /**
@@ -664,7 +699,7 @@ final readonly class StartMenuReader
      */
     private static function skipOption(string $choice): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($choice, self::skipLabelOf($choice), Icon::Terminal, '');
+        return TerminalMenuItemData::withoutAddress($choice, self::skipLabelOf($choice), Icon::Terminal);
     }
 
     /**
@@ -683,7 +718,7 @@ final readonly class StartMenuReader
      */
     private static function deliveryMethodOption(DeliveryMethod $deliveryMethod): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($deliveryMethod->value, $deliveryMethod->label(), Icon::Terminal, '');
+        return TerminalMenuItemData::withoutAddress($deliveryMethod->value, $deliveryMethod->label(), Icon::Terminal);
     }
 
     /**
@@ -691,7 +726,7 @@ final readonly class StartMenuReader
      */
     private static function effortOption(DriverEffort $effort): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($effort->key(), $effort->key(), Icon::Terminal, '');
+        return TerminalMenuItemData::withoutAddress($effort->key(), $effort->key(), Icon::Terminal);
     }
 
     /**

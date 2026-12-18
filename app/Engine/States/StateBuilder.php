@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectedProperty;
@@ -55,6 +56,13 @@ final readonly class StateBuilder
             $name = $property->name();
 
             $value = $values[$name] ?? null;
+
+            if (self::holdsOption($property)) {
+                $property->writeTo($state, Option::fromText($value));
+
+                continue;
+            }
+
             $isRequired = ! $property->hasDefault();
 
             if ($isRequired && ($value === null || (Option::fromText($value)->isEmpty() && $property->isPublicString()))) {
@@ -80,10 +88,54 @@ final readonly class StateBuilder
         $values = [];
 
         foreach ($this->valuePropertiesOf($state) as $property) {
-            $values[$property->name()] = $property->readFrom($state);
+            $values[$property->name()] = self::storedValueOf($state, $property);
         }
 
         return $values;
+    }
+
+    /**
+     * The value of the property as it is stored: an Option as its value, or null for none or one never set.
+     */
+    private static function storedValueOf(ActorState $state, ReflectedProperty $property): mixed
+    {
+        if (self::holdsOption($property)) {
+            return self::optionIn($state, $property)->getOrElse(null);
+        }
+
+        return $property->readFrom($state);
+    }
+
+    /**
+     * The Option the property holds on the state; none while it was never set.
+     *
+     * @param  ActorState  $state
+     * @param  ReflectedProperty  $property
+     * @return Option<mixed>
+     */
+    private static function optionIn(ActorState $state, ReflectedProperty $property): Option
+    {
+        if ($property->isInitializedOn($state)) {
+            return $property->readFrom($state);
+        }
+
+        return new None();
+    }
+
+    /**
+     * Whether the property is declared as an Option, which is none when no value is given.
+     */
+    private static function holdsOption(ReflectedProperty $property): bool
+    {
+        return $property->namedType()->filter(self::isOptionType(...))->isDefined();
+    }
+
+    /**
+     * Whether the type is an Option.
+     */
+    private static function isOptionType(string $type): bool
+    {
+        return is_a($type, Option::class, true);
     }
 
     /**

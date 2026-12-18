@@ -46,12 +46,12 @@
                     "key": "keep_cache",
                     "label": "Complete and keep build cache",
                     "line": "Each update installs faster.",
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -64,12 +64,12 @@
                     "key": "clear_cache",
                     "label": "Complete and clear build cache",
                     "line": "Frees disk space; the next update takes longer.",
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use Override;
@@ -34,9 +36,9 @@ final class MissingStatementNode extends ScriptNode
      * {@inheritDoc}
      */
     #[Override]
-    public function summary(): string
+    public function summary(): Option
     {
-        return '';
+        return new None();
     }
 
     /**

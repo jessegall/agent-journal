@@ -72,7 +72,6 @@ final readonly class InstallStepRenderer
             'provider' => $provider->digest,
             'steps' => array_map(self::keyedSource(...), $sources),
             'exports' => $work->exports,
-            'path' => '',
         ]);
 
         $image = $this->builder->assembledImage(

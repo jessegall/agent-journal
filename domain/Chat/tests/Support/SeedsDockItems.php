@@ -133,7 +133,7 @@ trait SeedsDockItems
      */
     protected function runShellCommand(string $runId, ShellCall $call): Process
     {
-        $hookCall = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: new Some($call));
+        $hookCall = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($call));
 
         $request = $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
 

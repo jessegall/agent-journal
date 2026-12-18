@@ -46,7 +46,7 @@ final class ExistingInstallMenu extends InstallChoiceMenu
     protected function notices(): array
     {
         return [
-            Menu::notice(PageNoticeData::of(Icon::Terminal, '{state.existing_notice}', ''), MenuRole::Warning),
+            Menu::notice(PageNoticeData::withoutText(Icon::Terminal, '{state.existing_notice}'), MenuRole::Warning),
         ];
     }
 

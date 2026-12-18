@@ -62,10 +62,10 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
 
         return new HookCall(
             $hook->callEvent(),
-            $toolName,
             $payload,
             $this->toolTypeOf($toolName),
             $this->targetFilesOf($hook, $projectFolder),
+            $toolName,
             $this->shellCallOf($hook),
             $this->detailOf($hook),
         );
@@ -94,19 +94,19 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     public function nativeSubagentOf(array $payload): Option
     {
         $hook = HookPayload::fromArray($payload);
-        $event = HookType::tryFrom($hook->eventName());
-        $isChildEvent = $event !== null && $event->isOneOf(HookType::SubagentStarted, HookType::SubagentStopped);
-        $isKnown = $isChildEvent && Option::fromText($hook->agentId())->isDefined() && Option::fromText($hook->sessionId())->isDefined();
+        $isStart = $hook->isEvent(HookType::SubagentStarted);
+        $isChildEvent = $isStart || $hook->isEvent(HookType::SubagentStopped);
+        $isKnown = $isChildEvent && $hook->agentId()->isDefined() && $hook->sessionId()->isDefined();
 
         if (! $isKnown) {
             return None::create();
         }
 
         $sighting = [
-            'occurrence' => $hook->agentId(),
+            'occurrence' => $hook->agentId()->get(),
+            'session' => $hook->sessionId()->get(),
+            'started' => $isStart,
             'name' => $hook->agentType(),
-            'session' => $hook->sessionId(),
-            'started' => $event->is(HookType::SubagentStarted),
         ];
 
         return Some::create(NativeSubagentSighting::from($sighting));
@@ -123,7 +123,8 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     private function targetFilesOf(HookPayload $hook, Option $projectFolder = new None()): array
     {
         $currentFolder = $hook->currentFolder();
-        $paths = new ProjectPathResolver($projectFolder->getOrElse($currentFolder), $currentFolder);
+        $root = $projectFolder->orElse($currentFolder);
+        $paths = new ProjectPathResolver($root, $currentFolder);
 
         return array_map($paths->resolve(...), $this->targetPathsOf($hook));
     }
@@ -141,9 +142,13 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             return [];
         }
 
-        $paths = array_map($hook->toolInputText(...), $this->detailKeysOf($hook->toolName()));
+        $paths = [];
 
-        return array_values(array_filter($paths));
+        foreach ($this->detailKeysOf($hook->toolName()) as $key) {
+            array_push($paths, ...$hook->toolInputText($key));
+        }
+
+        return $paths;
     }
 
     /**
@@ -155,7 +160,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     private function detailOf(HookPayload $hook): Option
     {
         foreach ($this->detailKeysOf($hook->toolName()) as $key) {
-            $detail = Option::fromValue($hook->toolInputText($key))->filterNot($this->isBlank(...));
+            $detail = $hook->toolInputText($key)->filterNot($this->isBlank(...));
 
             if ($detail->isDefined()) {
                 return $detail;
@@ -169,10 +174,25 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * The inputs of the tool that may say what a call does, in the order they are tried; none for a tool this program
      * names no key for.
      *
+     * @param  Option<string>  $toolName
+     * @return list<string>
+     */
+    private function detailKeysOf(Option $toolName = new None()): array
+    {
+        foreach ($toolName as $name) {
+            return $this->detailKeysNamed($name);
+        }
+
+        return [];
+    }
+
+    /**
+     * The inputs of the named tool that may say what a call does, in the order they are tried.
+     *
      * @param  string  $toolName
      * @return list<string>
      */
-    private function detailKeysOf(string $toolName): array
+    private function detailKeysNamed(string $toolName): array
     {
         if (JournalTool::isNamed($toolName)) {
             return self::JOURNAL_DETAIL_KEYS;
@@ -196,9 +216,21 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * What the tool does: one of the journal's own tools, or what this program says of its own.
+     * What the tool does: one of the journal's own tools, or what this program says of its own; another for a call about
+     * no tool.
+     *
+     * @param  Option<string>  $toolName
+     * @return ToolType
      */
-    private function toolTypeOf(string $toolName): ToolType
+    private function toolTypeOf(Option $toolName = new None()): ToolType
+    {
+        return $toolName->map($this->toolTypeNamed(...))->getOrElse(ToolType::Other);
+    }
+
+    /**
+     * What the named tool does: one of the journal's own tools, or what this program says of its own.
+     */
+    private function toolTypeNamed(string $toolName): ToolType
     {
         if (JournalTool::isNamed($toolName)) {
             return ToolType::Journal;
@@ -300,9 +332,12 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * What the shell tool printed, as this provider reports its tool response.
+     * What the shell tool printed, as this provider reports its tool response; none when it printed nothing.
+     *
+     * @param  HookPayload  $hook
+     * @return Option<string>
      */
-    abstract protected function outputOf(HookPayload $hook): string;
+    abstract protected function outputOf(HookPayload $hook): Option;
 
     /**
      * Gives the shell call the payload holds, or none when the provider's tools name the tool no shell.
@@ -316,8 +351,12 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             return None::create();
         }
 
-        $output = Option::fromText($this->outputOf($hook));
+        $output = $this->outputOf($hook);
 
-        return new Some(new ShellCall($hook->shellCommand(), $output, $hook->toolCallId()));
+        foreach ($hook->shellCommand() as $command) {
+            return new Some(new ShellCall($command, $output, $hook->toolCallId()));
+        }
+
+        return None::create();
     }
 }

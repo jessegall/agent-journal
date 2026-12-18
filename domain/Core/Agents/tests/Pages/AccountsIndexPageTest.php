@@ -72,7 +72,7 @@ final class AccountsIndexPageTest extends EngineTestCase
 
         $command = new CreateDriverRunCommand($agentActor->getKey(), 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, DriverRunType::Turn, workingFolder: None::create());
         $runId = $this->dispatch($command)->id;
-        $call = new HookCall('PreToolUse', '', ['journal_context_percent' => 64], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', ['journal_context_percent' => 64], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 

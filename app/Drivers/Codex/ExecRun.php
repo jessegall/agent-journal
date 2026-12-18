@@ -9,7 +9,6 @@ use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -92,9 +91,7 @@ final class ExecRun extends OneShotRun
             $event = ExecEvent::fromText($text);
 
             if ($event->isThreadStarted()) {
-                $threadId = $event->threadId();
-
-                $this->sessionId = Some::create($threadId);
+                $this->sessionId = $event->threadId();
             }
 
             if ($event->isAgentMessage()) {
@@ -108,7 +105,7 @@ final class ExecRun extends OneShotRun
             }
 
             if ($event->isTurnFailed()) {
-                $this->deliver(DriverOutputType::TurnFailed, Option::fromText($event->failureMessage()));
+                $this->deliver(DriverOutputType::TurnFailed, $event->failureMessage());
             }
 
             if ($event->isTurnEnd()) {
@@ -124,7 +121,7 @@ final class ExecRun extends OneShotRun
      */
     private function deliverMessage(ExecEvent $event): void
     {
-        $this->lastText = Option::fromText($event->agentText());
+        $this->lastText = $event->agentText();
 
         $this->deliver(DriverOutputType::Text, $this->lastText);
     }

@@ -12,7 +12,7 @@ use Domain\Core\Agents\Models\Agent;
 
 /**
  * What a new chat in a folder starts with as the journal command last showed it: the program, the account, the model
- * and the effort by their keys, each empty when none was chosen yet, and the choices with nothing chosen left out.
+ * and the effort by their keys, each none when none was chosen yet, and the choices with nothing chosen left out.
  */
 final class StartSelection extends JournalDto
 {
@@ -22,10 +22,6 @@ final class StartSelection extends JournalDto
     private const string TAB_PREFIX = 'tab-';
 
     /**
-     * @param  string  $program
-     * @param  string  $account
-     * @param  string  $model
-     * @param  string  $effort
      * @param  array<string, string>  $tabChoices
      * @param  bool  $canType  whether the terminal can type a waiting message into its program
      * @param  string  $folder  here to work in this folder, copy to work in a separate git worktree of it
@@ -34,12 +30,12 @@ final class StartSelection extends JournalDto
      * @param  Option<string>  $skip  on when the program starts without asking permission for each tool, off when it
      *                                asks; none when none was chosen
      * @param  Option<string>  $name  what the chat is called; none when the journal command names it
+     * @param  Option<string>  $program  the key of the program; none when none was chosen
+     * @param  Option<string>  $account  the id of the account; none when none was chosen
+     * @param  Option<string>  $model  the key of the model; none when none was chosen
+     * @param  Option<string>  $effort  the key of the effort; none when none was chosen
      */
     public function __construct(
-        public readonly string $program,
-        public readonly string $account,
-        public readonly string $model,
-        public readonly string $effort,
         public readonly array $tabChoices = [],
         public readonly bool $canType = true,
         public readonly string $folder = 'here',
@@ -47,6 +43,10 @@ final class StartSelection extends JournalDto
         public readonly Option $wake = new None(),
         public readonly Option $skip = new None(),
         public readonly Option $name = new None(),
+        public readonly Option $program = new None(),
+        public readonly Option $account = new None(),
+        public readonly Option $model = new None(),
+        public readonly Option $effort = new None(),
     ) {}
 
     /**
@@ -99,13 +99,25 @@ final class StartSelection extends JournalDto
      */
     public function values(): array
     {
-        $values = [
-            'program' => $this->program,
-            'account' => $this->account,
-            'model' => $this->model,
-            'effort' => $this->effort,
-            'folder' => $this->folder,
-        ];
+        $values = [];
+
+        foreach ($this->program as $program) {
+            $values['program'] = $program;
+        }
+
+        foreach ($this->account as $account) {
+            $values['account'] = $account;
+        }
+
+        foreach ($this->model as $model) {
+            $values['model'] = $model;
+        }
+
+        foreach ($this->effort as $effort) {
+            $values['effort'] = $effort;
+        }
+
+        $values['folder'] = $this->folder;
 
         foreach ($this->wake as $wake) {
             $values['wake'] = $wake;
@@ -131,9 +143,13 @@ final class StartSelection extends JournalDto
     }
 
     /**
-     * The choices with one of them changed by its name.
+     * The choices with one of them changed by its name; a value of none leaves that choice unmade.
+     *
+     * @param  string  $name
+     * @param  string|Option<string>  $value
+     * @return self
      */
-    public function with(string $name, string $value): self
+    public function with(string $name, string|Option $value): self
     {
         return self::from([
             'program' => $this->program,

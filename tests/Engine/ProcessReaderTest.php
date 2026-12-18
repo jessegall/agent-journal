@@ -92,7 +92,7 @@ final class ProcessReaderTest extends TestDomainTestCase
     private function listen(string $runId, string $event, ShellCall $call): string
     {
         $payload = ['tool_use_id' => $call->toolCallId];
-        $hookCall = new HookCall($event, 'Bash', $payload, ToolType::Shell, shellCall: new Some($call), toolSummary: None::create());
+        $hookCall = new HookCall($event, $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($call), toolSummary: None::create());
 
         return $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()))->id;
     }

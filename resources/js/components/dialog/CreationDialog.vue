@@ -91,7 +91,7 @@ function startValueOf(field: CreationFieldData): CreationValue {
     if (field.type === "choices") return [...field.chosen];
     if (field.type === "files") return [];
 
-    return field.type === "entries" ? field.entries.map((entry) => ({ ...entry })) : field.value;
+    return field.type === "entries" ? field.entries.map((entry) => ({ ...entry })) : (field.value ?? "");
 }
 
 function optionsOf(field: CreationFieldData): CreationFieldData["options"] {

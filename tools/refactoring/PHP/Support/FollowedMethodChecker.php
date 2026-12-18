@@ -54,7 +54,7 @@ final readonly class FollowedMethodChecker
     public function assertFollowed(TreeMethod $method): void
     {
         if (! self::isFollowed($method)) {
-            throw BlankDefaultLeft::because('a public method of a class that may be extended, or one called on objects the tool cannot follow');
+            throw BlankDefaultLeft::because('a method of a class that may be extended, which a subclass may override');
         }
 
         $this->assertOwnSignature($method);
@@ -67,14 +67,12 @@ final readonly class FollowedMethodChecker
     }
 
     /**
-     * Whether every call of the method names it with its class or on $this: a private method, or a static method or the
-     * constructor of a class nothing extends.
+     * Whether the call index can tie every call of the method: a private method, or any method of a class nothing
+     * extends, whose calls on objects the index ties by the object's type or notes as calls it cannot follow.
      */
     public static function isFollowed(TreeMethod $method): bool
     {
-        $isMadeOrStatic = $method->method->isStatic() || $method->isConstructor();
-
-        return $method->method->isPrivate() || (self::isFinal($method->class) && $isMadeOrStatic);
+        return $method->method->isPrivate() || self::isFinal($method->class);
     }
 
     /**

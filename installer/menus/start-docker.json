@@ -27,12 +27,12 @@
                     "key": "start",
                     "label": "Start Docker",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -42,12 +42,12 @@
                     "key": "close",
                     "label": "Not now",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

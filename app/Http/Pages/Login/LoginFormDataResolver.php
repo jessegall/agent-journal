@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Login;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
@@ -32,8 +34,8 @@ final readonly class LoginFormDataResolver implements PageResolver
     public function resolve(): LoginFormData
     {
         $isLocal = $this->app->isLocal();
-        $email = $isLocal ? $this->localEmail : '';
-        $password = $isLocal ? $this->localPassword : '';
+        $email = $isLocal ? new Some($this->localEmail) : new None();
+        $password = $isLocal ? new Some($this->localPassword) : new None();
 
         return LoginFormData::from(['email' => $email, 'password' => $password, 'shouldRemember' => true]);
     }

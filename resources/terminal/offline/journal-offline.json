@@ -13,7 +13,7 @@
             "notice": {
                 "icon": "term",
                 "title": "We could not reach your journal.",
-                "text": ""
+                "text": null
             },
             "role": "danger"
         },
@@ -29,23 +29,23 @@
                     "key": "retry",
                     "label": "Try again",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "key": "quit",
                     "label": "Quit",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

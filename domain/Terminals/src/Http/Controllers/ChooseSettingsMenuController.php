@@ -19,6 +19,7 @@ use Domain\Terminals\Exceptions\StartChoiceRefused;
 use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Menus\StartMenuReader;
+use Illuminate\Support\Arr;
 
 /**
  * Takes a choice on a running conversation's settings: an item opens its list, and an option of a list is kept for the
@@ -115,17 +116,31 @@ final readonly class ChooseSettingsMenuController
      */
     private function keep(Agent $agent, StartSelection $chosen): void
     {
-        $isNewAccount = $chosen->account !== $agent->account_id && $chosen->account !== 'local';
+        $values = Arr::only($chosen->values(), [
+            'model',
+            'effort',
+        ]);
+        $newAccount = $chosen->account->filter(self::isAccountSwitch($agent, ?));
 
-        if ($isNewAccount) {
-            $switch = SwitchAgentAccountData::from(['model' => $chosen->model, 'effort' => $chosen->effort]);
+        foreach ($newAccount as $accountId) {
+            $switch = SwitchAgentAccountData::from($values);
 
-            $this->agents->switchAccount($agent->id, $chosen->account, $switch);
-        } else {
-            $update = UpdateAgentData::from(['model' => $chosen->model, 'effort' => $chosen->effort]);
+            $this->agents->switchAccount($agent->id, $accountId, $switch);
 
-            $this->agents->update($agent->id, $update);
+            return;
         }
+
+        $update = UpdateAgentData::from($values);
+
+        $this->agents->update($agent->id, $update);
+    }
+
+    /**
+     * Whether the chosen account moves the agent to another account than its own, which the local account never does.
+     */
+    private static function isAccountSwitch(Agent $agent, string $accountId): bool
+    {
+        return $accountId !== $agent->account_id && $accountId !== 'local';
     }
 
     /**

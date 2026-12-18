@@ -98,14 +98,14 @@ final class ProfileAccessData extends JournalData
         }
 
         $isJournalTool = $call->toolType->is(ToolType::Journal);
-        $isJournalDispatch = $isJournalTool && JournalTool::nameOf($call->toolName) === self::DISPATCH_TOOL;
+        $journalToolName = $call->toolName->filter(static fn (): bool => $isJournalTool)->map(JournalTool::nameOf(...));
 
-        if ($isJournalDispatch) {
+        if ($journalToolName->isSameAs(new Some(self::DISPATCH_TOOL))) {
             return $this->dispatchRefusal(false);
         }
 
-        if ($call->toolType->is(ToolType::Journal)) {
-            return $this->refusalOfJournalTool(JournalTool::nameOf($call->toolName));
+        foreach ($journalToolName as $name) {
+            return $this->refusalOfJournalTool($name);
         }
 
         return $this->refusalOfTool($call->toolType)->orElse($this->refusalOfFiles($call->targetFiles));

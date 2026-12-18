@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLo
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -107,7 +108,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
 
         $failure = __('core.engine.drivers.accounts.jobs.watch_login.code_refused');
 
-        $commands->dispatch(new FinishAccountLoginCommand($login->id, false, $failure));
+        $commands->dispatch(new FinishAccountLoginCommand($login->id, false, Option::fromText($failure)));
     }
 
     /**
@@ -125,7 +126,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         $failure = $this->failureOf($output, $isRunning);
         $accountName = $nameSource->flatMap($login->provider->accountNameIn(...));
 
-        $commands->dispatch(new FinishAccountLoginCommand($login->id, $written->isDefined(), $failure, $accountName));
+        $commands->dispatch(new FinishAccountLoginCommand($login->id, $written->isDefined(), Option::fromText($failure), $accountName));
     }
 
     /**

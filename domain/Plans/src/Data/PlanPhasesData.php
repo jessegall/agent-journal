@@ -125,7 +125,7 @@ final class PlanPhasesData extends JournalData
      */
     private static function addTaskFormOf(Phase $phase, array $options): CreationFormData
     {
-        $field = CreationFieldData::choice('task', __('plans.phase.add_task_form.task'), $options, '');
+        $field = CreationFieldData::choice('task', __('plans.phase.add_task_form.task'), $options);
         $address = ReaderActionAddress::of(AddPhaseTaskCommand::class, $phase->plan_id, ['phase' => $phase->id]);
         $title = __('plans.phase.add_task_form.title', ['title' => $phase->title]);
 

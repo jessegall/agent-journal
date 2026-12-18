@@ -56,7 +56,7 @@ final class NotesPanelPage extends ChatPanelPageLayout
 
     public static function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::File, 'No notes yet', 'Each note shows here.');
+        return PageNoticeData::of(Icon::File, 'No notes yet', 'Each note shows here.');
     }
 
     public static function panelComponent(): PageComponentData

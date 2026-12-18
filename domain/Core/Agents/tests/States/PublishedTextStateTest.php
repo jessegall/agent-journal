@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\StateTest;
@@ -30,7 +31,7 @@ final class PublishedTextStateTest extends EngineTestCase
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
         $start = $this->dispatch(new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)));
-        $tool = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $tool = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
         $next = $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
 
         $this->assertStringNotContainsString($journalText, $start->context->getOrElse(''));

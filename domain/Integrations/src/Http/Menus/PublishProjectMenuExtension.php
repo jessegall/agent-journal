@@ -84,9 +84,9 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
         $name = Str::slug($project->name);
 
         $fields = [
-            CreationFieldData::choice('account', __('integrations.publish_form.account_label'), $accountOptions, $accounts[0]->id),
-            CreationFieldData::text('name', __('integrations.publish_form.name_label'), $name, $name),
-            CreationFieldData::choice('visibility', __('integrations.publish_form.visibility_label'), $visibilityOptions, RepositoryVisibility::Private->value),
+            CreationFieldData::choice('account', __('integrations.publish_form.account_label'), $accountOptions, Option::fromText($accounts[0]->id)),
+            CreationFieldData::text('name', __('integrations.publish_form.name_label'), $name, Option::fromText($name)),
+            CreationFieldData::choice('visibility', __('integrations.publish_form.visibility_label'), $visibilityOptions, Option::fromText(RepositoryVisibility::Private->value)),
         ];
 
         return CreationFormData::of(self::DIALOG, $label, $fields, __('integrations.publish_form.submit_label'), $url);

@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Illuminate\Support\Carbon;
@@ -44,6 +45,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
      * @param  Option<string>  $textDigest
      * @param  Option<string>  $textActorId
      * @param  Collection<int, AgentProfileResource>  $agents
+     * @param  Option<ActorResource>  $textActor
      */
     public function __construct(
         #[Ulid]
@@ -68,6 +70,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly Option $textActorId = new None(),
         #[DataCollectionOf(AgentProfileResource::class)]
         public readonly Collection $agents = new Collection(),
+        public readonly Option $textActor = new None(),
     ) {}
 
     /**

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -25,8 +27,10 @@ final class ClosingWordsState extends ActorState
 {
     /**
      * The closing words written in this turn, so a stop repeated in one turn writes them once.
+     *
+     * @var Option<string>
      */
-    public string $writtenWords = '';
+    public Option $writtenWords;
 
     /**
      * Starts a new turn, which may close with the same words.
@@ -37,7 +41,7 @@ final class ClosingWordsState extends ActorState
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
     {
-        $this->writtenWords = '';
+        $this->writtenWords = new None();
 
         return [];
     }
@@ -54,7 +58,7 @@ final class ClosingWordsState extends ActorState
         $words = trim((string) $call->closingWords());
 
         $isEmpty = Option::fromText($words)->isEmpty();
-        $isRepeated = $words === $this->writtenWords;
+        $isRepeated = $this->writtenWords->select($words)->isDefined();
         $isNothingNew = $isEmpty || $isRepeated;
 
         if ($isNothingNew) {
@@ -62,7 +66,7 @@ final class ClosingWordsState extends ActorState
         }
 
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
-            $this->writtenWords = $words;
+            $this->writtenWords = new Some($words);
 
             yield new CreateTerminalMessageCommand($this->actorId, $chat->inbox_id, CreateMessageData::from(['body' => $words]), [], isClosingWords: true);
         }

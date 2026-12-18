@@ -7,6 +7,7 @@ namespace Tests\Http;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Events\HookCalled;
@@ -72,7 +73,7 @@ final class HookControllerTest extends EngineTestCase
             ->assertOk()
             ->assertExactJson(['exitCode' => 0]);
 
-        $this->assertRaised(HookCalled::class, fn (HookCalled $call) => $call->event === 'PreToolUse' && $call->toolName === 'Bash');
+        $this->assertRaised(HookCalled::class, fn (HookCalled $call) => $call->event === 'PreToolUse' && $call->toolName->isSameAs(new Some('Bash')));
     }
 
     public function test_a_shell_command_of_each_provider_is_kept_with_its_output(): void

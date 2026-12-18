@@ -17,7 +17,7 @@ final readonly class CommentReader implements TokenReader
     #[Override]
     public function reads(ScriptCursor $cursor): bool
     {
-        return $cursor->peek() === '#' && $cursor->isAtLineStart();
+        return $cursor->isAt('#') && $cursor->isAtLineStart();
     }
 
     #[Override]

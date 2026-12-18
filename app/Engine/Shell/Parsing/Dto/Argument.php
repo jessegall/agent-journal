@@ -33,7 +33,7 @@ final class Argument extends JournalDto
     {
         $span = new SourceSpan(0, 0);
 
-        $value = ArgumentValue::of(ArgumentValueType::Literal, $span, $text);
+        $value = ArgumentValue::of(ArgumentValueType::Literal, $span, Option::fromText($text));
 
         return new self($span, [$value]);
     }
@@ -74,19 +74,30 @@ final class Argument extends JournalDto
      */
     public static function literalOf(array $values): Option
     {
+        return self::literalPiecesOf($values)->map(static fn (array $pieces): string => implode($pieces));
+    }
+
+    /**
+     * The pieces of text the values stand for together, in order, or none when one is only known when the line runs.
+     *
+     * @param  list<ArgumentValue>  $values
+     * @return Option<list<string>>
+     */
+    public static function literalPiecesOf(array $values): Option
+    {
         $pieces = [];
 
         foreach ($values as $value) {
-            $literal = $value->literal();
+            $valuePieces = $value->literalPieces();
 
-            if ($literal->isEmpty()) {
+            if ($valuePieces->isEmpty()) {
                 return None::create();
             }
 
-            $pieces[] = $literal->get();
+            array_push($pieces, ...$valuePieces->get());
         }
 
-        return new Some(implode($pieces));
+        return new Some($pieces);
     }
 
     /**

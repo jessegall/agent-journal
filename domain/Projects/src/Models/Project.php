@@ -275,9 +275,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         foreach ($data->inspections as $inspection) {
             $storage = $storages->get($inspection->storageId);
 
-            if ($storage !== null) {
-                $storage->recordInspection($this, $inspection);
-            }
+            $storage?->recordInspection($this, $inspection);
         }
     }
 
@@ -611,15 +609,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         DiskSpace $space,
         ReserveVolumeData $data,
     ): StorageOperation {
-        $operation = $this->startVolumeWork(
+        return $this->startVolumeWork(
             $installation,
             $space,
             $data->neededBytes,
             StorageOperationType::Restore,
             VolumePurpose::Repository,
         );
-
-        return $operation;
     }
 
     /**
@@ -642,9 +638,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             }
         }
 
-        $operation = $this->createOperation($storage, CreateStorageOperation::of(StorageOperationType::Unlink));
-
-        return $operation;
+        return $this->createOperation($storage, CreateStorageOperation::of(StorageOperationType::Unlink));
     }
 
     /**

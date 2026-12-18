@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
@@ -118,7 +119,7 @@ final class MemoryMarksStateTest extends EngineTestCase
      */
     private function hook(Actor $agent, string $event, array $payload = []): HookResponse
     {
-        $call = new HookCall($event, 'Bash', $payload, ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall($event, $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }

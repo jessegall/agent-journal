@@ -254,7 +254,7 @@ final class SeenDocker implements DockerService
     #[Override]
     public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed
     {
-        $sources = array_column($start->mounts, 'source');
+        $sources = self::sourcesOf($start->mounts);
 
         if (array_intersect($sources, $this->missingSources) !== []) {
             throw new RequestException(new Response(new Psr7\Response(400, body: self::MISSING_SOURCE)));
@@ -610,6 +610,25 @@ final class SeenDocker implements DockerService
     }
 
     /**
+     * The sources of the mounts that have one; a tmpfs has none.
+     *
+     * @param  list<Mount>  $mounts
+     * @return list<string>
+     */
+    private static function sourcesOf(array $mounts): array
+    {
+        $sources = [];
+
+        foreach ($mounts as $mount) {
+            if ($mount->source->isDefined()) {
+                $sources[] = $mount->source->get();
+            }
+        }
+
+        return $sources;
+    }
+
+    /**
      * A mount as Docker reports it: a volume by its name, a bind by its source.
      *
      * @param  Mount  $mount
@@ -621,7 +640,7 @@ final class SeenDocker implements DockerService
 
         return [
             'Type' => $mount->type->value,
-            $sourceKey => $mount->source,
+            $sourceKey => $mount->source->getOrElse(null),
             'Destination' => $mount->target,
             'RW' => ! $mount->isReadOnly,
         ];

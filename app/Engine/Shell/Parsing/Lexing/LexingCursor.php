@@ -135,9 +135,9 @@ final class LexingCursor extends SourceCursor
         $depth = 0;
 
         do {
-            $depth += match ($this->peek()) {
-                $opening => 1,
-                $closing => -1,
+            $depth += match (true) {
+                $this->isAt($opening) => 1,
+                $this->isAt($closing) => -1,
                 default => 0,
             };
 
@@ -151,7 +151,7 @@ final class LexingCursor extends SourceCursor
      */
     public function skipToClosing(string $closing, bool $hasEscapes, int $start, string $reason): void
     {
-        while ($this->peek() !== $closing) {
+        while (! $this->isAt($closing)) {
             $count = $this->isEscape($hasEscapes) ? 2 : 1;
 
             $this->advanceOrRefuse($count, $start, $reason);
@@ -163,7 +163,7 @@ final class LexingCursor extends SourceCursor
      */
     private function isEscape(bool $hasEscapes): bool
     {
-        return $hasEscapes && $this->peek() === '\\';
+        return $hasEscapes && $this->isAt('\\');
     }
 
     /**
@@ -183,7 +183,7 @@ final class LexingCursor extends SourceCursor
      */
     public function isAtBoundary(): bool
     {
-        return $this->isAtEnd() || str_contains(self::BOUNDARIES, $this->peek());
+        return $this->isAtEnd() || $this->isAtOneOf(self::BOUNDARIES);
     }
 
     /**
@@ -445,6 +445,6 @@ final class LexingCursor extends SourceCursor
      */
     private function isAtBlank(): bool
     {
-        return ! $this->isAtEnd() && str_contains(self::BLANKS, $this->peek());
+        return $this->isAtOneOf(self::BLANKS);
     }
 }

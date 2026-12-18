@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
@@ -107,9 +108,9 @@ abstract class StoreNode extends ScriptNode
      * {@inheritDoc}
      */
     #[Override]
-    public function summary(): string
+    public function summary(): Option
     {
-        return $this->nameInScript();
+        return new Some($this->nameInScript());
     }
 
     /**

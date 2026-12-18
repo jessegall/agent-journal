@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
 use App\Engine\Sessions\Models\DriverRun;
@@ -68,7 +69,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
 
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
         $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
         $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
@@ -105,7 +106,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
-        $call = new HookCall('UserPromptSubmit', '', ['prompt' => __('agents.states.held_notices.wake')], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('UserPromptSubmit', ['prompt' => __('agents.states.held_notices.wake')], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
         $this->assertStringContainsString($message->body, $context);
@@ -140,7 +141,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
-        $call = new HookCall('UserPromptSubmit', '', ['prompt' => __('agents.states.held_notices.wake')], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('UserPromptSubmit', ['prompt' => __('agents.states.held_notices.wake')], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $context = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse(''));
         $again = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse(''));
@@ -182,7 +183,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $inboxes->readMessages($chat->inbox_id, [$message->id]));
 
-        $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'Go on.'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('UserPromptSubmit', ['prompt' => 'Go on.'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
         $this->assertStringNotContainsString($message->body, $context);
@@ -191,7 +192,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     public function test_a_terminal_agent_is_given_the_journals_text_when_its_session_starts(): void
     {
         $run = $this->startedChat();
-        $call = new HookCall('SessionStart', '', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('SessionStart', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
@@ -209,8 +210,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new InstallAgentPublication($run->actorId, 1), 'handle']);
 
-        $sessionCall = new HookCall('SessionStart', '', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
-        $toolCall = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $sessionCall = new HookCall('SessionStart', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $toolCall = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ListenHookCommand($run->actorId, $sessionCall));
 

@@ -1,4 +1,5 @@
 import { PageActionData, ReaderStateData, PageActionSetData, Icon, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageLinkData, StagedFile, RecordReaderData, CreationFormData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ActorResource } from '../actors';
 import { ProfileResource } from '../profiles';
 export type AddableToolkitsData = {
 readonly title: string,
@@ -224,13 +225,13 @@ export type ImageListItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type ImageRepairData = {
 readonly retry: PageActionData,
@@ -613,13 +614,13 @@ block?: ImageBlockData,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type ToolkitEntryReaderData = {
 readonly title: string,
@@ -741,6 +742,7 @@ readonly draftAt: string | null,
 readonly lastProvider: string | null,
 readonly retiredAt: string | null,
 readonly choices: ToolkitChoiceResource[],
+readonly draftActor: ActorResource | null,
 readonly latestChoice: ToolkitChoiceResource | null,
 readonly profile: ProfileResource | null,
 };

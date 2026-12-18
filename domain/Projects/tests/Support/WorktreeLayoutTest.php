@@ -18,7 +18,7 @@ final class WorktreeLayoutTest extends EngineTestCase
         [$worktree, $common] = WorktreeLayout::mountsOf('journal-project-1', 'journal-copy-2', 's2', false);
         $configured = MountConfigData::fromMount($common)->toArray();
 
-        $this->assertEquals(new Mount('journal-copy-2', '/projects/worktrees/s2', false), $worktree);
+        $this->assertEquals(Mount::writable('journal-copy-2', '/projects/worktrees/s2'), $worktree);
 
         $this->assertSame([
             'journal-project-1',
@@ -35,6 +35,6 @@ final class WorktreeLayoutTest extends EngineTestCase
     {
         [, $common] = WorktreeLayout::mountsOf('/projects/atlas', 'journal-copy-2', 's2', true);
 
-        $this->assertEquals(new Mount('/projects/atlas/.git', WorktreeLayout::COMMON_FOLDER, true), $common);
+        $this->assertEquals(Mount::readOnly('/projects/atlas/.git', WorktreeLayout::COMMON_FOLDER), $common);
     }
 }

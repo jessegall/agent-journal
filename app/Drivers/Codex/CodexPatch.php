@@ -36,14 +36,20 @@ final readonly class CodexPatch
      */
     private const string MOVE_HEADER = '*** Move to: ';
 
-    private function __construct(private string $text) {}
+    /**
+     * @param  list<string>  $lines  the lines of the patch; none for a tool given no patch
+     */
+    private function __construct(private array $lines) {}
 
     /**
      * The patch the tool of the hook was given.
      */
     public static function of(HookPayload $hook): self
     {
-        return new self($hook->toolInputText(self::INPUT));
+        $patch = $hook->toolInputText(self::INPUT);
+        $lines = $patch->map(static fn (string $text): array => explode("\n", $text))->getOrElse([]);
+
+        return new self($lines);
     }
 
     /**
@@ -85,7 +91,7 @@ final readonly class CodexPatch
     {
         $segments = [];
 
-        foreach (explode("\n", $this->text) as $line) {
+        foreach ($this->lines as $line) {
             $header = self::headerOf($line);
 
             foreach ($header as [$type, $path]) {

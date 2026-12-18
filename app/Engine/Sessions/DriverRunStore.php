@@ -356,7 +356,9 @@ final readonly class DriverRunStore implements ResourceStore
 
         foreach ($run as $found) {
             foreach ($call->toolUseId->filter(static fn (): bool => $isFinish) as $driverCallId) {
-                return $found->requestIdOf($call->toolName, $driverCallId);
+                foreach ($call->toolName as $toolName) {
+                    return $found->requestIdOf($toolName, $driverCallId);
+                }
             }
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\FetchMenu;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -53,7 +54,7 @@ final readonly class ProfileMenuReader
         $address = $this->tabs->startAddressOf($withoutProfile);
         $start = new FetchMenu($address, MenuTarget::First);
 
-        return TerminalMenuItemData::of(self::NO_PROFILE, __('terminals.menus.profile.none'), Icon::IdCard, '')->onSelect($start);
+        return TerminalMenuItemData::withoutAddress(self::NO_PROFILE, __('terminals.menus.profile.none'), Icon::IdCard)->onSelect($start);
     }
 
     /**
@@ -63,7 +64,7 @@ final readonly class ProfileMenuReader
     {
         $address = $this->tabs->startAddressOf(self::chosen($profile, $selection));
         $start = new FetchMenu($address, MenuTarget::First);
-        $option = TerminalMenuItemData::of($profile->id, $profile->name, Icon::IdCard, '')->onSelect($start);
+        $option = TerminalMenuItemData::withoutAddress($profile->id, $profile->name, Icon::IdCard)->onSelect($start);
         $isCurrent = $selection->tabChoice(ProfileMenu::KEY)->select($profile->id)->isDefined();
 
         if ($isCurrent) {
@@ -79,8 +80,8 @@ final readonly class ProfileMenuReader
     private static function chosen(Profile $profile, StartSelection $selection): StartSelection
     {
         $program = $profile->program->key();
-        $isSameProgram = $selection->program === $program;
-        $account = $isSameProgram ? $selection->account : '';
+        $isSameProgram = $selection->program->select($program)->isDefined();
+        $account = $isSameProgram ? $selection->account : new None();
 
         return $selection
             ->with('program', $program)

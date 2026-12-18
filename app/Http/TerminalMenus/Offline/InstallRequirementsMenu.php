@@ -64,7 +64,7 @@ final class InstallRequirementsMenu extends TerminalMenu
      */
     private static function requirementOf(string $name, string $label): ListPageItemData
     {
-        return ListPageItemData::of($name, $label, Icon::Terminal, '')
+        return ListPageItemData::withoutAddress($name, $label, Icon::Terminal)
             ->withLine("{state.found_{$name}}")
             ->withMarkOnly("{state.state_{$name}}");
     }

@@ -13,7 +13,7 @@
             "notice": {
                 "icon": "term",
                 "title": "The journal ended this chat, for example because its agent was deleted.",
-                "text": ""
+                "text": null
             },
             "role": "danger"
         },
@@ -29,12 +29,12 @@
                     "key": "reconnect",
                     "label": "Reconnect",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -44,12 +44,12 @@
                     "key": "without_journal",
                     "label": "Go on without the journal",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

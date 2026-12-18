@@ -8,6 +8,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Carbon;
@@ -41,6 +42,7 @@ final class TerminalChatResource extends JournalResource
      * @param  Option<string>  $continueSecretDigest
      * @param  Option<string>  $continueMachine
      * @param  Option<string>  $continueUntil
+     * @param  Option<ActorResource>  $agentActor
      * @param  Option<DriverRunResource>  $driverRun
      * @param  Option<InboxResource>  $inbox
      * @param  Option<ProjectResource>  $project
@@ -69,6 +71,7 @@ final class TerminalChatResource extends JournalResource
         public readonly Option $continueSecretDigest = new None(),
         public readonly Option $continueMachine = new None(),
         public readonly Option $continueUntil = new None(),
+        public readonly Option $agentActor = new None(),
         public readonly Option $driverRun = new None(),
         public readonly Option $inbox = new None(),
         public readonly Option $project = new None(),

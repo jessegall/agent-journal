@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
@@ -66,7 +67,7 @@ final class RecordToolRefusalTest extends EngineTestCase
      */
     private function request(string $runId, string $toolName): string
     {
-        $call = new HookCall('PreToolUse', $toolName, [], ToolType::Journal, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Journal, toolName: new Some($toolName), shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->id;
     }

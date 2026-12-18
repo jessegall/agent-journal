@@ -49,7 +49,7 @@ final readonly class ConnectionMenuReader
      */
     private function connectionItemsOf(Project $project): array
     {
-        $folder = TerminalMenuItemData::of('folder', __('terminals.menus.connection.folder'), Icon::Terminal, '');
+        $folder = TerminalMenuItemData::withoutAddress('folder', __('terminals.menus.connection.folder'), Icon::Terminal);
         $programItems = array_map(self::programItemOf(...), $this->providers->all());
 
         foreach ($this->projects->connectionOf($project->id)->folder as $location) {
@@ -68,7 +68,7 @@ final readonly class ConnectionMenuReader
     private static function programItemOf(AccountProvider $provider): TerminalMenuItemData
     {
         $isHeld = Account::query()->heldFor($provider)->exists();
-        $programItem = TerminalMenuItemData::of("program-{$provider->key()}", $provider->label(), Icon::Terminal, '');
+        $programItem = TerminalMenuItemData::withoutAddress("program-{$provider->key()}", $provider->label(), Icon::Terminal);
 
         if ($isHeld) {
             return $programItem->withLine(__('terminals.menus.connection.signed_in'));
@@ -85,6 +85,6 @@ final readonly class ConnectionMenuReader
         $address = url((string) $option->href);
         $page = new OpenPage($address);
 
-        return TerminalMenuItemData::of("connect-{$option->choice}", $option->title, $option->icon, '')->onSelect($page);
+        return TerminalMenuItemData::withoutAddress("connect-{$option->choice}", $option->title, $option->icon)->onSelect($page);
     }
 }

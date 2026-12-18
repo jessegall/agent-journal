@@ -23,12 +23,12 @@
                     "key": "private",
                     "label": "Keep them private",
                     "line": "You type the path of a folder to add it.",
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -41,12 +41,12 @@
                     "key": "shared",
                     "label": "Share my home folder",
                     "line": "Read only, so you can pick folders from a list.",
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

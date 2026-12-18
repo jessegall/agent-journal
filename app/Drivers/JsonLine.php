@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 
 /**
@@ -48,17 +51,28 @@ final readonly class JsonLine
     }
 
     /**
-     * The text at this path; empty when there is none.
+     * The text at this path; none when there is no text there, or one without characters.
+     *
+     * @param  string  ...$path
+     * @return Option<string>
      */
-    public function text(string ...$path): string
+    public function text(string ...$path): Option
     {
         $value = $this->at($path);
 
         if (is_scalar($value)) {
-            return (string) $value;
+            return Option::fromText((string) $value);
         }
 
-        return '';
+        return new None();
+    }
+
+    /**
+     * Whether the value at this path is the text.
+     */
+    public function isTextAt(string $text, string ...$path): bool
+    {
+        return $this->text(...$path)->isSameAs(new Some($text));
     }
 
     /**

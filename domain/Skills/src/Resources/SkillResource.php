@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Domain\Core\Actors\Resources\ActorResource;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -37,6 +38,7 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
      * @param  Option<string>  $textDigest
      * @param  Option<string>  $textActorId
      * @param  Collection<int, SkillReaderResource>  $readers
+     * @param  Option<ActorResource>  $textActor
      */
     public function __construct(
         #[Ulid]
@@ -55,6 +57,7 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
         public readonly Option $textActorId = new None(),
         #[DataCollectionOf(SkillReaderResource::class)]
         public readonly Collection $readers = new Collection(),
+        public readonly Option $textActor = new None(),
     ) {}
 
     /**

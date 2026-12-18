@@ -75,7 +75,6 @@ final class TasksRootStateTest extends EngineTestCase
     {
         return new HookCall(
             'Stop',
-            '',
             [
                 'stop_hook_active' => $isAfterRefusal,
             ],

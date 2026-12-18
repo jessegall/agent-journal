@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Data;
 
+use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -24,7 +25,7 @@ final class RuleActionsData extends RecordActionsData
     public static function fromRule(Rule $rule): RecordActionsData
     {
         $address = ReaderActionAddress::of(UpdateRuleCommand::class, $rule->id, ['notice' => __('rules.actions.saved')]);
-        $text = CreationFieldData::multiline('text', __('rules.actions.text_label'), __('rules.actions.text_placeholder'), $rule->text);
+        $text = CreationFieldData::multiline('text', __('rules.actions.text_label'), __('rules.actions.text_placeholder'), Option::fromText($rule->text));
         $edit = CreationFormData::of('rules.edit', __('rules.actions.edit'), [$text], __('rules.actions.save'), $address);
 
         return self::offered(RuleAction::offeredFor($rule->status), $rule->id)

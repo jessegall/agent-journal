@@ -12,6 +12,11 @@ use Domain\Scripts\Language\Lexing\SourcePositionData;
  */
 final class ArgumentNode extends JournalData implements Node
 {
+    /**
+     * The name a value given without a name stands under, which no name in a script can be.
+     */
+    public const string UNNAMED = '*';
+
     public function __construct(
         public readonly string $name,
         public readonly OperandNode $value,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Login;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -13,9 +14,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class LoginFormData extends JournalData
 {
+    /**
+     * @param  Option<string>  $email
+     * @param  Option<string>  $password
+     */
     public function __construct(
-        public readonly string $email,
-        public readonly string $password,
+        public readonly Option $email,
+        public readonly Option $password,
         public readonly bool $shouldRemember,
     ) {}
 }

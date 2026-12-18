@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Parsing;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+
 /**
  * Travels through a range of a source text, one character at a time.
  */
@@ -41,17 +45,38 @@ abstract class SourceCursor
     }
 
     /**
-     * The character at the cursor, or the one so many after it; empty past the end.
+     * The character at the cursor, or the one so many after it; none past the end.
+     *
+     * @param  int  $ahead
+     * @return Option<string>
      */
-    final public function peek(int $ahead = 0): string
+    final public function peek(int $ahead = 0): Option
     {
         $offset = $this->position + $ahead;
 
         if ($this->isPastEnd($offset)) {
-            return '';
+            return new None();
         }
 
-        return $this->source[$offset];
+        return new Some($this->source[$offset]);
+    }
+
+    /**
+     * Whether the character at the cursor, or the one so many after it, is this one; never past the end.
+     */
+    final public function isAt(string $character, int $ahead = 0): bool
+    {
+        return $this->peek($ahead)->isSameAs(new Some($character));
+    }
+
+    /**
+     * Whether the character at the cursor, or the one so many after it, is one of these; never past the end.
+     */
+    final public function isAtOneOf(string $characters, int $ahead = 0): bool
+    {
+        $found = $this->peek($ahead)->filter(static fn (string $character): bool => str_contains($characters, $character));
+
+        return $found->isDefined();
     }
 
     /**
@@ -108,7 +133,7 @@ abstract class SourceCursor
      */
     final public function skipUntilAny(string $stops): void
     {
-        while (! $this->isAtEnd() && ! str_contains($stops, $this->peek())) {
+        while (! $this->isAtEnd() && ! $this->isAtOneOf($stops)) {
             $this->advance();
         }
     }

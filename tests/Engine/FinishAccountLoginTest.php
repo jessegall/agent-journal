@@ -14,6 +14,7 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
@@ -31,13 +32,13 @@ final class FinishAccountLoginTest extends EngineTestCase
     {
         $login = $this->startedLogin(new CodexAccountProvider());
 
-        $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Cancelled.'));
+        $this->dispatch(new FinishAccountLoginCommand($login->id, false, new Some('Cancelled.')));
 
         $login->refresh();
 
         $this->assertSame([AccountLoginStatus::Failed, 'Cancelled.'], [$login->status, $login->failure->get()]);
         $this->expectException(AccountRefused::class);
-        $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Again.'));
+        $this->dispatch(new FinishAccountLoginCommand($login->id, false, new Some('Again.')));
     }
 
     public function test_an_account_the_provider_does_not_name_is_named_after_the_provider_with_a_number(): void
@@ -50,8 +51,8 @@ final class FinishAccountLoginTest extends EngineTestCase
         $first = $this->startedLogin($provider);
         $second = $this->startedLogin($provider);
 
-        $this->dispatch(new FinishAccountLoginCommand($first->id, true, ''));
-        $this->dispatch(new FinishAccountLoginCommand($second->id, true, ''));
+        $this->dispatch(new FinishAccountLoginCommand($first->id, true));
+        $this->dispatch(new FinishAccountLoginCommand($second->id, true));
 
         $this->assertSame($label, Account::query()->findOrFail($first->id)->label);
         $this->assertSame($numberedLabel, Account::query()->findOrFail($second->id)->label);
@@ -61,7 +62,7 @@ final class FinishAccountLoginTest extends EngineTestCase
     {
         $login = $this->startedLogin(new CodexAccountProvider());
 
-        $this->dispatch(new FinishAccountLoginCommand($login->id, true, '', new Some(self::EMAIL)));
+        $this->dispatch(new FinishAccountLoginCommand($login->id, true, new None(), new Some(self::EMAIL)));
 
         $this->assertSame(self::EMAIL, Account::query()->findOrFail($login->id)->label);
     }
@@ -81,8 +82,8 @@ final class FinishAccountLoginTest extends EngineTestCase
         file_put_contents("{$root}/{$first->id}/auth.json", 'old');
         file_put_contents("{$root}/{$second->id}/auth.json", 'new');
 
-        $this->dispatch(new FinishAccountLoginCommand($first->id, true, '', new Some(self::EMAIL)));
-        $this->dispatch(new FinishAccountLoginCommand($second->id, true, '', new Some(self::EMAIL)));
+        $this->dispatch(new FinishAccountLoginCommand($first->id, true, new None(), new Some(self::EMAIL)));
+        $this->dispatch(new FinishAccountLoginCommand($second->id, true, new None(), new Some(self::EMAIL)));
 
         $second->refresh();
 

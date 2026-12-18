@@ -55,7 +55,7 @@ trait SeedsToolCalls
         string|null $detail = null,
         HookDecision $decision = HookDecision::Neutral,
     ): string {
-        $call = new HookCall('PreToolUse', $toolName, [], $type, toolSummary: Option::fromValue($detail));
+        $call = new HookCall('PreToolUse', [], $type, toolName: new Some($toolName), toolSummary: Option::fromValue($detail));
         $response = new HookResponse($decision);
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, $response))->id;
@@ -89,8 +89,8 @@ trait SeedsToolCalls
             'tool_response' => $response,
         ];
 
-        $requestCall = new HookCall('PreToolUse', $toolName, $requestPayload, $type, toolSummary: Option::fromArraysValue($input, 'command'));
-        $finishCall = new HookCall('PostToolUse', $toolName, $finishPayload, $type);
+        $requestCall = new HookCall('PreToolUse', $requestPayload, $type, toolName: new Some($toolName), toolSummary: Option::fromArraysValue($input, 'command'));
+        $finishCall = new HookCall('PostToolUse', $finishPayload, $type, toolName: new Some($toolName));
 
         $this->dispatch(new RecordHookCallCommand($runId, $requestCall, HookResponse::neutral()));
         $this->dispatch(new RecordHookCallCommand($runId, $finishCall, HookResponse::neutral()));

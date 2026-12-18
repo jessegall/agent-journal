@@ -43,7 +43,7 @@ final readonly class ImageKeyCalculator
      * The key of an assembled image: the provider's image id, the steps sorted by key with their ids and prefixes, the
      * exports, the provider's PATH and the renderer; never a private tag, a profile, a check or a label.
      *
-     * @param  array{provider: string, steps: list<array{key: string, id: string, prefix: string}>, exports: array<string, string>, path: string}  $inputs
+     * @param  array{provider: string, steps: list<array{key: string, id: string, prefix: string}>, exports: array<string, string>}  $inputs
      * @return string
      */
     public function final(array $inputs): string

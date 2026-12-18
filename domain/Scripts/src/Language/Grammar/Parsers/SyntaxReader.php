@@ -209,7 +209,7 @@ final readonly class SyntaxReader
         $position = $cursor->here();
 
         return [
-            ArgumentNode::of('', $this->value($cursor), $position),
+            ArgumentNode::of(ArgumentNode::UNNAMED, $this->value($cursor), $position),
         ];
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\JsonLine;
+use App\Engine\Options\Option;
 
 /**
  * One event `codex exec` printed as a JSON line, read through the questions the run puts to it.
@@ -96,13 +97,15 @@ final readonly class ExecEvent
      */
     public function isThreadStarted(): bool
     {
-        return $this->line->text(self::TYPE) === self::THREAD_STARTED;
+        return $this->line->isTextAt(self::THREAD_STARTED, self::TYPE);
     }
 
     /**
-     * The id of the thread the call runs in.
+     * The id of the thread the call runs in; none when the event names none.
+     *
+     * @return Option<string>
      */
-    public function threadId(): string
+    public function threadId(): Option
     {
         return $this->line->text(self::THREAD_ID);
     }
@@ -112,15 +115,17 @@ final readonly class ExecEvent
      */
     public function isAgentMessage(): bool
     {
-        $isItem = $this->line->text(self::TYPE) === self::ITEM_COMPLETED;
+        $isItem = $this->line->isTextAt(self::ITEM_COMPLETED, self::TYPE);
 
-        return $isItem && $this->line->text(self::ITEM, self::TYPE) === self::AGENT_MESSAGE;
+        return $isItem && $this->line->isTextAt(self::AGENT_MESSAGE, self::ITEM, self::TYPE);
     }
 
     /**
-     * The text of a finished agent message.
+     * The text of a finished agent message; none for a message without words.
+     *
+     * @return Option<string>
      */
-    public function agentText(): string
+    public function agentText(): Option
     {
         return $this->line->text(self::ITEM, self::TEXT);
     }
@@ -130,7 +135,7 @@ final readonly class ExecEvent
      */
     public function isTurnCompleted(): bool
     {
-        return $this->line->text(self::TYPE) === self::TURN_COMPLETED;
+        return $this->line->isTextAt(self::TURN_COMPLETED, self::TYPE);
     }
 
     /**
@@ -149,7 +154,7 @@ final readonly class ExecEvent
      */
     public function isTurnFailed(): bool
     {
-        return $this->line->text(self::TYPE) === self::TURN_FAILED;
+        return $this->line->isTextAt(self::TURN_FAILED, self::TYPE);
     }
 
     /**
@@ -161,9 +166,11 @@ final readonly class ExecEvent
     }
 
     /**
-     * The message of a failed turn's error.
+     * The message of a failed turn's error; none when the error has none.
+     *
+     * @return Option<string>
      */
-    public function failureMessage(): string
+    public function failureMessage(): Option
     {
         return $this->line->text(self::ERROR, self::MESSAGE);
     }

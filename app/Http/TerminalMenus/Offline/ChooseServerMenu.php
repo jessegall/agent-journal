@@ -58,6 +58,6 @@ final class ChooseServerMenu extends TerminalMenu
      */
     private function serverItem(): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of('{row.name}', '{row.name}', Icon::Terminal, '')->onSelect(new ChooseServer('{row.name}'));
+        return TerminalMenuItemData::withoutAddress('{row.name}', '{row.name}', Icon::Terminal)->onSelect(new ChooseServer('{row.name}'));
     }
 }

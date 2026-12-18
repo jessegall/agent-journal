@@ -45,7 +45,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $reader = $docker->startedContainers[0];
 
         $this->assertSame(self::INSTRUCTIONS, $text->get());
-        $this->assertSame('/projects/atlas', $reader->mounts[0]->source);
+        $this->assertSame('/projects/atlas', $reader->mounts[0]->source->get());
         $this->assertSame('/checkout', $reader->mounts[0]->target);
         $this->assertTrue($reader->mounts[0]->isReadOnly);
         $this->assertSame('AGENTS.md', $reader->environment['FILE']);

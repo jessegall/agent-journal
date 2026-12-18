@@ -8,6 +8,7 @@ use App\Drivers\FolderScanWatcher;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\MockServer;
@@ -55,7 +56,7 @@ final class FolderScanWatcherTest extends EngineTestCase
 
     public function test_hook_calls_carry_no_changes_as_the_container_reports_them(): void
     {
-        $call = new HookCall('PostToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PostToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
 
         $this->assertSame([], new FolderScanWatcher()->changesOf($call));
     }

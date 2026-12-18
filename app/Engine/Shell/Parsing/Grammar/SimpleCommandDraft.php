@@ -159,7 +159,17 @@ final class SimpleCommandDraft
             return false;
         }
 
-        return ! $first->type->isQuoting() && preg_match(self::ASSIGNMENT, $first->text) === 1;
+        $isAssignmentText = $first->text->filter(self::isAssignmentText(...))->isDefined();
+
+        return ! $first->type->isQuoting() && $isAssignmentText;
+    }
+
+    /**
+     * Whether a text starts with a variable name and =.
+     */
+    private static function isAssignmentText(string $text): bool
+    {
+        return preg_match(self::ASSIGNMENT, $text) === 1;
     }
 
     /**

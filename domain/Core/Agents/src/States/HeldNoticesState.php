@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -49,9 +51,11 @@ final class HeldNoticesState extends ActorState
     public array $heldInboxIds = [];
 
     /**
-     * When the program was last woken for the held notices; empty while it was not.
+     * When the program was last woken for the held notices; none while it was not.
+     *
+     * @var Option<string>
      */
-    public string $wakeSentAt = '';
+    public Option $wakeSentAt;
 
     /**
      * {@inheritDoc}
@@ -70,7 +74,7 @@ final class HeldNoticesState extends ActorState
                 ...$incoming->heldInboxIds,
             ];
 
-            $this->wakeSentAt = '';
+            $this->wakeSentAt = new None();
         }
     }
 
@@ -135,7 +139,7 @@ final class HeldNoticesState extends ActorState
             return [];
         }
 
-        $this->wakeSentAt = CarbonImmutable::now()->toIso8601String();
+        $this->wakeSentAt = new Some(CarbonImmutable::now()->toIso8601String());
 
         return [
             new ContextLine(__('agents.states.held_notices.wake')),
@@ -212,11 +216,15 @@ final class HeldNoticesState extends ActorState
      */
     private function isWakeAwaited(): bool
     {
-        if (Option::fromText($this->wakeSentAt)->isEmpty()) {
-            return false;
-        }
+        return $this->wakeSentAt->filter(self::isWakeRecent(...))->isDefined();
+    }
 
-        $retryAt = CarbonImmutable::parse($this->wakeSentAt)->addSeconds(self::WAKE_RETRY_SECONDS);
+    /**
+     * Whether a wake sent at this time may still be taken by the program.
+     */
+    private static function isWakeRecent(string $sentAt): bool
+    {
+        $retryAt = CarbonImmutable::parse($sentAt)->addSeconds(self::WAKE_RETRY_SECONDS);
 
         return CarbonImmutable::now()->isBefore($retryAt);
     }

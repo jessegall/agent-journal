@@ -28,7 +28,7 @@ final class ToolkitBuildResource extends JournalResource
      * @param  string  $targetDigest
      * @param  string  $profileName
      * @param  string  $selectionDigest
-     * @param  array<string,mixed>  $target
+     * @param  array<string, mixed>  $target
      * @param  BuildStatus  $status
      * @param  int  $version
      * @param  int  $recoveries

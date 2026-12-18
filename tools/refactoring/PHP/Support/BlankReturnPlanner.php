@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\PropertyHook;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Support\CallTargetReader;
@@ -59,11 +62,14 @@ final class BlankReturnPlanner
      * @param  MethodCallIndex  $calls
      * @param  FollowedMethodChecker  $checker
      * @param  array<string, TreeMethod>  $methods  every method that returns a text, by the method as a call names it
+     * @param  \Closure(Node): bool  $followHandOn  whether an argument or a keyed array item hands the text on to a
+     *                                              parameter the caller follows, which takes the Option as it is
      */
     public function __construct(
         private readonly MethodCallIndex $calls,
         private readonly FollowedMethodChecker $checker,
         private readonly array $methods,
+        private readonly \Closure $followHandOn,
     ) {}
 
     /**
@@ -82,11 +88,17 @@ final class BlankReturnPlanner
 
         $this->add($method, 0);
 
-        foreach (array_keys($this->planned) as $target) {
-            $this->converted[$target] = true;
-        }
-
         return new BlankReturnPlan(array_values($this->planned), $this->returns, $this->reads);
+    }
+
+    /**
+     * Notes the methods of the plan as returning an Option, once the plan is written.
+     */
+    public function markWritten(BlankReturnPlan $plan): void
+    {
+        foreach ($plan->methods as $method) {
+            $this->converted[$method->target()] = true;
+        }
     }
 
     /**
@@ -253,6 +265,12 @@ final class BlankReturnPlanner
             return;
         }
 
+        $isHandOn = $parent instanceof Arg || $parent instanceof ArrayItem || $parent instanceof PropertyHook;
+
+        if ($isHandOn && ($this->followHandOn)($parent)) {
+            return;
+        }
+
         throw BlankDefaultLeft::because("its text is read as a text at {$place}");
     }
 
@@ -268,7 +286,7 @@ final class BlankReturnPlanner
     {
         $local = BlankTextVariable::ofLocal($assignment);
 
-        foreach (new BlankDefaultReadFinder($local)->replacements() as $replacement) {
+        foreach (new BlankDefaultReadFinder($local, $this->followHandOn)->replacements() as $replacement) {
             $this->reads[] = new FileReplacement($file, $replacement);
         }
     }

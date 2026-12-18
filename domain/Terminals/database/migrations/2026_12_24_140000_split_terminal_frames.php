@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Engine\Options\Option;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -24,8 +25,9 @@ return new class extends Migration
             }
 
             $data = json_decode($root->data, true);
+            $values = $this->closingWordsValuesOf($data);
 
-            $children[] = $this->childOf($root, 'terminals.closing_words', ['writtenWords' => $data['lastWrittenWords'] ?? ''], $tops);
+            $children[] = $this->childOf($root, 'terminals.closing_words', $values, $tops);
         }
 
         foreach (array_chunk($children, 100) as $chunk) {
@@ -33,6 +35,23 @@ return new class extends Migration
         }
 
         $this->frames()->where('type', 'terminals.root')->update(['data' => '{}']);
+    }
+
+    /**
+     * The values of the closing words state: the words the root wrote last, when it wrote any.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, string>
+     */
+    private function closingWordsValuesOf(array $data): array
+    {
+        $values = [];
+
+        foreach (Option::fromArraysText($data, 'lastWrittenWords') as $words) {
+            $values['writtenWords'] = $words;
+        }
+
+        return $values;
     }
 
     /**

@@ -55,7 +55,7 @@ final class DisconnectedMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
-        $notice = PageNoticeData::of(Icon::Terminal, __('core.terminal_menus.offline.disconnected_menu.ended'), '');
+        $notice = PageNoticeData::withoutText(Icon::Terminal, __('core.terminal_menus.offline.disconnected_menu.ended'));
 
         return [
             Menu::header($this->title(), '{state.project}'),

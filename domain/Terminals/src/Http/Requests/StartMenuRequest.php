@@ -20,16 +20,16 @@ final class StartMenuRequest extends TerminalRequest
     use ParsesTypingSupport;
 
     /**
-     * What the request names: the program, account, model and effort each empty when it names none, any other choice
+     * What the request names: the program, account, model and effort each none when it names none, any other choice
      * left out.
      */
     public function selection(): StartSelection
     {
         return StartSelection::from([
-            'program' => $this->optionalString('program')->getOrElse(''),
-            'account' => $this->optionalString('account')->getOrElse(''),
-            'model' => $this->optionalString('model')->getOrElse(''),
-            'effort' => $this->optionalString('effort')->getOrElse(''),
+            'program' => $this->optionalString('program'),
+            'account' => $this->optionalString('account'),
+            'model' => $this->optionalString('model'),
+            'effort' => $this->optionalString('effort'),
             'wake' => $this->optionalString('wake'),
             'tabChoices' => StartSelection::tabChoicesIn($this->all()),
             'canType' => $this->canType(),

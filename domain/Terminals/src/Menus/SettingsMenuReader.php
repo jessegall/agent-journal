@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
@@ -34,7 +33,6 @@ final readonly class SettingsMenuReader
         private StartMenuReader $start,
         private ChatAgentReader $chatAgents,
         private ProjectsApi $projects,
-        private AccountProviderRegistry $providers,
     ) {}
 
     /**
@@ -57,7 +55,7 @@ final readonly class SettingsMenuReader
     private function menuOf(Project $project, Agent $agent, StartSelection $selection, string $switchKey, bool $isWorking): SettingsMenu
     {
         $items = $this->settingsItemsOf($project, $selection);
-        $program = $this->providers->of($selection->program)->label();
+        $program = $this->start->providerOf($selection->program)->label();
         $line = "{$project->name} · {$agent->name}";
         $chosen = $this->start->valuesOf($project, $this->start->resolved($project, $selection));
 
@@ -92,7 +90,7 @@ final readonly class SettingsMenuReader
      */
     public function localAccountOf(Project $project, StartSelection $chosen): Account
     {
-        $provider = $this->providers->of($chosen->program);
+        $provider = $this->start->providerOf($chosen->program);
 
         return Account::query()->localOf($project->actor_id, $provider)->firstOrFail();
     }

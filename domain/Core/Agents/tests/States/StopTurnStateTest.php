@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -47,7 +48,7 @@ final class StopTurnStateTest extends EngineTestCase
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 
-        $call = new HookCall('SessionStart', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('SessionStart', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ListenHookCommand($actorId, $call));
 
@@ -82,7 +83,7 @@ final class StopTurnStateTest extends EngineTestCase
      */
     private function toolRequestOf(string $actorId): HookResponse
     {
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

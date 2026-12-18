@@ -17,7 +17,7 @@ final readonly class BacktickReader implements ArgumentValueReader
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
-        return $cursor->peek() === '`';
+        return $cursor->isAt('`');
     }
 
     #[Override]

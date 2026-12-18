@@ -9,7 +9,8 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A cabinet as the frontend reads it: a #[Present] note and a label, both left for a hand fix.
+ * A cabinet as the frontend reads it: a #[Present] note, left for a hand fix, and a label nothing reads as a text,
+ * which becomes an Option.
  */
 #[TypeScript]
 final class CabinetData extends Data

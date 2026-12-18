@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Dto\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
@@ -20,7 +21,7 @@ final readonly class SingleQuoteReader implements ArgumentValueReader
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
-        return $cursor->peek() === "'" || $cursor->startsWith("\$'");
+        return $cursor->isAt("'") || $cursor->startsWith("\$'");
     }
 
     /**
@@ -30,11 +31,11 @@ final readonly class SingleQuoteReader implements ArgumentValueReader
     public function read(LexingCursor $cursor): ArgumentValue
     {
         $start = $cursor->position();
-        $hasEscapes = $cursor->peek() === '$';
+        $hasEscapes = $cursor->isAt('$');
         $text = $this->readQuotedText($cursor, $hasEscapes, $start);
         $span = $cursor->spanFrom($start);
 
-        return ArgumentValue::of(ArgumentValueType::SingleQuoted, $span, $text);
+        return ArgumentValue::of(ArgumentValueType::SingleQuoted, $span, Option::fromText($text));
     }
 
     /**

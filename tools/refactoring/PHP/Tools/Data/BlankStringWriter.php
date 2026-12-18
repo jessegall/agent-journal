@@ -29,9 +29,11 @@ use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\NullsafePropertyFetch;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Name;
@@ -40,16 +42,19 @@ use PhpParser\Node\Param;
 use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Function_;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\BlankString;
 use Tests\Architecture\Support\BlankStringPlace;
 use Tests\Architecture\Support\BlankStringReader;
-use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tools\Refactoring\PHP\Support\ArgumentChange;
 use Tools\Refactoring\PHP\Support\ArgumentEdit;
 use Tools\Refactoring\PHP\Support\BlankComparison;
@@ -59,7 +64,11 @@ use Tools\Refactoring\PHP\Support\BlankReturnPlan;
 use Tools\Refactoring\PHP\Support\BlankReturnPlanner;
 use Tools\Refactoring\PHP\Support\BlankTextVariable;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\DocumentationComment;
 use Tools\Refactoring\PHP\Support\Exceptions\BlankDefaultLeft;
+use Tools\Refactoring\PHP\Support\Exceptions\ValueFlowStopped;
+use Tools\Refactoring\PHP\Support\FileReplacement;
+use Tools\Refactoring\PHP\Support\FlowParameter;
 use Tools\Refactoring\PHP\Support\FollowedMethodChecker;
 use Tools\Refactoring\PHP\Support\MethodCallIndex;
 use Tools\Refactoring\PHP\Support\NodeReplacement;
@@ -68,7 +77,11 @@ use Tools\Refactoring\PHP\Support\ParameterTagLine;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeMethod;
+use Tools\Refactoring\PHP\Support\TreeNodeIndex;
+use Tools\Refactoring\PHP\Support\TreeTypeReader;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
+use Tools\Refactoring\PHP\Support\ValueChain;
+use Tools\Refactoring\PHP\Support\ValueFlowTracer;
 
 /**
  * Fixes what BlankStringValidator finds where the fix is mechanical, each only where it follows every read and call:
@@ -99,6 +112,17 @@ final class BlankStringWriter extends RefactorTool
     private const string TEXT_TYPE = 'string';
 
     /**
+     * The kinds of node the tool, its call index and its tracer read, walked once per run.
+     */
+    private const array INDEXED_NODES = [
+        ClassLike::class,
+        Arg::class,
+        PropertyFetch::class,
+        NullsafePropertyFetch::class,
+        ...MethodCallIndex::CALL_SITES,
+    ];
+
+    /**
      * The type the @param or @return line of a converted text gives.
      */
     private const string OPTION_TYPE = 'Option<string>';
@@ -115,6 +139,11 @@ final class BlankStringWriter extends RefactorTool
      * The method of Str that removes a text from another.
      */
     private const string REMOVE = 'remove';
+
+    /**
+     * The short name of the Option class, as a doc comment writes it.
+     */
+    private const string OPTION_NAME = 'Option';
 
     /**
      * What a person does with a blank string the tool leaves, by the place it stands in.
@@ -164,6 +193,28 @@ final class BlankStringWriter extends RefactorTool
     private array $textMethods = [];
 
     /**
+     * Every method of the code the rule judges with a parameter that is a plain text or an Option.
+     *
+     * @var list<TreeMethod>
+     */
+    private array $parameterMethods = [];
+
+    /**
+     * Follows a text from where it starts to every parameter and property it is handed on to, built once per run.
+     */
+    private ValueFlowTracer $flow;
+
+    /**
+     * The nodes of the kinds the tool and its tracer read, from one walk of each file of the tree, built once per run.
+     */
+    private TreeNodeIndex $nodes;
+
+    /**
+     * The folder of the project the run works on.
+     */
+    private string $root;
+
+    /**
      * Why each blank string the tool tried to fix was left, by the object id of its literal.
      *
      * @var array<int, string>
@@ -180,6 +231,7 @@ final class BlankStringWriter extends RefactorTool
     {
         return [
             $this->writeOptions(...),
+            $this->writeHandedTexts(...),
             $this->writeOptionReturns(...),
             $this->writeOptionLocals(...),
             $this->writeOptionQuestions(...),
@@ -204,68 +256,110 @@ final class BlankStringWriter extends RefactorTool
     {
         $this->types = new TypeFamilyIndex($tree);
         $this->reasons = [];
+        $this->root = $tree->root();
+        $this->nodes = TreeNodeIndex::of($tree, self::INDEXED_NODES);
 
-        $defaults = $this->blankDefaultsIn($tree);
+        $methods = $this->judgedMethods();
+        $defaults = self::blankDefaultsOf($methods);
 
-        $this->textMethods = self::textMethodsIn($tree);
+        $this->textMethods = self::textMethodsOf($methods);
 
         $followed = array_filter($this->textMethods, FollowedMethodChecker::isFollowed(...));
+
+        $this->parameterMethods = array_values(array_filter($methods, self::takesText(...)));
+
         $indexed = [
             ...$defaults,
             ...array_values($followed),
+            ...$this->parameterMethods,
         ];
 
-        $this->calls = MethodCallIndex::of($tree, $indexed);
+        $this->calls = MethodCallIndex::of($tree, $indexed, $this->nodes);
         $this->checker = new FollowedMethodChecker($tree, $this->types, $this->calls);
+        $this->flow = new ValueFlowTracer($tree, $this->types, $this->calls, $this->nodes, $this->parameterMethods, self::isTextOrOption(...), self::isPlainText(...), $this->isJudgedFile(...));
 
-        foreach ($defaults as $default) {
-            $this->writeOption($default);
+        $origins = [
+            ...$defaults,
+            ...$this->passedBlanksOf($defaults),
+        ];
+
+        foreach ($origins as $origin) {
+            $this->writeOption($origin);
         }
     }
 
     /**
-     * Every method of a named class in the code the rule judges that declares it returns a text, by the method as a
-     * call names it.
-     *
-     * @param  CodebaseTree  $tree
-     * @return array<string, TreeMethod>
+     * Whether the rule judges the file, so the tool follows its reads.
      */
-    private static function textMethodsIn(CodebaseTree $tree): array
+    private function isJudgedFile(TreeFile $file): bool
     {
-        $methods = [];
+        return BlankStringReader::isJudged($file->path, $this->root);
+    }
 
-        foreach ($tree->files(self::TEXT_TYPE) as $file) {
-            if (BlankStringReader::isJudged($file->path, $tree->root())) {
-                array_push($methods, ...self::textMethodsOf($file));
+    /**
+     * What each read of the promoted property on an object of its class outside the class becomes, in its own file.
+     *
+     * @param  BlankDefault  $default
+     * @param  BlankDefaultReadFinder  $finder
+     * @return list<FileReplacement>
+     *
+     * @throws BlankDefaultLeft when an object the property is read on cannot be told apart from the class
+     */
+    private function foreignReadReplacementsOf(BlankDefault $default, BlankDefaultReadFinder $finder): array
+    {
+        try {
+            $reads = $this->flow->foreignReadsOf($default);
+        } catch (ValueFlowStopped $stopped) {
+            throw BlankDefaultLeft::because($stopped->getMessage());
+        }
+
+        $replacements = [];
+
+        foreach ($reads as [$file, $read]) {
+            $replacement = self::foreignReplacementOf($finder, $file, $read);
+
+            if ($replacement !== null) {
+                $replacements[] = new FileReplacement($file, $replacement);
             }
         }
 
-        $targets = array_map(static fn (TreeMethod $method): string => $method->target(), $methods);
-
-        return array_combine($targets, $methods);
+        return $replacements;
     }
 
     /**
-     * Every method of a named class in the file that declares it returns a text.
+     * What the read of the property in another file becomes, with that file named when the read cannot change.
      *
+     * @param  BlankDefaultReadFinder  $finder
      * @param  TreeFile  $file
+     * @param  PropertyFetch|NullsafePropertyFetch  $read
+     * @return NodeReplacement|null
+     *
+     * @throws BlankDefaultLeft
+     */
+    private static function foreignReplacementOf(BlankDefaultReadFinder $finder, TreeFile $file, PropertyFetch|NullsafePropertyFetch $read): NodeReplacement|null
+    {
+        try {
+            return $finder->replacementOfRead($read);
+        } catch (BlankDefaultLeft $left) {
+            throw BlankDefaultLeft::because("{$left->getMessage()} in {$file->path}");
+        }
+    }
+
+    /**
+     * Every method of a named class in the code the rule judges, read from the node index.
+     *
      * @return list<TreeMethod>
      */
-    private static function textMethodsOf(TreeFile $file): array
+    private function judgedMethods(): array
     {
         $methods = [];
 
-        foreach ($file->nodesOf(ClassLike::class) as $class) {
+        foreach ($this->nodes->nodesOf(ClassLike::class) as [$file, $class]) {
             $className = $class->namespacedName?->toString();
+            $isJudged = $className !== null && $this->isJudgedFile($file);
 
-            if ($className === null) {
-                continue;
-            }
-
-            foreach ($class->getMethods() as $method) {
-                if (self::returnsText($method)) {
-                    $methods[] = new TreeMethod($file, $class, $className, $method);
-                }
+            foreach ($isJudged ? $class->getMethods() : [] as $method) {
+                $methods[] = new TreeMethod($file, $class, $className, $method);
             }
         }
 
@@ -273,28 +367,214 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
+     * Whether the method has a parameter that is a plain text or an Option, a place a text is handed to.
+     */
+    private static function takesText(TreeMethod $method): bool
+    {
+        return array_any($method->method->params, self::isTextOrOption(...));
+    }
+
+    /**
+     * Whether the parameter or the hooked property is a plain text, given by value, or an Option.
+     */
+    private static function isTextOrOption(Param|Property $holder): bool
+    {
+        return self::isPlainText($holder) || self::isOptionParameter($holder);
+    }
+
+    /**
+     * Whether the parameter is a plain string given by value, with any default or none, or the hooked property a plain
+     * string.
+     */
+    private static function isPlainText(Param|Property $holder): bool
+    {
+        $isText = $holder->type instanceof Identifier && $holder->type->toLowerString() === self::TEXT_TYPE;
+        $isPlain = $holder instanceof Property || self::isByValue($holder);
+
+        return $isText && $isPlain;
+    }
+
+    /**
+     * Whether the parameter is one named value given by value.
+     */
+    private static function isByValue(Param $parameter): bool
+    {
+        return $parameter->var instanceof Variable && is_string($parameter->var->name) && ! $parameter->variadic && ! $parameter->byRef;
+    }
+
+    /**
+     * Whether the parameter or the hooked property is declared an Option.
+     */
+    private static function isOptionParameter(Param|Property $holder): bool
+    {
+        return $holder->type instanceof Name && $holder->type->getLast() === self::OPTION_NAME;
+    }
+
+    /**
+     * Each plain text parameter a call gives a blank string, which becomes the place an Option starts, except the ones
+     * that default to a blank string and start one already; read from the blank arguments, which are few.
+     *
+     * @param  list<BlankDefault>  $defaults
+     * @return list<BlankDefault>
+     */
+    private function passedBlanksOf(array $defaults): array
+    {
+        $started = array_map(static fn (BlankDefault $default): Param => $default->parameter, $defaults);
+        $passed = [];
+
+        foreach ($this->nodes->nodesOf(Arg::class) as [$file, $argument]) {
+            $call = $argument->getAttribute('parent');
+            $isCall = self::isBlankArgument($argument) && ($call instanceof New_ || $call instanceof StaticCall || $call instanceof MethodCall);
+            $method = $isCall && $this->isJudgedFile($file) ? $this->flow->methodCalledBy($call) : null;
+
+            if ($method !== null) {
+                foreach ($this->blankArgumentsOf($method, $call) as $position => $literal) {
+                    $parameter = $method->method->params[$position];
+
+                    if (! in_array($parameter, $started, true)) {
+                        $started[] = $parameter;
+                        $passed[] = new BlankDefault($method->file, $method->class, $method->className, $method->method, $parameter, $position, $literal);
+                    }
+                }
+            }
+        }
+
+        return $passed;
+    }
+
+    /**
+     * Whether the argument is a blank string.
+     */
+    private static function isBlankArgument(Arg $argument): bool
+    {
+        return BlankStringReader::isBlank($argument->value);
+    }
+
+    /**
+     * The blank strings the call gives the method's plain text parameters, by the parameter's place.
+     *
+     * @param  TreeMethod  $method
+     * @param  New_|StaticCall|MethodCall  $call
+     * @return array<int, String_>
+     */
+    private function blankArgumentsOf(TreeMethod $method, New_|StaticCall|MethodCall $call): array
+    {
+        $blanks = [];
+
+        if ($call->isPartialFunctionApplication()) {
+            return [];
+        }
+
+        $arguments = array_values($call->getArgs());
+
+        foreach ($method->method->params as $position => $parameter) {
+            $argument = ValueFlowTracer::argumentFor($arguments, $parameter, $position);
+
+            if ($argument !== null && self::isPlainText($parameter) && BlankStringReader::isBlank($argument->value)) {
+                /** @var String_ $literal */
+                $literal = $argument->value;
+                $blanks[$position] = $literal;
+            }
+        }
+
+        return $blanks;
+    }
+
+    /**
+     * Wraps every text a call hands to a parameter that is an Option: a text that always has something in it in
+     * new Some(), any other text through Option::fromText, a blank one left out or given as new None().
+     */
+    private function writeHandedTexts(): void
+    {
+        foreach ($this->parameterMethods as $method) {
+            foreach ($method->method->params as $position => $parameter) {
+                if (self::isOptionParameter($parameter)) {
+                    $this->writeHandedTextsTo($method, $parameter, $position);
+                }
+            }
+        }
+    }
+
+    /**
+     * Wraps the text each call of the method hands to its Option parameter.
+     */
+    private function writeHandedTextsTo(TreeMethod $method, Param $parameter, int $position): void
+    {
+        foreach ($this->flow->callsOf($method) as [$file, $call]) {
+            if ($call->isPartialFunctionApplication()) {
+                continue;
+            }
+
+            $argument = ValueFlowTracer::argumentFor(array_values($call->getArgs()), $parameter, $position);
+            $change = $argument === null ? null : self::handedChangeOf($argument);
+
+            if ($change !== null) {
+                self::editArgument(new ArgumentEdit($file, $argument, $change));
+            }
+        }
+    }
+
+    /**
+     * What a text handed to an Option parameter becomes, none for a value that is no text.
+     */
+    private static function handedChangeOf(Arg $argument): ArgumentChange|null
+    {
+        $value = $argument->value;
+        $class = TreeMethod::classOf($argument);
+
+        if (BlankStringReader::isBlank($value)) {
+            return self::hasLaterPlacedArgument(array_values($argument->getAttribute('parent')->getArgs()), $argument) ? ArgumentChange::ReplacedByNone : ArgumentChange::Dropped;
+        }
+
+        if (self::isSureText($value)) {
+            return ArgumentChange::WrappedInSome;
+        }
+
+        $isClass = $class instanceof Class_ || $class instanceof Trait_ || $class instanceof Enum_;
+        $isText = $isClass && TreeTypeReader::valueTypeOf($value, $class) === self::TEXT_TYPE;
+
+        return $isText ? ArgumentChange::TakenFromText : null;
+    }
+
+    /**
+     * The methods that declare they return a text, by the method as a call names it.
+     *
+     * @param  list<TreeMethod>  $methods
+     * @return array<string, TreeMethod>
+     */
+    private static function textMethodsOf(array $methods): array
+    {
+        $returning = array_values(array_filter($methods, self::returnsText(...)));
+        $targets = array_map(static fn (TreeMethod $method): string => $method->target(), $returning);
+
+        return array_combine($targets, $returning);
+    }
+
+    /**
      * Whether the method declares it returns a text.
      */
-    private static function returnsText(ClassMethod $method): bool
+    private static function returnsText(TreeMethod $method): bool
     {
-        $type = $method->returnType;
+        $type = $method->method->returnType;
 
         return $type instanceof Identifier && $type->toLowerString() === self::TEXT_TYPE;
     }
 
     /**
-     * Every text parameter with a blank default in the code the rule judges, the ones placed last first.
+     * Every text parameter of the methods with a blank default, the ones placed last first.
      *
-     * @param  CodebaseTree  $tree
+     * @param  list<TreeMethod>  $methods
      * @return list<BlankDefault>
      */
-    private function blankDefaultsIn(CodebaseTree $tree): array
+    private static function blankDefaultsOf(array $methods): array
     {
         $defaults = [];
 
-        foreach ($tree->files(self::MENTIONS) as $file) {
-            if (BlankStringReader::isJudged($file->path, $tree->root())) {
-                array_push($defaults, ...self::blankDefaultsOf($file));
+        foreach ($methods as $method) {
+            foreach ($method->method->params as $position => $parameter) {
+                if (self::isBlankText($parameter)) {
+                    $defaults[] = new BlankDefault($method->file, $method->class, $method->className, $method->method, $parameter, $position);
+                }
             }
         }
 
@@ -312,35 +592,6 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * Every text parameter with a blank default of a method of a named class in the file.
-     *
-     * @param  TreeFile  $file
-     * @return list<BlankDefault>
-     */
-    private static function blankDefaultsOf(TreeFile $file): array
-    {
-        $defaults = [];
-
-        foreach ($file->nodesOf(ClassLike::class) as $class) {
-            $className = $class->namespacedName?->toString();
-
-            if ($className === null) {
-                continue;
-            }
-
-            foreach ($class->getMethods() as $method) {
-                foreach ($method->params as $position => $parameter) {
-                    if (self::isBlankText($parameter)) {
-                        $defaults[] = new BlankDefault($file, $class, $className, $method, $parameter, $position);
-                    }
-                }
-            }
-        }
-
-        return $defaults;
-    }
-
-    /**
      * Whether the parameter is a plain string, given by value, that defaults to a blank string.
      */
     private static function isBlankText(Param $parameter): bool
@@ -352,30 +603,134 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * Makes the text an Option with its reads and calls, or notes why it is left.
+     * Makes the text an Option with its reads and calls, and every text parameter a read hands it on to, followed to
+     * the end; or notes on the text where the chain is left.
      */
-    private function writeOption(BlankDefault $default): void
+    private function writeOption(BlankDefault $origin): void
     {
-        try {
-            $this->assertConvertible($default);
+        $this->flow->start();
 
-            $replacements = new BlankDefaultReadFinder($default->variable())->replacements();
-            $edits = $this->argumentEditsOf($default);
+        try {
+            $chain = $this->plannedChain([$origin]);
+            $edits = $this->plannedArgumentEdits($chain);
         } catch (BlankDefaultLeft $left) {
-            $this->reasons[spl_object_id($default->literal())] = $left->getMessage();
+            $this->reasons[spl_object_id($origin->literal())] = $left->getMessage();
 
             return;
         }
 
-        self::writeParameter($default);
+        self::writeChain($chain, $edits);
+    }
 
-        foreach ($replacements as $replacement) {
-            self::replace($default->file, $replacement);
+    /**
+     * Makes each planned parameter and hooked property an Option with its reads, then changes the arguments its calls
+     * give it.
+     *
+     * @param  ValueChain<array{BlankDefault, list<NodeReplacement>, list<FileReplacement>}>  $chain
+     * @param  list<ArgumentEdit>  $edits
+     * @return void
+     */
+    private static function writeChain(ValueChain $chain, array $edits): void
+    {
+        foreach ($chain->properties as [$file, $property]) {
+            self::writeProperty($file, $property);
+        }
+
+        foreach ($chain->parameters as [$default, $replacements, $foreignReplacements]) {
+            self::writeParameter($default);
+
+            foreach ($replacements as $replacement) {
+                self::replace($default->file, $replacement);
+            }
+
+            foreach ($foreignReplacements as $foreign) {
+                self::replace($foreign->file, $foreign->replacement);
+            }
         }
 
         foreach ($edits as $edit) {
             self::editArgument($edit);
         }
+    }
+
+    /**
+     * The chain the text flows along from the parameters it starts in and the places found since the chain started,
+     * with what the reads of each parameter become.
+     *
+     * @param  list<BlankDefault>  $origins
+     * @return ValueChain<array{BlankDefault, list<NodeReplacement>, list<FileReplacement>}>
+     *
+     * @throws BlankDefaultLeft when a parameter of the chain or a read of one cannot change safely
+     */
+    private function plannedChain(array $origins): ValueChain
+    {
+        return $this->flow->chain($origins, $this->plannedParameter(...));
+    }
+
+    /**
+     * The parameter of the chain with what its reads, and the reads of its property on other objects, become.
+     *
+     * @return array{BlankDefault, list<NodeReplacement>, list<FileReplacement>}
+     *
+     * @throws BlankDefaultLeft when the parameter or a read of it cannot change safely
+     */
+    private function plannedParameter(FlowParameter $parameter): array
+    {
+        $default = BlankDefault::of($parameter);
+
+        $this->assertConvertible($default);
+
+        $finder = new BlankDefaultReadFinder($default->variable(), $this->flow->follow(...));
+        $replacements = $finder->replacements();
+        $foreignReplacements = $default->isPromoted() ? $this->foreignReadReplacementsOf($default, $finder) : [];
+
+        return [
+            $default,
+            $replacements,
+            $foreignReplacements,
+        ];
+    }
+
+    /**
+     * What every call of the parameters of the chain does with its argument, leaving the ones that hand on the Option
+     * of the chain as they are.
+     *
+     * @param  ValueChain<array{BlankDefault, list<NodeReplacement>, list<FileReplacement>}>  $chain
+     * @return list<ArgumentEdit>
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function plannedArgumentEdits(ValueChain $chain): array
+    {
+        $edits = [];
+
+        foreach ($chain->parameters as [$default]) {
+            foreach ($this->argumentEditsOf($default) as $edit) {
+                if (! $chain->handsOn($edit->argument)) {
+                    $edits[] = $edit;
+                }
+            }
+        }
+
+        return $edits;
+    }
+
+    /**
+     * Makes the hooked property hold an Option of its text.
+     */
+    private static function writeProperty(TreeFile $file, Property $property): void
+    {
+        $comment = Option::fromValue($property->getDocComment()?->getText());
+
+        $property->type = OptionNodeBuilder::optionType();
+
+        $property->setDocComment(new Doc(DocumentationComment::withVar($comment, self::OPTION_NAME, self::TEXT_TYPE)));
+
+        self::linkChildren($property);
+
+        $file->import(Option::class);
+
+        $file->markChanged();
     }
 
     /**
@@ -389,12 +744,10 @@ final class BlankStringWriter extends RefactorTool
     {
         $this->checker->assertOwnBody($default);
 
-        if ($default->isConstructor() && $this->isValueClass($default->className)) {
-            throw BlankDefaultLeft::because(self::valueReasonOf($default));
-        }
+        $isPresentText = FollowedMethodChecker::hasAttribute($default->parameter->attrGroups, 'Present');
 
-        if ($default->isPromoted() && ! self::isOwnProperty($default)) {
-            throw BlankDefaultLeft::because('a property read outside its class');
+        if ($default->isConstructor() && $isPresentText) {
+            throw BlankDefaultLeft::because('a #[Present] text an empty form field may give');
         }
 
         $this->checker->assertFollowed($default);
@@ -406,52 +759,18 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * Whether the class is a value built from arrays, read from the index of the tree.
-     */
-    private function isValueClass(string $class): bool
-    {
-        return array_any(OptionParameterValidator::valueBases(), $this->types->isBelow($class, ?));
-    }
-
-    /**
-     * Why a property of a value class is left: a #[Present] text, one the frontend reads, or one read across the code.
-     */
-    private static function valueReasonOf(BlankDefault $default): string
-    {
-        if (FollowedMethodChecker::hasAttribute($default->parameter->attrGroups, 'Present')) {
-            return 'a #[Present] text an empty form field may give';
-        }
-
-        if (FollowedMethodChecker::hasAttribute($default->class->attrGroups, 'TypeScript')) {
-            return 'a property the frontend reads as a string';
-        }
-
-        return 'a property of a value built from arrays and read across the code';
-    }
-
-    /**
-     * Whether only the class reads the promoted property: a private one, or a protected one of a final class.
-     */
-    private static function isOwnProperty(BlankDefault $default): bool
-    {
-        $parameter = $default->parameter;
-
-        return $parameter->isPrivate() || ($parameter->isProtected() && FollowedMethodChecker::isFinal($default->class));
-    }
-
-    /**
      * What each followed call does with its argument for the text.
      *
      * @param  BlankDefault  $default
      * @return list<ArgumentEdit>
      *
-     * @throws BlankDefaultLeft when a call passes a text that may be blank, or cannot be read
+     * @throws BlankDefaultLeft when a call cannot be read
      */
     private function argumentEditsOf(BlankDefault $default): array
     {
         $edits = [];
 
-        foreach ($this->calls->callsOf($default->target()) as [$file, $call]) {
+        foreach ($this->flow->callsOf($default) as [$file, $call]) {
             $edit = self::argumentEditOf($default, $file, $call);
 
             if ($edit !== null) {
@@ -477,24 +796,28 @@ final class BlankStringWriter extends RefactorTool
         $line = $call->getStartLine();
         $place = "{$file->path}:{$line}";
 
-        if ($call->isPartialFunctionApplication()) {
-            throw BlankDefaultLeft::because("passed on as a callable at {$place}");
-        }
+        $arguments = array_values($call->args);
 
-        $arguments = array_values($call->getArgs());
-
-        if (array_any($arguments, static fn (Arg $argument): bool => $argument->unpack)) {
+        if (array_any($arguments, self::isOtherSpread(...))) {
             throw BlankDefaultLeft::because("called with spread arguments at {$place}");
         }
 
-        $argument = self::argumentFor($arguments, $default);
+        $argument = ValueFlowTracer::argumentFor($arguments, $default->parameter, $default->position);
+
+        if ($argument === null && $call->isPartialFunctionApplication()) {
+            throw BlankDefaultLeft::because("passed on as a callable at {$place}");
+        }
 
         if ($argument === null) {
             return null;
         }
 
+        if ($argument->unpack) {
+            return new ArgumentEdit($file, $argument, ArgumentChange::Unspread);
+        }
+
         if (BlankStringReader::isBlank($argument->value)) {
-            return self::blankArgumentEditOf($file, $arguments, $argument);
+            return self::blankArgumentEditOf($file, $arguments, $argument, $default->takesNoneDefault());
         }
 
         if (self::isSureText($argument->value)) {
@@ -505,22 +828,62 @@ final class BlankStringWriter extends RefactorTool
             return new ArgumentEdit($file, $argument, ArgumentChange::WrappedInSome);
         }
 
-        throw BlankDefaultLeft::because("a call passes a text that may be blank at {$place}");
+        FollowedMethodChecker::assertFreeNames($file, [
+            Option::class,
+        ]);
+
+        return new ArgumentEdit($file, $argument, ArgumentChange::TakenFromText);
+    }
+
+    /**
+     * Whether the argument spreads something other than an Option parameter of the method it is written in, which
+     * gives at most one value.
+     */
+    private static function isOtherSpread(Node $argument): bool
+    {
+        return $argument instanceof Arg && $argument->unpack && ! self::readsOptionParameter($argument->value);
+    }
+
+    /**
+     * Whether the value reads a parameter of the function it is written in that is declared an Option.
+     */
+    private static function readsOptionParameter(Expr $value): bool
+    {
+        if (! $value instanceof Variable || ! is_string($value->name)) {
+            return false;
+        }
+
+        $function = $value->getAttribute('parent');
+
+        while ($function !== null && ! $function instanceof FunctionLike) {
+            $function = $function->getAttribute('parent');
+        }
+
+        foreach ($function?->getParams() ?? [] as $parameter) {
+            $isSameName = $parameter->var instanceof Variable && $parameter->var->name === $value->name;
+
+            if ($isSameName) {
+                return $parameter->type instanceof Name && $parameter->type->getLast() === 'Option';
+            }
+        }
+
+        return false;
     }
 
     /**
      * A blank argument is left out, or is new None() where a later argument keeps its place.
      *
      * @param  TreeFile  $file
-     * @param  list<Arg>  $arguments
+     * @param  list<Node>  $arguments  the call's arguments, placeholders included
      * @param  Arg  $argument
+     * @param  bool  $takesNoneDefault  whether the parameter defaults to new None(), so a blank argument may go
      * @return ArgumentEdit
      *
      * @throws BlankDefaultLeft
      */
-    private static function blankArgumentEditOf(TreeFile $file, array $arguments, Arg $argument): ArgumentEdit
+    private static function blankArgumentEditOf(TreeFile $file, array $arguments, Arg $argument, bool $takesNoneDefault): ArgumentEdit
     {
-        if (! self::hasLaterPlacedArgument($arguments, $argument)) {
+        if ($takesNoneDefault && ! self::hasLaterPlacedArgument($arguments, $argument)) {
             return new ArgumentEdit($file, $argument, ArgumentChange::Dropped);
         }
 
@@ -532,30 +895,9 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * The argument a call gives for the parameter, by its name or by its place, none when it gives none.
+     * Whether an argument or a placeholder given by its place follows the argument, which then keeps its place.
      *
-     * @param  list<Arg>  $arguments
-     * @param  BlankDefault  $default
-     * @return Arg|null
-     */
-    private static function argumentFor(array $arguments, BlankDefault $default): Arg|null
-    {
-        foreach ($arguments as $index => $argument) {
-            $isNamed = $argument->name !== null && $argument->name->toString() === $default->name();
-            $isPlaced = $argument->name === null && $index === $default->position;
-
-            if ($isNamed || $isPlaced) {
-                return $argument;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Whether an argument given by its place follows the argument, which then keeps its place.
-     *
-     * @param  list<Arg>  $arguments
+     * @param  list<Node>  $arguments  the call's arguments, placeholders included
      * @param  Arg  $argument
      * @return bool
      */
@@ -567,12 +909,20 @@ final class BlankStringWriter extends RefactorTool
 
         $next = (int) array_search($argument, $arguments, true) + 1;
 
-        return array_any(array_slice($arguments, $next), static fn (Arg $later): bool => $later->name === null);
+        return array_any(array_slice($arguments, $next), self::isPlaced(...));
+    }
+
+    /**
+     * Whether the argument or placeholder stands by its place, not by a name.
+     */
+    private static function isPlaced(Node $argument): bool
+    {
+        return ! $argument instanceof Arg || $argument->name === null;
     }
 
     /**
      * Whether the value is a text that always has something in it: a literal, a text with words between its values,
-     * a joined text with such a piece, or a class name.
+     * a joined text with such a piece, a class name, or a text looked up in the language files.
      */
     private static function isSureText(Expr $value): bool
     {
@@ -581,6 +931,7 @@ final class BlankStringWriter extends RefactorTool
             $value instanceof InterpolatedString => array_any($value->parts, static fn (Node $part): bool => $part instanceof InterpolatedStringPart),
             $value instanceof Concat => self::isSureText($value->left) || self::isSureText($value->right),
             $value instanceof ClassConstFetch => $value->name instanceof Identifier && $value->name->toLowerString() === 'class',
+            $value instanceof FuncCall => $value->name instanceof Name && $value->name->toLowerString() === '__',
             default => false,
         };
     }
@@ -594,15 +945,20 @@ final class BlankStringWriter extends RefactorTool
         $file = $default->file;
         $comment = ParameterTagLine::typed($default->method, $default->name(), self::OPTION_TYPE);
 
+        $takesNone = $default->takesNoneDefault();
+
         $parameter->type = OptionNodeBuilder::optionType();
-        $parameter->default = OptionNodeBuilder::none();
+        $parameter->default = $takesNone ? OptionNodeBuilder::none() : null;
 
         self::linkChildren($parameter);
 
         $default->method->setDocComment(new Doc($comment));
 
         $file->import(Option::class);
-        $file->import(None::class);
+
+        if ($takesNone) {
+            $file->import(None::class);
+        }
 
         $file->markChanged();
     }
@@ -651,10 +1007,16 @@ final class BlankStringWriter extends RefactorTool
             $argument->value = OptionNodeBuilder::none();
 
             $file->import(None::class);
-        } else {
+        } elseif ($edit->change->is(ArgumentChange::Unspread)) {
+            $argument->unpack = false;
+        } elseif ($edit->change->is(ArgumentChange::WrappedInSome)) {
             $argument->value = OptionNodeBuilder::some($argument->value);
 
             $file->import(Some::class);
+        } else {
+            $argument->value = OptionNodeBuilder::fromText($argument->value);
+
+            $file->import(Option::class);
         }
 
         self::linkChildren($argument);
@@ -668,15 +1030,19 @@ final class BlankStringWriter extends RefactorTool
      */
     private function writeOptionReturns(): void
     {
-        $planner = new BlankReturnPlanner($this->calls, $this->checker, $this->textMethods);
+        $planner = new BlankReturnPlanner($this->calls, $this->checker, $this->textMethods, $this->flow->follow(...));
 
         foreach ($this->textMethods as $method) {
             if ($planner->isConverted($method) || ! BlankReturnPlanner::hasBlankReturn($method)) {
                 continue;
             }
 
+            $this->flow->start();
+
             try {
                 $plan = $planner->planOf($method);
+                $chain = $this->plannedChain([]);
+                $edits = $this->plannedArgumentEdits($chain);
             } catch (BlankDefaultLeft $left) {
                 $this->noteReturnsLeft($method, $left);
 
@@ -684,6 +1050,10 @@ final class BlankStringWriter extends RefactorTool
             }
 
             self::writeReturnPlan($plan);
+
+            $planner->markWritten($plan);
+
+            self::writeChain($chain, $edits);
         }
     }
 
@@ -785,12 +1155,16 @@ final class BlankStringWriter extends RefactorTool
             return;
         }
 
+        $this->flow->start();
+
         try {
             $local = BlankTextVariable::ofLocal($assignment);
 
             FollowedMethodChecker::assertFreeNames($file, OptionNodeBuilder::CLASSES);
 
-            $replacements = new BlankDefaultReadFinder($local)->replacements();
+            $replacements = new BlankDefaultReadFinder($local, $this->flow->follow(...))->replacements();
+            $chain = $this->plannedChain([]);
+            $edits = $this->plannedArgumentEdits($chain);
         } catch (BlankDefaultLeft $left) {
             $this->noteLeft($assignment->expr, $left);
 
@@ -804,6 +1178,8 @@ final class BlankStringWriter extends RefactorTool
         foreach ($replacements as $replacement) {
             self::replace($file, $replacement);
         }
+
+        self::writeChain($chain, $edits);
     }
 
     /**
@@ -1438,7 +1814,7 @@ final class BlankStringWriter extends RefactorTool
                         ],
                     ),
                     new ToolFixtureCase(
-                        'a text read outside a check, one a call gives as a variable, a public method of a class that may be extended, an accumulator, a property and a value class are left',
+                        'a text read outside a check, one a call gives as a variable, a public method of a class that may be extended, an accumulator, a property and a #[Present] text of a value class are left, and a value class text nothing reads becomes an Option',
                         new BlankStringWriter(),
                         [
                             'tests/Fixtures/RefactorTools/BlankStrings/Cabinet.php',

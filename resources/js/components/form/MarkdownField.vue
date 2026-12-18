@@ -11,7 +11,7 @@ import type { MarkdownPlaceholder } from "@shared/markdownLanguage";
 
 defineProps<{
     label: string;
-    hint?: string;
+    hint?: string | null;
     placeholder?: string;
     error?: string;
     placeholders?: MarkdownPlaceholder[];

@@ -20,7 +20,7 @@
             "notice": {
                 "icon": "term",
                 "title": "{state.existing_notice}",
-                "text": ""
+                "text": null
             },
             "role": "warning"
         },
@@ -36,12 +36,12 @@
                     "key": "another",
                     "label": "Choose another folder",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -51,12 +51,12 @@
                     "key": "replace",
                     "label": "Replace it",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

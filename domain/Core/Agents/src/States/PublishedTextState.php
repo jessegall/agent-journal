@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\PublishedTextReader;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -22,9 +24,11 @@ use Domain\Core\Agents\Scripting\AgentRecipient;
 final class PublishedTextState extends ActorState
 {
     /**
-     * The digest of the text the agent was last given; empty before the first.
+     * The digest of the text the agent was last given; none before the first.
+     *
+     * @var Option<string>
      */
-    public string $sentTextDigest = '';
+    public Option $sentTextDigest;
 
     public function __construct(private readonly PublishedTextReader $publishedText) {}
 
@@ -42,7 +46,7 @@ final class PublishedTextState extends ActorState
         if ($this->runsInItsOwnPlace()) {
             $text = $this->publishedText->textOf($this->actorId);
 
-            $this->sentTextDigest = $text->map(self::digestOf(...))->getOrElse('');
+            $this->sentTextDigest = $text->map(self::digestOf(...));
 
             return $text->map(self::contextLinesOf(...))->getOrElse([]);
         }
@@ -63,7 +67,7 @@ final class PublishedTextState extends ActorState
             $pinned = $this->publishedText->pinnedTextOf($this->actorId);
 
             foreach ($pinned->filter($this->isNewer(...)) as $text) {
-                $this->sentTextDigest = self::digestOf($text);
+                $this->sentTextDigest = new Some(self::digestOf($text));
 
                 return self::contextLinesOf($text);
             }
@@ -98,7 +102,9 @@ final class PublishedTextState extends ActorState
      */
     private function isNewer(string $text): bool
     {
-        return self::digestOf($text) !== $this->sentTextDigest;
+        $digest = self::digestOf($text);
+
+        return $this->sentTextDigest->select($digest)->isEmpty();
     }
 
     /**

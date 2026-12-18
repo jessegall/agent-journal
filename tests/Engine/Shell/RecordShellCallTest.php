@@ -119,7 +119,7 @@ final class RecordShellCallTest extends TestDomainTestCase
     {
         $hookId = (string) Str::ulid();
         $shell = ShellCall::requested('', self::COMMAND);
-        $call = new HookCall('PreToolUse', 'Bash', $payload, ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));
 
@@ -136,7 +136,7 @@ final class RecordShellCallTest extends TestDomainTestCase
     private function finish(string $runId, array $payload): void
     {
         $shell = new ShellCall(self::COMMAND, new Some(self::OUTPUT));
-        $call = new HookCall('PostToolUse', 'Bash', $payload, ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookCall('PostToolUse', $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
         $hookId = (string) Str::ulid();
 
         $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));

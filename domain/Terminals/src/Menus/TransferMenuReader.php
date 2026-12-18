@@ -236,7 +236,7 @@ final readonly class TransferMenuReader
     {
         $toggle = new PostChoice($address, 'transfer', $button, MenuTarget::Open);
 
-        return TerminalMenuItemData::of($button, $label, Icon::Terminal, '')->onSelect($toggle);
+        return TerminalMenuItemData::withoutAddress($button, $label, Icon::Terminal)->onSelect($toggle);
     }
 
     /**
@@ -245,7 +245,7 @@ final readonly class TransferMenuReader
     private static function againList(): MenuListData
     {
         return Menu::list('more', [
-            TerminalMenuItemData::of('again', __('terminals.menus.transfer.again'), Icon::Terminal, '')->onSelect(new GoOn()),
+            TerminalMenuItemData::withoutAddress('again', __('terminals.menus.transfer.again'), Icon::Terminal)->onSelect(new GoOn()),
         ]);
     }
 

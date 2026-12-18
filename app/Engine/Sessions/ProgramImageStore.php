@@ -204,9 +204,11 @@ final readonly class ProgramImageStore
                 return;
             }
 
-            $this->docker->removeImageTag($change->tag);
+            $tag = $change->tag->get();
 
-            if ($this->docker->inspectImage($change->tag)->isEmpty()) {
+            $this->docker->removeImageTag($tag);
+
+            if ($this->docker->inspectImage($tag)->isEmpty()) {
                 $this->commands->dispatch(new RecordProgramImageCommand($change));
             }
         });
@@ -244,7 +246,7 @@ final readonly class ProgramImageStore
         $name = 'journal-image:'.substr($definition->key, 0, 16).'-'.strtolower((string) Str::ulid());
         $ownerHash = new Some(hash('sha256', $secret));
         $reserve = ImageOperation::Reserve;
-        $reservationChange = $this->changeOf($definition, $machine, $reserve, $name, $deadline, $ownerHash);
+        $reservationChange = $this->changeOf($definition, $machine, $reserve, $deadline, $ownerHash, tag: new Some($name));
 
         $this->commands->dispatch(new RecordProgramImageCommand($reservationChange));
 
@@ -268,10 +270,10 @@ final readonly class ProgramImageStore
             $definition,
             $machine,
             ImageOperation::Publish,
-            $name,
             $deadline,
             $ownerHash,
             $builtId,
+            new Some($name),
         );
 
         $this->commands->dispatch(new RecordProgramImageCommand($publicationChange));
@@ -387,20 +389,20 @@ final readonly class ProgramImageStore
      * @param  ImageDefinition  $definition
      * @param  ImageMachine  $machine
      * @param  ImageOperation  $operation
-     * @param  string  $tag
      * @param  CarbonImmutable  $expiresAt
      * @param  Option<string>  $ownerHash
      * @param  Option<string>  $imageDigest
+     * @param  Option<string>  $tag  the private tag of the image; none for a change that only looks the key up
      * @return ImageChange
      */
     private function changeOf(
         ImageDefinition $definition,
         ImageMachine $machine,
         ImageOperation $operation,
-        string $tag,
         CarbonImmutable $expiresAt,
         Option $ownerHash = new None(),
         Option $imageDigest = new None(),
+        Option $tag = new None(),
     ): ImageChange {
         return ImageChange::from([
             'operation' => $operation,
@@ -422,13 +424,7 @@ final readonly class ProgramImageStore
      */
     private function wantedChangeOf(ImageDefinition $definition, ImageMachine $machine): ImageChange
     {
-        return $this->changeOf(
-            $definition,
-            $machine,
-            ImageOperation::Hold,
-            '',
-            CarbonImmutable::now(),
-        );
+        return $this->changeOf($definition, $machine, ImageOperation::Hold, CarbonImmutable::now());
     }
 
     /**

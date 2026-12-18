@@ -64,7 +64,7 @@ final class StartMenuTest extends EngineTestCase
      */
     private function settings(): StartSettings
     {
-        $choices = [TerminalMenuItemData::of('program', 'Program', Icon::Terminal, '')];
+        $choices = [TerminalMenuItemData::withoutAddress('program', 'Program', Icon::Terminal)];
 
         return StartSettings::from([
             'journalName' => 'Journal',

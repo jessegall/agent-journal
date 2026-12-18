@@ -116,7 +116,7 @@ final class AgentsRootStateTest extends EngineTestCase
      */
     private function toolRequestOf(string $actorId): HookResponse
     {
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -75,7 +76,7 @@ trait DrivesProfiledAgent
      */
     private function changeFile(): void
     {
-        $call = new HookCall('PostToolUse', 'Edit', [], ToolType::Write, ['src/Task.php']);
+        $call = new HookCall('PostToolUse', [], ToolType::Write, ['src/Task.php'], toolName: new Some('Edit'));
 
         $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
     }
@@ -108,7 +109,7 @@ trait DrivesProfiledAgent
      */
     private function stop(): HookResponse
     {
-        $call = new HookCall('Stop', '', [], ToolType::Other);
+        $call = new HookCall('Stop', [], ToolType::Other);
 
         return $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
     }
@@ -123,7 +124,7 @@ trait DrivesProfiledAgent
      */
     private function request(string $toolName, ToolType $type, array $files = []): HookResponse
     {
-        $call = new HookCall('PreToolUse', $toolName, [], $type, $files);
+        $call = new HookCall('PreToolUse', [], $type, $files, toolName: new Some($toolName));
 
         return $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
     }

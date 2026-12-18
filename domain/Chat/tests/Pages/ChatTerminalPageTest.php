@@ -58,7 +58,7 @@ final class ChatTerminalPageTest extends EngineTestCase
 
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => "a.txt\n", 'stderr' => '']);
 
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: new Some('rm -rf /'));
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: new Some('rm -rf /'));
         $response = new HookResponse(HookDecision::Deny, new Some('Not allowed.'));
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, $response));

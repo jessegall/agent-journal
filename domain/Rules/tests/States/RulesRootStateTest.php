@@ -36,7 +36,7 @@ final class RulesRootStateTest extends EngineTestCase
         $rules->update($second->id, UpdateRuleData::from(RuleStatus::Active));
 
         $agent = $this->agentActor();
-        $call = new HookCall('SessionStart', '', ['source' => 'compact'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('SessionStart', ['source' => 'compact'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Parsing\Dto\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
@@ -15,12 +18,17 @@ use Override;
 final readonly class EscapeReader implements ArgumentValueReader
 {
     /**
+     * The backslash an escape starts with, which stands for itself at the very end.
+     */
+    private const string BACKSLASH = '\\';
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
-        return $cursor->peek() === '\\';
+        return $cursor->isAt(self::BACKSLASH);
     }
 
     /**
@@ -41,14 +49,14 @@ final readonly class EscapeReader implements ArgumentValueReader
     }
 
     /**
-     * The text an escaped character stands for: itself, nothing for a newline, a backslash at the very end.
+     * The text an escaped character stands for: itself, none for a newline, and a backslash when the escape is the very
+     * end.
+     *
+     * @param  Option<string>  $escaped
+     * @return Option<string>
      */
-    private function textOf(string $escaped): string
+    private function textOf(Option $escaped = new None()): Option
     {
-        return match ($escaped) {
-            "\n" => '',
-            '' => '\\',
-            default => $escaped,
-        };
+        return $escaped->orElse(new Some(self::BACKSLASH))->reject(LexingCursor::NEWLINE);
     }
 }

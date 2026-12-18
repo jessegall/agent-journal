@@ -22,7 +22,7 @@
             "notice": {
                 "icon": "term",
                 "title": "Everything done so far is kept.",
-                "text": ""
+                "text": null
             },
             "role": "good"
         },
@@ -38,12 +38,12 @@
                     "key": "retry",
                     "label": "Try again",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

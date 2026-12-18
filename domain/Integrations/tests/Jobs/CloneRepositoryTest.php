@@ -197,7 +197,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $volumes = $this->domain(ProjectsApi::class)->findOrFail($project->id)->allVolumeStorages()->sortBy('id')->values();
 
         $this->assertCount(2, $volumes);
-        $this->assertSame($volumes[1]->location, $this->docker->startedContainers[0]->mounts[0]->source);
+        $this->assertSame($volumes[1]->location, $this->docker->startedContainers[0]->mounts[0]->source->get());
         $this->assertDatabaseHas('repository_imports', ['id' => $again->id, 'status' => 'cloned']);
     }
 
@@ -211,7 +211,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $volume = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get())->allVolumeStorages()->sole()->location;
 
         $this->assertSame("journal-clone-{$import->id}-1", $start->name);
-        $this->assertSame($volume, $start->mounts[0]->source);
+        $this->assertSame($volume, $start->mounts[0]->source->get());
         $this->assertSame('/clone', $start->mounts[0]->target);
         $this->assertSame(self::READABLE_COMMIT, $start->environment['COMMIT']);
         $this->assertStringNotContainsString($this->githubToken(), serialize($start));

@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Resources;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Illuminate\Support\Carbon;
@@ -37,6 +38,7 @@ final class ToolkitSelectionResource extends JournalResource
      * @param  Option<string>  $lastProvider
      * @param  Option<string>  $retiredAt
      * @param  Collection<int, ToolkitChoiceResource>  $choices
+     * @param  Option<ActorResource>  $draftActor
      * @param  Option<ToolkitChoiceResource>  $latestChoice
      * @param  Option<ProfileResource>  $profile
      */
@@ -58,6 +60,7 @@ final class ToolkitSelectionResource extends JournalResource
         public readonly Option $retiredAt = new None(),
         #[DataCollectionOf(ToolkitChoiceResource::class)]
         public readonly Collection $choices = new Collection(),
+        public readonly Option $draftActor = new None(),
         public readonly Option $latestChoice = new None(),
         public readonly Option $profile = new None(),
     ) {}

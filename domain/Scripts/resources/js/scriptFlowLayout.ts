@@ -9,7 +9,7 @@ export type FlowNode = {
     width: number;
     isPill: boolean;
     keyword: string;
-    text: string;
+    text: string | null;
     line: number;
 };
 
@@ -129,7 +129,7 @@ export function layoutFlow(flow: ScriptFlowData, availableWidth: number): FlowLa
     const bottom = addSteps(flow.steps, 0, width, NODE_HEIGHT);
     const end = bottom + BRANCH_GAP;
     addDown(centre, bottom, end);
-    addNode({ centre, y: end, width: PILL_WIDTH, isPill: true, keyword: "END", text: "", line: flow.endLine });
+    addNode({ centre, y: end, width: PILL_WIDTH, isPill: true, keyword: "END", text: null, line: flow.endLine });
     layout.height = end + NODE_HEIGHT;
 
     return layout;

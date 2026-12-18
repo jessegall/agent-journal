@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 
-use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Dto\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
@@ -36,10 +35,9 @@ final readonly class ParameterReader implements ArgumentValueReader
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
-        $next = $cursor->peek(1);
-        $startsParameter = Option::fromText($next)->isDefined() && str_contains('{'.self::NAME_START.self::SPECIAL, $next);
+        $startsParameter = $cursor->isAtOneOf('{'.self::NAME_START.self::SPECIAL, 1);
 
-        return $cursor->peek() === '$' && $startsParameter;
+        return $cursor->isAt('$') && $startsParameter;
     }
 
     /**
@@ -62,7 +60,7 @@ final readonly class ParameterReader implements ArgumentValueReader
      */
     private function skipParameter(LexingCursor $cursor, int $start): void
     {
-        if ($cursor->peek() === '{') {
+        if ($cursor->isAt('{')) {
             $cursor->skipBracketed(
                 '{',
                 '}',
@@ -73,7 +71,7 @@ final readonly class ParameterReader implements ArgumentValueReader
             return;
         }
 
-        if (str_contains(self::NAME_START, $cursor->peek())) {
+        if ($cursor->isAtOneOf(self::NAME_START)) {
             $length = strspn($cursor->rest(), self::NAME);
 
             $cursor->advance($length);

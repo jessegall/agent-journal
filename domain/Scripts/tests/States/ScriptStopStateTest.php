@@ -60,7 +60,7 @@ final class ScriptStopStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Third stop', 'source' => $source]));
 
-        $call = new HookCall('Stop', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $firstStops = [
             $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
@@ -145,7 +145,7 @@ final class ScriptStopStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Tests', 'source' => $source]));
 
-        $call = new HookCall('Stop', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $first = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
         $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
@@ -179,7 +179,6 @@ final class ScriptStopStateTest extends EngineTestCase
     {
         return new HookCall(
             'Stop',
-            '',
             [],
             ToolType::Other,
             shellCall: None::create(),

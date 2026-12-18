@@ -1,4 +1,5 @@
 import { ListPageItemData, MenuNoticeData, DriverRunResource } from '../core';
+import { ActorResource } from '../actors';
 import { InboxResource } from '../inboxes';
 import { ProjectResource } from '../projects';
 export type AllowTerminalChatContinuationData = {
@@ -32,10 +33,6 @@ readonly tabItems: ListPageItemData[],
 };
 export type StartNotice = 'not-registered' | 'changed' | 'refused';
 export type StartSelection = {
-readonly program: string,
-readonly account: string,
-readonly model: string,
-readonly effort: string,
 readonly tabChoices: Record<string, string>,
 readonly canType: boolean,
 readonly folder: string,
@@ -43,6 +40,10 @@ readonly isGitRepository: boolean,
 readonly wake: string | null,
 readonly skip: string | null,
 readonly name: string | null,
+readonly program: string | null,
+readonly account: string | null,
+readonly model: string | null,
+readonly effort: string | null,
 };
 export type StartSettings = {
 readonly journalName: string,
@@ -73,6 +74,7 @@ readonly continueCode: string | null,
 readonly continueSecretDigest: string | null,
 readonly continueMachine: string | null,
 readonly continueUntil: string | null,
+readonly agentActor: ActorResource | null,
 readonly driverRun: DriverRunResource | null,
 readonly inbox: InboxResource | null,
 readonly project: ProjectResource | null,

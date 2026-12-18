@@ -47,7 +47,7 @@ function px(value: number): string {
                 class="absolute"
                 :style="{ left: px(node.x), top: px(node.y), width: px(node.width) }"
                 :keyword="node.keyword"
-                :text="node.text"
+                :text="node.text ?? undefined"
                 :note="lineText(node)"
                 :round="node.isPill"
                 :quiet="node.keyword === 'END'"

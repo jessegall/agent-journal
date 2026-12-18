@@ -30,7 +30,7 @@ final readonly class TextReader implements TokenReader
     #[Override]
     public function reads(ScriptCursor $cursor): bool
     {
-        return $cursor->peek() === self::QUOTE;
+        return $cursor->isAt(self::QUOTE);
     }
 
     /**
@@ -61,7 +61,7 @@ final readonly class TextReader implements TokenReader
      */
     private function isInside(ScriptCursor $cursor): bool
     {
-        return ! $cursor->isAtLineEnd() && $cursor->peek() !== self::QUOTE;
+        return ! $cursor->isAtLineEnd() && ! $cursor->isAt(self::QUOTE);
     }
 
     /**
@@ -69,7 +69,7 @@ final readonly class TextReader implements TokenReader
      */
     private function skipCharacter(ScriptCursor $cursor): void
     {
-        $escapesNext = $cursor->peek() === self::ESCAPE && $cursor->peek(1) !== ScriptCursor::NEWLINE;
+        $escapesNext = $cursor->isAt(self::ESCAPE) && ! $cursor->isAt(ScriptCursor::NEWLINE, 1);
         $count = $escapesNext ? 2 : 1;
 
         $cursor->advance($count);

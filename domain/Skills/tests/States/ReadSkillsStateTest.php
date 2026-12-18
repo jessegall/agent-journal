@@ -133,7 +133,7 @@ final class ReadSkillsStateTest extends EngineTestCase
      */
     private function beginSession(Actor $agent): HookResponse
     {
-        $call = new HookCall('SessionStart', '', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('SessionStart', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }
@@ -170,7 +170,7 @@ final class ReadSkillsStateTest extends EngineTestCase
      */
     private function tool(Actor $agent, ToolType $type): HookDecision
     {
-        $call = new HookCall('PreToolUse', 'Tool', [], $type, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], $type, toolName: new Some('Tool'), shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->decision;
     }

@@ -7,7 +7,7 @@ import Icon from "@components/icon/Icon.vue";
 defineProps<{
     density?: "compact" | "panel" | "results" | "spacious";
     title: string;
-    text?: string;
+    text?: string | null;
     icon?: IconName;
     fill?: boolean;
 }>();

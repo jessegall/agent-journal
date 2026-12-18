@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -27,7 +28,7 @@ final class RecordRefusedToolCallTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
         $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create());
         $runId = $this->dispatch($command)->id;
-        $call = new HookCall('PreToolUse', 'mcp__journal__agents_dispatch', [], ToolType::Journal, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Journal, toolName: new Some('mcp__journal__agents_dispatch'), shellCall: None::create(), toolSummary: None::create());
         $requestId = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->id;
 
         $this->app->make(Dispatcher::class)->dispatch(new ToolRefused('agents_dispatch', new RunOrigin($runId, $actorId, 'inbox:chat'), 'refused'));

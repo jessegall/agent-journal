@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Enums\CreationFieldType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,12 +23,12 @@ final class CreationFieldData extends JournalData
      * @param  CreationFieldType  $type
      * @param  list<CreationOptionData>  $options  what a field of one choice or of choices offers
      * @param  list<string>  $chosen  the options a field of choices starts with
-     * @param  string  $hint  the line under the field; empty for none
+     * @param  Option<string>  $hint  the line under the field; none for none
      * @param  list<CreationFieldData>  $columns  the fields each entry of a field of entries has
      * @param  list<array<string, string>>  $entries  the entries a field of entries starts with
-     * @param  string  $addLabel  the button that adds an entry
+     * @param  Option<string>  $addLabel  the button that adds an entry
      * @param  string|null  $placeholder  the words an empty field shows; null for a field that is never empty
-     * @param  string  $value
+     * @param  Option<string>  $value  the text the field starts with; none for an empty field
      * @param  string|null  $parentName  the field whose choice decides which options are offered; null for none
      */
     public function __construct(
@@ -34,15 +36,15 @@ final class CreationFieldData extends JournalData
         public readonly string $label,
         public readonly CreationFieldType $type,
         public readonly string|null $placeholder,
-        public readonly string $value = '',
+        public readonly Option $value = new None(),
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $options = [],
         public readonly array $chosen = [],
-        public readonly string $hint = '',
+        public readonly Option $hint = new None(),
         #[DataCollectionOf(CreationFieldData::class)]
         public readonly array $columns = [],
         public readonly array $entries = [],
-        public readonly string $addLabel = '',
+        public readonly Option $addLabel = new None(),
         public readonly string|null $parentName = null,
     ) {}
 
@@ -63,24 +65,28 @@ final class CreationFieldData extends JournalData
             $label,
             CreationFieldType::Toggle,
             null,
-            $value,
-            hint: $hint,
+            Option::fromText($value),
+            hint: Option::fromText($hint),
             parentName: $parentName,
         );
     }
 
     /**
      * A field of one line of text.
+     *
+     * @param  Option<string>  $value
      */
-    public static function text(string $name, string $label, string|null $placeholder, string $value = ''): self
+    public static function text(string $name, string $label, string|null $placeholder, Option $value = new None()): self
     {
         return new self($name, $label, CreationFieldType::Text, $placeholder, $value);
     }
 
     /**
      * A field that takes a folder of the machine, typed or picked from its folders.
+     *
+     * @param  Option<string>  $value
      */
-    public static function folder(string $name, string $label, string $placeholder, string $value = ''): self
+    public static function folder(string $name, string $label, string $placeholder, Option $value = new None()): self
     {
         return new self($name, $label, CreationFieldType::Folder, $placeholder, $value);
     }
@@ -91,11 +97,11 @@ final class CreationFieldData extends JournalData
      * @param  string  $name
      * @param  string  $label
      * @param  string  $placeholder
-     * @param  string  $value
+     * @param  Option<string>  $value
      * @param  list<CreationOptionData>  $placeholders
      * @return self
      */
-    public static function markdown(string $name, string $label, string $placeholder, string $value = '', array $placeholders = []): self
+    public static function markdown(string $name, string $label, string $placeholder, Option $value = new None(), array $placeholders = []): self
     {
         return new self(
             $name,
@@ -109,21 +115,26 @@ final class CreationFieldData extends JournalData
 
     /**
      * A field that takes files from the user's machine, of the types the accepted list names, such as .md.
+     *
+     * @param  Option<string>  $hint
      */
-    public static function files(string $name, string $label, string $accepted, string $hint = ''): self
+    public static function files(string $name, string $label, string $accepted, Option $hint = new None()): self
     {
         return new self($name, $label, CreationFieldType::Files, $accepted, hint: $hint);
     }
 
     /**
      * A field of several lines of text.
+     *
+     * @param  Option<string>  $value
+     * @param  Option<string>  $hint
      */
     public static function multiline(
         string $name,
         string $label,
         string $placeholder,
-        string $value = '',
-        string $hint = '',
+        Option $value = new None(),
+        Option $hint = new None(),
     ): self {
         return new self(
             $name,
@@ -141,7 +152,7 @@ final class CreationFieldData extends JournalData
      * @param  string  $name
      * @param  string  $label
      * @param  list<CreationOptionData>  $options
-     * @param  string  $value
+     * @param  Option<string>  $value
      * @param  string|null  $parentName
      * @return self
      */
@@ -149,7 +160,7 @@ final class CreationFieldData extends JournalData
         string $name,
         string $label,
         array $options,
-        string $value,
+        Option $value = new None(),
         string|null $parentName = null,
     ): self {
         return new self(
@@ -171,7 +182,7 @@ final class CreationFieldData extends JournalData
      * @param  string  $placeholder
      * @param  list<CreationOptionData>  $options
      * @param  list<string>  $chosen
-     * @param  string  $hint
+     * @param  Option<string>  $hint
      * @return self
      */
     public static function choices(
@@ -180,7 +191,7 @@ final class CreationFieldData extends JournalData
         string $placeholder,
         array $options,
         array $chosen,
-        string $hint = '',
+        Option $hint = new None(),
     ): self {
         return new self(
             $name,
@@ -202,7 +213,7 @@ final class CreationFieldData extends JournalData
      * @param  list<CreationFieldData>  $columns
      * @param  list<array<string, string>>  $entries
      * @param  string  $addLabel
-     * @param  string  $hint
+     * @param  Option<string>  $hint
      * @return self
      */
     public static function entries(
@@ -212,7 +223,7 @@ final class CreationFieldData extends JournalData
         array $columns,
         array $entries,
         string $addLabel,
-        string $hint = '',
+        Option $hint = new None(),
     ): self {
         return new self(
             $name,
@@ -222,7 +233,7 @@ final class CreationFieldData extends JournalData
             hint: $hint,
             columns: $columns,
             entries: $entries,
-            addLabel: $addLabel,
+            addLabel: Option::fromText($addLabel),
         );
     }
 }

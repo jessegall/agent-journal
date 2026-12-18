@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 
@@ -31,7 +32,7 @@ final class ClaudeHookWatcherTest extends EngineTestCase
             ],
         ]];
 
-        $call = new HookCall('PostToolUse', 'Edit', $payload, ToolType::Write, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PostToolUse', $payload, ToolType::Write, toolName: new Some('Edit'), shellCall: None::create(), toolSummary: None::create());
 
         $changes = new ClaudeHookWatcher()->changesOf($call);
 
@@ -50,7 +51,7 @@ final class ClaudeHookWatcherTest extends EngineTestCase
             'content' => "one\ntwo\n",
         ]];
 
-        $call = new HookCall('PostToolUse', 'Write', $payload, ToolType::Write, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PostToolUse', $payload, ToolType::Write, toolName: new Some('Write'), shellCall: None::create(), toolSummary: None::create());
 
         $changes = new ClaudeHookWatcher()->changesOf($call);
 
@@ -60,7 +61,7 @@ final class ClaudeHookWatcherTest extends EngineTestCase
 
     public function test_a_tool_that_changes_no_file_reports_nothing(): void
     {
-        $call = new HookCall('PostToolUse', 'Read', ['tool_response' => []], ToolType::Read, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PostToolUse', ['tool_response' => []], ToolType::Read, toolName: new Some('Read'), shellCall: None::create(), toolSummary: None::create());
 
         $this->assertSame([], new ClaudeHookWatcher()->changesOf($call));
     }
@@ -78,7 +79,7 @@ final class ClaudeHookWatcherTest extends EngineTestCase
             ],
         ]];
 
-        $call = new HookCall('SomethingNew', 'Edit', $payload, ToolType::Write, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('SomethingNew', $payload, ToolType::Write, toolName: new Some('Edit'), shellCall: None::create(), toolSummary: None::create());
 
         $this->assertSame([], new ClaudeHookWatcher()->changesOf($call));
     }

@@ -27,8 +27,8 @@ const TRIES_FIELD = "tries";
 const password = useTemplateRef<InstanceType<typeof Field>>("password");
 
 const form = useForm({
-    email: props.form.email,
-    password: props.form.password,
+    email: props.form.email ?? undefined,
+    password: props.form.password ?? undefined,
     remember: props.form.shouldRemember,
 });
 

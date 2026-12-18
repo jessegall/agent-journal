@@ -52,11 +52,6 @@ final readonly class HookCall
     private const string TOOL_RESPONSE = 'tool_response';
 
     /**
-     * The tool name of a hook call about no tool, as a program's payload gives it.
-     */
-    private const string NO_TOOL = '';
-
-    /**
      * The id the journal gave the call where it came in; none for a call that did not come through a hook request.
      *
      * @var Option<string>
@@ -65,19 +60,19 @@ final readonly class HookCall
 
     /**
      * @param  string  $event
-     * @param  string  $toolName
-     * @param  Option<ShellCall>  $shellCall
      * @param  array<string, mixed>  $payload
      * @param  ToolType  $toolType
-     * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
      * @param  list<string>  $targetFiles  the files the call changes, from the root of the project; one outside it whole
+     * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
+     * @param  Option<ShellCall>  $shellCall
+     * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
      */
     public function __construct(
         public string $event,
-        public string $toolName,
         public array $payload,
         public ToolType $toolType,
         public array $targetFiles = [],
+        public Option $toolName = new None(),
         public Option $shellCall = new None(),
         public Option $toolSummary = new None(),
     ) {
@@ -89,14 +84,7 @@ final readonly class HookCall
      */
     public static function ofHookType(HookType $hookType): self
     {
-        return new self(
-            $hookType->value,
-            self::NO_TOOL,
-            [],
-            ToolType::Other,
-            shellCall: None::create(),
-            toolSummary: None::create(),
-        );
+        return new self($hookType->value, [], ToolType::Other);
     }
 
     /**

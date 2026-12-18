@@ -10,7 +10,6 @@ use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -36,9 +35,7 @@ final class AppServerRun extends JsonLinesRun
 
         $this->writeJson($this->threadRequestOf($start));
 
-        $threadId = $this->responseTo(AppServerRequest::THREAD_ID)->threadId();
-
-        $this->sessionId = Some::create($threadId);
+        $this->sessionId = $this->responseTo(AppServerRequest::THREAD_ID)->threadId();
     }
 
     /**
@@ -106,7 +103,7 @@ final class AppServerRun extends JsonLinesRun
             }
 
             if ($message->isAgentMessage()) {
-                $lastText = Option::fromText($message->agentText());
+                $lastText = $message->agentText();
 
                 $this->deliver(DriverOutputType::Text, $lastText);
             }

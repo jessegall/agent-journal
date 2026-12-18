@@ -7,6 +7,7 @@ namespace Domain\Scripts\Tests\States;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\StateTest;
@@ -38,7 +39,7 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
 
-        $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('UserPromptSubmit', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
@@ -62,12 +63,12 @@ final class ScriptHooksStateTest extends EngineTestCase
         $given = '';
 
         foreach ($programHooks as $hookType) {
-            $callCall = new HookCall($hookType->value, 'Bash', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+            $callCall = new HookCall($hookType->value, [], ToolType::Other, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
             $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $callCall));
             $given .= $response->context->getOrElse('').$response->reason->getOrElse('');
         }
 
-        $nextCall = new HookCall(HookType::ToolRequested->value, 'Bash', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $nextCall = new HookCall(HookType::ToolRequested->value, [], ToolType::Other, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
         $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context->getOrElse('');
 
         foreach ($programHooks as $hookType) {

@@ -50,7 +50,7 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertSame('https://github.com/'.self::MADE_REPOSITORY.'.git', $remote->get());
         $this->assertCount(1, $pushes);
         $this->assertSame(self::MADE_REPOSITORY, $pushes[0]->environment['REPOSITORY']);
-        $this->assertSame($volume, $pushes[0]->mounts[0]->source);
+        $this->assertSame($volume, $pushes[0]->mounts[0]->source->get());
         $this->assertArrayNotHasKey('fake-token-for-tests', array_flip($pushes[0]->environment));
         Http::assertSent(static fn (Request $request): bool => $request->method() === 'POST' && $request['name'] === self::NAME && $request['private'] === true);
     }

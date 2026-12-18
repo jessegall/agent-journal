@@ -62,7 +62,7 @@ final class InspectStorageTest extends EngineTestCase
         $this->checked($project);
 
         $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
-        $this->assertSame("/srv/journal/project-exports/{$storage->id}", $docker->startedContainers[0]->mounts[0]->source);
+        $this->assertSame("/srv/journal/project-exports/{$storage->id}", $docker->startedContainers[0]->mounts[0]->source->get());
     }
 
     public function test_a_folder_the_server_gave_that_docker_does_not_reach_is_not_checked(): void

@@ -82,6 +82,7 @@ final class ProjectTransfer extends ChildModel
         'status' => ProjectTransferStatus::Previewing,
         'includes_history' => false,
         'is_separate_copy' => false,
+        'chosen_paths' => '[]',
         'left_paths' => '[]',
     ];
 

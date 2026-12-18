@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -96,7 +97,7 @@ final class CreationFormData extends JournalData
      */
     public static function rename(string $dialog, string $name, string $field, string $url): self
     {
-        return self::of($dialog, __('core.creation_form.rename.title', ['name' => $name]), [CreationFieldData::text($field, __('core.creation_form.name_label'), $name, $name)], __('core.creation_form.save'), $url);
+        return self::of($dialog, __('core.creation_form.rename.title', ['name' => $name]), [CreationFieldData::text($field, __('core.creation_form.name_label'), $name, Option::fromText($name))], __('core.creation_form.save'), $url);
     }
 
     /**

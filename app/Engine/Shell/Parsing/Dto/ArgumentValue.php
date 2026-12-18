@@ -20,42 +20,47 @@ final class ArgumentValue extends JournalDto
     /**
      * @param  ArgumentValueType  $type
      * @param  SourceSpan  $span
-     * @param  string  $text
      * @param  list<self>  $values  the values inside a double quoted range
      * @param  list<Token>  $tokens  the tokens a substitution runs
+     * @param  Option<string>  $text  the text the value stands for; none for one that stands for no characters
      */
     public function __construct(
         public readonly ArgumentValueType $type,
         public readonly SourceSpan $span,
-        public readonly string $text,
         public readonly array $values = [],
         public readonly array $tokens = [],
+        public readonly Option $text = new None(),
     ) {}
 
     /**
      * A value of the type that stands for the text at the span, with nothing inside it.
+     *
+     * @param  ArgumentValueType  $type
+     * @param  SourceSpan  $span
+     * @param  Option<string>  $text  none for a value that stands for no characters
+     * @return self
      */
-    public static function of(ArgumentValueType $type, SourceSpan $span, string $text): self
+    public static function of(ArgumentValueType $type, SourceSpan $span, Option $text = new None()): self
     {
         return self::from(['type' => $type, 'span' => $span, 'text' => $text]);
     }
 
     /**
-     * The text this value stands for, or none when it is only known when the line runs.
+     * The pieces of text this value stands for, in order, or none when it is only known when the line runs.
      *
-     * @return Option<string>
+     * @return Option<list<string>>
      */
-    public function literal(): Option
+    public function literalPieces(): Option
     {
         if ($this->type->isExpansion()) {
             return None::create();
         }
 
         if ($this->type->isNot(ArgumentValueType::DoubleQuoted)) {
-            return new Some($this->text);
+            return new Some(iterator_to_array($this->text, false));
         }
 
-        return Argument::literalOf($this->values);
+        return Argument::literalPiecesOf($this->values);
     }
 
     /**

@@ -13,7 +13,7 @@ import { useFolderPicker } from "@shared/useFolderPicker";
 
 defineProps<{
     label: string;
-    hint?: string;
+    hint?: string | null;
     placeholder?: string;
     error?: string;
 }>();

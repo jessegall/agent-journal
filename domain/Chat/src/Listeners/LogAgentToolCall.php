@@ -31,8 +31,11 @@ final readonly class LogAgentToolCall implements DisplayOnly
         }
 
         $origin = new RunOrigin($call->runId, $call->actorId, $call->subject);
-        $line = $this->previews->toolLine($call->toolName);
 
-        $this->feed->add($origin, ChatAgentActivityData::ofLine($call->hookId, $call->actorId, $line));
+        foreach ($call->toolName as $toolName) {
+            $line = $this->previews->toolLine($toolName);
+
+            $this->feed->add($origin, ChatAgentActivityData::ofLine($call->hookId, $call->actorId, $line));
+        }
     }
 }

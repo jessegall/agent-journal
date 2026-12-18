@@ -38,7 +38,7 @@ final readonly class WordReader implements TokenReader
     #[Override]
     public function reads(ScriptCursor $cursor): bool
     {
-        return ! str_contains(self::BOUNDARIES, $cursor->peek());
+        return ! $cursor->isAtEnd() && ! $cursor->isAtOneOf(self::BOUNDARIES);
     }
 
     /**

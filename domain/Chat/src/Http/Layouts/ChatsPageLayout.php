@@ -81,7 +81,7 @@ abstract class ChatsPageLayout extends ListPageLayout
         $href = route('chats.show', $record->id);
         $count = Option::fromValue($record->unread_count, 0);
 
-        return new ChatListItemData($record->id, $record->label, $href, $count);
+        return ChatListItemData::from(['key' => $record->id, 'label' => $record->label, 'count' => $count, 'href' => $href]);
     }
 
     /**

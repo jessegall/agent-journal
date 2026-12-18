@@ -16,7 +16,7 @@ const props = defineProps<{
     label: string;
     options: readonly { value: string; label: string }[];
     placeholder?: string;
-    hint?: string;
+    hint?: string | null;
     error?: string;
 }>();
 

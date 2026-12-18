@@ -167,7 +167,7 @@ final class LogAgentToolCallTest extends EngineTestCase
      */
     private function requestTool(string $runId, string $tool, string|null $detail, Option $shell = new None()): void
     {
-        $call = new HookCall('PreToolUse', $tool, ['tool_use_id' => 'toolu_1'], ToolType::Other, shellCall: $shell, toolSummary: Option::fromValue($detail));
+        $call = new HookCall('PreToolUse', ['tool_use_id' => 'toolu_1'], ToolType::Other, toolName: new Some($tool), shellCall: $shell, toolSummary: Option::fromValue($detail));
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }

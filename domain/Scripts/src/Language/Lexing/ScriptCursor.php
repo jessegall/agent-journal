@@ -22,7 +22,7 @@ final class ScriptCursor extends SourceCursor
      */
     public function skipBlanks(): void
     {
-        while (! $this->isAtEnd() && str_contains(self::BLANKS, $this->peek())) {
+        while ($this->isAtOneOf(self::BLANKS)) {
             $this->advance();
         }
     }
@@ -32,7 +32,7 @@ final class ScriptCursor extends SourceCursor
      */
     public function isAtLineEnd(): bool
     {
-        return $this->isAtEnd() || $this->peek() === self::NEWLINE;
+        return $this->isAtEnd() || $this->isAt(self::NEWLINE);
     }
 
     /**

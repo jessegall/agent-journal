@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Options\Option;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -58,6 +59,6 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     {
         $failure = __('core.engine.drivers.accounts.jobs.run_login.failed');
 
-        app(CommandBus::class)->dispatch(new FinishAccountLoginCommand($this->loginId, false, $failure));
+        app(CommandBus::class)->dispatch(new FinishAccountLoginCommand($this->loginId, false, Option::fromText($failure)));
     }
 }

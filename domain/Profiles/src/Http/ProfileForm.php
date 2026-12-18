@@ -107,7 +107,7 @@ final readonly class ProfileForm
             $columns,
             $entries,
             __('profiles.form.requirements_field.add_label'),
-            __('profiles.form.requirements_hint'),
+            new Some(__('profiles.form.requirements_hint')),
         );
     }
 
@@ -122,9 +122,9 @@ final readonly class ProfileForm
     private static function startFields(ProfileStartFieldFactory $start, Option $name, Option $brief): array
     {
         return [
-            CreationFieldData::text('name', __('profiles.form.start_fields.label.name'), __('profiles.form.start_fields.placeholder.reviewer'), ...$name),
+            CreationFieldData::text('name', __('profiles.form.start_fields.label.name'), __('profiles.form.start_fields.placeholder.reviewer'), $name),
             ...$start->fields(),
-            CreationFieldData::markdown('brief', __('profiles.form.start_fields.label.brief'), __('profiles.form.start_fields.placeholder.how_an_agent'), ...$brief, placeholders: ProfileInstructionReader::placeholders()),
+            CreationFieldData::markdown('brief', __('profiles.form.start_fields.label.brief'), __('profiles.form.start_fields.placeholder.how_an_agent'), $brief, placeholders: ProfileInstructionReader::placeholders()),
         ];
     }
 
@@ -159,14 +159,14 @@ final readonly class ProfileForm
                 __('profiles.form.every_journal_tool'),
                 self::journalToolOptions(),
                 $access->journalTools,
-                __('profiles.form.journal_tools_hint'),
+                new Some(__('profiles.form.journal_tools_hint')),
             ),
             CreationFieldData::multiline(
                 'folders',
                 __('profiles.form.access_fields.label.folders_it_may'),
                 __('profiles.form.every_folder'),
-                implode("\n", $access->folders),
-                __('profiles.form.folders_hint'),
+                Option::fromText(implode("\n", $access->folders)),
+                new Some(__('profiles.form.folders_hint')),
             ),
             CreationFieldData::toggle(
                 'canDispatchSubagents',

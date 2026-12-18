@@ -247,7 +247,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function hookOf(string $actorId, string $event): HookResponse
     {
-        $call = new HookCall($event, '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall($event, [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

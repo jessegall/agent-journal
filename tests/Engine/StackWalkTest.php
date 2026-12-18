@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\KnownFrameReader;
@@ -195,7 +196,7 @@ final class StackWalkTest extends TestDomainTestCase
      */
     private function listen(string $event, string $toolName = ''): HookResponse
     {
-        $call = new HookCall($event, $toolName, [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall($event, [], ToolType::Other, toolName: new Some($toolName), shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($this->someone->getKey(), $call));
     }

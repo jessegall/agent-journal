@@ -62,7 +62,7 @@ final class CreateDriverRunHookCall extends JournalDto
             $id,
             $call->event,
             $observed->keptPayload(),
-            Option::fromText($call->toolName),
+            $call->toolName,
             $call->toolType,
             $observed->keptDetail(),
             $observed->keptRefusal(),

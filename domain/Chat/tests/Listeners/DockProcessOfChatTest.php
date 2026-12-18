@@ -92,7 +92,7 @@ final class DockProcessOfChatTest extends EngineTestCase
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $shell = ShellCall::requested('call-1', 'make');
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
 

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Nodes;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptNode;
@@ -28,13 +31,13 @@ final class SendNode extends ScriptNode
     }
 
     #[Override]
-    public function summary(): string
+    public function summary(): Option
     {
-        if (! $this->value instanceof LiteralNode) {
-            return '';
+        if ($this->value instanceof LiteralNode) {
+            return new Some("\"{$this->value->value}\"");
         }
 
-        return "\"{$this->value->value}\"";
+        return new None();
     }
 
     #[Override]

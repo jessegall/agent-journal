@@ -11,17 +11,20 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Scalar;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Support\CallTargetReader;
 
 /**
- * Every call of some methods that the tool ties to them, read once from the whole tree: a new, a static call on a named
- * class and a call on $this in a class. For each method it also keeps why it has a call or a callable the tool cannot
- * follow, read from the files that write its word.
+ * Every call of some methods that the tool ties to them: a new, a static call on a named class, a call on $this in a
+ * class and a call on an object whose class the tree tells. For each method it also keeps why it has a call or a
+ * callable the tool cannot follow. The calls of a word are read from the files that write it, once, when a method of
+ * that word is first asked about.
  */
 final class MethodCallIndex
 {
@@ -32,6 +35,19 @@ final class MethodCallIndex
         'self',
         'static',
         'parent',
+    ];
+
+    /**
+     * The kinds of node that may call a method or name one as a callable, which the node index the calls are read
+     * from holds.
+     */
+    public const array CALL_SITES = [
+        New_::class,
+        StaticCall::class,
+        MethodCall::class,
+        NullsafeMethodCall::class,
+        Array_::class,
+        String_::class,
     ];
 
     /**
@@ -56,17 +72,83 @@ final class MethodCallIndex
     private array $targets = [];
 
     /**
-     * The calls of the methods, read from the files that write their words.
+     * The indexed methods by the word a call writes for them, in small letters.
+     *
+     * @var array<string, array<string, TreeMethod>>
+     */
+    private array $methodsByWord = [];
+
+    /**
+     * The indexed methods by the method as a call names it.
+     *
+     * @var array<string, TreeMethod>
+     */
+    private array $methods = [];
+
+    /**
+     * The spellings each word of the indexed methods is written in, by the word in small letters.
+     *
+     * @var array<string, list<string>>
+     */
+    private array $spellings = [];
+
+    /**
+     * The words whose calls are read, by the word in small letters.
+     *
+     * @var array<string, true>
+     */
+    private array $readWords = [];
+
+    /**
+     * Every call and callable that writes a word of the indexed methods, by the word in small letters, with its file;
+     * none until a method is first asked about.
+     *
+     * @var array<string, list<array{TreeFile, Node}>>|null
+     */
+    private array|null $sites = null;
+
+    /**
+     * The types of the objects calls are made on.
+     */
+    private readonly TreeValueTypeReader $valueTypes;
+
+    /**
+     * The types above each class, which a call on an object of the class may reach.
+     */
+    private readonly TypeFamilyIndex $types;
+
+    /**
+     * @param  CodebaseTree  $tree  the tree the calls are read from
+     * @param  TreeNodeIndex  $nodes  the calls and callables of the tree, from one walk of each file
+     */
+    private function __construct(
+        private readonly CodebaseTree $tree,
+        private readonly TreeNodeIndex $nodes,
+    ) {
+        $this->types = new TypeFamilyIndex($tree);
+        $this->valueTypes = new TreeValueTypeReader($tree, $this->types);
+    }
+
+    /**
+     * The index of the calls of the methods, read from the files that write their words as they are asked about.
      *
      * @param  CodebaseTree  $tree
      * @param  list<TreeMethod>  $methods
+     * @param  TreeNodeIndex  $nodes  holds the kinds of CALL_SITES
      * @return self
      */
-    public static function of(CodebaseTree $tree, array $methods): self
+    public static function of(CodebaseTree $tree, array $methods, TreeNodeIndex $nodes): self
     {
-        $index = new self();
+        $index = new self($tree, $nodes);
 
-        $index->read($tree, $methods);
+        foreach ($methods as $method) {
+            $word = $method->word();
+            $lower = strtolower($word);
+
+            $index->methods[$method->target()] = $method;
+            $index->methodsByWord[$lower][$method->target()] = $method;
+            $index->spellings[$lower][] = $word;
+        }
 
         return $index;
     }
@@ -79,6 +161,8 @@ final class MethodCallIndex
      */
     public function callsOf(string $target): array
     {
+        $this->readCallsOfMethod($target);
+
         return $this->calls[$target] ?? [];
     }
 
@@ -87,6 +171,8 @@ final class MethodCallIndex
      */
     public function untiedReasonOf(string $target): string|null
     {
+        $this->readCallsOfMethod($target);
+
         return $this->untiedCalls[$target] ?? null;
     }
 
@@ -95,76 +181,184 @@ final class MethodCallIndex
      */
     public function targetOf(Node $call): string|null
     {
+        $word = self::siteWordOf($call);
+
+        if ($word !== null) {
+            $this->readWord($word);
+        }
+
         return $this->targets[spl_object_id($call)] ?? null;
     }
 
     /**
-     * Reads every call of the methods: those the tool follows, and the reason a method has calls it cannot follow.
-     *
-     * @param  CodebaseTree  $tree
-     * @param  list<TreeMethod>  $methods
+     * Reads the calls of the word of the indexed method, once.
      */
-    private function read(CodebaseTree $tree, array $methods): void
+    private function readCallsOfMethod(string $target): void
     {
-        $targets = [];
-        $byWord = [];
+        $method = $this->methods[$target] ?? null;
 
-        foreach ($methods as $method) {
-            $targets[$method->target()] = true;
-
-            $byWord[strtolower($method->word())][$method->target()] = $method;
-        }
-
-        $wordList = array_map(static fn (TreeMethod $method): string => $method->word(), $methods);
-        $words = array_values(array_unique($wordList));
-
-        foreach ($words === [] ? [] : $tree->files($words) as $file) {
-            $tied = $this->readTiedCalls($file, $targets);
-
-            foreach ($file->find(self::isCallSite(...)) as $site) {
-                if (! isset($tied[spl_object_id($site)])) {
-                    $this->noteUntiedCall($file, $site, $targets, $byWord);
-                }
-            }
+        if ($method !== null) {
+            $this->readWord(strtolower($method->word()));
         }
     }
 
     /**
-     * Keeps the calls of the file that name one of the methods, and gives back every call the file's classes tie to a
-     * method, by object id. A call in a trait is tied to no method, as $this there is the class that uses it.
-     *
-     * @param  TreeFile  $file
-     * @param  array<string, true>  $targets
-     * @return array<int, true>
+     * Reads every call and callable that writes the word, from the files that write it: the ones it ties to an indexed
+     * method, and the reason an indexed method of the word has one it cannot follow.
      */
-    private function readTiedCalls(TreeFile $file, array $targets): array
+    private function readWord(string $word): void
     {
-        $tied = [];
+        if (isset($this->readWords[$word]) || ! isset($this->spellings[$word])) {
+            return;
+        }
 
-        foreach ($file->nodesOf(ClassLike::class) as $class) {
-            if ($class instanceof Trait_) {
-                continue;
-            }
+        $this->readWords[$word] = true;
+        $this->sites ??= $this->sitesByWord();
 
-            foreach (CallTargetReader::callsIn($class) as [$target, $call]) {
-                if (TreeMethod::classOf($call) !== $class) {
-                    continue;
-                }
+        foreach ($this->sites[$word] ?? [] as [$file, $site]) {
+            $this->readSite($file, $site);
+        }
+    }
 
-                $tied[spl_object_id($call)] = true;
+    /**
+     * Every call and callable in the files that write a word of the indexed methods, by the word it writes, from one
+     * walk of each file.
+     *
+     * @return array<string, list<array{TreeFile, Node}>>
+     */
+    private function sitesByWord(): array
+    {
+        $sites = [];
 
-                if (isset($targets[$target])) {
-                    $this->targets[spl_object_id($call)] = $target;
+        foreach (self::CALL_SITES as $kind) {
+            foreach ($this->nodes->nodesOf($kind) as [$file, $site]) {
+                $word = self::isCallSite($site) ? self::siteWordOf($site) : null;
 
-                    $this->calls[$target][] = [
+                if ($word !== null && isset($this->spellings[$word])) {
+                    $sites[$word][] = [
                         $file,
-                        $call,
+                        $site,
                     ];
                 }
             }
         }
 
-        return $tied;
+        return $sites;
+    }
+
+    /**
+     * Ties the call to the method it reaches when that is an indexed one, or notes it as one the tool cannot follow.
+     */
+    private function readSite(TreeFile $file, Node $site): void
+    {
+        $target = $this->reachedTargetOf($site);
+
+        if ($target === null) {
+            $this->noteUntiedCall($file, $site);
+
+            return;
+        }
+
+        if (isset($this->methods[$target]) && ($site instanceof New_ || $site instanceof StaticCall || $site instanceof MethodCall)) {
+            $this->targets[spl_object_id($site)] = $target;
+
+            $this->calls[$target][] = [
+                $file,
+                $site,
+            ];
+        }
+    }
+
+    /**
+     * The method the call reaches, as a call names it, whether the index holds it or not; none for a call the tree
+     * cannot tie: one outside a class, one on self, static or parent in a trait, one on an object it cannot type, a
+     * callable.
+     */
+    private function reachedTargetOf(Node $site): string|null
+    {
+        $class = TreeMethod::classOf($site);
+        $className = $class?->namespacedName?->toString();
+
+        if ($className === null) {
+            return null;
+        }
+
+        return match (true) {
+            $site instanceof New_, $site instanceof StaticCall => $this->namedClassTargetOf($site, $class, $className),
+            $site instanceof MethodCall && $site->name instanceof Identifier => $this->methodCallTargetOf($site, $class, $className),
+            default => null,
+        };
+    }
+
+    /**
+     * The method a new or a static call on a named class reaches; self and static stand for the class it is written
+     * in, which a trait does not know.
+     */
+    private function namedClassTargetOf(New_|StaticCall $site, ClassLike $class, string $className): string|null
+    {
+        $isSpecial = $site->class instanceof Name && in_array($site->class->toLowerString(), self::SPECIAL_CLASSES, true);
+
+        if (! $site->class instanceof Name || ($isSpecial && $class instanceof Trait_)) {
+            return null;
+        }
+
+        $isOwnClass = in_array($site->class->toLowerString(), ['self', 'static'], true);
+        $calledClass = $isOwnClass ? $className : CodebaseTree::resolvedNameOf($site->class);
+
+        if ($site instanceof New_) {
+            return CallTargetReader::targetOf($calledClass, CallTargetReader::CONSTRUCTOR);
+        }
+
+        return $site->name instanceof Identifier ? CallTargetReader::targetOf($calledClass, $site->name->toString()) : null;
+    }
+
+    /**
+     * The method a call on an object reaches: on $this the class it is written in, which a trait does not know; on
+     * another object the class the tree tells, or the nearest class above it that declares the method.
+     */
+    private function methodCallTargetOf(MethodCall $site, ClassLike $class, string $className): string|null
+    {
+        /** @var Identifier $name */
+        $name = $site->name;
+        $isOnThis = $site->var instanceof Variable && $site->var->name === 'this';
+
+        if ($isOnThis) {
+            return $class instanceof Trait_ ? null : CallTargetReader::targetOf($className, $name->toString());
+        }
+
+        $type = $this->valueTypes->typeOf($site->var);
+        $declaring = $type === null ? null : $this->declaringClassOf($type, $name->toString()) ?? $type;
+
+        return $declaring === null ? null : CallTargetReader::targetOf($declaring, $name->toString());
+    }
+
+    /**
+     * The class, or the nearest class above it, that declares the method; none when the tree holds no such method.
+     */
+    private function declaringClassOf(string $className, string $methodName): string|null
+    {
+        $family = [
+            $className,
+            ...$this->types->ancestorsOf($className),
+        ];
+
+        foreach ($family as $declaringName) {
+            if ($this->tree->classDeclaration($declaringName)?->getMethod($methodName) !== null) {
+                return $declaringName;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether the node is a call of a named method on an object other than $this.
+     */
+    private static function isObjectCall(Node $node): bool
+    {
+        $isOnThis = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
+
+        return $node instanceof MethodCall && $node->name instanceof Identifier && ! $isOnThis;
     }
 
     /**
@@ -179,39 +373,44 @@ final class MethodCallIndex
     }
 
     /**
-     * Whether the array holds two items without keys, as a callable of an object or class and a method name does.
+     * Whether the array holds two items without keys as a callable does: an object or a class first, then the name of
+     * a method.
      */
     private static function isPair(Array_ $array): bool
     {
         $items = $array->items;
+        $isTwoValues = count($items) === 2 && $items[0]->key === null && $items[1]->key === null && ! $items[0]->unpack;
 
-        return count($items) === 2 && $items[0]->key === null && $items[1]->key === null;
+        return $isTwoValues && self::isCallableHolder($items[0]->value) && $items[1]->value instanceof String_;
     }
 
     /**
-     * Notes a call the classes did not tie to a method against each method of the index it may reach.
-     *
-     * @param  TreeFile  $file
-     * @param  Node  $site
-     * @param  array<string, true>  $targets
-     * @param  array<string, array<string, TreeMethod>>  $byWord
+     * Whether the value can stand first in a callable pair: an object or a class constant, never a literal or a list,
+     * as the project names a class by its ::class constant.
      */
-    private function noteUntiedCall(TreeFile $file, Node $site, array $targets, array $byWord): void
+    private static function isCallableHolder(Node $value): bool
+    {
+        return ! $value instanceof Scalar && ! $value instanceof Array_;
+    }
+
+    /**
+     * Notes a call the tree could not tie to a method against each indexed method it may reach.
+     */
+    private function noteUntiedCall(TreeFile $file, Node $site): void
     {
         $line = $site->getStartLine();
         $place = "{$file->path}:{$line}";
         $namedTarget = self::namedTargetOf($site);
 
-        if ($namedTarget !== null && isset($targets[$namedTarget])) {
+        if ($namedTarget !== null && isset($this->methods[$namedTarget])) {
             $this->untiedCalls[$namedTarget] ??= "called outside a class it can follow at {$place}";
 
             return;
         }
 
-        $word = self::wordOf($site);
-        $candidates = $word === null ? [] : $byWord[$word] ?? [];
+        $word = self::siteWordOf($site);
 
-        foreach ($candidates as $method) {
+        foreach ($word === null ? [] : $this->methodsByWord[$word] ?? [] as $method) {
             if (self::mayReach($site, $method)) {
                 $this->untiedCalls[$method->target()] ??= "called or named where the tool cannot follow it at {$place}";
             }
@@ -230,7 +429,7 @@ final class MethodCallIndex
             return null;
         }
 
-        $className = $site->class->getAttribute('resolvedName', $site->class)->toString();
+        $className = CodebaseTree::resolvedNameOf($site->class);
 
         if ($site instanceof New_) {
             return CallTargetReader::targetOf($className, CallTargetReader::CONSTRUCTOR);
@@ -240,13 +439,15 @@ final class MethodCallIndex
     }
 
     /**
-     * The word in small letters of the method the node calls or names, none when it names none.
+     * The word in small letters a call or a callable writes for the method it reaches: the short name of the class for
+     * a new, else the method's name; none when it names none.
      */
-    private static function wordOf(Node $site): string|null
+    private static function siteWordOf(Node $site): string|null
     {
         $isMethodCall = $site instanceof MethodCall || $site instanceof NullsafeMethodCall || $site instanceof StaticCall;
 
         return match (true) {
+            $site instanceof New_ => self::newWordOf($site),
             $isMethodCall && $site->name instanceof Identifier => $site->name->toLowerString(),
             $site instanceof Array_ && $site->items[1]->value instanceof String_ => strtolower($site->items[1]->value->value),
             $site instanceof String_ => strtolower(Str::afterLast($site->value, '::')),
@@ -255,8 +456,26 @@ final class MethodCallIndex
     }
 
     /**
-     * Whether a call or name the classes did not tie may reach the method: a callable naming it, a static call on a
-     * class named by a value or written in a trait, or a call on an object written in the method's class or in a trait.
+     * The short name in small letters of the class a new makes, the class it is written in for new self and new
+     * static; none for a class named by a value.
+     */
+    private static function newWordOf(New_ $site): string|null
+    {
+        if (! $site->class instanceof Name) {
+            return null;
+        }
+
+        $isOwnClass = in_array($site->class->toLowerString(), ['self', 'static'], true);
+        $ownName = $isOwnClass ? TreeMethod::classOf($site)?->name?->toLowerString() : null;
+
+        return $isOwnClass ? $ownName : strtolower($site->class->getLast());
+    }
+
+    /**
+     * Whether a call or name the tree did not tie may reach the method: a callable pair naming it, a callable text
+     * naming its class and name, a static call on a class named by a value or by self, static or parent in a trait, a
+     * call on an object written in the method's class or in a trait, or a call of a public method on an object the tree
+     * cannot type.
      */
     private static function mayReach(Node $site, TreeMethod $method): bool
     {
@@ -264,9 +483,10 @@ final class MethodCallIndex
         $isInTrait = $class instanceof Trait_;
 
         return match (true) {
-            $site instanceof Array_, $site instanceof String_ => true,
-            $site instanceof StaticCall => $isInTrait || ! $site->class instanceof Name,
-            default => $isInTrait || $class === $method->class,
+            $site instanceof Array_ => true,
+            $site instanceof String_ => ltrim(Str::beforeLast($site->value, '::'), '\\') === $method->className,
+            $site instanceof StaticCall => ! $site->class instanceof Name || ($isInTrait && $site->class->isSpecialClassName()),
+            default => $isInTrait || $class === $method->class || (self::isObjectCall($site) && $method->method->isPublic()),
         };
     }
 }

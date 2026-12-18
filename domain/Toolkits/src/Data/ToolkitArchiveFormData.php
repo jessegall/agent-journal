@@ -50,7 +50,7 @@ final class ToolkitArchiveFormData extends JournalData
     public static function startingWith(Option $archive): self
     {
         return self::from([
-            'verificationHref' => ReaderActionAddress::withoutRecord(VerifyToolkitArchiveCommand::class, ['notice' => '']),
+            'verificationHref' => ReaderActionAddress::withoutRecord(VerifyToolkitArchiveCommand::class),
             'platforms' => VerifyToolkitArchiveData::PLATFORMS,
             'platform' => ProgramArchitecture::hostPlatform(),
             'verification' => $archive->map(ArchiveVerificationData::fromArchive(...))->getOrElse(Optional::create()),

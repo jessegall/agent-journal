@@ -101,7 +101,7 @@ final class AccountsSetupPageTest extends EngineTestCase
         $this->actingAs($user)->get("/setup/accounts?login={$login->id}")
             ->assertInertia(fn (AssertableInertia $page) => $page->where('connectedAccounts', []));
 
-        $this->dispatch(new FinishAccountLoginCommand($login->id, true, ''));
+        $this->dispatch(new FinishAccountLoginCommand($login->id, true));
 
         $renameUrl = ReaderActionAddress::of(UpdateAccountCommand::class, $login->id);
 

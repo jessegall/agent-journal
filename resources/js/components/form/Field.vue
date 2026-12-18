@@ -18,7 +18,7 @@ const props = withDefaults(
     defineProps<{
         id?: string;
         label: string;
-        hint?: string;
+        hint?: string | null;
         placeholder?: string;
         error?: string;
         size?: "lg" | "md" | "sm";

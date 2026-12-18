@@ -90,7 +90,7 @@ final class DriverRunHookLogTest extends EngineTestCase
      */
     private function record(string $runId, string $event, array $payload): void
     {
-        $call = new HookCall($event, '', $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }

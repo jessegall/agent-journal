@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\SetSwitchKey;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
@@ -86,7 +87,7 @@ final class SwitchKeyMenu extends TerminalMenu
      */
     private function keyItem(string $key): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($key, $this->labelOf($key), Icon::Terminal, '')
+        return TerminalMenuItemData::withoutAddress($key, $this->labelOf($key), Icon::Terminal)
             ->withMark("{state.mark_{$key}}", "{state.current_{$key}}")
             ->onSelect(new SetSwitchKey($key));
     }

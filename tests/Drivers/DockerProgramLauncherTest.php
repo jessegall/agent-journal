@@ -75,7 +75,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $this->assertMatchesRegularExpression('#^/run/journal-driver/[0-9a-z]{26}$#', $turnPath);
 
-        $turnFolder = $container->mounts[0]->source.substr($turnPath, strlen(Mount::DRIVER_STDIO_FOLDER));
+        $turnFolder = $container->mounts[0]->source->get().substr($turnPath, strlen(Mount::DRIVER_STDIO_FOLDER));
         $argv = json_decode((string) file_get_contents($turnFolder.'/argv.json'), true);
 
         $this->assertSame(['claude', '--print', '--model', 'haiku'], $argv);
@@ -84,7 +84,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
     public function test_the_folders_a_turn_names_are_mounted_in_the_agent_container(): void
     {
         $docker = $this->dockerMock();
-        $chatFiles = new Mount('/srv/journal/uploads/inboxes/01jinbox', '/uploads/inboxes/01jinbox', false);
+        $chatFiles = Mount::writable('/srv/journal/uploads/inboxes/01jinbox', '/uploads/inboxes/01jinbox');
 
         $this->app->make(DockerProgramLauncher::class)->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', accountId: None::create(), mounts: [$chatFiles]));
 
@@ -238,7 +238,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $second = $this->scratchMountOf($docker->startedContainers[1]);
 
         $this->assertSame(MountType::Volume, $first->type);
-        $this->assertSame($first->source, $second->source);
+        $this->assertSame($first->source->get(), $second->source->get());
         $this->assertCount(1, $docker->volumes);
     }
 
@@ -389,7 +389,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
     {
         $access = $mount->isReadOnly ? 'ro' : 'rw';
 
-        return "{$mount->source}:{$mount->target}:{$access}";
+        return "{$mount->source->get()}:{$mount->target}:{$access}";
     }
 
     /**

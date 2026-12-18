@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\JsonLine;
+use App\Engine\Options\Option;
 
 /**
  * What Claude's edit tool answered in its finished hook call: the file it changed, whether it made the file, and the
@@ -61,9 +62,11 @@ final readonly class ClaudeEdit
     }
 
     /**
-     * The path of the file the tool changed; empty when its answer names none.
+     * The path of the file the tool changed; none when its answer names none.
+     *
+     * @return Option<string>
      */
-    public function filePath(): string
+    public function filePath(): Option
     {
         return $this->line->text(self::TOOL_RESPONSE, self::FILE_PATH);
     }
@@ -73,7 +76,7 @@ final readonly class ClaudeEdit
      */
     public function isCreatedFile(): bool
     {
-        return $this->line->text(self::TOOL_RESPONSE, self::CHANGE_TYPE) === self::CREATED;
+        return $this->line->isTextAt(self::CREATED, self::TOOL_RESPONSE, self::CHANGE_TYPE);
     }
 
     /**
@@ -108,8 +111,19 @@ final readonly class ClaudeEdit
     private function createdLines(): array
     {
         $content = $this->line->text(self::TOOL_RESPONSE, self::CONTENT);
-        $lines = explode("\n", rtrim($content, "\n"));
+        $lines = $content->map(self::linesOf(...))->getOrElse([]);
 
         return array_map(static fn (string $line): string => "+{$line}", $lines);
+    }
+
+    /**
+     * The lines of a text, without the line break after the last one.
+     *
+     * @param  string  $text
+     * @return list<string>
+     */
+    private static function linesOf(string $text): array
+    {
+        return explode("\n", rtrim($text, "\n"));
     }
 }

@@ -18,14 +18,14 @@ final readonly class FinishAccountLoginCommand extends Command
     /**
      * @param  string  $loginId
      * @param  bool  $isLoginHeld
-     * @param  string  $failure
+     * @param  Option<string>  $failure
      * @param  Option<string>  $accountName
      */
     public function __construct(
         #[Target(AccountLogin::class)]
         public string $loginId,
         public bool $isLoginHeld,
-        public string $failure,
+        public Option $failure = new None(),
         public Option $accountName = new None(),
     ) {}
 }

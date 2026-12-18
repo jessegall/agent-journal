@@ -7,10 +7,10 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Models\ProgramImage;
 use Carbon\CarbonImmutable;
-use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * One change to the inventory of built images: what it does, the image's key, machine, platform and installation, its
@@ -24,12 +24,12 @@ final class ImageChange extends JournalDto
      * @param  string  $machine
      * @param  string  $platform
      * @param  string  $key  the image's logical key
-     * @param  string  $tag  the private tag Docker holds the image under
      * @param  int  $generation  the generation of the reservation the change was made under
      * @param  CarbonImmutable  $expiresAt  until when a reservation or a hold lasts
      * @param  Option<string>  $imageDigest  the id Docker gave the image, once inspected
      * @param  Option<string>  $useKey  the use a hold is for
      * @param  Option<string>  $ownerHash  the hash of the secret of whoever reserved it; none for a change by no owner
+     * @param  Option<string>  $tag  the private tag Docker holds the image under; none for a key lookup
      */
     public function __construct(
         public readonly ImageOperation $operation,
@@ -37,13 +37,12 @@ final class ImageChange extends JournalDto
         public readonly string $machine,
         public readonly string $platform,
         public readonly string $key,
-        #[Present]
-        public readonly string $tag,
         public readonly int $generation,
         public readonly CarbonImmutable $expiresAt,
         public readonly Option $imageDigest,
         public readonly Option $useKey,
         public readonly Option $ownerHash = new None(),
+        public readonly Option $tag = new None(),
     ) {}
 
     /**
@@ -70,6 +69,6 @@ final class ImageChange extends JournalDto
      */
     public function retiring(string $tag): self
     {
-        return clone ($this, ['operation' => ImageOperation::Retire, 'tag' => $tag]);
+        return clone ($this, ['operation' => ImageOperation::Retire, 'tag' => new Some($tag)]);
     }
 }

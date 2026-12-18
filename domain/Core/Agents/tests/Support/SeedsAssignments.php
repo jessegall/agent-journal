@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -85,7 +86,7 @@ trait SeedsAssignments
      */
     private function toolRequestOf(Actor $actor): HookResponse
     {
-        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell);
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'));
 
         return $this->asActor($actor, fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->getKey(), $call)));
     }

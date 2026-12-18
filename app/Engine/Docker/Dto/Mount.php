@@ -42,22 +42,20 @@ final class Mount extends JournalDto
     public readonly Option $subpath;
 
     /**
-     * @param  string  $source
      * @param  string  $target
      * @param  bool  $isReadOnly
      * @param  MountType|null  $type
      * @param  Option<string>|null  $subpath  the folder inside a volume the container sees; none for the whole volume
+     * @param  Option<string>  $source  the folder or volume the container sees; none for a tmpfs, which has no source
      */
     public function __construct(
-        public readonly string $source,
         public readonly string $target,
         public readonly bool $isReadOnly,
         MountType|null $type = null,
         Option|null $subpath = null,
+        public readonly Option $source = new None(),
     ) {
-        $sourceType = str_starts_with($source, '/') ? MountType::Bind : MountType::Volume;
-
-        $this->type = $type ?? $sourceType;
+        $this->type = $type ?? $this->typeOfSource();
         $this->subpath = $subpath ?? None::create();
     }
 
@@ -78,11 +76,19 @@ final class Mount extends JournalDto
     }
 
     /**
+     * The same source seen at another path, read-only or writable.
+     */
+    public function seenAt(string $target, bool $isReadOnly): self
+    {
+        return self::from(['source' => $this->source, 'target' => $target, 'isReadOnly' => $isReadOnly]);
+    }
+
+    /**
      * One folder inside a volume, seen at the path in place of the whole volume.
      */
     public static function volumeFolder(string $volume, string $subpath, string $target, bool $isReadOnly): self
     {
-        return new self($volume, $target, $isReadOnly, MountType::Volume, new Some($subpath));
+        return new self($target, $isReadOnly, MountType::Volume, new Some($subpath), new Some($volume));
     }
 
     /**
@@ -90,7 +96,7 @@ final class Mount extends JournalDto
      */
     public static function mask(string $target): self
     {
-        return new self('', $target, true, MountType::Tmpfs);
+        return new self($target, true, MountType::Tmpfs);
     }
 
     /**
@@ -103,23 +109,27 @@ final class Mount extends JournalDto
     public function isReportedAs(array $reported): bool
     {
         $isSameSubpath = $this->subpath->isSameAs(Option::fromArraysText($reported, 'Subpath'));
-        $isSameSource = $this->namedSource()->isSameAs($this->type->sourceIn($reported));
+        $isSameSource = $this->source->isSameAs($this->type->sourceIn($reported));
 
         return $this->isSameMount($reported) && $isSameSubpath && $isSameSource;
     }
 
     /**
-     * The source the mount names; none for a tmpfs, which has no source.
-     *
-     * @return Option<string>
+     * The type a source names: a folder of the daemon's machine for an absolute path, a named volume for any other.
      */
-    public function namedSource(): Option
+    private function typeOfSource(): MountType
     {
-        if ($this->type->is(MountType::Tmpfs)) {
-            return None::create();
-        }
+        $isFolder = $this->source->filter(self::isFolderPath(...))->isDefined();
 
-        return new Some($this->source);
+        return $isFolder ? MountType::Bind : MountType::Volume;
+    }
+
+    /**
+     * Whether the source is a path on the daemon's machine.
+     */
+    private static function isFolderPath(string $source): bool
+    {
+        return str_starts_with($source, '/');
     }
 
     /**
@@ -141,7 +151,9 @@ final class Mount extends JournalDto
      */
     public static function driverStdioOf(string $root, string $sessionId, string $generation): self
     {
-        return new self("{$root}/{$sessionId}/{$generation}", self::DRIVER_STDIO_FOLDER, false);
+        $folder = "{$root}/{$sessionId}/{$generation}";
+
+        return self::writable($folder, self::DRIVER_STDIO_FOLDER);
     }
 
     /**
@@ -150,6 +162,8 @@ final class Mount extends JournalDto
      */
     public static function temporaryOf(string $sessionId): self
     {
-        return new self("journal-tmp-{$sessionId}", self::TEMPORARY, false);
+        $volume = "journal-tmp-{$sessionId}";
+
+        return self::writable($volume, self::TEMPORARY);
     }
 }

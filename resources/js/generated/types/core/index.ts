@@ -138,9 +138,9 @@ readonly argument: Argument,
 export type ArgumentValue = {
 readonly type: ArgumentValueType,
 readonly span: undefined,
-readonly text: string,
 readonly values: ArgumentValue[],
 readonly tokens: undefined[],
+readonly text: string | null,
 };
 export type ArgumentValueType = 'literal' | 'escape' | 'single_quoted' | 'double_quoted' | 'parameter' | 'arithmetic' | 'command_substitution' | 'process_substitution';
 export type ArithmeticCommandToken = {
@@ -389,13 +389,13 @@ readonly name: string,
 readonly label: string,
 readonly type: CreationFieldType,
 readonly placeholder: string | null,
-readonly value: string,
+readonly value: string | null,
 readonly options: CreationOptionData[],
 readonly chosen: string[],
-readonly hint: string,
+readonly hint: string | null,
 readonly columns: CreationFieldData[],
 readonly entries: Record<string, string>[],
-readonly addLabel: string,
+readonly addLabel: string | null,
 readonly parentName: string | null,
 };
 export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'folder' | 'markdown' | 'files' | 'toggle';
@@ -685,7 +685,7 @@ layout?: SetupStepLayoutData,
 hasTopBar: boolean,
 };
 export type FailAccountLoginData = {
-readonly failure: string,
+readonly failure: string | null,
 };
 export type FileChangeData = {
 readonly path: string,
@@ -765,13 +765,13 @@ readonly thumbnail: FilePreviewData,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type HereDocument = {
 readonly delimiter: string,
@@ -821,12 +821,12 @@ readonly installation: string,
 readonly machine: string,
 readonly platform: string,
 readonly key: string,
-readonly tag: string,
 readonly generation: number,
 readonly expiresAt: string,
 readonly imageDigest: string | null,
 readonly useKey: string | null,
 readonly ownerHash: string | null,
+readonly tag: string | null,
 };
 export type ImageDefinition = {
 readonly key: string,
@@ -989,13 +989,13 @@ export type ListPageItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type ListPageLayout<TModel> = {
 results?: ListResultsData,
@@ -1067,8 +1067,8 @@ export type LoginFilePresence = {
 readonly isHeld: boolean,
 };
 export type LoginFormData = {
-readonly email: string,
-readonly password: string,
+readonly email: string | null,
+readonly password: string | null,
 readonly shouldRemember: boolean,
 };
 export type LoginPage = {
@@ -1244,9 +1244,9 @@ type: string,
 export type Mount = {
 readonly type: MountType | null,
 readonly subpath: string | null | null,
-readonly source: string,
 readonly target: string,
 readonly isReadOnly: boolean,
+readonly source: string | null,
 };
 export type MountConfigData = {
 readonly Type: MountType,
@@ -1269,17 +1269,17 @@ hasTopBar: boolean,
 };
 export type NativeSubagentData = {
 readonly key: string,
-readonly name: string,
 readonly sessionDigest: string,
 readonly occurrence: string,
 readonly sequence: number,
 readonly started: boolean,
+readonly name: string | null,
 };
 export type NativeSubagentSighting = {
 readonly occurrence: string,
-readonly name: string,
 readonly session: string,
 readonly started: boolean,
+readonly name: string | null,
 };
 export type NavigationData = {
 readonly items: NavigationItemData[],
@@ -1378,7 +1378,7 @@ readonly actions: PageActionData[],
 export type PageNoticeData = {
 readonly icon: Icon,
 readonly title: string,
-readonly text: string,
+readonly text: string | null,
 };
 export type PageObject = {
 hasTopBar: boolean,
@@ -2177,13 +2177,13 @@ onSelect: Record<string, any>,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type TerminalProcessStartData = {
 readonly process: string,

@@ -118,10 +118,10 @@ trait ParsesScreenChoice
     public function selection(): StartSelection
     {
         return StartSelection::from([
-            'program' => $this->string('values.program')->value(),
-            'account' => $this->string('values.account')->value(),
-            'model' => $this->string('values.model')->value(),
-            'effort' => $this->string('values.effort')->value(),
+            'program' => $this->optionalString('values.program'),
+            'account' => $this->optionalString('values.account'),
+            'model' => $this->optionalString('values.model'),
+            'effort' => $this->optionalString('values.effort'),
             'wake' => $this->optionalString('values.wake'),
             'tabChoices' => StartSelection::tabChoicesIn($this->array('values')),
             'canType' => $this->canType(),

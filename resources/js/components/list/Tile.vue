@@ -19,7 +19,7 @@ defineProps<{
 <template>
     <div class="group/tile relative min-w-0">
         <Link
-            :href="item.href"
+            :href="item.href ?? undefined"
             preserve-scroll
             preserve-state
             :aria-current="selected ? 'true' : undefined"

@@ -32,20 +32,20 @@ readonly mark: IconMark | null,
 export type QuestionCreatedPayload = {
 readonly number: number,
 readonly title: string,
-readonly inboxId: string,
+readonly inboxId: string | null,
 };
 export type QuestionListFilter = 'all' | 'open';
 export type QuestionListItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type QuestionOrigin = {
 readonly runSubject: string | null,

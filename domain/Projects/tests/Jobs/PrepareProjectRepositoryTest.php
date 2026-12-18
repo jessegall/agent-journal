@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -36,7 +37,7 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
         $clones = $this->clonesInto($storage->location);
 
         $this->assertCount(1, $clones);
-        $this->assertSame('', $clones[0]->environment['REMOTE']);
+        $this->assertArrayNotHasKey('REMOTE', $clones[0]->environment);
         $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
         $this->assertSame(StorageOperationStatus::Done, $project->allOperations()->sole()->status);
         $this->assertTrue(Project::query()->withReadySource()->whereKey($project->id)->exists());
@@ -119,7 +120,7 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
     private static function mountsVolume(ContainerStart $start, string $volume): bool
     {
         foreach ($start->mounts as $mount) {
-            if ($mount->source === $volume) {
+            if ($mount->source->isSameAs(new Some($volume))) {
                 return true;
             }
         }

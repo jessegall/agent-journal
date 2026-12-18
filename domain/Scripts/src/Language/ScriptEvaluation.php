@@ -19,6 +19,7 @@ use App\Engine\States\StateResponse;
 use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
 use Domain\Scripts\Data\OpenScriptPageData;
 use Domain\Scripts\Exceptions\ScriptValidatorBroken;
+use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
 use Generator;
 use Illuminate\Validation\ValidationException;
 use Override;
@@ -91,10 +92,22 @@ final class ScriptEvaluation implements ScriptRun
         $hasProperty = is_object($holder) && Reflector::of($holder)->hasProperty($name);
 
         if ($hasProperty) {
-            return $holder->{$name};
+            return self::scriptValueOf($holder->{$name});
         }
 
         return null;
+    }
+
+    /**
+     * The value as a script reads it: what an Option holds, or null for an Option of none.
+     */
+    private static function scriptValueOf(mixed $value): mixed
+    {
+        if ($value instanceof Option) {
+            return $value->getOrElse(null);
+        }
+
+        return $value;
     }
 
     /**
@@ -217,11 +230,11 @@ final class ScriptEvaluation implements ScriptRun
      */
     private static function namedValues(string $valuesClass, array $values): array
     {
-        if (! array_key_exists('', $values)) {
+        if (! array_key_exists(ArgumentNode::UNNAMED, $values)) {
             return $values;
         }
 
-        return self::firstValueOf($valuesClass, $values['']);
+        return self::firstValueOf($valuesClass, $values[ArgumentNode::UNNAMED]);
     }
 
     /**

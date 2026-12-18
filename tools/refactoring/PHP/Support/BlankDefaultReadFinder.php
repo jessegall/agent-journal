@@ -24,6 +24,7 @@ use PhpParser\Node\Expr\Exit_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\List_;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\NullsafePropertyFetch;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
@@ -33,6 +34,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
+use PhpParser\Node\PropertyHook;
 use PhpParser\Node\StaticVar;
 use PhpParser\Node\Stmt\Break_;
 use PhpParser\Node\Stmt\Catch_;
@@ -67,6 +69,14 @@ final readonly class BlankDefaultReadFinder
     ];
 
     /**
+     * The makers of an Option of one value, which an Option of it stands in for.
+     */
+    private const array OPTION_MAKERS = [
+        'fromValue',
+        'fromText',
+    ];
+
+    /**
      * The functions that read a method's variables by their names.
      */
     private const array NAME_READS = [
@@ -77,8 +87,14 @@ final readonly class BlankDefaultReadFinder
         'func_get_arg',
     ];
 
+    /**
+     * @param  BlankTextVariable  $variable
+     * @param  \Closure(Node): bool|null  $followHandOn  whether an argument or a keyed array item hands the text on to
+     *                                                   a parameter the caller follows, which takes the Option as it is
+     */
     public function __construct(
         private BlankTextVariable $variable,
+        private \Closure|null $followHandOn = null,
     ) {}
 
     /**
@@ -103,6 +119,20 @@ final readonly class BlankDefaultReadFinder
         }
 
         return $replacements;
+    }
+
+    /**
+     * What a read of the promoted property on an object of its class, written outside the class, becomes once it is an
+     * Option; none for one that hands the Option on as it is.
+     *
+     * @param  PropertyFetch|NullsafePropertyFetch  $read
+     * @return NodeReplacement|null
+     *
+     * @throws BlankDefaultLeft when the read cannot be rewritten safely
+     */
+    public function replacementOfRead(PropertyFetch|NullsafePropertyFetch $read): NodeReplacement|null
+    {
+        return $this->replacementOf($read);
     }
 
     /**
@@ -174,7 +204,88 @@ final readonly class BlankDefaultReadFinder
             return new NodeReplacement($read, new MethodCall($read, new Identifier('get')));
         }
 
+        $maker = $parent instanceof Arg ? $parent->getAttribute('parent') : null;
+
+        if ($maker instanceof StaticCall && self::isOptionMakerOf($maker, $parent)) {
+            return new NodeReplacement($maker, $read);
+        }
+
+        $isHandOn = $parent instanceof Arg || $parent instanceof ArrayItem || $parent instanceof PropertyHook;
+        $isFollowed = $isHandOn && $this->followHandOn !== null && ($this->followHandOn)($parent);
+
+        if ($isFollowed || ($parent instanceof Arg && $this->isHandedToOption($parent))) {
+            return null;
+        }
+
         throw BlankDefaultLeft::because("read as a text at line {$line}, outside a check that it is there");
+    }
+
+    /**
+     * Whether the argument fills an Option parameter of a method of the text's own class, called through new self, new
+     * static, self:: or static::, so the Option is handed on as it is.
+     */
+    private function isHandedToOption(Arg $argument): bool
+    {
+        $call = $argument->getAttribute('parent');
+        $isOwnCall = ($call instanceof New_ || $call instanceof StaticCall)
+            && $call->class instanceof Name
+            && in_array($call->class->toLowerString(), ['self', 'static'], true);
+
+        if (! $isOwnCall) {
+            return false;
+        }
+
+        $methodName = $call instanceof New_ ? '__construct' : self::calledNameOf($call);
+        $method = $this->variable->class->getMethod($methodName);
+
+        if ($method === null) {
+            return false;
+        }
+
+        $parameter = self::parameterFilledBy($method, $call->args, $argument);
+
+        return $parameter !== null && self::isOptionTyped($parameter);
+    }
+
+    /**
+     * The name of the method a static call names, or a name no method has when it is worked out.
+     */
+    private static function calledNameOf(StaticCall $call): string
+    {
+        return $call->name instanceof Identifier ? $call->name->toString() : '{}';
+    }
+
+    /**
+     * The parameter of the method the argument fills: by its name when it is named, else by its place.
+     *
+     * @param  ClassMethod  $method
+     * @param  array<Arg|Node\ArgPlaceholder|Node\VariadicPlaceholder>  $arguments
+     * @param  Arg  $argument
+     * @return Param|null
+     */
+    private static function parameterFilledBy(ClassMethod $method, array $arguments, Arg $argument): Param|null
+    {
+        if ($argument->name !== null) {
+            foreach ($method->params as $parameter) {
+                if ($parameter->var instanceof Variable && $parameter->var->name === $argument->name->toString()) {
+                    return $parameter;
+                }
+            }
+
+            return null;
+        }
+
+        $place = array_search($argument, $arguments, true);
+
+        return is_int($place) ? $method->params[$place] ?? null : null;
+    }
+
+    /**
+     * Whether the parameter is declared an Option.
+     */
+    private static function isOptionTyped(Param $parameter): bool
+    {
+        return $parameter->type instanceof Name && $parameter->type->getLast() === 'Option';
     }
 
     /**
@@ -239,6 +350,17 @@ final readonly class BlankDefaultReadFinder
         $isTwoPlain = count($arguments) === 2 && $arguments[0] === $argument && $arguments[1] instanceof Arg;
 
         return $isTwoPlain && self::isOptionClass($call->class) && BlankStringReader::isBlank($arguments[1]->value);
+    }
+
+    /**
+     * Whether the call makes an Option of the one argument, through fromValue or fromText, which the Option it now is
+     * stands in for.
+     */
+    private static function isOptionMakerOf(StaticCall $call, Arg $argument): bool
+    {
+        $isMaker = $call->name instanceof Identifier && in_array($call->name->toString(), self::OPTION_MAKERS, true);
+
+        return $isMaker && $call->args === [$argument] && ! $argument->unpack && self::isOptionClass($call->class);
     }
 
     /**

@@ -89,8 +89,15 @@ final class TreeTypeReader
             default => [],
         };
 
-        return array_any($targets, static fn (Node|null $target = null): bool => $target !== null
-            && new NodeFinder()->findFirst([$target], self::isVariableNamed(?, $name)) !== null);
+        return array_any($targets, self::holdsVariable(?, $name));
+    }
+
+    /**
+     * Whether the bound target is or holds the variable of that name.
+     */
+    private static function holdsVariable(Node|null $target, string $name): bool
+    {
+        return $target !== null && new NodeFinder()->findFirst([$target], self::isVariableNamed(?, $name)) !== null;
     }
 
     /**

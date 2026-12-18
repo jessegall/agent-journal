@@ -25,10 +25,10 @@
                 "value": "{state.folder}",
                 "options": [],
                 "chosen": [],
-                "hint": "",
+                "hint": null,
                 "columns": [],
                 "entries": [],
-                "addLabel": "",
+                "addLabel": null,
                 "parentName": null
             },
             "error": "{state.folder_error}"
@@ -43,10 +43,10 @@
                 "value": "{state.address}",
                 "options": [],
                 "chosen": [],
-                "hint": "",
+                "hint": null,
                 "columns": [],
                 "entries": [],
-                "addLabel": "",
+                "addLabel": null,
                 "parentName": null
             },
             "error": "{state.address_error}"
@@ -61,10 +61,10 @@
                 "value": "{state.name}",
                 "options": [],
                 "chosen": [],
-                "hint": "",
+                "hint": null,
                 "columns": [],
                 "entries": [],
-                "addLabel": "",
+                "addLabel": null,
                 "parentName": null
             },
             "error": "{state.name_error}"

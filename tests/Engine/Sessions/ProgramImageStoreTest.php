@@ -133,7 +133,6 @@ final class ProgramImageStoreTest extends EngineTestCase
             'machine' => $machine->id,
             'platform' => $machine->platform(),
             'key' => $key,
-            'tag' => '',
             'generation' => 1,
             'expiresAt' => CarbonImmutable::now(),
             'imageDigest' => null,

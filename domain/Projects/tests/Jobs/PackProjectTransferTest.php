@@ -71,7 +71,7 @@ final class PackProjectTransferTest extends EngineTestCase
         File::deleteDirectory($uploads);
 
         $this->assertSame(ProjectTransferStatus::Ready, $project->fresh()->getTransfer($transfer->id)->status);
-        $this->assertSame($project->checkoutSource()->location, $packs[0]->mounts[0]->source);
+        $this->assertSame($project->checkoutSource()->location, $packs[0]->mounts[0]->source->get());
         $this->assertTrue($packs[0]->mounts[0]->isReadOnly);
         $this->assertSame("README\n", $stagedPaths);
         $this->assertSame('0666', $archiveMode);

@@ -235,13 +235,14 @@ final class CodebaseTree
     }
 
     /**
-     * The declaration of a class of the project, as the tree now holds it; none for a class outside the codebase.
+     * The declaration of a class of the project, generated code included, as the tree now holds it; none for a class
+     * outside the codebase.
      */
     public function classDeclaration(string $class): ClassLike|null
     {
         $path = self::pathOfClass($class);
 
-        if ($path === null || ! in_array($path, $this->paths, true)) {
+        if (! $this->holds($path)) {
             return null;
         }
 
@@ -258,17 +259,25 @@ final class CodebaseTree
     }
 
     /**
-     * The file that declares a class of the project, as the tree now holds it.
+     * The file that declares a class of the project, generated code included, as the tree now holds it.
      */
     public function declaringFileOf(string $class): TreeFile|null
     {
         $path = self::pathOfClass($class);
 
-        if ($path === null || ! in_array($path, $this->paths, true)) {
+        if (! $this->holds($path)) {
             return null;
         }
 
         return $this->touched[$path] ?? ($this->lookedUp[$path] ??= self::read($path, ParsedFile::fromPath($path)->code));
+    }
+
+    /**
+     * Whether the path is a file of the codebase the tree holds, walked or generated.
+     */
+    private function holds(string|null $path): bool
+    {
+        return $path !== null && (in_array($path, $this->paths, true) || in_array($path, $this->generatedPaths, true));
     }
 
     /**

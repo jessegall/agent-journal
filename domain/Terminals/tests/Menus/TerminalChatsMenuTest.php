@@ -19,8 +19,8 @@ final class TerminalChatsMenuTest extends EngineTestCase
     public function test_the_screen_lists_the_chats_as_given_and_reads_itself_again(): void
     {
         $items = [
-            TerminalMenuItemData::of('chat-2', 'Ada', Icon::Terminal, ''),
-            TerminalMenuItemData::of('chat-1', 'Grace', Icon::Terminal, ''),
+            TerminalMenuItemData::withoutAddress('chat-2', 'Ada', Icon::Terminal),
+            TerminalMenuItemData::withoutAddress('chat-1', 'Grace', Icon::Terminal),
         ];
 
         $screen = new TerminalChatsMenu('Journal', $items)->toMenuResponse();

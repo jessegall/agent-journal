@@ -56,10 +56,10 @@ final class JournalOfflineMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), '{state.project}'),
-            Menu::notice(PageNoticeData::of(Icon::Terminal, __('core.terminal_menus.offline.journal_offline_menu.unreached'), ''), MenuRole::Danger),
+            Menu::notice(PageNoticeData::withoutText(Icon::Terminal, __('core.terminal_menus.offline.journal_offline_menu.unreached')), MenuRole::Danger),
             Menu::list('offline', [
                 $this->item('retry')->onSelect(new TryAgain()),
-                ListPageItemData::of('quit', __('core.terminal_menus.offline.journal_offline_menu.quit'), Icon::Terminal, ''),
+                ListPageItemData::withoutAddress('quit', __('core.terminal_menus.offline.journal_offline_menu.quit'), Icon::Terminal),
             ]),
             Menu::keys([new TryAgain(), new Quit()]),
         ];

@@ -62,7 +62,7 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $runId = $this->startRun();
         $payload = ['tool_input' => ['token' => 'ghp_sample']];
-        $call = new HookCall('PreToolUse', 'mcp__journal__integrations_create', $payload, ToolType::Journal, shellCall: None::create(), toolSummary: Some::create('Connect ghp_sample'));
+        $call = new HookCall('PreToolUse', $payload, ToolType::Journal, toolName: new Some('mcp__journal__integrations_create'), shellCall: None::create(), toolSummary: Some::create('Connect ghp_sample'));
         $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, new HookResponse(HookDecision::Deny, Some::create('The token ghp_sample is wrong'))));
 
         $this->assertSame([], $kept->payload);
@@ -75,7 +75,7 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $runId = $this->startRun();
         $payload = ['tool_input' => ['title' => 'Fix the socket']];
-        $call = new HookCall('PreToolUse', 'mcp__journal__tasks_create', $payload, ToolType::Journal, shellCall: None::create(), toolSummary: Some::create('Fix the socket'));
+        $call = new HookCall('PreToolUse', $payload, ToolType::Journal, toolName: new Some('mcp__journal__tasks_create'), shellCall: None::create(), toolSummary: Some::create('Fix the socket'));
         $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
         $this->assertSame($payload, $kept->payload);
@@ -189,7 +189,7 @@ final class RecordHookCallTest extends EngineTestCase
      */
     private function record(string $runId, string $event, array $payload = []): DriverRunHookCallResource
     {
-        $call = new HookCall($event, '', $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }

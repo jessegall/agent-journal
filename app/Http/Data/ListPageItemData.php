@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -24,19 +25,18 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  string  $key
      * @param  string  $label
      * @param  string|null  $line
-     * @param  string  $href
      * @param  Icon  $icon
      * @param  string|null  $mark
      * @param  string|null  $markLabel
      * @param  string|null  $contextMenu
      * @param  list<PageActionData>  $actions
      * @param  UsageData|Optional  $usageBar
+     * @param  Option<string>  $href
      */
     public function __construct(
         public readonly string $key,
         public readonly string $label,
         public readonly string|null $line,
-        public readonly string $href,
         public readonly Icon $icon,
         public readonly string|null $mark = null,
         public readonly string|null $markLabel = null,
@@ -44,6 +44,7 @@ class ListPageItemData extends JournalData implements Contextual
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
         public readonly UsageData|Optional $usageBar = new Optional(),
+        public readonly Option $href = new None(),
     ) {}
 
     /**
@@ -52,6 +53,14 @@ class ListPageItemData extends JournalData implements Contextual
     public static function of(string $key, string $label, Icon $icon, string $href): static
     {
         return static::from(['key' => $key, 'label' => $label, 'line' => null, 'href' => $href, 'icon' => $icon]);
+    }
+
+    /**
+     * An item with its key, label and icon that opens no page, such as a row of a terminal screen, and no line yet.
+     */
+    public static function withoutAddress(string $key, string $label, Icon $icon): static
+    {
+        return static::from(['key' => $key, 'label' => $label, 'line' => null, 'icon' => $icon]);
     }
 
     /**
@@ -69,11 +78,9 @@ class ListPageItemData extends JournalData implements Contextual
      */
     public function besideList(string $listState): static
     {
-        if (Option::fromText($this->href)->isEmpty() || Option::fromText($listState)->isEmpty()) {
-            return $this;
-        }
+        $hrefBesideList = $this->href->map(static fn (string $href): string => "{$href}?{$listState}");
 
-        return clone ($this, ['href' => "{$this->href}?{$listState}"]);
+        return Option::fromText($listState)->isEmpty() ? $this : clone ($this, ['href' => $hrefBesideList]);
     }
 
     /**

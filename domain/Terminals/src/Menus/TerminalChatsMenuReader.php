@@ -88,7 +88,7 @@ final readonly class TerminalChatsMenuReader
      */
     private static function isShownFor(Option $program, StartSelection $selection): bool
     {
-        return $program->filterNot(static fn (string $key): bool => $key === $selection->program)->isEmpty();
+        return $program->isEmpty() || $program->isSameAs($selection->program);
     }
 
     /**
@@ -105,7 +105,7 @@ final readonly class TerminalChatsMenuReader
     private static function itemOf(TerminalChat $chat, Inbox $inbox, string $timeZone): TerminalMenuItemData
     {
         $line = self::lineOf($chat, $timeZone);
-        $item = TerminalMenuItemData::of($chat->id, $inbox->label, Icon::Terminal, '')->withDetail($line);
+        $item = TerminalMenuItemData::withoutAddress($chat->id, $inbox->label, Icon::Terminal)->withDetail($line);
 
         return $item->onSelect(new ContinueChat($chat->id));
     }

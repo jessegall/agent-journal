@@ -784,7 +784,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.agent.context', null));
 
         $runId = $this->startChatRun($chat['agent'], $chat['chat']);
-        $call = new HookCall('PreToolUse', '', ['journal_context_percent' => 42], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall('PreToolUse', ['journal_context_percent' => 42], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 

@@ -23,12 +23,12 @@
                     "key": "machine",
                     "label": "On my machine",
                     "line": "Only you use it, in the browser on your machine.",
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -41,12 +41,12 @@
                     "key": "server",
                     "label": "On a server",
                     "line": "You and others use it from anywhere.",
-                    "href": "",
                     "icon": "term",
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

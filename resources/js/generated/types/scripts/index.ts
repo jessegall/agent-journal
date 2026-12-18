@@ -346,7 +346,7 @@ hasTopBar: boolean,
 };
 export type ScriptFlowStepData = {
 readonly keyword: string,
-readonly text: string,
+readonly text: string | null,
 readonly line: number,
 readonly yes: ScriptFlowStepData[],
 readonly no: ScriptFlowStepData[],
@@ -356,13 +356,13 @@ export type ScriptListItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
+readonly href: string | null,
 };
 export type ScriptNameData = {
 readonly name: string,

@@ -70,9 +70,9 @@ final readonly class AgentAccountForm
         $effort = (string) $this->agent->effort->key();
 
         return [
-            CreationFieldData::choice(self::ACCOUNT, __('agents.account_form.fields.label.account'), $this->accountOptions(), $this->agent->account_id),
-            CreationFieldData::choice('model', __('agents.account_form.fields.label.model'), $models, $model, self::ACCOUNT),
-            CreationFieldData::choice('effort', __('agents.account_form.fields.label.effort'), $efforts, $effort, self::ACCOUNT),
+            CreationFieldData::choice(self::ACCOUNT, __('agents.account_form.fields.label.account'), $this->accountOptions(), Option::fromText($this->agent->account_id)),
+            CreationFieldData::choice('model', __('agents.account_form.fields.label.model'), $models, Option::fromText($model), self::ACCOUNT),
+            CreationFieldData::choice('effort', __('agents.account_form.fields.label.effort'), $efforts, Option::fromText($effort), self::ACCOUNT),
         ];
     }
 

@@ -50,8 +50,18 @@ final readonly class MarkToolUse implements DisplayOnly
             return;
         }
 
+        foreach ($call->toolName as $toolName) {
+            $this->markToolCall($call, $toolName);
+        }
+    }
+
+    /**
+     * Writes the line of the named tool's request, or adds what it answered to the line of its finished request.
+     */
+    private function markToolCall(HookCalled $call, string $toolName): void
+    {
         if ($call->isToolFinish()) {
-            $this->addResult($call);
+            $this->addResult($call, $toolName);
 
             return;
         }
@@ -61,9 +71,9 @@ final readonly class MarkToolUse implements DisplayOnly
 
         foreach ($chat->filter(static fn (): bool => $isToolRequest) as $inboxId) {
             if ($call->decision->is(HookDecision::Deny)) {
-                $this->markRefusal($inboxId, $call);
-            } elseif ($this->isShownAtRequest($call)) {
-                $this->markRequest($inboxId, $call);
+                $this->markRefusal($inboxId, $call, $toolName);
+            } elseif ($this->isShownAtRequest($call, $toolName)) {
+                $this->markRequest($inboxId, $call, $toolName);
             }
         }
     }
@@ -72,9 +82,9 @@ final readonly class MarkToolUse implements DisplayOnly
      * Whether the tool's line shows at its request: a call that is no shell call, of a tool whose action is a request,
      * or of a tool the journal does not know, which shows as a plain request.
      */
-    private function isShownAtRequest(HookCalled $call): bool
+    private function isShownAtRequest(HookCalled $call, string $toolName): bool
     {
-        $step = $this->actions->actionOf($call->toolName)->map(self::stepOf(...))->getOrElse(MarkStep::Request);
+        $step = $this->actions->actionOf($toolName)->map(self::stepOf(...))->getOrElse(MarkStep::Request);
 
         return $call->shell->isEmpty() && $step->is(MarkStep::Request);
     }
@@ -82,11 +92,11 @@ final readonly class MarkToolUse implements DisplayOnly
     /**
      * Writes the line of the request in the words its action gives at display.
      */
-    private function markRequest(string $inboxId, HookCalled $call): void
+    private function markRequest(string $inboxId, HookCalled $call, string $toolName): void
     {
-        $icon = $this->actions->actionOf($call->toolName)->map(self::iconOf(...))->getOrElse(Icon::Activity);
+        $icon = $this->actions->actionOf($toolName)->map(self::iconOf(...))->getOrElse(Icon::Activity);
 
-        $data = CreateChatMarkData::requestOf($call->toolName, $icon);
+        $data = CreateChatMarkData::requestOf($toolName, $icon);
 
         $this->commands->dispatch(
             new CreateChatMarkCommand($inboxId, $data, new Some($call->runId), new Some($call->hookId)),
@@ -96,9 +106,9 @@ final readonly class MarkToolUse implements DisplayOnly
     /**
      * Writes the line of a request the journal refused, with the plain reason only.
      */
-    private function markRefusal(string $inboxId, HookCalled $call): void
+    private function markRefusal(string $inboxId, HookCalled $call, string $toolName): void
     {
-        $data = CreateChatMarkData::refusalOf($call->toolName);
+        $data = CreateChatMarkData::refusalOf($toolName);
 
         $this->commands->dispatch(
             new CreateChatMarkCommand($inboxId, $data, new Some($call->runId), new Some($call->hookId)),
@@ -108,10 +118,10 @@ final readonly class MarkToolUse implements DisplayOnly
     /**
      * Gives the line of a finished request what the tool answered, when the tool says that in a few words of its own.
      */
-    private function addResult(HookCalled $call): void
+    private function addResult(HookCalled $call, string $toolName): void
     {
         $summary = $call->response->flatMap(
-            $this->labels->summaryOf($call->toolName, ?),
+            $this->labels->summaryOf($toolName, ?),
         );
 
         foreach ($summary as $result) {

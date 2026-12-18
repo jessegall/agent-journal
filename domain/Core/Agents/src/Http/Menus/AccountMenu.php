@@ -103,7 +103,7 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
         $label = __('agents.account.rename');
         $nameLabel = __('agents.account.name_label');
         $placeholder = __('agents.account.name_placeholder');
-        $fields = [CreationFieldData::text('label', $nameLabel, $placeholder, $account->label)];
+        $fields = [CreationFieldData::text('label', $nameLabel, $placeholder, Option::fromText($account->label))];
 
         return CreationFormData::of(self::RENAME_DIALOG, $label, $fields, $label, $url);
     }

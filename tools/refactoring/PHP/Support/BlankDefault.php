@@ -10,9 +10,10 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 
 /**
- * A text parameter of a method, a promoted property included, that defaults to a blank string.
+ * A text parameter of a method, a promoted property included, that defaults to a blank string, that a call gives one,
+ * or that one is handed on to: a place of an Option's chain.
  */
-final readonly class BlankDefault extends TreeMethod
+final readonly class BlankDefault extends FlowParameter
 {
     /**
      * @param  TreeFile  $file
@@ -21,43 +22,52 @@ final readonly class BlankDefault extends TreeMethod
      * @param  ClassMethod  $method
      * @param  Param  $parameter
      * @param  int  $position  the parameter's place in the method's list
+     * @param  String_|null  $passed  the blank string a call gives it; none for one that defaults to a blank string
      */
     public function __construct(
         TreeFile $file,
         ClassLike $class,
         string $className,
         ClassMethod $method,
-        public Param $parameter,
-        public int $position,
+        Param $parameter,
+        int $position,
+        public String_|null $passed = null,
     ) {
-        parent::__construct($file, $class, $className, $method);
+        parent::__construct($file, $class, $className, $method, $parameter, $position);
     }
 
     /**
-     * The parameter's name without its dollar sign.
+     * The same parameter of a chain, as a place an Option reaches.
      */
-    public function name(): string
+    public static function of(FlowParameter $parameter): self
     {
-        return $this->variable()->name();
+        if ($parameter instanceof self) {
+            return $parameter;
+        }
+
+        return new self($parameter->file, $parameter->class, $parameter->className, $parameter->method, $parameter->parameter, $parameter->position);
     }
 
     /**
-     * The blank string the parameter defaults to.
+     * Whether the parameter takes new None() as its default once it is an Option: it had a default, or every
+     * parameter after it has one.
+     */
+    public function takesNoneDefault(): bool
+    {
+        $later = array_slice($this->method->params, $this->position + 1);
+
+        return $this->parameter->default !== null || array_all($later, static fn (Param $parameter): bool => $parameter->default !== null);
+    }
+
+    /**
+     * The blank string the parameter defaults to, or the one a call gives it.
      */
     public function literal(): String_
     {
         /** @var String_ $literal */
-        $literal = $this->parameter->default;
+        $literal = $this->passed ?? $this->parameter->default;
 
         return $literal;
-    }
-
-    /**
-     * Whether the parameter is a property of the class too.
-     */
-    public function isPromoted(): bool
-    {
-        return $this->parameter->isPromoted();
     }
 
     /**

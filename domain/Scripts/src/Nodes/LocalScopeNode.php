@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Nodes;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Scripts\Keywords\LocalScopeKeyword;
 use Override;
 
@@ -21,8 +23,8 @@ final class LocalScopeNode extends DeclarationNode
     }
 
     #[Override]
-    public function summary(): string
+    public function summary(): Option
     {
-        return $this->scope;
+        return new Some($this->scope);
     }
 }

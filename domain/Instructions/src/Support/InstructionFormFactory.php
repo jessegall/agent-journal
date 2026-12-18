@@ -56,7 +56,7 @@ final class InstructionFormFactory
      */
     public static function upload(string $address): CreationFormData
     {
-        $field = CreationFieldData::files('files', __('instructions.upload.label'), '.md', __('instructions.upload.hint'));
+        $field = CreationFieldData::files('files', __('instructions.upload.label'), '.md', new Some(__('instructions.upload.hint')));
 
         return CreationFormData::of(self::UPLOAD_DIALOG, __('instructions.upload.title'), [$field], __('instructions.upload.submit'), $address);
     }
@@ -71,8 +71,8 @@ final class InstructionFormFactory
     private static function fieldsOf(Option $name = new None(), Option $body = new None()): array
     {
         return [
-            CreationFieldData::text('name', __('instructions.form.name_label'), __('instructions.form.name_placeholder'), ...$name),
-            CreationFieldData::markdown('body', __('instructions.form.body_label'), __('instructions.form.body_placeholder'), ...$body, placeholders: self::placeholders()),
+            CreationFieldData::text('name', __('instructions.form.name_label'), __('instructions.form.name_placeholder'), $name),
+            CreationFieldData::markdown('body', __('instructions.form.body_label'), __('instructions.form.body_placeholder'), $body, placeholders: self::placeholders()),
         ];
     }
 

@@ -273,7 +273,7 @@ final class Menu
      */
     public static function stateField(string $name, string $label, string|null $placeholder = null): MenuFieldData
     {
-        $field = CreationFieldData::text($name, $label, $placeholder, "{state.{$name}}");
+        $field = CreationFieldData::text($name, $label, $placeholder, new Some("{state.{$name}}"));
 
         return self::fieldWithError($field, "{state.{$name}_error}");
     }

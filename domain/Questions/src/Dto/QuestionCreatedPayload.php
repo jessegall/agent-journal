@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Attributes\Help;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Questions\Events\QuestionCreated;
@@ -16,6 +17,11 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class QuestionCreatedPayload extends JournalDto
 {
+    /**
+     * @param  int  $number
+     * @param  string  $title
+     * @param  Option<string>  $inboxId  the chat the question was raised in; none for a question raised outside a chat
+     */
     public function __construct(
         #[Help('questions.scripting.question_created_payload.number')]
         public readonly int $number,
@@ -23,15 +29,15 @@ final class QuestionCreatedPayload extends JournalDto
         public readonly string $title,
         #[Ulid]
         #[Help('questions.scripting.question_created_payload.inbox_id')]
-        public readonly string $inboxId,
+        public readonly Option $inboxId,
     ) {}
 
     /**
-     * The values of the question and the chat it was raised in; an empty chat id for a question raised outside a chat.
+     * The values of the question and the chat it was raised in, when it was raised in one.
      */
     public static function of(Question $question, QuestionCreated $created): self
     {
-        $inboxId = $created->runSubject->flatMap(InboxSubject::inboxIdOf(...))->getOrElse('');
+        $inboxId = $created->runSubject->flatMap(InboxSubject::inboxIdOf(...));
 
         return new self($question->number, $question->title, $inboxId);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -299,7 +300,7 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.folder_reconnected'),
         ]);
 
-        $field = CreationFieldData::folder('folder', __('projects.actions.folder_label'), $storage->location, $storage->location);
+        $field = CreationFieldData::folder('folder', __('projects.actions.folder_label'), $storage->location, Option::fromText($storage->location));
         $dialog = self::RECONNECT_DIALOG.$storage->id;
 
         return CreationFormData::of($dialog, __('projects.actions.reconnect'), [$field], __('projects.actions.reconnect_submit'), $url);

@@ -37,7 +37,7 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
-        return $cursor->peek() === '"' || $cursor->startsWith('$"');
+        return $cursor->isAt('"') || $cursor->startsWith('$"');
     }
 
     /**
@@ -47,7 +47,7 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
     public function read(LexingCursor $cursor): ArgumentValue
     {
         $start = $cursor->position();
-        $opening = $cursor->peek() === '$' ? 2 : 1;
+        $opening = $cursor->isAt('$') ? 2 : 1;
 
         $cursor->advance($opening);
 
@@ -93,7 +93,7 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
      */
     private function isAtClosing(LexingCursor $cursor, Option $closing = new None()): bool
     {
-        return $closing->filter(static fn (string $character): bool => $cursor->peek() === $character)->isDefined();
+        return $closing->filter($cursor->isAt(...))->isDefined();
     }
 
     /**
@@ -140,8 +140,6 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
      */
     private function isAtEscape(LexingCursor $cursor): bool
     {
-        $escaped = $cursor->peek(1);
-
-        return $cursor->peek() === '\\' && Option::fromText($escaped)->isDefined() && str_contains(self::ESCAPABLE, $escaped);
+        return $cursor->isAt('\\') && $cursor->isAtOneOf(self::ESCAPABLE, 1);
     }
 }

@@ -67,6 +67,6 @@ final class RunningConversationsMenu extends TerminalMenu
     {
         $started = __('core.terminal_menus.offline.running_conversations_menu.started', ['time' => '{row.started}']);
 
-        return TerminalMenuItemData::of('{row.key}', '{row.program}', Icon::Terminal, '')->withDetail($started);
+        return TerminalMenuItemData::withoutAddress('{row.key}', '{row.program}', Icon::Terminal)->withDetail($started);
     }
 }

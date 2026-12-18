@@ -53,7 +53,7 @@ final class OldLoginsMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
-        $folder = TerminalMenuItemData::of('{row.folder}', '{row.folder}', Icon::Terminal, '');
+        $folder = TerminalMenuItemData::withoutAddress('{row.folder}', '{row.folder}', Icon::Terminal);
         $keep = $this->item('keep')->onSelect(new Cancel());
         $remove = $this->item('remove')->onSelect(new GoOn());
 

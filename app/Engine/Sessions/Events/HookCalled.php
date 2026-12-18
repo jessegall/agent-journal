@@ -22,16 +22,16 @@ final readonly class HookCalled implements DriverRunEvent
      * @param  string  $actorId
      * @param  string  $subject
      * @param  string  $event
-     * @param  string  $toolName
+     * @param  string  $hookId  the id the journal saved the call under
+     * @param  HookDecision  $decision
+     * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came
+     * @param  bool  $isAfterCompaction  whether the call starts a session again right after a compaction
+     * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ShellCall>  $shell
      * @param  Option<string>  $detail  the few words of the tool's input that say what the call does
      * @param  Option<string>  $toolUseId  the id the driver gave the tool call, for any tool; it may be reused
      * @param  Option<string>  $response  the text the tool answered with, once it answered
      * @param  Option<string>  $workingFolder  the folder the run works in, when it is known
-     * @param  string  $hookId  the id the journal saved the call under
-     * @param  HookDecision  $decision
-     * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came
-     * @param  bool  $isAfterCompaction  whether the call starts a session again right after a compaction
      * @param  Option<string>  $turnId  the turn of the run the call belongs to
      */
     public function __construct(
@@ -39,11 +39,11 @@ final readonly class HookCalled implements DriverRunEvent
         public string $actorId,
         public string $subject,
         public string $event,
-        public string $toolName,
         public string $hookId,
         public HookDecision $decision,
         public bool $wasStopped,
         public bool $isAfterCompaction,
+        public Option $toolName = new None(),
         public Option $shell = new None(),
         public Option $detail = new None(),
         public Option $toolUseId = new None(),

@@ -10,7 +10,6 @@ use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
 use Override;
 
@@ -43,18 +42,19 @@ final readonly class ClaudeHookWatcher implements FileWatcher
      */
     private static function changesOfEdit(ClaudeEdit $edit): array
     {
-        $path = $edit->filePath();
         $items = array_values(FileChangeEntryData::collect($edit->patchLines()));
-        $isChange = Option::fromText($path)->isDefined() && $items !== [];
 
-        if (! $isChange) {
+        if ($items === []) {
             return [];
         }
 
         $type = $edit->isCreatedFile() ? FileChangeType::Create : FileChangeType::Update;
+        $changes = [];
 
-        return [
-            FileChangeData::ofEntries($path, $type, $items),
-        ];
+        foreach ($edit->filePath() as $path) {
+            $changes[] = FileChangeData::ofEntries($path, $type, $items);
+        }
+
+        return $changes;
     }
 }

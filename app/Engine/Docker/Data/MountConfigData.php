@@ -55,10 +55,7 @@ final class MountConfigData extends JournalData
      */
     private static function sourceOf(Mount $mount): string|Optional
     {
-        return match ($mount->type) {
-            MountType::Tmpfs => Optional::create(),
-            MountType::Bind, MountType::Volume => $mount->source,
-        };
+        return $mount->source->getOrElse(Optional::create());
     }
 
     /**

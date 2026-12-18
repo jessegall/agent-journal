@@ -62,8 +62,8 @@ final class HookCallTest extends EngineTestCase
     public function test_a_shell_request_carries_the_journals_id_as_its_tool_call_id_and_a_finish_keeps_the_drivers(): void
     {
         $shellCall = new Some(ShellCall::requested('toolu_1', 'ls'));
-        $request = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: $shellCall, toolSummary: None::create());
-        $finish = new HookCall('PostToolUse', 'Bash', [], ToolType::Shell, shellCall: $shellCall, toolSummary: None::create());
+        $request = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: $shellCall, toolSummary: None::create());
+        $finish = new HookCall('PostToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: $shellCall, toolSummary: None::create());
 
         $this->assertSame(self::HOOK_ID, $request->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId->get());
         $this->assertSame('toolu_1', $finish->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId->get());
@@ -78,7 +78,6 @@ final class HookCallTest extends EngineTestCase
     {
         return new HookCall(
             'SessionStart',
-            '',
             $payload,
             ToolType::Other,
             shellCall: None::create(),

@@ -9,6 +9,7 @@ use App\Drivers\JsonHookProtocol;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\Option;
 use Override;
 
 /**
@@ -51,7 +52,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    protected function outputOf(HookPayload $hook): string
+    protected function outputOf(HookPayload $hook): Option
     {
         return $hook->responseText();
     }

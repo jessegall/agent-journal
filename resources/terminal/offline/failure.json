@@ -13,7 +13,7 @@
             "notice": {
                 "icon": "term",
                 "title": "{state.message}",
-                "text": ""
+                "text": null
             },
             "role": "danger"
         },

@@ -82,7 +82,6 @@ final readonly class ImageResolver implements PageResolver
             'saveHref' => self::saveAddressOf($profile, ['notice' => __('toolkits.image.saved')]),
             'arrangeHref' => ReaderActionAddress::withoutRecord(ArrangeToolkitSelectionCommand::class, [
                 'profile' => $profile->id,
-                'notice' => '',
             ]),
             'actions' => self::actionsOf($profile, $image, $version),
         ]);

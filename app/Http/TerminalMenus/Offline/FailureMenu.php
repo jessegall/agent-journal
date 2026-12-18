@@ -44,7 +44,7 @@ final class FailureMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
-        $refusal = PageNoticeData::of(Icon::Terminal, '{state.message}', '');
+        $refusal = PageNoticeData::withoutText(Icon::Terminal, '{state.message}');
 
         return [
             Menu::header($this->title(), '{state.project}'),

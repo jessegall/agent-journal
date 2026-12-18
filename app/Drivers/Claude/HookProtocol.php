@@ -9,6 +9,7 @@ use App\Drivers\JsonHookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
 use Override;
 
@@ -148,8 +149,13 @@ final readonly class HookProtocol extends JsonHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    protected function outputOf(HookPayload $hook): string
+    protected function outputOf(HookPayload $hook): Option
     {
-        return $hook->responseStdout().$hook->responseStderr();
+        $printed = [
+            ...$hook->responseStdout(),
+            ...$hook->responseStderr(),
+        ];
+
+        return Option::fromText(implode($printed));
     }
 }

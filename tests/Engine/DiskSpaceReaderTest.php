@@ -30,7 +30,7 @@ final class DiskSpaceReaderTest extends EngineTestCase
         $space = new DiskSpaceReader($docker)->read('/projects/atlas');
 
         $this->assertSame([482797652 * 1024, 63729548 * 1024], [$space->totalBytes, $space->freeBytes]);
-        $this->assertSame('/projects/atlas', $docker->startedContainers[0]->mounts[0]->source);
+        $this->assertSame('/projects/atlas', $docker->startedContainers[0]->mounts[0]->source->get());
         $this->assertTrue($docker->startedContainers[0]->mounts[0]->isReadOnly);
         $this->assertSame(['container-1'], $docker->removedContainers);
     }

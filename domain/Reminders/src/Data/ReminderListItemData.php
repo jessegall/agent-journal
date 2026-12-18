@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Data;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Reminders\Models\Reminder;
@@ -18,11 +20,11 @@ final class ReminderListItemData extends ListPageItemData
     public function __construct(
         string $key,
         string $label,
-        string $href,
         public readonly string $dueAt,
         public readonly string $state,
+        Option $href = new None(),
     ) {
-        parent::__construct(key: $key, label: $label, line: null, href: $href, icon: Icon::Reminder);
+        parent::__construct(key: $key, label: $label, line: null, icon: Icon::Reminder, href: $href);
     }
 
     /**

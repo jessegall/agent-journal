@@ -26,9 +26,9 @@ final readonly class SensitiveToolReader
             return false;
         }
 
-        $name = JournalTool::nameOf($call->toolName);
+        $class = $call->toolName->map(JournalTool::nameOf(...))->flatMap($this->tools->classNamed(...));
 
-        return $this->tools->classNamed($name)->map(self::isSensitiveClass(...))->getOrElse(true);
+        return $class->map(self::isSensitiveClass(...))->getOrElse(true);
     }
 
     /**

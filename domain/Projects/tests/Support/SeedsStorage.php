@@ -50,12 +50,18 @@ trait SeedsStorage
     use EndsStorageWork;
 
     /**
-     * A project whose files are in the folder.
+     * A project whose files are in the folder; a blank folder makes a project without one.
      */
     private function projectIn(string $folder): Project
     {
         $projects = $this->domain(ProjectsApi::class);
-        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas', 'folder' => $folder]));
+        $values = ['name' => 'Atlas'];
+
+        if ($folder !== '') {
+            $values['folder'] = $folder;
+        }
+
+        $created = $projects->create(CreateProjectData::from($values));
 
         return $projects->findOrFail($created->id);
     }

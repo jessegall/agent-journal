@@ -68,10 +68,10 @@ final readonly class ChatAgentReader
      */
     public function valuesOf(TerminalChat $chat): array
     {
-        $selection = $this->selectionOf($this->agentOf($chat));
-        $values = $selection->values();
+        $agent = $this->agentOf($chat);
+        $values = $this->selectionOf($agent)->values();
 
-        foreach ($this->providers->of($selection->program)->skipFlagWhen($chat->skips_permissions) as $skipFlag) {
+        foreach ($this->providers->ofDriver($agent->driver)->skipFlagWhen($chat->skips_permissions) as $skipFlag) {
             $values['skipFlag'] = $skipFlag;
         }
 
@@ -83,9 +83,9 @@ final readonly class ChatAgentReader
      */
     public function programLabelOf(TerminalChat $chat): string
     {
-        $program = $this->selectionOf($this->agentOf($chat))->program;
+        $agent = $this->agentOf($chat);
 
-        return $this->providers->of($program)->label();
+        return $this->providers->ofDriver($agent->driver)->label();
     }
 
     /**

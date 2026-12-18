@@ -72,30 +72,48 @@ final readonly class PageCommandInput implements CommandInput
     }
 
     /**
-     * The Data made from the form, checked once. Laravel makes null of a field left empty, which is an empty
-     * text here: the Data says itself whether a text may be empty.
+     * The Data made from the form, checked once. Laravel makes null of a field left empty, which is left out here: the
+     * Data says itself what a value it was not given holds.
      */
     #[Override]
     public function dataOf(string $class): Data
     {
-        $values = array_map(self::sentValueOf(...), $this->request->all());
+        $values = self::sentValuesOf($this->request->all());
 
         return $this->validator->create($class, $values);
     }
 
     /**
-     * The value as the form sent it: an empty text for a field left empty, also inside a list.
+     * The values as the form sent them, a field left empty left out, also inside a list.
+     *
+     * @param  array<array-key, mixed>  $values
+     * @return array<array-key, mixed>
+     */
+    private static function sentValuesOf(array $values): array
+    {
+        $given = array_filter($values, self::isGiven(...));
+        $sent = array_map(self::sentValueOf(...), $given);
+
+        return array_is_list($values) ? array_values($sent) : $sent;
+    }
+
+    /**
+     * The value as the form sent it, the fields left empty inside a list left out.
      */
     private static function sentValueOf(mixed $value): mixed
     {
-        if ($value === null) {
-            return '';
-        }
-
         if (is_array($value)) {
-            return array_map(self::sentValueOf(...), $value);
+            return self::sentValuesOf($value);
         }
 
         return $value;
+    }
+
+    /**
+     * Whether the form gave the field a value.
+     */
+    private static function isGiven(mixed $value): bool
+    {
+        return $value !== null;
     }
 }

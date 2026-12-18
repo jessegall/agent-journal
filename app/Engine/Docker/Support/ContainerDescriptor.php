@@ -135,7 +135,7 @@ final readonly class ContainerDescriptor
     {
         $access = $mount->isReadOnly ? 'ro' : 'rw';
 
-        return self::mountLine($mount->type->value, $mount->target, $access, $mount->namedSource(), $mount->subpath);
+        return self::mountLine($mount->type->value, $mount->target, $access, $mount->source, $mount->subpath);
     }
 
     /**

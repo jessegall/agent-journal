@@ -30,12 +30,12 @@
                     "key": "F1",
                     "label": "F1",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F1}",
                     "markLabel": "{state.current_F1}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -47,12 +47,12 @@
                     "key": "F2",
                     "label": "F2",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F2}",
                     "markLabel": "{state.current_F2}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -64,12 +64,12 @@
                     "key": "F3",
                     "label": "F3",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F3}",
                     "markLabel": "{state.current_F3}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -81,12 +81,12 @@
                     "key": "F4",
                     "label": "F4",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F4}",
                     "markLabel": "{state.current_F4}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -98,12 +98,12 @@
                     "key": "F5",
                     "label": "F5",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F5}",
                     "markLabel": "{state.current_F5}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -115,12 +115,12 @@
                     "key": "F6",
                     "label": "F6",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F6}",
                     "markLabel": "{state.current_F6}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -132,12 +132,12 @@
                     "key": "F7",
                     "label": "F7",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F7}",
                     "markLabel": "{state.current_F7}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -149,12 +149,12 @@
                     "key": "F8",
                     "label": "F8",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F8}",
                     "markLabel": "{state.current_F8}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -166,12 +166,12 @@
                     "key": "F9",
                     "label": "F9",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F9}",
                     "markLabel": "{state.current_F9}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -183,12 +183,12 @@
                     "key": "F10",
                     "label": "F10",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F10}",
                     "markLabel": "{state.current_F10}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -200,12 +200,12 @@
                     "key": "F11",
                     "label": "F11",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F11}",
                     "markLabel": "{state.current_F11}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -217,12 +217,12 @@
                     "key": "F12",
                     "label": "F12",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_F12}",
                     "markLabel": "{state.current_F12}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 },
                 {
                     "onSelect": {
@@ -234,12 +234,12 @@
                     "key": "off",
                     "label": "Off",
                     "line": null,
-                    "href": "",
                     "icon": "term",
                     "mark": "{state.mark_off}",
                     "markLabel": "{state.current_off}",
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "href": null
                 }
             ],
             "pageSize": 0,

@@ -21,6 +21,7 @@ use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\StoreDeclaration;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Exceptions\ScriptValidatorBroken;
+use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Override;
 
@@ -445,11 +446,11 @@ final class ScriptValidator implements ScriptValidation
      */
     private static function valueTypesByName(array $parameters, array $valueTypes): array
     {
-        if (! array_key_exists('', $valueTypes)) {
+        if (! array_key_exists(ArgumentNode::UNNAMED, $valueTypes)) {
             return $valueTypes;
         }
 
-        return self::singleValueTypes($parameters, $valueTypes['']);
+        return self::singleValueTypes($parameters, $valueTypes[ArgumentNode::UNNAMED]);
     }
 
     /**

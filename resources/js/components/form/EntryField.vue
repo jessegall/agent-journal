@@ -15,9 +15,9 @@ import { translate } from "@shared/translate";
 const props = defineProps<{
     label: string;
     columns: readonly { name: string; label: string; placeholder: string | null }[];
-    addLabel: string;
+    addLabel: string | null;
     placeholder?: string;
-    hint?: string;
+    hint?: string | null;
     error?: string;
 }>();
 

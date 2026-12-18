@@ -50,9 +50,9 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertSame('copy', $copy->environment['MODE']);
         $this->assertSame($branch, $copy->environment['BRANCH']);
-        $this->assertSame('/projects/atlas', $copy->mounts[0]->source);
+        $this->assertSame('/projects/atlas', $copy->mounts[0]->source->get());
         $this->assertTrue($copy->mounts[0]->isReadOnly);
-        $this->assertSame($storage->location, $copy->mounts[1]->source);
+        $this->assertSame($storage->location, $copy->mounts[1]->source->get());
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
         $this->assertSame($branch, $checkout->fresh()->branch->get());
         $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);

@@ -5,17 +5,25 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * What one hook payload says about a native child: its identity, its kind, the program's session and whether it started.
  */
 final class NativeSubagentSighting extends JournalDto
 {
+    /**
+     * @param  string  $occurrence
+     * @param  string  $session
+     * @param  bool  $started
+     * @param  Option<string>  $name  the kind of child the program named; none when it named none
+     */
     public function __construct(
         public readonly string $occurrence,
-        public readonly string $name,
         public readonly string $session,
         public readonly bool $started,
+        public readonly Option $name = new None(),
     ) {}
 
     /**

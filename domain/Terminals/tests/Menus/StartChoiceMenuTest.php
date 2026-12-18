@@ -54,8 +54,8 @@ final class StartChoiceMenuTest extends EngineTestCase
             'Program',
             'line',
             [
-                TerminalMenuItemData::of('claude', 'Claude', Icon::Terminal, ''),
-                TerminalMenuItemData::of('codex', 'Codex', Icon::Terminal, ''),
+                TerminalMenuItemData::withoutAddress('claude', 'Claude', Icon::Terminal),
+                TerminalMenuItemData::withoutAddress('codex', 'Codex', Icon::Terminal),
             ],
             'hint',
             [

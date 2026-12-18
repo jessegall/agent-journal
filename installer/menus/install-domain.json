@@ -18,10 +18,10 @@
                 "value": "{state.domain}",
                 "options": [],
                 "chosen": [],
-                "hint": "",
+                "hint": null,
                 "columns": [],
                 "entries": [],
-                "addLabel": "",
+                "addLabel": null,
                 "parentName": null
             },
             "error": "{state.domain_error}"

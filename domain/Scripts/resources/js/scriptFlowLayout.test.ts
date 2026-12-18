@@ -3,7 +3,7 @@ import type { ScriptFlowStepData } from "@generated/types/scripts";
 import { layoutFlow } from "./scriptFlowLayout";
 
 const step = (keyword: string, line: number, yes: ScriptFlowStepData[] = [], no: ScriptFlowStepData[] = []) =>
-    ({ keyword, text: "", line, yes, no }) as ScriptFlowStepData;
+    ({ keyword, text: null, line, yes, no }) as ScriptFlowStepData;
 const flow = (steps: ScriptFlowStepData[]) => ({ trigger: "StopRequested", line: 1, endLine: 9, steps });
 
 it("stands a run of steps under each other on one line, from its trigger to its end", () => {
