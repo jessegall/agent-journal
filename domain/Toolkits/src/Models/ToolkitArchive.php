@@ -113,14 +113,14 @@ final class ToolkitArchive extends RootModel
         }
 
         if ($findings->problem !== '') {
-            $this->problem = $findings->problem;
+            $this->fillColumnsFrom($findings, 'problem');
 
             $this->changeStatus(ArchiveStatus::Refused);
 
             return;
         }
 
-        $this->programs = array_map(self::rawProgram(...), $findings->programs);
+        $this->programs = $findings->programRows();
 
         $this->changeStatus(ArchiveStatus::Checked);
     }
@@ -180,7 +180,7 @@ final class ToolkitArchive extends RootModel
     {
         $data->assertCommandsDiffer();
 
-        $commands = array_map(self::commandOf(...), $data->programs);
+        $commands = $data->commands();
 
         foreach (ToolkitEntry::query()->available()->offeringAnyProgram($commands)->get() as $tool) {
             $taken = array_values(array_intersect($commands, $tool->definition->typed()->availablePrograms()));
@@ -202,25 +202,6 @@ final class ToolkitArchive extends RootModel
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The command a program of the archive is called by.
-     */
-    private static function commandOf(ArchiveFileData $program): string
-    {
-        return $program->command;
-    }
-
-    /**
-     * One program as the row the JSON column keeps.
-     *
-     * @param  ArchiveFileData  $program
-     * @return array<string, mixed>
-     */
-    private static function rawProgram(ArchiveFileData $program): array
-    {
-        return $program->toArray();
-    }
 
     /**
      * Moves the check on to the status.

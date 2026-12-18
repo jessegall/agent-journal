@@ -827,7 +827,7 @@ final class DriverRun extends RootModel
         $values = [
             'key' => $this->nativeSubagentKeyOf($seen),
             'name' => $seen->name,
-            'sessionDigest' => hash('sha256', $seen->session),
+            'sessionDigest' => $seen->sessionDigest(),
             'occurrence' => $seen->occurrence,
             'sequence' => $hookCall->number,
             'started' => $seen->started,

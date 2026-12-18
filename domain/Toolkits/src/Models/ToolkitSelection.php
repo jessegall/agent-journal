@@ -124,7 +124,7 @@ final class ToolkitSelection extends RootModel
     {
         $selection = new self();
 
-        $selection->profile_id = $review->profileId;
+        $selection->fillColumnsFrom($review, 'profileId');
 
         $selection->save();
 
@@ -161,7 +161,7 @@ final class ToolkitSelection extends RootModel
         if ($review->mode->isApplying()) {
             $this->applied_version = $this->version;
             $this->applied_keys = $review->manifest->keys();
-            $this->arrangement = $review->arrangement;
+            $this->fillColumnsFrom($review, 'arrangement');
         }
 
         $this->save();

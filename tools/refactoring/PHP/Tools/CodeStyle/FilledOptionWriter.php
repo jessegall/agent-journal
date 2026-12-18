@@ -244,7 +244,7 @@ final class FilledOptionWriter extends RefactorTool
     /**
      * The argument that fills the parameter: the one named for it, or the one in its place.
      *
-     * @param  list<Arg>  $arguments
+     * @param  array<Arg>  $arguments
      * @param  int  $position
      * @param  string  $name
      * @return Arg|null
@@ -290,7 +290,7 @@ final class FilledOptionWriter extends RefactorTool
         $isChanged = false;
         $isPromoted = $parameter->flags !== 0;
 
-        foreach ($file->find(static fn (Node $node): bool => $node instanceof Variable || $node instanceof PropertyFetch) as $read) {
+        foreach ($file->nodesOf(Expr::class) as $read) {
             $isMethodVariable = $read instanceof Variable && $read->name === $name && self::functionOf($read) === $method;
 
             $isPropertyRead = $isPromoted && $read instanceof PropertyFetch && $read->name instanceof Node\Identifier

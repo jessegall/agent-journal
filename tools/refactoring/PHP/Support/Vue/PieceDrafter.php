@@ -484,8 +484,11 @@ final class PieceDrafter
      */
     private function calledIn(string $code): PieceListener|null
     {
-        $isCall = preg_match(self::CALLED, $code, $match) === 1;
-        $value = $isCall ? $this->script->valueOf($match[1]) : null;
+        if (preg_match(self::CALLED, $code, $match) !== 1) {
+            throw MarkupLeft::because("a listener does more than one call: {$code}");
+        }
+
+        $value = $this->script->valueOf($match[1]);
 
         if (ScriptRole::Action->isNot($value?->role)) {
             throw_if(ScriptRole::Import->isNot($value?->role), MarkupLeft::because("a listener does more than one call: {$code}"));

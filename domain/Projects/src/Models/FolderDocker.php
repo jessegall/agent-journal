@@ -110,7 +110,7 @@ final class FolderDocker extends ChildModel
     public function grantTo(DockerWriter $writer): void
     {
         $this->writer_id = $writer->containerId;
-        $this->actor_id = $writer->actorId;
+        $this->fillColumnsFrom($writer, 'actorId');
         $this->used_at = CarbonImmutable::now();
         $this->grant_version++;
 

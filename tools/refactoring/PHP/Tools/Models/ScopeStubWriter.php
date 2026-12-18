@@ -39,11 +39,6 @@ final class ScopeStubWriter extends CodeGenerator
     private const string MODEL = 'Illuminate\Database\Eloquent\Model';
 
     /**
-     * The scope.
-     */
-    private const string SCOPE = 'Illuminate\Database\Eloquent\Attributes\Scope';
-
-    /**
      * {@inheritDoc}
      */
     #[Override]

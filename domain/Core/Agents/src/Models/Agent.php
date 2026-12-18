@@ -191,8 +191,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         $this->setParent($parent);
 
         $this->subagent_type = $link->type;
-        $this->origin_subject = $link->originSubject;
-        $this->native_key = $link->nativeKey;
+        $this->fillColumnsFrom($link, 'originSubject', 'nativeKey');
 
         $this->save();
 

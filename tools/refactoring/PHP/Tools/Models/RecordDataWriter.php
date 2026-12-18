@@ -27,6 +27,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Declare_;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Return_;
+use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitorAbstract;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -313,10 +314,8 @@ final class RecordDataWriter extends RefactorTool
      */
     private static function isLocalTaken(array $methods, string $renamed, string $variable): bool
     {
-        $names = array_map(
-            static fn (Variable $node): mixed => $node->name,
-            TreeFile::findIn($methods, static fn (Node $node): bool => $node instanceof Variable),
-        );
+        $variables = new NodeFinder()->findInstanceOf($methods, Variable::class);
+        $names = array_map(static fn (Variable $node): mixed => $node->name, $variables);
 
         return in_array($variable, $names, true) && in_array($renamed, $names, true);
     }
@@ -490,12 +489,13 @@ final class RecordDataWriter extends RefactorTool
 
     /**
      * Imports into the Data file each class the moved methods name only in their doc comments, such as a type in a
+     * return tag, as the model's file imports it or as it sits beside the model.
      *
      * @param  CodebaseTree  $tree
      * @param  TreeFile  $modelFile
      * @param  TreeFile  $dataFile
      * @param  list<ClassMethod>  $moved
-     * @return tag, as the model's file imports it or as it sits beside the model.
+     * @return void
      */
     private static function importDocumentTypes(CodebaseTree $tree, TreeFile $modelFile, TreeFile $dataFile, array $moved): void
     {

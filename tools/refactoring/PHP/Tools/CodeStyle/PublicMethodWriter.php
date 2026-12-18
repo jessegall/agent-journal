@@ -37,7 +37,7 @@ final class PublicMethodWriter extends RefactorTool implements ArgumentReceiver
         $method = $arguments[0] ?? '';
         $bases = array_map(self::fullNameOf(...), array_slice($arguments, 1));
 
-        return new self($method, array_values($bases));
+        return new self($method, $bases);
     }
 
     /**

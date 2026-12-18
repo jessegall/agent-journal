@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
+use App\Engine\Publishing\Events\PublicationVersionCreated;
 use App\Engine\Publishing\Models\Concerns\Api\PublicationVersionRelationApi;
 use App\Engine\Publishing\Resources\PublicationVersionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -58,7 +59,7 @@ final class PublicationVersion extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Made only by its publication, numbered after the versions it has.
+     * Made only by its publication, numbered after the versions it has; raises that it was created.
      */
     public static function create(AgentPublication $publication, CreatePublicationVersionData $data): self
     {
@@ -71,6 +72,8 @@ final class PublicationVersion extends ChildModel
         $version->digest = $data->digest();
 
         $version->save();
+
+        $version->raise(new PublicationVersionCreated($publication->actor_id, $version->number));
 
         return $version;
     }

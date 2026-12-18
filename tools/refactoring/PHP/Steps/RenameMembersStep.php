@@ -17,6 +17,7 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\RenamePositionMissing;
 use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorStep;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
@@ -25,6 +26,10 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * never changed. A rename is `method|property|constant <class> <old> <new>`, `variable <folder|file[:line]> <old>
  * <new>` or `argument <file:line> <old> <new>`; the classes given as with have their member of the same name renamed
  * as well.
+ *
+ * @phpstan-type TypeEntry array{related: list<string>, method: list<string>, static: list<string>, parent: string|null,
+ *     property: list<string>, propertyTypes: array<string, string|null>, classStrings: array<string, string>,
+ *     returns: array<string, string|null>, constant: list<string>, scopes: list<string>, relations: array<string, string>}
  */
 final readonly class RenameMembersStep implements RefactorStep
 {
@@ -207,7 +212,7 @@ final readonly class RenameMembersStep implements RefactorStep
             if ($node instanceof Node\Expr\Variable) {
                 $node->name = $name;
             } elseif ($node instanceof Node\Identifier) {
-                $node->name = $name;
+                $file->replace($node, new ($node::class)($name, $node->getAttributes()));
             } else {
                 self::editDocument($documents, $start, $end, $text);
             }
@@ -339,7 +344,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  array<string, array{code: string, statements: list<Node>}>  $all
      * @param  array<string, array{code: string, statements: list<Node>}>  $searched
-     * @param  array<string, mixed>  $index
+     * @param  array<string, TypeEntry>  $index
      * @param  array<string, array<string, list<Node>>>  $namedIndex
      * @param  list<string>  $rename
      * @return array{edits: array<string, list<array{int, int, string}>>, strings: list<string>, unresolved: list<string>}
@@ -497,9 +502,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * The project's classes, interfaces and traits, each with the types it is related to and the members it declares.
      *
      * @param  array<string, array{code: string, statements: list<Node>}>  $files
-     * @return array<string, array{related: list<string>, method: list<string>, property: list<string>,
-     *     constant: list<string>, propertyTypes: array<string, string|null>, returns: array<string, string|null>,
-     *     scopes: list<string>, relations: array<string, string>}>
+     * @return array<string, TypeEntry>
      */
     private static function typeIndex(array $files): array
     {
@@ -526,7 +529,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 }
 
                 if ($type instanceof Node\Stmt\Interface_) {
-                    $related = array_map(self::fullName(...), $type->extends);
+                    $related = array_map(self::fullName(...), array_values($type->extends));
                 }
 
                 foreach ($type->getTraitUses() as $use) {
@@ -553,11 +556,13 @@ final readonly class RenameMembersStep implements RefactorStep
                     }
                 }
 
-                foreach ($type->getMethod('__construct')?->params ?? [] as $parameter) {
+                foreach ($type->getMethod('__construct')->params ?? [] as $parameter) {
                     if (PromotedParameterReader::isPromoted($parameter)) {
-                        $properties[] = $parameter->var->name;
+                        $promoted = RelationApiWriter::parameterName($parameter);
 
-                        $propertyTypes[$parameter->var->name] = self::typeName($parameter->type, $self);
+                        $properties[] = $promoted;
+
+                        $propertyTypes[$promoted] = self::typeName($parameter->type, $self);
                     }
                 }
 
@@ -612,9 +617,9 @@ final readonly class RenameMembersStep implements RefactorStep
      * The types whose member of that name is one member: the class, each type above it that declares the member, and
      * every type below one of those, by extends, implements or use. A base that does not declare it joins nothing.
      *
-     * @param  array<string, array{related: list<string>, method: list<string>, property: list<string>, constant: list<string>}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @param  string  $class
-     * @param  string  $what
+     * @param  'method'|'property'|'constant'  $what
      * @param  string  $old
      * @return list<string>
      */
@@ -648,7 +653,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * Every project type above the class: what it extends, implements or uses, and what those do, all the way up.
      *
-     * @param  array<string, array{related: list<string>}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @param  string  $class
      * @return list<string>
      */
@@ -676,7 +681,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * The class and every project class that extends it, directly or further down: the classes a static call through
      * one of them can reach. Interfaces and traits play no part, as a static call always names its class.
      *
-     * @param  array<string, array{parent: string|null}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @param  string  $class
      * @return list<string>
      */
@@ -700,9 +705,9 @@ final readonly class RenameMembersStep implements RefactorStep
      * calls and accesses whose receiver could not be resolved while another class shares the name, left for checking.
      *
      * @param  array<string, array{code: string, statements: list<Node>}>  $files
-     * @param  array  $named
-     * @param  array  $index
-     * @param  string  $what
+     * @param  array<string, list<Node>>  $named
+     * @param  array<string, TypeEntry>  $index
+     * @param  'method'|'property'|'constant'  $what
      * @param  string  $class
      * @param  string  $old
      * @param  string  $new
@@ -770,6 +775,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
         $edits = [];
         $unresolved = [];
+        $usedNames = $callOld === '' ? [$old] : [$old, $callOld];
 
         foreach ($named as $path => $nodes) {
             $found = [];
@@ -777,9 +783,9 @@ final readonly class RenameMembersStep implements RefactorStep
             foreach ($nodes as $node) {
                 array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $holdsFamilyClass, $static, $callOld, $callNew));
 
-                $isUse = self::isInstanceUse($node, $what, $old) || ($callOld !== '' && self::isInstanceUse($node, $what, $callOld));
+                $receiver = self::instanceReceiverOf($node, $what, $usedNames);
 
-                if ($isUse && $receiverOf($node->var) === self::UNKNOWN) {
+                if ($receiver !== null && $receiverOf($receiver) === self::UNKNOWN) {
                     $unresolved[] = $path.':'.$node->getStartLine();
                 }
             }
@@ -800,25 +806,27 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * Whether the node calls or reads the member by name on an instance: a method call, or a property access.
+     * The receiver the node calls or reads the member on, when it is a method call or a property access by one of the
+     * names; null for any other node.
      *
      * @param  Node  $node
      * @param  string  $what
-     * @param  string  $old
-     *
-     * @phpstan-assert-if-true Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall|Node\Expr\PropertyFetch|Node\Expr\NullsafePropertyFetch $node
-     *
-     * @return bool
+     * @param  list<string>  $names
+     * @return Node\Expr|null
      */
-    private static function isInstanceUse(Node $node, string $what, string $old): bool
+    private static function instanceReceiverOf(Node $node, string $what, array $names): Node\Expr|null
     {
-        $isUse = match ($what) {
-            'method' => $node instanceof Node\Expr\MethodCall || $node instanceof Node\Expr\NullsafeMethodCall,
-            'property' => $node instanceof Node\Expr\PropertyFetch || $node instanceof Node\Expr\NullsafePropertyFetch,
-            default => false,
+        $use = match (true) {
+            $what === 'method' && ($node instanceof Node\Expr\MethodCall || $node instanceof Node\Expr\NullsafeMethodCall) => $node,
+            $what === 'property' && ($node instanceof Node\Expr\PropertyFetch || $node instanceof Node\Expr\NullsafePropertyFetch) => $node,
+            default => null,
         };
 
-        return $isUse && $node->name instanceof Node\Identifier && $node->name->toString() === $old;
+        if ($use === null || ! $use->name instanceof Node\Identifier) {
+            return null;
+        }
+
+        return in_array($use->name->toString(), $names, true) ? $use->var : null;
     }
 
     /**
@@ -860,9 +868,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * return type. Null when the code does not say.
      *
      * @param  Node\Expr  $receiver
-     * @param  array  $index
-     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
-     *     returns: array<string, string|null>}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string|null
      */
     private static function receiverType(Node\Expr $receiver, array $index): string|null
@@ -918,9 +924,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  string|null  $class
      * @param  Node  $name
      * @param  'propertyTypes'|'returns'|'classStrings'|'relations'  $type
-     * @param  array  $index
-     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
-     *     returns: array<string, string|null>}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string|null
      */
     private static function memberType(string|null $class, Node $name, string $type, array $index): string|null
@@ -937,10 +941,11 @@ final readonly class RenameMembersStep implements RefactorStep
         $line = [$class];
 
         for ($at = 0; $at < count($line); $at++) {
-            $entry = $index[$line[$at]] ?? [
-                'related' => [],
-                $type => [],
-            ];
+            if (! isset($index[$line[$at]])) {
+                continue;
+            }
+
+            $entry = $index[$line[$at]];
 
             if (array_key_exists($name->toString(), $entry[$type])) {
                 return $entry[$type][$name->toString()];
@@ -957,9 +962,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * class-string of a class; null when the code does not say.
      *
      * @param  Node\Expr  $value
-     * @param  array  $index
-     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
-     *     classStrings: array<string, string>, returns: array<string, string|null>}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string|null
      */
     private static function classStringType(Node\Expr $value, array $index): string|null
@@ -1060,9 +1063,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  Node  $at
      * @param  string  $name
-     * @param  array  $index
-     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
-     *     returns: array<string, string|null>}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string|null
      */
     private static function variableType(Node $at, string $name, array $index): string|null
@@ -1085,10 +1086,8 @@ final readonly class RenameMembersStep implements RefactorStep
             }
         }
 
-        $given = new NodeFinder()->find(
-            $function->getStmts() ?? [],
-            static fn (Node $node) => $node instanceof Node\Expr\Assign && self::isVariableNamed($node->var, $name),
-        );
+        $assignments = new NodeFinder()->findInstanceOf($function->getStmts() ?? [], Node\Expr\Assign::class);
+        $given = array_values(array_filter($assignments, static fn (Node\Expr\Assign $assignment) => self::isVariableNamed($assignment->var, $name)));
 
         return match (count($given)) {
             0 => $function instanceof Node\Expr\Closure || $function instanceof Node\Expr\ArrowFunction
@@ -1169,9 +1168,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * a value made from itself ($permissions = $permissions->with(...)) would be read without end.
      *
      * @param  Node\Expr\Assign  $assignment
-     * @param  array  $index
-     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
-     *     returns: array<string, string|null>}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string|null
      */
     private static function assignedType(Node\Expr\Assign $assignment, array $index): string|null
@@ -1360,7 +1357,7 @@ final readonly class RenameMembersStep implements RefactorStep
             };
         }
 
-        $isNamed = $named instanceof Node\Identifier || $named instanceof Node\VarLikeIdentifier;
+        $isNamed = $named instanceof Node\Identifier;
         $isScopeCall = $isNamed && $callOld !== '' && ! $node instanceof Node\Stmt\ClassMethod && $named->toString() === $callOld;
 
         if ($isNamed && ($named->toString() === $old || $isScopeCall)) {
@@ -1470,7 +1467,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * Whether a type of the family declares a scope called by the name.
      *
-     * @param  array<string, array{scopes?: list<string>}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @param  array<string, true>  $family
      * @param  string  $name
      * @return bool
@@ -1491,7 +1488,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * it is one whose model the code does not say. Null for any other receiver.
      *
      * @param  Node\Expr  $receiver
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @param  array<string, true>  $family
      * @return string|null
      */
@@ -1514,7 +1511,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * as a builder or relation of the model. Null when the code does not say.
      *
      * @param  Node\Expr  $expression
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string|null
      */
     private static function queryModelOf(Node\Expr $expression, array $index): string|null
@@ -1532,7 +1529,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  Node\Expr\StaticCall  $call
      * @param  Node\Name  $class
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string|null
      */
     private static function staticQueryModelOf(Node\Expr\StaticCall $call, Node\Name $class, array $index): string|null
@@ -1549,7 +1546,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * step or a scope of.
      *
      * @param  Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall  $call
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string|null
      */
     private static function chainedQueryModelOf(Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall $call, array $index): string|null
@@ -1580,7 +1577,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  Node  $at
      * @param  string  $name
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string|null
      */
     private static function variableQueryModelOf(Node $at, string $name, array $index): string|null
@@ -1632,7 +1629,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * Whether a type of the model, or one above it, declares a scope called by the name.
      *
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @param  string  $model
      * @param  string  $name
      * @return bool
@@ -1760,7 +1757,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
             $promoted = array_filter(
                 $method->params,
-                static fn (Node\Param $parameter) => PromotedParameterReader::isPromoted($parameter) && $parameter->var->name === $old,
+                static fn (Node\Param $parameter) => PromotedParameterReader::isPromoted($parameter) && RelationApiWriter::parameterName($parameter) === $old,
             );
 
             if ($promoted === []) {
@@ -1948,7 +1945,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  list<Node>  $functions
      * @param  string  $old
      * @param  string  $new
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @return array{edits: array<string, list<array{int, int, string}>>, unresolved: list<string>}
      */
     private static function namedArgumentEdits(array $nodesByFile, array $functions, string $old, string $new, array $index): array
@@ -1958,13 +1955,13 @@ final readonly class RenameMembersStep implements RefactorStep
 
         foreach ($nodesByFile as $path => $nodes) {
             foreach ($nodes as $node) {
-                $argument = self::namedArgumentOf($node, $old);
-                $ties = $argument === null ? [] : array_map(self::callTie($node, ?, $index), $functions);
+                $argumentName = self::argumentNameOf($node, $old);
+                $ties = $argumentName === null ? [] : array_map(self::callTie($node, ?, $index), $functions);
 
-                if ($argument !== null && in_array(self::IN_FAMILY, $ties, true)) {
+                if ($argumentName !== null && in_array(self::IN_FAMILY, $ties, true)) {
                     $edits[$path][] = [
-                        $argument->name->getStartFilePos(),
-                        $argument->name->getEndFilePos(),
+                        $argumentName->getStartFilePos(),
+                        $argumentName->getEndFilePos(),
                         $new,
                     ];
                 } elseif (in_array(self::UNKNOWN, $ties, true)) {
@@ -1980,24 +1977,36 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The argument of a call or an attribute that passes a value by the name; null for any other node.
+     * The name of the argument a call or an attribute passes a value by, when it is the name; null for any other node.
      *
      * @param  Node  $node
      * @param  string  $name
-     *
-     * @phpstan-return (Node\Arg&object{name: Node\Identifier})|null
+     * @return Node\Identifier|null
      */
-    private static function namedArgumentOf(Node $node, string $name): Node\Arg|null
+    private static function argumentNameOf(Node $node, string $name): Node\Identifier|null
     {
-        $isCall = ($node instanceof Node\Expr\CallLike && ! $node->isPartialFunctionApplication()) || $node instanceof Node\Attribute;
-
-        foreach ($isCall ? $node->args : [] as $argument) {
-            if ($argument instanceof Node\Arg && $argument->name?->toString() === $name) {
-                return $argument;
+        foreach (self::argumentsOf($node) as $argument) {
+            if ($argument->name !== null && $argument->name->toString() === $name) {
+                return $argument->name;
             }
         }
 
         return null;
+    }
+
+    /**
+     * The arguments of a call or an attribute; none for any other node, and for a call that leaves a placeholder.
+     *
+     * @param  Node  $node
+     * @return array<Node\Arg>
+     */
+    private static function argumentsOf(Node $node): array
+    {
+        return match (true) {
+            $node instanceof Node\Expr\CallLike && ! $node->isPartialFunctionApplication() => $node->getArgs(),
+            $node instanceof Node\Attribute => $node->args,
+            default => [],
+        };
     }
 
     /**
@@ -2006,7 +2015,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  Node  $call
      * @param  Node  $function
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string
      */
     private static function callTie(Node $call, Node $function, array $index): string
@@ -2038,7 +2047,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  Node  $call
      * @param  string  $class
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string
      */
     private static function constructorTie(Node $call, string $class, array $index): string
@@ -2066,7 +2075,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The class and each class below it that declares no constructor of its own, so a new of it reaches the class's.
      *
-     * @param  array<string, array{parent: string|null, method: list<string>}>  $index
+     * @param  array<string, TypeEntry>  $index
      * @param  string  $class
      * @return list<string>
      */
@@ -2093,7 +2102,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  Node  $call
      * @param  Node\Stmt\ClassMethod  $method
-     * @param  array  $index
+     * @param  array<string, TypeEntry>  $index
      * @return string
      */
     private static function methodTie(Node $call, Node\Stmt\ClassMethod $method, array $index): string
@@ -2148,14 +2157,9 @@ final readonly class RenameMembersStep implements RefactorStep
      */
     private static function namesCarriedBy(Node $node): array
     {
-        $name = in_array('name', $node->getSubNodeNames(), true) ? $node->name : null;
-
-        $isCall = ($node instanceof Node\Expr\CallLike && ! $node->isPartialFunctionApplication()) || $node instanceof Node\Attribute;
-
-        $argumentNames = $isCall ? array_filter(array_map(
-            static fn ($argument) => $argument instanceof Node\Arg ? $argument->name?->toString() : null,
-            $node->args,
-        )) : [];
+        $name = property_exists($node, 'name') ? $node->name : null;
+        $arguments = self::argumentsOf($node);
+        $argumentNames = array_filter(array_map(static fn (Node\Arg $argument) => $argument->name?->toString(), $arguments));
 
         $declaredNames = match (true) {
             $node instanceof Node\Scalar\String_ => [$node->value],

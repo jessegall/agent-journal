@@ -240,7 +240,7 @@ final readonly class ComponentDrafter
     /**
      * The draft with an element inside the piece; none when the places differ in it in a way no prop or event can say.
      *
-     * @param  list<VueElement>  $elements
+     * @param  non-empty-list<VueElement>  $elements
      * @param  ComponentDraft  $draft
      * @return ComponentDraft|null
      */
@@ -458,7 +458,7 @@ final readonly class ComponentDrafter
      * The draft with what stands in an element: each element or text that cannot be shared comes in through a slot, with what stands
      * beside it and cannot be shared either.
      *
-     * @param  list<VueElement>  $elements
+     * @param  non-empty-list<VueElement>  $elements
      * @param  ComponentDraft  $draft
      * @return ComponentDraft|null
      */
@@ -513,8 +513,8 @@ final readonly class ComponentDrafter
      * The draft where the places hold another number of elements and texts: those at the start that are alike are shared, and the rest comes
      * in through one slot.
      *
-     * @param  list<VueElement>  $elements
-     * @param  list<list<VueElement|VueText>>  $contents
+     * @param  non-empty-list<VueElement>  $elements
+     * @param  non-empty-list<list<VueElement|VueText>>  $contents
      * @param  ComponentDraft  $draft
      * @return ComponentDraft
      */
@@ -567,11 +567,11 @@ final readonly class ComponentDrafter
         $elements = array_values(array_filter($nodes, static fn (VueElement|VueText $node): bool => $node instanceof VueElement));
         $texts = array_values(array_filter($nodes, static fn (VueElement|VueText $node): bool => $node instanceof VueText));
 
-        if ($texts === []) {
+        if ($elements !== [] && $texts === []) {
             return $this->withNamedInner($elements, $draft, $next);
         }
 
-        if ($elements === []) {
+        if ($texts !== [] && $elements === []) {
             return $this->withText($texts, 'text', $draft);
         }
 
@@ -581,7 +581,7 @@ final readonly class ComponentDrafter
     /**
      * The draft with an inner element; one that holds only a text names the prop for it after what it is.
      *
-     * @param  list<VueElement>  $elements
+     * @param  non-empty-list<VueElement>  $elements
      * @param  ComponentDraft  $draft
      * @param  VueElement|VueText|null  $next  what follows it in the first place
      * @return ComponentDraft|null
@@ -655,7 +655,10 @@ final readonly class ComponentDrafter
         }
 
         $sharedName = $isEveryValueBound ? self::sharedLastName($given) : null;
-        $names = array_values(array_unique(array_filter([$sharedName, $name])));
+        $names = $sharedName === null || $sharedName === $name ? [$name] : [
+            $sharedName,
+            $name,
+        ];
         $isNumber = preg_match('/^(?:count|total|percent)$/', $names[0]) === 1;
         [$start, $end] = $this->rangeOf($texts[0], $texts[0]);
 
@@ -698,7 +701,7 @@ final readonly class ComponentDrafter
     private function withSlotOver(array $contents, int $start, int $end, ComponentDraft $draft): ComponentDraft
     {
         $filled = array_map(static fn (array $content): array => array_slice($content, $start, $end - $start + 1), $contents);
-        $ranges = array_map(fn (array $content): array => $this->rangeOf($content[0], end($content)), $filled);
+        $ranges = array_map(fn (array $content): array => $this->rangeOf($content[$start], $content[$end]), $contents);
 
         return $draft->withSlot(new ComponentSlot(self::slotNameOf($filled), $ranges));
     }
@@ -900,16 +903,18 @@ final readonly class ComponentDrafter
         $property = self::camel($name);
         $code = $this->codeOfComponent($element->tag);
 
-        $isDeclared = preg_match('/defineProps<\{(.*?)\}>/s', $code, $properties) === 1
-            && preg_match("/(?:^|[;{\\s]){$property}\\??:\\s*([^;]+?)\\s*(?:;|$)/", trim($properties[1]), $type) === 1;
+        $componentType = "InstanceType<typeof {$element->tag}>[\"\$properties\"][\"{$property}\"]";
 
-        $isPlain = $isDeclared && preg_match('/^(?:string|number|boolean|undefined|"[^"]*"|\||\s)+$/', $type[1]) === 1;
+        if (preg_match('/defineProps<\{(.*?)\}>/s', $code, $properties) !== 1
+            || preg_match("/(?:^|[;{\\s]){$property}\\??:\\s*([^;]+?)\\s*(?:;|$)/", trim($properties[1]), $type) !== 1) {
+            return $componentType;
+        }
 
-        if ($isPlain) {
+        if (preg_match('/^(?:string|number|boolean|undefined|"[^"]*"|\||\s)+$/', $type[1]) === 1) {
             return $type[1];
         }
 
-        return "InstanceType<typeof {$element->tag}>[\"\$properties\"][\"{$property}\"]";
+        return $componentType;
     }
 
     /**

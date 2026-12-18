@@ -161,9 +161,7 @@ final class ProjectLink extends ChildModel implements Resettable
         $this->assertAcceptsCode($data->code);
 
         $this->status = ProjectLinkStatus::Linked;
-        $this->folder = $data->folder;
-        $this->machine = $data->machine;
-        $this->remote = $data->remote;
+        $this->fillColumnsFrom($data, 'folder', 'machine', 'remote');
         $this->key_issued_at = now()->startOfSecond();
         $this->key_digest = $this->key()->map(self::digestOf(...));
 

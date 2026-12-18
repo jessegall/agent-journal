@@ -498,20 +498,20 @@ final readonly class IfQuestionScope
 
     /**
      * @param  Name  $name
-     * @return string|null
+     * @return callable-string|null
      */
     private static function knownFunction(Name $name): string|null
     {
-        $resolved = $name->getAttribute('namespacedName', $name)->toString();
+        $written = strtolower($name->toString());
+        $namespacedName = $name->getAttribute('namespacedName', $name);
+        $resolved = $namespacedName instanceof Name ? strtolower($namespacedName->toString()) : $written;
 
         if (function_exists($resolved)) {
-            return strtolower($resolved);
+            return $resolved;
         }
 
-        $fallback = $name->toString();
-
-        if (function_exists($fallback)) {
-            return strtolower($fallback);
+        if (function_exists($written)) {
+            return $written;
         }
 
         return null;

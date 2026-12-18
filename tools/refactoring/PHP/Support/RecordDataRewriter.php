@@ -91,7 +91,7 @@ final class RecordDataRewriter extends NodeVisitorAbstract
         }
 
         $parameters = array_map(NodeCopier::copyOf(...), array_slice($moved->params, 0));
-        $forwarded = array_map(static fn (Param $parameter): Arg => new Arg(new Variable((string) $parameter->var->name)), $parameters);
+        $forwarded = array_map(static fn (Param $parameter): Arg => new Arg(NodeCopier::copyOf($parameter->var)), $parameters);
         $returnType = $moved->returnType === null ? null : NodeCopier::copyOf($moved->returnType);
 
         return new ArrowFunction([

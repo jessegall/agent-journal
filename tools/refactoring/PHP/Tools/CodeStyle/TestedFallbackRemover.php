@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use Override;
-use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp\Coalesce;
+use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\If_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -47,8 +49,8 @@ final class TestedFallbackRemover extends RefactorTool
     private function throwOnce(CodebaseTree $tree): void
     {
         foreach ($tree->files(['getOrElse', '??']) as $file) {
-            foreach ($file->find(static fn (Node $node): bool => $node instanceof FunctionLike) as $holder) {
-                if (! $holder instanceof FunctionLike || ! property_exists($holder, 'stmts')) {
+            foreach ($file->nodesOf(FunctionLike::class) as $holder) {
+                if (! $holder instanceof ClassMethod && ! $holder instanceof Function_ && ! $holder instanceof Closure) {
                     continue;
                 }
 
@@ -64,7 +66,7 @@ final class TestedFallbackRemover extends RefactorTool
     /**
      * Puts the thrown exception into the fallback made at the position, and drops the test after it.
      */
-    private function rewrite(TreeFile $file, FunctionLike $holder, int $position): void
+    private function rewrite(TreeFile $file, ClassMethod|Function_|Closure $holder, int $position): void
     {
         $made = $holder->stmts[$position];
         $test = $holder->stmts[$position + 1];

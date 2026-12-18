@@ -320,7 +320,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $assigned->setAttribute('parent', $container);
 
         foreach ($container->getSubNodeNames() as $property) {
-            $position = is_array($container->$property) ? array_search($statement, $container->$property, true) : false;
+            $position = is_array($container->$property) ? array_search($statement, array_values($container->$property), true) : false;
 
             if ($position !== false) {
                 array_splice($container->$property, $position, 0, [$assigned]);
@@ -341,7 +341,6 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      */
     private static function unsafeReason(Arg $argument, Stmt $statement): array
     {
-        $moved = [];
         $previousLevels = [];
         $child = $argument;
         $node = $argument->getAttribute('parent');
@@ -359,7 +358,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             $level = [];
 
             foreach (self::evaluatedBefore($node, $child) as $previous) {
-                if (self::isPure($previous) || in_array($previous, $moved, true)) {
+                if (self::isPure($previous)) {
                     continue;
                 }
 
@@ -455,9 +454,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
                 break;
             }
 
-            if ($piece instanceof Node) {
-                $before[] = $piece;
-            }
+            $before[] = $piece;
         }
 
         return $before;
@@ -619,7 +616,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      */
     private static function constructorOf(string $class): array|null
     {
-        return new ReflectionClass($class)->getConstructor()?->getParameters();
+        return new ReflectionClass(self::loadedClassOf($class))->getConstructor()?->getParameters();
     }
 
     /**
@@ -664,7 +661,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
 
     /**
      * @param  Node  $node
-     * @return string
+     * @return class-string
      */
     private static function enclosingClassOf(Node $node): string
     {
@@ -675,10 +672,25 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $name = $node instanceof Stmt\ClassLike ? $node->namespacedName : null;
 
         if ($name instanceof Node\Name) {
-            return $name->toString();
+            return self::loadedClassOf($name->toString());
         }
 
         throw new ReflectionException('The call is in no class.');
+    }
+
+    /**
+     * The name as a class that loads, refused like reflection refuses a class it cannot find.
+     *
+     * @param  string  $name
+     * @return class-string
+     */
+    private static function loadedClassOf(string $name): string
+    {
+        if (class_exists($name) || interface_exists($name) || trait_exists($name)) {
+            return $name;
+        }
+
+        throw new ReflectionException("Class \"{$name}\" does not exist");
     }
 
     /**
@@ -752,15 +764,11 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             return null;
         }
 
-        $makesItsClass = $value instanceof StaticCall && $value->class instanceof Node\Name
-            && in_array($method, self::FACTORIES, true)
-            && ! in_array(strtolower($value->class->toString()), ['self', 'static', 'parent'], true);
+        $madeClass = self::madeClassOf($value);
+        $isFactory = in_array($method, self::FACTORIES, true) || str_starts_with($method, 'from');
 
-        $isFromFactory = $value instanceof StaticCall && $value->class instanceof Node\Name && str_starts_with($method, 'from')
-            && ! in_array(strtolower($value->class->toString()), ['self', 'static', 'parent'], true);
-
-        if ($makesItsClass || $isFromFactory) {
-            return lcfirst($value->class->getLast());
+        if ($madeClass !== null && $isFactory) {
+            return lcfirst($madeClass->getLast());
         }
 
         if (str_starts_with($method, 'get') && strlen($method) > 3) {
@@ -771,11 +779,26 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * The class a static call names, none for a call on self, static or parent and for any other value.
+     */
+    private static function madeClassOf(Expr $value): Node\Name|null
+    {
+        $class = $value instanceof StaticCall && $value->class instanceof Node\Name ? $value->class : null;
+        $isOwnClass = $class !== null && in_array(strtolower($class->toString()), ['self', 'static', 'parent'], true);
+
+        return $isOwnClass ? null : $class;
+    }
+
+    /**
      * A name for a list a function call makes: a wrapper such as array_values($tree->nodes) keeps the name of what it
      * wraps, and array_map(fn (Agent $agent) => $agent->id, ...) is named for what it maps to, agentIds.
      */
     private static function pipelineNameOf(FuncCall $call): string|null
     {
+        if (! $call->name instanceof Node\Name) {
+            return null;
+        }
+
         $function = strtolower($call->name->getLast());
         $arguments = $call->getArgs();
 
@@ -800,7 +823,8 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $type = $parameter->type instanceof Node\Name ? lcfirst($parameter->type->getLast()) : null;
 
         $readsItsParameter = ($mapper->expr instanceof Expr\PropertyFetch || $mapper->expr instanceof MethodCall)
-            && $mapper->expr->var instanceof Expr\Variable && $mapper->expr->var->name === $parameter->var->name;
+            && $mapper->expr->var instanceof Expr\Variable && $parameter->var instanceof Expr\Variable
+            && $mapper->expr->var->name === $parameter->var->name;
 
         if ($mapped === null || ! $readsItsParameter) {
             return null;

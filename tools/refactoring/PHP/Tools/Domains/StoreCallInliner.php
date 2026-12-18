@@ -88,9 +88,7 @@ final class StoreCallInliner extends RefactorTool
 
         foreach ($tree->files(array_map(ClassNameText::shortName(...), array_keys($stores))) as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
-                if ($class instanceof Class_) {
-                    $this->inlineInClass($file, $class, $stores);
-                }
+                $this->inlineInClass($file, $class, $stores);
             }
         }
     }
@@ -107,9 +105,9 @@ final class StoreCallInliner extends RefactorTool
 
         foreach ($tree->files(['Api']) as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
-                $name = $class instanceof Class_ ? $class->namespacedName?->toString() ?? '' : '';
+                $name = $class->namespacedName?->toString();
 
-                if (preg_match(self::STORE_NAME, $name) === 1) {
+                if ($name !== null && preg_match(self::STORE_NAME, $name) === 1) {
                     $stores[$name] = $class;
                 }
             }
@@ -389,7 +387,7 @@ final class StoreCallInliner extends RefactorTool
             }
         }
 
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             $isPromoted = $parameter->flags !== 0;
             $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
 
@@ -434,7 +432,7 @@ final class StoreCallInliner extends RefactorTool
             $method = $method->getAttribute('parent');
         }
 
-        foreach ($method?->params ?? [] as $parameter) {
+        foreach ($method->params ?? [] as $parameter) {
             if ($parameter->var instanceof Variable && $parameter->var->name === $variable->name && $parameter->type instanceof Name) {
                 return self::fullNameOf($parameter->type);
             }
@@ -499,7 +497,7 @@ final class StoreCallInliner extends RefactorTool
             }
         }
 
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             if ($parameter->var instanceof Variable && $parameter->var->name === $name) {
                 $parameter->type = $busType;
                 $parameter->var = new Variable($busProperty);
@@ -512,7 +510,7 @@ final class StoreCallInliner extends RefactorTool
     /**
      * Points a FromContainer attribute that names the store at the command bus.
      *
-     * @param  list<Node\AttributeGroup>  $groups
+     * @param  array<Node\AttributeGroup>  $groups
      * @param  string  $store
      */
     private static function pointContainerAt(array $groups, string $store): void

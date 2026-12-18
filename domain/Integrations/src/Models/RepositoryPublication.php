@@ -151,6 +151,7 @@ final class RepositoryPublication extends RootModel
         $this->assertGoingOn();
 
         $this->attempt++;
+
         $this->fillFromData($data);
 
         $this->save();

@@ -147,7 +147,11 @@ final class TextKeyWriter extends RefactorTool
             krsort($inFile);
 
             foreach ($inFile as $start => $text) {
-                $code = substr_replace($code, $text->position->translationOf($text->key), $start, $text->position->length);
+                $position = $text->position;
+
+                if ($position instanceof FrontendTextPosition) {
+                    $code = substr_replace($code, $position->translationOf($text->key), $start, $position->length);
+                }
             }
 
             $file->rewriteText(self::withImport($code));

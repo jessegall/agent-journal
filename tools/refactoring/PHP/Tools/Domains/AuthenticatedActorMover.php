@@ -17,6 +17,7 @@ use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\ConstructorParameterRemover;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
@@ -71,7 +72,7 @@ final class AuthenticatedActorMover extends RefactorTool
             foreach ($file->nodesOf(Class_::class) as $class) {
                 foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
                     if (self::isMarked($parameter)) {
-                        $names[(string) $class->name] = (string) $parameter->var->name;
+                        $names[(string) $class->name] = RelationApiWriter::parameterName($parameter);
                     }
                 }
             }

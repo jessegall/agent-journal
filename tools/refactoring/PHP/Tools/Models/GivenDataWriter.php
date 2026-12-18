@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Models;
 
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
@@ -41,6 +44,7 @@ final class GivenDataWriter extends RefactorTool
     {
         return [
             $this->setWholeData(...),
+            $this->fillNamedColumns(...),
             $this->moveCallsUp(...),
             UnusedImportDropper::class,
         ];
@@ -62,6 +66,99 @@ final class GivenDataWriter extends RefactorTool
                 }
             }
         }
+    }
+
+    /**
+     * Turns each run of hand sets of the Data's values on one object into one fillColumnsFrom call that names them.
+     */
+    private function fillNamedColumns(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(['extends RootModel', 'extends ChildModel']) as $file) {
+            foreach (GivenDataReader::methodsIn($file->statements) as ['method' => $method, 'variable' => $variable]) {
+                foreach (self::runsOf(GivenDataReader::handSetStatementsOf($method, $variable)) as $run) {
+                    self::joinRun($run, $variable);
+
+                    $file->markChanged();
+                }
+            }
+        }
+    }
+
+    /**
+     * The hand sets grouped into runs: sets that stand one after another in one list, on the same object.
+     *
+     * @param  list<array{statement: Expression, target: Expr, value: string}>  $sets
+     * @return list<non-empty-list<array{statement: Expression, target: Expr, value: string}>>
+     */
+    private static function runsOf(array $sets): array
+    {
+        $runs = [];
+        $run = [];
+
+        foreach ($sets as $set) {
+            $last = $run === [] ? null : $run[array_key_last($run)];
+
+            if ($last !== null && ! self::follows($last, $set)) {
+                $runs[] = $run;
+
+                $run = [];
+            }
+
+            $run[] = $set;
+        }
+
+        if ($run !== []) {
+            $runs[] = $run;
+        }
+
+        return $runs;
+    }
+
+    /**
+     * Whether the set stands right after the other one, in the same list, on the same object.
+     *
+     * @param  array{statement: Expression, target: Expr, value: string}  $last
+     * @param  array{statement: Expression, target: Expr, value: string}  $set
+     */
+    private static function follows(array $last, array $set): bool
+    {
+        $parent = $last['statement']->getAttribute('parent');
+        $siblings = $parent instanceof Node && property_exists($parent, 'stmts') ? array_values($parent->stmts) : [];
+        $place = array_search($last['statement'], $siblings, true);
+        $isNext = $place !== false && ($siblings[$place + 1] ?? null) === $set['statement'];
+
+        return $isNext && self::nameOfTarget($last['target']) === self::nameOfTarget($set['target']);
+    }
+
+    /**
+     * The name of the object a set writes to: the variable it is, such as this or operation.
+     */
+    private static function nameOfTarget(Expr $target): string|null
+    {
+        return $target instanceof Variable && is_string($target->name) ? $target->name : null;
+    }
+
+    /**
+     * Puts one fillColumnsFrom call in the place of the run's first set and removes the others.
+     *
+     * @param  non-empty-list<array{statement: Expression, target: Expr, value: string}>  $run
+     */
+    private static function joinRun(array $run, string $variable): void
+    {
+        $arguments = [
+            new Arg(new Variable($variable)),
+        ];
+
+        foreach ($run as $set) {
+            $arguments[] = new Arg(new String_($set['value']));
+        }
+
+        $first = $run[0]['statement'];
+        $parent = $first->getAttribute('parent');
+        $place = (int) array_search($first, $parent->stmts, true);
+        $call = new Expression(new MethodCall($run[0]['target'], 'fillColumnsFrom', $arguments));
+
+        array_splice($parent->stmts, $place, count($run), [$call]);
     }
 
     /**

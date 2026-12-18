@@ -95,7 +95,7 @@ code. Read it before writing or changing a domain.
   turn the value that is set into the enum or the `Option`. An `assert...` method is only for what depends on the record or
   on others, such as a task that has ended or a name that is taken. `GivenDataValidator` finds each such place, and each
   `$model->column = $data->column` set by hand, and `php tools/refactor given-data --apply` makes one `fillFromData` of
-  plain sets when the method sets the column of every value of the Data.
+  plain sets when the method sets the column of every value of the Data. A method that takes only some values of its Data names them in one `$this->fillColumnsFrom($data, 'folder', 'machine')`, never a hand set `$this->folder = $data->folder`; the same tool writes it.
 - Every method that creates or changes a model (`create`, `updateWith`, `delete`, a verb of its own) sets its columns
   itself, however long it gets. A private method may set columns only when two such methods share it, and never calls
   `fillFromData` (`PrivateStepValidator`, `php tools/refactor private-steps --apply`). A private method that only calls
@@ -103,6 +103,7 @@ code. Read it before writing or changing a domain.
 - An event or a command carries a value its model casts to an enum, such as a status, as that enum, never as its
   string; the same holds for a value the code keeps as an object, such as an account provider
   (`EnumValueStringValidator`).
+- A model raises only the events about itself: the event named after a model is raised in that model's own create or change, never by its parent; only adding or removing a child is the parent's own event, such as `InboxMemberAdded` (`OwnEventValidator`).
 - A model raises an event with `raise()`, from the interface `EventRaiser` and the trait `RaisesEvents`: the model bases
   have both, and a model that cannot extend them, such as `User`, uses the two itself. The running command sends the event
   after its commit, so a model changes only inside a command: an event raised outside one is refused. Nobody calls the

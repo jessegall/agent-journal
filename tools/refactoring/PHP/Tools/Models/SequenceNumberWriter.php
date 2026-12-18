@@ -324,10 +324,13 @@ final class SequenceNumberWriter extends RefactorTool
             return;
         }
 
-        $position = array_search($statement, $parent->stmts, true);
+        $siblings = array_values($parent->stmts);
+        $position = array_search($statement, $siblings, true);
 
         if ($position !== false) {
-            array_splice($parent->stmts, $position, 1);
+            array_splice($siblings, $position, 1);
+
+            $parent->stmts = $siblings;
         }
     }
 

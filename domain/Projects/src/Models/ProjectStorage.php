@@ -22,6 +22,8 @@ use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Events\ProjectStorageDeleted;
+use Domain\Projects\Events\ProjectStorageSwitched;
 use Domain\Projects\Events\ProjectStorageUnlinked;
 use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -110,7 +112,7 @@ final class ProjectStorage extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Made only by its project, for files that lie there already.
+     * Made only by its project, for files that lie there already. Raises the event for it.
      */
     public static function create(Project $project, CreateProjectStorage $data): self
     {
@@ -125,6 +127,8 @@ final class ProjectStorage extends ChildModel
         $storage->generation = Str::lower((string) Str::ulid());
 
         $storage->save();
+
+        $storage->raise(new ProjectStorageUpdated($project->id, $project->number));
 
         return $storage;
     }
@@ -197,13 +201,35 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
-     * Makes the storage the project's current files.
+     * Takes the copy or volume away once its delete work is done. Raises the events for it.
+     */
+    public function finishDeletion(Project $project): void
+    {
+        $this->deleteFor($project);
+
+        $this->raise(new ProjectStorageDeleted($project->id, $project->number));
+    }
+
+    /**
+     * Takes the folder, copy or volume away from the project. Raises the event for it.
+     */
+    public function deleteFor(Project $project): void
+    {
+        $this->delete();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+
+    /**
+     * Makes the storage the project's current files. Raises the events for it.
      */
     public function makeCurrent(Project $project): void
     {
         $this->purpose = VolumePurpose::Repository;
 
         $this->saveChange($project);
+
+        $this->raise(new ProjectStorageSwitched($project->id, $project->number));
     }
 
     /**
@@ -250,8 +276,7 @@ final class ProjectStorage extends ChildModel
         }
 
         $this->status = $this->isReplaced($data) ? ProjectStorageStatus::Changed : $data->status;
-        $this->free_bytes = $data->freeBytes;
-        $this->total_bytes = $data->totalBytes;
+        $this->fillColumnsFrom($data, 'freeBytes', 'totalBytes');
         $this->note = $this->isReplaced($data) ? __('projects.folder_check.replaced') : $data->note;
 
         $this->identity = $this->identity

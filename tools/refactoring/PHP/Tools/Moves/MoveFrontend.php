@@ -36,17 +36,17 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         '*.ts',
     ];
 
+    /**
+     * The extension a TypeScript import leaves out, such as @/echo for resources/js/echo.ts.
+     */
+    private const string SCRIPT_EXTENSION = '.ts';
+
     // ----------[ Steps ]----------
 
     /**
      * @param  array<string, string>  $moves  old path to new path, from the project's root
      * @param  string  $root
      */
-    /**
-     * The extension a TypeScript import leaves out, such as @/echo for resources/js/echo.ts.
-     */
-    private const string SCRIPT_EXTENSION = '.ts';
-
     public function __construct(private readonly array $moves, private readonly string $root) {}
 
     /**

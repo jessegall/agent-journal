@@ -23,7 +23,7 @@ final class Ledger extends RootModel
 
     public function rename(LedgerData $data): void
     {
-        $this->title = $data->title;
+        $this->fillColumnsFrom($data, 'title');
         $this->save();
     }
 

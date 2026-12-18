@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use PhpParser\Comment\Doc;
+use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
@@ -31,10 +32,14 @@ final readonly class ConstructorParameterRemover
         $position = null;
 
         foreach ($tree->files([$className]) as $file) {
-            foreach ($file->find(static fn ($node): bool => $node instanceof Class_ && $node->name?->toString() === $className) as $class) {
-                $constructor = $class instanceof Class_ ? $class->getMethod('__construct') : null;
+            foreach ($file->nodesOf(Class_::class) as $class) {
+                $constructor = $class->getMethod('__construct');
 
-                foreach ($constructor?->params ?? [] as $index => $parameter) {
+                if ($class->name?->toString() !== $className || $constructor === null) {
+                    continue;
+                }
+
+                foreach (array_values($constructor->params) as $index => $parameter) {
                     if ($parameter->var instanceof Variable && $parameter->var->name === $name) {
                         $position = $index;
 
@@ -115,7 +120,7 @@ final readonly class ConstructorParameterRemover
     /**
      * Removes the parameter's @param line from the method's doc comment, and the comment when nothing is left.
      */
-    public static function dropParameterTag(object $constructor, string $property): void
+    public static function dropParameterTag(Node $constructor, string $property): void
     {
         $document = $constructor->getDocComment();
 

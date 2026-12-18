@@ -174,6 +174,7 @@ final class Process extends RootModel
         $this->assertRunning();
 
         $this->fillFromData($data);
+
         $this->status = ProcessStatus::Stopped;
 
         $this->save();

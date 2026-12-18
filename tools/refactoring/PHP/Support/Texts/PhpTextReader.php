@@ -21,6 +21,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Support\NameWordSplitter;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
@@ -428,9 +429,9 @@ final readonly class PhpTextReader
     private function nameOf(Node $holder): string
     {
         return match (true) {
-            $holder instanceof ArrayItem => $holder->key->value,
+            $holder instanceof ArrayItem && $holder->key instanceof Scalar\String_ => $holder->key->value,
             $holder instanceof Const_, $holder instanceof PropertyItem => $holder->name->toString(),
-            $holder instanceof Param => (string) $holder->var->name,
+            $holder instanceof Param => RelationApiWriter::parameterName($holder),
             $holder instanceof Arg => $this->parameterOf($holder),
             $holder instanceof Expr\Assign => TextPhrase::nameOf($holder->var),
             default => $this->memberAround($holder),
@@ -478,7 +479,11 @@ final readonly class PhpTextReader
      */
     private function callNameOf(Node $call): string
     {
-        $name = $call instanceof Expr\New_ || $call instanceof Attribute ? ($call->class ?? $call->name) : ($call->name ?? null);
+        $name = match (true) {
+            $call instanceof Expr\New_ => $call->class,
+            $call instanceof Attribute => $call->name,
+            default => $call->name ?? null,
+        };
 
         return match (true) {
             $name instanceof Name => $name->getLast(),

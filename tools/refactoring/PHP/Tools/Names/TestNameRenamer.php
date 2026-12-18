@@ -96,7 +96,7 @@ final class TestNameRenamer extends RefactorTool
      */
     private static function subjectOf(CodebaseTree $tree, string $test): string|null
     {
-        foreach ($tree->classDeclaration($test)?->attrGroups ?? [] as $group) {
+        foreach ($tree->classDeclaration($test)->attrGroups ?? [] as $group) {
             foreach ($group->attrs as $attribute) {
                 $subject = self::subjectNamedBy($attribute);
 

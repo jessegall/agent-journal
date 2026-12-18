@@ -219,7 +219,7 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
             $isWhole = $isGroup && count($content) === count($element->content());
             $isMovable = $isWhole && ! array_any($content, self::isNamedSlot(...));
 
-            if ($isMovable && $level + 1 < TemplateDepth::LIMIT) {
+            if ($isMovable && $content !== [] && $level + 1 < TemplateDepth::LIMIT) {
                 $pieces[] = new TemplatePiece($file, array_values($content), [...$around, $element]);
             }
         }

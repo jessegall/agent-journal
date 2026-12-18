@@ -211,7 +211,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     {
         $columns = [];
 
-        foreach (self::attributeListOf($class)?->items ?? [] as $item) {
+        foreach (self::attributeListOf($class)->items ?? [] as $item) {
             if ($item->key instanceof String_) {
                 $columns[] = $item->key->value;
             }
@@ -251,7 +251,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     /**
      * The name of the variable create() makes its row in with new self().
      *
-     * @param  list<Node\Stmt>  $statements
+     * @param  array<Node\Stmt>  $statements
      * @return string
      */
     private static function newItemName(array $statements): string
@@ -321,7 +321,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     private static function castsOf(Class_ $class): array
     {
         $casts = [];
-        $returns = new NodeFinder()->findInstanceOf($class->getMethod('casts')?->stmts ?? [], Return_::class);
+        $returns = new NodeFinder()->findInstanceOf($class->getMethod('casts')->stmts ?? [], Return_::class);
 
         foreach ($returns as $return) {
             if (! $return->expr instanceof Array_) {

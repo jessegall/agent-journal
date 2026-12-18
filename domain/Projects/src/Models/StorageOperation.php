@@ -12,6 +12,7 @@ use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateStorageOperation;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Events\StorageOperationCreated;
 use Domain\Projects\Events\StorageOperationUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\StorageJob;
@@ -104,6 +105,8 @@ final class StorageOperation extends ChildModel
         $operation->generation = $storage->generation;
 
         $operation->save();
+
+        $operation->raise(new StorageOperationCreated($project->id, $project->number));
 
         return $operation;
     }

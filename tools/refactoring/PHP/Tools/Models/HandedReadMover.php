@@ -141,7 +141,7 @@ final class HandedReadMover extends RefactorTool
             $reason = 'the read takes a value the model\'s method is not handed';
         }
 
-        if ($reason !== '' || $copy === null || $target === null || $parameter === null || $modelFile === null) {
+        if ($reason !== '' || $copy === null) {
             fwrite(STDERR, "by hand: {$file->path}:{$line}: {$reason}\n");
 
             return;
@@ -466,7 +466,7 @@ final class HandedReadMover extends RefactorTool
     private static function standsRightBefore(ClassMethod $handle, HandedRead $read, MethodCall|StaticCall $call): bool
     {
         $statement = $read->assign->getAttribute('parent');
-        $statements = $handle->stmts ?? [];
+        $statements = array_values($handle->stmts ?? []);
         $place = $statement instanceof Expression ? array_search($statement, $statements, true) : false;
         $next = $place === false ? null : ($statements[$place + 1] ?? null);
 
@@ -546,12 +546,14 @@ final class HandedReadMover extends RefactorTool
     {
         $receiver = $call instanceof MethodCall ? $call->var : null;
         $class = self::classAround($call);
+
         $type = match (true) {
             $class === null => null,
             $receiver instanceof Variable && is_string($receiver->name) => TreeTypeReader::variableTypeOf($receiver->name, $call, $class),
             $receiver instanceof PropertyFetch => TreeTypeReader::propertyTypeOf($receiver, $class),
             default => null,
         };
+
         $model = $target->getAttribute('parent');
         $shortName = $model instanceof Class_ ? $model->name?->toString() : null;
 

@@ -17,4 +17,12 @@ final class NativeSubagentSighting extends JournalDto
         public readonly string $session,
         public readonly bool $started,
     ) {}
+
+    /**
+     * The digest of the program's session the child ran in.
+     */
+    public function sessionDigest(): string
+    {
+        return hash('sha256', $this->session);
+    }
 }

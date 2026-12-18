@@ -144,8 +144,8 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
      * @param  TreeFile  $file
      * @param  Expr  $condition
      * @param  Question  $entry
-     * @param  array<string, array<string, true>>  $added  the question methods added, by class and lowercase name
      * @param  array<string, array{string, bool, bool, array<string, string>}>  $names  how each added method is defined
+     * @return void
      */
     private function name(TreeFile $file, Expr $condition, array $entry, array &$names): void
     {

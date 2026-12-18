@@ -20,6 +20,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * Fixes what SingleUseIfConditionTest finds: a variable that holds one condition and is read only by the if right
  * below it goes, and the if holds the condition itself (`$isLink = is_link($path); if ($isLink)` becomes
  * `if (is_link($path))`).
+ *
+ * @phpstan-type BlockStatement Stmt\If_|Stmt\ElseIf_|Stmt\Else_|Stmt\Foreach_|Stmt\For_|Stmt\While_|Stmt\Do_|Stmt\TryCatch|Stmt\Catch_|Stmt\Finally_|Stmt\Case_|Stmt\Block
+ * @phpstan-type StatementHolder Stmt\ClassMethod|Stmt\Function_|Expr\Closure|BlockStatement
  */
 final class IfConditionInliner extends RefactorTool
 {
@@ -60,25 +63,34 @@ final class IfConditionInliner extends RefactorTool
     }
 
     /**
-     * The function and every statement of it that holds a list of statements.
+     * The function, when its body is a list of statements, and every statement of it that holds a list of statements.
      *
      * @param  TreeFile  $file
      * @param  FunctionLike  $function
-     * @return list<Node>
+     * @return list<StatementHolder>
      */
     private static function holdersIn(TreeFile $file, FunctionLike $function): array
     {
-        $inside = static fn (Node $node): bool => self::holdsStatements($node) && self::isInside($node, $function);
+        $holders = [];
 
-        return [
-            $function,
-            ...$file->find($inside),
-        ];
+        if ($function instanceof Stmt\ClassMethod || $function instanceof Stmt\Function_ || $function instanceof Expr\Closure) {
+            $holders[] = $function;
+        }
+
+        foreach ($file->nodesOf(Stmt::class) as $statement) {
+            if (self::holdsStatements($statement) && self::isInside($statement, $function)) {
+                $holders[] = $statement;
+            }
+        }
+
+        return $holders;
     }
 
     /**
      * @param  Node  $node
      * @return bool
+     *
+     * @phpstan-assert-if-true BlockStatement $node
      */
     private static function holdsStatements(Node $node): bool
     {
@@ -106,10 +118,15 @@ final class IfConditionInliner extends RefactorTool
 
     /**
      * Folds each assignment the if right below it alone reads, in the holder's own statements.
+     *
+     * @param  TreeFile  $file
+     * @param  FunctionLike  $function
+     * @param  StatementHolder  $holder
+     * @return void
      */
     private static function foldIn(TreeFile $file, FunctionLike $function, Node $holder): void
     {
-        $statements = $holder instanceof FunctionLike ? $holder->getStmts() ?? [] : $holder->stmts;
+        $statements = $holder->stmts ?? [];
         $kept = [];
         $changed = false;
 

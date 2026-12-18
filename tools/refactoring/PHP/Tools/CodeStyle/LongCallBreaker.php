@@ -242,7 +242,7 @@ final class LongCallBreaker extends RefactorTool
      */
     private static function tokensOf(string $source): array
     {
-        return PhpToken::tokenize($source);
+        return array_values(PhpToken::tokenize($source));
     }
 
     /**

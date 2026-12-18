@@ -1,0 +1,321 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Support\CallTargetReader;
+use Tools\Refactoring\PHP\Support\Exceptions\BlankDefaultLeft;
+
+/**
+ * Plans how a method that returns a text that may be blank returns an Option of it instead, with every place that reads
+ * it: a comparison with a blank string asks the Option, a local that keeps it is read as an Option, and a method that
+ * only returns it returns the Option too, up to a fixed depth. A method it returns that does the same joins the plan.
+ */
+final class BlankReturnPlanner
+{
+    /**
+     * The most methods a text is handed back through on its way from the method that makes it.
+     */
+    private const int CARRY_DEPTH = 3;
+
+    /**
+     * The type a method that returns a text declares.
+     */
+    private const string TEXT_TYPE = 'string';
+
+    /**
+     * The methods of the plan being made, by the method as a call names it.
+     *
+     * @var array<string, TreeMethod>
+     */
+    private array $planned = [];
+
+    /**
+     * The returned values of the plan being made, each with the Option it becomes.
+     *
+     * @var list<FileReplacement>
+     */
+    private array $returns = [];
+
+    /**
+     * The places of the plan being made that read what its methods return.
+     *
+     * @var list<FileReplacement>
+     */
+    private array $reads = [];
+
+    /**
+     * The methods earlier plans made return an Option, by the method as a call names it.
+     *
+     * @var array<string, true>
+     */
+    private array $converted = [];
+
+    /**
+     * @param  MethodCallIndex  $calls
+     * @param  FollowedMethodChecker  $checker
+     * @param  array<string, TreeMethod>  $methods  every method that returns a text, by the method as a call names it
+     */
+    public function __construct(
+        private readonly MethodCallIndex $calls,
+        private readonly FollowedMethodChecker $checker,
+        private readonly array $methods,
+    ) {}
+
+    /**
+     * What changes when the method returns an Option of its text, and the methods that change with it.
+     *
+     * @throws BlankDefaultLeft when a method of the plan or a place that reads one cannot change safely
+     */
+    public function planOf(TreeMethod $method): BlankReturnPlan
+    {
+        $this->planned = [];
+        $this->returns = [];
+        $this->reads = [];
+
+        $this->add($method, 0);
+
+        foreach (array_keys($this->planned) as $target) {
+            $this->converted[$target] = true;
+        }
+
+        return new BlankReturnPlan(array_values($this->planned), $this->returns, $this->reads);
+    }
+
+    /**
+     * Whether an earlier plan made the method return an Option.
+     */
+    public function isConverted(TreeMethod $method): bool
+    {
+        return isset($this->converted[$method->target()]);
+    }
+
+    /**
+     * Whether a value the method returns gives a blank string where its text is missing.
+     */
+    public static function hasBlankReturn(TreeMethod $method): bool
+    {
+        foreach (self::returnsOf($method->method) as $return) {
+            if ($return->expr !== null && OptionNodeBuilder::hasBlankFallback($return->expr)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Every return of the method's own body, not of a closure or a function inside it.
+     *
+     * @param  ClassMethod  $method
+     * @return list<Return_>
+     */
+    public static function returnsOf(ClassMethod $method): array
+    {
+        /** @var list<Return_> $returns */
+        $returns = TreeFile::findIn($method->stmts ?? [], self::isOwnReturn(?, $method));
+
+        return $returns;
+    }
+
+    /**
+     * Adds the method to the plan with its returned values and the places that call it.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function add(TreeMethod $method, int $depth): void
+    {
+        $target = $method->target();
+
+        if (isset($this->planned[$target]) || isset($this->converted[$target])) {
+            return;
+        }
+
+        if ($depth > self::CARRY_DEPTH) {
+            throw BlankDefaultLeft::because("its text is handed back through more methods than the tool follows, up to {$target}");
+        }
+
+        $this->planned[$target] = $method;
+
+        $this->assertTextMethod($method);
+
+        $this->checker->assertOwnBody($method);
+
+        $this->checker->assertFollowed($method);
+
+        FollowedMethodChecker::assertFreeNames($method->file, OptionNodeBuilder::CLASSES);
+
+        foreach (self::returnsOf($method->method) as $return) {
+            $this->planReturn($method, $return, $depth);
+        }
+
+        foreach ($this->calls->callsOf($target) as [$file, $call]) {
+            $this->planCall($file, $call, $depth);
+        }
+    }
+
+    /**
+     * Refuses a method that declares any other return type than a text.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function assertTextMethod(TreeMethod $method): void
+    {
+        $type = $method->method->returnType;
+        $isText = $type instanceof Identifier && $type->toLowerString() === self::TEXT_TYPE;
+
+        if (! $isText) {
+            throw BlankDefaultLeft::because("{$method->target()} returns another type than a text");
+        }
+    }
+
+    /**
+     * Plans the Option a returned value becomes, or adds the method it returns the text of when that one returns an
+     * Option too.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function planReturn(TreeMethod $method, Return_ $return, int $depth): void
+    {
+        /** @var Expr $value */
+        $value = $return->expr;
+        $called = $this->optionMethodCalledBy($value);
+
+        if ($called !== null) {
+            $this->add($called, $depth);
+
+            return;
+        }
+
+        $option = OptionNodeBuilder::optionOf($value);
+
+        $this->returns[] = new FileReplacement($method->file, new NodeReplacement($value, $option));
+    }
+
+    /**
+     * The method the value calls when that method returns an Option once the plans are made, none for any other value.
+     */
+    private function optionMethodCalledBy(Expr $value): TreeMethod|null
+    {
+        $target = $this->calls->targetOf($value);
+        $called = $target === null ? null : $this->methods[$target] ?? null;
+
+        if ($called === null) {
+            return null;
+        }
+
+        $isOption = isset($this->planned[$target]) || $this->isConverted($called) || self::hasBlankReturn($called);
+
+        return $isOption ? $called : null;
+    }
+
+    /**
+     * Plans what a call of a method of the plan becomes: a comparison with a blank string asks the Option, a local that
+     * keeps the text is read as an Option, and a method that returns it joins the plan.
+     *
+     * @param  TreeFile  $file
+     * @param  New_|StaticCall|MethodCall  $call
+     * @param  int  $depth
+     * @return void
+     *
+     * @throws BlankDefaultLeft when the call reads the text any other way
+     */
+    private function planCall(TreeFile $file, New_|StaticCall|MethodCall $call, int $depth): void
+    {
+        $line = $call->getStartLine();
+        $place = "{$file->path}:{$line}";
+        $parent = $call->getAttribute('parent');
+
+        if ($call->isPartialFunctionApplication()) {
+            throw BlankDefaultLeft::because("passed on as a callable at {$place}");
+        }
+
+        if ($parent instanceof Expr && BlankComparison::subjectOf($parent) === $call) {
+            $question = BlankComparison::questionOf($call, $parent);
+
+            $this->reads[] = new FileReplacement($file, new NodeReplacement($parent, $question));
+
+            return;
+        }
+
+        if ($parent instanceof Assign && $parent->expr === $call) {
+            $this->planLocal($file, $parent);
+
+            return;
+        }
+
+        if ($parent instanceof Return_) {
+            $this->planCarry($parent, $depth, $place);
+
+            return;
+        }
+
+        throw BlankDefaultLeft::because("its text is read as a text at {$place}");
+    }
+
+    /**
+     * Plans the reads of the local that keeps the text, which becomes the Option.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function planLocal(TreeFile $file, Assign $assignment): void
+    {
+        $local = BlankTextVariable::ofLocal($assignment);
+
+        foreach (new BlankDefaultReadFinder($local)->replacements() as $replacement) {
+            $this->reads[] = new FileReplacement($file, $replacement);
+        }
+    }
+
+    /**
+     * Adds the method that returns the text it called for to the plan.
+     *
+     * @throws BlankDefaultLeft
+     */
+    private function planCarry(Return_ $return, int $depth, string $place): void
+    {
+        $function = TreeMethod::functionOf($return);
+        $caller = $function instanceof ClassMethod ? $this->methodOf($function) : null;
+
+        if ($caller === null) {
+            throw BlankDefaultLeft::because("its text is returned by a function the tool does not follow at {$place}");
+        }
+
+        $this->add($caller, $depth + 1);
+    }
+
+    /**
+     * The method of the tree that returns a text, as the declaration is, none for any other declaration.
+     */
+    private function methodOf(ClassMethod $declaration): TreeMethod|null
+    {
+        $className = TreeMethod::classOf($declaration)?->namespacedName?->toString();
+
+        if ($className === null) {
+            return null;
+        }
+
+        $target = CallTargetReader::targetOf($className, $declaration->name->toString());
+        $method = $this->methods[$target] ?? null;
+
+        return $method?->method === $declaration ? $method : null;
+    }
+
+    /**
+     * Whether the node is a return of the method's own body.
+     */
+    private static function isOwnReturn(Node $node, ClassMethod $method): bool
+    {
+        return $node instanceof Return_ && TreeMethod::functionOf($node) === $method;
+    }
+}

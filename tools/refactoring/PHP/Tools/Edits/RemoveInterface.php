@@ -6,7 +6,9 @@ namespace Tools\Refactoring\PHP\Tools\Edits;
 
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\NodeFinder;
@@ -93,13 +95,10 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     {
         $cuts = [];
 
-        $declarations = new NodeFinder()->find(
-            $statements,
-            static fn (Node $node) => $node instanceof Class_ || $node instanceof Enum_ || $node instanceof Interface_,
-        );
+        $declarations = new NodeFinder()->findInstanceOf($statements, ClassLike::class);
 
         foreach ($declarations as $declaration) {
-            $names = $declaration instanceof Interface_ ? $declaration->extends : $declaration->implements;
+            $names = self::interfaceNamesOf($declaration);
 
             foreach ($names as $name) {
                 if (CodebaseTree::resolvedNameOf($name) !== $interface) {
@@ -113,6 +112,25 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
         }
 
         return $cuts;
+    }
+
+    /**
+     * The interfaces the declaration implements, or extends when it is an interface itself; none for a trait.
+     *
+     * @param  ClassLike  $declaration
+     * @return array<Name>
+     */
+    private static function interfaceNamesOf(ClassLike $declaration): array
+    {
+        if ($declaration instanceof Interface_) {
+            return $declaration->extends;
+        }
+
+        if ($declaration instanceof Class_ || $declaration instanceof Enum_) {
+            return $declaration->implements;
+        }
+
+        return [];
     }
 
     /**

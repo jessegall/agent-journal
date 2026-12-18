@@ -7,6 +7,7 @@ namespace Tools\Refactoring\PHP\Tools\Domains;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
@@ -159,16 +160,28 @@ final class CommandIdReadWriter extends RefactorTool
     {
         $finder = new NodeFinder();
 
-        $calls = $finder->find($handle->stmts ?? [], static fn (Node $node): bool => ($node instanceof MethodCall || $node instanceof StaticCall)
-            && $node->name instanceof Identifier && $node->name->toString() === $method->name->toString());
+        $calls = $finder->findInstanceOf($handle->stmts ?? [], CallLike::class);
 
         foreach ($calls as $call) {
+            if (! self::isCallOf($call, $method)) {
+                continue;
+            }
+
             $argument = $call->getArgs()[$position] ?? null;
 
             if ($argument instanceof Arg && $argument->value instanceof Variable && $argument->value->name === $parameter) {
                 $argument->value = new PropertyFetch(new Variable($commandVariable), $property);
             }
         }
+    }
+
+    /**
+     * Whether the call is a method or static call of the method, by its name.
+     */
+    private static function isCallOf(CallLike $call, ClassMethod $method): bool
+    {
+        return ($call instanceof MethodCall || $call instanceof StaticCall)
+            && $call->name instanceof Identifier && $call->name->toString() === $method->name->toString();
     }
 
     /**

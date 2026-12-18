@@ -147,7 +147,9 @@ final class ToolkitBuild extends RootModel
     public static function create(BuildRequest $request): self
     {
         $build = new self();
+
         $build->fillFromData($request);
+
         $build->target = $request->target->toArray();
         $build->queued_at = now();
 

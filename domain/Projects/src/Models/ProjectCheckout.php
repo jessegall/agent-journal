@@ -182,7 +182,7 @@ final class ProjectCheckout extends RootModel
         }
 
         $this->start_commit = $data->commit;
-        $this->branch = $data->branch;
+        $this->fillColumnsFrom($data, 'branch');
         $this->status = ProjectCheckoutStatus::Ready;
 
         $this->save();

@@ -8,10 +8,12 @@ use App\Casts\OptionCast;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Override;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
@@ -59,7 +61,11 @@ final class OptionCastNameWriter extends RefactorTool
                     continue;
                 }
 
-                foreach ($file::findIn($method->stmts ?? [], self::isOptionCast(...)) as $fetch) {
+                foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Expr::class) as $fetch) {
+                    if (! self::isOptionCast($fetch)) {
+                        continue;
+                    }
+
                     $fetch->class = new Name('ClearableOption');
 
                     $file->import(ClearableOption::class);

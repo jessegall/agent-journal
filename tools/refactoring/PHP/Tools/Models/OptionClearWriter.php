@@ -15,6 +15,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\NullColumnReader;
@@ -75,7 +76,9 @@ final class OptionClearWriter extends RefactorTool
                 $cleared = self::clearedColumnsOf($class);
                 $casts = $class->getMethod('casts');
 
-                foreach ($casts === null ? [] : $file::findIn($casts->stmts ?? [], self::isCastItem(...)) as $item) {
+                $castStatements = $casts->stmts ?? [];
+
+                foreach (new NodeFinder()->findInstanceOf($castStatements, ArrayItem::class) as $item) {
                     $isCleared = $item->key instanceof String_ && isset($cleared[$item->key->value]);
 
                     if ($isCleared && self::castToClearable($item)) {
@@ -114,14 +117,6 @@ final class OptionClearWriter extends RefactorTool
     {
         return $node instanceof MethodCall && $node->name instanceof Identifier && $node->name->toString() === 'clear'
             && $node->args === [] && $node->var instanceof PropertyFetch;
-    }
-
-    /**
-     * Whether the node is an item of a casts() array.
-     */
-    private static function isCastItem(mixed $node): bool
-    {
-        return $node instanceof ArrayItem;
     }
 
     /**

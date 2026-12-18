@@ -79,6 +79,15 @@ final readonly class TemplatePiece
      */
     public function elements(): array
     {
-        return array_merge(...array_map(static fn (VueElement $node): array => $node->withDescendants(), $this->nodes));
+        $elements = $this->nodes[0]->withDescendants();
+
+        foreach (array_slice($this->nodes, 1) as $node) {
+            $elements = [
+                ...$elements,
+                ...$node->withDescendants(),
+            ];
+        }
+
+        return $elements;
     }
 }

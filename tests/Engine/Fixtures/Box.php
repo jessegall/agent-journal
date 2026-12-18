@@ -60,6 +60,14 @@ final class Box extends RootModel
         $this->fillFromData($data, ...$change);
     }
 
+    /**
+     * Sets only the label of the Data, without saving it.
+     */
+    public function setLabelFrom(LabelBoxData $data): void
+    {
+        $this->fillColumnsFrom($data, 'label');
+    }
+
     // ----------[ Relations ]----------
 
     /**

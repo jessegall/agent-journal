@@ -126,12 +126,14 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
     private function extractComponents(CodebaseTree $tree): void
     {
         $files = $this->filesOf($tree);
+        $first = array_first($files);
+        $located = $first === null ? [] : VueFile::located($first->path);
 
-        if ($files === []) {
+        if ($located === []) {
             return;
         }
 
-        $project = VueFile::located(array_first($files)->path)[0];
+        [$project] = $located;
         $taken = array_map(static fn (TreeFile $file): string => basename($file->path, '.vue'), array_values($files));
         $limited = array_filter($files, $this->isWanted(...), ARRAY_FILTER_USE_KEY);
 

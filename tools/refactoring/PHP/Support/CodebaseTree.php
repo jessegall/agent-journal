@@ -220,11 +220,13 @@ final class CodebaseTree
         $holds = fn (array $statements): bool => $this->finder->findFirst($statements, $isWanted) !== null;
 
         foreach ($this->files($mentioning, $holds) as $file) {
-            foreach ($this->finder->find($file->statements, $isWanted) as $node) {
-                yield [
-                    $file,
-                    $node,
-                ];
+            foreach ($this->finder->findInstanceOf($file->statements, $class) as $node) {
+                if ($where === null || $where($node)) {
+                    yield [
+                        $file,
+                        $node,
+                    ];
+                }
             }
         }
     }
@@ -492,13 +494,15 @@ final class CodebaseTree
     /**
      * @param  string  $path
      * @param  string  $code
-     * @param  list<Node>  $original
+     * @param  list<Stmt>  $original
      * @return TreeFile
      */
     private static function fromOriginal(string $path, string $code, array $original): TreeFile
     {
         $resolver = new NameResolver(null, ['replaceNodes' => false]);
         $traverser = new NodeTraverser(new CloningVisitor(), $resolver, new ParentConnectingVisitor());
+
+        /** @var list<Stmt> $statements the visitors clone and annotate each node, so every statement stays one */
         $statements = array_values($traverser->traverse($original));
 
         return new TreeFile($path, $code, $original, $statements);

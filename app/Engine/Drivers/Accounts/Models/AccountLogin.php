@@ -131,6 +131,7 @@ final class AccountLogin extends RootModel
     public function fail(FailAccountLoginData $data): void
     {
         $this->assertLive();
+
         $this->fillFromData($data);
 
         $this->status = AccountLoginStatus::Failed;

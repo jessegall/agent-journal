@@ -71,8 +71,7 @@ final class ToolkitRevision extends ChildModel
         $revision->number = $entry->version;
         $revision->name = $entry->name;
         $revision->definition = $entry->definition;
-        $revision->digest = $review->digest;
-        $revision->reachable_keys = $review->reachableKeys;
+        $revision->fillColumnsFrom($review, 'digest', 'reachableKeys');
 
         $revision->save();
 

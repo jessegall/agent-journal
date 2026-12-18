@@ -99,7 +99,7 @@ final readonly class VueElement
     /**
      * The element and every element inside it, in the order they are written.
      *
-     * @return list<VueElement>
+     * @return non-empty-list<VueElement>
      */
     public function withDescendants(): array
     {

@@ -52,6 +52,7 @@ final class NoneAttributeWriter extends RefactorTool
                     $item->value = new ClassConstFetch(new Name('Option'), 'NONE');
 
                     $file->import(Option::class);
+
                     $file->markChanged();
                 }
             }

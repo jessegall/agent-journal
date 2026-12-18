@@ -219,7 +219,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     {
         $inverse = self::INVERSE_OF[$type];
         $short = ClassNameText::shortName($owner);
-        $type = ucfirst($inverse);
+        $inverseType = ucfirst($inverse);
 
         $keys = match ($type) {
             'belongsToMany' => array_filter([$arguments[0] ?? '', $arguments[2] ?? '', $arguments[1] ?? '']),
@@ -236,9 +236,9 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         $call = implode(', ', ["{$short}::class", ...$quoted]);
 
         return "    /**\n"
-            ."     * @return {$type}<{$short}, \$this>\n"
+            ."     * @return {$inverseType}<{$short}, \$this>\n"
             ."     */\n"
-            ."    public function {$name}(): {$type}\n"
+            ."    public function {$name}(): {$inverseType}\n"
             ."    {\n"
             ."        return \$this->{$inverse}({$call});\n"
             ."    }\n";

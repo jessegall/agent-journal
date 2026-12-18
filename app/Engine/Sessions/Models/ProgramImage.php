@@ -103,7 +103,7 @@ final class ProgramImage extends RootModel
         }
 
         $this->state = ProgramImageStatus::Published;
-        $this->image_digest = $change->imageDigest;
+        $this->fillColumnsFrom($change, 'imageDigest');
         $this->last_used_at = now();
         $this->owner_hash = null;
         $this->expires_at = null;
@@ -294,7 +294,7 @@ final class ProgramImage extends RootModel
         foreach ($current as $image) {
             $image->assertOwnedBy($change);
 
-            $image->expires_at = $change->expiresAt;
+            $image->fillColumnsFrom($change, 'expiresAt');
 
             $image->save();
 
@@ -302,15 +302,10 @@ final class ProgramImage extends RootModel
         }
 
         $image = new self();
-
-        $image->installation = $change->installation;
-        $image->machine = $change->machine;
-        $image->platform = $change->platform;
+        $image->fillColumnsFrom($change, 'installation', 'machine', 'platform');
         $image->content_key = $change->key;
         $image->private_tag = $change->tag;
-        $image->generation = $change->generation;
-        $image->owner_hash = $change->ownerHash;
-        $image->expires_at = $change->expiresAt;
+        $image->fillColumnsFrom($change, 'generation', 'ownerHash', 'expiresAt');
         $image->state = ProgramImageStatus::Reserved;
 
         $image->save();

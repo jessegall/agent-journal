@@ -166,7 +166,7 @@ final class PageRouteMover extends RefactorTool
         if ($address->value instanceof String_) {
             $file->import(Route::class);
 
-            array_unshift($class->attrGroups, self::routeAttribute($file, $address, $calls));
+            array_unshift($class->attrGroups, self::routeAttribute($file, $address->value, $calls));
         } else {
             $class->stmts = array_values(array_filter($class->stmts, static fn ($statement): bool => ! self::isAddress($statement)));
         }
@@ -180,15 +180,18 @@ final class PageRouteMover extends RefactorTool
      * The attribute that holds the address, the name and the middleware, when it has any.
      *
      * @param  TreeFile  $file
-     * @param  Arg  $address
+     * @param  String_  $address
      * @param  array<string, list<Arg>>  $calls
      * @return AttributeGroup
      */
-    private static function routeAttribute(TreeFile $file, Arg $address, array $calls): AttributeGroup
+    private static function routeAttribute(TreeFile $file, String_ $address, array $calls): AttributeGroup
     {
+        $routeName = $calls['name'][0]->value;
+        $nameValue = $routeName instanceof String_ ? new String_($routeName->value) : $routeName;
+
         $arguments = [
-            new Arg(new String_($address->value->value)),
-            new Arg(new String_($calls['name'][0]->value->value)),
+            new Arg(new String_($address->value)),
+            new Arg($nameValue),
         ];
 
         if (isset($calls['middleware'])) {
@@ -258,7 +261,7 @@ final class PageRouteMover extends RefactorTool
         $method = $class->getMethod('screens') ?? self::addedScreens($file, $class);
 
         /**
-         * @var Return_ $return
+         * @var Return_&object{expr: Array_} $return
          */
         $return = $method->stmts[0];
         $listed = [];
@@ -301,7 +304,7 @@ final class PageRouteMover extends RefactorTool
 
         $class->implements[] = new Name('ScreenProvider');
 
-        $position = array_search($class->getMethod('routes'), $class->stmts, true);
+        $position = array_search($class->getMethod('routes'), array_values($class->stmts), true);
 
         array_splice($class->stmts, $position === false ? count($class->stmts) : $position + 1, 0, [$method]);
 

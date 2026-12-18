@@ -10,16 +10,19 @@ use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
+use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -199,7 +202,8 @@ final class RelationReadMover extends RefactorTool
     {
         $base = $relation->name instanceof Identifier ? $relation->name->toString() : '';
         $isPlain = $read->var === $relation;
-        $holdsOne = in_array($class->getMethod($base)?->returnType?->getLast(), self::ONE_TYPES, true);
+        $returnType = $class->getMethod($base)?->returnType;
+        $holdsOne = $returnType instanceof Name && in_array($returnType->getLast(), self::ONE_TYPES, true);
 
         if ($holdsOne && ! $isPlain) {
             return null;
@@ -278,10 +282,10 @@ final class RelationReadMover extends RefactorTool
      * The method's parameters the chain uses, in the method's order; none when it holds a closure or a local.
      *
      * @param  ClassMethod  $method
-     * @param  MethodCall  $chain
+     * @param  Expr  $chain
      * @return list<Param>|null
      */
-    private function parametersOf(ClassMethod $method, MethodCall $chain): array|null
+    private function parametersOf(ClassMethod $method, Expr $chain): array|null
     {
         $closures = TreeFile::findIn(
             $chain,
@@ -290,7 +294,7 @@ final class RelationReadMover extends RefactorTool
 
         $used = [];
 
-        foreach (TreeFile::findIn($chain, static fn (object $node): bool => $node instanceof Variable) as $variable) {
+        foreach (new NodeFinder()->findInstanceOf($chain, Variable::class) as $variable) {
             $used[is_string($variable->name) ? $variable->name : ''] = true;
         }
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
-use Closure;
 use Illuminate\Container\Container;
 use Override;
 use ReflectionClass;
+use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -164,12 +164,8 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
                 $tool = new ReflectionClass(UnreadLoadRemover::class)->newInstanceWithoutConstructor();
                 $folder = base_path('tests/Fixtures/RefactorTools/UnreadLoads/usage');
 
-                $set = function (string $folder, bool $isClearing): void {
-                    $this->folder = $folder;
-                    $this->isClearing = $isClearing;
-                };
-
-                Closure::bind($set, $tool, UnreadLoadRemover::class)($folder, $isClearing);
+                new ReflectionProperty(UnreadLoadRemover::class, 'folder')->setValue($tool, $folder);
+                new ReflectionProperty(UnreadLoadRemover::class, 'isClearing')->setValue($tool, $isClearing);
 
                 return $tool;
             }

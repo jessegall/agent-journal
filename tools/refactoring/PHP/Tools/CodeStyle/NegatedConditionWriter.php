@@ -119,6 +119,7 @@ final class NegatedConditionWriter extends RefactorTool
      * @param  Expr  $condition
      *
      * @phpstan-assert-if-true MethodCall $condition
+     * @phpstan-assert-if-true Identifier $condition->name
      *
      * @return bool
      */

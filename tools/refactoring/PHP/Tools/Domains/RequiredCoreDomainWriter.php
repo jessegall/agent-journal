@@ -135,6 +135,12 @@ final class RequiredCoreDomainWriter extends RefactorTool
 
     /**
      * Whether the argument is the named one.
+     *
+     * @param  mixed  $argument
+     * @param  string  $name
+     * @return bool
+     *
+     * @phpstan-assert-if-true Arg $argument
      */
     private static function isNamed(mixed $argument, string $name): bool
     {

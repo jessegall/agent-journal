@@ -218,9 +218,7 @@ final readonly class GivenDataValidator extends CodeValidator
                             "25\tupdateWith sets every value of \$data one by one",
                             "46\tannotate sets \$data->note by hand",
                         ],
-                        leftAfterTool: [
-                            "37\tannotate sets \$data->note by hand",
-                        ],
+                        leftAfterTool: [],
                     ),
                     new FixtureCase(
                         'a value set on its column by hand is found, beside values worked out; one fillFromData takes the place of the sets when the method sets the column of every value of the Data, and a set of only some values stays for a hand fix',
@@ -231,9 +229,7 @@ final readonly class GivenDataValidator extends CodeValidator
                             "18\tcreate sets \$data->title by hand",
                             "26\trename sets \$data->title by hand",
                         ],
-                        leftAfterTool: [
-                            "26\trename sets \$data->title by hand",
-                        ],
+                        leftAfterTool: [],
                     ),
                     new FixtureCase(
                         'a call after other columns moves up, but not over a default the Data can replace',

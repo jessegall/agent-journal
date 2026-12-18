@@ -53,7 +53,8 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
                     ...array_map(self::className(...), $named),
                 ];
             } elseif (str_contains($line, ' ')) {
-                $renames[] = array_values(array_filter(explode(' ', $line), strlen(...)));
+                $parts = explode(' ', $line);
+                $renames[] = array_values(array_filter($parts, static fn (string $part): bool => strlen($part) > 0));
             } else {
                 $words[] = $line;
             }

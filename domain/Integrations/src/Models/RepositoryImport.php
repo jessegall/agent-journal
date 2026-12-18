@@ -120,7 +120,7 @@ final class RepositoryImport extends RootModel implements SequentialRecord
 
         $import->fillFromData($data);
 
-        $import->project_id = $fill->projectId;
+        $import->fillColumnsFrom($fill, 'projectId');
         $import->fill_operation_id = $fill->id;
 
         $import->save();

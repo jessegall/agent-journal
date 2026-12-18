@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -77,7 +78,7 @@ final class DomainCommandRegistrar extends RefactorTool
     /**
      * Whether the node stands inside the method.
      */
-    private static function isInside(object $node, ClassMethod $method): bool
+    private static function isInside(Node $node, ClassMethod $method): bool
     {
         $parent = $node->getAttribute('parent');
 

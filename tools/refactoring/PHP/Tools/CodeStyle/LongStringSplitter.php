@@ -76,9 +76,9 @@ final class LongStringSplitter extends RefactorTool
             }
 
             if ($isLong && $token->id === T_CONSTANT_ENCAPSED_STRING && strlen($text) > 40) {
-                preg_match('/^\s*/', $line, $indent);
+                $indent = substr($line, 0, strspn($line, " \t\n\v\f\r"));
 
-                $text = self::splitLiteral($text, $column, $indent[0].'    ');
+                $text = self::splitLiteral($text, $column, $indent.'    ');
             }
 
             $rewritten .= $text;
@@ -94,15 +94,14 @@ final class LongStringSplitter extends RefactorTool
      */
     private static function splitInterpolated(string $text, string $line, int $column): string
     {
-        preg_match('/^\s*/', $line, $indent);
-
+        $indent = substr($line, 0, strspn($line, " \t\n\v\f\r"));
         $cut = strrpos(substr($text, 0, max(1, self::LIMIT - $column - 3)), ' ');
 
         if ($cut === false || $cut === 0 || str_ends_with(substr($text, 0, $cut + 1), '\\')) {
             return $text;
         }
 
-        return substr($text, 0, $cut + 1).'"'."\n".$indent[0].'    ."'.substr($text, $cut + 1);
+        return substr($text, 0, $cut + 1).'"'."\n".$indent.'    ."'.substr($text, $cut + 1);
     }
 
     /**

@@ -8,11 +8,14 @@ use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\ComplexType;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -107,7 +110,7 @@ final class ObjectParameterWriter extends RefactorTool
     /**
      * The declared type of the variable at the call: a parameter of the function the call stands in.
      */
-    private static function declaredTypeOf(Node $call, string $name): Node|null
+    private static function declaredTypeOf(Node $call, string $name): Identifier|Name|ComplexType|null
     {
         for ($parent = $call->getAttribute('parent'); $parent instanceof Node; $parent = $parent->getAttribute('parent')) {
             if ($parent instanceof FunctionLike) {

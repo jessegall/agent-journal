@@ -12,6 +12,7 @@ use PhpParser\Node\Expr\UnaryMinus;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassConst;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -57,7 +58,7 @@ final class ClassConstantTypeWriter extends RefactorTool
     /**
      * Each untyped class constant of one literal value, with the type of that literal.
      *
-     * @param  array<Node>  $statements
+     * @param  list<Stmt>  $statements
      * @return list<array{ClassConst, string}>
      */
     private static function untypedIn(array $statements): array

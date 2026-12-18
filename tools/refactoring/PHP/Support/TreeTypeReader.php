@@ -47,13 +47,15 @@ final class TreeTypeReader
         $finder = new NodeFinder();
         $statements = $method->stmts ?? [];
 
-        $assigns = $finder->find($statements, static fn (Node $node): bool => $node instanceof Expr\Assign
-            && self::isVariableNamed($node->var, $name));
-
+        $assigns = $finder->findInstanceOf($statements, Expr\Assign::class);
         $bindings = $finder->find($statements, self::bindsVariable(?, $name));
         $types = [];
 
         foreach ($assigns as $assign) {
+            if (! self::isVariableNamed($assign->var, $name)) {
+                continue;
+            }
+
             $isBefore = $assign->getEndFilePos() < $at->getStartFilePos();
 
             $types[] = $isBefore ? self::valueTypeOf($assign->expr, $class) : null;
@@ -174,7 +176,7 @@ final class TreeTypeReader
             }
         }
 
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             $isPromoted = $parameter->flags !== 0 && $parameter->var instanceof Expr\Variable && $parameter->var->name === $name;
 
             if ($isPromoted) {
@@ -264,7 +266,7 @@ final class TreeTypeReader
     /**
      * The types as one union, each once and null last.
      *
-     * @param  list<string>  $types
+     * @param  array<string>  $types
      * @return string
      */
     public static function joined(array $types): string

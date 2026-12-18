@@ -10,9 +10,12 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BooleanNot;
+use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Function_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
@@ -54,8 +57,8 @@ final class LocalInliner extends RefactorTool
                 continue;
             }
 
-            foreach ($file->find(static fn (Node $node): bool => $node instanceof FunctionLike) as $function) {
-                if (! $function instanceof FunctionLike || ! property_exists($function, 'stmts')) {
+            foreach ($file->nodesOf(FunctionLike::class) as $function) {
+                if (! $function instanceof ClassMethod && ! $function instanceof Function_ && ! $function instanceof Closure) {
                     continue;
                 }
 
@@ -71,7 +74,7 @@ final class LocalInliner extends RefactorTool
     /**
      * Puts the value set at the position into the next statement in place of the variable, and drops the setting.
      */
-    private function inline(TreeFile $file, FunctionLike $function, int $position, string $name): void
+    private function inline(TreeFile $file, ClassMethod|Function_|Closure $function, int $position, string $name): void
     {
         $setting = $function->stmts[$position];
         $value = $setting instanceof Expression && $setting->expr instanceof Assign ? $setting->expr->expr : null;
@@ -100,7 +103,7 @@ final class LocalInliner extends RefactorTool
     /**
      * The first use of the variable in the statements after the one that sets it.
      */
-    private static function firstUseAfter(FunctionLike $function, int $position, string $name): Variable|null
+    private static function firstUseAfter(ClassMethod|Function_|Closure $function, int $position, string $name): Variable|null
     {
         foreach (array_slice($function->stmts, $position + 1) as $statement) {
             $use = NodeIndex::findFirst($statement, static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);

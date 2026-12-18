@@ -78,9 +78,7 @@ final class ToolkitChoice extends ChildModel
         $choice->setToolkitSelection($selection);
 
         $choice->number = $selection->version;
-
-        $choice->manifest = $review->manifest;
-        $choice->profile_name = $review->profileName;
+        $choice->fillColumnsFrom($review, 'manifest', 'profileName');
         $choice->digest = $review->manifest->digest;
         $choice->restored_from = Option::fromValue($review->restoreVersion)->filter(static fn (int $number): bool => $number > 0);
 

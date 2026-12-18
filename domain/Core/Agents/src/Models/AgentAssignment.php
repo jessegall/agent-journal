@@ -175,7 +175,7 @@ final class AgentAssignment extends RootModel
      */
     private function assertSameRequest(AssignmentReceiptData $request): void
     {
-        if (! hash_equals($this->input_digest, $request->inputDigest)) {
+        if (! $request->isForInput($this->input_digest)) {
             throw AgentRefused::keyReused();
         }
     }

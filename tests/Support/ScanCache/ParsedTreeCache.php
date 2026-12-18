@@ -6,6 +6,7 @@ namespace Tests\Support\ScanCache;
 
 use PhpParser\Error;
 use PhpParser\Node;
+use PhpParser\Node\Stmt;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
@@ -94,7 +95,7 @@ final class ParsedTreeCache
      *
      * @param  string  $path
      * @param  string  $code
-     * @return list<Node>
+     * @return list<Stmt>
      */
     public static function raw(string $path, string $code): array
     {
@@ -113,7 +114,7 @@ final class ParsedTreeCache
         WalkTimer::add('cached tree reads', $treeRead);
 
         if (is_array($cached) && ($cached['fingerprint'] ?? null) === $digest) {
-            /** @var list<Node> $tree */
+            /** @var list<Stmt> $tree */
             $tree = $cached['tree'];
 
             return $tree;
@@ -158,7 +159,7 @@ final class ParsedTreeCache
     /**
      * @param  string  $path
      * @param  string  $code
-     * @return list<Node>
+     * @return list<Stmt>
      */
     private static function parse(string $path, string $code): array
     {

@@ -893,9 +893,32 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             return $before;
         }
 
-        $lastImport = strrpos($before, "\nuse ");
-        $at = $lastImport === false ? strpos($before, ";\n", strpos($before, 'namespace ')) + 2 : strpos($before, "\n", $lastImport + 1) + 1;
+        $at = self::importPlaceOf($before);
 
         return substr($before, 0, $at).implode("\n", $missing)."\n".substr($before, $at);
+    }
+
+    /**
+     * Where a new import goes in the code before the class body: after its last import, else after the statement that
+     * names its namespace, or its first statement when it has no namespace.
+     *
+     * @param  string  $before
+     * @return int
+     */
+    private static function importPlaceOf(string $before): int
+    {
+        $lastImport = strrpos($before, "\nuse ");
+
+        if ($lastImport !== false) {
+            return strpos($before, "\n", $lastImport + 1) + 1;
+        }
+
+        $namespace = strpos($before, 'namespace ');
+
+        if ($namespace === false) {
+            return strpos($before, ";\n") + 2;
+        }
+
+        return strpos($before, ";\n", $namespace) + 2;
     }
 }

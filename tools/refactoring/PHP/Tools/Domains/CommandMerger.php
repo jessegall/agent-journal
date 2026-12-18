@@ -113,7 +113,9 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         $moved = [];
         $usedMerges = [];
 
-        foreach ($file->find($this->isRetiredName(...)) as $name) {
+        $retiredNames = array_filter($file->nodesOf(Name::class), $this->isRetiredName(...));
+
+        foreach ($retiredNames as $name) {
             $retired = CodebaseTree::resolvedNameOf($name);
             $merge = $this->merges[$retired];
             $use = self::useOf($name);
@@ -174,14 +176,12 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * @param  Node  $node
+     * @param  Name  $name
      * @return bool
      */
-    private function isRetiredName(Node $node): bool
+    private function isRetiredName(Name $name): bool
     {
-        return $node instanceof Name
-            && ! $node->getAttribute('parent') instanceof UseItem
-            && isset($this->merges[CodebaseTree::resolvedNameOf($node)]);
+        return ! $name->getAttribute('parent') instanceof UseItem && isset($this->merges[CodebaseTree::resolvedNameOf($name)]);
     }
 
     /**

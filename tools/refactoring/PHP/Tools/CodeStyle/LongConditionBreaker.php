@@ -68,7 +68,7 @@ final class LongConditionBreaker extends RefactorTool
     {
         $source = $file->committedCode();
         $lines = explode("\n", $source);
-        $tokens = PhpToken::tokenize($source);
+        $tokens = array_values(PhpToken::tokenize($source));
         $byLine = [];
 
         foreach ($tokens as $index => $token) {
@@ -126,13 +126,12 @@ final class LongConditionBreaker extends RefactorTool
 
         $outermost = min(array_column($candidates, 1));
 
-        preg_match('/^\s*/', $line, $indent);
-
+        $indent = substr($line, 0, strspn($line, " \t\n\v\f\r"));
         $breaks = [];
 
         foreach ($candidates as [$index, $candidateDepth]) {
             if ($candidateDepth === $outermost) {
-                $breaks[$index] = $indent[0].'    ';
+                $breaks[$index] = $indent.'    ';
             }
         }
 

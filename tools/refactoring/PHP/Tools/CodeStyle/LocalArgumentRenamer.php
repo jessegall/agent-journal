@@ -7,13 +7,13 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\LocalArgumentNamer;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 
 /**
  * Renames each local handed to a constructor after the parameter it fills, where every such call agrees on the name
@@ -44,10 +44,6 @@ final class LocalArgumentRenamer extends RefactorTool
 
         foreach ($tree->files('new ') as $file) {
             foreach ($file->nodesOf(ClassMethod::class) as $method) {
-                if (! $method instanceof ClassMethod) {
-                    continue;
-                }
-
                 foreach (LocalArgumentNamer::renamesIn($method, $parametersOf) as [$local, $parameter]) {
                     foreach ($file->find(static fn (Node $node): bool => $node instanceof Variable && $node->name === $local) as $variable) {
                         if ($variable instanceof Variable && self::isInside($variable, $method)) {
@@ -76,7 +72,7 @@ final class LocalArgumentRenamer extends RefactorTool
             return null;
         }
 
-        return array_map(static fn (Param $parameter): string => $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '', $constructor->params);
+        return array_values(array_map(RelationApiWriter::parameterName(...), $constructor->params));
     }
 
     /**

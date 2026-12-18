@@ -85,12 +85,4 @@ enum StorageOperationType: string
     {
         return $this->isOneOf(self::Transfer, self::FirstTransfer);
     }
-
-    /**
-     * Whether the storage goes once the work is done.
-     */
-    public function removesStorage(): bool
-    {
-        return $this === self::Unlink || $this === self::Delete;
-    }
 }

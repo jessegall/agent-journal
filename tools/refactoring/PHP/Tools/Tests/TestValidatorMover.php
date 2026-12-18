@@ -32,6 +32,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
+use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitorAbstract;
 use Tests\Architecture\Engine\CodeValidator;
@@ -771,7 +772,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             throw new UnexpectedValueException('it holds a callable of a method');
         }
 
-        return $call->getArgs();
+        return array_values($call->getArgs());
     }
 
     /**
@@ -1322,7 +1323,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private static function returnedList(ClassMethod|null $method = null): Array_|null
     {
-        $statements = $method?->stmts ?? [];
+        $statements = $method->stmts ?? [];
         $last = end($statements);
         $list = $last instanceof Return_ ? $last->expr : null;
 
@@ -1346,7 +1347,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $list = self::returnedList($tree->classDeclaration($validator)?->getMethod('fixtures'));
 
         foreach ($list->items ?? [] as $item) {
-            $case = $item?->value;
+            $case = $item->value;
 
             if ($case instanceof New_ && self::pathsOfCase($case) === $paths) {
                 return $case;
@@ -1672,7 +1673,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The expression with every class it names written as the file writes it, imported when the file lacks the import.
      */
-    private function localized(TreeFile $file, Node $expression): Node
+    private function localized(TreeFile $file, Expr $expression): Expr
     {
         $visitor = new class(ClassNameWriter::nameFor($file, ?)) extends NodeVisitorAbstract
         {
@@ -1689,7 +1690,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             }
         };
 
-        return new NodeTraverser($visitor)->traverse([$expression])[0];
+        new NodeTraverser($visitor)->traverse([$expression]);
+
+        return $expression;
     }
 
     /**
@@ -1731,9 +1734,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * @param  CodebaseTree  $tree
      * @param  Class_  $class
      * @param  ClassMethod  $method
-     * @return list<array<string, mixed>>|null
+     * @return list<array<string, mixed>>
      */
-    private function snapshotOf(CodebaseTree $tree, Class_ $class, ClassMethod $method): array|null
+    private function snapshotOf(CodebaseTree $tree, Class_ $class, ClassMethod $method): array
     {
         $bodies = $this->bodiesOf($class, $method);
         $rules = $this->rulesNamedIn($tree, $bodies);
@@ -1793,7 +1796,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         while ($waiting !== []) {
             $current = array_pop($waiting);
 
-            foreach (TreeFile::findIn($current, static fn (Node $node) => $node instanceof MethodCall || $node instanceof StaticCall) as $call) {
+            foreach (new NodeFinder()->findInstanceOf($current, Expr\CallLike::class) as $call) {
+                if (! $call instanceof MethodCall && ! $call instanceof StaticCall) {
+                    continue;
+                }
+
                 $name = $call->name instanceof Identifier ? $call->name->toString() : null;
                 $localFunction = $name === null ? null : $class->getMethod($name);
 
@@ -1813,14 +1820,14 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      *
      * @param  CodebaseTree  $tree
      * @param  list<Node>  $bodies
-     * @return list<class-string>
+     * @return list<class-string<CodeValidator>>
      */
     private function rulesNamedIn(CodebaseTree $tree, array $bodies): array
     {
         $rules = [];
 
-        foreach (TreeFile::findIn($bodies, static fn (Node $node) => $node instanceof ClassConstFetch || $node instanceof New_) as $node) {
-            if (! $node->class instanceof Name) {
+        foreach (new NodeFinder()->findInstanceOf($bodies, Expr::class) as $node) {
+            if ((! $node instanceof ClassConstFetch && ! $node instanceof New_) || ! $node->class instanceof Name) {
                 continue;
             }
 
@@ -1837,6 +1844,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * @param  CodebaseTree  $tree
      * @param  string  $class
+     *
+     * @phpstan-assert-if-true class-string<CodeValidator> $class
+     *
      * @return bool
      */
     private function isRule(CodebaseTree $tree, string $class): bool
@@ -1870,7 +1880,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     {
         $paths = [];
 
-        foreach (TreeFile::findIn($nodes, static fn (Node $node) => $node instanceof String_) as $string) {
+        foreach (new NodeFinder()->findInstanceOf($nodes, String_::class) as $string) {
             $at = strpos($string->value, 'Fixtures/');
 
             if ($at === false) {
@@ -1892,8 +1902,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * rule cannot judge them or gives back something a fixture case cannot hold.
      *
      * @param  CodebaseTree  $tree
-     * @param  string  $rule
-     * @param  array  $settings
+     * @param  class-string<CodeValidator>  $rule
+     * @param  list<mixed>  $settings
      * @param  list<string>  $paths
      * @return mixed
      */
@@ -2007,7 +2017,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private static function validateIn(array $bodies, string $rule, string $root, Class_ $test): array|null
     {
-        foreach (TreeFile::findIn($bodies, static fn (Node $node) => $node instanceof New_) as $new) {
+        foreach (new NodeFinder()->findInstanceOf($bodies, New_::class) as $new) {
             $isRule = $new->class instanceof Name && CodebaseTree::resolvedNameOf($new->class) === $rule;
 
             if (! $isRule || $new->args === []) {
@@ -2049,7 +2059,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     {
         $locals = [];
 
-        foreach (TreeFile::findIn($bodies, static fn (Node $node) => $node instanceof Assign) as $assignment) {
+        foreach (new NodeFinder()->findInstanceOf($bodies, Assign::class) as $assignment) {
             if ($assignment->var instanceof Variable && is_string($assignment->var->name)) {
                 $locals[$assignment->var->name] = $assignment->expr;
             }

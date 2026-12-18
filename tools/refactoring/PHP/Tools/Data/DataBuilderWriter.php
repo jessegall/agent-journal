@@ -96,7 +96,7 @@ final class DataBuilderWriter extends CodeGenerator
      *
      * @param  TreeFile  $file
      * @param  Class_  $class
-     * @param  list<Param>  $parameters
+     * @param  array<Param>  $parameters
      * @return array<string, string>
      */
     private function filesOf(TreeFile $file, Class_ $class, array $parameters): array

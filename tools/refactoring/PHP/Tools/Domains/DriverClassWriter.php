@@ -25,8 +25,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
 {
     /**
-     * @param  array  $keyLocations
-     * @param  array<string, true>  $keyPlaces  the places, as "<file>:<line>", that keep the key, asked of the driver
+     * @param  array<string, true>  $keyLocations  the places, as "<file>:<line>", that keep the key, asked of the driver
      */
     public function __construct(private readonly array $keyLocations = []) {}
 

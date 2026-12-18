@@ -94,18 +94,25 @@ final class ModelSetCallWriter extends RefactorTool
     private static function writeSetCallsIn(TreeFile $file, Class_ $class): void
     {
         foreach (self::assignCallsIn($class) as $call) {
+            $method = $call->name;
+
+            if (! $method instanceof Identifier) {
+                continue;
+            }
+
             $statement = $call->getAttribute('parent');
             $parent = $statement instanceof Expression ? $statement->getAttribute('parent') : null;
+            $siblings = self::statementsOf($parent);
+            $position = array_search($statement, $siblings, true);
 
-            if ($parent === null || ! property_exists($parent, 'stmts') || ! is_array($parent->stmts)) {
-                fwrite(STDERR, "by hand: {$file->path}:{$call->getStartLine()}: {$call->name} is not a statement of its own\n");
+            if ($position === false) {
+                fwrite(STDERR, "by hand: {$file->path}:{$call->getStartLine()}: {$method} is not a statement of its own\n");
 
                 continue;
             }
 
-            $name = self::SETTER.substr($call->name->toString(), strlen(self::SAVING_SETTER));
-            $position = array_search($statement, $parent->stmts, true);
-            $next = $parent->stmts[$position + 1] ?? null;
+            $name = self::SETTER.substr($method->toString(), strlen(self::SAVING_SETTER));
+            $next = $siblings[$position + 1] ?? null;
             $set = new Expression(new MethodCall($call->var, $name, $call->args));
 
             $added = self::isSaveOf($next, $call->var) ? [$set] : [
@@ -113,10 +120,27 @@ final class ModelSetCallWriter extends RefactorTool
                 new Expression(new MethodCall($call->var, 'save')),
             ];
 
-            array_splice($parent->stmts, $position, 1, $added);
+            array_splice($siblings, $position, 1, $added);
+
+            $parent->stmts = $siblings;
 
             $file->markChanged();
         }
+    }
+
+    /**
+     * The statements the node holds; none for a node that holds no list of statements.
+     *
+     * @param  mixed  $node
+     * @return list<mixed>
+     */
+    private static function statementsOf(mixed $node): array
+    {
+        if (! $node instanceof Node || ! property_exists($node, 'stmts') || ! is_array($node->stmts)) {
+            return [];
+        }
+
+        return array_values($node->stmts);
     }
 
     /**

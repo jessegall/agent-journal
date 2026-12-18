@@ -15,6 +15,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\UnionType;
+use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\ConstructorShapeScan;
@@ -140,7 +141,10 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
         $this->makeGiveRecord($file, $method);
 
-        foreach (array_reverse(TreeFile::findIn($method->stmts ?? [], self::holdsInsertIfAbsent(...))) as $statement) {
+        $statements = new NodeFinder()->findInstanceOf($method->stmts ?? [], Stmt::class);
+        $holders = array_filter($statements, self::holdsInsertIfAbsent(...));
+
+        foreach (array_reverse($holders) as $statement) {
             $replacement = self::replacementOf($statement, $save);
 
             if ($replacement === null) {
@@ -165,10 +169,11 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
     /**
      * Makes the return type the class itself for a constructor that could give back null or an option, and drops its
+     * return tag; a constructor that answers yes or no is left for hand work.
      *
      * @param  TreeFile  $file
      * @param  Stmt\ClassMethod  $method
-     * @return line; a yes or no is left for hand work.
+     * @return void
      */
     private function makeGiveRecord(TreeFile $file, Stmt\ClassMethod $method): void
     {
@@ -224,22 +229,40 @@ final class ConstructorsAlwaysMake extends RefactorTool
         }
 
         $condition = $statement->cond;
-        $isRefusal = $condition instanceof Expr\BooleanNot && self::isInsertIfAbsent($condition->expr);
+        $body = array_values($statement->stmts);
 
-        if ($isRefusal && self::givesBackNothing(array_values($statement->stmts))) {
-            return [
-                self::saveOf($condition->expr, $save),
-            ];
+        if ($condition instanceof Expr\BooleanNot && self::isInsertIfAbsent($condition->expr)) {
+            return self::refusalReplacementOf($condition->expr, $body, $save);
         }
 
-        if (self::isInsertIfAbsent($condition) && $statement->stmts !== []) {
+        if (self::isInsertIfAbsent($condition) && $body !== []) {
             return [
                 self::saveOf($condition, $save),
-                ...$statement->stmts,
+                ...$body,
             ];
         }
 
         return null;
+    }
+
+    /**
+     * The save that takes the place of an if that gives back nothing when the key is taken; null when its body does
+     * more than that.
+     *
+     * @param  Expr\MethodCall  $call
+     * @param  list<Stmt>  $body
+     * @param  string  $save
+     * @return list<Stmt>|null
+     */
+    private static function refusalReplacementOf(Expr\MethodCall $call, array $body, string $save): array|null
+    {
+        if (! self::givesBackNothing($body)) {
+            return null;
+        }
+
+        return [
+            self::saveOf($call, $save),
+        ];
     }
 
     /**
@@ -268,7 +291,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
      */
     private static function unwrapSomes(Stmt\ClassMethod $method): void
     {
-        foreach (TreeFile::findIn($method->stmts ?? [], static fn (Node $node) => $node instanceof Stmt\Return_) as $return) {
+        foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Stmt\Return_::class) as $return) {
             $value = $return->expr;
             $isSome = $value instanceof Expr\New_ && $value->class instanceof Name && $value->class->getLast() === 'Some';
             $record = $isSome ? ($value->args[0] ?? null) : null;
@@ -312,7 +335,11 @@ final class ConstructorsAlwaysMake extends RefactorTool
     {
         $apiNames = array_flip($this->constructors);
 
-        foreach (TreeFile::findIn($file->statements, self::isNamedCall(...)) as $call) {
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Expr\CallLike::class) as $call) {
+            if (! self::isNamedCall($call)) {
+                continue;
+            }
+
             $method = $call->name instanceof Identifier ? $call->name->toString() : '';
             $class = $call instanceof Expr\StaticCall && $call->class instanceof Name ? CodebaseTree::resolvedNameOf($call->class) : '';
             $isConstructor = isset($this->constructors["{$class}::{$method}"]);
@@ -326,6 +353,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
     /**
      * @param  Node  $node
+     *
+     * @phpstan-assert-if-true Expr\StaticCall|Expr\MethodCall $node
+     *
      * @return bool
      */
     private static function isNamedCall(Node $node): bool
@@ -336,14 +366,13 @@ final class ConstructorsAlwaysMake extends RefactorTool
     // ----------[ Shapes ]----------
 
     /**
-     * @param  Node  $node
+     * @param  Stmt  $statement
      * @return bool
      */
-    private static function holdsInsertIfAbsent(Node $node): bool
+    private static function holdsInsertIfAbsent(Stmt $statement): bool
     {
-        return $node instanceof Stmt
-            && ! $node instanceof Stmt\ClassMethod
-            && TreeFile::findIn(self::directChildrenOf($node), self::isInsertIfAbsent(...)) !== [];
+        return ! $statement instanceof Stmt\ClassMethod
+            && TreeFile::findIn(self::directChildrenOf($statement), self::isInsertIfAbsent(...)) !== [];
     }
 
     /**
@@ -356,13 +385,16 @@ final class ConstructorsAlwaysMake extends RefactorTool
     {
         return match (true) {
             $statement instanceof Stmt\If_ => [$statement->cond],
-            $statement instanceof Stmt\Expression, $statement instanceof Stmt\Return_ => array_values(array_filter([$statement->expr])),
+            $statement instanceof Stmt\Expression, $statement instanceof Stmt\Return_ => array_filter([$statement->expr]),
             default => [],
         };
     }
 
     /**
      * @param  Node  $node
+     *
+     * @phpstan-assert-if-true Expr\MethodCall $node
+     *
      * @return bool
      */
     private static function isInsertIfAbsent(Node $node): bool
@@ -413,7 +445,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
      * @param  string  $save
      * @return Stmt\Expression
      */
-    private static function saveOf(Expr $call, string $save): Stmt\Expression
+    private static function saveOf(Expr\MethodCall $call, string $save): Stmt\Expression
     {
         return new Stmt\Expression(new Expr\MethodCall($call->var, $save));
     }

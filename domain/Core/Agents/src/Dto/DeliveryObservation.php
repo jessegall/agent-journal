@@ -26,4 +26,15 @@ final class DeliveryObservation extends JournalDto
         #[Present]
         public readonly string $reason = '',
     ) {}
+
+    /**
+     * The ids of the messages that were not taken.
+     *
+     * @param  list<string>  $messageIds
+     * @return list<string>
+     */
+    public function idsLeftOf(array $messageIds): array
+    {
+        return array_values(array_diff($messageIds, $this->messageIds));
+    }
 }

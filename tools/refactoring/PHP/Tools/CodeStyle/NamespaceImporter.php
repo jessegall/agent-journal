@@ -91,7 +91,11 @@ final class NamespaceImporter extends RefactorTool
      */
     private function renameNames(TreeFile $file, string $alias, string $written): void
     {
-        foreach ($file->find(self::isAliasName(?, $alias)) as $name) {
+        foreach ($file->nodesOf(Name::class) as $name) {
+            if (! self::isAliasName($name, $alias)) {
+                continue;
+            }
+
             $rest = array_slice($name->getParts(), 1);
 
             $file->replace($name, new Name([$written, ...$rest], $name->getAttributes()));

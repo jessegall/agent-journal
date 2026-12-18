@@ -87,4 +87,14 @@ final class VerifyToolkitArchiveData extends JournalData
             'programs.*.command' => __('toolkits.archive_refused.command'),
         ];
     }
+
+    /**
+     * The command each program offers.
+     *
+     * @return list<string>
+     */
+    public function commands(): array
+    {
+        return array_map(static fn (ArchiveFileData $program): string => $program->command, $this->programs);
+    }
 }

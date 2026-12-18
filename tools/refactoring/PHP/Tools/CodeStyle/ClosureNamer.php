@@ -10,10 +10,12 @@ use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\ComplexType;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
@@ -29,6 +31,7 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\MethodExtraction;
 use Tools\Refactoring\PHP\Support\NamedLocationList;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeTypeReader;
 
@@ -204,10 +207,15 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     {
         $finder = new NodeFinder();
 
-        $closures = $finder->find($statements, static fn (Node $node) => ($node instanceof Closure || $node instanceof ArrowFunction)
-            && $node->getStartLine() === $line);
+        foreach ($finder->findInstanceOf($statements, FunctionLike::class) as $closure) {
+            if (! $closure instanceof Closure && ! $closure instanceof ArrowFunction) {
+                continue;
+            }
 
-        foreach ($closures as $closure) {
+            if ($closure->getStartLine() !== $line) {
+                continue;
+            }
+
             $body = $closure instanceof ArrowFunction ? [$closure->expr] : $closure->stmts;
             $holds = $finder->findFirst($body, static fn (Node $node) => $node instanceof Closure || $node instanceof ArrowFunction);
 
@@ -268,20 +276,42 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     private static function capturedBy(Node $node): array
     {
         if ($node instanceof Closure) {
-            return array_map(static fn (Expr\ClosureUse $use) => (string) $use->var->name, $node->uses);
+            $usedVariables = array_map(static fn (Expr\ClosureUse $use): Expr\Variable => $use->var, $node->uses);
+
+            return self::namesOf($usedVariables);
         }
 
         $parameters = $node instanceof ArrowFunction ? $node->params : [];
-        $parameterNames = array_map(static fn (Param $parameter) => $parameter->var instanceof Expr\Variable ? (string) $parameter->var->name : '', $parameters);
+        $parameterNames = array_map(RelationApiWriter::parameterName(...), $parameters);
         $assigned = [];
 
         foreach (new NodeFinder()->findInstanceOf([$node], Expr\Assign::class) as $assign) {
-            foreach (new NodeFinder()->findInstanceOf([$assign->var], Expr\Variable::class) as $variable) {
-                $assigned[] = (string) $variable->name;
-            }
+            $assignedVariables = new NodeFinder()->findInstanceOf([$assign->var], Expr\Variable::class);
+
+            array_push($assigned, ...self::namesOf($assignedVariables));
         }
 
         return array_values(array_diff(MethodExtraction::variablesIn($node), $parameterNames, $assigned));
+    }
+
+    /**
+     * The names of the variables written with a plain name, leaving out a variable named by an expression, such as
+     * $$name.
+     *
+     * @param  array<Expr\Variable>  $variables
+     * @return list<string>
+     */
+    private static function namesOf(array $variables): array
+    {
+        $names = [];
+
+        foreach ($variables as $variable) {
+            if (is_string($variable->name)) {
+                $names[] = $variable->name;
+            }
+        }
+
+        return $names;
     }
 
     /**
@@ -366,7 +396,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      *
      * @param  Node  $node
      * @param  string  $described
-     * @return array{Node, string|null, list<string>}
+     * @return array{Identifier|Name|ComplexType, string|null, list<string>}
      */
     private function returnOf(Node $node, string $described): array
     {
@@ -396,7 +426,8 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      */
     private static function callOf(array $site): Expr
     {
-        $parameterArguments = array_map(static fn (Param $parameter) => new Arg(new Expr\Variable($parameter->var->name)), $site['parameters']);
+        $parameterNames = array_map(RelationApiWriter::parameterName(...), $site['parameters']);
+        $parameterArguments = array_map(static fn (string $name) => new Arg(new Expr\Variable($name)), $parameterNames);
         $variableArguments = array_map(static fn (string $variable) => new Arg(new Expr\Variable($variable)), $site['variables']);
         $isCallable = $site['isClosure'] && $site['variables'] === [];
 
@@ -422,12 +453,12 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      * The private method: a closure's body as its own, or the loop as its answer.
      *
      * @param  array<string, mixed>  $site
-     * @param  list<Param>  $parameters
-     * @param  Node  $returnType
+     * @param  array<Param>  $parameters
+     * @param  Identifier|Name|ComplexType  $returnType
      * @param  list<string>  $tags
      * @return Stmt\ClassMethod
      */
-    private static function methodOf(array $site, array $parameters, Node $returnType, array $tags): Stmt\ClassMethod
+    private static function methodOf(array $site, array $parameters, Identifier|Name|ComplexType $returnType, array $tags): Stmt\ClassMethod
     {
         $node = $site['node'];
         $value = $node instanceof ArrowFunction ? $node->expr : $node;
@@ -469,9 +500,10 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
 
         foreach ($parameters as $parameter) {
             $declared = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
+            $name = RelationApiWriter::parameterName($parameter);
 
             if ($declared === 'Builder' && $builderDocumentation !== null) {
-                $documentation[] = "@param  {$builderDocumentation}  \$".$parameter->var->name;
+                $documentation[] = "@param  {$builderDocumentation}  \${$name}";
             }
         }
 

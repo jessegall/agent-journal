@@ -60,7 +60,10 @@ final class IfQuestionAssertion
         return (string) preg_replace_callback('/\\\\[A-Za-z_][A-Za-z0-9_\\\\]*/', self::withTemplates(...), $native);
     }
 
-    /** @param array{0: string} $token */
+    /**
+     * @param  array<string>  $token  the matched class name at 0
+     * @return string
+     */
     private static function withTemplates(array $token): string
     {
         $type = $token[0];

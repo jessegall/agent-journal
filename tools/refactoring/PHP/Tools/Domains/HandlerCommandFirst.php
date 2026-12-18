@@ -41,7 +41,7 @@ final class HandlerCommandFirst extends RefactorTool
             foreach ($file->find(HandlerCommandFirstValidator::isLateCommandHandler(...)) as $class) {
                 $handle = $class instanceof Class_ ? $class->getMethod('handle') : null;
 
-                if ($handle === null || ! $class instanceof Class_) {
+                if ($handle === null) {
                     continue;
                 }
 

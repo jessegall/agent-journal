@@ -219,7 +219,7 @@ final class ProjectShowPageTest extends EngineTestCase
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
                 ->where('deletion.recordId', $copy->id)
                 ->where('deletion.sections.0.lines.0.text', 'notes.txt')
-                ->where('deletion.deleteAction.href', str_contains(?, $digest))));
+                ->where('deletion.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))));
 
         $this->get("/projects/{$project->id}?record={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload

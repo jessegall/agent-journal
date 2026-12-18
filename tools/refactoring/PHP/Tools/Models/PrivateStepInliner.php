@@ -86,8 +86,12 @@ final class PrivateStepInliner extends RefactorTool
             return false;
         }
 
-        foreach (NodeIndex::find([$class], self::holdsStatements(...)) as $holder) {
-            foreach ($holder->stmts as $position => $statement) {
+        foreach (NodeIndex::findInstanceOf($class, Stmt::class) as $holder) {
+            if (! self::holdsStatements($holder)) {
+                continue;
+            }
+
+            foreach (array_values($holder->stmts) as $position => $statement) {
                 if ($statement instanceof Expression && $statement->expr === $call) {
                     array_splice($holder->stmts, $position, 1, self::linesOf($step, $values));
 
@@ -101,6 +105,13 @@ final class PrivateStepInliner extends RefactorTool
 
     /**
      * Whether the node holds statements, such as a method or an if.
+     *
+     * @param  Node  $node
+     *
+     * @phpstan-assert-if-true ClassMethod|If_|Else_|Foreach_ $node
+     * @phpstan-assert-if-true array<Stmt> $node->stmts
+     *
+     * @return bool
      */
     private static function holdsStatements(Node $node): bool
     {
@@ -194,7 +205,10 @@ final class PrivateStepInliner extends RefactorTool
 
         $copies = new NodeTraverser(new CloningVisitor())->traverse($step->stmts ?? []);
 
-        return array_values(new NodeTraverser($visitor)->traverse($copies));
+        /** @var list<Stmt> $lines the visitor only replaces variables, so every line stays a statement */
+        $lines = array_values(new NodeTraverser($visitor)->traverse($copies));
+
+        return $lines;
     }
 
     // ----------[ Tests ]----------

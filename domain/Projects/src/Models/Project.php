@@ -71,12 +71,8 @@ use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectEvent;
-use Domain\Projects\Events\ProjectStorageDeleted;
-use Domain\Projects\Events\ProjectStorageSwitched;
-use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockEvent;
-use Domain\Projects\Events\StorageOperationCreated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
 use Domain\Projects\Resources\ProjectResource;
@@ -403,9 +399,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         $storage->assertAwaitsAccess();
 
-        $storage->delete();
-
-        $this->raise(new ProjectStorageUpdated($this->id, $this->number));
+        $storage->deleteFor($this);
     }
 
     /**
@@ -458,8 +452,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $this->cancelUnusedLink();
 
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
-
         return $operation;
     }
 
@@ -481,8 +473,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         );
 
         $this->cancelUnusedLink();
-
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
 
         return $operation;
     }
@@ -509,8 +499,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $this->cancelUnusedLink();
 
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
-
         return $fill;
     }
 
@@ -532,8 +520,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         if ($hasFiles) {
             $storage->makePrevious($this);
         }
-
-        $this->raise(new ProjectStorageUpdated($this->id, $this->number));
 
         return $storage;
     }
@@ -562,8 +548,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             VolumePurpose::Restore,
         );
 
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
-
         return $operation;
     }
 
@@ -588,8 +572,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $operation->agreeTo($this, $contents);
 
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
-
         return $operation;
     }
 
@@ -609,8 +591,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             StorageOperationType::Restore,
             VolumePurpose::Repository,
         );
-
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
 
         return $operation;
     }
@@ -636,8 +616,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         }
 
         $operation = $this->createOperation($storage, CreateStorageOperation::of(StorageOperationType::Unlink));
-
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
 
         return $operation;
     }
@@ -1629,14 +1607,12 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             $storage->markFilled($this);
         }
 
-        if ($operation->type->removesStorage()) {
-            $storage->delete();
-
-            $this->raise(new ProjectStorageUpdated($this->id, $this->number));
+        if ($operation->type->is(StorageOperationType::Unlink)) {
+            $storage->deleteFor($this);
         }
 
         if ($operation->type->is(StorageOperationType::Delete)) {
-            $this->raise(new ProjectStorageDeleted($this->id, $this->number));
+            $storage->finishDeletion($this);
         }
 
         if ($operation->type->isTransfer()) {
@@ -1845,8 +1821,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $operation->copyFrom($this, $source);
 
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
-
         return $operation;
     }
 
@@ -1865,8 +1839,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         }
 
         $storage->makeCurrent($this);
-
-        $this->raise(new ProjectStorageSwitched($this->id, $this->number));
     }
 
     /**

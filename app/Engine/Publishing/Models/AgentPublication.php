@@ -16,11 +16,10 @@ use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Engine\Publishing\Dto\PublicationDelivery;
 use App\Engine\Publishing\Enums\PublicationMode;
+use App\Engine\Publishing\Events\AgentPublicationVersionSelected;
 use App\Engine\Publishing\Events\PublicationCompared;
 use App\Engine\Publishing\Events\PublicationDeliveryFailed;
 use App\Engine\Publishing\Events\PublicationDeliveryRequested;
-use App\Engine\Publishing\Events\PublicationVersionCreated;
-use App\Engine\Publishing\Events\PublicationVersionSelected;
 use App\Engine\Publishing\Models\Concerns\Api\AgentPublicationRelationApi;
 use App\Engine\Publishing\Resources\AgentPublicationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -116,7 +115,7 @@ final class AgentPublication extends RootModel
 
         $digest = $data->digest();
         $existing = $this->firstVersionOfDigest($digest);
-        $version = $existing->getOrCall(fn (): PublicationVersion => $this->createNewVersion($data));
+        $version = $existing->getOrCall(fn (): PublicationVersion => $this->createNewestVersion($data));
 
         $this->selected_digest = $version->digest;
 
@@ -129,7 +128,7 @@ final class AgentPublication extends RootModel
 
         $this->save();
 
-        $this->raise(new PublicationVersionSelected($this->actor_id, $version->number));
+        $this->raise(new AgentPublicationVersionSelected($this->actor_id, $version->number));
     }
 
     /**
@@ -173,7 +172,7 @@ final class AgentPublication extends RootModel
             return;
         }
 
-        $this->delivery_failure = $data->deliveryFailure;
+        $this->fillColumnsFrom($data, 'deliveryFailure');
 
         $this->save();
 
@@ -319,18 +318,6 @@ final class AgentPublication extends RootModel
     private static function filesOf(PublicationVersion $version): array
     {
         return $version->files->items();
-    }
-
-    /**
-     * The next version, holding the files.
-     */
-    private function createNewVersion(CreatePublicationVersionData $data): PublicationVersion
-    {
-        $version = $this->createNewestVersion($data);
-
-        $this->raise(new PublicationVersionCreated($this->actor_id, $version->number));
-
-        return $version;
     }
 
     // ----------[ Scopes ]----------

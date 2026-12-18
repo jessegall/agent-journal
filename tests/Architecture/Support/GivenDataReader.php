@@ -105,6 +105,34 @@ final readonly class GivenDataReader
     }
 
     /**
+     * The statements of the method that set a value of the Data on the column of its name by hand, each with the object
+     * it sets and the value, in the lists of statements they stand in.
+     *
+     * @param  ClassMethod  $method
+     * @param  string  $variable
+     * @return list<array{statement: Expression, target: Expr, value: string}>
+     */
+    public static function handSetStatementsOf(ClassMethod $method, string $variable): array
+    {
+        $sets = [];
+
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Expression::class) as $statement) {
+            $assign = $statement->expr;
+            $value = $assign instanceof Assign ? self::valueSetBy($assign, $variable) : null;
+
+            if ($value !== null && $assign->var instanceof PropertyFetch) {
+                $sets[] = [
+                    'statement' => $statement,
+                    'target' => $assign->var->var,
+                    'value' => $value,
+                ];
+            }
+        }
+
+        return $sets;
+    }
+
+    /**
      * The sets of the method's body that one fillFromData takes the place of, and the statement it stands before: when
      * the method calls none yet, and sets the column of every value of the Data on one model, some by hand and the others
      * worked out, at once or when the value was given. Null when one call cannot take their place.

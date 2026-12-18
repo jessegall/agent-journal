@@ -71,7 +71,7 @@ final class ApiOrFailWriter extends RefactorTool
         $method = $api instanceof Class_ ? $api->getMethod($read->method) : null;
         $sibling = $api instanceof Class_ ? $api->getMethod($read->siblingName()) : null;
 
-        if ($sibling === null && $method !== null && $api instanceof Class_) {
+        if ($sibling === null && $method !== null) {
             $sibling = self::siblingOf($method, $read->siblingName());
 
             if ($sibling !== null) {

@@ -61,7 +61,7 @@ final class ProgramImageUse extends ChildModel
 
         $use->setProgramImage($image);
 
-        $use->expires_at = $change->expiresAt;
+        $use->fillColumnsFrom($change, 'expiresAt');
         $use->reservation_key = $change->useKey->get();
 
         $use->save();
@@ -76,7 +76,7 @@ final class ProgramImageUse extends ChildModel
      */
     public function renew(ImageChange $change): void
     {
-        $this->expires_at = $change->expiresAt;
+        $this->fillColumnsFrom($change, 'expiresAt');
 
         $this->save();
     }

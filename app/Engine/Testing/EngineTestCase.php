@@ -263,11 +263,19 @@ abstract class EngineTestCase extends TestCase
      */
     protected function recordEvents(): void
     {
-        $this->events = Event::fake();
+        $this->events = Event::fake()->except(self::isModelEvent(...));
 
         // The bus took the event dispatcher when it was made; the next command is sent by a bus that records.
         $this->app->forgetInstance(CommandBus::class);
         $this->app->forgetInstance(Bus\CommandBus::class);
+    }
+
+    /**
+     * Whether the event is one of Eloquent's own, such as creating, which a model's hooks need to run.
+     */
+    private static function isModelEvent(string $event): bool
+    {
+        return str_starts_with($event, 'eloquent.');
     }
 
     /**

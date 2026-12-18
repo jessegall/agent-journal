@@ -67,7 +67,9 @@ final class TreeFile
      */
     public function nodesOf(string $class): array
     {
-        return new NodeFinder()->findInstanceOf($this->statements, $class);
+        $nodes = new NodeFinder()->findInstanceOf($this->statements, $class);
+
+        return array_values($nodes);
     }
 
     /**
@@ -78,19 +80,23 @@ final class TreeFile
      */
     public function find(callable $test): array
     {
-        return new NodeFinder()->find($this->statements, $test);
+        $nodes = new NodeFinder()->find($this->statements, $test);
+
+        return array_values($nodes);
     }
 
     /**
      * Every node under the given nodes the test holds for, for a step that searches one part of a file.
      *
-     * @param  Node|list<Node>  $nodes
+     * @param  Node|array<Node>  $nodes
      * @param  callable(Node): bool  $test
      * @return list<Node>
      */
     public static function findIn(Node|array $nodes, callable $test): array
     {
-        return new NodeFinder()->find($nodes, $test);
+        $found = new NodeFinder()->find($nodes, $test);
+
+        return array_values($found);
     }
 
     /**
@@ -106,7 +112,7 @@ final class TreeFile
             return;
         }
 
-        $statements = $namespace === null ? $this->statements : $namespace->stmts;
+        $statements = $namespace === null ? $this->statements : array_values($namespace->stmts);
         $position = 0;
 
         foreach ($statements as $index => $statement) {

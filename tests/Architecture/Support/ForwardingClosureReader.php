@@ -48,6 +48,31 @@ final class ForwardingClosureReader
     }
 
     /**
+     * Whether the closure stands inside another arrow function and its call reads a variable of that one: PHP does not
+     * capture a variable that only a partial call reads, so the closure stays.
+     *
+     * @param  list<string>  $names
+     */
+    private static function readsOuterVariableInArrowFunction(ArrowFunction $closure, Node $call, array $names): bool
+    {
+        $isNested = false;
+
+        for ($parent = $closure->getAttribute('parent'); $parent instanceof Node; $parent = $parent->getAttribute('parent')) {
+            $isNested = $isNested || $parent instanceof ArrowFunction;
+        }
+
+        foreach (NodeIndex::findInstanceOf([$call], Variable::class) as $variable) {
+            $isOuter = is_string($variable->name) && $variable->name !== 'this' && ! in_array($variable->name, $names, true);
+
+            if ($isNested && $isOuter) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The call that says what the arrow function says, or none.
      */
     private static function partialCallOf(ArrowFunction $closure): FuncCall|MethodCall|StaticCall|null
@@ -60,6 +85,10 @@ final class ForwardingClosureReader
         }
 
         if ($names === null || $names === [] || $call->isPartialFunctionApplication() || ! self::isPlainReceiver($call, $names)) {
+            return null;
+        }
+
+        if (self::readsOuterVariableInArrowFunction($closure, $call, $names)) {
             return null;
         }
 

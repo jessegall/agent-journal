@@ -98,8 +98,8 @@ final class ToolDataWriter extends RefactorTool
             return;
         }
 
-        if (! $isWhole && ! self::areToolArguments($values ?? [])) {
-            $moved = $this->addFromTool($tree, $call->class, $values ?? []);
+        if (! $isWhole && ! self::areToolArguments($values)) {
+            $moved = $call->class instanceof Name && $this->addFromTool($tree, $call->class, $values);
 
             if (! $moved) {
                 fwrite(STDERR, "{$file->path}:{$call->getStartLine()}\tthe Data's file is not in the tree or has its own fromTool(): left as written\n");
@@ -299,9 +299,10 @@ final class ToolDataWriter extends RefactorTool
             }
         });
 
-        [$copy] = $traverser->traverse([$value]);
+        /** @var array{Expr} $copies the visitor gives back a clone of each node, of the same class */
+        $copies = $traverser->traverse([$value]);
 
-        return $copy;
+        return $copies[0];
     }
 
     /**

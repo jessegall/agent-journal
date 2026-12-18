@@ -136,7 +136,7 @@ final class TurnDelivery extends RootModel
     {
         $this->assertForward($observation);
 
-        $this->status = $observation->status;
+        $this->fillColumnsFrom($observation, 'status');
         $this->version++;
 
         $this->save();
@@ -172,7 +172,7 @@ final class TurnDelivery extends RootModel
             return;
         }
 
-        $left = array_values(array_diff($this->message_ids, $taken->messageIds));
+        $left = $taken->idsLeftOf($this->message_ids);
 
         if ($left === []) {
             $this->delete();

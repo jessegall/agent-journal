@@ -7,7 +7,7 @@ namespace App\Engine\Publishing\Events;
 /**
  * An agent's next turn reads another version of its files.
  */
-final readonly class PublicationVersionSelected implements PublicationEvent
+final readonly class AgentPublicationVersionSelected implements PublicationEvent
 {
     public function __construct(public string $actorId, public int $number) {}
 }

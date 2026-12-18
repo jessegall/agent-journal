@@ -34,7 +34,7 @@ final class Shelf extends RootModel
 
     public function annotate(ShelfData $data): void
     {
-        $this->note = $data->note;
+        $this->fillColumnsFrom($data, 'note');
         $this->save();
     }
 

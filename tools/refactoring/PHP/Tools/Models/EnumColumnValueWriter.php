@@ -109,7 +109,7 @@ final class EnumColumnValueWriter extends RefactorTool
                 ? $statement->expr->value
                 : null;
 
-            if ($literal !== null && $stored === $literal && $statement instanceof EnumCase) {
+            if ($literal !== null && $stored === $literal) {
                 return new ClassConstFetch($short, $statement->name);
             }
         }

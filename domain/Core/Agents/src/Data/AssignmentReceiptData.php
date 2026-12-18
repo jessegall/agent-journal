@@ -21,4 +21,12 @@ final class AssignmentReceiptData extends JournalData
         public readonly string $requestDigest,
         public readonly string $inputDigest,
     ) {}
+
+    /**
+     * Whether the request names the work of the given input digest.
+     */
+    public function isForInput(string $inputDigest): bool
+    {
+        return hash_equals($inputDigest, $this->inputDigest);
+    }
 }

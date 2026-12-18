@@ -193,7 +193,7 @@ final readonly class MoveClassesStep implements RefactorStep
         $file->markChanged();
 
         if ($name instanceof FullyQualified) {
-            $name->name = $new;
+            self::rewriteName($file, $name, $new);
 
             return;
         }
@@ -202,20 +202,24 @@ final readonly class MoveClassesStep implements RefactorStep
         $imported = $file->imports()[$first] ?? null;
 
         if ($name->isQualified() && $imported !== null && str_starts_with($new, "{$imported}\\")) {
-            $name->name = $name->getFirst().substr($new, strlen($imported));
+            $qualified = $name->getFirst().substr($new, strlen($imported));
+
+            self::rewriteName($file, $name, $qualified);
 
             return;
         }
 
         if (! $name->isQualified() && $imported !== null) {
-            $name->name = $shortRenames[$first] ?? $name->getFirst();
+            $short = $shortRenames[$first] ?? $name->getFirst();
+
+            self::rewriteName($file, $name, $short);
 
             return;
         }
 
         if (ClassNameText::namespaceOf($new) !== $namespace && NamespacePrefix::isShortNameTaken($file, $new)) {
             foreach (self::writtenThroughNamespace($file, $new) as $written) {
-                $name->name = $written;
+                self::rewriteName($file, $name, $written);
 
                 return;
             }
@@ -225,7 +229,17 @@ final readonly class MoveClassesStep implements RefactorStep
             $file->import($new);
         }
 
-        $name->name = ClassNameText::shortName($new);
+        $short = ClassNameText::shortName($new);
+
+        self::rewriteName($file, $name, $short);
+    }
+
+    /**
+     * Puts a name of the same kind, spelled as written and with the old one's attributes, in place of the name.
+     */
+    private static function rewriteName(TreeFile $file, Name $name, string $written): void
+    {
+        $file->replace($name, new ($name::class)($written, $name->getAttributes()));
     }
 
     /**
@@ -245,7 +259,7 @@ final readonly class MoveClassesStep implements RefactorStep
      *
      * @param  TreeFile  $file
      * @param  string  $class
-     * @return list<string>
+     * @return list<non-empty-string>
      */
     private static function writtenThroughNamespace(TreeFile $file, string $class): array
     {
@@ -368,14 +382,14 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
-     * Imports each class that stays in the old namespace and that the moved file names only in a doc comment, such as a type in @extends or
+     * Imports each class that stays in the old namespace and that the moved file names only in a doc comment, such as a
+     * type in an extends or return tag, as it no longer sits beside them.
      *
      * @param  CodebaseTree  $tree
      * @param  TreeFile  $file
      * @param  string  $oldNamespace
      * @param  string  $moved
-     *
-     * @return, as it no longer sits beside them.
+     * @return void
      */
     private function importDocumentNeighbours(CodebaseTree $tree, TreeFile $file, string $oldNamespace, string $moved): void
     {

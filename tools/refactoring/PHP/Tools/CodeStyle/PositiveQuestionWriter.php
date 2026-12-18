@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
@@ -18,6 +19,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\NegativeQuestion;
@@ -197,12 +199,25 @@ final class PositiveQuestionWriter extends RefactorTool
     private static function callsOf(Class_ $class, string $name): array
     {
         $lowerName = strtolower($name);
+        $calls = [];
 
-        return array_values(TreeFile::findIn($class, static fn (Node $node): bool => self::isCallOf($node, $lowerName)));
+        foreach (new NodeFinder()->findInstanceOf($class, Expr::class) as $expression) {
+            if (self::isCallOf($expression, $lowerName)) {
+                $calls[] = $expression;
+            }
+        }
+
+        return $calls;
     }
 
     /**
      * Whether the node calls a method of that lowercase name.
+     *
+     * @param  Node  $node
+     * @param  string  $lowerName
+     * @return bool
+     *
+     * @phpstan-assert-if-true MethodCall|NullsafeMethodCall|StaticCall $node
      */
     private static function isCallOf(Node $node, string $lowerName): bool
     {

@@ -59,12 +59,16 @@ final readonly class PhpTextMover
     public function move(array $texts): array
     {
         $constants = [];
+        $placedTexts = self::placedTextsOf($texts);
 
-        foreach ($texts as $text) {
-            $constant = $text->position?->getAttribute('parent');
+        foreach ($placedTexts as [$text, $position]) {
+            $constant = $position->getAttribute('parent');
 
             if ($constant instanceof Const_ && $constant->getAttribute('parent') instanceof ClassConst) {
-                $constants[$constant->name->toString()][PhpTextReader::classAround($constant)] = $text;
+                $constants[$constant->name->toString()][PhpTextReader::classAround($constant)] = [
+                    $text,
+                    $constant,
+                ];
             }
         }
 
@@ -72,8 +76,8 @@ final readonly class PhpTextMover
 
         $left = [];
 
-        foreach ($texts as $text) {
-            $isMoved = $this->moveText($this->files[$text->path], $text);
+        foreach ($placedTexts as [$text, $position]) {
+            $isMoved = $this->moveText($this->files[$text->path], $text, $position);
 
             if (! $isMoved) {
                 $left[] = $text;
@@ -84,21 +88,43 @@ final readonly class PhpTextMover
     }
 
     /**
-     * Replaces the text in its file; false when it only got its key.
+     * Each text with the node it stands at in its PHP file.
+     *
+     * @param  list<ProjectText>  $texts
+     * @return list<array{ProjectText, Node}>
      */
-    private function moveText(TreeFile $file, ProjectText $text): bool
+    private static function placedTextsOf(array $texts): array
     {
-        $holder = self::fixedValueAround($text->position);
+        $placedTexts = [];
+
+        foreach ($texts as $text) {
+            if ($text->position instanceof Node) {
+                $placedTexts[] = [
+                    $text,
+                    $text->position,
+                ];
+            }
+        }
+
+        return $placedTexts;
+    }
+
+    /**
+     * Replaces the text at its position in its file; false when it only got its key.
+     */
+    private function moveText(TreeFile $file, ProjectText $text, Node $position): bool
+    {
+        $holder = self::fixedValueAround($position);
 
         if ($holder === null) {
-            $file->replace($text->position, self::translationOf($text));
+            $file->replace($position, self::translationOf($text));
 
             return true;
         }
 
         $property = $holder->getAttribute('parent');
 
-        if ($holder instanceof PropertyItem && $property instanceof Property && $holder->default === $text->position && $property->isPublic() && ! $property->isStatic()) {
+        if ($holder instanceof PropertyItem && $property instanceof Property && $holder->default === $position && $property->isPublic() && ! $property->isStatic()) {
             $this->translateOnRead($file, $property, $text);
 
             return true;
@@ -108,7 +134,7 @@ final readonly class PhpTextMover
             return true;
         }
 
-        $file->replace($text->position, new String_($text->key));
+        $file->replace($position, new String_($text->key));
 
         return $holder instanceof Attribute;
     }
@@ -132,7 +158,8 @@ final readonly class PhpTextMover
     /**
      * Puts the lookup in the place of each use of the constants, and takes the constants away that no fixed value uses.
      *
-     * @param  array<string, array<string, ProjectText>>  $constants  each text by the constant's name and its class
+     * @param  array<string, array<string, array{ProjectText, Const_}>>  $constants  each text and its constant, by the
+     *                                                                               constant's name and its class
      */
     private function replaceConstants(array $constants): void
     {
@@ -153,8 +180,8 @@ final readonly class PhpTextMover
         }
 
         foreach ($constants as $name => $textsByClass) {
-            foreach ($textsByClass as $class => $text) {
-                $this->replaceConstant($text, $uses["{$class}::{$name}"] ?? []);
+            foreach ($textsByClass as $class => [$text, $constant]) {
+                $this->replaceConstant($text, $constant, $uses["{$class}::{$name}"] ?? []);
             }
         }
     }
@@ -163,7 +190,7 @@ final readonly class PhpTextMover
      * The files that hold one of the names, those with the texts themselves first, as each is changed in one copy only.
      *
      * @param  list<string>  $names
-     * @return Generator<int, TreeFile>
+     * @return Generator<string, TreeFile>
      */
     private function filesUsing(array $names): Generator
     {
@@ -171,7 +198,7 @@ final readonly class PhpTextMover
 
         foreach ($this->tree->files($names) as $file) {
             if (! isset($this->files[$file->path])) {
-                yield $file;
+                yield $file->path => $file;
             }
         }
     }
@@ -180,11 +207,11 @@ final readonly class PhpTextMover
      * Replaces one constant, unless a value that is fixed in the code uses it.
      *
      * @param  ProjectText  $text
+     * @param  Const_  $constant
      * @param  list<array{TreeFile, Expr\ClassConstFetch}>  $uses
      */
-    private function replaceConstant(ProjectText $text, array $uses): void
+    private function replaceConstant(ProjectText $text, Const_ $constant, array $uses): void
     {
-        $constant = $text->position->getAttribute('parent');
         $statement = $constant->getAttribute('parent');
         $isFixed = array_any($uses, static fn (array $use): bool => self::fixedValueAround($use[1]) !== null);
 
@@ -213,7 +240,7 @@ final readonly class PhpTextMover
      * Which of the classes declares the constant that is read; null for none of them.
      *
      * @param  Expr\ClassConstFetch  $fetch
-     * @param  array<string, ProjectText>  $textsByClass
+     * @param  array<string, array{ProjectText, Const_}>  $textsByClass
      * @return string|null
      */
     private function declaringClassOf(Expr\ClassConstFetch $fetch, array $textsByClass): string|null

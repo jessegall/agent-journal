@@ -71,7 +71,7 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
         $shortName = ClassNameText::shortName($this->class);
 
         foreach ($tree->files([$shortName]) as $file) {
-            $imports = $file->find($this->isImportOfClass(...));
+            $imports = array_filter($file->nodesOf(UseItem::class), $this->isImportOfClass(...));
 
             if ($imports === [] || ! $this->usesClassOnlyAsType($file)) {
                 continue;
@@ -88,27 +88,27 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
      */
     private function usesClassOnlyAsType(TreeFile $file): bool
     {
-        $names = $file->find($this->isNameOfClass(...));
+        $names = array_filter($file->nodesOf(Name::class), $this->isNameOfClass(...));
 
         return array_all($names, self::namesType(...));
     }
 
     /**
-     * Whether the node is the import of the class.
+     * Whether the import is the import of the class.
      */
-    private function isImportOfClass(Node $node): bool
+    private function isImportOfClass(UseItem $import): bool
     {
-        return $node instanceof UseItem && $node->name->toString() === $this->class;
+        return $import->name->toString() === $this->class;
     }
 
     /**
-     * Whether the node is a name of the class outside its import.
+     * Whether the name is a name of the class outside its import.
      */
-    private function isNameOfClass(Node $node): bool
+    private function isNameOfClass(Name $name): bool
     {
-        $isName = $node instanceof Name && ! $node->getAttribute('parent') instanceof UseItem;
+        $isOutsideImport = ! $name->getAttribute('parent') instanceof UseItem;
 
-        return $isName && CodebaseTree::resolvedNameOf($node) === $this->class;
+        return $isOutsideImport && CodebaseTree::resolvedNameOf($name) === $this->class;
     }
 
     /**

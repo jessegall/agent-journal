@@ -121,7 +121,7 @@ final class ToolkitAttempt extends ChildModel
 
         $attempt->setToolkitBuild($build);
 
-        $attempt->release = $claim->release;
+        $attempt->fillColumnsFrom($claim, 'release');
         $attempt->lease_hash = $claim->secretHash();
         $attempt->lease_until = now()->addSeconds(self::LEASE_SECONDS)->toIso8601String();
         $attempt->started_at = now();
@@ -165,9 +165,7 @@ final class ToolkitAttempt extends ChildModel
     public function finish(AttemptOutcomeData $outcome, BoundedProgramOutput $output): void
     {
         $this->fillFromData($output);
-        $this->status = $outcome->status;
-        $this->image_digest = $outcome->imageDigest;
-        $this->proof_digest = $outcome->proofDigest;
+        $this->fillColumnsFrom($outcome, 'status', 'imageDigest', 'proofDigest');
         $this->ended_at = now();
 
         $this->lease_until->clear();

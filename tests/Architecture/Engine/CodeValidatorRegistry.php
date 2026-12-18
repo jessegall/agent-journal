@@ -254,6 +254,7 @@ use Tests\Architecture\Validators\Models\NullAttributeValidator;
 use Tests\Architecture\Validators\Models\NullColumnValidator;
 use Tests\Architecture\Validators\Models\OptionCastNameValidator;
 use Tests\Architecture\Validators\Models\OutsideQueryValidator;
+use Tests\Architecture\Validators\Models\OwnEventValidator;
 use Tests\Architecture\Validators\Models\PrivateStepValidator;
 use Tests\Architecture\Validators\Models\PruningThroughModelScan;
 use Tests\Architecture\Validators\Models\RawRecordAccess;
@@ -481,6 +482,7 @@ final class CodeValidatorRegistry
         ClearableOptionValidator::class,
         ClearRunValidator::class,
         NullAttributeValidator::class,
+        OwnEventValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
         CheckedRecordsValidator::class,

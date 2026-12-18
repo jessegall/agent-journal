@@ -18,6 +18,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
@@ -91,13 +92,13 @@ final class ModelResourceWriter extends RefactorTool
     private function writeFromModel(CodebaseTree $tree, TreeFile $file, Class_ $class): array
     {
         $method = $class->getMethod('asResource');
-        $return = $this->returnedNew($class, $method);
+        $return = $this->onlyReturnOf($class, $method);
+        $new = $return?->expr;
 
-        if ($return === null) {
+        if ($return === null || ! $new instanceof New_ || ! $new->class instanceof Name) {
             return [];
         }
 
-        $new = $return->expr;
         $shortName = $new->class->toString();
         $resource = $file->imports()[strtolower($shortName)] ?? $this->inNamespaceOf($file, $shortName);
         $parameters = $this->parametersOf($tree, $resource);
@@ -132,25 +133,23 @@ final class ModelResourceWriter extends RefactorTool
     }
 
     /**
+     * The return that is the model's method's only statement; none for another class or another body.
+     *
      * @param  Class_  $class
      * @param  ClassMethod|null  $method
      * @return Return_|null
      */
-    private function returnedNew(Class_ $class, ClassMethod|null $method = null): Return_|null
+    private function onlyReturnOf(Class_ $class, ClassMethod|null $method = null): Return_|null
     {
         $isModel = $class->extends !== null && in_array($class->extends->getLast(), self::MODEL_BASES, true);
-        $statements = $method?->stmts ?? [];
+        $statements = array_values($method->stmts ?? []);
         $return = count($statements) === 1 ? $statements[0] : null;
 
-        if (! $isModel || ! $return instanceof Return_ || ! $return->expr instanceof New_) {
+        if (! $isModel || ! $return instanceof Return_) {
             return null;
         }
 
-        if ($return->expr->class instanceof Name) {
-            return $return;
-        }
-
-        return null;
+        return $return;
     }
 
     /**
@@ -172,7 +171,9 @@ final class ModelResourceWriter extends RefactorTool
             return [];
         }
 
-        return array_map(static fn ($parameter): string => $parameter->var->name, $constructor->params);
+        $names = array_map(RelationApiWriter::parameterName(...), $constructor->params);
+
+        return array_values($names);
     }
 
     /**
@@ -188,7 +189,7 @@ final class ModelResourceWriter extends RefactorTool
             return false;
         }
 
-        foreach ($new->args as $index => $argument) {
+        foreach (array_values($new->getArgs()) as $index => $argument) {
             $value = $argument->value;
 
             $isModelColumn = $value instanceof PropertyFetch

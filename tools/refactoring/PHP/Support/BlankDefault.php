@@ -5,17 +5,15 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Support\CallTargetReader;
 
 /**
  * A text parameter of a method, a promoted property included, that defaults to a blank string.
  */
-final readonly class BlankDefault
+final readonly class BlankDefault extends TreeMethod
 {
     /**
      * @param  TreeFile  $file
@@ -26,32 +24,14 @@ final readonly class BlankDefault
      * @param  int  $position  the parameter's place in the method's list
      */
     public function __construct(
-        public TreeFile $file,
-        public ClassLike $class,
-        public string $className,
-        public ClassMethod $method,
+        TreeFile $file,
+        ClassLike $class,
+        string $className,
+        ClassMethod $method,
         public Param $parameter,
         public int $position,
-    ) {}
-
-    /**
-     * The method as a call names it, Class::method.
-     */
-    public function target(): string
-    {
-        return CallTargetReader::targetOf($this->className, $this->method->name->toString());
-    }
-
-    /**
-     * The word every call of the method writes: the short name of the class for a constructor, else the method's name.
-     */
-    public function word(): string
-    {
-        if ($this->isConstructor()) {
-            return new Name($this->className)->getLast();
-        }
-
-        return $this->method->name->toString();
+    ) {
+        parent::__construct($file, $class, $className, $method);
     }
 
     /**
@@ -77,18 +57,18 @@ final readonly class BlankDefault
     }
 
     /**
-     * Whether the method is the class's constructor.
-     */
-    public function isConstructor(): bool
-    {
-        return $this->method->name->toLowerString() === CallTargetReader::CONSTRUCTOR;
-    }
-
-    /**
      * Whether the parameter is a property of the class too.
      */
     public function isPromoted(): bool
     {
         return $this->parameter->isPromoted();
+    }
+
+    /**
+     * The parameter as a text whose reads the tool rewrites.
+     */
+    public function variable(): BlankTextVariable
+    {
+        return new BlankTextVariable($this->class, $this->method, $this->parameter);
     }
 }

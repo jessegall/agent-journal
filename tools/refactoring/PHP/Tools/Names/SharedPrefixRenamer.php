@@ -9,6 +9,7 @@ use PhpParser\Comment\Doc;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Wording\SharedPrefixNamesValidator;
@@ -106,16 +107,18 @@ final class SharedPrefixRenamer extends RefactorTool
         $oldName = ltrim($old, '$');
         $newName = ltrim($new, '$');
 
-        $variables = TreeFile::findIn(
+        $variables = new NodeFinder()->findInstanceOf(
             [
                 ...$method->getParams(),
                 ...(array) $method->getStmts(),
             ],
-            static fn ($node) => $node instanceof Variable && $node->name === $oldName,
+            Variable::class,
         );
 
         foreach ($variables as $variable) {
-            $variable->name = $newName;
+            if ($variable->name === $oldName) {
+                $variable->name = $newName;
+            }
         }
 
         $this->renameInDocumentComment($method, $oldName, $newName);

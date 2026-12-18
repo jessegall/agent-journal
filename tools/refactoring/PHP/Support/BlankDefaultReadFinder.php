@@ -44,9 +44,9 @@ use Tests\Architecture\Support\BlankStringReader;
 use Tools\Refactoring\PHP\Support\Exceptions\BlankDefaultLeft;
 
 /**
- * Finds every read of a text that defaults to a blank string and what each read becomes once the text is an Option: a
- * comparison with a blank string asks the Option, Option::fromValue of it with a blank string is the Option itself, and
- * a read that such a comparison guards takes the text out. Any other read leaves the text for a hand fix.
+ * Finds every read of a text that may be blank, a parameter or a local, and what each read becomes once the text is an
+ * Option: a comparison with a blank string asks the Option, Option::fromValue of it with a blank string is the Option
+ * itself, and a read that such a comparison guards takes the text out. Any other read leaves the text for a hand fix.
  */
 final readonly class BlankDefaultReadFinder
 {
@@ -69,24 +69,8 @@ final readonly class BlankDefaultReadFinder
         'func_get_arg',
     ];
 
-    /**
-     * The comparisons that hold when the text is blank.
-     */
-    private const array EMPTY_TESTS = [
-        BinaryOp\Identical::class,
-        BinaryOp\Equal::class,
-    ];
-
-    /**
-     * The comparisons that hold when the text has something in it.
-     */
-    private const array DEFINED_TESTS = [
-        BinaryOp\NotIdentical::class,
-        BinaryOp\NotEqual::class,
-    ];
-
     public function __construct(
-        private BlankDefault $default,
+        private BlankTextVariable $variable,
     ) {}
 
     /**
@@ -121,12 +105,12 @@ final readonly class BlankDefaultReadFinder
      */
     private function reads(): array
     {
-        $method = $this->default->method;
+        $method = $this->variable->method;
 
         /** @var list<Expr> $reads */
         $reads = TreeFile::findIn($method->stmts ?? [], $this->isOwnVariable(...));
 
-        if (! $this->default->isPromoted()) {
+        if (! $this->variable->isPromoted()) {
             return $reads;
         }
 
@@ -135,7 +119,7 @@ final readonly class BlankDefaultReadFinder
         $this->assertNoForeignPropertyReads();
 
         /** @var list<Expr> $propertyReads */
-        $propertyReads = TreeFile::findIn($this->default->class->stmts, $this->isOwnProperty(...));
+        $propertyReads = TreeFile::findIn($this->variable->class->stmts, $this->isOwnProperty(...));
 
         return [
             ...$reads,
@@ -155,6 +139,10 @@ final readonly class BlankDefaultReadFinder
         $parent = $read->getAttribute('parent');
         $line = $read->getStartLine();
 
+        if ($this->variable->isDefinition($read)) {
+            return null;
+        }
+
         if ($parent instanceof ClosureUse) {
             return $this->closureUseOf($parent, $line);
         }
@@ -163,8 +151,8 @@ final readonly class BlankDefaultReadFinder
             throw BlankDefaultLeft::because("written at line {$line}");
         }
 
-        if ($parent instanceof BinaryOp && $this->isBlankTest($parent, [...self::EMPTY_TESTS, ...self::DEFINED_TESTS])) {
-            return new NodeReplacement($parent, self::questionOf($read, $parent));
+        if ($parent instanceof BinaryOp && BlankComparison::subjectOf($parent) === $read) {
+            return new NodeReplacement($parent, BlankComparison::questionOf($read, $parent));
         }
 
         if ($parent instanceof Arg && $this->isBlankFallback($parent)) {
@@ -193,17 +181,6 @@ final readonly class BlankDefaultReadFinder
         }
 
         return null;
-    }
-
-    /**
-     * The question the Option answers in place of the comparison: whether it is empty, or whether it holds a text.
-     */
-    private static function questionOf(Expr $read, BinaryOp $comparison): MethodCall
-    {
-        $isEmptyTest = array_any(self::EMPTY_TESTS, static fn (string $type): bool => $comparison instanceof $type);
-        $question = $isEmptyTest ? 'isEmpty' : 'isDefined';
-
-        return new MethodCall($read, new Identifier($question));
     }
 
     /**
@@ -356,7 +333,7 @@ final readonly class BlankDefaultReadFinder
         return match (true) {
             $condition instanceof BooleanAnd => $this->isDefinedWhenTrue($condition->left) || $this->isDefinedWhenTrue($condition->right),
             $condition instanceof BooleanNot => $this->isDefinedWhenFalse($condition->expr),
-            $condition instanceof BinaryOp => $this->isBlankTest($condition, self::DEFINED_TESTS),
+            $condition instanceof BinaryOp => $this->isBlankTest($condition, BlankComparison::DEFINED_TESTS),
             default => false,
         };
     }
@@ -369,7 +346,7 @@ final readonly class BlankDefaultReadFinder
         return match (true) {
             $condition instanceof BooleanOr => $this->isDefinedWhenFalse($condition->left) || $this->isDefinedWhenFalse($condition->right),
             $condition instanceof BooleanNot => $this->isDefinedWhenTrue($condition->expr),
-            $condition instanceof BinaryOp => $this->isBlankTest($condition, self::EMPTY_TESTS),
+            $condition instanceof BinaryOp => $this->isBlankTest($condition, BlankComparison::EMPTY_TESTS),
             default => false,
         };
     }
@@ -382,11 +359,9 @@ final readonly class BlankDefaultReadFinder
      */
     private function isBlankTest(BinaryOp $comparison, array $tests): bool
     {
-        $isTest = array_any($tests, static fn (string $type): bool => $comparison instanceof $type);
-        $isLeftText = $this->isText($comparison->left) && BlankStringReader::isBlank($comparison->right);
-        $isRightText = BlankStringReader::isBlank($comparison->left) && $this->isText($comparison->right);
+        $subject = BlankComparison::subjectOf($comparison);
 
-        return $isTest && ($isLeftText || $isRightText);
+        return BlankComparison::isOneOf($comparison, $tests) && $subject !== null && $this->isText($subject);
     }
 
     /**
@@ -394,7 +369,7 @@ final readonly class BlankDefaultReadFinder
      */
     private function isText(Expr $expression): bool
     {
-        return $this->isOwnVariable($expression) || ($this->default->isPromoted() && $this->isOwnProperty($expression));
+        return $this->isOwnVariable($expression) || ($this->variable->isPromoted() && $this->isOwnProperty($expression));
     }
 
     /**
@@ -403,13 +378,13 @@ final readonly class BlankDefaultReadFinder
      */
     private function isOwnVariable(Node $node): bool
     {
-        if (! $node instanceof Variable || $node->name !== $this->default->name()) {
+        if (! $node instanceof Variable || $node->name !== $this->variable->name()) {
             return false;
         }
 
         $scope = $node->getAttribute('parent');
 
-        while ($scope instanceof Node && $scope !== $this->default->method) {
+        while ($scope instanceof Node && $scope !== $this->variable->method) {
             if ($this->hidesVariable($scope, $node)) {
                 return false;
             }
@@ -417,7 +392,7 @@ final readonly class BlankDefaultReadFinder
             $scope = $scope->getAttribute('parent');
         }
 
-        return $scope === $this->default->method;
+        return $scope === $this->variable->method;
     }
 
     /**
@@ -452,7 +427,7 @@ final readonly class BlankDefaultReadFinder
      */
     private function isNamedParameter(Param $parameter): bool
     {
-        return $parameter->var instanceof Variable && $parameter->var->name === $this->default->name();
+        return $parameter->var instanceof Variable && $parameter->var->name === $this->variable->name();
     }
 
     /**
@@ -461,7 +436,7 @@ final readonly class BlankDefaultReadFinder
     private function takesAlong(Closure $closure, Variable $variable): bool
     {
         foreach ($closure->uses as $use) {
-            if ($use->var === $variable || $use->var->name === $this->default->name()) {
+            if ($use->var === $variable || $use->var->name === $this->variable->name()) {
                 return true;
             }
         }
@@ -476,25 +451,11 @@ final readonly class BlankDefaultReadFinder
     {
         $isFetch = $node instanceof PropertyFetch || $node instanceof NullsafePropertyFetch;
 
-        if (! $isFetch || ! $node->name instanceof Identifier || $node->name->toString() !== $this->default->name()) {
+        if (! $isFetch || ! $node->name instanceof Identifier || $node->name->toString() !== $this->variable->name()) {
             return false;
         }
 
-        return $node->var instanceof Variable && $node->var->name === 'this' && $this->classOf($node) === $this->default->class;
-    }
-
-    /**
-     * The class the node is written in.
-     */
-    private function classOf(Node $node): ClassLike|null
-    {
-        $parent = $node->getAttribute('parent');
-
-        while ($parent instanceof Node && ! $parent instanceof ClassLike) {
-            $parent = $parent->getAttribute('parent');
-        }
-
-        return $parent;
+        return $node->var instanceof Variable && $node->var->name === 'this' && TreeMethod::classOf($node) === $this->variable->class;
     }
 
     /**
@@ -504,7 +465,7 @@ final readonly class BlankDefaultReadFinder
      */
     private function assertNoNameReads(): void
     {
-        $nameReads = TreeFile::findIn($this->default->method->stmts ?? [], self::isNameRead(...));
+        $nameReads = TreeFile::findIn($this->variable->method->stmts ?? [], self::isNameRead(...));
 
         if ($nameReads === []) {
             return;
@@ -532,7 +493,7 @@ final readonly class BlankDefaultReadFinder
      */
     private function assertNoTraits(): void
     {
-        $traitUses = array_filter($this->default->class->stmts, static fn (Node $statement): bool => $statement instanceof TraitUse);
+        $traitUses = array_filter($this->variable->class->stmts, static fn (Node $statement): bool => $statement instanceof TraitUse);
 
         if ($traitUses !== []) {
             throw BlankDefaultLeft::because('its class uses a trait, which may read the property');
@@ -546,7 +507,7 @@ final readonly class BlankDefaultReadFinder
      */
     private function assertNoForeignPropertyReads(): void
     {
-        $foreign = TreeFile::findIn($this->default->class->stmts, $this->isForeignPropertyRead(...));
+        $foreign = TreeFile::findIn($this->variable->class->stmts, $this->isForeignPropertyRead(...));
 
         if ($foreign === []) {
             return;
@@ -573,6 +534,6 @@ final readonly class BlankDefaultReadFinder
             return true;
         }
 
-        return $node->name->toString() === $this->default->name() && ! $this->isOwnProperty($node);
+        return $node->name->toString() === $this->variable->name() && ! $this->isOwnProperty($node);
     }
 }
