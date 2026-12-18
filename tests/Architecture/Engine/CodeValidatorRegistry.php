@@ -67,6 +67,7 @@ use Tests\Architecture\Validators\CodeStyle\NestedCallScan;
 use Tests\Architecture\Validators\CodeStyle\NestedClosureScan;
 use Tests\Architecture\Validators\CodeStyle\NullableOptionScan;
 use Tests\Architecture\Validators\CodeStyle\OptionalInterfaceScan;
+use Tests\Architecture\Validators\CodeStyle\OptionComparisonValidator;
 use Tests\Architecture\Validators\CodeStyle\OptionImportValidator;
 use Tests\Architecture\Validators\CodeStyle\OverrideAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\ParameterTagValidator;
@@ -593,6 +594,7 @@ final class CodeValidatorRegistry
         ImportAliasValidator::class,
         GlobalImportValidator::class,
         OptionImportValidator::class,
+        OptionComparisonValidator::class,
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,

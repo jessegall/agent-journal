@@ -32,6 +32,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\MethodDocumentationWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NegatedConditionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\OptionComparisonWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OptionImportSwitcher;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ParameterTagWriter;
@@ -153,6 +154,7 @@ final class RefactorToolRegistry
         'find-attribute' => FindAttribute::class,
         'global-imports' => GlobalImportRemover::class,
         'option-imports' => OptionImportSwitcher::class,
+        'option-comparisons' => OptionComparisonWriter::class,
         'inline-locals' => LocalInliner::class,
         'tested-fallbacks' => TestedFallbackRemover::class,
         'language-files' => LanguageFileFormatter::class,
