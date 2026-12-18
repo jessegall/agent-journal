@@ -59,7 +59,7 @@ main() {
         chosen=$(read_start_values "$origin" "$key" "$address" "$program" "$given_model" "$given_effort") || exit $?
     fi
     refuse_shared_connection
-    offer_old_logins_removal
+    offer_leftover_logins_removal
     start=$(make_secret | cut -c1-24)
     while :; do
         session=$(start_value "$chosen" session)

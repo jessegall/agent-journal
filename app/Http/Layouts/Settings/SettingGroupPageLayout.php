@@ -21,23 +21,15 @@ abstract class SettingGroupPageLayout extends SettingsPageLayout
     public PageRouteReader $pageRoutes;
 
     /**
-     * The section of the settings the page shows.
+     * The group as an open section with its settings, in the order they are declared.
      */
-    abstract public static function section(): SettingGroup;
-
-    /**
-     * The section's group with its settings, in the order they are declared.
-     */
-    #[Override]
-    protected function openSection(): SettingGroupData
+    final protected function sectionOf(SettingGroup $group): SettingGroupData
     {
-        $section = static::section();
-
         return SettingGroupData::from([
-            'key' => $section->value,
-            'title' => $section->label(),
-            'line' => $section->line(),
-            'settings' => $this->settings->ofGroup($section),
+            'key' => $group->value,
+            'title' => $group->label(),
+            'line' => $group->line(),
+            'settings' => $this->settings->ofGroup($group),
             'settingsLabel' => null,
         ]);
     }

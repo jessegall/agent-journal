@@ -12,27 +12,27 @@ refuse_shared_connection() {
 }
 
 # Chats before this kept their logins in .journal/<server>/<chat>; they are named by path and removed when the owner says so.
-offer_old_logins_removal() {
+offer_leftover_logins_removal() {
     local folders kept
     folders=$(old_chat_folders)
     kept=$(git_kept_files "$JOURNAL_PROJECT_ROOT/.journal") || kept=
     [ -n "$folders" ] || [ -n "$kept" ] || return 0
-    text_of connection.old_logins >&2
+    text_of connection.leftover_logins >&2
     printf '%s\n' "$folders" "$kept" | sed '/^$/d; s/^/  /' >&2
     [ -z "$kept" ] || text_of connection.logins_out_of_git >&2
     [ -n "$folders" ] || return 0
     ( : < /dev/tty ) 2> /dev/null || return 0
-    ask_old_logins_removal "$folders" || return 0
+    ask_leftover_logins_removal "$folders" || return 0
     remove_old_chat_folders "$folders"
 }
 
 # Shows the folders and asks whether to remove them; ends with 0 only when Remove is chosen.
-ask_old_logins_removal() {
+ask_leftover_logins_removal() {
     local values status=0
     values=$(mktemp) || return 1
     printf '%s\n' "$1" | jq -R -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{project: $project, folders: [split("\n")[] | select(. != "") | {folder: .}]}' > "$values" &&
-        screen_act "$JOURNAL_BUNDLE/offline/old-logins.json" "$values" < /dev/tty 2> /dev/tty || status=1
+        screen_act "$JOURNAL_BUNDLE/offline/leftover-logins.json" "$values" < /dev/tty 2> /dev/tty || status=1
     rm -f -- "$values"
     return "$status"
 }

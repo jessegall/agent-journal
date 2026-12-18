@@ -59,9 +59,9 @@ final class SettingsPage extends SettingGroupPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    public static function section(): SettingGroup
+    protected function openSection(): SettingGroupData
     {
-        return SettingGroup::System;
+        return $this->sectionOf(SettingGroup::System);
     }
 
     /**

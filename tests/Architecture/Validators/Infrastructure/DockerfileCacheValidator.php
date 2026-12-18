@@ -42,6 +42,7 @@ final readonly class DockerfileCacheValidator extends CodeValidator
         'resources/css',
         'resources/views',
         'domain/*/resources/js',
+        'domain/Core/*/resources/js',
     ];
 
     // ----------[ Rule ]----------
@@ -52,7 +53,7 @@ final readonly class DockerfileCacheValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'dockerfile-cache:1';
+        return 'dockerfile-cache:2';
     }
 
     /**

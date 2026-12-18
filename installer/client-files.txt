@@ -41,8 +41,8 @@ offline/disconnected.json	resources/terminal/offline/disconnected.json
 offline/failure.json	resources/terminal/offline/failure.json
 offline/folder-not-connected.json	resources/terminal/offline/folder-not-connected.json
 offline/journal-offline.json	resources/terminal/offline/journal-offline.json
+offline/leftover-logins.json	resources/terminal/offline/leftover-logins.json
 offline/link-confirm.json	resources/terminal/offline/link-confirm.json
-offline/old-logins.json	resources/terminal/offline/old-logins.json
 offline/running-conversations.json	resources/terminal/offline/running-conversations.json
 offline/switch-key.json	resources/terminal/offline/switch-key.json
 private-files	resources/terminal/private-files

@@ -17,8 +17,8 @@ use Override;
  * Conversations of a previous layout left their logins inside the project: their folders, and whether to remove them, with
  * keeping them focused first.
  */
-#[Pregenerated('resources/terminal/offline/old-logins.json')]
-final class OldLoginsMenu extends TerminalMenu
+#[Pregenerated('resources/terminal/offline/leftover-logins.json')]
+final class LeftoverLoginsMenu extends TerminalMenu
 {
     /**
      * {@inheritDoc}
@@ -26,7 +26,7 @@ final class OldLoginsMenu extends TerminalMenu
     #[Override]
     public static function key(): string
     {
-        return 'old-logins';
+        return 'leftover-logins';
     }
 
     /**
@@ -44,7 +44,7 @@ final class OldLoginsMenu extends TerminalMenu
     #[Override]
     protected function textPrefix(): string
     {
-        return 'core.terminal_menus.offline.old_logins_menu';
+        return 'core.terminal_menus.offline.leftover_logins_menu';
     }
 
     /**

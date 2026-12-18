@@ -20,7 +20,7 @@ main() {
         script -q -e -c "sh '$0' 2> '$HOME/faults'" /dev/null < /dev/null > /dev/null || status=$?
         exit "$status"
     fi
-    offer_old_logins_removal
+    offer_leftover_logins_removal
 }
 
 # Stands in for the screen: keeps its name and its values, and ends as the choice the test names would.

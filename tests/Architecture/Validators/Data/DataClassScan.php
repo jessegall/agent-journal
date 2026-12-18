@@ -9,6 +9,7 @@ use Override;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Namespace_;
 use Spatie\LaravelData\Contracts\BaseData;
+use Spatie\LaravelData\DataCollection;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -163,6 +164,14 @@ final readonly class DataClassScan extends CodeValidator
             }
 
             /**
+             * Whether the class is a value class of Spatie or its collection of them.
+             */
+            private static function isSpatieClass(string $class): bool
+            {
+                return Reflector::matchesType($class, BaseData::class) || Reflector::matchesType($class, DataCollection::class);
+            }
+
+            /**
              * @param  list<string>  $folders
              * @return list<string>
              */
@@ -172,7 +181,7 @@ final readonly class DataClassScan extends CodeValidator
 
                 foreach (CodeValidatorRegistry::findingsInFolders(DataClassScan::class, $folders) as $findings) {
                     foreach ($findings as $finding) {
-                        if ($finding['folder'] === 'Values' || ! Reflector::matchesType($finding['class'], BaseData::class)) {
+                        if ($finding['folder'] === 'Values' || ! self::isSpatieClass($finding['class'])) {
                             $faults[] = $finding['class'];
                         }
                     }

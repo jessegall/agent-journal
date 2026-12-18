@@ -20,8 +20,8 @@ agents.profile_password	Agents work in a Docker of their own. This system only l
 agents.profile_refused	Nothing was installed: the Docker that agents work in does not start without that rule.
 agents.profile_rights	This system needs a rule for the Docker that agents work in, which takes administrator rights: run the install line in a terminal, or as root.
 connection.in_git	journal: Git keeps the journal connection of this folder:
+connection.leftover_logins	journal: earlier chats left logins inside this project:
 connection.logins_out_of_git	Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.
-connection.old_logins	journal: earlier chats left logins inside this project:
 connection.out_of_git	Take it out of Git with git rm -r --cached .journal, link the folder again, then run journal.
 connection.removed	journal: removed. Sign in to the driver again to replace the login those folders held.
 dev.database_created	The test database :database was created.

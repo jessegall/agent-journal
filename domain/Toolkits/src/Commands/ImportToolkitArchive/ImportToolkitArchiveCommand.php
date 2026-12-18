@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Commands\ImportToolkitArchive;
 
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Contracts\SerializedCommand;
 use App\Engine\Bus\UserAuthenticatedCommand;
-use Domain\Toolkits\Commands\CatalogueCommand;
+use Domain\Toolkits\Contracts\CatalogueSerializedCommand;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Resources\ToolkitArchiveResource;
 use Override;
@@ -17,7 +16,7 @@ use Override;
  *
  * @extends UserAuthenticatedCommand<ToolkitArchiveResource>
  */
-final readonly class ImportToolkitArchiveCommand extends UserAuthenticatedCommand implements SerializedCommand
+final readonly class ImportToolkitArchiveCommand extends UserAuthenticatedCommand implements CatalogueSerializedCommand
 {
     public function __construct(
         #[Target(ToolkitArchive::class)]
@@ -27,6 +26,6 @@ final readonly class ImportToolkitArchiveCommand extends UserAuthenticatedComman
     #[Override]
     public static function lockName(): string
     {
-        return CatalogueCommand::lockName();
+        return self::LOCK;
     }
 }

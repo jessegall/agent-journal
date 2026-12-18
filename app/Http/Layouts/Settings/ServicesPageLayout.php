@@ -12,6 +12,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\ServicesData;
 use App\Http\Pages\Settings\ServicesDataResolver;
 use App\Http\Pages\Settings\ServicesSettingsPage;
+use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\Attributes\ParentPage;
 use Override;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -30,9 +31,9 @@ abstract class ServicesPageLayout extends SettingGroupPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    public static function section(): SettingGroup
+    protected function openSection(): SettingGroupData
     {
-        return SettingGroup::Services;
+        return $this->sectionOf(SettingGroup::Services);
     }
 
     /**

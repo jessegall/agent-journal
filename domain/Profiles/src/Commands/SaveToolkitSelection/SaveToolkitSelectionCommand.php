@@ -7,10 +7,9 @@ namespace Domain\Profiles\Commands\SaveToolkitSelection;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Contracts\SerializedCommand;
 use Domain\Profiles\Data\SaveToolkitSelectionData;
 use Domain\Profiles\Resources\ToolkitSelectionResource;
-use Domain\Toolkits\ToolkitsApi;
+use Domain\Toolkits\Contracts\CatalogueSerializedCommand;
 use Override;
 
 /**
@@ -18,7 +17,7 @@ use Override;
  *
  * @extends Command<ToolkitSelectionResource>
  */
-final readonly class SaveToolkitSelectionCommand extends Command implements AuthenticatedCommand, SerializedCommand
+final readonly class SaveToolkitSelectionCommand extends Command implements AuthenticatedCommand, CatalogueSerializedCommand
 {
     use HasAuthenticatedActor;
 
@@ -28,7 +27,7 @@ final readonly class SaveToolkitSelectionCommand extends Command implements Auth
     #[Override]
     public static function lockName(): string
     {
-        return ToolkitsApi::CATALOGUE_LOCK;
+        return self::LOCK;
     }
 
     public function __construct(

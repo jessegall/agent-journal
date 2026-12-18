@@ -11,7 +11,7 @@ use App\Engine\Testing\RecordedDocker;
 use Override;
 
 #[ScriptTest('resources/terminal/lib/connection-check.sh')]
-final class OldLoginsScriptTest extends EngineTestCase
+final class LeftoverLoginsScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;
 
@@ -33,7 +33,7 @@ final class OldLoginsScriptTest extends EngineTestCase
         $run = $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'CHOICE' => 'remove']);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
-        $this->assertSame(['old-logins'], file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES));
+        $this->assertSame(['leftover-logins'], file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES));
         $this->assertSame(["{$docker->home}/project/.journal/server/chat-1"], $this->listedFolders($docker));
         $this->assertDirectoryDoesNotExist("{$docker->home}/project/.journal/server/chat-1");
     }
@@ -92,6 +92,6 @@ final class OldLoginsScriptTest extends EngineTestCase
      */
     private function script(): string
     {
-        return dirname(__DIR__).'/Fixtures/TerminalMenu/old-logins.sh';
+        return dirname(__DIR__).'/Fixtures/TerminalMenu/leftover-logins.sh';
     }
 }

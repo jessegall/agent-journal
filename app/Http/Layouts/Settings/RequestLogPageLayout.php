@@ -12,6 +12,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\RequestLogData;
 use App\Http\Pages\Settings\RequestLogDataResolver;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
+use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\Attributes\ParentPage;
 use Override;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -30,9 +31,9 @@ abstract class RequestLogPageLayout extends SettingGroupPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    public static function section(): SettingGroup
+    protected function openSection(): SettingGroupData
     {
-        return SettingGroup::RequestLog;
+        return $this->sectionOf(SettingGroup::RequestLog);
     }
 
     /**
