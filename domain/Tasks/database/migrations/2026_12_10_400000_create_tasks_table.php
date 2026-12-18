@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('actor_id', 64);
             $table->unsignedBigInteger('number')->unique();
             $table->string('title', 200);
-            $table->text('brief');
+            $table->text('brief')->nullable();
             $table->string('status', 16);
             $table->text('outcome')->nullable();
             $table->timestampsTz();

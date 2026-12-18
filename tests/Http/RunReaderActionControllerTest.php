@@ -204,7 +204,10 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $created = $model::query()->firstOrFail();
 
         $response->assertRedirect('/')->assertInertiaFlash('notice', $created->asResource()->createdNotice());
-        $this->assertSame($values, $created->only(array_keys($values)));
+        $this->assertDatabaseHas($created->getTable(), [
+            ...$values,
+            'id' => $created->getKey(),
+        ]);
     }
 
     public function test_a_new_record_that_names_its_page_opens_it(): void

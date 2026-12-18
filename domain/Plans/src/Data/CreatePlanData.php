@@ -6,19 +6,23 @@ namespace Domain\Plans\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * What a new plan is made with.
  */
 final class CreatePlanData extends JournalData
 {
+    /**
+     * @param  string  $title
+     * @param  Option<string>  $brief  none for a plan made without one
+     */
     public function __construct(
         #[Trimmed]
         #[Max(200)]
         public readonly string $title,
-        #[Present]
-        public readonly string $brief,
+        public readonly Option $brief = new None(),
     ) {}
 }

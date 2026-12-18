@@ -18,10 +18,11 @@ final class PlanReaderData extends RecordReaderData
      */
     public static function fromPlan(Plan $plan): RecordReaderData
     {
-        return self::titled($plan->title)
+        $reader = self::titled($plan->title)
             ->withIcon(Icon::Flag)
             ->withMeta(__('plans.from_plan.with_meta', ['number' => $plan->number]))
-            ->withFact($plan->progressLine())
-            ->withBody($plan->brief);
+            ->withFact($plan->progressLine());
+
+        return $plan->brief->map($reader->withBody(...))->getOrElse($reader);
     }
 }

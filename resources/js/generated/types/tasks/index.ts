@@ -41,7 +41,7 @@ hasTopBar: boolean,
 };
 export type CreateTaskData = {
 readonly title: string,
-readonly brief: string,
+readonly brief: string | null,
 };
 export type CreateTaskLogData = {
 readonly text: string,
@@ -120,10 +120,10 @@ readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly title: string,
-readonly brief: string,
 readonly status: TaskStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly brief: string | null,
 readonly outcome: string | null,
 readonly lastLog: TaskLogResource | null,
 readonly logs: TaskLogResource[],

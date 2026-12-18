@@ -11,6 +11,8 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -57,7 +59,8 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $title
- * @property string $brief
+ * @property-read ClearableOption<string> $brief
+ * @property-write string|Option<string> $brief
  * @property PlanStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -114,6 +117,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     {
         return [
             'status' => PlanStatus::class,
+            'brief' => ClearableOption::class,
             'task_count' => 'integer',
             'finished_task_count' => 'integer',
         ];

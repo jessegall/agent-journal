@@ -33,7 +33,7 @@ readonly goal: string,
 };
 export type CreatePlanData = {
 readonly title: string,
-readonly brief: string,
+readonly brief: string | null,
 };
 export type PhaseResource = {
 readonly id: string,
@@ -138,10 +138,10 @@ readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly title: string,
-readonly brief: string,
 readonly status: PlanStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly brief: string | null,
 readonly phaseTasks: PhaseTaskResource[],
 readonly phases: PhaseResource[],
 };

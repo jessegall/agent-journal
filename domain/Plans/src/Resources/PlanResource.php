@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plans\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
@@ -28,10 +30,10 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
      * @param  string  $actorId
      * @param  int  $number
      * @param  string  $title
-     * @param  string  $brief
      * @param  PlanStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $brief
      * @param  Collection<int, PhaseTaskResource>  $phaseTasks
      * @param  Collection<int, PhaseResource>  $phases
      */
@@ -42,10 +44,10 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,
-        public readonly string $brief,
         public readonly PlanStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $brief = new None(),
         #[DataCollectionOf(PhaseTaskResource::class)]
         public readonly Collection $phaseTasks = new Collection(),
         #[DataCollectionOf(PhaseResource::class)]

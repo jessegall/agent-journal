@@ -74,7 +74,7 @@ final class PlansIndexPageTest extends EngineTestCase
         $created = $plan->asResource();
 
         $response->assertRedirect(route('plans.show', $plan->id))->assertInertiaFlash('notice', $created->createdNotice());
-        $this->assertSame($values, $plan->only(array_keys($values)));
+        $this->assertSame([$values['title'], $values['brief']], [$plan->title, $plan->brief->get()]);
     }
 
     public function test_the_landing_page_lists_the_drafts(): void

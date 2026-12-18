@@ -496,9 +496,10 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker->output = "changed src/A.php\nchanged README.md\n";
 
+        $folder = __('projects.checkout_card.mode.project_folder');
+
         $writerLine = __('projects.agents_reader_extension.line', [
-            'folder' => __('projects.checkout_card.mode.project_folder'),
-            'branch' => 'main',
+            'place' => "{$folder} main",
             'state' => __('projects.agents_reader_extension.writing'),
         ]);
 

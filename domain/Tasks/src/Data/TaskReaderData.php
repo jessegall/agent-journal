@@ -37,8 +37,11 @@ final class TaskReaderData extends RecordReaderData
         $added = Option::fromValue($task->created_at?->isoFormat(__('tasks.reader.time_format')));
         $changed = Option::fromValue($task->updated_at?->isoFormat(__('tasks.reader.time_format')));
 
+        foreach ($task->brief as $brief) {
+            $reader = $reader->withSection(__('tasks.reader.brief'), [self::lineOf($brief)]);
+        }
+
         return $reader
-            ->withSection(__('tasks.reader.brief'), [self::lineOf($task->brief)])
             ->withFieldWhenSet(__('tasks.reader.added'), $added)
             ->withFieldWhenSet(__('tasks.reader.changed'), $changed);
     }

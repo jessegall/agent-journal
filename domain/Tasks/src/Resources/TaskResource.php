@@ -29,10 +29,10 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  string  $actorId
      * @param  int  $number
      * @param  string  $title
-     * @param  string  $brief
      * @param  TaskStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $brief
      * @param  Option<string>  $outcome
      * @param  Option<TaskLogResource>  $lastLog
      * @param  Collection<int, TaskLogResource>  $logs
@@ -44,10 +44,10 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,
-        public readonly string $brief,
         public readonly TaskStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $brief = new None(),
         public readonly Option $outcome = new None(),
         public readonly Option $lastLog = new None(),
         #[DataCollectionOf(TaskLogResource::class)]

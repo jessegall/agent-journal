@@ -53,7 +53,8 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $title
- * @property string $brief
+ * @property-read ClearableOption<string> $brief
+ * @property-write string|Option<string> $brief
  * @property TaskStatus $status
  * @property-read ClearableOption<string> $outcome
  * @property-write string|Option<string> $outcome
@@ -114,6 +115,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         return [
             'status' => TaskStatus::class,
+            'brief' => ClearableOption::class,
             'outcome' => ClearableOption::class,
         ];
     }
