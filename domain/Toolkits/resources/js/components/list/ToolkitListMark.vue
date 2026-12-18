@@ -4,7 +4,7 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import { useImageStack } from "../../exports/useImageStack";
-import type { ToolkitEntryListItemData } from "@/generated/types/toolkits";
+import type { ToolkitEntryListItemData } from "@generated/types/toolkits";
 
 /**
  * The end of a toolkit's row: in how many images it is, or while an image is open whether that has it, with Add when it

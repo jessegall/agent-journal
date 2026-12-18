@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { Link } from "@inertiajs/vue3";
 import Spinner from "@components/feedback/Spinner.vue";
 import CommandNames from "./CommandNames.vue";
-import type { ReaderStateData, StateTone } from "@generated/types/core";
+import { blockMarkOf } from "../../exports/blockMark";
+import type { StateTone } from "@generated/types/core";
 import type { ImageBlockData } from "@generated/types/toolkits";
 
 /**
@@ -11,9 +13,8 @@ import type { ImageBlockData } from "@generated/types/toolkits";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     block: ImageBlockData;
-    mark?: ReaderStateData;
     isAdded: boolean;
 }>();
 
@@ -25,6 +26,10 @@ const MARKS: Record<StateTone, string> = {
     quiet: "text-text-3",
     waiting: "text-text-3",
 };
+
+// ----------[ Computed ]----------
+
+const mark = computed(() => blockMarkOf(props.block, props.isAdded));
 </script>
 
 <template>

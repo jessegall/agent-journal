@@ -2,8 +2,8 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
-import type { PageActionData } from "@/generated/types/core";
-import type { ArchiveVerificationData, ToolkitArchiveFormData } from "@/generated/types/toolkits";
+import type { PageActionData } from "@generated/types/core";
+import type { ArchiveVerificationData, ToolkitArchiveFormData } from "@generated/types/toolkits";
 
 const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
 const visit = vi.fn<(href: string, options: { method: string }) => void>();

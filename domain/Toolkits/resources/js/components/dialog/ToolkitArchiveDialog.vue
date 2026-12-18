@@ -9,9 +9,9 @@ import LoadingText from "@components/feedback/LoadingText.vue";
 import EntryField from "@components/form/EntryField.vue";
 import Field from "@components/form/Field.vue";
 import Select from "@components/form/Select.vue";
-import { useHostedActions } from "@/composables/usePageActions";
+import { useHostedActions } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
-import type { ArchiveVerificationData, ToolkitArchiveFormData } from "@/generated/types/toolkits";
+import type { ArchiveVerificationData, ToolkitArchiveFormData } from "@generated/types/toolkits";
 
 /**
  * Tools made of a release archive: its link and SHA-256, and the programs in it. The archive is checked first, and what

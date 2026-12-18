@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ListPageItem from "@components/list/ListPageItem.vue";
 import LoadedList from "@components/list/LoadedList.vue";
-import type { ListPageItemData, PageNoticeData } from "@/generated/types/core";
+import type { ListPageItemData, PageNoticeData } from "@generated/types/core";
 
 /**
  * The panel beside a chat that lists the records of one domain docked in it, each opening in the panel.

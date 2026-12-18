@@ -11,7 +11,7 @@ import { translate } from "@shared/translate";
 import ToolkitPickList from "../list/ToolkitPickList.vue";
 import ToolForm from "../tool/ToolForm.vue";
 import { emptyTool, reviewOf, toolValues, type ToolDraft } from "../../composables/toolDraft";
-import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from "@/generated/types/toolkits";
+import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from "@generated/types/toolkits";
 
 /**
  * A new toolkit, a copy of one or a change to one made here: its name and what goes in it, and New tool, which makes a

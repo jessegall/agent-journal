@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { useImageStack, useLastImage, useUnsavedImages } from "./useImageStack";
-import type { ImageBlockData } from "@/generated/types/toolkits";
+import type { ImageBlockData } from "@generated/types/toolkits";
 
 function block(key: string, version = 1): ImageBlockData {
     return {

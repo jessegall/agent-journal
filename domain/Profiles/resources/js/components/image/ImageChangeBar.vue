@@ -3,7 +3,7 @@ import { computed } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import { translate } from "@shared/translate";
-import type { ImageDraftData } from "@/generated/types/profiles";
+import type { ImageDraftData } from "@generated/types/profiles";
 
 /**
  * What Save adds to an image and takes away, or why it cannot be saved, with Discard and Save at the end.

@@ -3,7 +3,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import TextLink from "@components/text/TextLink.vue";
 import { translate } from "@shared/translate";
-import type { PageLinkData } from "@/generated/types/core";
+import type { PageLinkData } from "@generated/types/core";
 
 /**
  * The bar under a new image: what it still needs, a way to a new profile when every profile has an image, Cancel and Create.

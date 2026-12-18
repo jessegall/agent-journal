@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import MenuItem from "@components/menu/MenuItem.vue";
-import { useHostedActions } from "@/composables/usePageActions";
+import { useHostedActions } from "@shared/usePageActions";
 import type { PageActionData } from "@/generated/types/core";
 
 /**

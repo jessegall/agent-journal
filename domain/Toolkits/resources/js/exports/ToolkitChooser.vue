@@ -8,7 +8,7 @@ import { translate } from "@shared/translate";
 import ToolkitCard from "../components/image/ToolkitCard.vue";
 import { toolkitDrag } from "./toolkitDrag";
 import { useImageStack } from "./useImageStack";
-import type { AddableToolkitsData, ToolkitEntryListItemData } from "@/generated/types/toolkits";
+import type { AddableToolkitsData, ToolkitEntryListItemData } from "@generated/types/toolkits";
 
 /**
  * The toolkits to put on the open image, beside it, as cards: a search that also finds a command, a switch between all

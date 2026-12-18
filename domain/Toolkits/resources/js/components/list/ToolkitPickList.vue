@@ -6,7 +6,7 @@ import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import ToolkitHeldPick from "./ToolkitHeldPick.vue";
 import ToolkitPick from "./ToolkitPick.vue";
-import type { ToolkitPickData } from "@/generated/types/toolkits";
+import type { ToolkitPickData } from "@generated/types/toolkits";
 
 /**
  * What goes in a toolkit: what is in it now, each with Take out, and New tool; under it everything else that can go in,

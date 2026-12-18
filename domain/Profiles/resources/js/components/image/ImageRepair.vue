@@ -3,9 +3,9 @@ import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { ref } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import { useHostedActions } from "@/composables/usePageActions";
+import { useHostedActions } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
-import type { ImageRepairData } from "../../../../../Toolkits/resources/js/exports/types";
+import type { ImageRepairData } from "@domain/toolkits/exports/types";
 
 /**
  * What can be done about an image that is not whole: Retry, the way back to the Save before, and under Details what was

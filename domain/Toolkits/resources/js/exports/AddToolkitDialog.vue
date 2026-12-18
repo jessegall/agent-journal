@@ -5,7 +5,7 @@ import { computed, ref } from "vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import { translate } from "@shared/translate";
 import ToolkitListMark from "../components/list/ToolkitListMark.vue";
-import type { AddableToolkitsData, ToolkitEntryListItemData } from "@/generated/types/toolkits";
+import type { AddableToolkitsData, ToolkitEntryListItemData } from "@generated/types/toolkits";
 
 /**
  * Every toolkit to add to the open image, with a search, where no list stands beside the image: a sheet on a phone. It

@@ -3,7 +3,7 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import SplitButton from "@components/button/SplitButton.vue";
 import Menu from "@components/menu/Menu.vue";
 import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
-import { useHostedActions } from "@/composables/usePageActions";
+import { useHostedActions } from "@shared/usePageActions";
 import type { PageActionSetData } from "@/generated/types/core";
 
 /**

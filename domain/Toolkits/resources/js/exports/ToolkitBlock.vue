@@ -4,10 +4,10 @@ import IconButton from "@components/button/IconButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import ToolkitBlockMenu from "../components/image/ToolkitBlockMenu.vue";
 import ToolkitBlockDetails from "../components/image/ToolkitBlockDetails.vue";
+import { blockMarkOf } from "./blockMark";
 import { toolkitDrag } from "./toolkitDrag";
 import { translate } from "@shared/translate";
-import type { StateTone } from "@/generated/types/core";
-import type { ImageBlockData } from "@/generated/types/toolkits";
+import type { ImageBlockData } from "@generated/types/toolkits";
 
 /**
  * A toolkit on an image: its name, the commands it gives, where its installing is, and a note on what it holds or shares.
@@ -31,11 +31,7 @@ const emit = defineEmits<{
 
 // ----------[ Computed ]----------
 
-const mark = computed(() => {
-    if (props.isAdded) return { label: translate("toolkits.frontend.image.added"), tone: "busy" as const };
-
-    return props.block.mark;
-});
+const mark = computed(() => blockMarkOf(props.block, props.isAdded));
 
 const isDragged = computed(() => {
     const item = toolkitDrag.drag.value?.item;
@@ -83,7 +79,7 @@ function moveByKey(event: KeyboardEvent): void {
             :data-toolkit-grip="block.key"
             @keydown="moveByKey"
         />
-        <ToolkitBlockDetails :block="block" :mark="mark" :is-added="isAdded" />
+        <ToolkitBlockDetails :block="block" :is-added="isAdded" />
         <template v-if="block.newerVersion">
             <SecondaryButton size="small" data-toolkit-renew @click="emit('renew', block.newerVersion)">
                 {{ translate("toolkits.frontend.image.renew") }}

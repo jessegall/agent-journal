@@ -20,11 +20,11 @@ function timeOf(line: LogLineData): string {
 </script>
 
 <template>
-    <div class="py-2">
+    <div class="bg-inherit py-2">
         <template v-for="(line, index) in serviceLog.lines" :key="index">
-            <div class="flex w-max min-w-full">
+            <div class="flex w-max min-w-full bg-inherit">
                 <span
-                    class="sticky left-0 w-[5.5rem] flex-none bg-term pr-2.5 pl-3.5 text-term-dim tabular-nums"
+                    class="sticky left-0 w-[5.5rem] flex-none bg-inherit pr-2.5 pl-3.5 text-term-dim tabular-nums"
                     data-log-line-time
                 >
                     {{ timeOf(line) }}

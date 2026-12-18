@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { useHostedActions } from "@/composables/usePageActions";
+import { useHostedActions } from "@shared/usePageActions";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
 import DangerButton from "@components/button/DangerButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";

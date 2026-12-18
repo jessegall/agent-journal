@@ -6,7 +6,7 @@ import CreationDialog from "@components/dialog/CreationDialog.vue";
 import Icon from "@components/icon/Icon.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import DangerButton from "@components/button/DangerButton.vue";
-import { providePageActions, type ChosenAction } from "@/composables/usePageActions";
+import { providePageActions, type ChosenAction } from "@shared/usePageActions";
 import type { DialogDraftData, PageActionData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 

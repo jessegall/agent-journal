@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import CommandChips from "@components/display/CommandChips.vue";
-import type { ImageCommandData } from "@/generated/types/toolkits";
+import type { ImageCommandData } from "@generated/types/toolkits";
 
 /**
  * The commands of a toolkit as chips: one that was left out is struck through, and one another toolkit gives too stands

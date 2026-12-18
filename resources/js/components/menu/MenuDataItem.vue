@@ -7,7 +7,7 @@ import MenuDataSubmenu from "@components/menu/MenuDataSubmenu.vue";
 import MenuItemSub from "@components/menu/MenuItemSub.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import KeyboardKey from "@components/text/KeyboardKey.vue";
-import { linkOf } from "@/composables/usePageActions";
+import { linkOf } from "@shared/usePageActions";
 import { chosenStateOf } from "@shared/menuActions";
 import type { MenuItemData, PageMenuActionData } from "@/generated/types/core";
 

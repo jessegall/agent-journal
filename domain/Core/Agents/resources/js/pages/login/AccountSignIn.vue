@@ -1,9 +1,7 @@
 <script setup lang="ts">
+import WaitingState from "@components/feedback/WaitingState.vue";
 import { watch } from "vue";
-import { useAppearance } from "@/composables/useAppearance";
-import OutcomeText from "@components/feedback/OutcomeText.vue";
-import Spinner from "@components/feedback/Spinner.vue";
-import CenteredState from "@components/layout/CenteredState.vue";
+import { useAppearance } from "@shared/useAppearance";
 import OutcomeNotice from "../../components/feedback/OutcomeNotice.vue";
 import type { AccountSignInPage } from "@generated/types/agents";
 
@@ -39,10 +37,7 @@ function openSignInPage(address: string | null | undefined): void {
             </OutcomeNotice>
         </template>
         <template v-else>
-            <CenteredState class="text-center" role="status" data-opening>
-                <Spinner size="lg" class="text-brand" />
-                <OutcomeText>{{ openingText }}</OutcomeText>
-            </CenteredState>
+            <WaitingState :text="openingText" data-opening />
         </template>
     </main>
 </template>

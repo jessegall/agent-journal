@@ -2,7 +2,7 @@
 import IconButton from "@components/button/IconButton.vue";
 import CommandChips from "@components/display/CommandChips.vue";
 import { translate } from "@shared/translate";
-import type { ToolkitPickData } from "@/generated/types/toolkits";
+import type { ToolkitPickData } from "@generated/types/toolkits";
 
 /**
  * A tool or toolkit in the toolkit: its name, New when it was made in this dialog, its commands, and Take out.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import RecordReader from "@components/reader/RecordReader.vue";
 import AddToImage from "../image/AddToImage.vue";
-import type { ToolkitEntryShowPage } from "@/generated/types/toolkits";
+import type { ToolkitEntryShowPage } from "@generated/types/toolkits";
 
 /**
  * A toolkit, a tool or an install step beside the list, with the way to put a toolkit on an image.

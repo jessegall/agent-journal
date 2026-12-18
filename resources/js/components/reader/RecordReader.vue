@@ -6,7 +6,7 @@ import RecordContent from "@components/reader/RecordContent.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import { hasFactsIn } from "@components/reader/readerFacts";
 import type { RecordReaderData } from "@/generated/types/core";
-import { provideActionScope } from "@/composables/usePageActions";
+import { provideActionScope } from "@shared/usePageActions";
 
 /**
  * One record as its page sends it: the header with its actions and Close, then its content in a main column and a

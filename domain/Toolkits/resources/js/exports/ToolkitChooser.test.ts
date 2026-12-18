@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { useImageStack } from "./useImageStack";
-import type { AddableToolkitsData, ImageBlockData, ToolkitEntryListItemData } from "@/generated/types/toolkits";
+import type { AddableToolkitsData, ImageBlockData, ToolkitEntryListItemData } from "@generated/types/toolkits";
 
 const { hosted } = await import("@shared/testing/pageActionHost");
 const { default: ToolkitChooser } = await import("./ToolkitChooser.vue");
@@ -66,7 +66,9 @@ describe("ToolkitChooser", () => {
         await view.findAll('[role="radio"]')[1].trigger("click");
         await nextTick();
 
-        expect(view.findAll("[data-toolkit-card]").map((card) => card.attributes("data-toolkit-card"))).toEqual(["data"]);
+        expect(view.findAll("[data-toolkit-card]").map((card) => card.attributes("data-toolkit-card"))).toEqual([
+            "data",
+        ]);
     });
 
     it("finds a toolkit by a command it gives", async () => {

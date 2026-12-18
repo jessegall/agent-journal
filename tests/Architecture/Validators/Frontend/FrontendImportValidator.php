@@ -72,6 +72,11 @@ final readonly class FrontendImportValidator extends CodeValidator
      */
     private const string ROUTES = 'routes';
 
+    /**
+     * The generated types of core, which every domain builds on.
+     */
+    private const string CORE = 'core';
+
     // ----------[ Rule ]----------
 
     /**
@@ -87,7 +92,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'frontend-imports-layout:2:'.hash('sha1', FrontendLayout::IMPORT);
+        return 'frontend-imports-layout:3:'.hash('sha1', FrontendLayout::IMPORT);
     }
 
     /**
@@ -556,7 +561,7 @@ final readonly class FrontendImportValidator extends CodeValidator
         return match (true) {
             str_starts_with($specifier, '.') => self::leavesFolder($owner, $file, $specifier, $owners),
             $first === '@domain' => $isLocalOrExported ? null : "another domain's files (@domain/{$second})",
-            $first === '@generated' => $second === self::ROUTES || $third === $owner
+            $first === '@generated' => $second === self::ROUTES || in_array($third, [$owner, self::CORE], true)
                 ? null
                 : "another owner's generated {$second}",
             in_array($first, self::SHARED, true) => in_array('..', $pieces, true)

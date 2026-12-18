@@ -16,7 +16,7 @@ import type {
     ListResultsData,
     PageActionData,
 } from "@/generated/types/core";
-import { offerPageDialogs, provideActionScope } from "@/composables/usePageActions";
+import { offerPageDialogs, provideActionScope } from "@shared/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { usePageVisit } from "@shared/usePageVisit";
 import Tabs from "@components/tabs/Tabs.vue";

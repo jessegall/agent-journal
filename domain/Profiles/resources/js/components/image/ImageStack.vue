@@ -2,11 +2,11 @@
 import { computed } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import ImageDropSlot from "./ImageDropSlot.vue";
-import ToolkitBlock from "../../../../../Toolkits/resources/js/exports/ToolkitBlock.vue";
-import { draggedOn, toolkitDrag } from "../../../../../Toolkits/resources/js/exports/toolkitDrag";
-import { useImageStack } from "../../../../../Toolkits/resources/js/exports/useImageStack";
+import ToolkitBlock from "@domain/toolkits/exports/ToolkitBlock.vue";
+import { draggedOn, toolkitDrag } from "@domain/toolkits/exports/toolkitDrag";
+import { useImageStack } from "@domain/toolkits/exports/useImageStack";
 import { translate } from "@shared/translate";
-import type { ImageBlockData } from "../../../../../Toolkits/resources/js/exports/types";
+import type { ImageBlockData } from "@domain/toolkits/exports/types";
 
 /**
  * The toolkits on an image with how many commands they give: the place for a new one on top, the toolkits from the top

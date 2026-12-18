@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useHostedActions } from "@/composables/usePageActions";
+import { useHostedActions } from "@shared/usePageActions";
 import SelectSetting from "@components/form/SelectSetting.vue";
 import type { ReaderSettingData } from "@/generated/types/core";
 

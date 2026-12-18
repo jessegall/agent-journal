@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provideActionScope } from "@/composables/usePageActions";
+import { provideActionScope } from "@shared/usePageActions";
 import type { CreationFormData } from "@/generated/types/core";
 
 /**

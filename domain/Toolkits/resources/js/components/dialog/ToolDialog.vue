@@ -6,7 +6,7 @@ import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import { translate } from "@shared/translate";
 import ToolForm from "../tool/ToolForm.vue";
 import { emptyTool, reviewOf, toolValues, type ToolDraft } from "../../composables/toolDraft";
-import type { ToolEditorData } from "@/generated/types/toolkits";
+import type { ToolEditorData } from "@generated/types/toolkits";
 
 /**
  * A new tool on its own: its form, the line that says what it gives or what to do first, Cancel and Create. The tool

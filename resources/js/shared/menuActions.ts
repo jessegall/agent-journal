@@ -13,7 +13,7 @@ import type {
     StoredChoiceMenuActionData,
     TextEditMenuActionData,
 } from "@/generated/types/core";
-import { chooseAppearance, isAppearanceChosen, type Appearance } from "@/composables/useAppearance";
+import { chooseAppearance, isAppearanceChosen, type Appearance } from "./useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { editText } from "@shared/textEdits";
 import { chooseStored } from "@shared/useStoredChoice";

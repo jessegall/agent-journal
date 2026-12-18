@@ -3,7 +3,7 @@ import { router } from "@inertiajs/vue3";
 import NameBlock from "@components/text/NameBlock.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
-import { useAppearance } from "@/composables/useAppearance";
+import { useAppearance } from "@shared/useAppearance";
 import { useViewer } from "@/composables/useViewer";
 import { useAppContext } from "@/framework/appContext";
 import type { MenuItemData, ShellData } from "@/generated/types/all";

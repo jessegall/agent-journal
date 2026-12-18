@@ -2,7 +2,7 @@
 import PageActionButton from "@components/button/PageActionButton.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingItem from "@components/display/SettingItem.vue";
-import { provideActionScope } from "@/composables/usePageActions";
+import { provideActionScope } from "@shared/usePageActions";
 import type { DangerSectionData } from "@/generated/types/core";
 
 /**

@@ -4,7 +4,7 @@ import DangerButton from "@components/button/DangerButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import { useHostedActions } from "@/composables/usePageActions";
+import { useHostedActions } from "@shared/usePageActions";
 import type { PageActionData } from "@/generated/types/core";
 
 /**

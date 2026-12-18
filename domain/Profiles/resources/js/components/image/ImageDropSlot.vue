@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import { draggedOn } from "../../../../../Toolkits/resources/js/exports/toolkitDrag";
+import { draggedOn } from "@domain/toolkits/exports/toolkitDrag";
 import { translate } from "@shared/translate";
 
 /**

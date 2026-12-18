@@ -7,7 +7,7 @@ import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import { translate } from "@shared/translate";
 import { useImageStack, useLastImage } from "../../exports/useImageStack";
-import type { ImageBlockData, ImageChoiceData } from "@/generated/types/toolkits";
+import type { ImageBlockData, ImageChoiceData } from "@generated/types/toolkits";
 
 /**
  * Puts the open toolkit on an image, not saved yet, and opens that image: the one a user came from, or else one they

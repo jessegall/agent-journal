@@ -4,18 +4,18 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import ReaderColumns from "@components/layout/ReaderColumns.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
-import AddToolkitDialog from "../../../../../Toolkits/resources/js/exports/AddToolkitDialog.vue";
+import AddToolkitDialog from "@domain/toolkits/exports/AddToolkitDialog.vue";
 import ImageChangeBar from "./ImageChangeBar.vue";
 import ImageProgress from "./ImageProgress.vue";
 import ImageSaves from "./ImageSaves.vue";
 import ImageBase from "./ImageBase.vue";
 import ImageStack from "./ImageStack.vue";
-import ToolkitChooser from "../../../../../Toolkits/resources/js/exports/ToolkitChooser.vue";
-import ToolkitDragGhost from "../../../../../Toolkits/resources/js/exports/ToolkitDragGhost.vue";
-import { pinOf, useImageStack } from "../../../../../Toolkits/resources/js/exports/useImageStack";
+import ToolkitChooser from "@domain/toolkits/exports/ToolkitChooser.vue";
+import ToolkitDragGhost from "@domain/toolkits/exports/ToolkitDragGhost.vue";
+import { pinOf, useImageStack } from "@domain/toolkits/exports/useImageStack";
 import { translate } from "@shared/translate";
-import type { ImageData, ImageDraftData, ImageSaveData } from "@/generated/types/profiles";
-import type { AddableToolkitsData } from "../../../../../Toolkits/resources/js/exports/types";
+import type { ImageData, ImageDraftData, ImageSaveData } from "@generated/types/profiles";
+import type { AddableToolkitsData } from "@domain/toolkits/exports/types";
 
 /**
  * The image of one profile in two halves: its toolkits on the base with how far its build is and every Save, and the

@@ -5,7 +5,7 @@ import type { MenuPageActions } from "@shared/menuActions";
 
 /** A part of the page that holds forms, and opens itself a dialog that no form of it answers. */
 export type ActionScope = {
-    forms: () => CreationFormData[];
+    formOf: (action: PageActionData) => CreationFormData | null;
     openOther: (action: PageActionData) => void;
 };
 
@@ -43,8 +43,13 @@ function isAddressOfOpenPage(href: string): boolean {
     return new URL(href, origin).pathname === new URL(usePage().url, origin).pathname;
 }
 
+/** The form among the given ones that the action opens; none when none of them is its dialog. */
+function formAmong(forms: Iterable<CreationFormData>, action: PageActionData): CreationFormData | null {
+    return [...forms].find((form) => form.dialog === action.dialog) ?? null;
+}
+
 const NO_SCOPE: ActionScope = {
-    forms: () => [],
+    formOf: () => null,
     openOther: (action) => {
         throw new DialogOpenerMissing(action.dialog);
     },
@@ -84,10 +89,9 @@ export function usePageActions() {
         });
     }
 
-    /** Runs the action with the form of its dialog among the scope's forms, or asks to confirm it first. */
+    /** Runs the action with the form the scope has for it, or asks to confirm it first. */
     function chooseWithForms(action: PageActionData, scope: ActionScope): void {
-        const form = scope.forms().find((candidate) => candidate.dialog === action.dialog) ?? null;
-        const chosen = { action, form, scope };
+        const chosen = { action, form: scope.formOf(action), scope };
 
         if (action.confirm === null) run(chosen);
         else pending.value = chosen;
@@ -156,7 +160,7 @@ export function provideActionScope(scope: {
     const outer = inject(actionScopeKey, NO_SCOPE);
 
     provide(actionScopeKey, {
-        forms: () => [...scope.forms(), ...outer.forms()],
+        formOf: (action) => formAmong(scope.forms(), action) ?? outer.formOf(action),
         openOther: scope.openOther ?? outer.openOther,
     });
 }
@@ -199,6 +203,9 @@ export function useHostedPageActions(): MenuPageActions {
 
     return {
         choose: (action, forms) =>
-            actions.chooseWithForms(action, { forms: () => [...forms], openOther: actions.openPageDialog }),
+            actions.chooseWithForms(action, {
+                formOf: (wanted) => formAmong(forms, wanted),
+                openOther: actions.openPageDialog,
+            }),
     };
 }

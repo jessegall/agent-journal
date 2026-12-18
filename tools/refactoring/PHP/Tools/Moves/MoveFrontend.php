@@ -18,7 +18,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 /**
  * Moves Vue and TypeScript files, each with its test beside it, and rewrites every import that names them, in the
  * project's frontend: through an alias of vite.config.ts where the new folder has one, else as a relative path. Given
- * as `old/path.vue:new/path.vue` pairs from the project's root.
+ * as `old/path.vue:new/path.vue` pairs from the project's root. An import of a domain's file that goes through the shell
+ * or climbs out of its domain goes through the alias of what it names, also when nothing moves.
  */
 final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 {
@@ -42,6 +43,11 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      * The extension a TypeScript import leaves out, such as @/echo for resources/js/echo.ts.
      */
     private const string SCRIPT_EXTENSION = '.ts';
+
+    /**
+     * The alias of the shell, which holds every frontend file of core.
+     */
+    private const string SHELL = '@';
 
     // ----------[ Steps ]----------
 
@@ -245,7 +251,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         $isMovedTarget = isset($moves[$target]);
         $isRelativeFromMovedFile = $destination !== $file && str_starts_with($specifier, '.');
 
-        if (! $isMovedTarget && ! $isRelativeFromMovedFile) {
+        $isPastItsAlias = self::leavesItsDomain($specifier, $file, $named) && self::aliasOf($target, $aliases) !== self::SHELL;
+
+        if (! $isMovedTarget && ! $isRelativeFromMovedFile && ! $isPastItsAlias) {
             return $specifier;
         }
 
@@ -298,13 +306,38 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
             return $relative;
         }
 
-        foreach ($aliases as $alias => $folder) {
-            if (str_starts_with($target, $folder.'/')) {
-                return $alias.substr($target, strlen($folder));
-            }
+        $alias = self::aliasOf($target, $aliases);
+        if ($alias === null) {
+            return $relative;
+        }
+        return $alias.substr($target, strlen($aliases[$alias]));
+    }
+
+    /**
+     * The longest alias whose folder holds the target; none when no alias does.
+     *
+     * @param  string  $target
+     * @param  array<string, string>  $aliases
+     * @return string|null
+     */
+    private static function aliasOf(string $target, array $aliases): string|null
+    {
+        return array_find_key($aliases, static fn (string $folder): bool => str_starts_with($target, "{$folder}/"));
+    }
+
+    /**
+     * Whether a domain's file names the target through the shell, or by a relative path out of its own domain.
+     */
+    private static function leavesItsDomain(string $specifier, string $file, string $target): bool
+    {
+        $domain = strstr($file, '/resources/js/', true);
+
+        if ($domain === false || ! str_starts_with($file, 'domain/')) {
+            return false;
         }
 
-        return $relative;
+        return str_starts_with($specifier, self::SHELL.'/')
+            || (str_starts_with($specifier, '.') && ! str_starts_with($target, "{$domain}/"));
     }
 
     /**
@@ -433,6 +466,21 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
                 $this->assertStringContainsString('from "./shared/echo"', $app);
                 $this->assertStringContainsString('vi.mock("./shared/echo"', $app);
+            }
+
+            public function test_a_file_of_a_domain_names_the_shell_and_another_domain_through_their_aliases(): void
+            {
+                $panel = 'domain/Shelves/resources/js/pages/Panel.vue';
+
+                $this->write('vite.config.ts', "alias: {\n    '@shared': 'resources/js/shared',\n    '@domain/boxes': 'domain/Boxes/resources/js',\n},\n");
+                $this->write('resources/js/echo.ts', "export const echo = 1;\n");
+                $this->write('domain/Boxes/resources/js/exports/Box.vue', "<template><div /></template>\n");
+                $this->write($panel, "import { echo } from \"@/shared/echo\";\nimport Box from \"../../../../Boxes/resources/js/exports/Box.vue\";\n");
+
+                $code = $this->move(self::OLD.':'.self::NEW)["{$this->tree}/{$panel}"]->committedCode();
+
+                $this->assertStringContainsString('"@shared/echo"', $code);
+                $this->assertStringContainsString('"@domain/boxes/exports/Box.vue"', $code);
             }
 
             public function test_nothing_is_written(): void

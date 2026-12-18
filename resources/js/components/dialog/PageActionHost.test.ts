@@ -23,7 +23,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: PageActionHost } = await import("./PageActionHost.vue");
 const { default: PageActionButton } = await import("@components/button/PageActionButton.vue");
-const { provideActionScope } = await import("@/composables/usePageActions");
+const { provideActionScope } = await import("@shared/usePageActions");
 
 const action: PageActionData = {
     label: "Delete",

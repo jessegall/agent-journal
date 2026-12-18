@@ -1,6 +1,6 @@
-import { createDragSession } from "@/composables/dragSession";
+import { createDragSession } from "@shared/dragSession";
 import type { DeepReadonly } from "vue";
-import type { ImageBlockData } from "@/generated/types/toolkits";
+import type { ImageBlockData } from "@generated/types/toolkits";
 
 /** A toolkit that is dragged, from the list or off an image. */
 export type ToolkitDrag = {

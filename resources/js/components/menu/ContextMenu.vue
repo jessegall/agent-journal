@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from
 import Sheet from "@components/dialog/Sheet.vue";
 import ContextMenuContent from "@components/menu/ContextMenuContent.vue";
 import Menu from "@components/menu/Menu.vue";
-import { useHostedPageActions } from "@/composables/usePageActions";
+import { useHostedPageActions } from "@shared/usePageActions";
 import { PHONE_WIDTH } from "@/composables/useSidebar";
 import type { MenuItemData, ShellData } from "@/generated/types/core";
 import { listenForLongPress, type LongPress } from "@shared/longPress";

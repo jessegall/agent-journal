@@ -1,5 +1,5 @@
 import { translate } from "@shared/translate";
-import type { InstallStepChoiceData, ToolEditorData } from "@/generated/types/toolkits";
+import type { InstallStepChoiceData, ToolEditorData } from "@generated/types/toolkits";
 
 /** One command of a new tool: the name agents type, and the program of its install step it runs. */
 export type ToolCommand = {

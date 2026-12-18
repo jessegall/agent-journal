@@ -6,7 +6,7 @@ import Icon from "@components/icon/Icon.vue";
 import { toolkitDrag } from "../../exports/toolkitDrag";
 import { useImageStack } from "../../exports/useImageStack";
 import { translate } from "@shared/translate";
-import type { ToolkitEntryListItemData } from "@/generated/types/toolkits";
+import type { ToolkitEntryListItemData } from "@generated/types/toolkits";
 
 /**
  * A toolkit beside the open image as a card: its grip in the corner and, in one column beside it, its name, what it is,

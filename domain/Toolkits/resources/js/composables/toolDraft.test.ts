@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyTool, reviewOf, toolValues, withStep } from "./toolDraft";
-import type { ToolEditorData } from "@/generated/types/toolkits";
+import type { ToolEditorData } from "@generated/types/toolkits";
 
 const editor: ToolEditorData = {
     steps: [{ key: "media-tools", name: "Media tools", programs: ["ffmpeg", "ffprobe"], source: "Imported" }],

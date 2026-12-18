@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ActionCard from "@components/list/ActionCard.vue";
-import { useHostedActions } from "@/composables/usePageActions";
+import { useHostedActions } from "@shared/usePageActions";
 import type { WayData } from "@/generated/types/core";
 
 /**

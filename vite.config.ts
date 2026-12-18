@@ -46,6 +46,7 @@ export default defineConfig({
             '@components': fileURLToPath(new URL('resources/js/components', import.meta.url)),
             '@layouts': fileURLToPath(new URL('resources/js/layouts', import.meta.url)),
             '@shared': fileURLToPath(new URL('resources/js/shared', import.meta.url)),
+            '@domain/toolkits': fileURLToPath(new URL('domain/Toolkits/resources/js', import.meta.url)),
             '@generated/texts': fileURLToPath(new URL('resources/js/generated/texts.ts', import.meta.url)),
             '@generated/types': fileURLToPath(new URL('resources/js/generated/types', import.meta.url)),
             '@generated/routes': fileURLToPath(new URL('resources/js/routes', import.meta.url)),

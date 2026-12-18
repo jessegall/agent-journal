@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ImageRepair from "./ImageRepair.vue";
 import ImageSteps from "./ImageSteps.vue";
-import type { ImageData } from "@/generated/types/profiles";
+import type { ImageData } from "@generated/types/profiles";
 
 /**
  * Where the build of a saved image is, above it: what it means for new agents while it builds or after a toolkit could

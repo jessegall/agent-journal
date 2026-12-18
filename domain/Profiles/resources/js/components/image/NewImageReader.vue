@@ -7,15 +7,15 @@ import Select from "@components/form/Select.vue";
 import ReaderColumns from "@components/layout/ReaderColumns.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import { translate } from "@shared/translate";
-import AddToolkitDialog from "../../../../../Toolkits/resources/js/exports/AddToolkitDialog.vue";
+import AddToolkitDialog from "@domain/toolkits/exports/AddToolkitDialog.vue";
 import ImageBase from "./ImageBase.vue";
 import NewImageBar from "./NewImageBar.vue";
 import ImageStack from "./ImageStack.vue";
-import ToolkitChooser from "../../../../../Toolkits/resources/js/exports/ToolkitChooser.vue";
-import ToolkitDragGhost from "../../../../../Toolkits/resources/js/exports/ToolkitDragGhost.vue";
-import { useImageStack } from "../../../../../Toolkits/resources/js/exports/useImageStack";
-import type { NewImageData } from "@/generated/types/profiles";
-import type { AddableToolkitsData } from "../../../../../Toolkits/resources/js/exports/types";
+import ToolkitChooser from "@domain/toolkits/exports/ToolkitChooser.vue";
+import ToolkitDragGhost from "@domain/toolkits/exports/ToolkitDragGhost.vue";
+import { useImageStack } from "@domain/toolkits/exports/useImageStack";
+import type { NewImageData } from "@generated/types/profiles";
+import type { AddableToolkitsData } from "@domain/toolkits/exports/types";
 
 /**
  * A new image in two halves: the profile it is for above an empty drop area, and the toolkits to choose from beside it. Create opens

@@ -1,5 +1,5 @@
 import { computed, readonly, ref, shallowReactive } from "vue";
-import type { ImageBlockData } from "@/generated/types/toolkits";
+import type { ImageBlockData } from "@generated/types/toolkits";
 
 /** The toolkits an image was saved with, and those on it since, from the top down. */
 class Stack {

@@ -10,7 +10,7 @@ import Select from "@components/form/Select.vue";
 import ToolCommandRow from "./ToolCommandRow.vue";
 import { reviewOf, unusedPrograms, withStep, type ToolDraft } from "../../composables/toolDraft";
 import { translate } from "@shared/translate";
-import type { ToolEditorData } from "@/generated/types/toolkits";
+import type { ToolEditorData } from "@generated/types/toolkits";
 
 /**
  * The fields of a new tool: its name, the install step that puts it on an image, the commands agents type with the

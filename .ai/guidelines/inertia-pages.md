@@ -9,7 +9,7 @@ node_modules, and this project's rule for pages.
 - A page changes data through its actions: the server sends each action as a `PageActionData` (a visit, a dialog or
   a command posted to `ReaderActionAddress`), and the page's one `PageActionHost`
   (`resources/js/components/dialog/PageActionHost.vue`) runs it, with `usePageActions()` from
-  `@/composables/usePageActions`; a form of its own posts with `<Form>` or `useForm`. The controller answers with a
+  `@shared/usePageActions`; a form of its own posts with `<Form>` or `useForm`. The controller answers with a
   redirect back through `App\Http\Responses\PageActionResponder` (`back()`, `backWithNotice()`, `afterDelete()`,
   `redirectWithNotice()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
 - Declare on-demand data belonging to one page as an `OptionalProp|T` property on that page object, with

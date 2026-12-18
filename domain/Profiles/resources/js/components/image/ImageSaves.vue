@@ -4,7 +4,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import { dateTime } from "@shared/format";
 import { translate } from "@shared/translate";
-import type { ImageSaveData } from "@/generated/types/profiles";
+import type { ImageSaveData } from "@generated/types/profiles";
 
 /**
  * Every Save of an image, newest first: the toolkits it held, when and by whom.

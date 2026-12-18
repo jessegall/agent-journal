@@ -3,7 +3,7 @@ import SetupColumn from "@components/layout/SetupColumn.vue";
 import SetupStepBody from "@components/layout/SetupStepBody.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import GhostButton from "@components/button/GhostButton.vue";
-import { useAppearance } from "@/composables/useAppearance";
+import { useAppearance } from "@shared/useAppearance";
 import type { SetupHeaderData, SetupOptionData, SetupStepLayoutData } from "@generated/types/core";
 import { provideSetupSubmission } from "@shared/setupSubmission";
 

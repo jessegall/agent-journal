@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
 import type { IconName } from "@components/icon/Icon.vue";
-import { useHostedActions } from "@/composables/usePageActions";
+import { useHostedActions } from "@shared/usePageActions";
 import type { PageActionData } from "@/generated/types/core";
 
 /**

@@ -2,7 +2,7 @@
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
-import type { ToolkitPickData } from "@/generated/types/toolkits";
+import type { ToolkitPickData } from "@generated/types/toolkits";
 
 /**
  * A tool or toolkit that can go in the toolkit, with where it comes from; choosing it puts it in.

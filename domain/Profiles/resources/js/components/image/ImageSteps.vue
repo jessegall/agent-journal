@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ImageStepsData } from "@/generated/types/profiles";
+import type { ImageStepsData } from "@generated/types/profiles";
 
 /**
  * How far the build of an image is: a bar per step, the one at hand pulsing, and which step it is.

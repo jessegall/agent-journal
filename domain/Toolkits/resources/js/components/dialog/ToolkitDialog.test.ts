@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from "@/generated/types/toolkits";
+import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from "@generated/types/toolkits";
 
 type ReloadOptions = { only: string[]; data: Record<string, unknown>; onSuccess?: () => void };
 
@@ -22,7 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { errors: {} } }),
 }));
 
-vi.mock("@/composables/usePageActions", () => ({
+vi.mock("@shared/usePageActions", () => ({
     useHostedActions: () => ({ linkOf: () => undefined, choose: () => undefined }),
 }));
 
