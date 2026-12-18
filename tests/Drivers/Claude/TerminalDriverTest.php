@@ -12,11 +12,9 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\RunningDriver;
-use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DeliveryMethod;
-use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\PromptDelivery;
@@ -62,7 +60,6 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertCount(1, $launcher->starts);
         $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
-        $this->assertSame([DriverExitReason::Stopped], $events->exits);
         $this->assertSame(self::SESSION, $run->sessionId());
     }
 
@@ -124,9 +121,6 @@ final class TerminalDriverTest extends EngineTestCase
             {
                 return HookResponse::neutral();
             }
-
-            #[Override]
-            public function ended(DriverExit $exit): void {}
         };
 
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);

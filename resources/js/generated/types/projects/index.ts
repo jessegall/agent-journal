@@ -119,9 +119,6 @@ export type CreateStorageOperation = {
 readonly type: StorageOperationType,
 readonly reservedBytes: number,
 };
-export type CreateSubagentCheckoutData = {
-readonly mode: DispatchMode,
-};
 export type DeleteProjectData = {
 readonly agreedDigest: string | null,
 };
@@ -641,6 +638,9 @@ readonly neededBytes: number,
 };
 export type SetupProjectData = {
 readonly projectId: string,
+};
+export type StartSubagentCheckoutData = {
+readonly mode: DispatchMode,
 };
 export type StorageContentsData = {
 readonly entries: StorageEntryData[],

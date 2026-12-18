@@ -20,7 +20,7 @@ defineOptions({
 </script>
 
 <template>
-    <ChatRecordsPanel :panel="panel" :items="items?.agents" />
+    <ChatRecordsPanel :panel="panel" :items="items?.items" />
     <template v-if="items">
         <ListPager v-bind="items.pager" :only="['items']" preserve-state />
     </template>

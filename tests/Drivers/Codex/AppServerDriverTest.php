@@ -10,7 +10,6 @@ use App\Drivers\Codex\ExecDriver;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
@@ -62,7 +61,6 @@ final class AppServerDriverTest extends EngineTestCase
         ], $events->turnEnds);
 
         $this->assertSame([14021, 14039], $events->tokens);
-        $this->assertSame([DriverExitReason::Stopped], $events->exits);
     }
 
     public function test_a_resumed_thread_returns_from_its_history(): void

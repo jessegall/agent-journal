@@ -11,10 +11,8 @@ use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Contracts\TerminalConnection;
-use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
@@ -104,8 +102,6 @@ abstract class InteractiveRun implements RunningDriver
         $this->hasEnded = true;
 
         $this->closeTerminal();
-
-        $this->events->ended(new DriverExit(DriverExitReason::Stopped));
     }
 
     /**

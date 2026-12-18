@@ -9,7 +9,6 @@ use App\Drivers\Claude\Model;
 use App\Drivers\Claude\PrintDriver;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
@@ -42,7 +41,6 @@ final class PrintDriverTest extends EngineTestCase
 
         $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
-        $this->assertSame([DriverExitReason::Stopped], $events->exits);
         $this->assertSame(self::SESSION, $run->sessionId());
     }
 

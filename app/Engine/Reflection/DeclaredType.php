@@ -65,6 +65,7 @@ final readonly class DeclaredType
     /**
      * The name of a type that names one class or one of PHP's own types; none for a union or an intersection.
      *
+     * @param  ReflectionType  $type
      * @return Option<string>
      */
     private static function nameOf(ReflectionType $type): Option

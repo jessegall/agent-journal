@@ -19,7 +19,7 @@ use Override;
  * @implements PageResolver<list<ListPageItemData>>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class ChatQuestionsResolver implements PageResolver
+final readonly class ChatQuestionItemsDataResolver implements PageResolver
 {
     public function __construct(private InboxRequest $inbox) {}
 

@@ -7,9 +7,7 @@ namespace App\Drivers;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\RunningDriver;
-use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
-use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -44,7 +42,7 @@ abstract class JsonLinesRun implements RunningDriver
 
         $this->connection->close();
 
-        $this->end(DriverExitReason::Stopped);
+        $this->hasEnded = true;
     }
 
     /**
@@ -57,7 +55,7 @@ abstract class JsonLinesRun implements RunningDriver
         $line = $this->connection->readLine();
 
         if ($line->isEmpty()) {
-            $this->end(DriverExitReason::Finished);
+            $this->hasEnded = true;
 
             return None::create();
         }
@@ -95,19 +93,5 @@ abstract class JsonLinesRun implements RunningDriver
     final protected function deliver(DriverOutputType $type, Option $text = new None()): void
     {
         $this->events->output(new DriverOutput($type, $text));
-    }
-
-    /**
-     * Reports the run's end once, with its reason.
-     */
-    private function end(DriverExitReason $reason): void
-    {
-        if ($this->hasEnded) {
-            return;
-        }
-
-        $this->hasEnded = true;
-
-        $this->events->ended(new DriverExit($reason));
     }
 }

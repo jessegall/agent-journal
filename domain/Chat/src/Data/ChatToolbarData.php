@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\ProjectPlaceData;
@@ -17,13 +18,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The bar under the chat tabs for the open chat: its panels, the project its agent works in, and the chat's menu.
  */
 #[TypeScript]
-final class ChatToolbarData extends JournalData
+final class ChatToolbarData extends JournalData implements Contextual
 {
     /**
      * @param  string  $label
      * @param  list<ChildScreenTabData>  $panels
      * @param  Option<ProjectPlaceData>  $place  the project the chat's agent works in; none while it works in none
-     * @param  Option<string>  $contextMenu  the mark of the chat's own menu, such as Rename and Delete
+     * @param  string|null  $contextMenu  the mark of the chat's own menu, such as Rename and Delete
      * @param  string  $menuSubject
      */
     public function __construct(
@@ -32,7 +33,7 @@ final class ChatToolbarData extends JournalData
         public readonly array $panels,
         #[WithCastAndTransformer(OptionCast::class, ProjectPlaceData::class)]
         public readonly Option $place,
-        public readonly Option $contextMenu,
+        public readonly string|null $contextMenu,
         public readonly string $menuSubject,
     ) {}
 }

@@ -8,10 +8,8 @@ use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
-use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
@@ -26,8 +24,6 @@ use Override;
 abstract class OneShotRun implements RunningDriver
 {
     use HasSessionId;
-
-    private bool $hasEnded = false;
 
     public function __construct(
         private readonly ProgramLauncher $launcher,
@@ -64,16 +60,7 @@ abstract class OneShotRun implements RunningDriver
      * {@inheritDoc}
      */
     #[Override]
-    final public function stop(): void
-    {
-        if ($this->hasEnded) {
-            return;
-        }
-
-        $this->hasEnded = true;
-
-        $this->events->ended(new DriverExit(DriverExitReason::Stopped));
-    }
+    final public function stop(): void {}
 
     /**
      * The provider's program, such as claude.

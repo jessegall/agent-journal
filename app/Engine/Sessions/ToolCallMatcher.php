@@ -77,9 +77,7 @@ final readonly class ToolCallMatcher
      */
     private function requestsOf(string $toolName, string $driverCallId): array
     {
-        $calls = new Collection($this->callsOf($toolName, $driverCallId));
-
-        return $calls->reject->isToolFinish()->values()->all();
+        return new Collection($this->callsOf($toolName, $driverCallId))->reject->isToolFinish()->values()->all();
     }
 
     /**

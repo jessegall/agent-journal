@@ -186,11 +186,11 @@ final class ToolkitProbe extends ChildModel
     }
 
     // ----------[ Scopes ]----------
-
     /**
      * Limits the records to those with the attempt number.
      *
      * @param  Builder<self>  $query
+     * @param  int  $attemptNumber
      */
     #[Scope]
     protected function withAttemptNumber(Builder $query, int $attemptNumber): void

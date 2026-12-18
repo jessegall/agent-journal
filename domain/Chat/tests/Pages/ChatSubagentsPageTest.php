@@ -30,7 +30,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
             route('chats.subagents', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChatSubagentsPage::key())
-            ->has('items.agents', 0)
+            ->has('items.items', 0)
             ->has('items.pager'));
     }
 
@@ -44,9 +44,9 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $newest = $this->domain(AgentsApi::class)->subagents(InboxSubject::of($chatId), 1)->items()[0];
 
         $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items.agents', 2)
-            ->where('items.agents.0.label', $newest->label)
-            ->where('items.agents.0.line', __('agents.list.native_line')));
+            ->has('items.items', 2)
+            ->where('items.items.0.label', $newest->label)
+            ->where('items.items.0.line', __('agents.list.native_line')));
     }
 
     public function test_twenty_six_children_take_two_pages(): void
@@ -58,14 +58,14 @@ final class ChatSubagentsPageTest extends EngineTestCase
         }
 
         $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items.agents', 25)
+            ->has('items.items', 25)
             ->where('items.pager.lastPage', 2));
 
         $this->get(route('chats.subagents', [
             'inbox' => $chatId,
             AgentsApi::CHILDREN_PAGE => 2,
         ]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items.agents', 1));
+            ->has('items.items', 1));
     }
 
     /**

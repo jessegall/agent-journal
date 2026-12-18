@@ -303,7 +303,7 @@ readonly label: string,
 readonly isRequested: boolean,
 };
 export type ChatSubagentsData = {
-readonly agents: ListPageItemData[],
+readonly items: ListPageItemData[],
 readonly pager: ListPagePagerData,
 };
 export type ChatSubagentsPage = {
@@ -388,13 +388,14 @@ hasTopBar: boolean,
 };
 export type ChosenAccount = {
 readonly accountId: string,
+readonly program: string,
 readonly model: string,
 readonly effort: string,
 };
 export type CommandCardData = {
-readonly output: string | null,
 readonly emptyText: string,
 readonly isRunning: boolean,
+readonly output: string | null,
 readonly stop: PageActionData | null,
 readonly label: string,
 readonly title: string,
@@ -628,7 +629,7 @@ readonly isExpanded: boolean,
 type: string,
 };
 export type UndockItemData = {
-readonly version: number,
+readonly version?: number,
 readonly closer: DockItemCloser,
 };
 export type UndockItemsData = {

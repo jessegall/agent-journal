@@ -11,7 +11,6 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\ExecDriver;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
@@ -54,7 +53,6 @@ final class StreamJsonDriverTest extends EngineTestCase
         ], $events->turnEnds);
 
         $this->assertSame([19750, 19792, 0], $events->tokens);
-        $this->assertSame([DriverExitReason::Stopped], $events->exits);
     }
 
     public function test_each_prompt_is_taken_once_after_it_was_written(): void

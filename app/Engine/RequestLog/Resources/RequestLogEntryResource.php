@@ -6,7 +6,7 @@ namespace App\Engine\RequestLog\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
-use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -24,7 +24,7 @@ final class RequestLogEntryResource extends JournalResource
      * @param  string  $path
      * @param  int  $status
      * @param  int  $durationMs
-     * @param  CarbonImmutable  $createdAt
+     * @param  Carbon  $createdAt
      */
     public function __construct(
         #[Ulid]
@@ -33,6 +33,6 @@ final class RequestLogEntryResource extends JournalResource
         public readonly string $path,
         public readonly int $status,
         public readonly int $durationMs,
-        public readonly CarbonImmutable $createdAt,
+        public readonly Carbon $createdAt,
     ) {}
 }

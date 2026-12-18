@@ -9,7 +9,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
-use Domain\Chat\Http\Resolvers\DockedRecordsResolver;
+use Domain\Chat\Http\Resolvers\DockedRecordItemsDataResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -26,7 +26,7 @@ abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
      * @var list<ListPageItemData>
      */
     #[DataCollectionOf(ListPageItemData::class)]
-    #[DataResolver(DockedRecordsResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(DockedRecordItemsDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 
     /**

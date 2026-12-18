@@ -17,12 +17,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatSubagentsData extends JournalData
 {
     /**
-     * @param  list<ListPageItemData>  $agents
+     * @param  list<ListPageItemData>  $items
      * @param  ListPagePagerData  $pager
      */
     public function __construct(
         #[DataCollectionOf(ListPageItemData::class)]
-        public readonly array $agents,
+        public readonly array $items,
         public readonly ListPagePagerData $pager,
     ) {}
 }

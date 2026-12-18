@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Engine\Drivers\Contracts\DriverListener;
-use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
-use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookResponse;
 use Override;
@@ -34,11 +32,6 @@ final class EventRecorder implements DriverListener
      */
     public array $tokens = [];
 
-    /**
-     * @var list<DriverExitReason>
-     */
-    public array $exits = [];
-
     #[Override]
     public function output(DriverOutput $output): void
     {
@@ -63,11 +56,5 @@ final class EventRecorder implements DriverListener
     public function hook(): HookResponse
     {
         return HookResponse::neutral();
-    }
-
-    #[Override]
-    public function ended(DriverExit $exit): void
-    {
-        $this->exits[] = $exit->reason;
     }
 }

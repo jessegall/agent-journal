@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Drivers\Contracts\DriverListener;
-use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookResponse;
@@ -86,12 +85,6 @@ final class TurnCollector implements DriverListener
     {
         return HookResponse::neutral();
     }
-
-    /**
-     * Does nothing when the driver ends.
-     */
-    #[Override]
-    public function ended(DriverExit $exit): void {}
 
     /**
      * The agent's reply: all it wrote when it wanted to stop, the last time included, each text once; none for a

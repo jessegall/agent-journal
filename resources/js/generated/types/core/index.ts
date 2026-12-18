@@ -569,7 +569,6 @@ export type DraftingOffData = {
 readonly text: string,
 readonly link: PageLinkData,
 };
-export type DriverExitReason = 'finished' | 'stopped' | 'lost';
 export type DriverMarkData = {
 readonly label: string,
 readonly markUrl: string,
@@ -757,7 +756,7 @@ readonly depth: number,
 export type FullScreenMenuActionData = {
 type: string,
 };
-export type GalleryPageLayout<TModel> = {
+export type GalleryPageLayout<TRecord> = {
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -1007,7 +1006,7 @@ readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
 };
-export type ListPageLayout<TModel> = {
+export type ListPageLayout<TRecord> = {
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -1077,9 +1076,9 @@ export type LoginFilePresence = {
 readonly isHeld: boolean,
 };
 export type LoginFormData = {
+readonly shouldRemember: boolean,
 readonly email: string | null,
 readonly password: string | null,
-readonly shouldRemember: boolean,
 };
 export type LoginPage = {
 form?: LoginFormData,
@@ -1253,9 +1252,9 @@ type: string,
 };
 export type Mount = {
 readonly type: MountType | null,
-readonly subpath: string | null | null,
 readonly target: string,
 readonly isReadOnly: boolean,
+readonly subpath: string | null,
 readonly source: string | null,
 };
 export type MountConfigData = {

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\DockItemData;
@@ -21,12 +19,11 @@ use Override;
  *
  * @implements PageResolver<list<ListPageItemData>>
  */
-final readonly class DockedRecordsResolver implements PageResolver
+final readonly class DockedRecordItemsDataResolver implements PageResolver
 {
     public function __construct(
         private ChatRequest $chat,
         private RecordPanelRegistry $panels,
-        private RecordTypeRegistry $records,
         private DockItemCardReader $cards,
     ) {}
 
@@ -53,23 +50,12 @@ final readonly class DockedRecordsResolver implements PageResolver
     {
         $inboxId = $this->chat->recordId();
         $docked = DockItem::query()->openIn($inboxId)->inShownOrder()->get()->all();
-        $ofPage = array_filter($docked, fn (DockItem $item): bool => $this->isOfClass($item, $page::recordClass()));
+        $ofPage = array_filter(
+            $docked,
+            static fn (DockItem $item): bool => RecordReference::fromText($item->record)->isOf($page::recordClass()),
+        );
 
         return array_map(self::listItemOf(...), $this->cards->itemsOf($ofPage));
-    }
-
-    /**
-     * Whether the docked item holds a record of the class.
-     *
-     * @param  DockItem  $item
-     * @param  class-string<RootModel>  $class
-     * @return bool
-     */
-    private function isOfClass(DockItem $item, string $class): bool
-    {
-        $type = RecordReference::fromText($item->record)->type;
-
-        return $this->records->findClassOf($type)->select($class)->isDefined();
     }
 
     /**

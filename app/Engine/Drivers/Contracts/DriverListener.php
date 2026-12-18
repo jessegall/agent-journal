@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
-use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\HookResponse;
 
@@ -27,9 +26,4 @@ interface DriverListener
      * Answers a hook call of the program.
      */
     public function hook(): HookResponse;
-
-    /**
-     * Receives the end of the program.
-     */
-    public function ended(DriverExit $exit): void;
 }

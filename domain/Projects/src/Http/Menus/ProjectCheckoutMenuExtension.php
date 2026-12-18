@@ -7,7 +7,6 @@ namespace Domain\Projects\Http\Menus;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
@@ -23,8 +22,6 @@ use Override;
  */
 final readonly class ProjectCheckoutMenuExtension implements MenuExtension
 {
-    public function __construct(private RecordTypeRegistry $recordTypes) {}
-
     /**
      * {@inheritDoc}
      */
@@ -40,7 +37,8 @@ final readonly class ProjectCheckoutMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $record = RecordReference::findInText($request->subject)->filter($this->isCheckout(...));
+        $record = RecordReference::findInText($request->subject)
+            ->filter(static fn (RecordReference $record): bool => $record->isOf(ProjectCheckout::class));
 
         foreach ($record->flatMap(self::failedCheckoutOf(...))->filter(self::isOfChosenMode(...)) as $checkout) {
             $href = route('projects.checkouts.switch', $checkout->id);
@@ -50,14 +48,6 @@ final readonly class ProjectCheckoutMenuExtension implements MenuExtension
         }
 
         return $menu;
-    }
-
-    /**
-     * Whether the record is an agent's folder.
-     */
-    private function isCheckout(RecordReference $record): bool
-    {
-        return $this->recordTypes->findClassOf($record->type)->isSameAs(Option::fromText(ProjectCheckout::class));
     }
 
     /**

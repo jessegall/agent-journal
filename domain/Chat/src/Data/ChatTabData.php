@@ -65,18 +65,13 @@ final class ChatTabData extends JournalData
         bool $isLocal,
         bool $isOpen,
     ): self {
-        $href = route('chats.show', $inbox->id);
-        $closeUrl = route('chats.close', $inbox->id);
-        $moveUrl = route('chats.move', $inbox->id);
-        $count = self::unreadCountOf($inbox, $isOpen);
-
         return new self(
             $inbox->id,
             $inbox->label,
-            $href,
-            $closeUrl,
-            $moveUrl,
-            $count,
+            route('chats.show', $inbox->id),
+            route('chats.close', $inbox->id),
+            route('chats.move', $inbox->id),
+            self::unreadCountOf($inbox, $isOpen),
             $mark,
             $isWorking,
             $isOnline,

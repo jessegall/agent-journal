@@ -6,7 +6,6 @@ namespace Domain\Integrations\Http\Menus;
 
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
@@ -23,8 +22,6 @@ use Override;
  */
 final readonly class RecloneMenuExtension implements MenuExtension
 {
-    public function __construct(private RecordTypeRegistry $recordTypes) {}
-
     /**
      * {@inheritDoc}
      */
@@ -40,7 +37,8 @@ final readonly class RecloneMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $project = RecordReference::findInText($request->subject)->filter($this->isProject(...));
+        $project = RecordReference::findInText($request->subject)
+            ->filter(static fn (RecordReference $record): bool => $record->isOf(Project::class));
 
         foreach ($project->flatMap(self::failedImportOf(...)) as $import) {
             $action = PageActionData::ofCommand(__('integrations.reclone_menu.clone_again'), StartRepositoryReimportCommand::class, $import->id, [
@@ -51,14 +49,6 @@ final readonly class RecloneMenuExtension implements MenuExtension
         }
 
         return $menu;
-    }
-
-    /**
-     * Whether the record is a project.
-     */
-    private function isProject(RecordReference $record): bool
-    {
-        return $this->recordTypes->findClassOf($record->type)->isSameAs(Option::fromText(Project::class));
     }
 
     /**
