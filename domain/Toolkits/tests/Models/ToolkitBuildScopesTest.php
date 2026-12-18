@@ -6,28 +6,43 @@ namespace Domain\Toolkits\Tests\Models;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Domain\Toolkits\Tests\Support\SeedsToolkitBuilds;
+use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 
 #[Tests(ToolkitBuild::class)]
 final class ToolkitBuildScopesTest extends EngineTestCase
 {
-    use SeedsToolkitBuilds;
+    use RequestsToolkitBuilds;
 
     public function test_the_newest_build_of_each_set_of_toolkits_is_the_only_one_read(): void
     {
-        $first = str_repeat('1', 64);
-        $second = str_repeat('2', 64);
+        $this->actor();
+        $this->useDockerStandIn();
+        $this->holdBuilds();
+        $this->dispatch(new ImportToolkitCatalogueCommand());
 
-        $this->seedBuild(str_repeat('a', 64), $first);
+        $this->observeTarget('claude');
+        $this->observeTarget('codex');
+
+        $this->requestBuild(['search@1']);
 
         $this->travel(5)->minutes();
 
-        $newest = $this->seedBuild(str_repeat('b', 64), $first, str_repeat('e', 64));
-        $other = $this->seedBuild(str_repeat('c', 64), $second);
+        $this->requestBuild(['search@1'], 'codex');
+        $this->requestBuild(['python-toolkit@1']);
 
-        $ids = ToolkitBuild::query()->forSelections([$first, $second])->newestPerSelection()->pluck('id')->all();
+        $builds = $this->buildsOf(['search@1']);
+        $other = $this->buildsOf(['python-toolkit@1'])->sole();
 
-        $this->assertEqualsCanonicalizing([$newest, $other], $ids);
+        $digests = [
+            $builds->firstOrFail()->selection_digest,
+            $other->selection_digest,
+        ];
+
+        $ids = ToolkitBuild::query()->forSelections($digests)->newestPerSelection()->pluck('id')->all();
+
+        $this->assertCount(2, $builds);
+        $this->assertEqualsCanonicalizing([$builds->sortBy('created_at')->last()->id, $other->id], $ids);
     }
 }

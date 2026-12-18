@@ -43,8 +43,6 @@ use Override;
  * @property-write string|Option<string> $draft_actor_id
  * @property-read ClearableOption<string> $draft_at
  * @property-write string|Option<string>|\DateTimeInterface $draft_at
- * @property-read ClearableOption<string> $retired_at
- * @property-write string|Option<string>|\DateTimeInterface $retired_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $arrangement
@@ -56,9 +54,7 @@ use Override;
  * @property-read ToolkitChoice|null $latestChoice
  * @property-read Profile $profile
  *
- * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> forProfile(string $profileId)
- * @method static \App\Engine\Domains\ModelQuery<static> forProfiles(list<string> $profileIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByProfile()
@@ -91,7 +87,6 @@ final class ToolkitSelection extends RootModel
      * @column draft \App\Engine\Options\ClearableOption<\Domain\Toolkits\Data\ToolkitManifestData>
      * @column draft_actor_id \App\Engine\Options\ClearableOption<string>
      * @column draft_at \App\Engine\Options\ClearableOption<string>
-     * @column retired_at \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -107,7 +102,6 @@ final class ToolkitSelection extends RootModel
             'draft' => ClearableOption::asCast(ToolkitManifestData::class),
             'draft_actor_id' => ClearableOption::class,
             'draft_at' => ClearableOption::class,
-            'retired_at' => ClearableOption::class,
         ];
     }
 
@@ -177,23 +171,6 @@ final class ToolkitSelection extends RootModel
     public function arrange(ArrangeToolkitSelectionData $data): void
     {
         $this->fillFromData($data);
-
-        $this->save();
-
-        $this->raise(new ToolkitSelectionChanged($this->id, $this->version));
-    }
-
-    /**
-     * Retires the selection of a profile that is gone: it no longer keeps entries in use and loses its draft, and its
-     * choices stay readable.
-     */
-    public function retire(): void
-    {
-        $this->version++;
-        $this->retired_at = now();
-        $this->applied_keys = [];
-
-        $this->clearAll($this->draft, $this->draft_actor_id, $this->draft_at, $this->applied_digest);
 
         $this->save();
 
@@ -363,29 +340,6 @@ final class ToolkitSelection extends RootModel
     protected function forProfile(Builder $query, string $profileId): void
     {
         $query->where('profile_id', $profileId);
-    }
-
-    /**
-     * Limits the selections to those of the profiles.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $profileIds
-     */
-    #[Scope]
-    protected function forProfiles(Builder $query, array $profileIds): void
-    {
-        $query->whereIn('profile_id', $profileIds);
-    }
-
-    /**
-     * Limits the selections to those not retired.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function active(Builder $query): void
-    {
-        $query->whereNull('retired_at');
     }
 
     /**

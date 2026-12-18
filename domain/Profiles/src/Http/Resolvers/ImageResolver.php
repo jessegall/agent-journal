@@ -18,11 +18,10 @@ use Domain\Profiles\Data\ImageData;
 use Domain\Profiles\Data\ImageSaveData;
 use Domain\Profiles\Data\ImageStepsData;
 use Domain\Profiles\Enums\SelectionMode;
-use Domain\Profiles\Http\Requests\ImageRequest;
+use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Images\ProfileImageReader;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ToolkitSelection;
-use Domain\Profiles\ProfilesApi;
-use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Dto\ToolkitImage;
 use Domain\Toolkits\ToolkitsApi;
 use Override;
@@ -41,10 +40,9 @@ final readonly class ImageResolver implements PageResolver
     private const int SAVES_LIMIT = 50;
 
     public function __construct(
-        private ImageRequest $request,
+        private ProfileRequest $request,
         private ActorNameReader $names,
         private AgentSessionReader $sessions,
-        private ProfilesApi $profiles,
         private ProfileImageReader $images,
         private ToolkitsApi $toolkits,
     ) {}
@@ -56,9 +54,9 @@ final readonly class ImageResolver implements PageResolver
     public function resolve(): ImageData
     {
         $profile = $this->request->record();
-        $selection = ToolkitSelection::query()->forProfile($profile->id)->active()->option();
+        $selection = $profile->findToolkitSelection();
         $image = $this->images->imageOf($selection);
-        $agentActorIds = $this->profiles->agentActorIdsOf($profile->id);
+        $agentActorIds = $profile->agentActorIds();
         $keeping = $this->sessions->countOnImages($agentActorIds);
         $version = $selection->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0);
         $appliedVersion = $selection->map(static fn (ToolkitSelection $found): int => $found->applied_version)->getOrElse(0);
@@ -136,7 +134,7 @@ final readonly class ImageResolver implements PageResolver
     /**
      * The menu of the image: its profile, and Delete while it holds a toolkit, which saves it with none.
      */
-    private static function actionsOf(ProfileResource $profile, ToolkitImage $image, int $version): PageActionSetData
+    private static function actionsOf(Profile $profile, ToolkitImage $image, int $version): PageActionSetData
     {
         $openProfile = PageActionData::visit(__('toolkits.image.open_profile'), route('profiles.show', $profile->id));
         $actions = [$openProfile];
@@ -166,11 +164,11 @@ final readonly class ImageResolver implements PageResolver
     /**
      * The address that saves the profile's image with the values given.
      *
-     * @param  ProfileResource  $profile
+     * @param  Profile  $profile
      * @param  array<string, string|int>  $values
      * @return string
      */
-    private static function saveAddressOf(ProfileResource $profile, array $values): string
+    private static function saveAddressOf(Profile $profile, array $values): string
     {
         return ReaderActionAddress::withoutRecord(SaveToolkitSelectionCommand::class, [
             'profile' => $profile->id,

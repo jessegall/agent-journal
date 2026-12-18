@@ -6,17 +6,18 @@ namespace Domain\Profiles\Images;
 
 use App\Engine\Options\Option;
 use Domain\Profiles\Dto\NamedImage;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ToolkitSelection;
-use Domain\Profiles\ProfilesApi;
 use Domain\Toolkits\Dto\ToolkitImage;
 use Domain\Toolkits\ToolkitsApi;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads the image of every profile a user can choose.
  */
 final readonly class ProfileImageReader
 {
-    public function __construct(private ProfilesApi $profiles, private ToolkitsApi $toolkits) {}
+    public function __construct(private ToolkitsApi $toolkits) {}
 
     /**
      * The images in the order of the profiles; a profile that never had a toolkit has only the base.
@@ -25,19 +26,53 @@ final readonly class ProfileImageReader
      */
     public function all(): array
     {
-        $profiles = $this->profiles->all();
-        $profileIds = $profiles->pluck('id')->values()->all();
-        $selections = ToolkitSelection::query()->forProfiles($profileIds)->active()->get()->load('latestChoice')->keyBy('profile_id');
-        $images = [];
+        $profiles = Profile::query()->offered()->mainAgentFirst()->get();
+
+        return $this->imagesOf($profiles);
+    }
+
+    /**
+     * The image of each of the profiles, in their order, with the selections, toolkits and builds of all of them read at
+     * once.
+     *
+     * @param  Collection<int, Profile>  $profiles
+     * @return list<NamedImage>
+     */
+    public function imagesOf(Collection $profiles): array
+    {
+        $profiles->load('toolkitSelection.latestChoice');
+
+        $pins = [];
+        $appliedDigests = [];
 
         foreach ($profiles as $profile) {
-            $selection = $selections->get($profile->id);
-            $image = $this->imageOf(Option::fromValue($selection));
+            $selection = Option::fromValue($profile->toolkitSelection);
 
-            $images[] = NamedImage::of($profile, Option::fromValue($selection)->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0), $image);
+            $pins[$profile->id] = $selection->map(self::pinsOf(...))->getOrElse([]);
+
+            foreach ($selection->flatMap(self::appliedDigestOf(...)) as $digest) {
+                $appliedDigests[$profile->id] = $digest;
+            }
         }
 
-        return $images;
+        $images = $this->toolkits->imagesOf($pins, $appliedDigests);
+
+        return $profiles
+            ->map(static fn (Profile $profile): NamedImage => self::namedImageOf($profile, $images[$profile->id]))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The image under the name of the profile, at the version of its last Save.
+     */
+    private static function namedImageOf(Profile $profile, ToolkitImage $image): NamedImage
+    {
+        $version = Option::fromValue($profile->toolkitSelection)
+            ->map(static fn (ToolkitSelection $selection): int => $selection->version)
+            ->getOrElse(0);
+
+        return NamedImage::of($profile->asResource(), $version, $image);
     }
 
     /**

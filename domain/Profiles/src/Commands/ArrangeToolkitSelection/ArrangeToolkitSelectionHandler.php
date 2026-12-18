@@ -26,7 +26,6 @@ final readonly class ArrangeToolkitSelectionHandler extends CommandHandler
     {
         $selection = ToolkitSelection::query()
             ->forProfile($command->profileId)
-            ->active()
             ->lockForUpdate()
             ->option()
             ->getOrThrow(ProfileRefused::toolkitsUnavailable());

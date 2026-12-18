@@ -10,7 +10,7 @@ use Domain\Profiles\Data\ImageDraftData;
 use Domain\Profiles\Data\SaveToolkitSelectionData;
 use Domain\Profiles\Enums\SelectionMode;
 use Domain\Profiles\Http\Requests\ImageDraftRequest;
-use Domain\Profiles\Http\Requests\ImageRequest;
+use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Images\ProfileImageReader;
 use Domain\Profiles\Models\ToolkitSelection;
 use Domain\Profiles\Support\SelectionReviewer;
@@ -25,7 +25,7 @@ use Override;
 final readonly class ImageDraftResolver implements PageResolver
 {
     public function __construct(
-        private ImageRequest $request,
+        private ProfileRequest $request,
         private ImageDraftRequest $draft,
         private SelectionReviewer $reviewer,
         private ProfileImageReader $images,
@@ -40,7 +40,7 @@ final readonly class ImageDraftResolver implements PageResolver
     {
         $profile = $this->request->record();
         $pins = $this->draft->chosen();
-        $found = ToolkitSelection::query()->forProfile($profile->id)->active()->option();
+        $found = $profile->findToolkitSelection();
         $saved = $this->images->imageOf($found);
         $image = $this->toolkits->imageOf($pins);
         $base = $this->toolkits->baseCommands();
@@ -68,7 +68,7 @@ final readonly class ImageDraftResolver implements PageResolver
         ]);
 
         try {
-            $preview = $this->reviewer->review($profile, $save)->fingerprint;
+            $preview = $this->reviewer->review($profile->asResource(), $save)->fingerprint;
         } catch (DomainRefusal $refused) {
             return ImageDraftData::from([...$values, 'problem' => $refused->getMessage()]);
         }

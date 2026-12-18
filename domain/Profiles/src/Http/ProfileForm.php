@@ -31,12 +31,11 @@ final readonly class ProfileForm
     {
         $start = ProfileStartFieldFactory::ofNew();
         $access = ProfileAccessData::from([]);
-        $fields = self::fieldsOf($start, $access, []);
 
         return CreationFormData::of(
             'profiles.create',
             __('profiles.form.for_new.title'),
-            $fields,
+            self::fieldsOf($start, $access, []),
             __('profiles.form.for_new.submit'),
             route('profiles.store'),
         );
@@ -164,13 +163,11 @@ final readonly class ProfileForm
      */
     private static function switchesField(array $excluded): CreationFieldData
     {
-        $options = ProfileInstructionReader::switchablePieces();
-
         return CreationFieldData::choices(
             'excludedInstructions',
             __('profiles.form.switches.label'),
             __('profiles.form.switches.placeholder'),
-            $options,
+            ProfileInstructionReader::switchablePieces(),
             $excluded,
         );
     }
@@ -183,15 +180,13 @@ final readonly class ProfileForm
      */
     private static function accessFields(ProfileAccessData $access): array
     {
-        $tools = array_column($access->tools, 'value');
-
         return [
             CreationFieldData::choices(
                 'tools',
                 __('profiles.form.access_fields.label.tools'),
                 __('profiles.form.every_tool'),
                 self::toolOptions(),
-                $tools,
+                array_column($access->tools, 'value'),
             ),
             CreationFieldData::choices(
                 'journalTools',

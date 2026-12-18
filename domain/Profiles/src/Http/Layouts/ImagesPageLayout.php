@@ -11,17 +11,15 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use Domain\Profiles\Data\ImageListItemData;
-use Domain\Profiles\Dto\NamedImage;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Events\ToolkitSelectionEvent;
 use Domain\Profiles\Http\Tabs\ImagesTab;
 use Domain\Profiles\Images\ProfileImageReader;
-use Domain\Profiles\Models\ToolkitSelection;
+use Domain\Profiles\Models\Profile;
 use Domain\Toolkits\Data\ToolkitArchiveFormData;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Http\Layouts\ToolkitsPageLayout;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Pagination\Paginator;
+use Illuminate\Database\Eloquent\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -29,7 +27,7 @@ use Spatie\LaravelData\Attributes\Hidden;
 /**
  * The Images tab: one row for each profile whose image holds a toolkit, found by its profile and its toolkits.
  *
- * @extends ToolkitsPageLayout<ToolkitSelection>
+ * @extends ToolkitsPageLayout<Profile>
  */
 abstract class ImagesPageLayout extends ToolkitsPageLayout
 {
@@ -37,36 +35,21 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     public ProfileImageReader $profileImages;
 
     /**
-     * The images of every profile, by the profile's id, read once for the page.
-     *
-     * @var array<string, NamedImage>|null
-     */
-    private array|null $namedImages = null;
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
     protected function query(): ListQuery
     {
-        $selections = ToolkitSelection::query()->active()->withPrograms()->get()->keyBy('profile_id');
-        $words = $this->searchWords();
-        $shown = [];
+        return new ListQuery(Profile::query()->offered()->withToolkits()->mainAgentFirst());
+    }
 
-        foreach ($this->namedImages() as $profileId => $named) {
-            $selection = $selections->get($profileId);
-
-            if ($selection instanceof ToolkitSelection && $named->matches($words)) {
-                $shown[] = $selection;
-            }
-        }
-
-        $page = Paginator::resolveCurrentPage();
-        $offset = ($page - 1) * self::PAGE_SIZE;
-        $records = array_slice($shown, $offset, self::PAGE_SIZE);
-        $options = ['path' => Paginator::resolveCurrentPath()];
-
-        return new ListQuery(new LengthAwarePaginator($records, count($shown), self::PAGE_SIZE, $page, $options));
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function searchScope(): string
+    {
+        return 'withImageContainingWords';
     }
 
     /**
@@ -75,14 +58,9 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     #[Override]
     protected function itemsOf(array $records): array
     {
-        $images = $this->namedImages();
-        $shown = [];
+        $images = $this->profileImages->imagesOf(new Collection($records));
 
-        foreach ($records as $selection) {
-            $shown[] = $images[$selection->profile_id];
-        }
-
-        return array_values(ImageListItemData::collect($shown));
+        return array_values(ImageListItemData::collect($images));
     }
 
     /**
@@ -106,10 +84,10 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     {
         $profiles = [];
 
-        foreach ($this->namedImages() as $named) {
-            if ($named->image->toolkitNames() === []) {
-                $profiles[] = ReaderLineData::linkingTo($named->name, __('toolkits.images.bare'), $named->href);
-            }
+        foreach (Profile::query()->offered()->withoutToolkits()->mainAgentFirst()->get() as $profile) {
+            $address = route('profiles.images.show', $profile->id);
+
+            $profiles[] = ReaderLineData::linkingTo($profile->name, __('toolkits.images.bare'), $address);
         }
 
         return [
@@ -168,23 +146,5 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     protected function viewRoute(): string
     {
         return 'profiles.images';
-    }
-
-    /**
-     * The images of every profile, in the order of the profiles, by the profile's id.
-     *
-     * @return array<string, NamedImage>
-     */
-    protected function namedImages(): array
-    {
-        if ($this->namedImages === null) {
-            $this->namedImages = [];
-
-            foreach ($this->profileImages->all() as $named) {
-                $this->namedImages[$named->profileId] = $named;
-            }
-        }
-
-        return $this->namedImages;
     }
 }

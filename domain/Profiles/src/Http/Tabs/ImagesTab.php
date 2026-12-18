@@ -29,7 +29,7 @@ final readonly class ImagesTab implements ToolkitsTab
     public function tab(string $currentRoute): PageLinkData
     {
         $isCurrent = $currentRoute === self::ROUTE;
-        $imageCount = ToolkitSelection::query()->active()->count();
+        $imageCount = ToolkitSelection::query()->withPrograms()->count();
         $address = route(self::ROUTE);
 
         return PageLinkData::of(__('toolkits.views.images'), $address, $isCurrent)->withIcon(Icon::Layers)->withCount($imageCount);

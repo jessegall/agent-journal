@@ -16,16 +16,20 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Support\ProfileToolkitChoices;
 use Domain\Profiles\Tests\Support\SavesToolkitChoices;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
+use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Images\ToolkitImageSource;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
+use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
@@ -36,6 +40,7 @@ final class ProfileToolkitChoicesTest extends EngineTestCase
 {
     use SavesToolkitChoices;
     use SeedsProfiles;
+    use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
     private ProfileResource $profile;
@@ -158,6 +163,26 @@ final class ProfileToolkitChoicesTest extends EngineTestCase
         $this->expectException(ToolkitRefused::class);
 
         $this->imageFor();
+    }
+
+    public function test_a_toolkit_a_profile_uses_cannot_be_archived_until_that_profile_is_deleted(): void
+    {
+        $writer = $this->profile(['name' => 'Writer']);
+        $kit = $this->createEntry('my-kit', $this->kitValue([], ['demo-kit@1']));
+        $archive = new ArchiveToolkitEntryCommand($kit->id, ToolkitVersionData::from(['version' => 1]));
+
+        $this->saveKits($writer, 0, ['my-kit@1']);
+
+        $this->assertThrows(
+            fn () => $this->dispatch($archive),
+            ToolkitRefused::class,
+            ToolkitRefused::inUse(1, [$writer->name])->getMessage(),
+        );
+
+        $this->dispatch(new DeleteProfileCommand($writer->id));
+        $this->dispatch($archive);
+
+        $this->assertTrue($kit->refresh()->archived_at->isDefined());
     }
 
     public function test_an_older_session_keeps_the_image_it_ran_on_after_its_profile_changed(): void

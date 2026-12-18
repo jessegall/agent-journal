@@ -913,8 +913,17 @@ abstract class ListPageLayout extends PageObject implements Screen
         $words = $this->searchWords();
 
         if ($this->isSearched($words)) {
-            $query->scopes(['containingWords' => [$words]]);
+            $query->scopes([$this->searchScope() => [$words]]);
         }
+    }
+
+    /**
+     * The scope of the listed model that keeps the records holding the searched words; a page that searches more than the
+     * model's own words names its own.
+     */
+    protected function searchScope(): string
+    {
+        return 'containingWords';
     }
 
     /**

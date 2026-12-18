@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Dto;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Options\Option;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Contracts\ToolkitHolder;
 use Domain\Toolkits\Dto\ToolkitImage;
@@ -76,20 +75,5 @@ final class NamedImage extends JournalDto implements ToolkitHolder
     public function image(): ToolkitImage
     {
         return $this->image;
-    }
-
-    /**
-     * Whether its profile's name or one of its toolkits holds the words, in any case; every image for no words.
-     */
-    public function matches(string $words): bool
-    {
-        $needle = mb_strtolower(trim($words));
-
-        $names = [
-            $this->name,
-            ...$this->image->toolkitNames(),
-        ];
-
-        return Option::fromText($needle)->isEmpty() || str_contains(mb_strtolower(implode("\n", $names)), $needle);
     }
 }

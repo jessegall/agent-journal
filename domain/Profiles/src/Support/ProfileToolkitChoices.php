@@ -27,7 +27,7 @@ final readonly class ProfileToolkitChoices implements ToolkitChoiceSource
     {
         $counts = array_fill_keys($keys, 0);
 
-        foreach (ToolkitSelection::query()->active()->usingAnyKey($keys)->get() as $selection) {
+        foreach (ToolkitSelection::query()->usingAnyKey($keys)->get() as $selection) {
             foreach (array_intersect($keys, $selection->applied_keys) as $key) {
                 $counts[$key]++;
             }
@@ -42,7 +42,7 @@ final readonly class ProfileToolkitChoices implements ToolkitChoiceSource
     #[Override]
     public function usersOf(string $key, int $limit): array
     {
-        $selections = ToolkitSelection::query()->active()->usingKey($key)->orderedByProfile()->take($limit)->get();
+        $selections = ToolkitSelection::query()->usingKey($key)->orderedByProfile()->take($limit)->get();
 
         return $selections->load('latestChoice')->map(self::nameOf(...))->values()->all();
     }
@@ -79,7 +79,7 @@ final readonly class ProfileToolkitChoices implements ToolkitChoiceSource
     {
         $digests = [];
 
-        foreach (ToolkitSelection::query()->active()->get() as $selection) {
+        foreach (ToolkitSelection::query()->get() as $selection) {
             foreach ($selection->applied_digest as $digest) {
                 $digests[] = $digest;
             }
@@ -103,7 +103,7 @@ final readonly class ProfileToolkitChoices implements ToolkitChoiceSource
      */
     private static function selectionOf(Profile $profile): Option
     {
-        return ToolkitSelection::query()->forProfile($profile->id)->active()->withPrograms()->option();
+        return ToolkitSelection::query()->forProfile($profile->id)->withPrograms()->option();
     }
 
     /**

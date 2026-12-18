@@ -134,6 +134,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
         ])->assertSessionHasErrors('requirements.0.command');
 
         $requirements = $this->domain(ProfilesApi::class)->findOrFail($profile->id)->requirements;
+
         $saved = array_map(
             static fn (ProfileRequirementData $requirement): array => $requirement->toArray(),
             $requirements,

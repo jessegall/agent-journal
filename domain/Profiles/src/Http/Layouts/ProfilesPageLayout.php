@@ -30,7 +30,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListQuery
     {
-        return new ListQuery(Profile::query()->offered()->mainAgentFirst()->newestNumberFirst());
+        return new ListQuery(Profile::query()->offered()->mainAgentFirst());
     }
 
     #[Override]

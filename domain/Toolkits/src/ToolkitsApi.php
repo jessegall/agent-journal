@@ -77,13 +77,40 @@ final readonly class ToolkitsApi implements DomainApi
      */
     public function imageOf(array $pins, Option $appliedDigest = new None()): ToolkitImage
     {
-        $references = array_map(EntryReferenceData::ofPin(...), $pins);
-        $tree = $this->catalogue->treeOfPins($references);
-        $build = $appliedDigest->flatMap(
-            static fn (string $digest): Option => ToolkitBuild::query()->forSelection($digest)->newestFirst()->option(),
+        $appliedDigests = $appliedDigest->map(static fn (string $digest): array => [$digest])->getOrElse([]);
+
+        return $this->imagesOf([$pins], $appliedDigests)[0];
+    }
+
+    /**
+     * The image of each list of pins, under the list's key, with the newest build of the applied digest under that key.
+     *
+     * @template TKey of array-key
+     *
+     * @param  array<TKey, list<string>>  $pins
+     * @param  array<TKey, string>  $appliedDigests
+     * @return array<TKey, ToolkitImage>
+     */
+    public function imagesOf(array $pins, array $appliedDigests): array
+    {
+        $references = array_map(
+            static fn (array $chosen): array => array_map(EntryReferenceData::ofPin(...), $chosen),
+            $pins,
         );
 
-        return ToolkitImage::ofPins($references, $tree, $build);
+        $tree = $this->catalogue->treeOfPins(array_merge(...array_values($references)));
+        $digests = array_values($appliedDigests);
+        $builds = ToolkitBuild::query()->forSelections($digests)->newestPerSelection()->get()->keyBy('selection_digest');
+        $images = [];
+
+        foreach ($references as $key => $chosen) {
+            $build = Option::fromArraysValue($appliedDigests, $key)
+                ->flatMap(static fn (string $digest): Option => Option::fromValue($builds->get($digest)));
+
+            $images[$key] = ToolkitImage::ofPins($chosen, $tree, $build);
+        }
+
+        return $images;
     }
 
     /**

@@ -14,6 +14,7 @@ use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Domain\Toolkits\Tests\Support\VerifiesArchives;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Override;
 
@@ -71,6 +72,32 @@ final class ImagesPageTest extends EngineTestCase
             ]));
     }
 
+    public function test_the_builds_of_every_image_on_the_page_are_read_at_once(): void
+    {
+        $this->useDockerStandIn();
+        $this->holdBuilds();
+        $this->observeTarget('claude');
+
+        $this->saveKits($this->profile(['name' => 'Researcher']), 0, ['python-toolkit@1']);
+        $this->saveKits($this->profile(['name' => 'Reviewer']), 0, ['search@1']);
+
+        DB::enableQueryLog();
+
+        $this->get(route('profiles.images'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('results.items', 2)
+            ->where('results.items.0.label', 'Reviewer')
+            ->where('results.items.0.mark', 'busy')
+            ->where('results.items.1.label', 'Researcher')
+            ->where('results.items.1.mark', 'busy'));
+
+        $reads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'from "toolkit_builds"'),
+        );
+
+        $this->assertCount(1, $reads);
+    }
+
     public function test_a_search_finds_an_image_by_its_profile_or_a_toolkit(): void
     {
         $this->useDockerStandIn();
@@ -78,6 +105,8 @@ final class ImagesPageTest extends EngineTestCase
         $this->observeTarget('claude');
 
         $profile = $this->profile(['name' => 'Researcher']);
+
+        $this->profile(['name' => 'Research lead without toolkits']);
 
         $this->saveKits($profile, 0, ['search@1']);
 

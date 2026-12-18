@@ -35,12 +35,14 @@ final readonly class SaveToolkitSelectionHandler extends CommandHandler
         SaveToolkitSelectionData $data,
     ): Generator {
         $unavailable = ProfileRefused::toolkitsUnavailable();
+
         $profile = Profile::query()
             ->offered()
             ->whereKey($command->profileId)
             ->lockForUpdate()
             ->option()
             ->getOrThrow($unavailable);
+
         $existing = ToolkitSelection::query()->forProfile($command->profileId)->lockForUpdate()->option();
         $review = $this->reviewer->review($profile->asResource(), $data);
         $selection = $existing->getOrCall(static fn (): ToolkitSelection => ToolkitSelection::create($review));

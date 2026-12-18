@@ -13,5 +13,6 @@ use App\Engine\Attributes\Generated;
 trait ProfileRelationApi
 {
     use ProfileAgentsApi;
+    use ProfileToolkitSelectionApi;
     use ProfileTextActorApi;
 }

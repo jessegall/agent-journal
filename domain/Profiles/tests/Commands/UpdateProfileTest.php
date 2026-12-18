@@ -95,6 +95,7 @@ final class UpdateProfileTest extends EngineTestCase
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
         $this->dispatch(new AddProfileAgentCommand($other->id, $neighbour->getKey()));
+
         $this->dispatch(
             new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])),
         );

@@ -166,6 +166,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
             model: 'sonnet',
             brief: 'Merge the work.',
         );
+
         $save = SaveToolkitSelectionData::from(['version' => 0, 'mode' => 'save', 'chosen' => [], 'preview' => '']);
 
         $this->assertThrows(

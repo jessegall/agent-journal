@@ -33,6 +33,7 @@ final class ProfileInstructionFilterTest extends EngineTestCase
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
+
         $this->dispatch(
             new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])),
         );

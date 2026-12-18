@@ -159,7 +159,9 @@ final class CheckChangesState extends ActorState
     private function noticeFor(Profile $profile, array $due): CreateNotificationData
     {
         $agentName = $this->names->namesOf(
-            [$this->actorId],
+            [
+                $this->actorId,
+            ],
         )[$this->actorId] ?? __('profiles.states.check_changes.notice_for.agent_name');
 
         $title = FailedRequirementsNotice::titleOf($agentName);

@@ -92,7 +92,6 @@ final readonly class ProfilesApi implements DomainApi
         return Profile::query()
             ->offered()
             ->mainAgentFirst()
-            ->newestNumberFirst()
             ->get()
             ->map(static fn (Profile $profile): ProfileResource => $profile->asResource());
     }

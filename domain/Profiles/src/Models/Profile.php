@@ -48,6 +48,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -76,6 +77,7 @@ use Override;
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  * @property-read Models\Actor|null $textActor
+ * @property-read ToolkitSelection|null $toolkitSelection
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -91,7 +93,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> offered()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withImageContainingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withToolkits()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutToolkits()
  *
  * @mixin \Eloquent
  */
@@ -276,6 +281,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public function agents(): HasMany
     {
         return $this->hasMany(AgentProfile::class);
+    }
+
+    /**
+     * The toolkits chosen for the profile's image.
+     *
+     * @return HasOne<ToolkitSelection, $this>
+     */
+    public function toolkitSelection(): HasOne
+    {
+        return $this->hasOne(ToolkitSelection::class);
     }
 
     /**
@@ -502,14 +517,14 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Puts the coordinator, the main agent's profile, before every other profile.
+     * Puts the main agent's profile before every other profile, and those newest first.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function mainAgentFirst(Builder $query): void
     {
-        $query->orderByDesc('is_main_agent');
+        $query->orderByDesc('is_main_agent')->newestNumberFirst();
     }
 
     /**
@@ -522,6 +537,43 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     protected function named(Builder $query, string $name): void
     {
         $query->where('name', $name);
+    }
+
+    /**
+     * Keeps the profiles whose image holds a toolkit.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withToolkits(Builder $query): void
+    {
+        $query->whereHas('toolkitSelection', static fn (Builder $selection) => $selection->withPrograms());
+    }
+
+    /**
+     * Keeps the profiles whose image is the base alone.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutToolkits(Builder $query): void
+    {
+        $query->whereDoesntHave('toolkitSelection', static fn (Builder $selection) => $selection->withPrograms());
+    }
+
+    /**
+     * Keeps the profiles whose own name, or the name of a toolkit on their image, holds the words.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function withImageContainingWords(Builder $query, string $words): void
+    {
+        $query->containingWords($words)->orWhereHas(
+            'toolkitSelection.latestChoice',
+            static fn (Builder $choice) => $choice->containingToolkitNamed($words),
+        );
     }
 
     /**

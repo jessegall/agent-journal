@@ -16,11 +16,13 @@ return new class extends Migration
     public function up(): void
     {
         DB::table('toolkit_builds')->delete();
+
         DB::statement('drop index toolkit_builds_history');
 
         Schema::table('toolkit_builds', static function (Blueprint $table): void {
             $table->dropUnique(['profile_id', 'choice_version', 'target_digest']);
             $table->dropColumn(['profile_id', 'choice_version', 'profile_name']);
+
             $table->jsonb('manifest');
             $table->unique(['selection_digest', 'target_digest']);
         });
@@ -31,11 +33,13 @@ return new class extends Migration
     public function down(): void
     {
         DB::table('toolkit_builds')->delete();
+
         DB::statement('drop index toolkit_builds_history');
 
         Schema::table('toolkit_builds', static function (Blueprint $table): void {
             $table->dropUnique(['selection_digest', 'target_digest']);
             $table->dropColumn('manifest');
+
             $table->string('profile_id', 64);
             $table->unsignedInteger('choice_version');
             $table->string('profile_name', 120);

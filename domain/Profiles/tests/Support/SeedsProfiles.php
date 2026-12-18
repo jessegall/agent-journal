@@ -23,14 +23,12 @@ trait SeedsProfiles
      */
     protected function profile(array $values = []): ProfileResource
     {
-        $given = [
+        return $this->domain(ProfilesApi::class)->create(...[
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
             ...$values,
-        ];
-
-        return $this->domain(ProfilesApi::class)->create(...$given);
+        ]);
     }
 }

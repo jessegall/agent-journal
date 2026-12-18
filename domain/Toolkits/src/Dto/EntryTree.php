@@ -20,6 +20,32 @@ final class EntryTree extends JournalDto
     public function __construct(public readonly array $entries) {}
 
     /**
+     * The tree of these entries alone, with everything they reach.
+     *
+     * @param  list<FrozenEntryData>  $entries
+     * @return self
+     */
+    public function under(array $entries): self
+    {
+        $found = [];
+        $level = $entries;
+
+        while ($level !== []) {
+            $linked = [];
+
+            foreach ($level as $entry) {
+                $found[$entry->reference->pin()] = $entry;
+
+                $linked += $entry->linkedPins();
+            }
+
+            $level = array_intersect_key($this->entries, array_diff_key($linked, $found));
+        }
+
+        return self::from(['entries' => $found]);
+    }
+
+    /**
      * The tools the entry gives, itself when it is one.
      *
      * @param  FrozenEntryData  $entry

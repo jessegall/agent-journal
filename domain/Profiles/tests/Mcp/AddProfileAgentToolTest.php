@@ -42,6 +42,7 @@ final class AddProfileAgentToolTest extends EngineTestCase
             model: 'sonnet',
             brief: 'Edit the script.',
         );
+
         $agent = $this->agentActor();
 
         JournalServer::tool(AddProfileAgentTool::class, [

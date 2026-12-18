@@ -37,7 +37,7 @@ final class ToolkitImage extends JournalDto
     ) {}
 
     /**
-     * The image these toolkits make, with their newest build when one is given.
+     * The image these toolkits of the tree make, with their newest build when one is given.
      *
      * @param  list<EntryReferenceData>  $chosen
      * @param  EntryTree  $tree
@@ -54,7 +54,7 @@ final class ToolkitImage extends JournalDto
             }
         }
 
-        return new self($stack, $tree, $build);
+        return new self($stack, $tree->under($stack), $build);
     }
 
     /**

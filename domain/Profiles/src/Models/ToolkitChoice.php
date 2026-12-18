@@ -13,7 +13,9 @@ use Domain\Profiles\Dto\SelectionReview;
 use Domain\Profiles\Models\Concerns\Api\ToolkitChoiceRelationApi;
 use Domain\Profiles\Resources\ToolkitChoiceResource;
 use Domain\Toolkits\Data\ToolkitManifestData;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -35,6 +37,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read ToolkitSelection $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingToolkitNamed(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -113,5 +116,29 @@ final class ToolkitChoice extends ChildModel
     public function asResource(): ToolkitChoiceResource
     {
         return ToolkitChoiceResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the choices with a chosen toolkit whose name holds the words.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function containingToolkitNamed(Builder $query, string $words): void
+    {
+        $query->whereRaw(
+            <<<'SQL'
+                exists (
+                    select 1 from jsonb_array_elements(manifest->'entries') as entry
+                    where manifest->'chosen' @> jsonb_build_array(entry->'reference') and entry->>'name' ilike ?
+                )
+                SQL,
+            [
+                "%{$words}%",
+            ],
+        );
     }
 }

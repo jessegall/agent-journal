@@ -15,6 +15,7 @@ use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\AgentProfile;
+use Domain\Profiles\Models\ToolkitSelection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -50,6 +51,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
      * @param  list<string>  $excludedInstructions
      * @param  Collection<int, AgentProfileResource>  $agents
      * @param  Option<ActorResource>  $textActor
+     * @param  Option<ToolkitSelectionResource>  $toolkitSelection
      */
     public function __construct(
         #[Ulid]
@@ -77,6 +79,8 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly Collection $agents,
         #[RelatedResourceOf(Actor::class)]
         public readonly Option $textActor,
+        #[RelatedResourceOf(ToolkitSelection::class)]
+        public readonly Option $toolkitSelection,
     ) {}
 
     /**
