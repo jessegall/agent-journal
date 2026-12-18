@@ -32,7 +32,7 @@ use Override;
  * @property string $project_id
  * @property string $storage_id
  * @property string $generation
- * @property ProjectDockerStatus $state
+ * @property ProjectDockerStatus $status
  * @property-read ClearableOption<string> $writer_id
  * @property-write string|Option<string> $writer_id
  * @property-read ClearableOption<string> $actor_id
@@ -65,7 +65,7 @@ final class FolderDocker extends ChildModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'state' => ProjectDockerStatus::Off,
+        'status' => ProjectDockerStatus::Off,
         'grant_version' => 0,
         'writer_id' => None::class,
         'actor_id' => None::class,
@@ -78,7 +78,7 @@ final class FolderDocker extends ChildModel
     protected function casts(): array
     {
         return [
-            'state' => ProjectDockerStatus::class,
+            'status' => ProjectDockerStatus::class,
             'writer_id' => ClearableOption::class,
             'actor_id' => ClearableOption::class,
             'used_at' => 'immutable_datetime',
@@ -119,7 +119,7 @@ final class FolderDocker extends ChildModel
         $this->used_at = CarbonImmutable::now();
         $this->grant_version++;
 
-        $this->changeState(ProjectDockerStatus::Running);
+        $this->changeStatus(ProjectDockerStatus::Running);
     }
 
     /**
@@ -130,7 +130,7 @@ final class FolderDocker extends ChildModel
         $this->writer_id->clear();
         $this->actor_id->clear();
 
-        $this->changeState(ProjectDockerStatus::Refused);
+        $this->changeStatus(ProjectDockerStatus::Refused);
     }
 
     /**
@@ -145,7 +145,7 @@ final class FolderDocker extends ChildModel
         $this->writer_id->clear();
         $this->actor_id->clear();
 
-        $this->changeState(ProjectDockerStatus::Stopped);
+        $this->changeStatus(ProjectDockerStatus::Stopped);
     }
 
     // ----------[ Relations ]----------
@@ -191,13 +191,13 @@ final class FolderDocker extends ChildModel
     /**
      * Saves the new state and raises its event.
      */
-    private function changeState(ProjectDockerStatus $state): void
+    private function changeStatus(ProjectDockerStatus $status): void
     {
-        $this->state = $state;
+        $this->status = $status;
 
         $this->save();
 
-        $this->raise(new ProjectDockerChanged($this->project_id, $this->root->number, $this->id, $this->state));
+        $this->raise(new ProjectDockerChanged($this->project_id, $this->root->number, $this->id, $this->status));
     }
 
     // ----------[ Scopes ]----------

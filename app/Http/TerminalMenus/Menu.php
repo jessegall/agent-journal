@@ -143,7 +143,7 @@ final class Menu
      */
     public static function details(string $key, string $title, string $lines, int $height): MenuDetailsData
     {
-        return MenuDetailsData::from(['key' => $key, 'title' => $title, 'lines' => $lines, 'height' => $height]);
+        return MenuDetailsData::of($key, $title, $lines, $height);
     }
 
     /**
@@ -316,7 +316,7 @@ final class Menu
      */
     public static function steps(string $key, array $steps): MenuStepsData
     {
-        return MenuStepsData::from(['key' => $key, 'steps' => $steps]);
+        return MenuStepsData::of($key, $steps);
     }
 
     /**
@@ -324,7 +324,7 @@ final class Menu
      */
     public static function step(string $label, string $state): MenuStepData
     {
-        return MenuStepData::from(['label' => $label, 'state' => $state]);
+        return MenuStepData::of($label, $state);
     }
 
     /**
@@ -370,7 +370,7 @@ final class Menu
      */
     public static function button(string $key, string $label): MenuButtonData
     {
-        return MenuButtonData::from(['key' => $key, 'label' => $label]);
+        return MenuButtonData::of($key, $label);
     }
 
     /**

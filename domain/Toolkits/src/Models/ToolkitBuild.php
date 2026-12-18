@@ -792,11 +792,9 @@ final class ToolkitBuild extends RootModel
     #[Scope]
     protected function newestPerSelection(Builder $query): void
     {
-        $newer = $query->getQuery()->newQuery()->from('toolkit_builds as newer')
-            ->whereColumn('newer.selection_digest', 'toolkit_builds.selection_digest')
-            ->whereRaw('(newer.created_at, newer.id) > (toolkit_builds.created_at, toolkit_builds.id)');
+        $newest = self::query()->distinct('selection_digest')->select('id')->orderBy('selection_digest')->newestFirst();
 
-        $query->whereNotExists($newer);
+        $query->whereIn('id', $newest);
     }
 
     /**

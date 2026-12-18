@@ -18,4 +18,12 @@ final class ReaderStateData extends JournalData
         public readonly string $label,
         public readonly StateTone $tone,
     ) {}
+
+    /**
+     * The word in its tone.
+     */
+    public static function of(string $label, StateTone $tone): self
+    {
+        return new self($label, $tone);
+    }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Dto;
 
 use App\Engine\Data\JournalDto;
+use Illuminate\Contracts\Filesystem\Filesystem;
 
 /**
  * A folder that holds uploaded files.
@@ -19,4 +20,12 @@ final class UploadFolder extends JournalDto
         public readonly string $name,
         public readonly string $path,
     ) {}
+
+    /**
+     * The folder of the name on the disk.
+     */
+    public static function on(Filesystem $disk, string $name): self
+    {
+        return new self($name, $disk->path($name));
+    }
 }

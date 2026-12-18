@@ -16,4 +16,12 @@ final class MenuStepData extends JournalData
         public readonly string $label,
         public readonly string $state,
     ) {}
+
+    /**
+     * The step with the mark of the value that holds how it stands.
+     */
+    public static function of(string $label, string $state): self
+    {
+        return new self($label, $state);
+    }
 }

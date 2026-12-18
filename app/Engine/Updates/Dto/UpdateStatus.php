@@ -191,7 +191,7 @@ final class UpdateStatus extends JournalDto
      * @param  CarbonImmutable  $now
      * @return Option<UpdateBarStatus>
      */
-    public function barState(CarbonImmutable $now): Option
+    public function barStatus(CarbonImmutable $now): Option
     {
         if ($this->isUpdating($now)) {
             return Option::fromValue(UpdateBarStatus::Working);
@@ -306,9 +306,9 @@ final class UpdateStatus extends JournalDto
     /**
      * Whether a bar was chosen.
      */
-    private static function isShown(UpdateBarStatus|null $state = null): bool
+    private static function isShown(UpdateBarStatus|null $status = null): bool
     {
-        return $state !== null;
+        return $status !== null;
     }
 
     /**

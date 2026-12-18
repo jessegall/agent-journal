@@ -24,4 +24,12 @@ final class SourceImage extends JournalDto
         public readonly string $folder,
         public readonly string $digest,
     ) {}
+
+    /**
+     * The image Docker holds under the digest, which brings the folder.
+     */
+    public static function held(string $key, string $folder, string $digest): self
+    {
+        return new self($key, $digest, $folder, $digest);
+    }
 }

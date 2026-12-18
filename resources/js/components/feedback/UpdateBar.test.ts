@@ -8,7 +8,7 @@ const STARTED = "2026-12-15T10:00:00+00:00";
 
 function bar(values: Partial<UpdateBarData>): UpdateBarData {
     return {
-        state: "working",
+        status: "working",
         headline: "Updating the journal to 2222222",
         detail: "Migrating the database and installing the new code.",
         steps: ["build", "install", "restart"],
@@ -53,7 +53,7 @@ describe("update bar", () => {
 
     it("hides a failed update's bar when it is closed", async () => {
         const view = mount(UpdateBar, {
-            props: { bar: bar({ state: "failed", stepNumber: 0, logHref: "/settings/updates" }) },
+            props: { bar: bar({ status: "failed", stepNumber: 0, logHref: "/settings/updates" }) },
         });
 
         expect(view.text()).toContain("Read the updater's log");

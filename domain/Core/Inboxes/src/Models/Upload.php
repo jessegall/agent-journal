@@ -310,7 +310,7 @@ final class Upload extends ChildModel implements PreviewableFile
 
         $disk->makeDirectory($name);
 
-        return UploadFolder::from(['name' => $name, 'path' => $disk->path($name)]);
+        return UploadFolder::on($disk, $name);
     }
 
     /**

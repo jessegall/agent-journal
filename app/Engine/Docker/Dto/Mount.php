@@ -52,11 +52,19 @@ final class Mount extends JournalDto
     }
 
     /**
+     * The source seen at the path, read only or writable.
+     */
+    public static function at(string $source, string $target, bool $isReadOnly): self
+    {
+        return self::from(['source' => $source, 'target' => $target, 'isReadOnly' => $isReadOnly]);
+    }
+
+    /**
      * The source seen writable at the path.
      */
     public static function writable(string $source, string $target): self
     {
-        return self::from(['source' => $source, 'target' => $target, 'isReadOnly' => false]);
+        return self::at($source, $target, false);
     }
 
     /**
@@ -64,7 +72,7 @@ final class Mount extends JournalDto
      */
     public static function readOnly(string $source, string $target): self
     {
-        return self::from(['source' => $source, 'target' => $target, 'isReadOnly' => true]);
+        return self::at($source, $target, true);
     }
 
     /**

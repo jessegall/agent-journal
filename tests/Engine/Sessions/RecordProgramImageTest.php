@@ -37,10 +37,10 @@ final class RecordProgramImageTest extends EngineTestCase
         $first = $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1');
         $second = $this->record(ImageOperation::Publish, 'journal-image-2', 'owner-2');
 
-        $states = ProgramImage::query()->pluck('state', 'private_tag')->map->value->all();
+        $statuses = ProgramImage::query()->pluck('status', 'private_tag')->map->value->all();
 
         $this->assertSame($first->id, $second->id);
-        $this->assertSame(['journal-image-1' => 'published', 'journal-image-2' => 'retired'], $states);
+        $this->assertSame(['journal-image-1' => 'published', 'journal-image-2' => 'retired'], $statuses);
     }
 
     public function test_another_owner_is_refused(): void
@@ -88,7 +88,7 @@ final class RecordProgramImageTest extends EngineTestCase
 
         $image = $this->record(ImageOperation::StampRemoval, 'journal-image-1', 'owner-1');
 
-        $this->assertSame(ProgramImageStatus::Removed, $image->state);
+        $this->assertSame(ProgramImageStatus::Removed, $image->status);
         $this->assertTrue($image->removed_at->isDefined());
     }
 
@@ -141,7 +141,7 @@ final class RecordProgramImageTest extends EngineTestCase
      */
     private function winnerFor(ProgramImage $image): ProgramImage
     {
-        if ($image->state->is(ProgramImageStatus::Retired)) {
+        if ($image->status->is(ProgramImageStatus::Retired)) {
             return ProgramImage::query()->winnerFor($this->change)->option()->getOrElse($image);
         }
 

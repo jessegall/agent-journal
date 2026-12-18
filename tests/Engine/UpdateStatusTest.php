@@ -30,7 +30,7 @@ final class UpdateStatusTest extends EngineTestCase
 
         $this->assertTrue($status->isUpdating($now));
         $this->assertTrue($status->state($now)->is(VersionStatus::Updating));
-        $this->assertTrue($status->barState($now)->select(UpdateBarStatus::Working)->isDefined());
+        $this->assertTrue($status->barStatus($now)->select(UpdateBarStatus::Working)->isDefined());
     }
 
     public function test_an_update_whose_updater_stopped_writing_is_no_longer_updating(): void
@@ -43,7 +43,7 @@ final class UpdateStatusTest extends EngineTestCase
 
         $this->assertFalse($status->isUpdating($now));
         $this->assertTrue($status->state($now)->is(VersionStatus::UpToDate));
-        $this->assertTrue($status->barState($now)->isEmpty());
+        $this->assertTrue($status->barStatus($now)->isEmpty());
     }
 
     public function test_an_update_of_an_updater_that_writes_no_beat_is_updating(): void
@@ -55,7 +55,7 @@ final class UpdateStatusTest extends EngineTestCase
         $status = $this->app->make(UpdateFolder::class)->status();
 
         $this->assertTrue($status->isUpdating($now));
-        $this->assertTrue($status->barState($now)->select(UpdateBarStatus::Working)->isDefined());
+        $this->assertTrue($status->barStatus($now)->select(UpdateBarStatus::Working)->isDefined());
     }
 
     public function test_a_fresh_beat_of_an_updater_that_runs_nothing_is_not_updating(): void
@@ -84,7 +84,7 @@ final class UpdateStatusTest extends EngineTestCase
         $folder->requestUpdate($now);
 
         $this->assertTrue($folder->status()->isUpdating($now));
-        $this->assertTrue($folder->status()->barState($now)->select(UpdateBarStatus::Working)->isDefined());
+        $this->assertTrue($folder->status()->barStatus($now)->select(UpdateBarStatus::Working)->isDefined());
 
         $this->assertFalse($folder->status()->isUpdating($now->addMinutes(3)));
     }

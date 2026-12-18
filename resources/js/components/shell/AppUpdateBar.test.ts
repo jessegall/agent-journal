@@ -13,9 +13,9 @@ vi.mock("@inertiajs/vue3", () => ({
     usePoll: () => poll,
 }));
 
-function bar(state: UpdateBarData["state"]): UpdateBarData {
+function bar(status: UpdateBarData["status"]): UpdateBarData {
     return {
-        state,
+        status,
         headline: "Updating",
         detail: null,
         steps: ["build", "install", "restart"],

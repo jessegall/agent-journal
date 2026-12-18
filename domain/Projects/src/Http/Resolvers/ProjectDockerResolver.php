@@ -76,7 +76,7 @@ final readonly class ProjectDockerResolver implements PageResolver
      */
     private function stateOf(FolderDocker $store): string
     {
-        if ($store->state->is(ProjectDockerStatus::Refused)) {
+        if ($store->status->is(ProjectDockerStatus::Refused)) {
             return __('projects.docker.refused');
         }
 

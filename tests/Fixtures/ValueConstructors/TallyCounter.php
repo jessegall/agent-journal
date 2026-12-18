@@ -8,8 +8,8 @@ use Tests\Fixtures\ValueConstructors\Data\Tally;
 
 /**
  * Builds tallies outside the tally: the methods that build one from their parameters with new or ::from are found; a
- * call of the tally's named constructor, a tally built inline but not returned and the counter handing out its own count are
- * not.
+ * call of the tally's named constructor, a tally made of nothing or of one value, a tally built inline but not returned and
+ * the counter handing out its own count are not.
  */
 final class TallyCounter
 {
@@ -28,6 +28,16 @@ final class TallyCounter
     public function madeByItsConstructor(int $count): Tally
     {
         return Tally::of($count);
+    }
+
+    public function empty(): Tally
+    {
+        return new Tally();
+    }
+
+    public function madeOfOneValue(string $text): Tally
+    {
+        return Tally::from(trim($text));
     }
 
     public function countedTally(): Tally

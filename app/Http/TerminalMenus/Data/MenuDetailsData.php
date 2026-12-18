@@ -25,4 +25,12 @@ final class MenuDetailsData extends JournalData implements MenuSection
         public readonly string $lines,
         public readonly int $height,
     ) {}
+
+    /**
+     * The lines under their title, always as many rows as the height.
+     */
+    public static function of(string $key, string $title, string $lines, int $height): self
+    {
+        return new self($key, $title, $lines, $height);
+    }
 }

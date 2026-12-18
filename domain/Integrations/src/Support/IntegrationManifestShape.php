@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use Domain\Integrations\Enums\ManifestProblem;
 use Domain\Integrations\Exceptions\ManifestRefused;
 use stdClass;
@@ -70,6 +71,7 @@ final readonly class IntegrationManifestShape
     /**
      * Refuses the text at its first fault.
      */
+    #[DecodesAnyJson]
     public function check(string $text): void
     {
         if (! json_validate($text, self::DEPTH_LIMIT)) {

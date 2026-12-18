@@ -29,4 +29,16 @@ final class MenuStepsData extends JournalData implements MenuSection
         #[DataCollectionOf(MenuStepData::class)]
         public readonly array $steps,
     ) {}
+
+    /**
+     * The steps in one row, in their order.
+     *
+     * @param  string  $key
+     * @param  list<MenuStepData>  $steps
+     * @return self
+     */
+    public static function of(string $key, array $steps): self
+    {
+        return new self($key, $steps);
+    }
 }

@@ -16,6 +16,7 @@ use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Models\Agent;
 use Generator;
+use Spatie\LaravelData\Optional;
 
 #[Handles(ObserveNativeSubagentCommand::class)]
 final readonly class ObserveNativeSubagentHandler extends CommandHandler
@@ -100,16 +101,8 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
      */
     private function settingsOf(Agent $host, NativeSubagentData $report): CreateAgentData
     {
-        $settings = [
-            'driver' => $host->driver::key(),
-            'model' => $host->model->key(),
-            'effort' => $host->effort->key(),
-        ];
+        $name = $report->name->getOrElse(Optional::create());
 
-        foreach ($report->name as $name) {
-            $settings['name'] = $name;
-        }
-
-        return CreateAgentData::from($settings);
+        return CreateAgentData::of($name, $host->driver::key(), $host->model->key(), $host->effort->key());
     }
 }

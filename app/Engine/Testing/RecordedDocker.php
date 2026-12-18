@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Testing;
 
 use App\Engine\Options\Option;
-use App\Engine\Records\Attributes\DecodesAnyJson;
+use App\Engine\Testing\Dto\RecordedCall;
 use App\Engine\Testing\Exceptions\RecordedCallMissing;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
@@ -107,7 +107,6 @@ final class RecordedDocker
      * @param  list<string>  $paths
      * @return self
      */
-    #[DecodesAnyJson]
     public static function fromFiles(array $paths): self
     {
         $docker = new self(self::makeHome());
@@ -115,7 +114,7 @@ final class RecordedDocker
         $docker->installDocker();
 
         foreach ($paths as $path) {
-            $docker->record(json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR));
+            $docker->record($docker->recordingIn($path));
         }
 
         return $docker;
@@ -143,14 +142,13 @@ final class RecordedDocker
      * Puts a program on this world's PATH that answers from the recording as docker does, each recorded call's first
      * argument being the program's name, such as kubectl or helm.
      */
-    #[DecodesAnyJson]
     public function addRecordedProgram(string $name, string $path): void
     {
         $this->files->copy(__DIR__.'/Docker/fake-docker.sh', $this->bin.'/'.$name);
 
         $this->files->chmod($this->bin.'/'.$name, 0755);
 
-        $this->record(json_decode($this->files->get($path), true, flags: JSON_THROW_ON_ERROR));
+        $this->record($this->recordingIn($path));
     }
 
     /**
@@ -223,10 +221,9 @@ final class RecordedDocker
      * @param  string  $path
      * @param  string  $call
      */
-    #[DecodesAnyJson]
     public function respondOnceFrom(string $path, string $call): void
     {
-        $this->recordOnce(json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR), $call);
+        $this->recordOnce($this->recordingIn($path), $call);
     }
 
     /**
@@ -237,11 +234,10 @@ final class RecordedDocker
      * @param  string  $recordedCall
      * @param  string  $call
      */
-    #[DecodesAnyJson]
     public function respondOnceAs(string $path, string $recordedCall, string $call): void
     {
         $name = '0-once-'.$this->recorded++;
-        $recording = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+        $recording = $this->recordingIn($path);
 
         $this->writeResponse($name, $this->recordedAs($recording, $recordedCall, $call));
 
@@ -256,11 +252,10 @@ final class RecordedDocker
      * @param  string  $recordedCall
      * @param  string  $call
      */
-    #[DecodesAnyJson]
     public function respondAs(string $path, string $recordedCall, string $call): void
     {
         $name = str_pad((string) $this->recorded++, 3, '0', STR_PAD_LEFT);
-        $recording = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+        $recording = $this->recordingIn($path);
 
         $this->writeResponse($name, $this->recordedAs($recording, $recordedCall, $call));
     }
@@ -273,11 +268,10 @@ final class RecordedDocker
      * @param  string  $call
      * @param  string  $marker
      */
-    #[DecodesAnyJson]
     public function respondWhileFrom(string $path, string $call, string $marker): void
     {
         $name = '0-while-'.$this->recorded++;
-        $recording = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+        $recording = $this->recordingIn($path);
 
         $this->writeResponse($name, $this->recordedAs($recording, $call, $call));
 
@@ -397,9 +391,20 @@ final class RecordedDocker
     }
 
     /**
+     * The calls the recording holds, each with the answer its program gave.
+     *
+     * @param  string  $path
+     * @return list<RecordedCall>
+     */
+    private function recordingIn(string $path): array
+    {
+        return array_values(RecordedCall::collect(json_decode($this->files->get($path), true, flags: JSON_THROW_ON_ERROR)));
+    }
+
+    /**
      * Writes each recorded call as a numbered folder the fake docker reads.
      *
-     * @param  list<array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}>  $recording
+     * @param  list<RecordedCall>  $recording
      */
     private function record(array $recording): void
     {
@@ -413,15 +418,13 @@ final class RecordedDocker
     /**
      * Writes the recorded response to the call as one the fake docker gives once, before every other.
      *
-     * @param  list<array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}>  $recording
+     * @param  list<RecordedCall>  $recording
      * @param  string  $call
      */
     private function recordOnce(array $recording, string $call): void
     {
         foreach ($recording as $recorded) {
-            $isCall = implode(' ', $recorded['arguments']) === $call;
-
-            if ($isCall) {
+            if ($recorded->isOf($call)) {
                 $name = '0-once-'.$this->recorded++;
 
                 $this->writeResponse($name, $recorded);
@@ -438,16 +441,16 @@ final class RecordedDocker
     /**
      * The recorded call of the recording, given as the answer to another call.
      *
-     * @param  list<array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}>  $recording
+     * @param  list<RecordedCall>  $recording
      * @param  string  $recordedCall
      * @param  string  $call
-     * @return array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}
+     * @return RecordedCall
      */
-    private function recordedAs(array $recording, string $recordedCall, string $call): array
+    private function recordedAs(array $recording, string $recordedCall, string $call): RecordedCall
     {
         foreach ($recording as $recorded) {
-            if (implode(' ', $recorded['arguments']) === $recordedCall) {
-                return ['arguments' => explode(' ', $call)] + $recorded;
+            if ($recorded->isOf($recordedCall)) {
+                return $recorded->answering($call);
             }
         }
 
@@ -458,24 +461,24 @@ final class RecordedDocker
      * Writes one recorded call as the folder of the given name the fake docker reads.
      *
      * @param  string  $name
-     * @param  array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}  $call
+     * @param  RecordedCall  $call
      */
-    private function writeResponse(string $name, array $call): void
+    private function writeResponse(string $name, RecordedCall $call): void
     {
         $folder = $this->state.'/answers/'.$name;
 
         mkdir($folder);
 
-        file_put_contents($folder.'/arguments', implode("\n", $call['arguments']));
-        file_put_contents($folder.'/output', $call['output']);
-        file_put_contents($folder.'/error', $call['error']);
-        file_put_contents($folder.'/exit', (string) $call['exit']);
+        file_put_contents($folder.'/arguments', implode("\n", $call->arguments));
+        file_put_contents($folder.'/output', $call->output);
+        file_put_contents($folder.'/error', $call->error);
+        file_put_contents($folder.'/exit', (string) $call->exit);
 
-        if (($call['serves'] ?? null) === true) {
+        if ($call->serves) {
             touch($folder.'/serves');
         }
 
-        if (($call['stops'] ?? null) === true) {
+        if ($call->stops) {
             touch($folder.'/stops');
         }
     }

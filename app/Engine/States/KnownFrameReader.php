@@ -63,7 +63,7 @@ final readonly class KnownFrameReader
     {
         $top = ActorFrame::query()->forActor($actor->getKey())->max('depth');
 
-        return FramePosition::from(['depth' => is_int($top) ? $top + 1 : 0]);
+        return FramePosition::above(Option::fromValue($top)->filter(is_int(...)));
     }
 
     /**
@@ -73,7 +73,7 @@ final readonly class KnownFrameReader
     {
         $bottom = ActorFrame::query()->forActor($actor->getKey())->min('depth');
 
-        return FramePosition::from(['depth' => is_int($bottom) ? $bottom - 1 : 0]);
+        return FramePosition::below(Option::fromValue($bottom)->filter(is_int(...)));
     }
 
     /**

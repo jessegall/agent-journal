@@ -20,7 +20,7 @@ final class UpdateBarData extends JournalData
     use UpdateBarDataBuilder;
 
     /**
-     * @param  UpdateBarStatus  $state
+     * @param  UpdateBarStatus  $status
      * @param  string  $headline
      * @param  string|null  $detail
      * @param  list<string>  $steps  the names of the steps in order
@@ -33,7 +33,7 @@ final class UpdateBarData extends JournalData
      * @param  string  $closeLabel
      */
     public function __construct(
-        public readonly UpdateBarStatus $state,
+        public readonly UpdateBarStatus $status,
         public readonly string $headline,
         public readonly string|null $detail,
         public readonly array $steps,

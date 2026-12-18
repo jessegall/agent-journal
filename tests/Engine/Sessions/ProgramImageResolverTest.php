@@ -66,7 +66,7 @@ final class ProgramImageResolverTest extends EngineTestCase
 
         $this->assertNotSame($first->reference, $second->reference);
         $this->assertCount(2, $this->docker->builtImages);
-        $this->assertSame(ProgramImageStatus::Retired, ProgramImage::query()->withTag($tag)->firstOrFail()->state);
+        $this->assertSame(ProgramImageStatus::Retired, ProgramImage::query()->withTag($tag)->firstOrFail()->status);
     }
 
     public function test_a_build_that_lost_its_lock_publishes_nothing(): void

@@ -36,15 +36,15 @@ const timer = ref<number | null>(null);
 
 // ----------[ Computed ]----------
 
-const tone = computed(() => TONES[props.bar.state]);
+const tone = computed(() => TONES[props.bar.status]);
 
 const icon = computed<IconName | null>(() => {
-    if (props.bar.state === "done") return "tick";
+    if (props.bar.status === "done") return "tick";
 
-    return props.bar.state === "failed" ? "alert" : null;
+    return props.bar.status === "failed" ? "alert" : null;
 });
 
-const isWorking = computed(() => props.bar.state === "working");
+const isWorking = computed(() => props.bar.status === "working");
 
 const elapsed = computed(() => {
     if (!props.bar.startedAt) return "";
@@ -86,7 +86,7 @@ function barClass(number: number): string {
         <div
             role="status"
             data-update-bar
-            :data-state="bar.state"
+            :data-status="bar.status"
             class="flex h-8 flex-none items-center gap-2.5 border-b border-line bg-raised px-4 text-small"
             :class="tone.line"
         >
@@ -120,7 +120,7 @@ function barClass(number: number): string {
             <template v-if="bar.logHref">
                 <TextLink :href="bar.logHref" variant="quiet" class="flex-none">{{ bar.logLabel }}</TextLink>
             </template>
-            <template v-if="bar.state === 'done'">
+            <template v-if="bar.status === 'done'">
                 <span class="flex-none text-text-3">{{ bar.doneNote }}</span>
             </template>
             <template v-if="!isWorking">

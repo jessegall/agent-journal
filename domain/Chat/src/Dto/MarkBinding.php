@@ -21,16 +21,16 @@ final readonly class MarkBinding
     ) {}
 
     /**
-     * The binding as the list the sealed content carries.
+     * The binding as the list of texts the sealed content carries.
      *
-     * @return list<int|string>
+     * @return list<string>
      */
     public function toList(): array
     {
         return [
             $this->owner,
             $this->key,
-            $this->version,
+            (string) $this->version,
             $this->occurrence,
             $this->actorId,
             $this->runId,

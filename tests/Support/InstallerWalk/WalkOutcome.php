@@ -149,8 +149,8 @@ final readonly class WalkOutcome
     {
         $kept = [];
 
-        foreach ($this->after->folders as $folder => $state) {
-            if ($this->before->folder($folder)->is(FolderStatus::Absent) && $state->isNot(FolderStatus::Absent)) {
+        foreach ($this->after->folders as $folder => $status) {
+            if ($this->before->folder($folder)->is(FolderStatus::Absent) && $status->isNot(FolderStatus::Absent)) {
                 $kept[] = $folder;
             }
         }
@@ -213,8 +213,8 @@ final readonly class WalkOutcome
     /**
      * Whether a folder holds a finished journal.
      */
-    private static function isFinished(FolderStatus $state): bool
+    private static function isFinished(FolderStatus $status): bool
     {
-        return $state->is(FolderStatus::Finished);
+        return $status->is(FolderStatus::Finished);
     }
 }

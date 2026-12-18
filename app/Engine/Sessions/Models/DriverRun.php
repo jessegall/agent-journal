@@ -35,6 +35,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
+use App\Engine\Sessions\Models\Support\OpenTurnCondition;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
@@ -764,26 +765,9 @@ final class DriverRun extends RootModel
      */
     private static function terminalRunInTurn(Builder $run): void
     {
-        $turnEvents = array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS);
-        $placeholders = implode(', ', array_fill(0, count($turnEvents), '?'));
+        $run->where('type', DriverRunType::Terminal)->where('is_stop_requested', false);
 
-        $newestBoundOpensTurn = 'select h.event = ? or h.refusal is not null from driver_run_hook_calls h'
-            .' where h.driver_run_id = driver_runs.id and h.event in (?, ?) order by h.number desc limit 1';
-
-        $lastCallKeepsTurnOpen = "select h.event in ({$placeholders}) or (h.event = ? and h.refusal is not null)"
-            .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
-
-        $events = [
-            HookType::PromptSubmitted->value,
-            HookType::PromptSubmitted->value,
-            HookType::StopRequested->value,
-            ...$turnEvents,
-            HookType::StopRequested->value,
-        ];
-
-        $run->where('type', DriverRunType::Terminal)
-            ->where('is_stop_requested', false)
-            ->whereRaw("coalesce(({$newestBoundOpensTurn}), ({$lastCallKeepsTurnOpen}), false) = true", $events);
+        OpenTurnCondition::limit($run, self::TURN_EVENTS);
     }
 
     /**

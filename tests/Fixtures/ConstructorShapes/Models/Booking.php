@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ConstructorShapes\Models;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Database\Eloquent\Model;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A model whose first constructor always makes its row and whose others may not.

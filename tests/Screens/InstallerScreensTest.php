@@ -86,8 +86,8 @@ final class InstallerScreensTest extends EngineTestCase
      */
     private function assertKeepsInstalledJournals(WalkOutcome $outcome, string $report): void
     {
-        foreach ($outcome->before->folders as $folder => $state) {
-            $isKept = $state->isNot(FolderStatus::Finished) || $outcome->hasConfirmedReplacing();
+        foreach ($outcome->before->folders as $folder => $status) {
+            $isKept = $status->isNot(FolderStatus::Finished) || $outcome->hasConfirmedReplacing();
 
             $this->assertTrue($isKept || $outcome->after->folder($folder)->is(FolderStatus::Finished), $report);
         }
@@ -155,8 +155,8 @@ final class InstallerScreensTest extends EngineTestCase
     /**
      * Whether the folder held anything.
      */
-    private static function isThere(FolderStatus $state): bool
+    private static function isThere(FolderStatus $status): bool
     {
-        return $state->isNot(FolderStatus::Absent);
+        return $status->isNot(FolderStatus::Absent);
     }
 }

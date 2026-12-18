@@ -593,7 +593,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     {
         $query->where('type', EntryType::Tool)->where(static function (Builder $tools) use ($programs): void {
             foreach ($programs as $program) {
-                $tools->orWhereRaw("jsonb_exists(definition->'value'->'programs', ?)", [$program]);
+                $tools->orWhereJsonContainsKey("definition->value->programs->{$program}");
             }
         });
     }

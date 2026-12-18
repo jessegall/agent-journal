@@ -57,14 +57,8 @@ final readonly class WorktreeLayout
      */
     public static function mountsOf(string $source, string $volume, string $storageId, bool $isReadOnly): array
     {
-        $worktree = [
-            'source' => $volume,
-            'target' => self::folderOf($storageId),
-            'isReadOnly' => $isReadOnly,
-        ];
-
         return [
-            Mount::from($worktree),
+            Mount::at($volume, self::folderOf($storageId), $isReadOnly),
             self::commonMountOf($source, $isReadOnly),
         ];
     }
@@ -75,13 +69,7 @@ final readonly class WorktreeLayout
     private static function commonMountOf(string $source, bool $isReadOnly): Mount
     {
         if (str_starts_with($source, '/')) {
-            $common = [
-                'source' => "{$source}/.git",
-                'target' => self::COMMON_FOLDER,
-                'isReadOnly' => $isReadOnly,
-            ];
-
-            return Mount::from($common);
+            return Mount::at("{$source}/.git", self::COMMON_FOLDER, $isReadOnly);
         }
 
         return Mount::volumeFolder($source, '.git', self::COMMON_FOLDER, $isReadOnly);

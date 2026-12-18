@@ -55,7 +55,7 @@ final class IdleImageCleanerTest extends EngineTestCase
         $this->clean();
 
         $this->assertArrayNotHasKey($image->private_tag, $this->docker->heldImages);
-        $this->assertTrue($image->refresh()->state->is(ProgramImageStatus::Removed));
+        $this->assertTrue($image->refresh()->status->is(ProgramImageStatus::Removed));
         $this->assertTrue($image->removed_at->isDefined());
     }
 

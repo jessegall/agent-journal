@@ -18,6 +18,7 @@ use Tests\Architecture\Support\RelationConditionReader;
 use Tests\Architecture\Support\ScopeMethodReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\RenamePositionMissing;
+use Tools\Refactoring\PHP\Support\ModelColumnReader;
 use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
@@ -560,7 +561,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
                 $self = $type->namespacedName->toString();
                 $namespace = Option::fromValue($type->namespacedName->slice(0, -1))->map(self::nameText(...));
-                $properties = [];
+                $properties = ModelColumnReader::columnsOf($type);
                 $propertyTypes = [];
                 $classStrings = self::classStringsIn($type, $imports, $namespace);
 
@@ -824,6 +825,12 @@ final readonly class RenameMembersStep implements RefactorStep
 
             if ($what === 'property') {
                 array_push($found, ...self::promotedVariableSites($files[$path]['statements'], $old, $new, $family));
+
+                foreach (new NodeFinder()->findInstanceOf($files[$path]['statements'], Node\Stmt\ClassLike::class) as $type) {
+                    if (self::isTypeOf($type->namespacedName?->toString(), $family)) {
+                        array_push($found, ...ModelColumnReader::sitesOf($type, $old, $new));
+                    }
+                }
             }
 
             if ($found !== []) {

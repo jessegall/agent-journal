@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -184,6 +185,11 @@ final readonly class RawSqlScan extends CodeValidator
             private const string QUERY_FOLDER = '/Models/Support/';
 
             /**
+             * The folder of the migrations, which are the SQL of a table as it was made.
+             */
+            private const string MIGRATION_FOLDER = '/migrations/';
+
+            /**
              * The fix.
              */
             private const string FIX = 'Write the query with the builder, a named scope or a relation; SQL that Eloquent cannot '
@@ -206,7 +212,7 @@ final readonly class RawSqlScan extends CodeValidator
                 ]) as $path => $lines) {
                     $relative = self::relativeOf($path);
 
-                    if (! str_contains($relative, self::QUERY_FOLDER)) {
+                    if (! Str::contains($relative, [self::QUERY_FOLDER, self::MIGRATION_FOLDER])) {
                         array_push($found, ...array_map(static fn (int $line) => "{$relative}:{$line}", $lines));
                     }
                 }

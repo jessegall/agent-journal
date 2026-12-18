@@ -27,7 +27,7 @@ final class FolderDockerResource extends JournalResource
      * @param  Option<string>  $writerId
      * @param  Option<string>  $actorId
      * @param  string  $generation
-     * @param  ProjectDockerStatus  $state
+     * @param  ProjectDockerStatus  $status
      * @param  CarbonImmutable  $usedAt
      * @param  int  $grantVersion
      * @param  Carbon  $createdAt
@@ -43,7 +43,7 @@ final class FolderDockerResource extends JournalResource
         public readonly Option $writerId,
         public readonly Option $actorId,
         public readonly string $generation,
-        public readonly ProjectDockerStatus $state,
+        public readonly ProjectDockerStatus $status,
         public readonly CarbonImmutable $usedAt,
         public readonly int $grantVersion,
         public readonly Carbon $createdAt,

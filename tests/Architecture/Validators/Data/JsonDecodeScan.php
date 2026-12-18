@@ -143,18 +143,17 @@ final readonly class JsonDecodeScan extends CodeValidator
 
             /**
              * The only methods allowed #[DecodesAnyJson], each because its JSON has no shape the journal names, such as a
-             * stored value of any type, a tool's own JSON line, a driver's own state file or settings, or a page's layout as
+             * stored value of any type, a manifest before its shape is checked, a tool's own JSON line, a driver's own state file or settings, or a page's layout as
              * the page wrote it, a route's JSON answer kept in the request log, or a script's literal of any JSON type.
              */
             private const array ANY_JSON_METHODS = [
                 'App\\Drivers\\JsonLine::fromText',
                 'App\\Engine\\Testing\\RecordedConnection::write',
                 'App\\Engine\\Testing\\RecordedConnection::assertMatchesRecording',
-                'App\\Engine\\Testing\\RecordedDocker::fromFiles',
-                'App\\Engine\\Testing\\RecordedDocker::respondOnceFrom',
                 'App\\Engine\\Testing\\RecordedHookLog::release',
                 'App\\Engine\\Testing\\RecordedProgram::entryOf',
                 'App\\Engine\\Testing\\RecordedTerminal::decodedBytesOf',
+                'Domain\\Integrations\\Support\\IntegrationManifestShape::check',
                 'Domain\\Scripts\\Language\\Grammar\\Nodes\\LiteralNode::of',
             ];
 

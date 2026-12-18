@@ -231,7 +231,7 @@ final class TerminalFileWriter extends Command
         foreach (self::MENUS as $menu) {
             $path = self::pathOf($menu);
             $isClientScreen = str_starts_with($path, self::CLIENT_FOLDER);
-            $screen = json_decode($contents[$path], true, flags: JSON_THROW_ON_ERROR);
+            $screen = self::screenOf($menu);
 
             foreach (self::stepsOf($screen) as $step) {
                 $isShipped = $isClientScreen === false || str_starts_with($step, self::CLIENT_FOLDER);
@@ -412,9 +412,18 @@ final class TerminalFileWriter extends Command
      */
     private static function jsonOf(string $menu): string
     {
-        $screen = new $menu()->toMenuResponse()->toArray();
+        return json_encode(self::screenOf($menu), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+    }
 
-        return json_encode($screen, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+    /**
+     * The screen as the array a terminal is given.
+     *
+     * @param  class-string<TerminalMenu>  $menu
+     * @return array<string, mixed>
+     */
+    private static function screenOf(string $menu): array
+    {
+        return new $menu()->toMenuResponse()->toArray();
     }
 
     /**

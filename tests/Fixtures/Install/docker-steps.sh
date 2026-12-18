@@ -10,6 +10,8 @@ JOURNAL_BUNDLE="$RELEASE/resources/terminal"
 # shellcheck disable=SC1091
 . "$RELEASE/resources/terminal/lib/menu.sh"
 # shellcheck disable=SC1091
+. "$RELEASE/scripts/lib/docker-removal.sh"
+# shellcheck disable=SC1091
 . "$RELEASE/installer/lib/install-docker.sh"
 # shellcheck disable=SC1091
 . "$(dirname "$0")/chosen-answer.sh"

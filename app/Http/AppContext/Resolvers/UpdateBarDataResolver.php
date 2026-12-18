@@ -30,34 +30,34 @@ final readonly class UpdateBarDataResolver implements PageResolver
     public function resolve(): UpdateBarData|null
     {
         $status = $this->folder->status();
-        $state = $status->barState(CarbonImmutable::now());
+        $barStatus = $status->barStatus(CarbonImmutable::now());
 
-        if ($state->isEmpty()) {
+        if ($barStatus->isEmpty()) {
             return null;
         }
 
-        return $this->barOf($status, $state->get());
+        return $this->barOf($status, $barStatus->get());
     }
 
     /**
-     * The bar of the state, with the texts of the step the update is in.
+     * The bar of the status, with the texts of the step the update is in.
      */
-    private function barOf(UpdateStatus $status, UpdateBarStatus $state): UpdateBarData
+    private function barOf(UpdateStatus $status, UpdateBarStatus $barStatus): UpdateBarData
     {
         $step = $status->step->getOrElse(UpdateStep::Build);
-        $isWorking = $state->is(UpdateBarStatus::Working);
+        $isWorking = $barStatus->is(UpdateBarStatus::Working);
         $stepNumber = $step->number();
         $workingStepLabel = $this->stepLabelOf($step);
         $number = $isWorking ? $stepNumber : 0;
         $stepLabel = $isWorking ? $workingStepLabel : null;
         $startedAt = $status->started->map(self::isoTimeOf(...))->getOrElse(null);
         $updatesHref = route('settings');
-        $logHref = $state->is(UpdateBarStatus::Failed) ? $updatesHref : null;
+        $logHref = $barStatus->is(UpdateBarStatus::Failed) ? $updatesHref : null;
 
         return UpdateBarData::builder()
-            ->state($state)
-            ->headline($this->headlineOf($status, $state, $step))
-            ->detail($this->detailOf($status, $state, $step))
+            ->status($barStatus)
+            ->headline($this->headlineOf($status, $barStatus, $step))
+            ->detail($this->detailOf($status, $barStatus, $step))
             ->steps(array_map(self::stepNameOf(...), UpdateStep::cases()))
             ->stepNumber($number)
             ->stepLabel($stepLabel)
@@ -72,15 +72,15 @@ final readonly class UpdateBarDataResolver implements PageResolver
     /**
      * The bold line: what the update does, did, or failed at.
      */
-    private function headlineOf(UpdateStatus $status, UpdateBarStatus $state, UpdateStep $step): string
+    private function headlineOf(UpdateStatus $status, UpdateBarStatus $barStatus, UpdateStep $step): string
     {
         $commit = $this->targetText($status);
 
-        if ($state->is(UpdateBarStatus::Done)) {
+        if ($barStatus->is(UpdateBarStatus::Done)) {
             return __('core.pages.settings.update_bar.headline.done', ['commit' => $commit]);
         }
 
-        if ($state->is(UpdateBarStatus::Failed)) {
+        if ($barStatus->is(UpdateBarStatus::Failed)) {
             return $this->failedHeadlineOf($status, $commit);
         }
 
@@ -108,13 +108,13 @@ final readonly class UpdateBarDataResolver implements PageResolver
     /**
      * The muted line: what the step does, which version keeps running after a failure, nothing for a finished update.
      */
-    private function detailOf(UpdateStatus $status, UpdateBarStatus $state, UpdateStep $step): string|null
+    private function detailOf(UpdateStatus $status, UpdateBarStatus $barStatus, UpdateStep $step): string|null
     {
-        if ($state->is(UpdateBarStatus::Working)) {
+        if ($barStatus->is(UpdateBarStatus::Working)) {
             return $step->detail();
         }
 
-        if ($state->is(UpdateBarStatus::Failed)) {
+        if ($barStatus->is(UpdateBarStatus::Failed)) {
             return $status->installed
                 ->map(CommitFormatter::shortOf(...))
                 ->map(self::keepsRunningOf(...))

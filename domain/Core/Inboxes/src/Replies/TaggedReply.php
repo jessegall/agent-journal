@@ -53,7 +53,7 @@ final readonly class TaggedReply
             } elseif ($replies === []) {
                 $leadPieces[] = $piece;
             } else {
-                $replies[] = $this->extended(array_pop($replies), $piece);
+                $replies[] = array_pop($replies)->followedBy($piece);
             }
         }
 
@@ -176,18 +176,5 @@ final readonly class TaggedReply
         $opening = preg_quote(self::OPENING, '/');
 
         return preg_split('/(?<=\n)(?='.$opening.')/', $words) ?: [$words];
-    }
-
-    /**
-     * The answer with the piece that follows it, which opens with a command not written exactly.
-     */
-    private function extended(TaggedReplyWords $reply, string $piece): TaggedReplyWords
-    {
-        return TaggedReplyWords::from([
-            'inboxId' => $reply->inboxId,
-            'messageNumber' => $reply->messageNumber,
-            'body' => $reply->body.$piece,
-            'written' => $reply->written.$piece,
-        ]);
     }
 }

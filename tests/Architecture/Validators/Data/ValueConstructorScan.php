@@ -56,7 +56,7 @@ final readonly class ValueConstructorScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'value-constructors-1';
+        return 'value-constructors-2';
     }
 
     /**
@@ -207,16 +207,26 @@ final readonly class ValueConstructorScan extends CodeValidator
     private static function buildsClass(Expr|null $expression, Name $class): bool
     {
         if ($expression instanceof Expr\New_ && $expression->class instanceof Name) {
-            return $expression->class->toString() === $class->toString();
+            return $expression->args !== [] && $expression->class->toString() === $class->toString();
         }
 
         if ($expression instanceof Expr\StaticCall && $expression->class instanceof Name) {
             $isFrom = $expression->name instanceof Node\Identifier && $expression->name->toString() === 'from';
 
-            return $isFrom && $expression->class->toString() === $class->toString();
+            return $isFrom && ! self::isGivenOneValue($expression) && $expression->class->toString() === $class->toString();
         }
 
         return false;
+    }
+
+    /**
+     * Whether from() is handed one value that a maker of the value class turns into it, such as a model.
+     */
+    private static function isGivenOneValue(Expr\StaticCall $from): bool
+    {
+        $given = $from->args[0] ?? null;
+
+        return $given instanceof Node\Arg && ! $given->value instanceof Expr\Array_ && ! $given->value instanceof Expr\Variable;
     }
 
     /**

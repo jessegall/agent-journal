@@ -25,12 +25,15 @@ final class BuildStep extends JournalDto
     /**
      * @param  string|null  $stream  what a step printed
      * @param  string|null  $error
-     * @param  array{ID?: string}|null  $aux  the id of the image built, on the line that ends the build
+     * @param  array{ID?: string}|string|null  $aux  the id of the image built, on the line that ends the build, or the newer
+     *                                               builder's progress as it encoded it
+     * @param  string|null  $id  what the line is about, such as the newer builder's progress
      */
     public function __construct(
         public readonly string|null $stream = null,
         public readonly string|null $error = null,
-        public readonly array|null $aux = null,
+        public readonly array|string|null $aux = null,
+        public readonly string|null $id = null,
     ) {}
 
     /**
@@ -52,7 +55,7 @@ final class BuildStep extends JournalDto
      */
     public function isCompletion(): bool
     {
-        return isset($this->aux['ID']);
+        return is_array($this->aux) && isset($this->aux['ID']);
     }
 
     /**
@@ -64,17 +67,15 @@ final class BuildStep extends JournalDto
      */
     public static function stepsOf(string $line): array
     {
-        $decoded = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+        $step = self::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
 
-        $isTrace = ($decoded['id'] ?? null) === self::TRACE_ID;
-
-        if (! $isTrace) {
+        if ($step->id !== self::TRACE_ID || ! is_string($step->aux)) {
             return [
-                self::from($decoded),
+                $step,
             ];
         }
 
-        $trace = BuildTrace::of((string) $decoded['aux']);
+        $trace = BuildTrace::of($step->aux);
         $printed = array_map(self::printed(...), $trace->texts);
         $failed = array_map(self::failed(...), $trace->errors);
 

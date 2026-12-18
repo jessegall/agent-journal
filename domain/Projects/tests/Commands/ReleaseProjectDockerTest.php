@@ -37,7 +37,7 @@ final class ReleaseProjectDockerTest extends EngineTestCase
         $store = $this->dockerStores()->firstOrFail();
 
         $this->assertTrue($store->writer_id->isEmpty());
-        $this->assertTrue($store->state->is(ProjectDockerStatus::Stopped));
+        $this->assertTrue($store->status->is(ProjectDockerStatus::Stopped));
     }
 
     public function test_the_store_is_locked_before_its_writer_is_read_and_cleared(): void

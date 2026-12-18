@@ -134,7 +134,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $store = $this->dockerStores()->firstOrFail();
 
-        $this->assertTrue($store->state->is(ProjectDockerStatus::Refused));
+        $this->assertTrue($store->status->is(ProjectDockerStatus::Refused));
         $this->assertTrue($store->writer_id->isEmpty());
         $this->assertSame([], $this->startsNamed($docker, 'journal-project-docker-'));
     }

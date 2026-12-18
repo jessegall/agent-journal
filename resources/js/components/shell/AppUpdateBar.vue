@@ -24,7 +24,7 @@ const bar = computed(() => page.props.updateBar ?? null);
 
 // ----------[ Watchers ]----------
 
-watch(() => bar.value?.state === "working", followWorking, { immediate: true });
+watch(() => bar.value?.status === "working", followWorking, { immediate: true });
 
 // ----------[ Methods ]----------
 

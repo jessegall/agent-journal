@@ -36,7 +36,7 @@ final class RefuseProjectDockerTest extends EngineTestCase
 
         $store = $this->dockerStores()->firstOrFail();
 
-        $this->assertTrue($store->state->is(ProjectDockerStatus::Refused));
+        $this->assertTrue($store->status->is(ProjectDockerStatus::Refused));
         $this->assertTrue($store->writer_id->isEmpty());
         $this->assertRaised(ProjectDockerChanged::class);
     }

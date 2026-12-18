@@ -38,4 +38,12 @@ final class MenuButtonData extends JournalData implements MenuSection
     {
         return clone ($this, ['onSelect' => $action->selection()]);
     }
+
+    /**
+     * The button with its words.
+     */
+    public static function of(string $key, string $label): self
+    {
+        return new self($key, $label);
+    }
 }

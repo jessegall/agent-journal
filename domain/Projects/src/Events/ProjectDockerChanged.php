@@ -15,6 +15,6 @@ final readonly class ProjectDockerChanged implements ProjectEvent
         public string $projectId,
         public int $number,
         public string $storeId,
-        public ProjectDockerStatus $state,
+        public ProjectDockerStatus $status,
     ) {}
 }

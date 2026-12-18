@@ -18,4 +18,12 @@ final class TaggedReplyWords extends JournalDto
         public readonly string $body,
         public readonly string $written,
     ) {}
+
+    /**
+     * The answer with the piece of text that follows it.
+     */
+    public function followedBy(string $piece): self
+    {
+        return clone ($this, ['body' => $this->body.$piece, 'written' => $this->written.$piece]);
+    }
 }

@@ -88,7 +88,7 @@ final class RemovedText extends RootModel
     #[Scope]
     protected function lastOfEachKey(Builder $query): void
     {
-        $query->whereIn('id', self::query()->selectRaw('max(id)')->groupBy('key'));
+        $query->whereIn('id', self::query()->distinct('key')->select('id')->orderBy('key')->latest('id'));
     }
 
     /**

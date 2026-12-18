@@ -37,7 +37,7 @@ use Override;
  * @property-read ClearableOption<string> $owner_hash
  * @property-write string|Option<string> $owner_hash
  * @property CarbonImmutable|null $expires_at
- * @property ProgramImageStatus $state
+ * @property ProgramImageStatus $status
  * @property-read ClearableOption<string> $image_digest
  * @property-write string|Option<string> $image_digest
  * @property-read ClearableOption<string> $last_used_at
@@ -50,6 +50,7 @@ use Override;
  * @property-read int|null $uses_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> idleSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> neverUsedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -65,7 +66,7 @@ final class ProgramImage extends RootModel
     use ProgramImageRelationApi;
 
     /**
-     * @column state \App\Engine\Sessions\Enums\ProgramImageStatus
+     * @column status \App\Engine\Sessions\Enums\ProgramImageStatus
      * @column image_digest \App\Engine\Options\ClearableOption<string>
      * @column owner_hash \App\Engine\Options\ClearableOption<string>
      * @column last_used_at \App\Engine\Options\ClearableOption<string>
@@ -77,7 +78,7 @@ final class ProgramImage extends RootModel
     protected function casts(): array
     {
         return [
-            'state' => ProgramImageStatus::class,
+            'status' => ProgramImageStatus::class,
             'generation' => 'integer',
             'expires_at' => 'immutable_datetime',
             'owner_hash' => ClearableOption::class,
@@ -108,7 +109,7 @@ final class ProgramImage extends RootModel
             return $published;
         }
 
-        $this->state = ProgramImageStatus::Published;
+        $this->status = ProgramImageStatus::Published;
 
         $this->fillColumnsFrom($change, 'imageDigest');
 
@@ -171,7 +172,7 @@ final class ProgramImage extends RootModel
      */
     public function retire(): self
     {
-        $this->state = ProgramImageStatus::Retired;
+        $this->status = ProgramImageStatus::Retired;
 
         $this->save();
 
@@ -183,7 +184,7 @@ final class ProgramImage extends RootModel
      */
     public function stampRemoval(): self
     {
-        $this->state = ProgramImageStatus::Removed;
+        $this->status = ProgramImageStatus::Removed;
         $this->removed_at = now();
 
         $this->save();
@@ -283,7 +284,7 @@ final class ProgramImage extends RootModel
      */
     private function assertPublished(ImageChange $change): void
     {
-        if ($this->state->isNot(ProgramImageStatus::Published)) {
+        if ($this->status->isNot(ProgramImageStatus::Published)) {
             throw ProgramImageRefused::missing($change->tag->get());
         }
     }
@@ -320,7 +321,7 @@ final class ProgramImage extends RootModel
 
         $image->fillColumnsFrom($change, 'generation', 'ownerHash', 'expiresAt');
 
-        $image->state = ProgramImageStatus::Reserved;
+        $image->status = ProgramImageStatus::Reserved;
 
         $image->save();
 
@@ -368,7 +369,19 @@ final class ProgramImage extends RootModel
             ->where('machine', $change->machine)
             ->where('platform', $change->platform)
             ->where('content_key', $change->key)
-            ->where('state', ProgramImageStatus::Published);
+            ->where('status', ProgramImageStatus::Published);
+    }
+
+    /**
+     * Limits the images to those made before the time and never used.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function neverUsedSince(Builder $query, CarbonInterface $time): void
+    {
+        $query->whereNull('last_used_at')->where('created_at', '<', $time);
     }
 
     /**
@@ -383,8 +396,8 @@ final class ProgramImage extends RootModel
     {
         $now = CarbonImmutable::now();
 
-        $query->where('state', '!=', ProgramImageStatus::Removed)
-            ->whereRaw('coalesce(last_used_at, created_at) < ?', [$time])
+        $query->where('status', '!=', ProgramImageStatus::Removed)
+            ->where(static fn (Builder $idle): Builder => $idle->where('last_used_at', '<', $time)->orWhere->neverUsedSince($time))
             ->where(
                 static fn (Builder $reserved): Builder => $reserved->whereNull('expires_at')->orWhere('expires_at', '<', $now),
             )

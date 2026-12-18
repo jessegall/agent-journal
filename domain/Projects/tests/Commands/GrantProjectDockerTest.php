@@ -39,7 +39,7 @@ final class GrantProjectDockerTest extends EngineTestCase
 
         $this->assertSame($first->id, $second->id);
         $this->assertSame('container-2', $store->writer_id->get());
-        $this->assertTrue($store->state->is(ProjectDockerStatus::Running));
+        $this->assertTrue($store->status->is(ProjectDockerStatus::Running));
         $this->assertSame(1, $this->dockerStores()->count());
         $this->assertRaised(ProjectDockerChanged::class);
     }

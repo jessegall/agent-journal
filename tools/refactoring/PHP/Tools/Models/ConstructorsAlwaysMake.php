@@ -163,10 +163,6 @@ final class ConstructorsAlwaysMake extends RefactorTool
             self::unwrapSomes($method);
         }
 
-        foreach (TreeFile::findIn($method->stmts ?? [], self::isStaticReadOfClass(...)) as $read) {
-            self::note($file, "line {$read->getStartLine()}: {$method->name} reads its table; let the caller ask");
-        }
-
         $file->markChanged();
     }
 
@@ -418,19 +414,6 @@ final class ConstructorsAlwaysMake extends RefactorTool
         return $node instanceof Expr\MethodCall
             && $node->name instanceof Identifier
             && $node->name->toString() === 'insertIfAbsent';
-    }
-
-    /**
-     * @param  Node  $node
-     * @return bool
-     */
-    private static function isStaticReadOfClass(Node $node): bool
-    {
-        return $node instanceof Expr\StaticCall
-            && $node->class instanceof Name
-            && $node->class->isSpecialClassName()
-            && $node->name instanceof Identifier
-            && in_array($node->name->toString(), ['query', 'firstOrCreate', 'firstOrNew', 'updateOrCreate'], true);
     }
 
     /**

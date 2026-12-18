@@ -60,13 +60,13 @@ final readonly class IntegrationManifestReader
     public function readFolder(string $folder): ManifestReading
     {
         if (! $this->files->isDirectory($folder)) {
-            return self::refusedFolder(ManifestProblem::FolderUnreadable);
+            return ManifestReading::refused(ManifestProblem::FolderUnreadable);
         }
 
         $entries = array_values(array_filter($this->files->files($folder, true), self::isVisible(...)));
 
         if (count($entries) > self::FILE_LIMIT) {
-            return self::refusedFolder(ManifestProblem::TooMany);
+            return ManifestReading::refused(ManifestProblem::TooMany);
         }
 
         $services = [];
@@ -115,8 +115,9 @@ final readonly class IntegrationManifestReader
 
         $this->shape->check($text);
 
-        $values = json_decode($text, true, IntegrationManifestShape::DEPTH_LIMIT, JSON_THROW_ON_ERROR);
-        $service = IntegrationManifestData::validateAndCreate($values);
+        $service = IntegrationManifestData::validateAndCreate(
+            json_decode($text, true, IntegrationManifestShape::DEPTH_LIMIT, JSON_THROW_ON_ERROR),
+        );
 
         $this->assertOffered($service, $entry->getFilename());
 
@@ -180,16 +181,6 @@ final readonly class IntegrationManifestReader
             'cli' => $service->signIn->cli,
             'connect' => $service->pages->connect->value,
         ];
-    }
-
-    /**
-     * A reading of a folder that offers no service, for the problem with the folder itself.
-     */
-    private static function refusedFolder(ManifestProblem $problem): ManifestReading
-    {
-        $diagnostic = ManifestDiagnosticData::of('manifests', 'folder', $problem);
-
-        return new ManifestReading([], [$diagnostic]);
     }
 
     /**

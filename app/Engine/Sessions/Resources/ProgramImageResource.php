@@ -35,7 +35,7 @@ final class ProgramImageResource extends JournalResource
      * @param  int  $generation
      * @param  Option<string>  $ownerHash
      * @param  Option<CarbonImmutable>  $expiresAt
-     * @param  ProgramImageStatus  $state
+     * @param  ProgramImageStatus  $status
      * @param  Option<string>  $imageDigest
      * @param  Option<string>  $lastUsedAt
      * @param  Option<string>  $removedAt
@@ -54,7 +54,7 @@ final class ProgramImageResource extends JournalResource
         public readonly int $generation,
         public readonly Option $ownerHash,
         public readonly Option $expiresAt,
-        public readonly ProgramImageStatus $state,
+        public readonly ProgramImageStatus $status,
         public readonly Option $imageDigest,
         public readonly Option $lastUsedAt,
         public readonly Option $removedAt,

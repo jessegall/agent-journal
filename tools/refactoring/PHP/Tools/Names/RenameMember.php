@@ -107,6 +107,11 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
             private const string SCOPE_FIXTURES = 'tests/Fixtures/RefactorTools/RenameScopes';
 
             /**
+             * The column fixtures.
+             */
+            private const string COLUMN_FIXTURES = 'tests/Fixtures/RefactorTools/RenameColumns';
+
+            /**
              * @return list<ToolFixtureCase>
              */
             #[Override]
@@ -129,6 +134,22 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
                             self::SCOPE_FIXTURES.'/Magazine.php',
                             self::SCOPE_FIXTURES.'/Shelf.php',
                             self::SCOPE_FIXTURES.'/Library.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a column is renamed in its model\'s default, cast, scope and doc comments and wherever it is read; another class\'s property of the name stays',
+                        new RenameMember([
+                            [
+                                'property',
+                                'Tests\\Fixtures\\RefactorTools\\RenameColumns\\Parcel',
+                                'state',
+                                'status',
+                            ],
+                        ], []),
+                        [
+                            self::COLUMN_FIXTURES.'/Depot.php',
+                            self::COLUMN_FIXTURES.'/Lamp.php',
+                            self::COLUMN_FIXTURES.'/Parcel.php',
                         ],
                     ),
                 ];

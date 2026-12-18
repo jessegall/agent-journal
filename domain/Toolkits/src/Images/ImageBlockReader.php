@@ -178,37 +178,17 @@ final readonly class ImageBlockReader
         $leftOutLine = __('toolkits.blocks.left_out', ['commands' => WordJoiner::of($leftOut)]);
 
         $mark = match (true) {
-            $status->is(BuildStatus::Partial) && $leftOut !== [] => [
-                $leftOutLine,
-                StateTone::Warn,
-            ],
-            $status->is(BuildStatus::Failed) && self::isAtHand($toolkit, $image) => [
+            $status->is(BuildStatus::Partial) && $leftOut !== [] => ReaderStateData::of($leftOutLine, StateTone::Warn),
+            $status->is(BuildStatus::Failed) && self::isAtHand($toolkit, $image) => ReaderStateData::of(
                 __('toolkits.blocks.not_installed'),
                 StateTone::Danger,
-            ],
-            self::isBusy($toolkit, $image) => [
-                __('toolkits.blocks.installing'),
-                StateTone::Busy,
-            ],
-            $isBuilt && $isInstalled => [
-                __('toolkits.blocks.installed'),
-                StateTone::Good,
-            ],
+            ),
+            self::isBusy($toolkit, $image) => ReaderStateData::of(__('toolkits.blocks.installing'), StateTone::Busy),
+            $isBuilt && $isInstalled => ReaderStateData::of(__('toolkits.blocks.installed'), StateTone::Good),
             default => null,
         };
 
-        return Option::fromValue($mark)->map(self::stateOf(...));
-    }
-
-    /**
-     * The words and the tone of a mark as a state.
-     *
-     * @param  array{string, StateTone}  $mark
-     * @return ReaderStateData
-     */
-    private static function stateOf(array $mark): ReaderStateData
-    {
-        return ReaderStateData::from(['label' => $mark[0], 'tone' => $mark[1]]);
+        return Option::fromValue($mark);
     }
 
     /**

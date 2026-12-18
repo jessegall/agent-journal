@@ -20,7 +20,7 @@ final class UpdateBarDataBuilding extends ValueBuilding
      * The values the class cannot be built without.
      */
     private const array REQUIRED = [
-        'state',
+        'status',
         'headline',
         'detail',
         'steps',
@@ -34,14 +34,14 @@ final class UpdateBarDataBuilding extends ValueBuilding
     ];
 
     /**
-     * The builder with the state set.
+     * The builder with the status set.
      *
-     * @param  UpdateBarStatus  $state
+     * @param  UpdateBarStatus  $status
      * @return self
      */
-    public function state(UpdateBarStatus $state): self
+    public function status(UpdateBarStatus $status): self
     {
-        return $this->with('state', $state);
+        return $this->with('status', $status);
     }
 
     /**

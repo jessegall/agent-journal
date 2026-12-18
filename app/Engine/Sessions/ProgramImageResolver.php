@@ -324,14 +324,7 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
      */
     private static function sourceOf(ImageDefinition $definition, ProgramImage $winner): SourceImage
     {
-        $digest = $winner->image_digest->get();
-
-        return SourceImage::from([
-            'key' => $definition->key,
-            'reference' => $digest,
-            'folder' => $definition->folder,
-            'digest' => $digest,
-        ]);
+        return SourceImage::held($definition->key, $definition->folder, $winner->image_digest->get());
     }
 
     /**

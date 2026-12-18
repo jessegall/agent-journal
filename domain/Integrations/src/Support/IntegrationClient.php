@@ -204,13 +204,11 @@ final readonly class IntegrationClient
      */
     public function objectOf(IntegrationManifestData $service, Response $response): array
     {
-        $body = $response->body();
-
-        if (! json_validate($body, self::JSON_DEPTH_LIMIT)) {
+        if (! json_validate($response->body(), self::JSON_DEPTH_LIMIT)) {
             throw IntegrationAccountRefused::wrongAnswer($service->name);
         }
 
-        $decoded = json_decode($body, true);
+        $decoded = $response->json();
 
         if (! is_array($decoded)) {
             throw IntegrationAccountRefused::wrongAnswer($service->name);
