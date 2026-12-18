@@ -158,7 +158,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
 
         $profile->fillFromData($data);
 
-        $profile->actor_id = $actor->getKey();
+        $profile->setActor($actor);
         $profile->number = NumberAllocator::of(self::class)->next();
 
         $profile->setMissingEffort();

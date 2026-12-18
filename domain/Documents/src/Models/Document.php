@@ -131,7 +131,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
 
         $document->fillFromData($data);
 
-        $document->actor_id = $actor->getKey();
+        $document->setActor($actor);
         $document->number = NumberAllocator::of(self::class)->next();
 
         $document->save();

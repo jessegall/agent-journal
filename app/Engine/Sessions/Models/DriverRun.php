@@ -178,10 +178,7 @@ final class DriverRun extends RootModel
         $run = new self();
 
         $run->fillFromData($data);
-
-        $run->actor_id = $actor->getKey();
-
-        $run->save();
+        $run->assignActor($actor);
 
         $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type, $run->working_folder));
 

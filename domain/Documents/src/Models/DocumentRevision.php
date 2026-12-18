@@ -61,7 +61,7 @@ final class DocumentRevision extends ChildModel
 
         $revision->document_id = $document->id;
         $revision->number = NumberAllocator::nextAmong($document->revisions());
-        $revision->actor_id = $actor->getKey();
+        $revision->setActor($actor);
         $revision->title = $document->title;
         $revision->abstract = $document->abstract;
         $revision->body = $document->body;

@@ -73,9 +73,7 @@ final class NativeOccurrence extends RootModel
 
         $entry->child_actor_id = $child->actor_id;
         $entry->host_actor_id = $host->actor_id;
-        $entry->driver_run_id = $run->id;
-
-        $entry->save();
+        $entry->assignDriverRun($run);
 
         $entry->raise(self::changeOf($child, $entry));
 
@@ -95,10 +93,7 @@ final class NativeOccurrence extends RootModel
         }
 
         $this->fillFromData($change);
-
-        $this->driver_run_id = $run->id;
-
-        $this->save();
+        $this->assignDriverRun($run);
 
         $this->raise(self::changeOf($child, $this));
     }

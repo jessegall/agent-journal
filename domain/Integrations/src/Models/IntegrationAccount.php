@@ -176,7 +176,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $account = new self();
 
         $account->id = $account->newUniqueId();
-        $account->actor_id = $actor->getKey();
+        $account->setActor($actor);
         $account->number = NumberAllocator::of(self::class)->next();
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();

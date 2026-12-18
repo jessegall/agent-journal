@@ -6,9 +6,11 @@ namespace Tools\Refactoring\PHP\Tools\Models;
 
 use App\Engine\Options\Some;
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -25,6 +27,8 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Support\TreeTypeReader;
+use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
  * Rewrites each record id written by hand into a linked id column to the setter its relation gives: set<Link>, or
@@ -44,6 +48,11 @@ final class LinkSetterWriter extends RefactorTool
      * The start of a setter that links without saving.
      */
     private const string SETTER = 'set';
+
+    /**
+     * The project's types and what each stands below, built once per run.
+     */
+    private TypeFamilyIndex $types;
 
     /**
      * The start of a setter that links and saves.
@@ -68,6 +77,7 @@ final class LinkSetterWriter extends RefactorTool
      */
     private function writeSetters(CodebaseTree $tree): void
     {
+        $this->types = new TypeFamilyIndex($tree);
         $facts = [];
 
         foreach ($tree->files(self::MENTIONS) as $file) {
@@ -106,7 +116,7 @@ final class LinkSetterWriter extends RefactorTool
                 $statement = $assign->getAttribute('parent');
 
                 if ($setter !== null && $statement instanceof Expression) {
-                    $this->rewriteWrite($tree, $file, $statement, $assign, $setter, $target);
+                    $this->rewriteWrite($tree, $file, $class, $statement, $assign, $setter, $target);
                 }
             }
         }
@@ -118,6 +128,7 @@ final class LinkSetterWriter extends RefactorTool
     private function rewriteWrite(
         CodebaseTree $tree,
         TreeFile $file,
+        Class_ $class,
         Expression $statement,
         Assign $assign,
         string $setter,
@@ -127,6 +138,12 @@ final class LinkSetterWriter extends RefactorTool
         $record = $assign->expr instanceof PropertyFetch || $assign->expr instanceof MethodCall ? $assign->expr->var : null;
 
         if ($owner === null || $record === null) {
+            return;
+        }
+
+        if (! $this->isLinkedRecord($tree, $class, $record, $target, $setter)) {
+            fwrite(STDERR, "by hand: {$file->path}:{$assign->getStartLine()}: the id is not read from a {$setter} record\n");
+
             return;
         }
 
@@ -146,6 +163,62 @@ final class LinkSetterWriter extends RefactorTool
         if ($save !== null) {
             self::drop($file, $save);
         }
+    }
+
+    /**
+     * Whether the value the id is read from is the record the setter links, read from the tree: its type is the class
+     * the relation behind the setter names, or one below it.
+     */
+    private function isLinkedRecord(CodebaseTree $tree, Class_ $class, Expr $record, string $target, string $setter): bool
+    {
+        $recordType = match (true) {
+            $record instanceof Variable && is_string($record->name) => TreeTypeReader::variableTypeOf($record->name, $record, $class),
+            $record instanceof PropertyFetch => TreeTypeReader::propertyTypeOf($record, $class),
+            default => null,
+        };
+        $related = $this->setterTypeOf($tree, $target, $setter)
+            ?? $this->relatedClassOf($tree, $target, lcfirst(substr($setter, strlen(self::SETTER))));
+
+        return $recordType !== null && $related !== null
+            && ($recordType === $related || $this->types->isBelow($recordType, $related));
+    }
+
+    /**
+     * The class the setter takes, when the tree holds the setter: a setter written by hand, such as an actor's.
+     */
+    private function setterTypeOf(CodebaseTree $tree, string $target, string $setter): string|null
+    {
+        $type = $tree->methodOf($target, $setter)?->params[0]->type ?? null;
+
+        return $type instanceof Name ? CodebaseTree::resolvedNameOf($type) : null;
+    }
+
+    /**
+     * The model the relation of the class links, from the class its body names first, or none when it names none.
+     */
+    private function relatedClassOf(CodebaseTree $tree, string $target, string $relation): string|null
+    {
+        $method = $tree->methodOf($target, $relation);
+
+        if ($method === null) {
+            return null;
+        }
+
+        foreach (TreeFile::findIn(array_values($method->stmts ?? []), self::isClassName(...)) as $fetch) {
+            if ($fetch instanceof ClassConstFetch && $fetch->class instanceof Name) {
+                return CodebaseTree::resolvedNameOf($fetch->class);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether the node names a class with ::class.
+     */
+    private static function isClassName(Node $node): bool
+    {
+        return $node instanceof ClassConstFetch && $node->name instanceof Identifier && $node->name->toString() === 'class';
     }
 
     /**

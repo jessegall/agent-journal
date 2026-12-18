@@ -74,7 +74,7 @@ final class ScriptTestRun extends ChildModel
         $run = new self();
 
         $run->script_id = $script->id;
-        $run->actor_id = $actor->getKey();
+        $run->setActor($actor);
 
         $newest = $script->firstNewestTestRun()->map(static fn (self $last): int => $last->number);
 

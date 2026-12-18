@@ -241,7 +241,7 @@ final class TurnDelivery extends RootModel
 
         $delivery = new self();
 
-        $delivery->actor_id = $actor->getKey();
+        $delivery->setActor($actor);
         $delivery->inbox_id = $inboxId;
         $delivery->cause_key = $observation->causeKey;
         $delivery->message_ids = $observation->messageIds;

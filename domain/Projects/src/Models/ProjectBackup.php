@@ -88,7 +88,7 @@ final class ProjectBackup extends RootModel
     {
         $backup = new self();
 
-        $backup->project_id = $project->id;
+        $backup->setProject($project);
         $backup->storage_id = $storage->id;
         $backup->operation_id = $operation->id;
         $backup->generation = $storage->generation;

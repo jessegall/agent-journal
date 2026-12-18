@@ -93,7 +93,7 @@ final class StorageLock extends RootModel
 
         $lock->project_id = $storage->project_id;
         $lock->storage_id = $storage->id;
-        $lock->actor_id = $actor->getKey();
+        $lock->setActor($actor);
         $lock->location = $storage->location;
         $lock->identity = $storage->identity;
 

@@ -142,7 +142,7 @@ final class Upload extends ChildModel implements PreviewableFile
         $upload = new self();
 
         $upload->inbox_id = $inbox->id;
-        $upload->actor_id = $actor->getKey();
+        $upload->setActor($actor);
         $upload->name = $file->getClientOriginalName();
         $upload->mime_type = (string) $file->getMimeType();
         $upload->size = (int) $file->getSize();
@@ -165,10 +165,7 @@ final class Upload extends ChildModel implements PreviewableFile
      */
     public function attachTo(Message $message): void
     {
-        $this->message_id = $message->id;
-
-        $this->save();
-
+        $this->assignMessage($message);
         $this->raise(new UploadAttached($this->inbox_id, $this->id, $message->id));
     }
 

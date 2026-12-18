@@ -76,10 +76,8 @@ final class AgentAssignment extends RootModel
         $assignment->parent_actor_id = $parent->actor_id;
         $assignment->child_id = $child->id;
         $assignment->child_actor_id = $child->actor_id;
-        $assignment->inbox_id = $inbox->id;
-        $assignment->message_id = $message->id;
-
-        $assignment->save();
+        $assignment->setInbox($inbox);
+        $assignment->assignMessage($message);
 
         $assignment->raise(new SubagentAssigned(
             $child->id,

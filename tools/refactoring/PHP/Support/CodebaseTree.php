@@ -267,7 +267,8 @@ final class CodebaseTree
     }
 
     /**
-     * The method a class declares or inherits from a parent class of the project, as the tree now holds it.
+     * The method a class declares, takes from a trait it uses or inherits from a parent class of the project, as the
+     * tree now holds it.
      */
     public function methodOf(string $class, string $method): ClassMethod|null
     {
@@ -278,6 +279,12 @@ final class CodebaseTree
         }
 
         $found = $declaration->getMethod($method);
+
+        foreach ($found === null ? $declaration->getTraitUses() : [] as $use) {
+            foreach ($use->traits as $trait) {
+                $found ??= $this->methodOf(self::resolvedNameOf($trait), $method);
+            }
+        }
 
         if ($found !== null || ! $declaration instanceof Class_ || $declaration->extends === null) {
             return $found;

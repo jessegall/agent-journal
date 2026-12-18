@@ -118,8 +118,8 @@ final class ProjectCheckout extends RootModel
 
         $checkout->fillFromData($data);
 
-        $checkout->project_id = $project->id;
-        $checkout->actor_id = $actor->getKey();
+        $checkout->setProject($project);
+        $checkout->setActor($actor);
         $checkout->storage_id = $storage->id;
         $checkout->source_id = $source->id;
         $checkout->operation_id = $operation->id;
@@ -144,7 +144,7 @@ final class ProjectCheckout extends RootModel
         $checkout = new self();
 
         $checkout->project_id = $project->id;
-        $checkout->actor_id = $child->getKey();
+        $checkout->setActor($child);
         $checkout->role = $placement->role;
         $checkout->shared_from_id = $owner->id;
         $checkout->occurrence = $placement->occurrence;
@@ -216,9 +216,7 @@ final class ProjectCheckout extends RootModel
      */
     public function linkAssignment(Inbox $inbox): void
     {
-        $this->assignment_inbox_id = $inbox->id;
-
-        $this->save();
+        $this->assignAssignmentInbox($inbox);
     }
 
     // ----------[ Predicates ]----------

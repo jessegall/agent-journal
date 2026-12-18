@@ -60,9 +60,9 @@ final class ProjectRunCheckout extends RootModel
         $entry = new self();
 
         $entry->project_id = $checkout->project_id;
-        $entry->driver_run_id = $run->id;
+        $entry->setDriverRun($run);
         $entry->actor_id = $run->actor_id;
-        $entry->checkout_id = $checkout->id;
+        $entry->setCheckout($checkout);
         $entry->storage_id = $checkout->storage_id;
         $entry->storage_generation = $checkout->generation;
         $entry->source_id = $checkout->source_id;

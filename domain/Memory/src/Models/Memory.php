@@ -114,7 +114,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
 
         $memory->fillFromData($data);
 
-        $memory->actor_id = $actor->getKey();
+        $memory->setActor($actor);
         $memory->number = NumberAllocator::of(self::class)->next();
 
         $memory->save();

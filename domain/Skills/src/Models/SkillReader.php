@@ -57,9 +57,7 @@ final class SkillReader extends ChildModel
         $reader = new self();
 
         $reader->skill_id = $skill->id;
-        $reader->actor_id = $actor->getKey();
-
-        $reader->save();
+        $reader->assignActor($actor);
 
         return $reader;
     }

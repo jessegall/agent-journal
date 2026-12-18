@@ -113,12 +113,9 @@ final class RepositoryPublication extends RootModel
         $publication = new self();
 
         $publication->fillFromData($data);
-
-        $publication->actor_id = $actor->getKey();
-        $publication->account_id = $account->id;
-        $publication->project_id = $project->id;
-
-        $publication->save();
+        $publication->setActor($actor);
+        $publication->setAccount($account);
+        $publication->assignProject($project);
 
         $publication->raise(new RepositoryPublicationCreated($publication->id, $publication->project_id));
 

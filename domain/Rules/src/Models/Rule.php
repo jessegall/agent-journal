@@ -105,7 +105,7 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
 
         $rule->fillFromData($data);
 
-        $rule->actor_id = $actor->getKey();
+        $rule->setActor($actor);
         $rule->number = NumberAllocator::of(self::class)->next();
 
         $rule->save();

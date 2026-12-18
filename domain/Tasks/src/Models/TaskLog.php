@@ -68,7 +68,7 @@ final class TaskLog extends ChildModel
         $log->fillFromData($data);
 
         $log->task_id = $task->id;
-        $log->actor_id = $actor->getKey();
+        $log->setActor($actor);
         $log->number = NumberAllocator::nextAmong($task->logs());
 
         $log->save();

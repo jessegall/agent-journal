@@ -125,7 +125,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
 
         $task->fillFromData($data);
 
-        $task->actor_id = $actor->getKey();
+        $task->setActor($actor);
         $task->number = NumberAllocator::of(self::class)->next();
 
         $task->save();

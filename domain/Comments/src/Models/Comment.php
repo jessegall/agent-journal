@@ -115,7 +115,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $comment->fillFromData($data);
 
-        $comment->actor_id = $actor->getKey();
+        $comment->setActor($actor);
         $comment->number = NumberAllocator::of(self::class)->next();
         $comment->replies_to_comment_id = $repliesTo->map(self::idOf(...));
         $comment->record = $repliesTo->map(self::recordOf(...))->getOrElse($data->record);

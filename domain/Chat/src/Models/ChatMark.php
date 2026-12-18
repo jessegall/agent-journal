@@ -157,8 +157,8 @@ final class ChatMark extends RootModel
 
         $mark->assertWrittenBy($writer, $inbox);
 
-        $mark->inbox_id = $inbox->id;
-        $mark->actor_id = $actor->getKey();
+        $mark->setInbox($inbox);
+        $mark->setActor($actor);
         $mark->tool_call_id = $toolCall->map(self::hookCallIdOf(...))->getOrElse(null);
 
         $mark->save();
@@ -526,8 +526,8 @@ final class ChatMark extends RootModel
 
         $mark->fillFromData($write->data, self::columnValueOf(...));
 
-        $mark->inbox_id = $inbox->id;
-        $mark->actor_id = $actor->getKey();
+        $mark->setInbox($inbox);
+        $mark->setActor($actor);
         $mark->owner = $write->owner;
         $mark->mark_key = $write->key;
         $mark->version = $write->version;

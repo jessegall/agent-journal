@@ -157,8 +157,8 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
 
         $agent->fillFromData($data);
 
-        $agent->actor_id = $actor->getKey();
-        $agent->account_id = $account->id;
+        $agent->setActor($actor);
+        $agent->setAccount($account);
         $agent->number = NumberAllocator::of(self::class)->next();
 
         if (! $agent->hasAttribute('name')) {
@@ -184,7 +184,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     {
         $this->assertLinkable($parent);
 
-        $this->parent_id = $parent->id;
+        $this->setParent($parent);
         $this->subagent_type = $link->type;
         $this->origin_subject = $link->originSubject;
         $this->native_key = $link->nativeKey;
@@ -216,7 +216,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      */
     public function switchTo(Account $account, SwitchAgentAccountData $data): void
     {
-        $this->account_id = $account->id;
+        $this->setAccount($account);
         $this->driver = $this->driverOn($account, $data);
         $this->model = $account->provider->modelOf($data->model);
         $this->effort = $account->provider->effortOf($data->effort);
@@ -231,10 +231,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      */
     public function moveTo(Account $account): void
     {
-        $this->account_id = $account->id;
-
-        $this->save();
-
+        $this->assignAccount($account);
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
     }
 

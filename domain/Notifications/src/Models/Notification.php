@@ -105,7 +105,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
 
         $notification->fillFromData($data);
 
-        $notification->actor_id = $actor->getKey();
+        $notification->setActor($actor);
         $notification->number = NumberAllocator::of(self::class)->next();
 
         $notification->save();

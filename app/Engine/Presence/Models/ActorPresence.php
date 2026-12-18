@@ -72,7 +72,7 @@ final class ActorPresence extends RootModel
     {
         $presence = new self();
 
-        $presence->actor_id = $actor->getKey();
+        $presence->setActor($actor);
         $presence->last_sign_at = CarbonImmutable::now();
 
         $presence->save();

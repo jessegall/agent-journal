@@ -127,7 +127,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
 
         $plan->fillFromData($data);
 
-        $plan->actor_id = $actor->getKey();
+        $plan->setActor($actor);
         $plan->number = NumberAllocator::of(self::class)->next();
 
         $plan->save();

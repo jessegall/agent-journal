@@ -92,10 +92,7 @@ final class AgentPublication extends RootModel
     public static function create(Actor $actor): self
     {
         $publication = new self();
-
-        $publication->actor_id = $actor->getKey();
-
-        $publication->save();
+        $publication->assignActor($actor);
 
         return $publication;
     }

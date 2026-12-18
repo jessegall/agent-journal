@@ -119,7 +119,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
 
         $question->fillFromData($data);
 
-        $question->actor_id = $actor->getKey();
+        $question->setActor($actor);
         $question->inbox_id = $origin->runSubject->flatMap(InboxSubject::inboxIdOf(...));
         $question->number = NumberAllocator::of(self::class)->next();
 

@@ -58,7 +58,7 @@ final class Link extends RootModel
 
         $link = new self();
 
-        $link->actor_id = $actor->getKey();
+        $link->setActor($actor);
         $link->source_type = $source->type;
         $link->source_id = $source->id;
         $link->target_type = $target->type;

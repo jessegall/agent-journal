@@ -46,9 +46,7 @@ final class AgentProfile extends ChildModel
         $agentProfile = new self();
 
         $agentProfile->profile_id = $profile->id;
-        $agentProfile->actor_id = $actor->getKey();
-
-        $agentProfile->save();
+        $agentProfile->assignActor($actor);
 
         return $agentProfile;
     }

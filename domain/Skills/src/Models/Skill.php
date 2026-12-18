@@ -138,7 +138,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
 
         $skill->folder_name = SkillFolderName::of($skill->name);
 
-        $skill->actor_id = $actor->getKey();
+        $skill->setActor($actor);
 
         $skill->trackText();
 

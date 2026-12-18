@@ -103,7 +103,7 @@ final class ActorFrame extends RootModel
     ): self {
         $frame = new self();
 
-        $frame->actor_id = $actor->getKey();
+        $frame->setActor($actor);
         $frame->depth = $depth;
         $frame->type = $type;
         $frame->data = $data;

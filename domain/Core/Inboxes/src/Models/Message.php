@@ -136,7 +136,7 @@ final class Message extends ChildModel
         $message->fillFromData($data);
 
         $message->inbox_id = $inbox->id;
-        $message->actor_id = $actor->getKey();
+        $message->setActor($actor);
         $message->number = NumberAllocator::nextAmong($inbox->messages());
         $message->replies_to_message_id = $repliesTo->map(self::idOf(...));
         $message->turn_id = $turn->map(self::turnIdOf(...));

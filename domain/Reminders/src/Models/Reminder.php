@@ -104,7 +104,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
 
         $reminder->fillFromData($data);
 
-        $reminder->actor_id = $actor->getKey();
+        $reminder->setActor($actor);
         $reminder->number = NumberAllocator::of(self::class)->next();
 
         $reminder->save();

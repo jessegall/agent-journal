@@ -102,13 +102,13 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
                         continue;
                     }
 
-                    $wordsKey = self::wordsKeyOf($words);
+                    $wordsKey = $words instanceof Arg ? self::wordsKeyOf($words) : null;
 
                     if ($wordsKey === null) {
                         continue;
                     }
 
-                    $key = "{$call->name}:{$wordsKey}";
+                    $key = self::readNameOf($call).":{$wordsKey}";
 
                     if (isset($readWords[$key])) {
                         $findings[] = "{$location} reads the same files again";
@@ -145,6 +145,14 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
         }
 
         return self::TREE_READS[$call->name->toString()] ?? null;
+    }
+
+    /**
+     * The name of the tree's read the call makes.
+     */
+    private static function readNameOf(MethodCall $call): string
+    {
+        return $call->name instanceof Identifier ? $call->name->toString() : '';
     }
 
     /**
@@ -232,8 +240,10 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
             }
         }
 
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
-            if ($parameter->flags !== 0 && self::isTree($parameter->type) && $parameter->var instanceof Variable) {
+        $constructor = $class->getMethod('__construct');
+
+        foreach ($constructor === null ? [] : $constructor->params as $parameter) {
+            if ($parameter->flags !== 0 && self::isTree($parameter->type) && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
                 $names[] = "->{$parameter->var->name}";
             }
         }

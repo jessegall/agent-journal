@@ -134,7 +134,7 @@ final class Process extends RootModel
         $process->fillFromData($data);
 
         $process->id = $process->newUniqueId();
-        $process->actor_id = $actor->getKey();
+        $process->setActor($actor);
         $process->run_id = $run->id;
         $process->driver = $run->driver;
         $process->working_folder = $run->working_folder;

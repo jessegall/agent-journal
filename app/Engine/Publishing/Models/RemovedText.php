@@ -50,10 +50,7 @@ final class RemovedText extends RootModel
         $removed = new self();
 
         $removed->fillFromData($data);
-
-        $removed->actor_id = $actor->getKey();
-
-        $removed->save();
+        $removed->assignActor($actor);
 
         return $removed;
     }

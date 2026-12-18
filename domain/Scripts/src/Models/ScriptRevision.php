@@ -72,7 +72,7 @@ final class ScriptRevision extends ChildModel
         $revision = new self();
 
         $revision->script_id = $script->id;
-        $revision->actor_id = $actor->getKey();
+        $revision->setActor($actor);
         $revision->number = NumberAllocator::nextAmong($script->revisions());
         $revision->source = $script->source;
         $revision->compiled = $compiled;

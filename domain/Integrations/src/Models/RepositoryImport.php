@@ -116,9 +116,9 @@ final class RepositoryImport extends RootModel implements NumberedRecord
 
         $import->fillFromData($data);
 
-        $import->actor_id = $actor->getKey();
+        $import->setActor($actor);
         $import->number = NumberAllocator::of(self::class)->next();
-        $import->account_id = $account->id;
+        $import->setAccount($account);
         $import->project_id = $fill->projectId;
         $import->fill_operation_id = $fill->id;
 
