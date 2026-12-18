@@ -44,7 +44,7 @@ final class AgentsRootStateTest extends EngineTestCase
     public function test_a_stack_saved_before_the_split_answers_its_next_hooks_as_before(): void
     {
         $actorId = $this->agentActor()->getKey();
-        $notice = 'Message 7 waits for you.';
+        $notice = 'message-7-waits';
 
         ActorFrame::query()->forActor($actorId)->forTypes(['agents.published_text'])->delete();
 

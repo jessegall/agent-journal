@@ -31,6 +31,7 @@ use App\Http\Pages\Contracts\DockTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\ApplyProjectTransferData;
+use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Data\ChangeProjectDockerData;
 use Domain\Projects\Data\ConnectProjectFolderData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -403,6 +404,20 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $storage->assertAwaitsAccess();
 
         $storage->deleteFor($this);
+    }
+
+    /**
+     * Counts a try of the work that broke off on an unforeseen error, and gives the work up once it ended as failed.
+     */
+    public function breakOffOperation(StorageOperation $operation, BreakOffStorageOperationData $data): void
+    {
+        $operation->breakOff($this, $data);
+
+        $storage = $this->getStorage($operation->storage_id);
+
+        if ($operation->hasFailed() && $operation->isOfSameGeneration($storage)) {
+            $this->giveUpWork($operation, $storage);
+        }
     }
 
     /**

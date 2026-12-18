@@ -86,6 +86,20 @@ final class TreeFile
     }
 
     /**
+     * Every node of the class in the file's working tree that the test holds for.
+     *
+     * @template T of Node
+     *
+     * @param  class-string<T>  $class
+     * @param  callable(T): bool  $test
+     * @return list<T>
+     */
+    public function findInstances(string $class, callable $test): array
+    {
+        return self::findInstancesIn($this->statements, $class, $test);
+    }
+
+    /**
      * Every node under the given nodes the test holds for, for a step that searches one part of a file.
      *
      * @param  Node|array<Node>  $nodes
@@ -97,6 +111,24 @@ final class TreeFile
         $found = new NodeFinder()->find($nodes, $test);
 
         return array_values($found);
+    }
+
+    /**
+     * Every node of the class under the given nodes that the test holds for, for a step that searches one part of a
+     * file.
+     *
+     * @template T of Node
+     *
+     * @param  Node|array<Node>  $nodes
+     * @param  class-string<T>  $class
+     * @param  callable(T): bool  $test
+     * @return list<T>
+     */
+    public static function findInstancesIn(Node|array $nodes, string $class, callable $test): array
+    {
+        $instances = new NodeFinder()->findInstanceOf($nodes, $class);
+
+        return array_values(array_filter($instances, $test));
     }
 
     /**

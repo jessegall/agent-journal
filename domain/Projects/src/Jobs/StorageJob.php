@@ -10,7 +10,9 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Options\Option;
 use Closure;
+use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -21,6 +23,7 @@ use Domain\Projects\Models\StorageOperation;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Throwable;
 
 /**
  * Work on storage in named steps: it skips the steps its operation finished before, writes its progress after each, and ends
@@ -76,15 +79,15 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Writes down that the work broke off on an error nobody foresaw and is tried again, as running work is.
+     * Writes down that the try broke off on an error nobody foresaw; the work is tried again until it fails too often.
      */
-    final public function failed(): void
+    final public function failed(Throwable $exception): void
     {
         $commands = Container::getInstance()->make(CommandBus::class);
-        $outcome = __('projects.storage_job.trying_again');
+        $data = BreakOffStorageOperationData::from(['error' => $exception->getMessage()]);
 
         foreach ($this->runningOperation() as $running) {
-            $this->recordNothing($commands, StorageOperationStatus::Running, $running->progress, $outcome);
+            $commands->dispatch(new BreakOffStorageOperationCommand($this->projectId, $running->id, $data));
         }
     }
 

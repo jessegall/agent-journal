@@ -86,7 +86,7 @@ final class OptionNodeBuilder
      */
     public static function leavesBlank(Expr $option): bool
     {
-        $texts = TreeFile::findIn($option, self::isBuiltSome(...));
+        $texts = TreeFile::findInstancesIn($option, New_::class, self::isBuiltSome(...));
 
         return array_any($texts, self::holdsBlankFallback(...));
     }
@@ -139,7 +139,7 @@ final class OptionNodeBuilder
      */
     public static function classesIn(Node $node): array
     {
-        $names = TreeFile::findIn($node, self::isOptionName(...));
+        $names = TreeFile::findInstancesIn($node, Name::class, self::isOptionName(...));
 
         return array_values(array_unique(array_map(self::resolvedNameOf(...), $names)));
     }
@@ -198,12 +198,11 @@ final class OptionNodeBuilder
     }
 
     /**
-     * Whether the node is a new Some() this builder wrote.
+     * Whether the new is a new Some() this builder wrote.
      */
-    private static function isBuiltSome(Node $node): bool
+    private static function isBuiltSome(New_ $new): bool
     {
-        $class = $node instanceof New_ ? $node->class : null;
-        $resolved = $class instanceof Name ? $class->getAttribute('resolvedName') : null;
+        $resolved = $new->class instanceof Name ? $new->class->getAttribute('resolvedName') : null;
 
         return $resolved instanceof Name && $resolved->toString() === Some::class;
     }
@@ -320,11 +319,11 @@ final class OptionNodeBuilder
     }
 
     /**
-     * Whether the node is a name this builder writes, of one of the Option classes.
+     * Whether the name is one this builder writes, of one of the Option classes.
      */
-    private static function isOptionName(Node $node): bool
+    private static function isOptionName(Name $name): bool
     {
-        $resolved = $node instanceof Name ? $node->getAttribute('resolvedName') : null;
+        $resolved = $name->getAttribute('resolvedName');
 
         return $resolved instanceof Name && in_array($resolved->toString(), self::CLASSES, true);
     }

@@ -185,7 +185,7 @@ final class MethodCallIndex
     {
         $items = $array->items;
 
-        return count($items) === 2 && $items[0]?->key === null && $items[1]?->key === null;
+        return count($items) === 2 && $items[0]->key === null && $items[1]->key === null;
     }
 
     /**
@@ -248,7 +248,7 @@ final class MethodCallIndex
 
         return match (true) {
             $isMethodCall && $site->name instanceof Identifier => $site->name->toLowerString(),
-            $site instanceof Array_ && $site->items[1]?->value instanceof String_ => strtolower($site->items[1]->value->value),
+            $site instanceof Array_ && $site->items[1]->value instanceof String_ => strtolower($site->items[1]->value->value),
             $site instanceof String_ => strtolower(Str::afterLast($site->value, '::')),
             default => null,
         };

@@ -87,7 +87,7 @@ final class PrivateStepInliner extends RefactorTool
         }
 
         foreach (NodeIndex::findInstanceOf($class, Stmt::class) as $holder) {
-            if (! self::holdsStatements($holder)) {
+            if (! self::holdsStatements($holder) || $holder->stmts === null) {
                 continue;
             }
 
@@ -104,19 +104,17 @@ final class PrivateStepInliner extends RefactorTool
     }
 
     /**
-     * Whether the node holds statements, such as a method or an if.
+     * Whether the node is of a kind that holds statements, such as a method or an if.
      *
      * @param  Node  $node
      *
      * @phpstan-assert-if-true ClassMethod|If_|Else_|Foreach_ $node
-     * @phpstan-assert-if-true array<Stmt> $node->stmts
      *
      * @return bool
      */
     private static function holdsStatements(Node $node): bool
     {
-        return ($node instanceof ClassMethod || $node instanceof If_ || $node instanceof Else_ || $node instanceof Foreach_)
-            && $node->stmts !== null;
+        return $node instanceof ClassMethod || $node instanceof If_ || $node instanceof Else_ || $node instanceof Foreach_;
     }
 
     /**

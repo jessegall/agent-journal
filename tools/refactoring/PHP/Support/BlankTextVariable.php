@@ -75,10 +75,12 @@ final readonly class BlankTextVariable
      */
     public function name(): string
     {
-        /** @var Variable $variable */
+        /** @var Variable $variable a parameter, or the plain local ofLocal() accepted */
         $variable = $this->source->var;
+        /** @var string $name a parameter and a plain local are named in the code itself */
+        $name = $variable->name;
 
-        return (string) $variable->name;
+        return $name;
     }
 
     /**

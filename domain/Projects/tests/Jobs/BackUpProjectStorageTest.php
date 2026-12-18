@@ -19,18 +19,25 @@ use Domain\Projects\Exceptions\StorageWorkWaiting;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
+use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(BackUpProjectStorage::class)]
 final class BackUpProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;
+
+    /**
+     * An error Docker gave that nobody foresaw.
+     */
+    private const string DOCKER_ERROR = 'Docker answered 400';
 
     /**
      * The key.
@@ -217,12 +224,54 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $job = new BackUpProjectStorage($project->id, $backup->operation_id);
 
-        $job->failed();
+        $job->failed(new RuntimeException(self::DOCKER_ERROR));
 
         $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
 
         $this->assertSame(StorageOperationStatus::Running, $operation->status);
         $this->assertSame(__('projects.storage_job.trying_again'), $operation->outcome);
+    }
+
+    public function test_a_backup_that_breaks_off_on_every_try_ends_failed_with_the_error(): void
+    {
+        $this->actor();
+
+        [$project, $backup] = $this->startedBackup();
+
+        $job = new BackUpProjectStorage($project->id, $backup->operation_id);
+
+        foreach (range(1, StorageOperation::FAILED_TRY_LIMIT) as $try) {
+            $job->failed(new RuntimeException(self::DOCKER_ERROR));
+        }
+
+        $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
+        $gaveUp = __('projects.storage_job.gave_up', ['error' => self::DOCKER_ERROR]);
+
+        $this->assertSame(StorageOperationStatus::Failed, $operation->status);
+        $this->assertSame($gaveUp, $operation->outcome);
+    }
+
+    public function test_a_backup_that_breaks_off_once_and_then_succeeds_ends_done(): void
+    {
+        $this->actor();
+
+        $this->fakeSecrets();
+
+        [$project, $backup] = $this->startedBackup();
+        $docker = $this->agentsDocker();
+
+        $docker->containerOutputs = [
+            $this->writtenBackupOf($backup, BackupDisk::Unknown),
+            'restore matches',
+        ];
+
+        new BackUpProjectStorage($project->id, $backup->operation_id)->failed(new RuntimeException(self::DOCKER_ERROR));
+
+        $this->runJob($project, $backup);
+
+        $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
+
+        $this->assertSame(StorageOperationStatus::Done, $operation->status);
     }
 
     public function test_a_git_lfs_pointer_is_named_and_the_backup_refused(): void

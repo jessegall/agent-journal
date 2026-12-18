@@ -484,6 +484,7 @@ return [
 
     // ----------[ Storage Job ]----------
 
+    'storage_job.gave_up' => 'Stopped after it failed several times: :error',
     'storage_job.trying_again' => 'Something went wrong on the server. Trying again in a minute.',
 
     // ----------[ Storage Operation Type ]----------

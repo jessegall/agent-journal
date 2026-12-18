@@ -7,12 +7,14 @@ namespace Domain\Projects\Models;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateStorageOperation;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Events\StorageOperationAgreed;
+use Domain\Projects\Events\StorageOperationBrokeOff;
 use Domain\Projects\Events\StorageOperationCreated;
 use Domain\Projects\Events\StorageOperationSourceChosen;
 use Domain\Projects\Events\StorageOperationUpdated;
@@ -46,6 +48,7 @@ use Override;
  * @property-write StorageContentsData|Option<StorageContentsData> $agreed_files
  * @property-read ClearableOption<string> $source_id
  * @property-write string|Option<string> $source_id
+ * @property int $failed_tries
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> backup()
@@ -66,12 +69,18 @@ final class StorageOperation extends ChildModel
     use StorageOperationRelationApi;
 
     /**
+     * The most tries that may break off on an unforeseen error before the work ends as failed.
+     */
+    public const int FAILED_TRY_LIMIT = 5;
+
+    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
      */
     protected $attributes = [
         'progress' => 0,
+        'failed_tries' => 0,
         'outcome' => '',
         'status' => StorageOperationStatus::Running,
     ];
@@ -139,6 +148,28 @@ final class StorageOperation extends ChildModel
         $this->save();
 
         $this->raise(new StorageOperationAgreed($project->id, $project->number));
+    }
+
+    /**
+     * Counts a try that broke off on an unforeseen error: the work is tried again, and ends as failed with the error once
+     * the tries reach the limit.
+     */
+    public function breakOff(Project $project, BreakOffStorageOperationData $data): void
+    {
+        $this->assertRunning();
+
+        $this->failed_tries++;
+
+        $hasTriesLeft = $this->failed_tries < self::FAILED_TRY_LIMIT;
+
+        $this->status = $hasTriesLeft ? StorageOperationStatus::Running : StorageOperationStatus::Failed;
+        $this->outcome = $hasTriesLeft
+            ? __('projects.storage_job.trying_again')
+            : __('projects.storage_job.gave_up', ['error' => $data->error]);
+
+        $this->save();
+
+        $this->raise(new StorageOperationBrokeOff($project->id, $project->number));
     }
 
     /**

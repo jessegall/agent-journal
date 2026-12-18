@@ -288,8 +288,10 @@ final class ParameterTagLine
     {
         /** @var Variable $variable */
         $variable = $parameter->var;
+        /** @var string $name a parameter is always named in the code itself */
+        $name = $variable->name;
 
-        return (string) $variable->name;
+        return $name;
     }
 
     /**

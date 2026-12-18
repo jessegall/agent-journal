@@ -39,6 +39,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
+use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
@@ -198,6 +199,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
             DeleteUnusedVolumesCommand::class,
             CreateProjectStorageCommand::class,
             UpdateStorageOperationCommand::class,
+            BreakOffStorageOperationCommand::class,
             RequestFolderAccessCommand::class,
             CancelFolderAccessCommand::class,
             ReconnectProjectStorageCommand::class,

@@ -106,7 +106,7 @@ final class NegatedConditionWriter extends RefactorTool
             return new $opposite($condition->left, $condition->right);
         }
 
-        if (self::isEnumComparison($condition)) {
+        if ($condition instanceof MethodCall && self::isEnumComparison($condition)) {
             return new MethodCall($condition->var, self::OPPOSITE_METHODS[$condition->name->name], $condition->args);
         }
 
@@ -114,20 +114,17 @@ final class NegatedConditionWriter extends RefactorTool
     }
 
     /**
-     * Whether the condition is an is(), isNot(), isOneOf() or isNotOneOf() call.
+     * Whether the call is an is(), isNot(), isOneOf() or isNotOneOf() call.
      *
-     * @param  Expr  $condition
+     * @param  MethodCall  $condition
      *
-     * @phpstan-assert-if-true MethodCall $condition
      * @phpstan-assert-if-true Identifier $condition->name
      *
      * @return bool
      */
-    private static function isEnumComparison(Expr $condition): bool
+    private static function isEnumComparison(MethodCall $condition): bool
     {
-        return $condition instanceof MethodCall
-            && $condition->name instanceof Identifier
-            && isset(self::OPPOSITE_METHODS[$condition->name->name]);
+        return $condition->name instanceof Identifier && isset(self::OPPOSITE_METHODS[$condition->name->name]);
     }
 
     // ----------[ Tests ]----------

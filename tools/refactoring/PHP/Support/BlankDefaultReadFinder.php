@@ -153,7 +153,9 @@ final readonly class BlankDefaultReadFinder
         }
 
         if ($parent instanceof ClosureUse) {
-            return $this->closureUseOf($parent, $line);
+            self::assertTakenByValue($parent, $line);
+
+            return null;
         }
 
         if ($this->isWritten($read, $parent)) {
@@ -176,21 +178,19 @@ final readonly class BlankDefaultReadFinder
     }
 
     /**
-     * None for a closure that takes the text along by value; one that takes it by reference may change it.
+     * Refuses a closure that takes the text along by reference, as it may change it.
      *
      * @param  ClosureUse  $use
      * @param  int  $line
-     * @return NodeReplacement|null
+     * @return void
      *
      * @throws BlankDefaultLeft
      */
-    private function closureUseOf(ClosureUse $use, int $line): NodeReplacement|null
+    private static function assertTakenByValue(ClosureUse $use, int $line): void
     {
         if ($use->byRef) {
             throw BlankDefaultLeft::because("taken by reference at line {$line}");
         }
-
-        return null;
     }
 
     /**

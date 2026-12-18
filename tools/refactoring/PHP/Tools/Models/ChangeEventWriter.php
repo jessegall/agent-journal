@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
@@ -54,7 +55,7 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
         $events = [];
 
         foreach ($arguments as $line) {
-            $parts = preg_split('/\s+/', trim($line));
+            $parts = explode(' ', Str::squish($line));
 
             if (count($parts) === 2) {
                 $events[$parts[0]] = $parts[1];

@@ -638,7 +638,7 @@ final class RelationApiWriter
         $doc = $model->getDocComment()?->getText() ?? '';
         $quoted = preg_quote($column, '/');
 
-        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+|(?:Clearable)?Option<\S+>)\s+\$'.$quoted.'\b/', $doc) === 1;
+        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+|[\w\\\\]*Option<\S+>)\s+\$'.$quoted.'\b/', $doc) === 1;
     }
 
     /**

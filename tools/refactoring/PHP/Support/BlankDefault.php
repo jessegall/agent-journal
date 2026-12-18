@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
-use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -39,10 +38,7 @@ final readonly class BlankDefault extends TreeMethod
      */
     public function name(): string
     {
-        /** @var Variable $variable */
-        $variable = $this->parameter->var;
-
-        return (string) $variable->name;
+        return $this->variable()->name();
     }
 
     /**

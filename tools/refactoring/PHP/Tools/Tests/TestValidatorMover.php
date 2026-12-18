@@ -216,7 +216,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
             if (is_string($reading)) {
                 $snapshot = $this->safeSnapshotOf($tree, $class, $method);
-                $reading = is_string($snapshot) ? "{$reading}; {$snapshot}" : ($snapshot ?? $reading);
+                $reading = is_string($snapshot) ? "{$reading}; {$snapshot}" : $snapshot;
             }
 
             if (is_string($reading)) {
@@ -1713,14 +1713,14 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
-     * The snapshot of a test, or none when taking it fails in any way: a failure only leaves the test where it is.
+     * The snapshot of a test, or why taking it failed: a failure only leaves the test where it is.
      *
      * @param  CodebaseTree  $tree
      * @param  Class_  $class
      * @param  ClassMethod  $method
-     * @return list<array<string, mixed>>|null
+     * @return list<array<string, mixed>>|string
      */
-    private function safeSnapshotOf(CodebaseTree $tree, Class_ $class, ClassMethod $method): array|string|null
+    private function safeSnapshotOf(CodebaseTree $tree, Class_ $class, ClassMethod $method): array|string
     {
         try {
             return $this->snapshotOf($tree, $class, $method);
@@ -1822,7 +1822,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      *
      * @param  CodebaseTree  $tree
      * @param  list<Node>  $bodies
-     * @return list<class-string<CodeValidator>>
+     * @return list<class-string<CodeValidator<mixed>>>
      */
     private function rulesNamedIn(CodebaseTree $tree, array $bodies): array
     {
@@ -1847,7 +1847,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * @param  CodebaseTree  $tree
      * @param  string  $class
      *
-     * @phpstan-assert-if-true class-string<CodeValidator> $class
+     * @phpstan-assert-if-true class-string<CodeValidator<mixed>> $class
      *
      * @return bool
      */
@@ -1904,7 +1904,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * rule cannot judge them or gives back something a fixture case cannot hold.
      *
      * @param  CodebaseTree  $tree
-     * @param  class-string<CodeValidator>  $rule
+     * @param  class-string<CodeValidator<mixed>>  $rule
      * @param  list<mixed>  $settings
      * @param  list<string>  $paths
      * @return mixed

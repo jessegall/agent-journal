@@ -16,6 +16,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp;
+use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
@@ -747,19 +748,19 @@ final class BlankStringWriter extends RefactorTool
                 continue;
             }
 
-            foreach ($file->find(self::isFallbackAssignment(...)) as $assignment) {
+            foreach ($file->findInstances(Assign::class, self::isFallbackAssignment(...)) as $assignment) {
                 $this->writeOptionLocal($file, $assignment);
             }
         }
     }
 
     /**
-     * Whether the node gives a variable a text with a blank fallback, not a blank string alone, which starts a text
+     * Whether the assignment gives a variable a text with a blank fallback, not a blank string alone, which starts a text
      * built up from it.
      */
-    private static function isFallbackAssignment(Node $node): bool
+    private static function isFallbackAssignment(Assign $assignment): bool
     {
-        return $node instanceof Assign && ! BlankStringReader::isBlank($node->expr) && OptionNodeBuilder::hasBlankFallback($node->expr);
+        return ! BlankStringReader::isBlank($assignment->expr) && OptionNodeBuilder::hasBlankFallback($assignment->expr);
     }
 
     /**
@@ -804,18 +805,18 @@ final class BlankStringWriter extends RefactorTool
                 continue;
             }
 
-            foreach ($file->find(self::isOrElseComparison(...)) as $comparison) {
+            foreach ($file->findInstances(BinaryOp::class, self::isOrElseComparison(...)) as $comparison) {
                 self::writeOptionQuestion($file, $comparison);
             }
         }
     }
 
     /**
-     * Whether the node compares getOrElse() of an Option and a blank string with a blank string.
+     * Whether the operation compares getOrElse() of an Option and a blank string with a blank string.
      */
-    private static function isOrElseComparison(Node $node): bool
+    private static function isOrElseComparison(BinaryOp $operation): bool
     {
-        $subject = $node instanceof Expr ? BlankComparison::subjectOf($node) : null;
+        $subject = BlankComparison::subjectOf($operation);
 
         return $subject instanceof MethodCall && OptionNodeBuilder::hasBlankFallback($subject);
     }
@@ -843,18 +844,18 @@ final class BlankStringWriter extends RefactorTool
                 continue;
             }
 
-            foreach ($file->find(self::isTextComparison(...)) as $comparison) {
+            foreach ($file->findInstances(BinaryOp::class, self::isTextComparison(...)) as $comparison) {
                 self::writeTextQuestion($file, $comparison);
             }
         }
     }
 
     /**
-     * Whether the node compares a value with a blank string.
+     * Whether the operation compares a value with a blank string.
      */
-    private static function isTextComparison(Node $node): bool
+    private static function isTextComparison(BinaryOp $operation): bool
     {
-        return $node instanceof Expr && BlankComparison::subjectOf($node) !== null;
+        return BlankComparison::subjectOf($operation) !== null;
     }
 
     /**
@@ -885,34 +886,35 @@ final class BlankStringWriter extends RefactorTool
                 continue;
             }
 
-            foreach ($file->find(self::isBlankReplace(...)) as $call) {
+            foreach ($file->findInstances(FuncCall::class, self::isBlankReplace(...)) as $call) {
                 $this->writeTextRemoval($file, $call);
             }
         }
     }
 
     /**
-     * Whether the node is str_replace() or str_ireplace() with three plain arguments, the second a blank string.
+     * Whether the call is str_replace() or str_ireplace() with three plain arguments, the second a blank string.
      */
-    private static function isBlankReplace(Node $node): bool
+    private static function isBlankReplace(FuncCall $call): bool
     {
-        $isReplace = $node instanceof FuncCall && $node->name instanceof Name && isset(self::REPLACE_FUNCTIONS[$node->name->toLowerString()]);
+        $isReplace = $call->name instanceof Name && isset(self::REPLACE_FUNCTIONS[$call->name->toLowerString()]);
 
-        if (! $isReplace || count($node->args) !== 3) {
+        if (! $isReplace || $call->isPartialFunctionApplication() || count($call->args) !== 3) {
             return false;
         }
 
-        $isPlain = array_all($node->args, self::isPlainArgument(...));
+        $arguments = $call->getArgs();
+        $isPlain = array_all($arguments, self::isPlainArgument(...));
 
-        return $isPlain && BlankStringReader::isBlank($node->args[1]->value);
+        return $isPlain && BlankStringReader::isBlank($arguments[1]->value);
     }
 
     /**
      * Whether the argument is given by its place, not by name or spread.
      */
-    private static function isPlainArgument(Node $argument): bool
+    private static function isPlainArgument(Arg $argument): bool
     {
-        return $argument instanceof Arg && $argument->name === null && ! $argument->unpack && ! $argument->byRef;
+        return $argument->name === null && ! $argument->unpack && ! $argument->byRef;
     }
 
     /**

@@ -8,14 +8,10 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Archives\ArchiveReaderResolver;
 use Domain\Toolkits\Archives\Dto\ArchiveMember;
-use Domain\Toolkits\Archives\TarReader;
-use Domain\Toolkits\Archives\ZipReader;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Tests\Support\MakesArchives;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[Tests(ZipReader::class)]
-#[Tests(TarReader::class)]
 #[Tests(ArchiveReaderResolver::class)]
 final class ArchiveReaderResolverTest extends EngineTestCase
 {

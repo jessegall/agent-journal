@@ -19,6 +19,8 @@ final class ProcessRunnerScriptTest extends EngineTestCase
 
     private const string KEY = 'key-of-process-1';
 
+    private const string AUTHORIZATION = 'Bearer '.self::KEY;
+
     public function test_the_process_runs_in_the_chat_folder_and_reports_its_start_output_and_end_with_its_key(): void
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);
@@ -53,7 +55,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertSame('started', json_decode((string) $signals->first(), true)['signal']);
         $this->assertSame(3, json_decode((string) $signals->last(), true)['exitCode']);
         $this->assertStringContainsString("{$chat}\nprinted\n", $output['body'] ?? '');
-        $this->assertSame(['Bearer '.self::KEY], $requests->pluck('authorization')->unique()->values()->all());
+        $this->assertSame([self::AUTHORIZATION], $requests->pluck('authorization')->unique()->values()->all());
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.pid");
     }
 }
