@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
@@ -43,8 +44,8 @@ final class RecordToolkitAttemptTest extends EngineTestCase
     {
         $this->claim($this->build, 'secret-1');
 
-        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
-        $this->probe($this->build, 1, 'secret-1', 'fd', 'failed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', ProbeStatus::Passed);
+        $this->probe($this->build, 1, 'secret-1', 'fd', ProbeStatus::Failed);
 
         $this->finish($this->build, 1, 'secret-1');
 
@@ -62,11 +63,11 @@ final class RecordToolkitAttemptTest extends EngineTestCase
 
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Building));
 
-        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', ProbeStatus::Passed);
 
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Checking));
 
-        $this->probe($this->build, 1, 'secret-1', 'fd', 'passed');
+        $this->probe($this->build, 1, 'secret-1', 'fd', ProbeStatus::Passed);
         $this->finish($this->build, 1, 'secret-1');
 
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Ready));
@@ -82,14 +83,14 @@ final class RecordToolkitAttemptTest extends EngineTestCase
 
         $this->retryBuild($this->build);
         $this->claim($this->build, 'secret-2');
-        $this->probe($this->build, 2, 'secret-2', 'rg', 'passed');
+        $this->probe($this->build, 2, 'secret-2', 'rg', ProbeStatus::Passed);
         $this->finish($this->build, 2, 'secret-2', hasFailedInstall: true);
 
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Failed));
 
         $this->retryBuild($this->build);
         $this->claim($this->build, 'secret-3');
-        $this->probe($this->build, 3, 'secret-3', 'driver', 'failed', isEssential: true);
+        $this->probe($this->build, 3, 'secret-3', 'driver', ProbeStatus::Failed, isEssential: true);
         $this->finish($this->build, 3, 'secret-3');
 
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Failed));
@@ -105,7 +106,7 @@ final class RecordToolkitAttemptTest extends EngineTestCase
 
         $version = $this->build->refresh()->version;
 
-        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', ProbeStatus::Passed);
 
         $this->finish($this->build, 1, 'secret-1');
         $this->finish($this->build, 2, 'not-the-secret');
@@ -121,7 +122,7 @@ final class RecordToolkitAttemptTest extends EngineTestCase
     {
         $this->claim($this->build, 'secret-1');
         $this->travel(31)->minutes();
-        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', ProbeStatus::Passed);
         $this->finish($this->build, 1, 'secret-1');
 
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Building));

@@ -157,7 +157,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $blocks = $this->domain(CompiledScriptCache::class)->blocksOf('Journal.Agents.Hooks.StopRequested');
 
-        $this->assertSame([$binding->toText()], array_column($blocks, 'binding'));
+        $this->assertEquals([new Some($binding->toText())], array_column($blocks, 'binding'));
 
         $this->get(route('scripts.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 0)

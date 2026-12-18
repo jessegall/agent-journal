@@ -1,8 +1,6 @@
 #!/bin/sh
-# Lists the files of the folder at FOLDER for a transfer, one line each, fields split by tabs: head <commit or none>,
-# file <tracked|untracked> <mode> <blob> <bytes> <path>, unsupported <path>, and base <mode> <blob> <path> per file of
-# the commit BASE, or base-missing <commit> when the folder's Git does not hold it. .git, .journal and the programs'
-# private files, one name to a line in PRIVATE_FILES, stay out.
+# Lists the files of the folder at FOLDER for a transfer, one line each, fields split by tabs: its head, each file, each
+# file it cannot send, and each file of the commit BASE. .git, .journal and the names in PRIVATE_FILES stay out.
 set -eu
 
 main() {

@@ -854,7 +854,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private static function actionOf(PageLinkData $link): PageActionData
     {
-        return $link->asAction();
+        return PageActionData::visit($link->label, $link->href);
     }
 
     /**

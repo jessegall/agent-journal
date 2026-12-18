@@ -36,7 +36,7 @@ final readonly class LockedFileDownloader implements LockedFileSource
 
         $this->files->ensureDirectoryExists(dirname($path));
 
-        $this->http->timeout(self::DOWNLOAD_SECONDS_LIMIT)->sink($path)->get($file->url)->throw();
+        $this->download($file, $path);
 
         if ($this->holds($file, $path)) {
             return;
@@ -45,6 +45,14 @@ final readonly class LockedFileDownloader implements LockedFileSource
         $this->files->delete($path);
 
         throw LockedFileMismatch::of($file->url);
+    }
+
+    /**
+     * Writes what the file's address answers to the path.
+     */
+    private function download(LockedFile $file, string $path): void
+    {
+        $this->http->timeout(self::DOWNLOAD_SECONDS_LIMIT)->sink($path)->get($file->url)->throw();
     }
 
     /**

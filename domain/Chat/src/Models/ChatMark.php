@@ -229,7 +229,11 @@ final class ChatMark extends RootModel
      */
     public function updateWith(UpdateChatMarkData $data): void
     {
-        $this->setDetail($data);
+        $details = array_column($this->details->toArray(), 'value', 'label');
+
+        $details[$data->label] = $data->value;
+
+        $this->details = DataCollection::of(ChatMarkDetailData::class, ChatMarkDetailData::listOf($details));
 
         $this->save();
 
@@ -551,18 +555,6 @@ final class ChatMark extends RootModel
         $this->setInbox($inbox);
         $this->setActor($actor);
         $this->setToolCall($toolCall);
-    }
-
-    /**
-     * Gives the mark the detail: a new one at the end, or a new value for one of the same label.
-     */
-    private function setDetail(UpdateChatMarkData $data): void
-    {
-        $details = array_column($this->details->toArray(), 'value', 'label');
-
-        $details[$data->label] = $data->value;
-
-        $this->details = DataCollection::of(ChatMarkDetailData::class, ChatMarkDetailData::listOf($details));
     }
 
     /**

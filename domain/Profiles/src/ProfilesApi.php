@@ -131,7 +131,11 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function allowsJournalDispatch(string $actorId): bool
     {
-        return Profile::query()->forAgent($actorId)->option()->flatMap(self::dispatchRefusalOf(...))->isEmpty();
+        return Profile::query()
+            ->forAgent($actorId)
+            ->option()
+            ->flatMap(static fn (Profile $profile): Option => $profile->journalDispatchRefusal())
+            ->isEmpty();
     }
 
     /**
@@ -139,7 +143,10 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function requireJournalDispatch(string $actorId): void
     {
-        $refusal = Profile::query()->forAgent($actorId)->option()->flatMap(self::dispatchRefusalOf(...));
+        $refusal = Profile::query()
+            ->forAgent($actorId)
+            ->option()
+            ->flatMap(static fn (Profile $profile): Option => $profile->journalDispatchRefusal());
 
         foreach ($refusal as $reason) {
             throw ProfileRefused::dispatch($reason);
@@ -329,16 +336,5 @@ final readonly class ProfilesApi implements DomainApi
     public function addHiddenAgent(string $key, string $actorId): void
     {
         $this->commands->dispatch(new AddHiddenProfileAgentCommand($key, $actorId));
-    }
-
-    /**
-     * Why the profile refuses its agents a journal subagent; none when it allows one.
-     *
-     * @param  Profile  $profile
-     * @return Option<string>
-     */
-    private static function dispatchRefusalOf(Profile $profile): Option
-    {
-        return $profile->access->dispatchRefusal(false);
     }
 }

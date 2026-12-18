@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Tests;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Domain\Toolkits\ToolkitsApi;
@@ -32,8 +33,8 @@ final class ToolkitsApiTest extends EngineTestCase
 
         $this->claim($build, self::SECRET);
 
-        $this->probe($build, 1, self::SECRET, 'rg', 'passed');
-        $this->probe($build, 1, self::SECRET, 'fd', 'passed');
+        $this->probe($build, 1, self::SECRET, 'rg', ProbeStatus::Passed);
+        $this->probe($build, 1, self::SECRET, 'fd', ProbeStatus::Passed);
 
         $this->finish($build, 1, self::SECRET);
 

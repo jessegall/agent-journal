@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
@@ -47,7 +48,7 @@ final class ResumeToolkitBuildTest extends EngineTestCase
     public function test_a_build_left_halfway_is_interrupted_and_queued_once_more_with_its_probes_kept(): void
     {
         $this->claim($this->build, 'secret-1');
-        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', ProbeStatus::Passed);
 
         $this->travel(32)->minutes();
         $this->dispatch(new ResumeToolkitBuildCommand($this->build->id));
@@ -82,7 +83,7 @@ final class ResumeToolkitBuildTest extends EngineTestCase
     public function test_what_the_lost_worker_still_reports_changes_nothing(): void
     {
         $this->leaveHalfway('secret-1');
-        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', ProbeStatus::Passed);
         $this->finish($this->build, 1, 'secret-1');
 
         $build = $this->build->refresh();

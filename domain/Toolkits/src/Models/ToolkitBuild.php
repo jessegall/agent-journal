@@ -166,7 +166,11 @@ final class ToolkitBuild extends RootModel
     public function record(AttemptObservation $observed, string $release): void
     {
         if ($observed->claims()) {
-            $this->claimIfQueued($observed, $release);
+            if ($this->isQueued($observed) && $observed->release === $release) {
+                $this->active_attempt = $this->createAttempt($observed)->number;
+
+                $this->changeStatus(BuildStatus::Building);
+            }
 
             return;
         }
@@ -473,22 +477,6 @@ final class ToolkitBuild extends RootModel
             'proofDigest' => $attempt->proof_digest->get(),
             'programs' => $names,
         ]);
-    }
-
-    /**
-     * Starts the next attempt when the build is queued at the version the worker was handed.
-     */
-    private function claimIfQueued(AttemptObservation $claim, string $release): void
-    {
-        if (! $this->isQueued($claim) || $claim->release !== $release) {
-            return;
-        }
-
-        $attempt = $this->createAttempt($claim);
-
-        $this->active_attempt = $attempt->number;
-
-        $this->changeStatus(BuildStatus::Building);
     }
 
     /**

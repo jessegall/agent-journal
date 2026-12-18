@@ -10,6 +10,7 @@ use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
@@ -64,8 +65,8 @@ final class RetryToolkitBuildTest extends EngineTestCase
     {
         $this->claim($this->build, 'secret-1');
 
-        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
-        $this->probe($this->build, 1, 'secret-1', 'fd', 'failed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', ProbeStatus::Passed);
+        $this->probe($this->build, 1, 'secret-1', 'fd', ProbeStatus::Failed);
 
         $this->finish($this->build, 1, 'secret-1');
         $this->retryBuild($this->build);
@@ -75,8 +76,8 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $this->claim($this->build, 'secret-2');
 
-        $this->probe($this->build, 2, 'secret-2', 'rg', 'passed');
-        $this->probe($this->build, 2, 'secret-2', 'fd', 'passed');
+        $this->probe($this->build, 2, 'secret-2', 'rg', ProbeStatus::Passed);
+        $this->probe($this->build, 2, 'secret-2', 'fd', ProbeStatus::Passed);
 
         $this->finish($this->build, 2, 'secret-2');
 

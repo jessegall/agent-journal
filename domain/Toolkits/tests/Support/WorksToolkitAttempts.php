@@ -13,6 +13,7 @@ use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Dto\AttemptObservation;
+use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Models\ToolkitBuild;
 
 /**
@@ -44,7 +45,7 @@ trait WorksToolkitAttempts
         int $number,
         string $secret,
         string $tool,
-        string $status,
+        ProbeStatus $status,
         bool $isEssential = false,
     ): void {
         $probe = new Some(

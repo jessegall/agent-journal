@@ -6,18 +6,13 @@ namespace Tools\Refactoring\PHP\Tools\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Override;
-use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\ClassConstFetch;
-use PhpParser\Node\Name;
-use PhpParser\Node\Scalar\Int_;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Enum_;
-use PhpParser\Node\Stmt\EnumCase;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\EnumColumnValueReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\EnumCaseFinder;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
@@ -78,7 +73,7 @@ final class EnumColumnValueWriter extends RefactorTool
                 continue;
             }
 
-            $case = self::caseFor($value, $enum, $cast);
+            $case = EnumCaseFinder::caseFor($value, $enum);
 
             if ($case === null) {
                 fwrite(STDERR, "by hand: {$file->path}:{$value->getStartLine()}: {$column} takes no case of {$cast}\n");
@@ -88,33 +83,6 @@ final class EnumColumnValueWriter extends RefactorTool
 
             $file->replace($value, $case);
         }
-    }
-
-    /**
-     * The case the value stands for: the case of Enum::Case->value, or the case whose stored value is the literal.
-     */
-    private static function caseFor(Expr $value, Enum_ $enum, string $cast): ClassConstFetch|null
-    {
-        $named = EnumColumnValueReader::caseOf($value);
-
-        if ($named !== null) {
-            return $named;
-        }
-
-        $literal = $value instanceof String_ || $value instanceof Int_ ? $value->value : null;
-        $short = new Name((string) substr((string) strrchr('\\'.$cast, '\\'), 1));
-
-        foreach ($enum->stmts as $statement) {
-            $stored = $statement instanceof EnumCase && ($statement->expr instanceof String_ || $statement->expr instanceof Int_)
-                ? $statement->expr->value
-                : null;
-
-            if ($literal !== null && $stored === $literal) {
-                return new ClassConstFetch($short, $statement->name);
-            }
-        }
-
-        return null;
     }
 
     // ----------[ Tests ]----------

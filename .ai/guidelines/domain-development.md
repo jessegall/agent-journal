@@ -159,7 +159,8 @@ code. Read it before writing or changing a domain.
   (`TimeTextValidator`, `php tools/refactor time-texts --apply`).
 - A column cast to an enum is given the case, never its value or a literal: `'status' => BuildStatus::Queued` in
   `$attributes`, `$this->status = TaskStatus::Open` (`EnumColumnValueValidator`,
-  `php tools/refactor enum-column-values --apply`).
+  `php tools/refactor enum-column-values --apply`). A call hands a parameter typed as an enum the case too
+  (`php tools/refactor enum-arguments --apply`).
 - A column with a constant default declares it in the model's `$attributes`, never in a migration alone, and `create`
   never sets a column to a fixed value such as `0`, `''` or `false` (`ModelCreateDefaultValidator`,
   `php tools/refactor model-attribute-defaults --apply`).

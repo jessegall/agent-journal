@@ -316,6 +316,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     // ----------[ Getters ]----------
 
     /**
+     * Why the profile refuses its agents a journal subagent; none when it allows one.
+     *
+     * @return Option<string>
+     */
+    public function journalDispatchRefusal(): Option
+    {
+        return $this->access->dispatchRefusal(false);
+    }
+
+    /**
      * The profiles a user can choose.
      *
      * @return ModelQuery<static>

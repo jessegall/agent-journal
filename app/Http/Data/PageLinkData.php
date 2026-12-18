@@ -47,12 +47,4 @@ final class PageLinkData extends JournalData
     {
         return clone ($this, ['icon' => $icon]);
     }
-
-    /**
-     * The action that goes where the link goes, for a menu.
-     */
-    public function asAction(): PageActionData
-    {
-        return PageActionData::visit($this->label, $this->href);
-    }
 }

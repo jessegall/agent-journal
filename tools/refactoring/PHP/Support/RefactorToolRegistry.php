@@ -109,6 +109,7 @@ use Tools\Refactoring\PHP\Tools\Models\ChangeEventWriter;
 use Tools\Refactoring\PHP\Tools\Models\ClearAllWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorOrderWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
+use Tools\Refactoring\PHP\Tools\Models\EnumArgumentWriter;
 use Tools\Refactoring\PHP\Tools\Models\EnumColumnValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\HandedReadMover;
@@ -277,6 +278,7 @@ final class RefactorToolRegistry
         'relation-api' => RelationApi::class,
         'model-sections' => ModelSectionSorter::class,
         'model-attribute-defaults' => ModelAttributeDefaultWriter::class,
+        'enum-arguments' => EnumArgumentWriter::class,
         'enum-column-values' => EnumColumnValueWriter::class,
         'model-set-calls' => ModelSetCallWriter::class,
         'sequence-numbers' => SequenceNumberWriter::class,
