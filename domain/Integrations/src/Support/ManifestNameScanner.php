@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Options\Option;
 use Domain\Integrations\Enums\ManifestProblem;
 use Domain\Integrations\Exceptions\ManifestRefused;
 
@@ -154,10 +155,6 @@ final class ManifestNameScanner
      */
     private function innermostNames(): array
     {
-        if ($this->open === []) {
-            return [];
-        }
-
-        return $this->open[array_key_last($this->open)] ?? [];
+        return Option::fromValue(array_last($this->open))->getOrElse([]);
     }
 }

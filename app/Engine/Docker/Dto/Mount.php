@@ -35,28 +35,20 @@ final class Mount extends JournalDto
     public readonly MountType $type;
 
     /**
-     * The folder inside a volume the container sees in place of the whole volume; none for the whole of it.
-     *
-     * @var Option<string>
-     */
-    public readonly Option $subpath;
-
-    /**
      * @param  string  $target
      * @param  bool  $isReadOnly
      * @param  MountType|null  $type
-     * @param  Option<string>|null  $subpath  the folder inside a volume the container sees; none for the whole volume
+     * @param  Option<string>  $subpath  the folder inside a volume the container sees; none for the whole volume
      * @param  Option<string>  $source  the folder or volume the container sees; none for a tmpfs, which has no source
      */
     public function __construct(
         public readonly string $target,
         public readonly bool $isReadOnly,
         MountType|null $type = null,
-        Option|null $subpath = null,
+        public readonly Option $subpath = new None(),
         public readonly Option $source = new None(),
     ) {
         $this->type = $type ?? $this->typeOfSource();
-        $this->subpath = $subpath ?? None::create();
     }
 
     /**

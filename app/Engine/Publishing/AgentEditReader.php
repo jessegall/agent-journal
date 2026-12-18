@@ -93,14 +93,29 @@ final readonly class AgentEditReader
         $given = [];
 
         foreach ($current as $key => $edited) {
-            $text = $this->isAgentEdit($edited->authorId) ? $published($key) : new Some($edited->text);
-
-            foreach ($text as $kept) {
+            foreach ($this->givenTextOf($key, $edited, $published) as $kept) {
                 $given[$key] = $kept;
             }
         }
 
         return $given;
+    }
+
+    /**
+     * The text of an edit as it is given: the published one for an edit an agent made, else the edited one.
+     *
+     * @param  string  $key
+     * @param  EditedText  $edited
+     * @param  Closure(string): Option<string>  $published
+     * @return Option<string>
+     */
+    private function givenTextOf(string $key, EditedText $edited, Closure $published): Option
+    {
+        if ($this->isAgentEdit($edited->authorId)) {
+            return $published($key);
+        }
+
+        return new Some($edited->text);
     }
 
     /**

@@ -55,12 +55,12 @@ final class BuildLineReader
             }
         }
 
-        $pending = implode($pieces);
+        foreach (Option::fromText(trim(implode($pieces))) as $line) {
+            $this->isCut = ! json_validate($line);
 
-        $this->isCut = Option::fromText(trim($pending))->isDefined() && ! json_validate(trim($pending));
-
-        if (! $this->isCut && Option::fromText(trim($pending))->isDefined()) {
-            yield trim($pending);
+            if (! $this->isCut) {
+                yield $line;
+            }
         }
     }
 

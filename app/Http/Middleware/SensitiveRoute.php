@@ -24,6 +24,6 @@ final class SensitiveRoute
     {
         $route = $request->route();
 
-        return $route === null || ($route->defaults[self::DEFAULT] ?? false) === true;
+        return $route === null || isset($route->defaults[self::DEFAULT]);
     }
 }

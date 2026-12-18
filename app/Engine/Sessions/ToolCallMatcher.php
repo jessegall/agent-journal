@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use Illuminate\Support\Collection;
 
 /**
  * Pairs the tool requests of a run with their finishes by the id the driver gave each tool call: a request and a finish
@@ -76,9 +77,9 @@ final readonly class ToolCallMatcher
      */
     private function requestsOf(string $toolName, string $driverCallId): array
     {
-        $calls = $this->callsOf($toolName, $driverCallId);
+        $calls = new Collection($this->callsOf($toolName, $driverCallId));
 
-        return array_values(array_filter($calls, static fn (DriverRunHookCall $call): bool => ! $call->isToolFinish()));
+        return $calls->reject->isToolFinish()->values()->all();
     }
 
     /**

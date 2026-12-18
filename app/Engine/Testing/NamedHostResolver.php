@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Testing;
 
 use App\Engine\Http\Contracts\DnsHostResolver;
+use App\Engine\Options\Option;
 use Override;
 
 /**
@@ -20,6 +21,6 @@ final readonly class NamedHostResolver implements DnsHostResolver
     #[Override]
     public function addressesOf(string $host): array
     {
-        return $this->addresses[$host] ?? [];
+        return Option::fromArraysValue($this->addresses, $host)->getOrElse([]);
     }
 }

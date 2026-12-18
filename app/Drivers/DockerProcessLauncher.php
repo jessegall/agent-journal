@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ProcessLauncher;
@@ -61,10 +62,11 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     #[Override]
     public function refusalFor(string $actorId): Option
     {
-        $hasContainer = $this->runningContainerOf($actorId)->isDefined();
-        $refusal = __('core.engine.shell.process_refused.no_container');
+        if ($this->runningContainerOf($actorId)->isDefined()) {
+            return new None();
+        }
 
-        return Some::create($refusal)->filter(static fn (): bool => ! $hasContainer);
+        return new Some(__('core.engine.shell.process_refused.no_container'));
     }
 
     /**

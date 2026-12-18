@@ -8,9 +8,9 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * One chat in the chat page's tabs: its inbox, its name, its address, how many of its messages the viewer has not read,
@@ -68,7 +68,7 @@ final class ChatTabData extends JournalData
         $href = route('chats.show', $inbox->id);
         $closeUrl = route('chats.close', $inbox->id);
         $moveUrl = route('chats.move', $inbox->id);
-        $count = $isOpen ? None::create() : $inbox->unreadCount->filter(self::isUnread(...));
+        $count = self::unreadCountOf($inbox, $isOpen);
 
         return new self(
             $inbox->id,
@@ -82,6 +82,22 @@ final class ChatTabData extends JournalData
             $isOnline,
             $isLocal,
         );
+    }
+
+    /**
+     * The messages the viewer has not read; none when every one is read, as in the chat that is open.
+     *
+     * @param  InboxResource  $inbox
+     * @param  bool  $isOpen
+     * @return Option<int>
+     */
+    private static function unreadCountOf(InboxResource $inbox, bool $isOpen): Option
+    {
+        if ($isOpen) {
+            return new None();
+        }
+
+        return $inbox->unreadCount->filter(self::isUnread(...));
     }
 
     /**

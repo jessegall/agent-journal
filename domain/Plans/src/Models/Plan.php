@@ -155,11 +155,13 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
 
         $this->save();
 
-        $event = $this->isCompletedNow($previousStatus)
-            ? new PlanCompleted($this->id, $this->status, $previousStatus)
-            : new PlanUpdated($this->id, $this->status, $previousStatus);
+        if ($this->isCompletedNow($previousStatus)) {
+            $this->raise(new PlanCompleted($this->id, $this->status, $previousStatus));
 
-        $this->raise($event);
+            return;
+        }
+
+        $this->raise(new PlanUpdated($this->id, $this->status, $previousStatus));
     }
 
     /**

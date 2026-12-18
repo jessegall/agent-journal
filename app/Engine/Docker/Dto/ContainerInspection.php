@@ -52,7 +52,7 @@ final class ContainerInspection extends JournalDto
      */
     public function reportedMounts(): array
     {
-        $configured = collect($this->hostConfig['Mounts'] ?? [])->groupBy('Target');
+        $configured = collect(Option::fromArraysValue($this->hostConfig, 'Mounts')->getOrElse([]))->groupBy('Target');
         $found = [];
 
         foreach ($this->mounts as $mount) {

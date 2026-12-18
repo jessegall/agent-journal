@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Requests;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolkitEditorData;
@@ -57,10 +58,13 @@ final class ToolkitEditorRequest extends FormRequest
      */
     public function toolkit(): Option
     {
-        $isNew = $this->string('mode')->toString() === ToolkitEditorData::CREATE;
+        if ($this->string('mode')->toString() === ToolkitEditorData::CREATE) {
+            return new None();
+        }
+
         $entryId = (string) $this->route('entry');
 
-        return ToolkitEntry::query()->available()->whereKey($entryId)->option()->filter(static fn (): bool => ! $isNew);
+        return ToolkitEntry::query()->available()->whereKey($entryId)->option();
     }
 
     /**

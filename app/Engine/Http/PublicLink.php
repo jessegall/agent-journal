@@ -41,9 +41,8 @@ final readonly class PublicLink
         $host = self::plainHttpsHostOf($fields)->getOrThrow(PublicAddressRefused::notPublic($url));
 
         $addresses = $hosts->addressesOf($host);
-        $inner = array_filter($addresses, static fn (string $address): bool => ! self::isPublic($address));
 
-        if ($addresses === [] || $inner !== []) {
+        if ($addresses === [] || ! array_all($addresses, self::isPublic(...))) {
             throw PublicAddressRefused::notPublic($url);
         }
 

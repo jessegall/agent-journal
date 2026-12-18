@@ -330,9 +330,8 @@ final readonly class IntegrationClient
         );
 
         $answer = $this->objectOf($service, $response);
-        $errors = $answer['errors'] ?? [];
 
-        if ($errors !== []) {
+        foreach (Option::fromArraysValue($answer, 'errors')->reject([]) as $errors) {
             throw $this->refusalOf($service, $errors);
         }
 

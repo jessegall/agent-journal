@@ -343,9 +343,9 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $subject = InboxSubject::of($inboxId);
 
         foreach (Option::fromValue($agent) as $chatAgent) {
-            $isActive = $this->runs->hasActiveRunIn($chatAgent->actorId, $subject);
-
-            return $this->drivers->offlineNoticeOf($chatAgent->driver)->filter(static fn (): bool => ! $isActive);
+            if (! $this->runs->hasActiveRunIn($chatAgent->actorId, $subject)) {
+                return $this->drivers->offlineNoticeOf($chatAgent->driver);
+            }
         }
 
         return None::create();

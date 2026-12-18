@@ -21,7 +21,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @extends CodeValidator<int> */
+/** @extends CodeValidator<string> */
 final readonly class NegatedFilterScan extends CodeValidator
 {
 
@@ -33,7 +33,7 @@ final readonly class NegatedFilterScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return self::class;
+        return 'negated-filters:2';
     }
 
     /**
@@ -45,7 +45,7 @@ final readonly class NegatedFilterScan extends CodeValidator
         $matches = NodeIndex::findInstanceOf($file->statements, CallLike::class);
         $findings = array_filter($matches, self::negates(...));
 
-        return array_values(array_map(fn (CallLike $call) => $call->getStartLine(), $findings));
+        return array_values(array_map(static fn (CallLike $call): string => "{$file->path}:{$call->getStartLine()}", $findings));
     }
 
     /**
@@ -107,8 +107,8 @@ final readonly class NegatedFilterScan extends CodeValidator
             {
                 return [
                     new FixtureCase('a filter with a negated predicate is found', ['tests/Fixtures/NamedSteps/Filters.php'], [
-                        10,
-                        11,
+                        'tests/Fixtures/NamedSteps/Filters.php:10',
+                        'tests/Fixtures/NamedSteps/Filters.php:11',
                     ]),
                 ];
             }

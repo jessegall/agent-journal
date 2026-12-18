@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Login;
 
-use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
@@ -28,15 +26,19 @@ final readonly class LoginFormDataResolver implements PageResolver
     ) {}
 
     /**
-     * The form filled for the local environment, empty otherwise, never keeping the user signed in.
+     * The form filled for the local environment, empty otherwise, with the choice to stay signed in taken.
      */
     #[Override]
     public function resolve(): LoginFormData
     {
-        $isLocal = $this->app->isLocal();
-        $email = $isLocal ? new Some($this->localEmail) : new None();
-        $password = $isLocal ? new Some($this->localPassword) : new None();
+        if (! $this->app->isLocal()) {
+            return LoginFormData::from(['shouldRemember' => true]);
+        }
 
-        return LoginFormData::from(['email' => $email, 'password' => $password, 'shouldRemember' => true]);
+        return LoginFormData::from([
+            'email' => $this->localEmail,
+            'password' => $this->localPassword,
+            'shouldRemember' => true,
+        ]);
     }
 }

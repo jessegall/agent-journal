@@ -58,8 +58,22 @@ final readonly class DeclaredType
 
         $this->members = $this->memberTypes($type);
 
-        $this->name = $type instanceof ReflectionNamedType ? new Some($type->getName()) : None::create();
+        $this->name = self::nameOf($type);
         $this->isBuiltin = $type instanceof ReflectionNamedType && $type->isBuiltin();
+    }
+
+    /**
+     * The name of a type that names one class or one of PHP's own types; none for a union or an intersection.
+     *
+     * @return Option<string>
+     */
+    private static function nameOf(ReflectionType $type): Option
+    {
+        if ($type instanceof ReflectionNamedType) {
+            return new Some($type->getName());
+        }
+
+        return new None();
     }
 
     /**
@@ -95,7 +109,7 @@ final readonly class DeclaredType
 
         if ($this->namesClass()) {
             return [
-                ...$this->name,
+                $this->name->get(),
             ];
         }
 
@@ -117,7 +131,7 @@ final readonly class DeclaredType
 
         if ($this->isNamed()) {
             return [
-                ...$this->name,
+                $this->name->get(),
             ];
         }
 
