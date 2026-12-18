@@ -61,10 +61,9 @@ final readonly class SetupMenu implements ContextMenu, LazyMenu
      */
     public static function runOf(Setup $setup, Actor $actor): SetupRun
     {
-        $actorId = (string) $actor->getKey();
-        $run = SetupRun::query()->forActorAndSetup($actorId, $setup->key)->option();
+        $run = SetupRun::query()->forActorAndSetup($actor->getKey(), $setup->key)->option();
 
-        return $run->getOrCall(static fn (): SetupRun => SetupRun::notStarted($actorId, $setup->key));
+        return $run->getOrCall(static fn (): SetupRun => SetupRun::notStarted($actor, $setup->key));
     }
 
     /**

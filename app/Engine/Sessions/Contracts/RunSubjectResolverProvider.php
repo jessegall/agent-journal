@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Contracts;
 
 /**
- * A domain that says what a driver run working in a chat is about, beside its own registrations.
+ * A domain that registers the resolver of a driver run's subject.
  */
 interface RunSubjectResolverProvider
 {

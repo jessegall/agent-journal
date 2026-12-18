@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\States\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use App\Engine\States\Models\ActorFrame;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -28,6 +30,7 @@ final class ActorFrameResource extends JournalResource
      * @param  array<array-key, mixed>  $data
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<ActorFrameResource>  $parent
      */
     public function __construct(
         #[Ulid]
@@ -40,5 +43,7 @@ final class ActorFrameResource extends JournalResource
         public readonly array $data,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(ActorFrame::class)]
+        public readonly Option $parent,
     ) {}
 }

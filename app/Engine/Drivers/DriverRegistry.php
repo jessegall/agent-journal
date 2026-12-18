@@ -106,7 +106,7 @@ final readonly class DriverRegistry
     }
 
     /**
-     * What a chat of the driver's agent says while no run of it is active; none for a chat that is never offline.
+     * The notice that an agent of the driver is offline while no run of it is active; none for one never offline.
      *
      * @param  class-string<Driver>  $class
      * @return Option<string>

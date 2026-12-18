@@ -19,7 +19,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
@@ -155,7 +155,7 @@ final class ScriptStopStateTest extends EngineTestCase
     /**
      * Opens a run of the agent in the run folder, and gives its id.
      */
-    private function openRunOf(Actor $agent): string
+    private function openRunOf(ActorResource $agent): string
     {
         $workingFolder = new Some(self::RUN_FOLDER);
         $command = new CreateDriverRunCommand(

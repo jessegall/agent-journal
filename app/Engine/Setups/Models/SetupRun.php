@@ -102,18 +102,14 @@ final class SetupRun extends RootModel
     /**
      * The run of a setup the actor never began, held in memory only.
      */
-    public static function notStarted(string $actorId, string $setup): self
+    public static function notStarted(Actor $actor, string $setup): self
     {
         $run = new self();
 
-        $run->actor_id = $actorId;
+        $run->setActor($actor);
+
         $run->setup = $setup;
         $run->status = SetupRunStatus::NotStarted;
-        $run->stage = 1;
-
-        $run->completed_at->clear();
-
-        $run->status_changed_at = Carbon::now()->toImmutable();
 
         return $run;
     }

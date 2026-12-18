@@ -43,7 +43,6 @@ use Override;
  * @property-write string|Option<string> $draft_actor_id
  * @property-read ClearableOption<string> $draft_at
  * @property-write string|Option<string>|\DateTimeInterface $draft_at
- * @property string|null $last_provider
  * @property-read ClearableOption<string> $retired_at
  * @property-write string|Option<string>|\DateTimeInterface $retired_at
  * @property Carbon|null $created_at

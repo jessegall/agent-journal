@@ -11,10 +11,12 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\States\Dto\FramePosition;
+use App\Engine\States\Models\Concerns\Api\ActorFrameRelationApi;
 use App\Engine\States\Resources\ActorFrameResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -30,6 +32,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read ClearableOption<string> $parent_id
  * @property-write string|Option<string> $parent_id
+ * @property-read ActorFrame|null $parent
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -44,6 +47,7 @@ use Override;
 #[Table('actor_frames')]
 final class ActorFrame extends RootModel
 {
+    use ActorFrameRelationApi;
     use BelongsToOneActor;
 
     /**
@@ -72,6 +76,18 @@ final class ActorFrame extends RootModel
         $this->save();
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The frame that yielded this one, when there is one.
+     *
+     * @return BelongsTo<self, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -90,7 +106,7 @@ final class ActorFrame extends RootModel
      * @param  FramePosition  $position  the depth above the top frame
      * @param  string  $type
      * @param  array<string, mixed>  $data
-     * @param  Option<string>  $parentId
+     * @param  Option<self>  $parent
      * @return self
      */
     public static function pushOn(
@@ -98,9 +114,9 @@ final class ActorFrame extends RootModel
         FramePosition $position,
         string $type,
         array $data,
-        Option $parentId = new None(),
+        Option $parent = new None(),
     ): self {
-        return self::createAt($actor, $position->depth, $type, $data, $parentId);
+        return self::createAt($actor, $position->depth, $type, $data, $parent);
     }
 
     /**
@@ -126,7 +142,7 @@ final class ActorFrame extends RootModel
      * @param  int  $depth
      * @param  string  $type
      * @param  array<string, mixed>  $data
-     * @param  Option<string>  $parentId
+     * @param  Option<self>  $parent
      * @return self
      */
     private static function createAt(
@@ -134,16 +150,17 @@ final class ActorFrame extends RootModel
         int $depth,
         string $type,
         array $data,
-        Option $parentId = new None(),
+        Option $parent = new None(),
     ): self {
         $frame = new self();
 
         $frame->setActor($actor);
 
+        $frame->setParent($parent);
+
         $frame->depth = $depth;
         $frame->type = $type;
         $frame->data = $data;
-        $frame->parent_id = $parentId;
 
         $frame->save();
 

@@ -65,17 +65,19 @@ final class BoxTagState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
-        if ($call->toolName === self::NOTE_TOOL) {
+        $toolName = $call->toolName->get();
+
+        if ($toolName === self::NOTE_TOOL) {
             yield new StartWithHook(new BoxNoteState());
 
             return;
         }
 
-        if ($call->toolName === self::SHIP_TOOL) {
+        if ($toolName === self::SHIP_TOOL) {
             yield new OnDelivery($this->ship(...));
         }
 
-        if ($call->toolName === self::REFUSED_SHIP_TOOL) {
+        if ($toolName === self::REFUSED_SHIP_TOOL) {
             yield new OnDelivery($this->ship(...));
             yield StateResponse::deny(self::REFUSED_SHIP_TOOL);
         }

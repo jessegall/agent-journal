@@ -272,7 +272,7 @@ final class DriverRun extends RootModel
 
     /**
      * Requests that the run's program stop its turn; a run that has ended has no turn to stop. A terminal run keeps its
-     * program and its chat: its turn ends here, and its next prompt starts the next one.
+     * program and its subject: its turn ends here, and its next prompt starts the next one.
      */
     public function requestStop(): void
     {

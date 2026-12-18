@@ -89,9 +89,10 @@ final class AgentSession extends RootModel
         $session = $existing->getOrCall(static fn (): self => new self());
         $version = $existing->map(static fn (self $kept): int => $kept->version + 1)->getOrElse(1);
 
+        $session->setActor($actor);
+
         $session->fillFromData($data);
 
-        $session->actor_id = $actor->getKey();
         $session->version = $version;
 
         $session->setUpdatedAt($session->freshTimestamp());

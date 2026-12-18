@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Shell\Enums\ProcessStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -37,6 +40,7 @@ final class ProcessResource extends JournalResource
      * @param  Option<int>  $exitCode
      * @param  Option<string>  $workingFolder
      * @param  class-string<Driver>  $driver
+     * @param  Option<DriverRunResource>  $run
      */
     public function __construct(
         #[Ulid]
@@ -56,6 +60,8 @@ final class ProcessResource extends JournalResource
         public readonly Option $workingFolder,
         #[WithTransformer(DriverKeyTransformer::class)]
         public readonly string $driver,
+        #[RelatedResourceOf(DriverRun::class)]
+        public readonly Option $run,
     ) {}
 
     /**

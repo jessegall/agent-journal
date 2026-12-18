@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Commands\RecordHookCall;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Data\FileChangeData;
@@ -21,6 +22,7 @@ use App\Mcp\SensitiveToolReader;
 final readonly class RecordHookCallHandler extends CommandHandler
 {
     public function __construct(
+        private ActorResolver $actors,
         private DriverRegistry $drivers,
         private SensitiveToolReader $sensitiveTools,
     ) {}
@@ -43,7 +45,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
         $shells = $hookCall->startedShell($command->call)->filter($run->isActive(...));
 
         foreach ($shells as $shell) {
-            Process::create($run, CreateProcess::of($hookCall->id, $shell));
+            Process::create($this->actors->actorOf($run->actor_id), $run, CreateProcess::of($hookCall->id, $shell));
         }
 
         $run->recordFileChanges(RecordFileChangesData::from(['changes' => $this->changesOf($run, $command->call)]));

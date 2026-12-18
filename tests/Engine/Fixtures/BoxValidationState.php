@@ -99,7 +99,7 @@ final class BoxValidationState extends ActorState
         yield new ContextLine(self::toolUseText($this->toolUses));
 
         if ($this->isForbiddenTool($call)) {
-            yield StateResponse::deny(self::refusalOf($call->toolName));
+            yield StateResponse::deny(self::refusalOf($this->forbiddenTool));
         }
     }
 
@@ -130,6 +130,6 @@ final class BoxValidationState extends ActorState
      */
     private function isForbiddenTool(HookCall $call): bool
     {
-        return $call->toolName === $this->forbiddenTool;
+        return $call->toolName->select($this->forbiddenTool)->isDefined();
     }
 }

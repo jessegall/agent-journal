@@ -21,11 +21,13 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Exceptions\ProcessRefused;
+use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
@@ -50,6 +52,7 @@ use Override;
  * @property-read ClearableOption<string> $working_folder
  * @property-write string|Option<string> $working_folder
  * @property class-string<Driver> $driver
+ * @property-read DriverRun $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -71,6 +74,7 @@ use Override;
 final class Process extends RootModel
 {
     use BelongsToOneActor;
+    use ProcessRelationApi;
 
     /**
      * The values a new row starts with.
@@ -104,20 +108,13 @@ final class Process extends RootModel
     /**
      * Creates the process running the command in the run, as the run's actor.
      */
-    public static function create(DriverRun $run, CreateProcess $data): self
+    public static function create(Actor $actor, DriverRun $run, CreateProcess $data): self
     {
         $process = new self();
 
         $process->fillFromData($data);
 
-        $process->actor_id = $run->actor_id;
-        $process->run_id = $run->id;
-        $process->driver = $run->driver;
-        $process->working_folder = $run->working_folder;
-
-        $process->save();
-
-        $process->raise(new ProcessCreated($process->id, $process->actor_id));
+        $process->startIn($actor, $run);
 
         return $process;
     }
@@ -138,17 +135,9 @@ final class Process extends RootModel
         $process->fillFromData($data);
 
         $process->id = $process->newUniqueId();
-
-        $process->setActor($actor);
-
-        $process->run_id = $run->id;
-        $process->driver = $run->driver;
-        $process->working_folder = $run->working_folder;
         $process->tool_call_id = $process->id;
 
-        $process->save();
-
-        $process->raise(new ProcessCreated($process->id, $process->actor_id));
+        $process->startIn($actor, $run);
 
         return $process;
     }
@@ -185,6 +174,18 @@ final class Process extends RootModel
         $this->save();
 
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The driver run the process runs in.
+     *
+     * @return BelongsTo<DriverRun, $this>
+     */
+    public function run(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class, 'run_id');
     }
 
     // ----------[ Predicates ]----------
@@ -248,6 +249,25 @@ final class Process extends RootModel
         if ($this->status->isNot(ProcessStatus::Running)) {
             throw ProcessRefused::finished($this->id);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Saves the new process as one of the actor's run, on its driver and in its working folder.
+     */
+    private function startIn(Actor $actor, DriverRun $run): void
+    {
+        $this->setActor($actor);
+
+        $this->setRun($run);
+
+        $this->driver = $run->driver;
+        $this->working_folder = $run->working_folder;
+
+        $this->save();
+
+        $this->raise(new ProcessCreated($this->id, $this->actor_id));
     }
 
     // ----------[ Scopes ]----------

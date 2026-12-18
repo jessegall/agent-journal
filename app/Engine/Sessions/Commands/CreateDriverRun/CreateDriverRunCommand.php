@@ -29,7 +29,7 @@ final readonly class CreateDriverRunCommand extends Command implements InternalC
 
     /**
      * @param  string  $actorId
-     * @param  string  $inboxId  the inbox of the chat the run works in
+     * @param  string  $inboxId  the inbox the run works for
      * @param  string  $tokenHash
      * @param  class-string<Driver>  $driver
      * @param  Option<string>  $workingFolder  the root of the project the program works in, when it is known

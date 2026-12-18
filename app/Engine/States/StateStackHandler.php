@@ -147,7 +147,7 @@ abstract readonly class StateStackHandler extends CommandHandler
     private function pushChildren(Actor $actor, array $children, ActorFrame $parent): Generator
     {
         foreach ($children as $child) {
-            yield from $this->pushFrom($actor, $child, new Some($parent->id));
+            yield from $this->pushFrom($actor, $child, new Some($parent));
         }
     }
 
@@ -162,10 +162,8 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function saveStartedChildren(Actor $actor, array $startedChildren, ActorFrame $parent): Generator
     {
-        $parentId = new Some($parent->id);
-
         foreach ($startedChildren as $started) {
-            if ($this->combineWithTwin($actor, $started->state, $parentId)) {
+            if ($this->combineWithTwin($actor, $started->state, new Some($parent))) {
                 continue;
             }
 
@@ -173,7 +171,7 @@ abstract readonly class StateStackHandler extends CommandHandler
 
             $name = $this->types->nameOf($started->state);
             $values = $this->builder->valuesOf($started->state);
-            $frame = $this->pushedOn($actor, $name, $values, $parentId);
+            $frame = $this->pushedOn($actor, $name, $values, new Some($parent));
 
             foreach ($started->entered->children as $children) {
                 yield from $this->pushChildren($actor, $children, $frame);
@@ -186,12 +184,12 @@ abstract readonly class StateStackHandler extends CommandHandler
      *
      * @param  Actor  $actor
      * @param  ActorState  $state
-     * @param  Option<string>  $parentId
+     * @param  Option<ActorFrame>  $parent
      * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
-    private function pushFrom(Actor $actor, ActorState $state, Option $parentId = new None()): Generator
+    private function pushFrom(Actor $actor, ActorState $state, Option $parent = new None()): Generator
     {
-        if ($this->combineWithTwin($actor, $state, $parentId)) {
+        if ($this->combineWithTwin($actor, $state, $parent)) {
             return;
         }
 
@@ -200,7 +198,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         yield from $this->enterState(
             $actor,
             $state,
-            $this->pushedOn(?, ?, ?, $parentId),
+            $this->pushedOn(?, ?, ?, $parent),
         );
     }
 
@@ -223,12 +221,12 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  string  $type
      * @param  array<string, mixed>  $data
-     * @param  Option<string>  $parentId
+     * @param  Option<ActorFrame>  $parent
      * @return ActorFrame
      */
-    private function pushedOn(Actor $actor, string $type, array $data, Option $parentId = new None()): ActorFrame
+    private function pushedOn(Actor $actor, string $type, array $data, Option $parent = new None()): ActorFrame
     {
-        return ActorFrame::pushOn($actor, $this->knownFrames->positionOnTop($actor), $type, $data, $parentId);
+        return ActorFrame::pushOn($actor, $this->knownFrames->positionOnTop($actor), $type, $data, $parent);
     }
 
     /**
@@ -237,10 +235,10 @@ abstract readonly class StateStackHandler extends CommandHandler
      *
      * @param  Actor  $actor
      * @param  ActorState  $state
-     * @param  Option<string>  $parentId
+     * @param  Option<ActorFrame>  $parent
      * @return bool
      */
-    private function combineWithTwin(Actor $actor, ActorState $state, Option $parentId = new None()): bool
+    private function combineWithTwin(Actor $actor, ActorState $state, Option $parent = new None()): bool
     {
         $key = $this->keyOf($state);
 
@@ -251,7 +249,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         foreach ($this->knownFrames->framesOf($actor) as $frame) {
             $twin = $this->stateOf($frame);
 
-            if ($this->isActiveTwin($frame, $twin, $key, $parentId)) {
+            if ($this->isActiveTwin($frame, $twin, $key, $parent)) {
                 $twin->combine($state);
 
                 $frame->saveData($this->builder->valuesOf($twin));
@@ -269,24 +267,24 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  ActorFrame  $frame
      * @param  ActorState  $twin
      * @param  list<string>  $key
-     * @param  Option<string>  $parentId
+     * @param  Option<ActorFrame>  $parent
      * @return bool
      */
-    private function isActiveTwin(ActorFrame $frame, ActorState $twin, array $key, Option $parentId = new None()): bool
+    private function isActiveTwin(ActorFrame $frame, ActorState $twin, array $key, Option $parent = new None()): bool
     {
-        return $this->isSameParent($frame, $parentId) && $this->keyOf($twin) === $key && ! $twin->isFinished();
+        return $this->isSameParent($frame, $parent) && $this->keyOf($twin) === $key && ! $twin->isFinished();
     }
 
     /**
      * Whether the frame stands under the given parent, or under none when none is given.
      *
      * @param  ActorFrame  $frame
-     * @param  Option<string>  $parentId
+     * @param  Option<ActorFrame>  $parent
      * @return bool
      */
-    private function isSameParent(ActorFrame $frame, Option $parentId = new None()): bool
+    private function isSameParent(ActorFrame $frame, Option $parent = new None()): bool
     {
-        return $frame->parent_id->isSameAs($parentId);
+        return $frame->parent_id->isSameAs($parent->map(static fn (ActorFrame $above): string => $above->id));
     }
 
     /**

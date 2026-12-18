@@ -36,7 +36,6 @@ final class ToolkitSelectionResource extends JournalResource
      * @param  list<string>  $appliedKeys
      * @param  Option<ToolkitManifestData>  $draft
      * @param  Option<string>  $draftAt
-     * @param  Option<string>  $lastProvider
      * @param  Option<string>  $retiredAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
@@ -58,7 +57,6 @@ final class ToolkitSelectionResource extends JournalResource
         public readonly array $appliedKeys,
         public readonly Option $draft,
         public readonly Option $draftAt,
-        public readonly Option $lastProvider,
         public readonly Option $retiredAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,

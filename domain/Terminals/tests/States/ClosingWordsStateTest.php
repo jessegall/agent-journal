@@ -44,7 +44,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->assertCount(1, $messages);
         $this->assertSame(self::SAMPLE_CLOSING_WORDS, $messages[0]->body);
-        $this->assertSame($chat->agent_actor_id, $messages[0]->actor_id);
+        $this->assertSame($chat->agent_actor_id, $messages[0]->actorId);
     }
 
     public function test_the_same_closing_words_in_a_new_turn_are_written_again(): void

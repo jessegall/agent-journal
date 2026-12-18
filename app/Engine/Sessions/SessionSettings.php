@@ -20,7 +20,7 @@ final readonly class SessionSettings
      * @param  DriverModel  $model
      * @param  DriverEffort  $effort  how hard the model thinks
      * @param  string  $workingFolder
-     * @param  string  $inboxId  the inbox of the chat the run works in
+     * @param  string  $inboxId  the inbox the run works for
      * @param  class-string<Driver>  $driver
      */
     public function __construct(

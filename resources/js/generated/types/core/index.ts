@@ -41,6 +41,7 @@ readonly type: string,
 readonly data: Record<string | number, any>,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly parent: ActorFrameResource | null,
 };
 export type ActorPresenceResource = {
 readonly id: string,
@@ -1446,6 +1447,7 @@ readonly name: string | null,
 readonly exitCode: number | null,
 readonly workingFolder: string | null,
 readonly driver: string,
+readonly run: DriverRunResource | null,
 };
 export type ProcessStatus = 'running' | 'finished' | 'stopped';
 export type ProgramImageData = {

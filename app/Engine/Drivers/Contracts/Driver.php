@@ -52,8 +52,8 @@ interface Driver
     public static function processLauncher(): string;
 
     /**
-     * What a chat of the driver's agent says while no run of it is active; none for a driver the journal starts itself,
-     * whose chat is never offline.
+     * The notice that an agent of the driver is offline while no run of it is active; none for a driver the journal
+     * starts itself, whose agent is never offline.
      *
      * @return Option<string>
      */
