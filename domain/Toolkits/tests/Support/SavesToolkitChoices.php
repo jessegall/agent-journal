@@ -90,6 +90,9 @@ trait SavesToolkitChoices
      */
     protected function buildsOf(ProfileResource $profile): Collection
     {
-        return ToolkitBuild::query()->forProfile($profile->id)->get();
+        $selection = ToolkitSelection::query()->forProfile($profile->id)->option();
+        $digests = $selection->map(static fn (ToolkitSelection $found): array => $found->allChoices()->pluck('digest')->all())->getOrElse([]);
+
+        return ToolkitBuild::query()->forSelections($digests)->get();
     }
 }

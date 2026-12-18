@@ -13,14 +13,14 @@ use Domain\Core\Agents\Models\Concerns\Api\AgentAssignmentRelationApi;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * The receipt of work a parent gave a journal subagent: the original pair, the subject, the digests of the request

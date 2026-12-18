@@ -35,14 +35,14 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * A short line about what an actor in a chat is doing, drawn between the chat's messages: the root of the Chat domain.

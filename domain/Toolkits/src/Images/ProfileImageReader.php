@@ -11,6 +11,7 @@ use Domain\Toolkits\Dto\NamedImage;
 use Domain\Toolkits\Dto\ProfileImage;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads the image of every profile a user can choose.
@@ -29,12 +30,14 @@ final readonly class ProfileImageReader
         $profiles = $this->profiles->all();
         $profileIds = $profiles->pluck('id')->values()->all();
         $selections = ToolkitSelection::query()->forProfiles($profileIds)->active()->get()->load('latestChoice')->keyBy('profile_id');
-        $builds = ToolkitBuild::query()->forProfiles($profileIds)->inUse()->newestPerProfile()->get()->keyBy('profile_id');
+        $digests = self::appliedDigestsOf($selections);
+        $builds = ToolkitBuild::query()->forSelections($digests)->newestPerSelection()->get()->keyBy('selection_digest');
         $images = [];
 
         foreach ($profiles as $profile) {
             $selection = $selections->get($profile->id);
-            $image = ProfileImage::of($selection, $builds->get($profile->id));
+            $build = Option::fromValue($selection)->flatMap(self::appliedDigestOf(...))->map($builds->get(...))->getOrElse(null);
+            $image = ProfileImage::of($selection, $build);
 
             $images[] = NamedImage::of($profile, Option::fromValue($selection)->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0), $image);
         }
@@ -63,5 +66,34 @@ final readonly class ProfileImageReader
         }
 
         return $lines;
+    }
+
+    /**
+     * The digests of the choices the selections applied.
+     *
+     * @param  Collection<string, ToolkitSelection>  $selections
+     * @return list<string>
+     */
+    private static function appliedDigestsOf(Collection $selections): array
+    {
+        $digests = [];
+
+        foreach ($selections as $selection) {
+            foreach ($selection->applied_digest as $digest) {
+                $digests[] = $digest;
+            }
+        }
+
+        return $digests;
+    }
+
+    /**
+     * The digest of the choice the selection applied, the name of its build.
+     *
+     * @return Option<string>
+     */
+    private static function appliedDigestOf(ToolkitSelection $selection): Option
+    {
+        return $selection->applied_digest;
     }
 }

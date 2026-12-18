@@ -19,14 +19,15 @@ use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionComm
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ImageData;
+use Domain\Toolkits\Data\ImageRepairData;
 use Domain\Toolkits\Data\ImageSaveData;
 use Domain\Toolkits\Data\ImageStepsData;
 use Domain\Toolkits\Dto\ProfileImage;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\SelectionMode;
 use Domain\Toolkits\Http\Requests\ImageRequest;
+use Domain\Toolkits\Images\AppliedBuildReader;
 use Domain\Toolkits\Images\ImageBlockReader;
-use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitChoice;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Override;
@@ -49,6 +50,7 @@ final readonly class ImageResolver implements PageResolver
         private ActorNameReader $names,
         private AgentSessionReader $sessions,
         private ProfilesApi $profiles,
+        private AppliedBuildReader $builds,
     ) {}
 
     /**
@@ -59,12 +61,13 @@ final readonly class ImageResolver implements PageResolver
     {
         $profile = $this->request->record();
         $selection = ToolkitSelection::query()->forProfile($profile->id)->active()->option();
-        $build = ToolkitBuild::query()->inUse()->forProfile($profile->id)->newestFirst()->option();
+        $build = $this->builds->newestOf($selection);
         $image = ProfileImage::of($selection->getOrElse(null), $build->getOrElse(null));
         $agentActorIds = $this->profiles->agentActorIdsOf($profile->id);
         $keeping = $this->sessions->countOnImages($agentActorIds);
         $blocks = new ImageBlockReader()->blocksOf($image);
         $version = $selection->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0);
+        $appliedVersion = $selection->map(static fn (ToolkitSelection $found): int => $found->applied_version)->getOrElse(0);
 
         return ImageData::from([
             'profileId' => $profile->id,
@@ -73,7 +76,7 @@ final readonly class ImageResolver implements PageResolver
             'statusLine' => $image->statusLine(),
             'runningLine' => trans_choice('toolkits.image.keeping', $keeping),
             'steps' => self::stepsOf($image)->getOrElse(Optional::create()),
-            'repair' => $image->incompleteBuild()->getOrElse(Optional::create()),
+            'repair' => $image->incompleteBuild()->map(ImageRepairData::forBuild(?, $appliedVersion))->getOrElse(Optional::create()),
             'blocks' => $blocks,
             'baseLine' => __('toolkits.image.base'),
             'baseCommands' => new CatalogueEntrySource()->baseCommands(),

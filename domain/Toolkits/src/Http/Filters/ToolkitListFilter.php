@@ -57,9 +57,9 @@ enum ToolkitListFilter: string implements ListFilter
     public function filter(Builder $query): void
     {
         match ($this) {
-            self::Toolkits => $query->scopes(['ofType' => [EntryType::Toolkit]]),
-            self::Tools => $query->scopes(['ofType' => [EntryType::Tool]]),
-            self::Local => $query->scopes(['ofOrigin' => [EntryOrigin::Local]]),
+            self::Toolkits => $query->scopes(['forType' => [EntryType::Toolkit]]),
+            self::Tools => $query->scopes(['forType' => [EntryType::Tool]]),
+            self::Local => $query->scopes(['forOrigin' => [EntryOrigin::Local]]),
         };
     }
 }

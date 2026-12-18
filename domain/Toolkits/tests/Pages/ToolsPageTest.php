@@ -85,7 +85,7 @@ final class ToolsPageTest extends EngineTestCase
                     '--version',
                 ],
             ],
-        ])->assertInertiaFlash('notice', __('toolkits.tool_editor.created'));
+        ])->assertInertiaFlash('notice', __('toolkits.resource.created_notice', ['name' => 'Python 3']));
 
         $line = __('toolkits.list.tool_line', ['step' => 'Python runtime', 'commands' => 'py3']);
 

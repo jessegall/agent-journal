@@ -248,7 +248,7 @@ return [
     'refused.not_relocatable' => 'This install step ships with the journal and cannot be copied. Copy the tool that uses it instead.',
     'refused.release_file_digest' => 'The release file :member does not match the one its install step was reviewed with. Install the release again.',
     'refused.build_pending' => 'The programs of this agent are being installed. The message is sent once they are ready.',
-    'refused.build_failed' => 'The programs of the profile :profile could not be installed. Build them again or turn off its toolkits.',
+    'refused.build_failed' => 'The programs of :toolkits could not be installed. Build them again or turn off those toolkits.',
     'refused.shipped' => 'This entry ships with the journal. Copy it to change it.',
     'refused.stale' => 'This entry changed since you opened it. Look again, then save.',
 
@@ -293,7 +293,6 @@ return [
 
     // ----------[ Tool Editor ]----------
 
-    'tool_editor.created' => 'Tool created.',
     'tool_editor.from_journal' => 'Journal',
     'tool_editor.from_archive' => 'Imported',
 
@@ -375,7 +374,7 @@ return [
 
     // ----------[ Running Work ]----------
 
-    'running_work' => 'Builds the image of :profile',
+    'running_work' => 'Builds the image with :toolkits',
 
     // ----------[ Empty Notice ]----------
 

@@ -71,12 +71,10 @@ final class ToolEditorData extends JournalData
     }
 
     /**
-     * The address a new tool is saved at, with the notice that says it is made.
+     * The address a new tool is saved at.
      */
     public static function saveAddress(): string
     {
-        return ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class, [
-            'notice' => __('toolkits.tool_editor.created'),
-        ]);
+        return ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class);
     }
 }

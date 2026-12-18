@@ -48,7 +48,7 @@ final class ReconcileToolkitSelectionTest extends EngineTestCase
 
         $this->assertCount(1, $builds);
         $this->assertTrue($builds->sole()->status->is(BuildStatus::Queued));
-        $this->assertSame(1, $builds->sole()->choice_version);
+        $this->assertSame($this->selectionOf($profile)->applied_digest->get(), $builds->sole()->selection_digest);
         $this->assertSame('claude', $builds->sole()->target['provider']);
         $this->assertSame('claude', $this->selectionOf($profile)->last_provider->get());
     }

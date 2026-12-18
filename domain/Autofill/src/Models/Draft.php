@@ -25,13 +25,13 @@ use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Models\Concerns\Api\DraftRelationApi;
 use Domain\Autofill\Resources\DraftResource;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * An agent's draft of a creation dialog for an actor: the sentence, the dialog's fields, the chat its drafter answers in

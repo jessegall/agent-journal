@@ -55,12 +55,7 @@ final readonly class VerifiedProgramReader
      */
     private function imageFor(ToolkitSelection $selection, AccountProvider $provider): ProgramImageData
     {
-        $build = $this->targets
-            ->currentTarget($provider)
-            ->flatMap(static fn (BuildTargetData $target): Option => ToolkitBuild::query()
-                ->forProfile($selection->profile_id)
-                ->forChoice($selection->applied_version, $target->digest())
-                ->option());
+        $build = $this->targets->currentTarget($provider)->flatMap(self::buildFor($selection, ?));
 
         if ($build->isEmpty()) {
             $this->jobs->dispatch(new ObserveToolkitTarget($selection->profile_id, $provider->key()));
@@ -74,7 +69,7 @@ final readonly class VerifiedProgramReader
             throw ToolkitBuildPending::forStart();
         }
 
-        $image = $found->publishedImage()->getOrThrow(ToolkitRefused::buildFailed($found->profile_name));
+        $image = $found->publishedImage()->getOrThrow(ToolkitRefused::buildFailed($found->manifest->chosenLine()));
 
         if ($this->images->inspect($image->imageDigest)->isEmpty()) {
             $this->jobs->dispatch(new RepairBuild($found->id, $image->imageDigest));
@@ -83,5 +78,27 @@ final readonly class VerifiedProgramReader
         }
 
         return $image;
+    }
+
+    /**
+     * The build of the selection's applied choice on the target; none before it is made.
+     *
+     * @return Option<ToolkitBuild>
+     */
+    private static function buildFor(ToolkitSelection $selection, BuildTargetData $target): Option
+    {
+        $targetDigest = $target->digest();
+
+        return $selection->applied_digest->flatMap(self::buildOn(?, $targetDigest));
+    }
+
+    /**
+     * The build of the toolkits with the digest for the target.
+     *
+     * @return Option<ToolkitBuild>
+     */
+    private static function buildOn(string $selectionDigest, string $targetDigest): Option
+    {
+        return ToolkitBuild::query()->forSelection($selectionDigest)->forTarget($targetDigest)->option();
     }
 }

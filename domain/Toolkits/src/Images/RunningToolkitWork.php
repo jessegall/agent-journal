@@ -22,7 +22,7 @@ final readonly class RunningToolkitWork implements RunningWorkSource
         $lines = [];
 
         foreach (ToolkitBuild::query()->inWork()->get() as $build) {
-            $lines[] = __('toolkits.running_work', ['profile' => $build->profile_name]);
+            $lines[] = __('toolkits.running_work', ['toolkits' => $build->manifest->chosenLine()]);
         }
 
         return $lines;

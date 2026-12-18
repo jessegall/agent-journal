@@ -30,9 +30,9 @@ final class ImageRepairData extends JournalData
     ) {}
 
     /**
-     * What can be done about the build that ended without the whole image.
+     * What can be done about the build that ended without the whole image, of the Save with the number.
      */
-    public static function fromToolkitBuild(ToolkitBuild $build): self
+    public static function forBuild(ToolkitBuild $build, int $appliedVersion): self
     {
         $values = [
             'version' => $build->version,
@@ -40,8 +40,8 @@ final class ImageRepairData extends JournalData
         ];
 
         $retry = PageActionData::ofCommand(__('toolkits.image.retry'), RetryToolkitBuildCommand::class, $build->id, $values);
-        $hasNothing = $build->status->is(BuildStatus::Failed) && $build->choice_version > 1;
-        $previousSave = $hasNothing ? $build->choice_version - 1 : Optional::create();
+        $hasNothing = $build->status->is(BuildStatus::Failed) && $appliedVersion > 1;
+        $previousSave = $hasNothing ? $appliedVersion - 1 : Optional::create();
 
         return new self($retry, $previousSave, $build->problemText());
     }

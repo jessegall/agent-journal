@@ -13,6 +13,7 @@ use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Data\ToolkitManifestData;
+use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitChoice;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -42,6 +43,8 @@ final class ToolkitSelectionResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  list<string>  $arrangement
+     * @param  Option<string>  $appliedDigest
+     * @param  Collection<int, ToolkitBuildResource>  $appliedBuilds
      * @param  Collection<int, ToolkitChoiceResource>  $choices
      * @param  Option<ActorResource>  $draftActor
      * @param  Option<ToolkitChoiceResource>  $latestChoice
@@ -63,6 +66,10 @@ final class ToolkitSelectionResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly array $arrangement,
+        public readonly Option $appliedDigest,
+        #[RelatedResourceOf(ToolkitBuild::class)]
+        #[DataCollectionOf(ToolkitBuildResource::class)]
+        public readonly Collection $appliedBuilds,
         #[RelatedResourceOf(ToolkitChoice::class)]
         #[DataCollectionOf(ToolkitChoiceResource::class)]
         public readonly Collection $choices,

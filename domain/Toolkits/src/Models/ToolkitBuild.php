@@ -17,6 +17,7 @@ use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Data\ToolDefinitionData;
+use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
@@ -32,20 +33,16 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * The build of one saved choice of a profile for one target: its status, the attempt in hand and the one whose image
- * starts may use, with every attempt and program check it made.
+ * The build of one set of toolkits for one target, named by their digests: its status, the attempt in hand and the one
+ * whose image starts may use, with every attempt and program check it made.
  *
  * @property string $id
- * @property string $profile_id
- * @property int $choice_version
  * @property string $target_digest
- * @property string $profile_name
  * @property string $selection_digest
  * @property array<string,mixed> $target
  * @property BuildStatus $status
@@ -60,21 +57,21 @@ use Override;
  * @property string $availability
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ToolkitManifestData $manifest
  * @property-read Collection<int, ToolkitAttempt> $attempts
  * @property-read int|null $attempts_count
  * @property-read Collection<int, ToolkitProbe> $probes
  * @property-read int|null $probes_count
- * @property-read ToolkitSelection $selection
  *
- * @method static \App\Engine\Domains\ModelQuery<static> forChoice(int $choiceVersion, string $targetDigest)
- * @method static \App\Engine\Domains\ModelQuery<static> forProfile(string $profileId)
- * @method static \App\Engine\Domains\ModelQuery<static> forProfiles(list<string> $profileIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forSelection(string $selectionDigest)
+ * @method static \App\Engine\Domains\ModelQuery<static> forSelections(list<string> $selectionDigests)
+ * @method static \App\Engine\Domains\ModelQuery<static> forTarget(string $targetDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> inWork()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> newestPerProfile()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestPerSelection()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> problems()
@@ -116,6 +113,7 @@ final class ToolkitBuild extends RootModel
     ];
 
     /**
+     * @column manifest \Domain\Toolkits\Data\ToolkitManifestData
      * @column status \Domain\Toolkits\Enums\BuildStatus
      * @column target array<string,mixed>
      * @column active_attempt \App\Engine\Options\ClearableOption<int>
@@ -128,7 +126,7 @@ final class ToolkitBuild extends RootModel
     protected function casts(): array
     {
         return [
-            'choice_version' => 'integer',
+            'manifest' => ToolkitManifestData::class,
             'target' => 'array',
             'status' => BuildStatus::class,
             'version' => 'integer',
@@ -210,16 +208,6 @@ final class ToolkitBuild extends RootModel
     public function probesOfAttempt(int $attemptNumber): HasMany
     {
         return $this->probes()->where('attempt_number', $attemptNumber)->orderBy('created_at')->orderBy('id');
-    }
-
-    /**
-     * The selection of the profile the build is for, also once it is retired.
-     *
-     * @return BelongsTo<ToolkitSelection, $this>
-     */
-    public function selection(): BelongsTo
-    {
-        return $this->belongsTo(ToolkitSelection::class, 'profile_id', 'profile_id');
     }
 
     /**
@@ -646,7 +634,7 @@ final class ToolkitBuild extends RootModel
      */
     private function workOf(ToolkitAttempt $attempt, AttemptObservation $claim, CarbonImmutable $deadline): BuildWork
     {
-        $entries = $this->selection->getChoicesNumbered($this->choice_version)->sole()->manifest->entries;
+        $entries = $this->manifest->entries;
 
         $steps = array_filter($entries, static fn (FrozenEntryData $entry): bool => $entry->installsFiles());
         $programs = self::programsOf($entries);
@@ -749,28 +737,27 @@ final class ToolkitBuild extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the builds to those of the profile.
+     * Limits the builds to those of the toolkits with the digest.
      *
      * @param  Builder<self>  $query
-     * @param  string  $profileId
+     * @param  string  $selectionDigest
      */
     #[Scope]
-    protected function forProfile(Builder $query, string $profileId): void
+    protected function forSelection(Builder $query, string $selectionDigest): void
     {
-        $query->where('profile_id', $profileId);
+        $query->where('selection_digest', $selectionDigest);
     }
 
     /**
-     * Limits the builds to the one of the choice's version and target.
+     * Limits the builds to those for the target with the digest.
      *
      * @param  Builder<self>  $query
-     * @param  int  $choiceVersion
      * @param  string  $targetDigest
      */
     #[Scope]
-    protected function forChoice(Builder $query, int $choiceVersion, string $targetDigest): void
+    protected function forTarget(Builder $query, string $targetDigest): void
     {
-        $query->where('choice_version', $choiceVersion)->where('target_digest', $targetDigest);
+        $query->where('target_digest', $targetDigest);
     }
 
     /**
@@ -785,16 +772,14 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * Limits the builds to those of the choice a profile has now.
+     * Limits the builds to those of the choices profiles have applied now.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function inUse(Builder $query): void
     {
-        $query->whereHas('selection', static function (Builder $selections): void {
-            $selections->active()->whereColumn('applied_version', 'toolkit_builds.choice_version');
-        });
+        $query->whereIn('selection_digest', ToolkitSelection::query()->active()->select('applied_digest'));
     }
 
     /**
@@ -823,31 +808,30 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * Limits the builds to the newest one of each profile among those of the same choice version.
+     * Limits the builds to the newest one of each set of toolkits.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function newestPerProfile(Builder $query): void
+    protected function newestPerSelection(Builder $query): void
     {
         $newer = $query->getQuery()->newQuery()->from('toolkit_builds as newer')
-            ->whereColumn('newer.profile_id', 'toolkit_builds.profile_id')
-            ->whereColumn('newer.choice_version', 'toolkit_builds.choice_version')
+            ->whereColumn('newer.selection_digest', 'toolkit_builds.selection_digest')
             ->whereRaw('(newer.created_at, newer.id) > (toolkit_builds.created_at, toolkit_builds.id)');
 
         $query->whereNotExists($newer);
     }
 
     /**
-     * Limits the builds to those of the profiles.
+     * Limits the builds to those of the sets of toolkits with the digests.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $profileIds
+     * @param  list<string>  $selectionDigests
      */
     #[Scope]
-    protected function forProfiles(Builder $query, array $profileIds): void
+    protected function forSelections(Builder $query, array $selectionDigests): void
     {
-        $query->whereIn('profile_id', $profileIds);
+        $query->whereIn('selection_digest', $selectionDigests);
     }
 
     /**

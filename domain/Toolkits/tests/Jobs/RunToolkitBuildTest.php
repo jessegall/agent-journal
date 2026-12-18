@@ -129,24 +129,32 @@ final class RunToolkitBuildTest extends EngineTestCase
 
         $this->saveKits($profile, 1, ['demo-kit@1']);
 
-        $latest = $this->buildsOf($profile)->sortByDesc('choice_version')->first();
+        $latest = $this->buildsOf($profile)->firstWhere('selection_digest', $this->selectionOf($profile)->applied_digest->get());
 
         $this->assertSame(['demo-files'], $latest->firstAttemptsNumbered(1)->get()->steps);
         $this->assertCount($installed + 1, $this->docker()->builtImages);
     }
 
-    public function test_files_unlike_the_reviewed_ones_fail_the_build_and_a_lost_connection_interrupts_it(): void
+    public function test_files_unlike_the_reviewed_ones_fail_the_build(): void
     {
         $this->importCatalogue('two-steps');
 
-        $failed = $this->profile();
-        $interrupted = $this->profile(['name' => 'Reviewer']);
+        $profile = $this->profile();
 
-        $this->saveWhileDownloadsStop($failed, ReleaseFileRefused::digest('extra'));
-        $this->saveWhileDownloadsStop($interrupted, new ConnectionException('Connection reset'));
+        $this->saveWhileDownloadsStop($profile, ReleaseFileRefused::digest('extra'));
 
-        $this->assertTrue($this->buildsOf($failed)->sole()->status->is(BuildStatus::Failed));
-        $this->assertTrue($this->buildsOf($interrupted)->sole()->status->is(BuildStatus::Interrupted));
+        $this->assertTrue($this->buildsOf($profile)->sole()->status->is(BuildStatus::Failed));
+    }
+
+    public function test_a_lost_connection_interrupts_the_build(): void
+    {
+        $this->importCatalogue('two-steps');
+
+        $profile = $this->profile();
+
+        $this->saveWhileDownloadsStop($profile, new ConnectionException('Connection reset'));
+
+        $this->assertTrue($this->buildsOf($profile)->sole()->status->is(BuildStatus::Interrupted));
     }
 
     /**

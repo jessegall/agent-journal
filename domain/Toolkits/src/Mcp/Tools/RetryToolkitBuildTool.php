@@ -10,7 +10,8 @@ use Domain\Profiles\Models\Profile;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
-use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Images\AppliedBuildReader;
+use Domain\Toolkits\Models\ToolkitSelection;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -22,6 +23,8 @@ final class RetryToolkitBuildTool extends CommandTool
     protected string $name = 'toolkit_builds_retry';
 
     protected string $command = RetryToolkitBuildCommand::class;
+
+    public function __construct(private readonly AppliedBuildReader $builds) {}
 
     /**
      * The arguments of the tool.
@@ -41,8 +44,8 @@ final class RetryToolkitBuildTool extends CommandTool
     protected function commandFor(Request $request): Command
     {
         $profileId = $this->recordIdIn($request, 'profile', Profile::class);
-        $builds = ToolkitBuild::query()->forProfile($profileId)->inUse()->newestFirst();
-        $build = $builds->option()->getOrThrow(ToolkitRefused::noBuild());
+        $selection = ToolkitSelection::query()->forProfile($profileId)->active()->option();
+        $build = $this->builds->newestOf($selection)->getOrThrow(ToolkitRefused::noBuild());
 
         return new RetryToolkitBuildCommand($build->id, RetryToolkitBuildData::from($request));
     }

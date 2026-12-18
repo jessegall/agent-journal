@@ -22,13 +22,13 @@ use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\Concerns\Api\DockItemRelationApi;
 use Domain\Chat\Resources\DockItemResource;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * A record docked above a chat's message box, as a card: a root of the Chat domain beside the chat marks.

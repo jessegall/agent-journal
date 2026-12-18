@@ -23,19 +23,14 @@ final class ToolkitTablesTest extends EngineTestCase
     use SeedsToolkitBuilds;
     use SeedsToolkitEntries;
 
-    public function test_a_proof_finds_the_choice_it_was_built_from_also_once_the_selection_is_retired(): void
+    public function test_a_proof_finds_the_build_that_made_its_image(): void
     {
-        $selectionId = $this->seedSelection('profile-1', ['search']);
+        $buildId = $this->seedBuild(str_repeat('e', 64));
 
-        $this->seedBuild('profile-1', str_repeat('e', 64));
+        $build = $this->domain(ToolkitsApi::class)->buildOfProof(str_repeat('e', 64));
 
-        DB::table('toolkit_selections')->where('id', $selectionId)->update(['retired_at' => now()]);
-
-        $choice = $this->domain(ToolkitsApi::class)->choiceOfProof(str_repeat('e', 64));
-
-        $this->assertTrue($choice->isDefined());
-        $this->assertSame('Profile profile-1', $choice->get()->profileName);
-        $this->assertTrue($this->domain(ToolkitsApi::class)->choiceOfProof(str_repeat('f', 64))->isEmpty());
+        $this->assertSame($buildId, $build->get()->id);
+        $this->assertTrue($this->domain(ToolkitsApi::class)->buildOfProof(str_repeat('f', 64))->isEmpty());
     }
 
     public function test_an_entry_the_applied_choice_of_a_profile_reaches_cannot_be_archived(): void
@@ -59,10 +54,10 @@ final class ToolkitTablesTest extends EngineTestCase
         $this->assertTrue(ToolkitEntry::query()->findOrFail($search->id)->archived_at->isDefined());
     }
 
-    public function test_a_profile_has_one_selection_and_a_build_one_record_per_choice_and_target(): void
+    public function test_a_profile_has_one_selection_and_a_build_one_record_per_set_of_toolkits_and_target(): void
     {
         $this->seedSelection('profile-1', []);
-        $this->seedBuild('profile-1', str_repeat('e', 64));
+        $this->seedBuild(str_repeat('e', 64));
 
         $this->assertThrows(
             fn () => DB::transaction(fn (): string => $this->seedSelection('profile-1', [])),
@@ -70,7 +65,7 @@ final class ToolkitTablesTest extends EngineTestCase
         );
 
         $this->assertThrows(
-            fn () => DB::transaction(fn (): string => $this->seedBuild('profile-1', str_repeat('f', 64))),
+            fn () => DB::transaction(fn (): string => $this->seedBuild(str_repeat('f', 64))),
             UniqueConstraintViolationException::class,
         );
     }

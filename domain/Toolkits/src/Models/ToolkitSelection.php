@@ -59,6 +59,10 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $arrangement
+ * @property-read ClearableOption<string> $applied_digest
+ * @property-write string|Option<string> $applied_digest
+ * @property-read Collection<int, ToolkitBuild> $appliedBuilds
+ * @property-read int|null $applied_builds_count
  * @property-read Collection<int, ToolkitChoice> $choices
  * @property-read int|null $choices_count
  * @property-read Models\Actor|null $draftActor
@@ -94,6 +98,7 @@ final class ToolkitSelection extends RootModel
     ];
 
     /**
+     * @column applied_digest \App\Engine\Options\ClearableOption<string>
      * @column applied_keys list<string>
      * @column arrangement list<string>
      * @column draft \App\Engine\Options\ClearableOption<\Domain\Toolkits\Data\ToolkitManifestData>
@@ -112,6 +117,7 @@ final class ToolkitSelection extends RootModel
             'applied_version' => 'integer',
             'applied_keys' => 'array',
             'arrangement' => 'array',
+            'applied_digest' => ClearableOption::class,
             'draft' => ClearableOption::asCast(ToolkitManifestData::class),
             'draft_actor_id' => ClearableOption::class,
             'draft_at' => ClearableOption::class,
@@ -166,6 +172,7 @@ final class ToolkitSelection extends RootModel
         if ($review->mode->isApplying()) {
             $this->applied_version = $this->version;
             $this->applied_keys = $review->manifest->keys();
+            $this->applied_digest = $review->manifest->digest;
 
             $this->fillColumnsFrom($review, 'arrangement');
         }
@@ -223,7 +230,7 @@ final class ToolkitSelection extends RootModel
         $this->retired_at = now();
         $this->applied_keys = [];
 
-        $this->clearAll($this->draft, $this->draft_actor_id, $this->draft_at);
+        $this->clearAll($this->draft, $this->draft_actor_id, $this->draft_at, $this->applied_digest);
 
         $this->save();
 
@@ -411,9 +418,7 @@ final class ToolkitSelection extends RootModel
         $choice = $this->getChoicesNumbered($this->applied_version)->sole();
 
         return BuildRequest::from([
-            'profileId' => $this->profile_id,
-            'profileName' => $choice->profile_name,
-            'choiceVersion' => $choice->number,
+            'manifest' => $choice->manifest,
             'selectionDigest' => $choice->digest,
             'target' => $target,
             'targetDigest' => $target->digest(),

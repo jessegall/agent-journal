@@ -36,11 +36,11 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a start on a profile whose image could not be built.
+     * Refuses a start on an image that could not be built.
      */
-    public static function buildFailed(string $profileName): self
+    public static function buildFailed(string $toolkits): self
     {
-        return new self('toolkit.build_failed', __('toolkits.refused.build_failed', ['profile' => $profileName]));
+        return new self('toolkit.build_failed', __('toolkits.refused.build_failed', ['toolkits' => $toolkits]));
     }
 
     /**

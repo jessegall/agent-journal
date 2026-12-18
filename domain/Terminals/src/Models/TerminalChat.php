@@ -11,8 +11,11 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Domain\Core\Actors\Models;
+use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
@@ -34,9 +37,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Domain\Projects\Resources\ProjectResource;
-use Domain\Core\Actors\Resources\ActorResource;
-use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * A chat started in a linked folder on a user's machine: the agent in it, the inbox the owner and the agent talk in,

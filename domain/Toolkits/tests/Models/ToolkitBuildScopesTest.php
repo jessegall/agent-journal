@@ -14,19 +14,19 @@ final class ToolkitBuildScopesTest extends EngineTestCase
 {
     use SeedsToolkitBuilds;
 
-    public function test_the_newest_build_of_each_profile_is_the_only_one_read(): void
+    public function test_the_newest_build_of_each_set_of_toolkits_is_the_only_one_read(): void
     {
-        $this->seedSelection('profile-1', []);
-        $this->seedSelection('profile-2', []);
+        $first = str_repeat('1', 64);
+        $second = str_repeat('2', 64);
 
-        $this->seedBuild('profile-1', str_repeat('a', 64));
+        $this->seedBuild(str_repeat('a', 64), $first);
 
         $this->travel(5)->minutes();
 
-        $newest = $this->seedBuild('profile-1', str_repeat('b', 64), str_repeat('e', 64));
-        $other = $this->seedBuild('profile-2', str_repeat('c', 64));
+        $newest = $this->seedBuild(str_repeat('b', 64), $first, str_repeat('e', 64));
+        $other = $this->seedBuild(str_repeat('c', 64), $second);
 
-        $ids = ToolkitBuild::query()->forProfiles(['profile-1', 'profile-2'])->newestPerProfile()->pluck('id')->all();
+        $ids = ToolkitBuild::query()->forSelections([$first, $second])->newestPerSelection()->pluck('id')->all();
 
         $this->assertEqualsCanonicalizing([$newest, $other], $ids);
     }

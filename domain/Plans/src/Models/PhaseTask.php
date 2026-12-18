@@ -8,13 +8,13 @@ use App\Engine\Domains\ChildModel;
 use Domain\Plans\Models\Concerns\Api\PhaseTaskRelationApi;
 use Domain\Plans\Resources\PhaseTaskResource;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Domain\Tasks\Resources\TaskResource;
 
 /**
  * A task's place in a phase. The task is the Tasks domain's, named here by its id.

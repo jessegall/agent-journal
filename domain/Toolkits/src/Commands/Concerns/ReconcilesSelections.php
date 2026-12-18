@@ -74,9 +74,14 @@ trait ReconcilesSelections
     {
         $targetDigest = $target->digest();
 
-        return ToolkitBuild::query()
-            ->forProfile($selection->profile_id)
-            ->forChoice($selection->applied_version, $targetDigest)
-            ->exists();
+        return $selection->applied_digest->map(self::hasBuild(?, $targetDigest))->getOrElse(false);
+    }
+
+    /**
+     * Whether the toolkits with the digest have a build for the target.
+     */
+    private static function hasBuild(string $selectionDigest, string $targetDigest): bool
+    {
+        return ToolkitBuild::query()->forSelection($selectionDigest)->forTarget($targetDigest)->exists();
     }
 }

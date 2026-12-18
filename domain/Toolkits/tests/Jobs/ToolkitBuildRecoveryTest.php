@@ -82,7 +82,7 @@ final class ToolkitBuildRecoveryTest extends EngineTestCase
 
         $this->claim($this->build, 'secret-1');
 
-        $this->assertSame([__('toolkits.running_work', ['profile' => $this->build->profile_name])], $reader->lines());
+        $this->assertSame([__('toolkits.running_work', ['toolkits' => $this->build->manifest->chosenLine()])], $reader->lines());
     }
 
     /**
