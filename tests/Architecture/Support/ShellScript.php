@@ -34,6 +34,11 @@ final class ShellScript
     private const string STATEMENT_START = '(?:^|[;{(]|&&|\|\||\bthen\b|\bdo\b|\belse\b)\s*';
 
     /**
+     * Refuses a value that is set for the one command written behind it, as in HOME=/tmp git status.
+     */
+    private const string NOT_A_COMMANDS_OWN = '(?![^\s;&|()]*\s+(?![A-Za-z_0-9]+=)[\w.\/"$])';
+
+    /**
      * The different languages.
      */
     private const array DIFFERENT_LANGUAGES = [
@@ -360,7 +365,8 @@ PATTERN;
     }
 
     /**
-     * The variables a line sets: by assignment, as a loop's variable, or as what read fills.
+     * The variables a line sets: by assignment, as a loop's variable, or as what read fills. One set for a single command
+     * (HOME=/tmp git status) or exported for the programs the script starts is left out.
      *
      * @param  string  $line
      * @return list<string>
@@ -375,7 +381,7 @@ PATTERN;
         $line = self::withoutQuotes($line);
         $names = [];
 
-        preg_match_all('/'.self::STATEMENT_START.'(?:local\s+|export\s+|readonly\s+)?('.self::NAME.')=/', $line, $assigned);
+        preg_match_all('/'.self::STATEMENT_START.'(?:local\s+|readonly\s+)?('.self::NAME.')='.self::NOT_A_COMMANDS_OWN.'/', $line, $assigned);
         preg_match_all('/\bfor\s+('.self::NAME.')\b/', $line, $looped);
 
         $names = [

@@ -52,7 +52,7 @@ final class EnumArgumentWriter extends RefactorTool
 
                 foreach (CallTargetReader::callsIn($class) as [$target, $call]) {
                     if (array_any($call->args, self::isStoredValue(...))) {
-                        $this->writeCasesAt($tree, $file, $target, $call->args);
+                        $this->writeCasesAt($tree, $file, $target, array_values($call->args));
                     }
                 }
             }

@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\Engine\Bus\Attributes\Handles;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Override;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
-use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -28,6 +26,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DomainDependencyReader;
+use Tests\Architecture\Support\HandledCommandReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -77,9 +76,9 @@ final readonly class QueueOnlyCommandValidator extends CodeValidator
             }
 
             $handle = $class->getMethod('handle');
-            $command = self::handledCommandOf($class);
+            $command = HandledCommandReader::commandNameOf($class);
 
-            if ($handle === null || $command === '') {
+            if ($handle === null || $command === null) {
                 continue;
             }
 
@@ -87,7 +86,7 @@ final readonly class QueueOnlyCommandValidator extends CodeValidator
             $shortName = $class->name?->toString() ?? '';
 
             if ($queued !== null && $queued > 0) {
-                $facts[] = self::fact('queue-only', $command, "{$relative}:{$class->getStartLine()}\t{$shortName} only queues jobs");
+                $facts[] = self::fact('queue-only', DomainDependencyReader::fullNameOf($command), "{$relative}:{$class->getStartLine()}\t{$shortName} only queues jobs");
             }
         }
 
@@ -130,25 +129,6 @@ final readonly class QueueOnlyCommandValidator extends CodeValidator
     public function message(): string
     {
         return 'Queue the job from a listener of the event that starts it, and delete the command.';
-    }
-
-    /**
-     * The command the class handles, by its #[Handles] attribute; empty for a class that handles none.
-     */
-    private static function handledCommandOf(Class_ $class): string
-    {
-        foreach ($class->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                $argument = $attribute->args[0]->value ?? null;
-                $isHandles = DomainDependencyReader::fullNameOf($attribute->name) === Handles::class;
-
-                if ($isHandles && $argument instanceof ClassConstFetch && $argument->class instanceof Name) {
-                    return DomainDependencyReader::fullNameOf($argument->class);
-                }
-            }
-        }
-
-        return '';
     }
 
     /**

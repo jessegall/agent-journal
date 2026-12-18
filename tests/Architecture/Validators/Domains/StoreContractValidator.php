@@ -9,6 +9,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -74,7 +75,7 @@ final readonly class StoreContractValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'store-contract:2';
+        return 'store-contract:3';
     }
 
     /**
@@ -144,13 +145,48 @@ final readonly class StoreContractValidator extends CodeValidator
             return $faults;
         }
 
+        $readers = self::readersIn($class);
+
         foreach ($class->getMethods() as $method) {
-            if ($method->name->toString() !== '__construct' && ! self::readsOrDispatches($method)) {
+            if ($method->name->toString() !== '__construct' && ! self::readsThrough($method, $readers)) {
                 $faults[] = "{$method->getStartLine()}\t{$name}::{$method->name->toString()} neither queries nor dispatches";
             }
         }
 
         return $faults;
+    }
+
+    /**
+     * The names of the class's methods that read records through a query or dispatch a command themselves.
+     *
+     * @param  Class_  $class
+     * @return list<string>
+     */
+    private static function readersIn(Class_ $class): array
+    {
+        $readers = array_filter($class->getMethods(), self::readsOrDispatches(...));
+
+        return array_values(array_map(static fn (ClassMethod $reader): string => $reader->name->toString(), $readers));
+    }
+
+    /**
+     * Whether the method is one of the readers, or asks one of them, as the read of one record asks the read of many.
+     *
+     * @param  ClassMethod  $method
+     * @param  list<string>  $readers
+     * @return bool
+     */
+    private static function readsThrough(ClassMethod $method, array $readers): bool
+    {
+        if (in_array($method->name->toString(), $readers, true)) {
+            return true;
+        }
+
+        return array_any(
+            NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class),
+            static fn (MethodCall $call): bool => $call->var instanceof Variable && $call->var->name === 'this'
+                && $call->name instanceof Identifier && in_array($call->name->toString(), $readers, true),
+        );
     }
 
     /**
@@ -208,7 +244,7 @@ final readonly class StoreContractValidator extends CodeValidator
                             "13\tShelfLookups implements ResourceStore and is not named Store",
                             "14\tBooksStore is named Store and does not implement ResourceStore",
                             "36\tBooksStore::titleOf neither queries nor dispatches",
-                            "50\tLampsApi is named Api and does not implement DomainApi",
+                            "58\tLampsApi is named Api and does not implement DomainApi",
                         ],
                         leftAfterTool: [
                             "13\tShelfLookups implements ResourceStore and is not named Store",

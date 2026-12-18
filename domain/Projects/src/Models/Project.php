@@ -494,15 +494,10 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function lockStorage(ProjectStorage $storage, Actor $actor, CreateStorageLockData $data): StorageLock
     {
-        foreach ($this->firstStorageLocksHeldOn($storage->id, $actor->getKey()) as $held) {
-            return $held;
-        }
+        $this->assertLockableBy($storage, $actor);
 
-        $this->assertNoBackupRunningOn($storage);
-
-        self::assertNotHeldByOthers($storage, $actor->getKey());
-
-        return $this->createStorageLock($storage, $actor, $data);
+        return $this->firstStorageLocksHeldOn($storage->id, $actor->getKey())
+            ->getOrCall(fn (): StorageLock => $this->createStorageLock($storage, $actor, $data));
     }
 
     /**
@@ -1596,6 +1591,21 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         if ($isBackingUp) {
             throw ProjectRefused::backupRunning();
         }
+    }
+
+    /**
+     * Refuses a lock while a backup of the storage is made or another actor writes near it; never to the actor that has
+     * its lock there already.
+     */
+    private function assertLockableBy(ProjectStorage $storage, Actor $actor): void
+    {
+        if ($this->hasStorageLocksHeldOn($storage->id, $actor->getKey())) {
+            return;
+        }
+
+        $this->assertNoBackupRunningOn($storage);
+
+        self::assertNotHeldByOthers($storage, $actor->getKey());
     }
 
     /**

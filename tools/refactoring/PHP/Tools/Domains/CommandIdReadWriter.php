@@ -20,6 +20,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Support\HandledCommandReader;
 use Tests\Architecture\Validators\Domains\CommandIdReadValidator;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -64,7 +65,7 @@ final class CommandIdReadWriter extends RefactorTool
 
         foreach ($tree->files('Handles') as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
-                $command = CommandIdReadValidator::handledCommandOf($class);
+                $command = HandledCommandReader::commandOf($class);
 
                 if ($command === null) {
                     continue;

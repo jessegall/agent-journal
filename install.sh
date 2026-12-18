@@ -122,7 +122,7 @@ install_into_cluster() {
 provide_cluster_helm() {
     local tools
     tools=$(provide_helm "$private")
-    [ -z "$tools" ] || PATH=$tools:$PATH
+    [ -z "$tools" ] || export PATH="$tools:$PATH"
     helm_is_three || fail "$(text_of install.helm_needed)"
 }
 

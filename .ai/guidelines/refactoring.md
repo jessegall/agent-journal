@@ -6,7 +6,7 @@ and nothing else.
 
 ## A tool reads and changes the syntax tree, nothing else
 
-Owner 88498 to 88503: a change of the code is never made with a text script, sed, a Python snippet or a regex, and a
+A change of the code is never made with a text script, sed, a Python snippet or a regex, and a
 tool never decides anything by matching text.
 
 - A tool finds what it changes by walking the syntax tree: each node knows its parent, a call resolves to the method it
@@ -61,7 +61,7 @@ tool never decides anything by matching text.
 
 ## A tool reuses what the tools already have
 
-Owner 87630 to 87637: a tool that walks the tree its own way, slower and with its own faults, while a shared part
+A tool that walks the tree its own way, slower and with its own faults, while a shared part
 already does the job, is a fault.
 
 - Before a tool reads anything beyond the node in hand, find the shared part that reads it, and use it. Search

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Architecture\SwallowedFailures;
 
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Encryption\Encrypter;
 use JsonException;
 use RuntimeException;
 
@@ -52,6 +54,15 @@ final class ReadRecord
             $read();
         } catch (RuntimeException $failure) {
             report($failure);
+        }
+    }
+
+    public function sealedInput(string $sealed, Encrypter $encrypter): array|null
+    {
+        try {
+            return json_decode($encrypter->decryptString($sealed), true, flags: JSON_THROW_ON_ERROR);
+        } catch (DecryptException|JsonException) {
+            return null;
         }
     }
 }

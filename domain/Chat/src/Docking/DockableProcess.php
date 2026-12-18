@@ -9,14 +9,14 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Docking\Contracts\TimedDockable;
+use Domain\Chat\Docking\Contracts\Dockable;
 use Override;
 
 /**
  * A command running in the background as a card in its chat: a named one shows at once, any other once it has run
  * five seconds, and the cards of one that ended well close five seconds after it ended.
  */
-final readonly class DockableProcess implements TimedDockable
+final readonly class DockableProcess implements Dockable
 {
     /**
      * The seconds a command runs before it shows by itself, and its cards stay after it ended well.
@@ -49,20 +49,11 @@ final readonly class DockableProcess implements TimedDockable
     #[Override]
     public function dockDelaySeconds(): int
     {
-        if ($this->process()->filter(self::isNamed(...))->isDefined()) {
+        if ($this->process()->filter(self::isShown(...))->isDefined()) {
             return 0;
         }
 
         return self::SECONDS;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isReadyToDock(): bool
-    {
-        return $this->process()->filter(self::isShown(...))->isDefined();
     }
 
     /**
@@ -87,14 +78,6 @@ final readonly class DockableProcess implements TimedDockable
     private function process(): Option
     {
         return Process::query()->whereKey($this->processId)->option();
-    }
-
-    /**
-     * Whether the command was started in the background under a name.
-     */
-    private static function isNamed(Process $process): bool
-    {
-        return $process->name->isDefined();
     }
 
     /**

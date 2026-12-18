@@ -67,7 +67,7 @@ run_transfer() {
 run_behind_screen() {
     local screen=$1 folder=$2 worker
     shift 2
-    printf '{"running":"yes","started":%s}\n' "$(date +%s)" > "$folder/step.json"
+    jq -n --argjson started "$(date +%s)" '{running: "yes", started: $started}' > "$folder/step.json"
     rm -f -- "$folder/fault" "$folder/cancelled"
     run_step_worker "$folder" "$@" &
     worker=$!

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\DockCards;
 
 use App\Engine\Records\RecordReference;
+use Domain\Chat\Docking\Concerns\DocksAtOnce;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Override;
 
@@ -13,6 +14,8 @@ use Override;
  */
 final readonly class BookmarkDockable implements Dockable
 {
+    use DocksAtOnce;
+
     public function __construct(private string $bookmarkId) {}
 
     #[Override]

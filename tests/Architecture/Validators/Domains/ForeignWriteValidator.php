@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use Override;
-use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
@@ -15,6 +14,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\HandledCommandReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -67,7 +67,7 @@ final readonly class ForeignWriteValidator extends CodeValidator
                     'name' => $name,
                     'writes' => $isApi ? self::writesOf($class) : [],
                     'calls' => $isHandler ? self::apiCallsOf($class) : [],
-                    'handles' => $isHandler ? self::handledCommandOf($class) : '',
+                    'handles' => $isHandler ? (string) HandledCommandReader::commandOf($class) : '',
                     'isAtomic' => $isAtomic,
                 ];
             }
@@ -125,25 +125,6 @@ final readonly class ForeignWriteValidator extends CodeValidator
     private static function isAtomicCommand(array $fact): bool
     {
         return $fact['isAtomic'];
-    }
-
-    /**
-     * The short name of the command the handler's Handles attribute names; empty when it names none.
-     */
-    private static function handledCommandOf(Class_ $class): string
-    {
-        foreach ($class->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                $value = $attribute->args[0]->value ?? null;
-                $isHandles = $attribute->name->getLast() === 'Handles';
-
-                if ($isHandles && $value instanceof ClassConstFetch && $value->class instanceof Name) {
-                    return $value->class->getLast();
-                }
-            }
-        }
-
-        return '';
     }
 
     /**

@@ -9,7 +9,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Docking\Contracts\Dockable;
-use Domain\Chat\Docking\DockTiming;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -24,7 +23,7 @@ final readonly class DockRecordWhenReady implements BusMessage, DisplayOnly, Sho
      */
     public function handle(CommandBus $commands): void
     {
-        if (new DockTiming($this->dockable)->isReady()) {
+        if ($this->dockable->dockDelaySeconds() === 0) {
             $commands->dispatch(new DockRecordCommand($this->inboxId, $this->dockable));
         }
     }

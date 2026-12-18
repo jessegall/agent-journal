@@ -80,7 +80,7 @@ final readonly class SingleEventValidator extends CodeValidator
     public function message(): string
     {
         return 'A model\'s create or change raises one event: raise only the event that says what happened, which extends '
-            .'the model\'s Updated event, so a listener of every change still hears it (owner 88776).';
+            .'the model\'s Updated event, so a listener of every change still hears it.';
     }
 
     /**

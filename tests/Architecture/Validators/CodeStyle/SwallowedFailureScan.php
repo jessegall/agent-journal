@@ -42,7 +42,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'swallowed-failures-1';
+        return 'swallowed-failures-2';
     }
 
     /**
@@ -123,7 +123,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
     {
         $attempt = $catch->getAttribute('parent');
 
-        if (! $attempt instanceof Stmt\TryCatch || $catch->var === null || $catch->stmts === []) {
+        if (! $attempt instanceof Stmt\TryCatch || $catch->stmts === []) {
             return false;
         }
 
@@ -160,9 +160,9 @@ final readonly class SwallowedFailureScan extends CodeValidator
             {
                 return [
                     new FixtureCase('empty catches skips and defaults are distinct from invalid input', ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php'], [
-                        'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:16 turns a failure into absence',
-                        'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:24 turns a failure into absence',
-                        'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:34 turns a failure into absence',
+                        'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:18 turns a failure into absence',
+                        'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:26 turns a failure into absence',
+                        'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:36 turns a failure into absence',
                     ]),
                 ];
             }

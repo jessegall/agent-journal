@@ -7,6 +7,11 @@ greet_user() {
     printf 'hello %s\n' "$name"
 }
 
+greet_as_guest() {
+    HOME=/tmp greet_user guest
+    export GREETED=yes
+}
+
 main() {
     local name="world"
 

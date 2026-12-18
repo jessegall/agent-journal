@@ -37,6 +37,14 @@ final readonly class BooksStore
     {
         return "Book {$title}";
     }
+
+    /**
+     * A copy made by the store's own create.
+     */
+    public function copyOf(Book $book): Book
+    {
+        return $this->create($book->title);
+    }
 }
 
 final readonly class ShelvesStore implements ResourceStore

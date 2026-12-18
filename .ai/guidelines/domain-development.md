@@ -113,7 +113,7 @@ code. Read it before writing or changing a domain.
 - A model raises only the events about itself: the event named after a model is raised in that model's own create or change, never by its parent; only adding or removing a child is the parent's own event, such as `InboxMemberAdded` (`OwnEventValidator`). Each change raises an event named for what happened (`ProjectDockerChanged`), which extends the model's `<Model>Updated`; a listener names the exact change, and one that means every change of a model is typed on its group type, as an event reaches only the listeners of its own class and its interfaces. Only `updateWith` raises `<Model>Updated` itself (`ChangeEventValidator`, `php tools/refactor change-events --list=<file> --apply`).
 - A create or a change raises exactly one event along any one path: the one that says what happened, which extends the
   model's `<Model>Updated` where it is a change, never that event beside it. A fact more than one listener needs from it
-  is a value of that one event, such as the native child a `HookCalled` reports (owner 88776, `SingleEventValidator`).
+  is a value of that one event, such as the native child a `HookCalled` reports (`SingleEventValidator`).
 - A model raises an event with `raise()`, from the interface `EventRaiser` and the trait `RaisesEvents`: the model bases
   have both, and a model that cannot extend them, such as `User`, uses the two itself. The running command sends the event
   after its commit, so a model changes only inside a command: an event raised outside one is refused. Nobody calls the
@@ -218,7 +218,7 @@ code. Read it before writing or changing a domain.
   what the bus hands back for its handler's result, a model as its resource, an Option or a list item by item, a
   Generator's returned value, and `null` for none. `dispatch()` takes `Command<TReturn>` and returns `TReturn`, so every
   caller gets the type without a cast, and an abstract command base passes it on with `@template TReturn`
-  (owner 88794, `CommandReturnValidator`, `php tools/refactor command-returns --apply`).
+  (`CommandReturnValidator`, `php tools/refactor command-returns --apply`).
 - When `handle()` takes the command it handles, the command is its first parameter (`HandlerCommandFirstValidator`, `php tools/refactor handler-command-first --apply`).
 - There are as few commands as possible, as the model does nearly everything itself. A command is right when a person, an
   agent or an event from outside causes exactly that. A step of something larger that has a command, a note of how far a

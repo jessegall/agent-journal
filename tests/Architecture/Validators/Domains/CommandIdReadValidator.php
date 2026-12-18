@@ -6,7 +6,6 @@ namespace Tests\Architecture\Validators\Domains;
 
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
@@ -18,6 +17,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\HandledCommandReader;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -60,7 +60,7 @@ final readonly class CommandIdReadValidator extends CodeValidator
                 $facts[] = "property\t{$class->name}\t{$property}\t{$parameter}";
             }
 
-            $command = self::handledCommandOf($class);
+            $command = HandledCommandReader::commandOf($class);
 
             if ($command === null) {
                 continue;
@@ -150,25 +150,6 @@ final readonly class CommandIdReadValidator extends CodeValidator
         }
 
         return $bound;
-    }
-
-    /**
-     * The short name of the command the class handles, from its #[Handles] attribute; none for any other class.
-     */
-    public static function handledCommandOf(Class_ $class): string|null
-    {
-        foreach ($class->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                $value = $attribute->args[0]->value ?? null;
-                $isHandles = $attribute->name->getLast() === 'Handles' && $value instanceof ClassConstFetch;
-
-                if ($isHandles && $value->class instanceof Name) {
-                    return $value->class->getLast();
-                }
-            }
-        }
-
-        return null;
     }
 
     /**

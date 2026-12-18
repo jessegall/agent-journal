@@ -29,7 +29,7 @@ trait SeedsAssignments
     use SeedsAccounts;
 
     /**
-     * A parent and its journal subagent started about task 7, with the parent's brief as the first message of their
+     * A parent and its journal subagent started about a task, with the parent's brief as the first message of their
      * inbox: the parent, the child, the inbox's id and the brief's id.
      *
      * @return array{Actor, Actor, string, string}

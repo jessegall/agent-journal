@@ -18,6 +18,7 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
+use Domain\Chat\Docking\Concerns\DocksAtOnce;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Docking\DockableProcess;
 use Domain\Chat\Enums\ChatMarkType;
@@ -165,6 +166,8 @@ final class DockRecordTest extends EngineTestCase
     {
         $dockable = new readonly class(RecordReference::fromText($record)) implements Dockable
         {
+            use DocksAtOnce;
+
             public function __construct(private RecordReference $record) {}
 
             #[Override]

@@ -97,6 +97,7 @@ use Tools\Refactoring\PHP\Tools\Edits\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveInterface;
 use Tools\Refactoring\PHP\Tools\Edits\RunInboxArgumentWriter;
+use Tools\Refactoring\PHP\Tools\Edits\TraitAdder;
 use Tools\Refactoring\PHP\Tools\Frontend\ComponentExtractor;
 use Tools\Refactoring\PHP\Tools\Frontend\ComponentSectioner;
 use Tools\Refactoring\PHP\Tools\Frontend\ComponentSplitter;
@@ -321,6 +322,7 @@ final class RefactorToolRegistry
         'typed-test-attributes' => TypedTestAttributeWriter::class,
 
         'remove-methods' => MethodRemover::class,
+        'add-trait' => TraitAdder::class,
         'remove-attribute' => RemoveAttribute::class,
         'add-doc-tag' => AddDocumentTag::class,
         'remove-doc-tag' => RemoveDocumentTag::class,

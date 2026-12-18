@@ -219,26 +219,24 @@ final class TreeValueTypeReader
             $value instanceof PropertyFetch, $value instanceof NullsafePropertyFetch => $this->propertyFetchTypeOf($value),
             $value instanceof Variable => $this->assignedTypeOf($value),
             $value instanceof ArrayDimFetch => $this->elementTypeOf($value->var),
-            $value instanceof FuncCall => $this->unwrappedTypeOf($value),
+            $value instanceof FuncCall => $this->handedElementTypeOf($value, self::UNWRAPPING_FUNCTIONS),
             default => null,
         };
     }
 
     /**
-     * The type of the values a function such as array_slice() keeps of the array it is handed; none for any other
-     * function.
+     * The type of the values in the array handed to one of the named functions; none for any other function.
+     *
+     * @param  FuncCall  $call
+     * @param  list<string>  $functions
+     * @return string|null
      */
-    private function keptElementTypeOf(FuncCall $call): string|null
+    private function handedElementTypeOf(FuncCall $call, array $functions): string|null
     {
-        $isKeeping = $call->name instanceof Name && in_array(
-            $call->name->toLowerString(),
-            self::KEEPING_FUNCTIONS,
-            true,
-        );
-
+        $isNamed = $call->name instanceof Name && in_array($call->name->toLowerString(), $functions, true);
         $array = $call->getArgs()[0]->value ?? null;
 
-        if (! $isKeeping || ! $array instanceof Expr) {
+        if (! $isNamed || ! $array instanceof Expr) {
             return null;
         }
 
@@ -257,27 +255,6 @@ final class TreeValueTypeReader
         }
 
         return DocumentationComment::propertyTypeOf($comment);
-    }
-
-    /**
-     * The type of the value a function such as end() gives back from the array it is handed; none for any other
-     * function.
-     */
-    private function unwrappedTypeOf(FuncCall $call): string|null
-    {
-        $isUnwrapping = $call->name instanceof Name && in_array(
-            $call->name->toLowerString(),
-            self::UNWRAPPING_FUNCTIONS,
-            true,
-        );
-
-        $array = $call->getArgs()[0]->value ?? null;
-
-        if (! $isUnwrapping || ! $array instanceof Expr) {
-            return null;
-        }
-
-        return $this->elementTypeOf($array);
     }
 
     /**
@@ -480,7 +457,7 @@ final class TreeValueTypeReader
         }
 
         if ($iterated instanceof FuncCall) {
-            return $this->keptElementTypeOf($iterated);
+            return $this->handedElementTypeOf($iterated, self::KEEPING_FUNCTIONS);
         }
 
         foreach ($this->bridges as $bridge) {
