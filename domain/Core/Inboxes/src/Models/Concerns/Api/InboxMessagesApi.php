@@ -104,19 +104,19 @@ trait InboxMessagesApi
      * Creates a message of the record, with the record as its parent.
      *
      * @param  Actor  $actor
-     * @param  Option<Message>  $repliesTo
      * @param  list<Upload>  $uploads
+     * @param  Option<Message>  $repliesTo
      * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
      * @param  CreateMessageData  $data
      * @return Message
      */
     protected function createMessage(
         Actor $actor,
-        Option $repliesTo,
         array $uploads,
+        Option $repliesTo,
         Option $turn,
         CreateMessageData $data,
     ): Message {
-        return Message::create($this, $actor, $repliesTo, $uploads, $turn, $data);
+        return Message::create($this, $actor, $uploads, $repliesTo, $turn, $data);
     }
 }
