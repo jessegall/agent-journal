@@ -11,7 +11,9 @@ use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -45,7 +47,7 @@ final readonly class ModelClauseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-clauses:1';
+        return 'model-clauses:2';
     }
 
     /**
@@ -82,6 +84,10 @@ final readonly class ModelClauseValidator extends CodeValidator
             $calls = NodeIndex::findInstanceOf($method->stmts ?? [], CallLike::class);
 
             foreach ($calls as $call) {
+                if (self::readsLoadedRecords($call, $model)) {
+                    continue;
+                }
+
                 foreach (self::clauseOf($call) as $clause) {
                     $faults[] = "{$call->getStartLine()}\tmethod {$method->name} writes {$clause} by hand; name it as a scope";
                 }
@@ -111,6 +117,30 @@ final readonly class ModelClauseValidator extends CodeValidator
         $returned = $method->returnType;
 
         return $returned instanceof Name && in_array($returned->getLast(), ModelClassReader::RELATION_TYPES, true);
+    }
+
+    /**
+     * Whether the chain the call ends starts at records read already: a property of the model, or a method of its own
+     * that gives a collection.
+     */
+    private static function readsLoadedRecords(CallLike $call, Class_ $model): bool
+    {
+        $start = $call;
+
+        while ($start instanceof MethodCall && ($start->var instanceof MethodCall || $start->var instanceof PropertyFetch)) {
+            $start = $start->var;
+        }
+
+        if ($start instanceof PropertyFetch) {
+            return $start->var instanceof Variable && $start->var->name === 'this';
+        }
+
+        $isOwnCall = $start instanceof MethodCall && $start->var instanceof Variable && $start->var->name === 'this'
+            && $start->name instanceof Identifier;
+
+        $returned = $isOwnCall ? $model->getMethod($start->name->toString())?->returnType : null;
+
+        return $returned instanceof Name && $returned->getLast() === 'Collection';
     }
 
     /**

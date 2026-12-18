@@ -29,4 +29,12 @@ final class Shelf extends Model
     {
         return $this->hasMany(Book::class)->lent();
     }
+
+    /**
+     * @return HasMany<Book, $this>
+     */
+    public function lentBooksAmong(string $readerId, array $ids): HasMany
+    {
+        return $this->lentBooks()->whereKey($ids)->where('reader_id', $readerId);
+    }
 }

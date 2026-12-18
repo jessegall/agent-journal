@@ -27,4 +27,12 @@ final class Shelf extends Model
     {
         return $this->hasMany(Book::class)->lent();
     }
+
+    /**
+     * @return HasMany<Book, $this>
+     */
+    public function lentBooksFor(string $readerId): HasMany
+    {
+        return $this->lentBooks()->forReader($readerId);
+    }
 }

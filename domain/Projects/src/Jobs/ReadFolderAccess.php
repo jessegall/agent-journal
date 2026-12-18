@@ -27,7 +27,7 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
     {
         $outcomes = $requests->outcomes();
 
-        foreach (Project::query()->withFoldersAwaitingAccess()->get()->load('foldersAwaitingAccess') as $project) {
+        foreach (Project::query()->havingFoldersAwaitingAccess()->get()->load('foldersAwaitingAccess') as $project) {
             self::recordOutcomesOf($project, $outcomes, $commands, $jobs);
         }
     }

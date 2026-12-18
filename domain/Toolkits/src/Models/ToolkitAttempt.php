@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -55,7 +56,9 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
  */
@@ -63,6 +66,7 @@ use Override;
 #[Table('toolkit_attempts')]
 final class ToolkitAttempt extends ChildModel
 {
+    use MatchesNumber;
     use ToolkitAttemptRelationApi;
 
     /**

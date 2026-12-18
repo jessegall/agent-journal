@@ -143,6 +143,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> havingFoldersAwaitingAccess()
+ * @method static \App\Engine\Domains\ModelQuery<static> havingRunningOperations()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFolder(string $machine, string $folder, string $exceptId)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedWithoutReadySource()
@@ -155,10 +157,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withActiveCheckoutOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
- * @method static \App\Engine\Domains\ModelQuery<static> withFoldersAwaitingAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withReadySource()
- * @method static \App\Engine\Domains\ModelQuery<static> withRunningOperations()
  *
  * @mixin \Eloquent
  */
@@ -2177,7 +2177,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withFoldersAwaitingAccess(Builder $query): void
+    protected function havingFoldersAwaitingAccess(Builder $query): void
     {
         $query->whereHas('foldersAwaitingAccess');
     }
@@ -2188,7 +2188,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withRunningOperations(Builder $query): void
+    protected function havingRunningOperations(Builder $query): void
     {
         $query->whereHas('runningOperations');
     }

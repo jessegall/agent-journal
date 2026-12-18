@@ -7,6 +7,7 @@ namespace Domain\Profiles\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Profiles\Dto\SelectionReview;
@@ -42,7 +43,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
  */
@@ -50,6 +53,7 @@ use Override;
 final class ToolkitChoice extends ChildModel
 {
     use BelongsToOneActor;
+    use MatchesNumber;
     use ToolkitChoiceRelationApi;
 
     /**

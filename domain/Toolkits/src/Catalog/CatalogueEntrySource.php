@@ -56,7 +56,7 @@ final readonly class CatalogueEntrySource
         $keys = $listed->pluck('key')->unique()->values()->all();
         $numbers = $listed->pluck('version')->unique()->values()->all();
         $wanted = array_flip($listed->map->pin()->all());
-        $entries = $query->withKeys($keys)->withRevisionsNumbered($numbers)->get();
+        $entries = $query->withKeys($keys)->loadingRevisions($numbers)->get();
         $found = [];
 
         foreach ($entries as $entry) {

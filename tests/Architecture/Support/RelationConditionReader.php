@@ -38,7 +38,8 @@ final class RelationConditionReader
     ];
 
     /**
-     * Each relation of the class that chains a builder condition, with the related class and its conditions in order.
+     * Each relation of the class that chains a builder condition, on a relation maker or on another relation of the class,
+     * with the related class and its conditions in order.
      *
      * @param  Class_  $class
      * @return list<array{method: ClassMethod, related: string, conditions: list<MethodCall>}>
@@ -51,13 +52,13 @@ final class RelationConditionReader
             $chain = self::returnedChainOf($method);
             $conditions = [];
 
-            while ($chain instanceof MethodCall && ! self::isRelationMaker($chain)) {
+            while ($chain instanceof MethodCall && self::relatedOfStart($chain, $class) === '') {
                 array_unshift($conditions, $chain);
 
                 $chain = $chain->var;
             }
 
-            $related = $chain instanceof MethodCall ? self::relatedClassOf($chain) : '';
+            $related = $chain instanceof MethodCall ? self::relatedOfStart($chain, $class) : '';
 
             if ($conditions !== [] && $related !== '') {
                 $found[] = [
@@ -94,6 +95,26 @@ final class RelationConditionReader
         }
 
         return '';
+    }
+
+    /**
+     * The full name of the class a relation relates to when its chain starts at the call: a relation maker, or another
+     * relation of the class; empty for any other call.
+     */
+    private static function relatedOfStart(MethodCall $call, Class_ $class): string
+    {
+        if (self::isRelationMaker($call)) {
+            return self::relatedClassOf($call);
+        }
+
+        $isOwnCall = $call->var instanceof Variable && $call->var->name === 'this' && $call->name instanceof Identifier;
+        $relation = $isOwnCall ? $class->getMethod($call->name->toString()) : null;
+
+        if ($relation === null) {
+            return '';
+        }
+
+        return self::relatedOf($relation);
     }
 
     /**

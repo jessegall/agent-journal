@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\EntryReview;
@@ -32,13 +33,16 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
  */
 #[Table('toolkit_revisions')]
 final class ToolkitRevision extends ChildModel
 {
+    use MatchesNumber;
     use ToolkitRevisionRelationApi;
 
     /**

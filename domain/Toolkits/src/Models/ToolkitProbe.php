@@ -11,7 +11,9 @@ use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitProbeRelationApi;
 use Domain\Toolkits\Resources\ToolkitProbeResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -45,6 +47,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withAttemptNumber(int $attemptNumber)
  *
  * @mixin \Eloquent
  */
@@ -180,5 +183,18 @@ final class ToolkitProbe extends ChildModel
     public function asResource(): ToolkitProbeResource
     {
         return ToolkitProbeResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the records to those with the attempt number.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withAttemptNumber(Builder $query, int $attemptNumber): void
+    {
+        $query->where('attempt_number', $attemptNumber);
     }
 }

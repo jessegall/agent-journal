@@ -43,7 +43,7 @@ final readonly class RelationConditionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'relation-conditions:1';
+        return 'relation-conditions:2';
     }
 
     /**
@@ -90,17 +90,11 @@ final readonly class RelationConditionValidator extends CodeValidator
 
     /**
      * Whether the call is a builder condition rather than a scope: where, orWhere, orderBy and their forms; latest,
-     * oldest and limit are the builder's own, which a relation calls as they are.
+     * oldest, limit and whereKey are the builder's own, which a relation calls as they are.
      */
     private static function isBuilderCondition(string $name): bool
     {
-        foreach (self::BUILDER_WORDS as $word) {
-            if (str_starts_with($name, $word)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $name !== 'whereKey' && array_any(self::BUILDER_WORDS, static fn (string $word): bool => str_starts_with($name, $word));
     }
 
     // ----------[ Tests ]----------
@@ -128,10 +122,12 @@ final readonly class RelationConditionValidator extends CodeValidator
                         [
                             "21\tShelf::lentBooksOf chains where",
                             "22\tShelf::lentBooksOf chains where",
+                            "38\tShelf::lentBooksAmong chains where",
                         ],
                         [
                             "21\tShelf::lentBooksOf chains where",
                             "22\tShelf::lentBooksOf chains where",
+                            "38\tShelf::lentBooksAmong chains where",
                         ],
                     ),
                 ];

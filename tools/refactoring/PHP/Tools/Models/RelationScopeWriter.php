@@ -153,7 +153,7 @@ final class RelationScopeWriter extends RefactorTool
             return;
         }
 
-        $existing = $model->getMethod($scope['name']);
+        $existing = $tree->methodOf($related, $scope['name']);
 
         if ($existing !== null && ! self::isSameScope($existing, $scope['column'])) {
             fwrite(STDERR, "by hand: {$file->path}:{$line}: {$related} has a method {$scope['name']} of its own\n");

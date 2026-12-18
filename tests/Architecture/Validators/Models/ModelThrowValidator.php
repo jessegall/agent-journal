@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Expr\Throw_;
+use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -31,7 +33,7 @@ final readonly class ModelThrowValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-throws:1';
+        return 'model-throws:2';
     }
 
     /**
@@ -66,11 +68,30 @@ final readonly class ModelThrowValidator extends CodeValidator
             }
 
             foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Throw_::class) as $throw) {
+                if (self::isInCatch($throw)) {
+                    continue;
+                }
+
                 $faults[] = "{$throw->getStartLine()}\tmethod {$method->name} throws; move the check into an assert method";
             }
         }
 
         return $faults;
+    }
+
+    /**
+     * Whether the throw says what a caught failure means, such as the refusal of a row the database holds unique; that
+     * is known only once the write was tried, so no assert can check it first.
+     */
+    private static function isInCatch(Throw_ $throw): bool
+    {
+        for ($node = $throw; $node instanceof Node; $node = $node->getAttribute('parent')) {
+            if ($node instanceof Catch_) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // ----------[ Tests ]----------

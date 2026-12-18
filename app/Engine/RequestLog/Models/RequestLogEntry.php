@@ -7,10 +7,10 @@ namespace App\Engine\RequestLog\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Resources\RequestLogEntryResource;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
@@ -21,7 +21,7 @@ use Override;
  * @property string $path
  * @property int $status
  * @property int $duration_ms
- * @property CarbonImmutable $created_at
+ * @property Carbon $created_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> beyondNewest(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

@@ -199,7 +199,7 @@ final class ToolkitBuild extends RootModel
      */
     public function attemptsNumbered(int $number): HasMany
     {
-        return $this->attempts()->where('number', $number);
+        return $this->attempts()->withNumber($number);
     }
 
     /**
@@ -210,7 +210,7 @@ final class ToolkitBuild extends RootModel
      */
     public function probesOfAttempt(int $attemptNumber): HasMany
     {
-        return $this->probes()->where('attempt_number', $attemptNumber)->orderBy('created_at')->orderBy('id');
+        return $this->probes()->withAttemptNumber($attemptNumber)->oldest()->oldest('id');
     }
 
     /**
@@ -362,10 +362,9 @@ final class ToolkitBuild extends RootModel
      */
     public function publishedTools(): array
     {
-        $probes = $this->publishedProbes();
         $failed = $this->failedTools();
 
-        return $probes->where('essential', false)->pluck('tool')->diff($failed)->unique()->sort()->values()->all();
+        return $this->publishedProbes()->where('essential', false)->pluck('tool')->diff($failed)->unique()->sort()->values()->all();
     }
 
     /**

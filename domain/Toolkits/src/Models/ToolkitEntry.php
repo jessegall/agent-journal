@@ -66,6 +66,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
  * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Toolkits\Enums\EntryType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> forTypes(list<\Domain\Toolkits\Enums\EntryType> $types)
+ * @method static \App\Engine\Domains\ModelQuery<static> loadingRevisions(list<int> $numbers)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> offeringAnyProgram(list<string> $programs)
@@ -76,7 +77,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> reachingKey(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> shipped()
  * @method static \App\Engine\Domains\ModelQuery<static> withKeys(list<string> $keys)
- * @method static \App\Engine\Domains\ModelQuery<static> withRevisionsNumbered(list<int> $numbers)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutKeys(list<string> $keys)
  *
  * @mixin \Eloquent
@@ -263,7 +263,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      */
     public function revisionsNumbered(int $number): HasMany
     {
-        return $this->revisions()->where('number', $number);
+        return $this->revisions()->withNumber($number);
     }
 
     // ----------[ Predicates ]----------
@@ -698,7 +698,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * @param  list<int>  $numbers
      */
     #[Scope]
-    protected function withRevisionsNumbered(Builder $query, array $numbers): void
+    protected function loadingRevisions(Builder $query, array $numbers): void
     {
         $query->with([
             'revisions' => static fn (HasMany $revisions): HasMany => $revisions->whereIn('number', $numbers),

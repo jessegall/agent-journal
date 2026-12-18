@@ -8,6 +8,7 @@ use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -80,6 +81,10 @@ final readonly class OutsideQueryValidator extends CodeValidator
         'whereKey',
         'whereKeyNot',
         'limit',
+        'take',
+        'latest',
+        'oldest',
+        'distinct',
         'lock',
         'when',
         'keys',
@@ -134,7 +139,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'outside-queries:2';
+        return 'outside-queries:3';
     }
 
     /**
@@ -331,7 +336,8 @@ final readonly class OutsideQueryValidator extends CodeValidator
     }
 
     /**
-     * The chain that ends in the call, as data: its line, its writer, the model its query() names, its first call's
+     * The chain that ends in the call, as data: its line, its writer, the model its query() names, or its writer for a
+     * chain that starts at a method of its own, its first call's
      * name and the names of its calls, a dynamic one as null.
      *
      * @param  MethodCall  $last
@@ -351,12 +357,19 @@ final readonly class OutsideQueryValidator extends CodeValidator
         $isQuery = $root instanceof StaticCall && $root->class instanceof Name && $root->name instanceof Node\Identifier
             && $root->name->toString() === 'query';
 
-        $model = $isQuery ? ltrim($root->class->toString(), '\\') : null;
+        $writer = self::enclosingClassName($last);
+        $isOwnCall = $root instanceof Variable && $root->name === 'this';
+
+        $model = match (true) {
+            $isQuery => ltrim($root->class->toString(), '\\'),
+            $isOwnCall => $writer,
+            default => null,
+        };
 
         return [
             'chain',
             $last->getStartLine(),
-            self::enclosingClassName($last),
+            $writer,
             $model,
             $names[0] ?? null,
             $names,
@@ -639,6 +652,19 @@ final readonly class OutsideQueryValidator extends CodeValidator
                                 'first',
                             ],
                         ],
+                        [
+                            'chain',
+                            35,
+                            'Tests\Fixtures\OutsideQueries\NoteReader',
+                            'Tests\Fixtures\OutsideQueries\Note',
+                            'byAuthor',
+                            [
+                                'byAuthor',
+                                'latest',
+                                'take',
+                                'first',
+                            ],
+                        ],
                     ]),
                     new FixtureCase('a raw filter or order from outside is listed and scopes key reads and the models are not', ['tests/Fixtures/OutsideQueries'], [
                         [
@@ -739,6 +765,19 @@ final readonly class OutsideQueryValidator extends CodeValidator
                             [
                                 'byAuthor',
                                 'orderBy',
+                                'first',
+                            ],
+                        ],
+                        [
+                            'chain',
+                            35,
+                            'Tests\Fixtures\OutsideQueries\NoteReader',
+                            'Tests\Fixtures\OutsideQueries\Note',
+                            'byAuthor',
+                            [
+                                'byAuthor',
+                                'latest',
+                                'take',
                                 'first',
                             ],
                         ],

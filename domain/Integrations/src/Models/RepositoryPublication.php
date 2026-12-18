@@ -111,11 +111,7 @@ final class RepositoryPublication extends RootModel
     ): self {
         $account->assertCanClone();
 
-        if (! $project->isPublishable) {
-            throw RepositoryPublicationRefused::notPublishable();
-        }
-
-        self::assertNotPublishing($project);
+        self::assertPublishable($project);
 
         $publication = new self();
 
@@ -232,10 +228,14 @@ final class RepositoryPublication extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a project another publication still goes on for.
+     * Refuses a project that has a repository already, and one another publication still goes on for.
      */
-    private static function assertNotPublishing(ProjectResource $project): void
+    private static function assertPublishable(ProjectResource $project): void
     {
+        if (! $project->isPublishable) {
+            throw RepositoryPublicationRefused::notPublishable();
+        }
+
         if (self::query()->goingOnFor($project->id)->exists()) {
             throw RepositoryPublicationRefused::goingOn();
         }

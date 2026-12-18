@@ -68,4 +68,11 @@ final class Shelf extends RootModel
             throw new \RuntimeException();
         }
     }
+
+    public static function closeAll(): void
+    {
+        foreach (self::query()->lent()->get() as $shelf) {
+            $shelf->delete();
+        }
+    }
 }

@@ -29,4 +29,9 @@ final readonly class NoteReader
     {
         return Note::query()->byAuthor($author)->orderBy('id')->first();
     }
+
+    public function newest(string $author): Note|null
+    {
+        return Note::query()->byAuthor($author)->latest('id')->take(1)->first();
+    }
 }

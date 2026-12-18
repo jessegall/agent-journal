@@ -197,7 +197,7 @@ final class ToolkitSelection extends RootModel
      */
     public function choicesNumbered(int $number): HasMany
     {
-        return $this->choices()->where('number', $number);
+        return $this->choices()->withNumber($number);
     }
 
     /**
@@ -208,7 +208,7 @@ final class ToolkitSelection extends RootModel
      */
     public function newestChoices(int $limit): HasMany
     {
-        return $this->choices()->orderByDesc('number')->limit($limit);
+        return $this->choices()->latest('number')->limit($limit);
     }
 
     /**
