@@ -74,7 +74,7 @@ final class DomainSettingsPageTest extends EngineTestCase
         $names = implode(', ', [
             __('autofill.domain.title'),
             __('chat.domain.title'),
-            __('dispatch.domain.title'),
+            __('delegation.domain.title'),
             __('profiles.domain.title'),
             __('terminals.domain.title'),
         ]);

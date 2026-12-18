@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Delegation\Exceptions;
+
+use App\Engine\Bus\Exceptions\DomainRefusal;
+
+/**
+ * A subagent the journal does not start, with what to do instead.
+ */
+final class DelegationRefused extends DomainRefusal
+{
+    /**
+     * Refuses a start outside a running turn.
+     */
+    public static function noLiveRun(): self
+    {
+        return new self('delegation.live_run', __('delegation.refused.live_run'));
+    }
+
+    /**
+     * Refuses a start for a profile whose driver has no account.
+     */
+    public static function noAccount(): self
+    {
+        return new self('delegation.account', __('delegation.refused.account'));
+    }
+
+    /**
+     * Refuses arguments the tool does not take.
+     */
+    public static function unknownArguments(): self
+    {
+        return new self('delegation.arguments', __('delegation.refused.arguments'));
+    }
+
+    /**
+     * Refuses a repeated request whose subagent was deleted.
+     */
+    public static function assignmentGone(): self
+    {
+        return new self('delegation.assignment_gone', __('delegation.refused.assignment_gone'));
+    }
+
+    /**
+     * Refuses a subagent that changes files in the parent's own folder.
+     */
+    public static function writerNeedsTree(): self
+    {
+        return new self('delegation.writer_needs_tree', __('delegation.refused.writer_needs_tree'));
+    }
+}

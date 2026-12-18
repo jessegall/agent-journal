@@ -1,0 +1,281 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Delegation\Tests\Mcp;
+
+use App\Engine\Options\None;
+use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\ToolTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Delegation\Exceptions\DelegationRefused;
+use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Projects\Enums\CheckoutRole;
+use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Illuminate\Support\Facades\Queue;
+use Laravel\Mcp\Server\Testing\TestResponse;
+use Override;
+
+#[ToolTest(DispatchAgentTool::class)]
+final class DispatchAgentToolTest extends EngineTestCase
+{
+    use SeedsNativeHosts;
+
+    private const string WORK = "Review the checkout changes.\n\nRead `src/` and say what breaks.";
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([ReplyToMessage::class, PrepareProjectCheckout::class]);
+    }
+
+    public function test_one_call_starts_a_named_reader_with_the_work_as_its_first_message(): void
+    {
+        [$host, $checkout] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $this->dispatchAs($host, $runId, [
+            'profile' => $this->readerProfile(),
+            'name' => '  Ada  ',
+            'work' => self::WORK,
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('agents', [
+            'name' => 'Ada',
+            'parent_id' => $host->id,
+            'subagent_type' => SubagentType::Journal->value,
+        ]);
+
+        $this->assertDatabaseHas('messages', ['body' => self::WORK]);
+
+        $this->assertDatabaseHas('project_checkouts', [
+            'role' => CheckoutRole::Reader->value,
+            'shared_from_id' => $checkout->id,
+        ]);
+
+        $this->assertDatabaseCount('agent_assignments', 1);
+        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->actorId !== $host->actorId);
+    }
+
+    public function test_a_repeated_call_gives_back_the_first_child(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $arguments = [
+            'profile' => $this->readerProfile(),
+            'name' => 'Ada',
+            'work' => self::WORK,
+            'requestKey' => 'review',
+        ];
+
+        $first = $this->dispatchAs($host, $runId, $arguments);
+        $again = $this->dispatchAs($host, $runId, $arguments);
+
+        $first->assertHasNoErrors();
+        $again->assertHasNoErrors();
+        $this->assertDatabaseCount('agent_assignments', 1);
+        $this->assertDatabaseCount('agents', 2);
+    }
+
+    public function test_a_subagent_that_changes_files_gets_a_worktree_on_its_own_branch(): void
+    {
+        [$host, $checkout] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+
+        $this->dispatchAs($host, $runId, [
+            'profile' => $writer,
+            'name' => 'Ada',
+            'work' => self::WORK,
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('project_checkouts', [
+            'project_id' => $checkout->project_id,
+            'mode' => FolderMode::Worktree->value,
+            'role' => CheckoutRole::Ordinary->value,
+            'status' => ProjectCheckoutStatus::Preparing->value,
+        ]);
+
+        $this->assertDatabaseMissing('project_checkouts', ['shared_from_id' => $checkout->id]);
+        Queue::assertPushed(PrepareProjectCheckout::class);
+    }
+
+    public function test_a_writer_in_the_parents_folder_is_refused_and_nothing_is_made(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+
+        $arguments = [
+            'profile' => $writer,
+            'name' => 'Ada',
+            'work' => self::WORK,
+            'workspaceMode' => 'direct',
+        ];
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([DelegationRefused::writerNeedsTree()->getMessage()]);
+
+        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('messages', 0);
+    }
+
+    public function test_a_retry_after_the_subagent_was_deleted_is_refused_and_a_new_key_starts_fresh_work(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $arguments = [
+            'profile' => $this->readerProfile(),
+            'name' => 'Ada',
+            'work' => self::WORK,
+            'requestKey' => 'review',
+        ];
+
+        $agents = $this->domain(AgentsApi::class);
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
+
+        $agents->delete($agents->subagents(InboxSubject::of('7'), 1)->items()[0]->id);
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([DelegationRefused::assignmentGone()->getMessage()]);
+        $this->dispatchAs($host, $runId, [...$arguments, 'requestKey' => 'review-again'])->assertHasNoErrors();
+    }
+
+    public function test_a_storage_refusal_after_the_subagent_was_started_leaves_no_agent_or_message(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+
+        config(['journal.projects.volume_bytes' => PHP_INT_MAX]);
+
+        $this->dispatchAs($host, $runId, [
+            'profile' => $writer,
+            'name' => 'Ada',
+            'work' => self::WORK,
+        ])->assertHasErrors();
+
+        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('messages', 0);
+        $this->assertDatabaseCount('agent_assignments', 0);
+    }
+
+    public function test_an_argument_the_tool_does_not_take_is_refused(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $this->dispatchAs($host, $runId, [
+            'profile' => $this->readerProfile(),
+            'name' => 'Ada',
+            'work' => self::WORK,
+            'project' => '7',
+        ])
+            ->assertHasErrors([DelegationRefused::unknownArguments()->getMessage()]);
+
+        $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_a_caller_whose_profile_does_not_allow_subagents_is_refused(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $own = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low']);
+
+        $this->dispatch(new AddProfileAgentCommand($own->id, $host->actorId));
+
+        $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK])
+            ->assertHasErrors([__('profiles.access.dispatch_off')]);
+
+        $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_a_run_without_a_project_folder_is_refused(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->runOf($host->actorId, 'claude', None::create());
+
+        $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK])
+            ->assertHasErrors([ProjectRefused::dispatch('no_checkout')->getMessage()]);
+
+        $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_the_longest_name_fits_and_one_more_character_is_refused(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $profile = $this->readerProfile();
+
+        $this->dispatchAs($host, $runId, [
+            'profile' => $profile,
+            'name' => str_repeat('a', 120),
+            'work' => self::WORK,
+        ])->assertHasNoErrors();
+
+        $this->dispatchAs($host, $runId, [
+            'profile' => $profile,
+            'name' => str_repeat('a', 121),
+            'work' => self::WORK,
+        ])->assertHasErrors();
+
+        $this->assertDatabaseCount('agents', 2);
+    }
+
+    /**
+     * The id of a profile on the host's driver whose agents only read.
+     */
+    private function readerProfile(): string
+    {
+        $values = [
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+            'access' => [
+                'tools' => [
+                    'read',
+                ],
+            ],
+        ];
+
+        return $this->profile($values)->id;
+    }
+
+    /**
+     * Calls agents_dispatch as the host, from inside its run.
+     *
+     * @param  AgentResource  $host
+     * @param  string  $runId
+     * @param  array<string, string>  $arguments
+     * @return TestResponse
+     */
+    private function dispatchAs(AgentResource $host, string $runId, array $arguments): TestResponse
+    {
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+
+        return $this->asActor($hostActor, function () use ($runId, $arguments): TestResponse {
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+
+            return JournalServer::tool(DispatchAgentTool::class, $arguments);
+        });
+    }
+}
