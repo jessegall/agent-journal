@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -68,7 +68,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  * The page object every list page extends: one page of the records its query returns, with their frame, filters and the
  * chosen item. Each is a top-level prop, worked out only when sent, so paging reloads only the results.
  *
- * @template TModel of Model
+ * @template TRecord of object
  */
 abstract class ListPageLayout extends PageObject implements Screen
 {
@@ -116,9 +116,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The records the page gave when it was first read; none before.
      *
-     * @var ListQuery<TModel>|null
+     * @var ListSource<TRecord>|null
      */
-    private ListQuery|null $fetchedQuery = null;
+    private ListSource|null $fetchedQuery = null;
 
     /**
      * One page of the list's items, with its pager, read again after each event that changes the records.
@@ -240,9 +240,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * Every record the page lists, in its order.
      *
-     * @return ListQuery<TModel>
+     * @return ListSource<TRecord>
      */
-    abstract protected function query(): ListQuery;
+    abstract protected function query(): ListSource;
 
     /**
      * The event groups that change the list's items: those its records name, unless the page lists them its own way.
@@ -257,10 +257,10 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * How one record shows as an item of the list: as the record shows itself, unless the page lists it its own way.
      *
-     * @param  TModel  $record
+     * @param  TRecord  $record
      * @return ListPageItemData
      */
-    protected function itemOf(Model $record): ListPageItemData
+    protected function itemOf(object $record): ListPageItemData
     {
         if (! $record instanceof ListedRecord) {
             throw ListItemMissing::of($record::class);
@@ -608,7 +608,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The items of one page of records; a page that reads something for all of them at once makes them together.
      *
-     * @param  list<TModel>  $records
+     * @param  list<TRecord>  $records
      * @return list<ListPageItemData>
      */
     protected function itemsOf(array $records): array
@@ -619,10 +619,10 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The record's item, marked when the record offers actions of its own.
      *
-     * @param  TModel  $record
+     * @param  TRecord  $record
      * @return ListPageItemData
      */
-    private function itemWithActionsOf(Model $record): ListPageItemData
+    private function itemWithActionsOf(object $record): ListPageItemData
     {
         $item = $this->itemOf($record);
 
@@ -636,19 +636,35 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * Narrows the listed records to the page's scopes, the searched words and the chosen filter.
      *
-     * @param  Builder<TModel>  $query
+     * @param  Builder<covariant Model>  $query
      */
     private function filter(Builder $query): void
     {
-        foreach ($this->scopes() as $scoped) {
-            $scoped->applyTo($query, $this->layoutRequest);
-        }
+        $this->scoped($query);
 
         $this->applySearch($query);
 
         foreach ($this->chosenFilter() as $filter) {
             $filter->filter($query);
         }
+    }
+
+    /**
+     * The query narrowed to the records this page is about, by the scopes it declares: every read of the listed records
+     * beside the list, such as a count on the landing page, goes through it.
+     *
+     * @template TRecords of Builder<covariant Model>
+     *
+     * @param  TRecords  $query
+     * @return TRecords
+     */
+    final protected function scoped(Builder $query): Builder
+    {
+        foreach ($this->scopes() as $scope) {
+            $scope->applyTo($query, $this->layoutRequest);
+        }
+
+        return $query;
     }
 
     /**
@@ -908,7 +924,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * Narrows the query to the records that hold the searched words, when the list can be searched.
      *
-     * @param  Builder<TModel>  $query
+     * @param  Builder<covariant Model>  $query
      */
     private function applySearch(Builder $query): void
     {
@@ -948,9 +964,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The page's records, read from the page once for all that the page sends.
      *
-     * @return ListQuery<TModel>
+     * @return ListSource<TRecord>
      */
-    private function listQuery(): ListQuery
+    private function listQuery(): ListSource
     {
         return $this->fetchedQuery ??= $this->query();
     }

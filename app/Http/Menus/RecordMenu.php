@@ -71,9 +71,9 @@ final readonly class RecordMenu implements ContextMenu, LazyMenu
     /**
      * The mark of the record's menu, such as record/document:42; none for a record without actions.
      */
-    public static function markOf(Model $record): string|null
+    public static function markOf(object $record): string|null
     {
-        if (! $record instanceof ActionableRecord) {
+        if (! $record instanceof ActionableRecord || ! $record instanceof Model) {
             return null;
         }
 

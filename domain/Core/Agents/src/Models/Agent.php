@@ -23,6 +23,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -509,20 +510,21 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      * folders mounted for it.
      *
      * @param  string  $inboxId
-     * @param  string  $workingFolder
+     * @param  WorkingFolder  $folder
      * @param  list<Mount>  $mounts
      * @return SessionSettings
      */
-    public function sessionSettingsFor(string $inboxId, string $workingFolder, array $mounts): SessionSettings
+    public function sessionSettingsFor(string $inboxId, WorkingFolder $folder, array $mounts): SessionSettings
     {
         return new SessionSettings(
             $this->driver,
             $this->account_id,
             $this->model,
             $this->effort,
-            $workingFolder,
+            $folder->path,
             $inboxId,
             $mounts,
+            $folder->key,
         );
     }
 

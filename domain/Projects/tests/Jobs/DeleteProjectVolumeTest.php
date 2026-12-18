@@ -73,11 +73,11 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $worktree = $this->readyCopy($project, $docker, FolderMode::Worktree);
         $operation = $this->agreedDelete($project, $worktree, $docker);
         $started = count($docker->startedContainers);
+        $folder = $this->app->make(FolderSourceResolver::class)->gitFolderOf($worktree);
 
         $this->runJob($project, $operation);
 
         [$read, $removed] = array_slice($docker->startedContainers, $started);
-        $folder = $this->app->make(FolderSourceResolver::class)->gitFolderOf($worktree);
 
         $this->assertSame(
             ['contents', 'unregister'],

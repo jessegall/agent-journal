@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Domains;
+
+use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Records\ReloadSignalReader;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Override;
+
+/**
+ * One page of another domain's records, which that domain's API already searched, filtered and paged.
+ *
+ * @template TRecord of object
+ *
+ * @implements ListSource<TRecord>
+ */
+final readonly class FinishedPage implements ListSource
+{
+    /**
+     * @param  LengthAwarePaginator<int, TRecord>  $page
+     */
+    public function __construct(private LengthAwarePaginator $page) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function paginate(int $size, callable $filter): LengthAwarePaginator
+    {
+        return $this->page;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function count(callable $filter): int
+    {
+        return $this->page->total();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reloadSignals(ReloadSignalReader $signals): array
+    {
+        return [];
+    }
+
+    /**
+     * The API took the words itself.
+     */
+    #[Override]
+    public function isSearchable(): bool
+    {
+        return true;
+    }
+}

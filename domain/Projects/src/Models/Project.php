@@ -699,8 +699,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function grantDocker(ProjectStorage $storage, DockerWriter $writer): FolderDocker
     {
-        $store = $this->firstDockerStoreOf($storage->id, $storage->generation)
-            ->getOrCall(fn (): FolderDocker => $this->createDockerStore($storage));
+        $store = $this->requestedDockerStoreOf($storage);
 
         $store->grantTo($writer);
 
@@ -712,8 +711,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function refuseDocker(ProjectStorage $storage): FolderDocker
     {
-        $store = $this->firstDockerStoreOf($storage->id, $storage->generation)
-            ->getOrCall(fn (): FolderDocker => $this->createDockerStore($storage));
+        $store = $this->requestedDockerStoreOf($storage);
 
         $store->refuse();
 
@@ -732,13 +730,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
     /**
      * The actor's new checkout and the work that prepares it, after its checkouts in the projects it works in end: on the
-     * project's own folder, refused while another actor writes in it, or on a separate copy in a new volume.
+     * project's own folder, refused while another actor writes in it, or on a separate copy in a new volume. A subagent's
+     * copy is made from the checkout its parent works in, any other from the project's folder.
      *
      * @param  Actor  $actor
      * @param  CreateProjectCheckoutData  $data
      * @param  Installation  $installation
      * @param  DiskSpace  $space
      * @param  int  $neededBytes
+     * @param  Option<ProjectCheckout>  $parent
      * @return ProjectCheckout
      */
     public function startCheckoutFor(
@@ -747,12 +747,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         Installation $installation,
         DiskSpace $space,
         int $neededBytes,
+        Option $parent = new None(),
     ): ProjectCheckout {
         foreach (self::query()->withActiveCheckoutOf($actor->getKey())->get() as $working) {
             $working->endCheckoutsOf($actor->getKey());
         }
 
-        $source = $this->checkoutSource();
+        $source = $parent
+            ->map(static fn (ProjectCheckout $checkout): ProjectStorage => $checkout->repositoryStorage())
+            ->getOrCall($this->checkoutSource(...));
 
         $operation = match ($data->mode) {
             FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->getKey(), $source),
@@ -1105,6 +1108,28 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function activeCheckoutsOn(string $storageId): HasMany
     {
         return $this->hasMany(ProjectCheckout::class, 'project_id')->forStorage($storageId)->notEnded();
+    }
+
+    /**
+     * The worktrees still worked in that share the repository of the storage.
+     *
+     * @param  string  $storageId
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function activeWorktreesOf(string $storageId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->worktreesOf($storageId)->notEnded();
+    }
+
+    /**
+     * The checkouts ever made in the storage, leaving out the shares of them.
+     *
+     * @param  string  $storageId
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function storageCheckoutsOf(string $storageId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->forStorage($storageId)->notShared();
     }
 
     /**
@@ -1683,6 +1708,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The folder's own Docker store, made the first time it is requested.
+     */
+    private function requestedDockerStoreOf(ProjectStorage $storage): FolderDocker
+    {
+        return $this->firstDockerStoreOf($storage->id, $storage->generation)
+            ->getOrCall(fn (): FolderDocker => $this->createDockerStore($storage));
+    }
 
     /**
      * The running work on the storage; none while nothing runs on it.

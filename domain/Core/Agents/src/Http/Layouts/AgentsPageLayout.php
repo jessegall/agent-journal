@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Layouts;
 
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -45,7 +46,7 @@ abstract class AgentsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function query(): ListQuery
+    final protected function query(): ListSource
     {
         return new ListQuery(Agent::query()->newestNumberFirst());
     }
@@ -73,14 +74,14 @@ abstract class AgentsPageLayout extends ListPageLayout
     }
 
     /**
-     * How many agents there are.
+     * How many agents the page lists.
      *
      * @return Option<string>
      */
     #[Override]
     final protected function landingLine(): Option
     {
-        $agentCount = Agent::query()->count();
+        $agentCount = $this->scoped(Agent::query())->count();
 
         return new Some(trans_choice('agents.landing.agent_count', $agentCount, ['count' => $agentCount]));
     }

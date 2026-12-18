@@ -61,7 +61,6 @@ use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
-use Domain\Projects\Commands\RecordRunCheckout\RecordRunCheckoutCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
@@ -114,7 +113,6 @@ use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Listeners\EndNativeCheckout;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
-use Domain\Projects\Listeners\RecordRunCheckout;
 use Domain\Projects\Listeners\ShareNativeCheckout;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
@@ -178,7 +176,6 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     {
         return [
             EndNativeCheckoutCommand::class,
-            RecordRunCheckoutCommand::class,
             ShareNativeCheckoutCommand::class,
             CreateSubagentCheckoutCommand::class,
             RefuseProjectDockerCommand::class,
@@ -254,7 +251,6 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
             ],
             DriverRunStarted::class => [
                 LockFolderOfTerminal::class,
-                RecordRunCheckout::class,
             ],
             NativeOccurrenceChanged::class => [
                 ShareNativeCheckout::class,

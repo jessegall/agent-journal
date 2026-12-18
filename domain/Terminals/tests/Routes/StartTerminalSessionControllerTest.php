@@ -14,6 +14,7 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
+use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 
 #[Tests(StartTerminalSessionController::class)]
@@ -48,12 +49,19 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
         $agent = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actor_id))->get();
 
+        $inboxId = TerminalChat::query()->forRun($run->id)->firstOrFail()->inbox_id;
+        $chatAddress = route('chats.show', $inboxId);
+
         $response->assertExactJson([
             'session' => strtolower($run->id),
             'programLabel' => 'Codex',
             'deliveryMethod' => DeliveryMethod::Queue->value,
-            'chatAddress' => route('chats.show', ['inbox' => $run->subject]),
+            'chatAddress' => $chatAddress,
         ]);
+
+        $this->get($chatAddress)->assertOk();
+
+        $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertJsonPath('chatAddress', $chatAddress);
 
         $this->assertSame([TerminalDriver::class, Model::Luna], [$agent->driver, $agent->model]);
 

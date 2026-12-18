@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\Layouts;
 
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
@@ -31,7 +32,7 @@ abstract class RemindersPageLayout extends ListPageLayout
     }
 
     #[Override]
-    final protected function query(): ListQuery
+    final protected function query(): ListSource
     {
         return new ListQuery(Reminder::query()->newestNumberFirst());
     }

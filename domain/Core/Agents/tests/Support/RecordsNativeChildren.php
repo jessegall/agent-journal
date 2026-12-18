@@ -14,6 +14,8 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 
@@ -39,13 +41,14 @@ trait RecordsNativeChildren
      * @param  string  $hostActorId
      * @param  string  $program
      * @param  Option<string>  $folder
+     * @param  Option<string>  $folderKey
      * @return string
      */
-    private function runOf(string $hostActorId, string $program, Option $folder = new None()): string
+    private function runOf(string $hostActorId, string $program, Option $folder = new None(), Option $folderKey = new None()): string
     {
         $driver = $program === 'claude' ? Claude\StreamJsonDriver::class : Codex\AppServerDriver::class;
         $token = DriverRun::hashOf('token-'.$program);
-        $command = new CreateDriverRunCommand($hostActorId, '7', $token, $driver, DriverRunType::Terminal, workingFolder: $folder);
+        $command = new CreateDriverRunCommand($hostActorId, '7', $token, $driver, DriverRunType::Terminal, workingFolder: $folder, folderKey: $folderKey);
 
         return $this->dispatch($command)->id;
     }
@@ -58,6 +61,17 @@ trait RecordsNativeChildren
         $this->play($runId, 'claude', 'subagent start');
 
         return Agent::query()->findOrFail($host->id)->allChildren()->sole()->asResource();
+    }
+
+    /**
+     * The newest subagent started in the chat.
+     */
+    private function newestSubagentIn(string $inboxId): AgentResource
+    {
+        $agents = $this->domain(AgentsApi::class);
+        $newest = $agents->subagents(InboxSubject::of($inboxId), 1)->items()[0];
+
+        return $agents->findOrFail($newest->key);
     }
 
     /**

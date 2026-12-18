@@ -299,8 +299,8 @@ code. Read it before writing or changing a domain.
   code outside a domain querying its models.
 - An API never returns a query of any kind, a builder, a relation or a `ListQuery` (`StoreQueryValidator`): every read returns the records themselves. A domain's own list page builds its `ListQuery` from its own
   models (`new ListQuery(Task::query()->newestNumberFirst())`); a page listing another domain's records gets one
-  finished page from that domain's API, `paginator(...)` returning a `LengthAwarePaginator`, and hands it to the
-  layout as `new ListQuery($paginator)`.
+  finished page of their Resources, or of their list items, from that domain's API, `paginator(...)` returning a
+  `LengthAwarePaginator`, and hands it to the layout as `new FinishedPage($paginator)`. Both are a `ListSource`.
 - The enabled domains are listed by class in `config/journal.php`, outside the app; the app never names a domain
   (`CoreNamesDomainValidator`). A listed domain whose required domain is not enabled is left out, and so is every domain
   that requires it in turn.

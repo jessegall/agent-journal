@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Http\Layouts;
 
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
@@ -25,7 +26,7 @@ abstract class MemoryPageLayout extends ListPageLayout
     }
 
     #[Override]
-    final protected function query(): ListQuery
+    final protected function query(): ListSource
     {
         return new ListQuery(Memory::query()->newestNumberFirst());
     }

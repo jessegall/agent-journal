@@ -60,6 +60,29 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
         $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $this->data()));
     }
 
+    public function test_a_project_that_is_being_published_is_refused(): void
+    {
+        $actor = $this->actor();
+
+        $this->fakeGithubRepositories();
+
+        $account = $this->connectedAccount($actor);
+        $project = $this->publishableProject();
+
+        Queue::fake([PublishRepository::class]);
+
+        $command = new CreateRepositoryPublicationCommand($account->id, $project->id, $this->data());
+
+        $this->dispatch($command);
+
+        $this->assertThrows(
+            fn () => $this->dispatch($command),
+            RepositoryPublicationRefused::class,
+        );
+
+        Queue::assertPushedTimes(PublishRepository::class, 1);
+    }
+
     /**
      * A private repository named after the project.
      */

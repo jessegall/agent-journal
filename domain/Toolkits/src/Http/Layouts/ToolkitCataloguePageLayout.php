@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Layouts;
 
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
@@ -22,7 +23,7 @@ use Override;
 abstract class ToolkitCataloguePageLayout extends ToolkitsPageLayout
 {
     #[Override]
-    protected function query(): ListQuery
+    protected function query(): ListSource
     {
         return new ListQuery(ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->orderedByName());
     }

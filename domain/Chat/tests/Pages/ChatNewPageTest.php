@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
@@ -16,6 +17,7 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
@@ -213,7 +215,7 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.chatNames.1.note', $taken));
     }
 
-    public function test_a_chat_about_the_connected_project_opens_only_once_its_agent_runs_after_the_start(): void
+    public function test_a_chat_about_the_connected_project_opens_only_once_a_terminal_runs_in_it_after_the_start(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -244,18 +246,32 @@ final class ChatNewPageTest extends EngineTestCase
         );
 
         $this->travel(1)->minute();
-        $this->dispatch(
-            new CreateDriverRunCommand(
-                $agent->getKey(),
-                $earlier->id,
-                DriverRun::hashOf('continued'),
-                driver: StreamJsonDriver::class,
-                workingFolder: None::create(),
-            ),
+
+        $elsewhere = $this->domain(InboxesApi::class)->create(label: 'Elsewhere', members: [$user, $agent]);
+
+        $this->beginTerminalRun($agent, $elsewhere->id);
+
+        $this->get('/chats/new')->assertInertia(
+            fn (AssertableInertia $page) => $page->where('form.startedChatHref', null),
         );
 
-        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.startedChatHref', route('chats.show', ['inbox' => $earlier->id])));
+        $this->beginTerminalRun($agent, $earlier->id);
+
+        $this->get('/chats/new')->assertInertia(
+            fn (AssertableInertia $page) => $page->where('form.startedChatHref', route('chats.show', $earlier->id)),
+        );
+    }
+
+    /**
+     * Begins a run of the agent in a terminal about the chat.
+     */
+    private function beginTerminalRun(Actor $agent, string $inboxId): void
+    {
+        $token = DriverRun::hashOf($inboxId);
+
+        $this->dispatch(
+            new CreateDriverRunCommand($agent->getKey(), $inboxId, $token, StreamJsonDriver::class, DriverRunType::Terminal),
+        );
     }
 
     /**

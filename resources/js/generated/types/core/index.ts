@@ -340,6 +340,7 @@ readonly driver: string,
 readonly type: DriverRunType,
 readonly workingFolder: string | null,
 readonly programImage: ProgramImageData | null,
+readonly folderKey: string | null,
 };
 export type CreateDriverRunHookCall = {
 readonly id?: string,
@@ -621,6 +622,7 @@ readonly workingFolder: string | null,
 readonly isStopRequested: boolean,
 readonly programImage: ProgramImageData | null,
 readonly contextPercent: number | null,
+readonly folderKey: string | null,
 readonly fileChanges: DriverRunFileChangeResource[],
 readonly fileChangesInOrder: DriverRunFileChangeResource[],
 readonly hookCalls: DriverRunHookCallResource[],
@@ -2348,6 +2350,7 @@ export type WireType = 0 | 1 | 2 | 5;
 export type WorkingFolder = {
 readonly path: string,
 readonly mounts: Mount[],
+readonly key: string | null,
 };
 export type WrappedLine = {
 readonly source: string,

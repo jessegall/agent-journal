@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Options\Option;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Container\Attributes\Config;
 
@@ -24,8 +27,8 @@ final readonly class FolderSourceResolver
     ) {}
 
     /**
-     * Where the checkout script finds the storage with its Git: a writer's worktree beside the repository of the project's
-     * files, any other storage on its own.
+     * Where the checkout script finds the storage with its Git: a writer's worktree beside the repository it was made
+     * from, any other storage on its own.
      */
     public function gitFolderOf(ProjectStorage $storage): GitFolder
     {
@@ -36,7 +39,11 @@ final readonly class FolderSourceResolver
         }
 
         $project = $storage->root;
-        $common = $this->sourceOf($project->checkoutSource());
+        $shared = $project->firstStorageCheckoutsOf($storage->id)
+            ->flatMap(static fn (ProjectCheckout $checkout): Option => Option::fromValue($checkout->source))
+            ->getOrThrow(ProjectRefused::sourceUnreachable());
+
+        $common = $this->sourceOf($shared);
         $branch = WorktreeLayout::branchOf($project->number, $storage->id);
 
         return GitFolder::worktree($common, $source, $storage->id, $branch);

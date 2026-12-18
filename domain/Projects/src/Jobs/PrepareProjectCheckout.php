@@ -60,8 +60,7 @@ final class PrepareProjectCheckout extends StorageJob
 
             self::docker()->ensureVolume($storage->reservation(self::installation()));
 
-            $source = self::folderSources()->gitFolderOf($project->getStorage($checkout->source_id));
-            $base = self::gitRunner()->read($source)->commit;
+            $base = self::baseOf($checkout);
 
             self::gitRunner()->addWorktree(self::folderSources()->gitFolderOf($storage), $base);
         }
@@ -104,6 +103,18 @@ final class PrepareProjectCheckout extends StorageJob
     private static function checkoutOf(Project $project, StorageOperation $operation): ProjectCheckout
     {
         return $project->getCheckoutsOfOperation($operation->id)->sole();
+    }
+
+    /**
+     * The commit a worktree starts from: the one it was made for, or else the one its repository stands on now.
+     */
+    private static function baseOf(ProjectCheckout $checkout): string
+    {
+        foreach ($checkout->start_commit as $commit) {
+            return $commit;
+        }
+
+        return self::gitRunner()->read(self::folderSources()->gitFolderOf($checkout->sharedStorage()))->commit;
     }
 
     /**

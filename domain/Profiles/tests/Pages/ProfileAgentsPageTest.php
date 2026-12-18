@@ -33,7 +33,8 @@ final class ProfileAgentsPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('frame.title', __('agents.title'))
             ->has('results.items', 1)
-            ->where('results.items.0.key', $agent->id));
+            ->where('results.items.0.key', $agent->id)
+            ->where('landing.line', trans_choice('agents.landing.agent_count', 1, ['count' => 1])));
     }
 
     public function test_a_profile_no_agent_works_by_lists_none(): void

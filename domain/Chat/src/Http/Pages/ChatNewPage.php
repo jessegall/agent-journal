@@ -26,11 +26,11 @@ use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Support\SetupOptionReader;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatNameData;
 use Domain\Chat\Http\Requests\NewChatRequest;
-use Domain\Chat\Support\ChatAgentReader;
-use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -62,9 +62,6 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(LinkReader::class)]
     public LinkReader $links;
-
-    #[Hidden, FromContainer(ChatAgentReader::class)]
-    public ChatAgentReader $chatAgents;
 
     #[Hidden, FromContainer(DriverRunStore::class)]
     public DriverRunStore $runs;
@@ -180,8 +177,8 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The address of the newest chat about the start's project whose agent began a run since the start; none while
-     * none did, so an earlier chat of a linked project opens only when its session is continued.
+     * The address of the chat about the start's project that a terminal began to run in since the start; none while none
+     * did, so an earlier chat of a linked project opens only when a terminal continues it.
      *
      * @param  LocalProjectStartData  $start
      * @return Option<string>
@@ -193,31 +190,21 @@ final class ChatNewPage extends PageObject implements Screen
         }
 
         $record = RecordReference::fromText($start->project->get());
-        $since = $start->startedAt->get();
-        $chatIds = $this->links->idsLinkedTo($record, Inbox::class);
-        $started = array_filter($chatIds, $this->hasRunSince(?, $since));
+        $since = CarbonImmutable::createFromTimestamp($start->startedAt->get());
+        $subjects = array_map(InboxSubject::of(...), $this->links->idsLinkedTo($record, Inbox::class));
 
-        return Option::fromValue(array_last($started))->map(self::chatHrefOf(...));
+        return $this->runs->firstTerminalRunAbout($subjects, $since)
+            ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject))
+            ->flatMap($this->inboxes->find(...))
+            ->map(self::chatHrefOf(...));
     }
 
     /**
      * The address of the chat.
      */
-    private static function chatHrefOf(string $inboxId): string
+    private static function chatHrefOf(InboxResource $inbox): string
     {
-        return route('chats.show', ['inbox' => $inboxId]);
-    }
-
-    /**
-     * Whether the chat's agent began a run at or after the Unix time; no for a chat that is gone.
-     */
-    private function hasRunSince(string $inboxId, int $since): bool
-    {
-        return $this->inboxes->find($inboxId)
-            ->flatMap($this->chatAgents->agentOf(...))
-            ->flatMap(fn (AgentResource $agent): Option => $this->runs->newestRunOf($agent->actorId))
-            ->filter(static fn (DriverRun $run): bool => $run->created_at->getTimestamp() >= $since)
-            ->isDefined();
+        return route('chats.show', $inbox->id);
     }
 
     /**

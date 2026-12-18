@@ -9,16 +9,15 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Menus\Actions\StoredChoiceMenuActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
-use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * The page object every gallery page extends: a list page whose items are tiles, each with a small preview of its file,
  * drawn as a grid beside the record a tile opens, or as the plain list when the viewer chooses it.
  *
- * @template TModel of Model
+ * @template TRecord of object
  *
- * @extends ListPageLayout<TModel>
+ * @extends ListPageLayout<TRecord>
  */
 abstract class GalleryPageLayout extends ListPageLayout
 {
@@ -63,7 +62,7 @@ abstract class GalleryPageLayout extends ListPageLayout
     /**
      * How the records of one page show as tiles of the grid, made together so what they share is read once.
      *
-     * @param  list<TModel>  $records
+     * @param  list<TRecord>  $records
      * @return list<GalleryTileData>
      */
     abstract protected function tilesOf(array $records): array;
@@ -71,7 +70,7 @@ abstract class GalleryPageLayout extends ListPageLayout
     /**
      * A record's item is its tile, which the plain list draws as a row.
      *
-     * @param  list<TModel>  $records
+     * @param  list<TRecord>  $records
      * @return list<ListPageItemData>
      */
     #[Override]

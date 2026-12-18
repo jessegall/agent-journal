@@ -27,11 +27,6 @@ use Tools\Refactoring\PHP\Tools\Domains\ApiResourceWriter;
  */
 final readonly class ApiModelReturnValidator extends CodeValidator
 {
-    /**
-     * The page of models another domain's list page shows, which is left to task 6985.
-     */
-    public const string PAGINATOR = 'Illuminate\Pagination\LengthAwarePaginator';
-
     // ----------[ Rule ]----------
 
     /**
@@ -40,7 +35,7 @@ final readonly class ApiModelReturnValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'api-model-return:1';
+        return 'api-model-return:2';
     }
 
     /**
@@ -99,7 +94,7 @@ final readonly class ApiModelReturnValidator extends CodeValidator
     {
         $names = ReturnNameReader::namesOf($method, $docNames);
 
-        if (! $method->isPublic() || in_array(self::PAGINATOR, $names, true)) {
+        if (! $method->isPublic()) {
             return [];
         }
 
@@ -142,14 +137,15 @@ final readonly class ApiModelReturnValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'an API method giving back a model, an Option or a list of them is found, and one giving back a resource or a private one is not',
+                        'an API method giving back a model, an Option, a list or a page of them is found, and one giving back a resource or a private one is not',
                         [
                             'tests/Fixtures/ApiModelReturns',
                         ],
                         [
-                            "21\tLampsApi::find\tLamp",
-                            "31\tLampsApi::all\tLamp",
-                            "39\tLampsApi::brightest\tLamp",
+                            "22\tLampsApi::find\tLamp",
+                            "32\tLampsApi::all\tLamp",
+                            "40\tLampsApi::brightest\tLamp",
+                            "50\tLampsApi::paginator\tLamp",
                         ],
                     ),
                 ];

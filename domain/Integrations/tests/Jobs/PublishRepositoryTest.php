@@ -76,6 +76,19 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertTrue($this->domain(ProjectsApi::class)->remoteAddressOf($project->id)->isEmpty());
     }
 
+    public function test_a_project_that_got_a_repository_meanwhile_fails_before_one_is_made(): void
+    {
+        [$project, $publication] = $this->publishing(self::NAME);
+
+        $this->domain(ProjectsApi::class)->update($project->id, remote: 'https://github.com/octo-test/elsewhere.git');
+
+        $this->runJob($publication);
+
+        $this->assertSame(RepositoryPublicationStatus::Failed, $publication->fresh()->status);
+        $this->assertTrue($publication->fresh()->repository->isEmpty());
+        Http::assertNotSent(static fn (Request $request): bool => $request->method() === 'POST' && $request['name'] === self::NAME);
+    }
+
     public function test_a_push_that_fails_fails_the_publication_and_keeps_the_made_repository(): void
     {
         [, $publication] = $this->publishing(self::NAME);

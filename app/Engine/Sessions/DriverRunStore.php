@@ -209,6 +209,18 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * The first run in a terminal that began about one of the subjects at or after the time.
+     *
+     * @param  list<string>  $subjects
+     * @param  CarbonInterface  $since
+     * @return Option<DriverRun>
+     */
+    public function firstTerminalRunAbout(array $subjects, CarbonInterface $since): Option
+    {
+        return DriverRun::query()->withSubjects($subjects)->inTerminalSince($since)->oldest('id')->option();
+    }
+
+    /**
      * Where the run that made a shell call works: the run of the saved tool request, or of the background process, of
      * that id; none for an id the journal does not know.
      *

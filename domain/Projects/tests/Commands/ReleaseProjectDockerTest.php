@@ -10,6 +10,7 @@ use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
+use Illuminate\Support\Facades\DB;
 
 #[CommandTest(ReleaseProjectDockerCommand::class)]
 final class ReleaseProjectDockerTest extends EngineTestCase
@@ -35,6 +36,22 @@ final class ReleaseProjectDockerTest extends EngineTestCase
 
         $this->assertTrue($store->writer_id->isEmpty());
         $this->assertTrue($store->state->is(ProjectDockerStatus::Stopped));
+    }
+
+    public function test_the_store_is_locked_before_its_writer_is_read_and_cleared(): void
+    {
+        $agent = $this->dockerWriter();
+
+        $this->dispatch($this->grantOf($this->checkoutOf($agent), 'container-1', $agent));
+
+        DB::enableQueryLog();
+
+        $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from(['container' => 'container-1'])));
+
+        $reads = array_column(DB::getQueryLog(), 'query');
+        $storeRead = collect($reads)->first(static fn (string $query): bool => str_contains($query, 'writer_id'));
+
+        $this->assertStringEndsWith('update', $storeRead);
     }
 
     public function test_another_container_lets_go_of_nothing(): void

@@ -42,6 +42,7 @@ final class DriverRunResource extends JournalResource
      * @param  bool  $isStopRequested
      * @param  Option<ProgramImageData>  $programImage
      * @param  Option<int>  $contextPercent
+     * @param  Option<string>  $folderKey
      * @param  Collection<int, DriverRunFileChangeResource>  $fileChanges
      * @param  Collection<int, DriverRunFileChangeResource>  $fileChangesInOrder
      * @param  Collection<int, DriverRunHookCallResource>  $hookCalls
@@ -66,6 +67,7 @@ final class DriverRunResource extends JournalResource
         public readonly bool $isStopRequested,
         public readonly Option $programImage,
         public readonly Option $contextPercent,
+        public readonly Option $folderKey,
         #[RelatedResourceOf(DriverRunFileChange::class)]
         #[DataCollectionOf(DriverRunFileChangeResource::class)]
         public readonly Collection $fileChanges,

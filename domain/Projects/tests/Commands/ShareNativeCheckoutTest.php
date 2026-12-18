@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Options\None;
+use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -44,5 +48,19 @@ final class ShareNativeCheckoutTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent start');
 
         $this->assertDatabaseCount('project_checkouts', 1);
+    }
+
+    public function test_a_child_of_a_run_whose_checkout_ended_gets_none(): void
+    {
+        [$host, $checkout] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+
+        $this->asActor($hostActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($checkout->project_id, $data)));
+
+        $this->play($runId, 'claude', 'subagent start');
+
+        $this->assertDatabaseMissing('project_checkouts', ['shared_from_id' => $checkout->id]);
     }
 }

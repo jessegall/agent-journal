@@ -6,6 +6,8 @@ namespace App\Engine\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * The folder an agent works in: its path in the agent's container and what is mounted there for it.
@@ -15,10 +17,12 @@ final class WorkingFolder extends JournalDto
     /**
      * @param  string  $path
      * @param  list<Mount>  $mounts
+     * @param  Option<string>  $key  what the source calls the folder it mounted, kept with the run that starts in it
      */
     public function __construct(
         public readonly string $path,
         public readonly array $mounts,
+        public readonly Option $key = new None(),
     ) {}
 
     /**

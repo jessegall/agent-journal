@@ -170,6 +170,7 @@ final readonly class SessionRunner
             $settings->driver,
             workingFolder: new Some($settings->workingFolder),
             programImage: $programImage,
+            folderKey: $settings->folderKey,
         );
 
         return $this->commands->dispatch($command);

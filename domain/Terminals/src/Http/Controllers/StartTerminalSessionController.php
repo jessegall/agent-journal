@@ -11,6 +11,7 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Http\Requests\StartTerminalSessionRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
+use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -51,13 +52,14 @@ final readonly class StartTerminalSessionController
             fn (): mixed => $this->commands->dispatch($command),
         );
 
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $deliveryMethod = $this->settings->deliveryMethodOf($run->id)->get();
 
         return new JsonResponse([
             'session' => strtolower($run->id),
             'programLabel' => $provider->label(),
             'deliveryMethod' => $deliveryMethod,
-            'chatAddress' => route('chats.show', ['inbox' => $run->subject]),
+            'chatAddress' => route('chats.show', $chat->inbox_id),
         ]);
     }
 }

@@ -12,6 +12,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\UseItem;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -62,8 +63,34 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
     protected function steps(): array
     {
         return [
-            $this->importContract(...),
+            $this->hasOwnName() ? $this->nameContract(...) : $this->importContract(...),
+            UnusedImportDropper::class,
         ];
+    }
+
+    /**
+     * Whether the contract has another short name than the class, so a file can name both.
+     */
+    private function hasOwnName(): bool
+    {
+        return ClassNameText::shortName($this->class) !== ClassNameText::shortName($this->contract);
+    }
+
+    /**
+     * Names the contract wherever the class stands as a type, also in a file that makes the class.
+     */
+    private function nameContract(CodebaseTree $tree): void
+    {
+        $contractName = ClassNameText::shortName($this->contract);
+
+        foreach ($tree->files([ClassNameText::shortName($this->class)]) as $file) {
+            $names = array_filter($file->nodesOf(Name::class), $this->isNameOfClass(...));
+
+            foreach (array_filter($names, self::namesType(...)) as $name) {
+                $file->replace($name, new Name($contractName));
+                $file->import($this->contract);
+            }
+        }
     }
 
     /**
@@ -147,6 +174,13 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
                         [
                             'tests/Fixtures/RefactorTools/ContractTypes/Reader.php',
                             'tests/Fixtures/RefactorTools/ContractTypes/Maker.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'A contract with a name of its own takes the place of the class as a type, also where the class is made.',
+                        new ContractTypeWriter('Tests\Fixtures\RefactorTools\ContractTypes\Shelf', 'Tests\Fixtures\RefactorTools\ContractTypes\Contracts\BookHolder'),
+                        [
+                            'tests/Fixtures/RefactorTools/ContractTypes/Opener.php',
                         ],
                     ),
                 ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Layouts;
 
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
@@ -26,7 +27,6 @@ use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Domain\Core\Agents\Http\Resolvers\ConnectedAccountsResolver;
 use Domain\Core\Agents\Models\Agent;
-use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -81,7 +81,7 @@ abstract class AccountsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function query(): ListQuery
+    final protected function query(): ListSource
     {
         return new ListQuery(Account::query()->newestFirst());
     }
@@ -106,7 +106,7 @@ abstract class AccountsPageLayout extends ListPageLayout
      * @return ListPageItemData
      */
     #[Override]
-    final protected function itemOf(Model $record): ListPageItemData
+    final protected function itemOf(object $record): ListPageItemData
     {
         $href = route('accounts.show', $record->id);
         $line = $record->provider->label();

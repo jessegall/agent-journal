@@ -67,7 +67,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     ): void {
         foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isGoingOn(...)) as $publication) {
             try {
-                $this->makeRepository($publication, $github, $credentials, $commands);
+                $this->makeRepository($publication, $github, $credentials, $projects, $commands);
 
                 $this->pushFiles($publication->refresh(), $git, $projects, $commands);
             } catch (DomainRefusal $refusal) {
@@ -90,16 +90,22 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Makes the repository with the account's token, unless an earlier try made it.
+     * Makes the repository with the account's token, unless an earlier try made it or the project can no longer be
+     * published.
      */
     private function makeRepository(
         RepositoryPublication $publication,
         GithubClient $github,
         IntegrationCredentials $credentials,
+        ProjectsApi $projects,
         CommandBus $commands,
     ): void {
         if ($publication->repository->isDefined()) {
             return;
+        }
+
+        if (! $projects->findOrFail($publication->project_id)->isPublishable) {
+            throw RepositoryPublicationRefused::notPublishable();
         }
 
         $account = $publication->account;

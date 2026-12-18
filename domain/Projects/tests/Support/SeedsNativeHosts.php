@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -24,6 +23,7 @@ use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProjectFolderSource;
+use Tests\Drivers\SeenDocker;
 
 /**
  * Seeds a host agent with a ready checkout of a project's own folder and a run of its program mounted there, for the
@@ -48,13 +48,15 @@ trait SeedsNativeHosts
         $host = $this->host();
         $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
         $project = $this->readyProject();
+        $commit = str_repeat('a', 40);
         $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $command = new CreateProjectCheckoutCommand($project->id, $data);
         $created = $this->asActor($hostActor, fn () => $this->dispatch($command));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $prepared = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $prepared = PreparedCheckoutData::from(['commit' => $commit, 'branch' => 'main']);
 
         $this->confirmCheckout($checkout, $prepared);
+        $this->printCommit($this->app->make(DockerService::class), $commit);
 
         return [
             $host,
@@ -63,11 +65,39 @@ trait SeedsNativeHosts
     }
 
     /**
+     * Has every container of the Docker also print that the folder stands on the commit.
+     */
+    private function printCommit(SeenDocker $docker, string $commit): void
+    {
+        $docker->output .= "commit {$commit}\nbranch main\n";
+    }
+
+    /**
+     * A host agent with a ready checkout of the project made as its own copy, or as a worktree.
+     *
+     * @return array{AgentResource, ProjectCheckout}
+     */
+    private function hostWithCopy(Project $project, SeenDocker $docker, FolderMode $mode): array
+    {
+        $host = $this->host();
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+
+        $this->asActor($hostActor, fn () => $this->readyCopy($project, $docker, $mode));
+
+        return [
+            $host,
+            ProjectCheckout::query()->activeOf($host->actorId)->firstOrFail(),
+        ];
+    }
+
+    /**
      * The id of a run of the host's program mounted in the project folder.
      */
     private function mountedRunOf(AgentResource $host, string $program): string
     {
-        return $this->runOf($host->actorId, $program, new Some(ProjectFolderSource::FOLDER));
+        $checkout = ProjectCheckout::query()->activeOf($host->actorId)->firstOrFail();
+
+        return $this->runOf($host->actorId, $program, new Some(ProjectFolderSource::FOLDER), new Some($checkout->mountKey()));
     }
 
     /**
@@ -95,10 +125,10 @@ trait SeedsNativeHosts
             return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
         });
 
-        $child = $this->domain(AgentsApi::class)->subagents(InboxSubject::of('7'), 1)->items()[0];
+        $child = $this->newestSubagentIn('7');
 
         $this->assertSame($receipt->agent, $child->number);
 
-        return $this->domain(ActorsApi::class)->findOrFail($child->actor_id);
+        return $this->domain(ActorsApi::class)->findOrFail($child->actorId);
     }
 }

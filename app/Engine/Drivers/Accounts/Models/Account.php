@@ -22,6 +22,7 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -239,6 +240,14 @@ final class Account extends RootModel
     public function lowestEffort(): DriverEffort
     {
         return $this->provider->lowestEffort();
+    }
+
+    /**
+     * The model of the account's program for everyday work.
+     */
+    public function everydayModel(): DriverModel
+    {
+        return $this->provider->everydayModel();
     }
 
     /**

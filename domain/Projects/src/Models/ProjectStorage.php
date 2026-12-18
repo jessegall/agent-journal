@@ -82,6 +82,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> ready()
+ * @method static \App\Engine\Domains\ModelQuery<static> readyAs(string $generation)
  * @method static \App\Engine\Domains\ModelQuery<static> repository()
  * @method static \App\Engine\Domains\ModelQuery<static> volume()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForAccess()
@@ -405,14 +406,23 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
-     * Whether the copy or volume can be deleted: a ready volume that is not the project's current files, never a connected
-     * folder.
+     * Whether the copy or volume can be deleted: a ready volume that is not the project's current files and whose
+     * repository no worktree shares, never a connected folder.
      */
     public function isDeletable(): bool
     {
         return $this->type->is(StorageType::Volume)
             && $this->status->is(ProjectStorageStatus::Ready)
-            && $this->purpose->isNot(VolumePurpose::Repository);
+            && $this->purpose->isNot(VolumePurpose::Repository)
+            && ! $this->root->hasActiveWorktreesOf($this->id);
+    }
+
+    /**
+     * Whether the files were found ready and are still those of the generation.
+     */
+    public function isReadyAs(string $generation): bool
+    {
+        return $this->status->is(ProjectStorageStatus::Ready) && $this->generation === $generation;
     }
 
     /**
@@ -610,6 +620,18 @@ final class ProjectStorage extends ChildModel
     protected function ready(Builder $query): void
     {
         $query->where('status', ProjectStorageStatus::Ready);
+    }
+
+    /**
+     * Limits the records to the one whose files are ready and still those of the generation.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $generation
+     */
+    #[Scope]
+    protected function readyAs(Builder $query, string $generation): void
+    {
+        $query->ready()->where('generation', $generation);
     }
 
     /**

@@ -70,6 +70,8 @@ use Override;
  * @property-write string|Option<string> $current_turn_id
  * @property-read ClearableOption<int> $context_percent
  * @property-write int|Option<int> $context_percent
+ * @property-read ClearableOption<string> $folder_key
+ * @property-write string|Option<string> $folder_key
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
@@ -160,6 +162,7 @@ final class DriverRun extends RootModel
             'is_stop_requested' => 'boolean',
             'current_turn_id' => ClearableOption::class,
             'working_folder' => ClearableOption::class,
+            'folder_key' => ClearableOption::class,
             'context_percent' => ClearableOption::class,
         ];
     }
@@ -880,6 +883,18 @@ final class DriverRun extends RootModel
     protected function openTurnsStartedBefore(Builder $query, CarbonInterface $started): void
     {
         $query->notEnded()->where('type', DriverRunType::Turn)->where('created_at', '<', $started);
+    }
+
+    /**
+     * Limits the query to the runs in a terminal that began at or after the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $since
+     */
+    #[Scope]
+    protected function inTerminalSince(Builder $query, CarbonInterface $since): void
+    {
+        $query->where('type', DriverRunType::Terminal)->where('created_at', '>=', $since);
     }
 
     /**

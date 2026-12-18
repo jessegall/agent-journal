@@ -6,6 +6,7 @@ namespace Tests\Fixtures\ApiModelReturns;
 
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\Option;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 /**
@@ -39,6 +40,16 @@ final class LampsApi implements DomainApi
     public function brightest(): Lamp
     {
         return Lamp::query()->firstOrFail();
+    }
+
+    /**
+     * One page of the lamps.
+     *
+     * @return LengthAwarePaginator<int, Lamp>
+     */
+    public function paginator(int $size): LengthAwarePaginator
+    {
+        return Lamp::query()->paginate($size);
     }
 
     /**

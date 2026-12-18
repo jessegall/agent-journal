@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\States;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -36,7 +37,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
-        $this->assertSame(__('agents.states.held_notices.wake'), $this->wakeOf($actorId)->context->getOrElse(''));
+        $this->assertSame(JournalPrompt::of(__('agents.states.held_notices.wake')), $this->wakeOf($actorId)->context->getOrElse(''));
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
         $this->assertStringContainsString($data->text, $this->toolRequestOf($actorId)->context->getOrElse(''));
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
@@ -49,7 +50,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
-        $wake = __('agents.states.held_notices.wake');
+        $wake = JournalPrompt::of(__('agents.states.held_notices.wake'));
 
         $this->assertSame($wake, $this->wakeOf($actorId)->context->getOrElse(''));
 

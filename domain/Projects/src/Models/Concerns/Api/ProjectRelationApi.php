@@ -41,6 +41,8 @@ trait ProjectRelationApi
     use ProjectTestedBackupsOfApi;
     use ProjectFolderStoragesApi;
     use ProjectActiveCheckoutsOnApi;
+    use ProjectActiveWorktreesOfApi;
+    use ProjectStorageCheckoutsOfApi;
     use ProjectBackupsRestoredByApi;
     use ProjectCheckoutsOfOperationApi;
     use ProjectReadySourcesApi;

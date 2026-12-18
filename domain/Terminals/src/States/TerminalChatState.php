@@ -8,6 +8,7 @@ use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\Option;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -28,11 +29,6 @@ use Override;
 #[State(AgentRecipient::class, 'terminals.root', isRoot: true)]
 final class TerminalChatState extends ActorState
 {
-    /**
-     * The start of a prompt that is the journal speaking, never the user.
-     */
-    private const string JOURNAL_START = '[journal]';
-
     public function __construct(
         private readonly StateBuilder $states,
         private readonly ActorProgramReader $programs,
@@ -77,15 +73,11 @@ final class TerminalChatState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Whether the prompt is empty, a journal notice, the program's own feedback or the line the journal typed to prompt
-     * the program, so the user did not write it.
+     * Whether the prompt is empty, the journal's own or the program's own feedback, so the user did not write it.
      */
     private function isNotTyped(string $prompt): bool
     {
-        $typedLine = __('agents.states.held_notices.wake');
-        $isJournalLine = str_starts_with($prompt, self::JOURNAL_START) || str_contains($prompt, $typedLine);
-
-        if (Option::fromText($prompt)->isEmpty() || $isJournalLine) {
+        if (Option::fromText($prompt)->isEmpty() || JournalPrompt::isGiven($prompt)) {
             return true;
         }
 

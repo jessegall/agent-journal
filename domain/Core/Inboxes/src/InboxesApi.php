@@ -180,7 +180,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  Actor  $member
      * @param  int  $size
      * @param  string  $words
-     * @return LengthAwarePaginator<int, Inbox>
+     * @return LengthAwarePaginator<int, InboxResource>
      */
     public function paginator(Actor $member, int $size, string $words): LengthAwarePaginator
     {
@@ -189,7 +189,7 @@ final readonly class InboxesApi implements DomainApi
             ->newestFirst()
             ->withUnreadCount($member);
 
-        return $inboxes->paginate($size);
+        return $inboxes->paginate($size)->through(static fn (Inbox $inbox): InboxResource => $inbox->asResource());
     }
 
     /**
@@ -259,7 +259,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  int  $size
      * @param  string  $words
      * @param  FileFilter  $filter
-     * @return LengthAwarePaginator<int, Upload>
+     * @return LengthAwarePaginator<int, PreviewableFile>
      */
     public function uploadPaginator(Actor $member, int $size, string $words, FileFilter $filter): LengthAwarePaginator
     {
@@ -268,7 +268,9 @@ final readonly class InboxesApi implements DomainApi
 
         $filter->filter($uploads);
 
-        return $uploads->latest()->latest('id')->paginate($size);
+        $page = $uploads->latest()->latest('id')->paginate($size);
+
+        return $page->through(self::previewable(...));
     }
 
     /**
@@ -497,6 +499,14 @@ final readonly class InboxesApi implements DomainApi
         }
 
         return $texts;
+    }
+
+    /**
+     * The upload as a file a page can preview.
+     */
+    private static function previewable(Upload $upload): PreviewableFile
+    {
+        return $upload;
     }
 
     /**

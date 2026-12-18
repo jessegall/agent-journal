@@ -6,6 +6,7 @@ namespace Domain\Chat;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -25,11 +26,11 @@ use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Docking\Contracts\Dockable;
+use Domain\Chat\Dto\ChosenAccount;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
-use Domain\Chat\Support\ProfileAccountResolver;
 use Illuminate\Http\UploadedFile;
 use Spatie\LaravelData\Optional;
 
@@ -41,7 +42,6 @@ final readonly class ChatApi implements DomainApi
 {
     public function __construct(
         private CommandBus $commands,
-        private ProfileAccountResolver $accounts,
         private MarkRegistry $marks,
     ) {}
 
@@ -169,12 +169,13 @@ final readonly class ChatApi implements DomainApi
     }
 
     /**
-     * Starts a chat about the record, with the message as its first, on an agent of the hidden profile.
+     * Starts a chat about the record, with the message as its first, on an agent of the hidden profile. The agent runs on
+     * the newest account the journal holds, and the profile gets that account's program, model and effort.
      *
      * @param  RecordReference  $subject
      * @param  string  $label  the chat's name
      * @param  string  $profileKey  the key the hidden profile is found by
-     * @param  array<string, mixed>  $profile  the values of the hidden profile
+     * @param  array<string, mixed>  $profile  the values of the hidden profile, without what its agent runs
      * @param  string  $body  the first message
      * @param  list<UploadedFile>  $files  the files given with it
      * @return string the id of the new chat
@@ -187,8 +188,9 @@ final readonly class ChatApi implements DomainApi
         string $body,
         array $files,
     ): string {
-        $hidden = HiddenProfileData::from(['key' => $profileKey, 'profile' => $profile]);
-        $chosen = $this->accounts->resolve($hidden->profile);
+        $account = Account::query()->held()->newestFirst()->firstOrFail();
+        $chosen = ChosenAccount::from($account);
+        $hidden = HiddenProfileData::from(['key' => $profileKey, 'profile' => $chosen->profileWith($profile)]);
         $message = FirstMessageData::from(['body' => $body, 'files' => $files]);
 
         $command = new CreateChatCommand(

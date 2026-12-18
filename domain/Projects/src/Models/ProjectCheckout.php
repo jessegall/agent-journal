@@ -10,17 +10,20 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Dto\CheckoutPlacement;
+use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutConfirmed;
 use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCheckoutEnded;
 use Domain\Projects\Events\ProjectCheckoutFailed;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectCheckoutRelationApi;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -56,14 +59,18 @@ use Override;
  * @property-write string|Option<string> $occurrence
  * @property-read ClearableOption<string> $assignment_inbox_id
  * @property-write string|Option<string> $assignment_inbox_id
+ * @property string $source_generation
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
+ * @property-read ProjectStorage $source
+ * @property-read ProjectStorage $storage
  *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRun(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -72,6 +79,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Projects\Enums\ProjectCheckoutStatus $status)
+ * @method static \App\Engine\Domains\ModelQuery<static> worktreesOf(string $storageId)
  *
  * @mixin \Eloquent
  */
@@ -80,6 +88,11 @@ final class ProjectCheckout extends RootModel
 {
     use BelongsToOneActor;
     use ProjectCheckoutRelationApi;
+
+    /**
+     * What stands between the checkout and the generation in a run's folder key.
+     */
+    private const string GENERATION_MARK = '@';
 
     /**
      * The values a new row starts with.
@@ -132,8 +145,10 @@ final class ProjectCheckout extends RootModel
 
         $checkout->fillFromData($data);
 
-        $checkout->storage_id = $storage->id;
-        $checkout->source_id = $source->id;
+        $checkout->setStorage($storage);
+        $checkout->setSource($source);
+
+        $checkout->source_generation = $source->generation;
         $checkout->operation_id = $operation->id;
         $checkout->generation = $storage->generation;
 
@@ -165,6 +180,7 @@ final class ProjectCheckout extends RootModel
         $checkout->status = $owner->status;
         $checkout->storage_id = $owner->storage_id;
         $checkout->source_id = $owner->source_id;
+        $checkout->source_generation = $owner->source_generation;
         $checkout->operation_id = $owner->operation_id;
         $checkout->generation = $owner->generation;
         $checkout->start_commit = $owner->start_commit;
@@ -226,11 +242,14 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * Links the checkout to the inbox of the journal subagent's assignment it was made for.
+     * Links the checkout to the inbox of the journal subagent's assignment it was made for, and to the commit its parent
+     * stood on, which it starts from.
      */
-    public function linkAssignment(InboxResource $inbox): void
+    public function linkAssignment(InboxResource $inbox, CheckoutStart $start): void
     {
         $this->setAssignmentInbox($inbox);
+
+        $this->start_commit = $start->commit;
 
         $this->save();
     }
@@ -245,6 +264,26 @@ final class ProjectCheckout extends RootModel
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * The folder or volume the actor works in.
+     *
+     * @return BelongsTo<ProjectStorage, $this>
+     */
+    public function storage(): BelongsTo
+    {
+        return $this->belongsTo(ProjectStorage::class, 'storage_id');
+    }
+
+    /**
+     * The folder or volume the checkout was made from, whose repository a worktree shares.
+     *
+     * @return BelongsTo<ProjectStorage, $this>
+     */
+    public function source(): BelongsTo
+    {
+        return $this->belongsTo(ProjectStorage::class, 'source_id');
     }
 
     /**
@@ -286,13 +325,29 @@ final class ProjectCheckout extends RootModel
     // ----------[ Getters ]----------
 
     /**
-     * The digest of what a run of the checkout mounts: the storage at its generation and the source it was made from.
+     * What a run calls the folder it mounts: the checkout and the generation of its storage.
      */
-    public function mountDigest(): string
+    public function mountKey(): string
     {
-        $mounted = implode('|', [$this->storage_id, $this->generation, $this->source_id, $this->mode->value]);
+        return $this->id.self::GENERATION_MARK.$this->storage->generation;
+    }
 
-        return hash('sha256', $mounted);
+    /**
+     * The storage whose repository a copy of the checkout starts from: the one a worktree shares, else its own.
+     */
+    public function repositoryStorage(): ProjectStorage
+    {
+        return $this->mode->is(FolderMode::Worktree) ? $this->sharedStorage() : $this->storage;
+    }
+
+    /**
+     * The storage whose repository the worktree shares, refused once it is gone, not ready or replaced.
+     */
+    public function sharedStorage(): ProjectStorage
+    {
+        return Option::fromValue($this->source)
+            ->filter(fn (ProjectStorage $source): bool => $source->isReadyAs($this->source_generation))
+            ->getOrThrow(ProjectRefused::folderChanged());
     }
 
     /**
@@ -338,6 +393,29 @@ final class ProjectCheckout extends RootModel
     protected function withStatus(Builder $query, ProjectCheckoutStatus $status): void
     {
         $query->where('status', $status);
+    }
+
+    /**
+     * Limits the query to the checkout the run mounted, while it and the files the run mounted are still there.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    #[Scope]
+    protected function forRun(Builder $query, DriverRun $run): void
+    {
+        if ($run->folder_key->isEmpty()) {
+            $query->whereKey([]);
+
+            return;
+        }
+
+        [$checkoutId, $generation] = explode(self::GENERATION_MARK, $run->folder_key->get());
+
+        $query
+            ->whereKey($checkoutId)
+            ->withStatus(ProjectCheckoutStatus::Ready)
+            ->whereHas('storage', static fn (Builder $storage): Builder => $storage->readyAs($generation));
     }
 
     /**
@@ -409,6 +487,18 @@ final class ProjectCheckout extends RootModel
     protected function forStorage(Builder $query, string $storageId): void
     {
         $query->where('storage_id', $storageId);
+    }
+
+    /**
+     * Limits the records to the worktrees that share the repository of the storage.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $storageId
+     */
+    #[Scope]
+    protected function worktreesOf(Builder $query, string $storageId): void
+    {
+        $query->where('mode', FolderMode::Worktree)->where('source_id', $storageId);
     }
 
     /**

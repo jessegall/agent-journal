@@ -10,6 +10,7 @@ use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
@@ -40,11 +41,11 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent start', 'first');
         $this->play($runId, 'claude', 'subagent start', 'second');
 
-        $newest = $this->domain(AgentsApi::class)->subagents("inbox:{$chatId}", 1)->items()[0];
+        $newest = $this->domain(AgentsApi::class)->subagents(InboxSubject::of($chatId), 1)->items()[0];
 
         $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.agents', 2)
-            ->where('items.agents.0.label', $newest->familyLabel())
+            ->where('items.agents.0.label', $newest->label)
             ->where('items.agents.0.line', __('agents.list.native_line')));
     }
 

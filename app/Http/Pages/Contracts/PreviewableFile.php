@@ -12,6 +12,16 @@ use App\Engine\Options\Option;
 interface PreviewableFile
 {
     /**
+     * The file's id.
+     */
+    public function fileId(): string;
+
+    /**
+     * The actor who uploaded the file.
+     */
+    public function uploaderId(): string;
+
+    /**
      * The file's name, with its extension.
      */
     public function fileName(): string;

@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\States;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -74,7 +75,7 @@ final class AgentsRootStateTest extends EngineTestCase
         ])->count();
 
         $this->assertSame(2, $converted);
-        $this->assertSame(__('agents.states.held_notices.wake'), $this->wakeOf($actorId)->context->getOrElse(''));
+        $this->assertSame(JournalPrompt::of(__('agents.states.held_notices.wake')), $this->wakeOf($actorId)->context->getOrElse(''));
         $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context->getOrElse(''));
     }
 

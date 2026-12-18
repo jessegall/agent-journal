@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Routes;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
@@ -52,10 +53,14 @@ final class StartScriptChatControllerTest extends EngineTestCase
         $agentIds = array_values(array_diff($this->domain(InboxesApi::class)->memberIdsOf($chat->id), [$actor->getKey()]));
 
         $profile = $this->domain(ProfilesApi::class)->forAgent($agentIds[0])->get();
-        $provider = $this->app->make(AccountProviderRegistry::class)->all()[0];
+        $agent = Agent::query()->forActorIds([$agentIds[0]])->sole();
 
         $this->assertSame('scripts.script-editor', $profile->key->get());
-        $this->assertSame($provider->everydayModel()->key(), $profile->model);
+        $this->assertSame(new CodexAccountProvider()->everydayModel()->key(), $profile->model);
+        $this->assertSame(
+            [$agent->driver::provider(), $agent->model->key(), $agent->effort->key()],
+            [$profile->program::class, $profile->model, $profile->effort],
+        );
     }
 
     public function test_a_message_without_a_word_starts_nothing(): void

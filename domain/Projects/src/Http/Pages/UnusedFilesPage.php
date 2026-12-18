@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages;
 
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -60,7 +61,7 @@ final class UnusedFilesPage extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function query(): ListQuery
+    protected function query(): ListSource
     {
         return new ListQuery(UnusedVolume::query()->notDeleted()->byName());
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Layouts;
 
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\PageActionSetData;
@@ -38,7 +39,7 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function query(): ListQuery
+    protected function query(): ListSource
     {
         return new ListQuery(Profile::query()->offered()->withToolkits()->mainAgentFirst());
     }

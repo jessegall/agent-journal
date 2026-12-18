@@ -13,5 +13,7 @@ use App\Engine\Attributes\Generated;
 trait ProjectCheckoutRelationApi
 {
     use ProjectCheckoutProjectApi;
+    use ProjectCheckoutStorageApi;
+    use ProjectCheckoutSourceApi;
     use ProjectCheckoutAssignmentInboxApi;
 }

@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -41,7 +42,7 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertOk()
-            ->assertContent(__('agents.states.held_notices.wake'));
+            ->assertContent(JournalPrompt::of(__('agents.states.held_notices.wake')));
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
     }

@@ -337,6 +337,24 @@ final class Upload extends ChildModel implements PreviewableFile
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fileId(): string
+    {
+        return $this->id;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function uploaderId(): string
+    {
+        return $this->actor_id;
+    }
+
+    /**
      * The file's name, with its extension.
      */
     #[Override]

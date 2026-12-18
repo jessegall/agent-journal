@@ -36,6 +36,7 @@ final readonly class CreateDriverRunCommand extends Command implements InternalC
      * @param  DriverRunType  $type
      * @param  Option<ProgramImageData>|null  $programImage  the image the run's container runs on; none for a run on the
      *                                                       user's machine
+     * @param  Option<string>  $folderKey  what the source of the working folder calls it
      */
     public function __construct(
         #[Target(Actor::class)]
@@ -46,6 +47,7 @@ final readonly class CreateDriverRunCommand extends Command implements InternalC
         public DriverRunType $type = DriverRunType::Turn,
         Option|null $programImage = null,
         public Option $workingFolder = new None(),
+        public Option $folderKey = new None(),
     ) {
         $this->programImage = $programImage ?? None::create();
     }

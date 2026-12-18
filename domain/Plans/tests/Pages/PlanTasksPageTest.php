@@ -34,7 +34,11 @@ final class PlanTasksPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('frame.title', __('tasks.title'))
             ->has('results.items', 1)
-            ->where('results.items.0.key', $planned->id));
+            ->where('results.items.0.key', $planned->id)
+            ->where('landing.line', str_contains(?, __('tasks.landing.line.open', ['count' => 1])))
+            ->has('landing.sections', 1)
+            ->has('landing.sections.0.lines', 1)
+            ->where('landing.sections.0.lines.0.text', 'Fix the socket'));
     }
 
     public function test_a_plan_without_tasks_lists_none(): void

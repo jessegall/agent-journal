@@ -116,19 +116,32 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
             ...$this->connectionMasksOf($checkout),
         ];
 
-        return WorkingFolder::from(['path' => self::FOLDER, 'mounts' => $mounts]);
+        return self::folderAt(self::FOLDER, $mounts, $checkout);
     }
 
     /**
-     * The writer's worktree, at the path its Git keeps, beside the repository of the project's files it shares.
+     * The writer's worktree, at the path its Git keeps, beside the repository it was made from.
      */
     private function worktreeFolderOf(ProjectCheckout $checkout, ProjectStorage $storage): WorkingFolder
     {
-        $source = $this->folderSources->sourceOf($checkout->project->checkoutSource());
+        $source = $this->folderSources->sourceOf($checkout->sharedStorage());
         $volume = $this->folderSources->sourceOf($storage);
         $mounts = WorktreeLayout::mountsOf($source, $volume, $storage->id, $checkout->isReadOnly());
 
-        return WorkingFolder::from(['path' => WorktreeLayout::folderOf($storage->id), 'mounts' => $mounts]);
+        return self::folderAt(WorktreeLayout::folderOf($storage->id), $mounts, $checkout);
+    }
+
+    /**
+     * The folder at the path with its mounts, named by the checkout a run that starts in it mounted.
+     *
+     * @param  string  $path
+     * @param  list<Mount>  $mounts
+     * @param  ProjectCheckout  $checkout
+     * @return WorkingFolder
+     */
+    private static function folderAt(string $path, array $mounts, ProjectCheckout $checkout): WorkingFolder
+    {
+        return WorkingFolder::from(['path' => $path, 'mounts' => $mounts, 'key' => $checkout->mountKey()]);
     }
 
     /**

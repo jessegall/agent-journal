@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages;
 
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
@@ -15,7 +16,6 @@ use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverComman
 use Domain\Projects\Data\LeftoverBackupData;
 use Domain\Projects\Events\ProjectLeftoverEvent;
 use Domain\Projects\Models\ProjectLeftover;
-use Illuminate\Database\Eloquent\Model;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -41,7 +41,7 @@ final class DeletedProjectsPage extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function query(): ListQuery
+    protected function query(): ListSource
     {
         return new ListQuery(ProjectLeftover::query()->withBackups());
     }
@@ -64,7 +64,7 @@ final class DeletedProjectsPage extends ListPageLayout
      * @return ListPageItemData
      */
     #[Override]
-    protected function itemOf(Model $record): ListPageItemData
+    protected function itemOf(object $record): ListPageItemData
     {
         $label = __('projects.pages.deleted_projects.item', [
             'name' => $record->project_name,

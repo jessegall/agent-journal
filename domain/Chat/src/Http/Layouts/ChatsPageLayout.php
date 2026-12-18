@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\FinishedPage;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
@@ -14,12 +16,13 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Menus\RecordMenu;
 use Domain\Chat\Data\ChatListItemData;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use Illuminate\Database\Eloquent\Model;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -27,7 +30,7 @@ use Spatie\LaravelData\Attributes\Hidden;
 /**
  * The inboxes the current actor is in, drawn as chats, newest first: the list every chat page shows.
  *
- * @extends ListPageLayout<Inbox>
+ * @extends ListPageLayout<InboxResource>
  */
 abstract class ChatsPageLayout extends ListPageLayout
 {
@@ -50,11 +53,11 @@ abstract class ChatsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function query(): ListQuery
+    final protected function query(): ListSource
     {
         $records = $this->inboxes->paginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
 
-        return new ListQuery($records);
+        return new FinishedPage($records);
     }
 
     /**
@@ -72,18 +75,21 @@ abstract class ChatsPageLayout extends ListPageLayout
     /**
      * Draws an inbox as a chat list item with its label and how many of its messages the viewer has not read.
      *
-     * @param  Inbox  $record
+     * @param  InboxResource  $record
      * @return ChatListItemData
      */
     #[Override]
-    final protected function itemOf(Model $record): ListPageItemData
+    final protected function itemOf(object $record): ListPageItemData
     {
         $href = route('chats.show', $record->id);
-        $count = Option::fromValue($record->unread_count, 0);
+        $item = ChatListItemData::from([
+            'key' => $record->id,
+            'label' => $record->label,
+            'count' => $record->unreadCount,
+            'href' => $href,
+        ]);
 
-        return ChatListItemData::from(
-            ['key' => $record->id, 'label' => $record->label, 'count' => $count, 'href' => $href],
-        );
+        return $item->withContextMenu(RecordMenu::markOfReference(RecordReference::to(Inbox::class, $record->id)));
     }
 
     /**

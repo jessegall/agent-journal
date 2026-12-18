@@ -8,8 +8,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\InstallationId;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateSubagentCheckoutData;
 use Domain\Projects\Dto\CheckoutPlacement;
@@ -18,26 +21,30 @@ use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Models\ProjectRunCheckout;
+use Domain\Projects\Support\CheckoutGitRunner;
+use Domain\Projects\Support\FolderSourceResolver;
 use Generator;
 use Illuminate\Container\Attributes\Config;
-use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[Handles(CreateSubagentCheckoutCommand::class)]
 final readonly class CreateSubagentCheckoutHandler extends CommandHandler
 {
     public function __construct(
         private VolumeDiskReader $disk,
+        private FolderSourceResolver $folderSources,
+        private CheckoutGitRunner $git,
         private InstallationId $installation,
         #[Config('journal.projects.volume_bytes')]
         private int $neededBytes,
     ) {}
 
     /**
-     * The subagent's share of its parent's checkout, or its own copy of the project on a branch of its own, linked to
-     * its assignment and prepared by its job after the commit.
+     * The subagent's share of the checkout its parent's run mounted, or its own copy of it on a branch of its own from the
+     * commit the parent stands on, linked to its assignment and prepared by its job after the commit. A run that mounted
+     * no checkout, or one that is no longer there, is refused.
      *
      * @param  CreateSubagentCheckoutCommand  $command
+     * @param  DriverRun  $run
      * @param  Actor  $childActor
      * @param  InboxResource  $inbox
      * @param  CreateSubagentCheckoutData  $data
@@ -45,18 +52,25 @@ final readonly class CreateSubagentCheckoutHandler extends CommandHandler
      */
     public function handle(
         CreateSubagentCheckoutCommand $command,
+        DriverRun $run,
         Actor $childActor,
         InboxResource $inbox,
         CreateSubagentCheckoutData $data,
     ): Generator {
-        $owner = $this->mountedCheckoutOf($command->runId);
+        $owner = ProjectCheckout::query()
+            ->forRun($run)
+            ->lockForUpdate()
+            ->option()
+            ->getOrThrow(ProjectRefused::dispatch('no_checkout'));
 
         if ($data->mode->is(DispatchMode::Direct)) {
-            return ProjectCheckout::createShare($childActor, $owner, CheckoutPlacement::reader($inbox->id));
+            return ProjectCheckout::createShare($childActor, $owner, CheckoutPlacement::reader($command->inboxId));
         }
 
         $copyData = CreateProjectCheckoutData::from(FolderMode::Worktree);
         $installation = Installation::of($this->installation);
+        $parentFolder = $this->folderSources->gitFolderOf($owner->storage);
+        $start = $this->git->read($parentFolder);
 
         $copy = $owner->project->startCheckoutFor(
             $childActor,
@@ -64,39 +78,13 @@ final readonly class CreateSubagentCheckoutHandler extends CommandHandler
             $installation,
             $this->disk->space(),
             $this->neededBytes,
+            new Some($owner),
         );
 
-        $copy->linkAssignment($inbox);
+        $copy->linkAssignment($inbox, $start);
 
         yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
 
         return $copy;
-    }
-
-    /**
-     * The checkout the run mounted, locked, while it is still active; a run in its scratch folder has none.
-     */
-    private function mountedCheckoutOf(string $runId): ProjectCheckout
-    {
-        $mounted = ProjectRunCheckout::query()->forRun($runId)->option();
-        $owner = $mounted->map(self::checkoutOf(...))->filter(self::isActive(...));
-
-        return $owner->getOrThrow(ProjectRefused::dispatch('no_checkout'));
-    }
-
-    /**
-     * The checkout the run's record names, locked.
-     */
-    private static function checkoutOf(ProjectRunCheckout $mounted): ProjectCheckout
-    {
-        return $mounted->checkout()->lockForUpdate()->firstOrFail();
-    }
-
-    /**
-     * Whether the checkout has not ended.
-     */
-    private static function isActive(ProjectCheckout $checkout): bool
-    {
-        return $checkout->isActive();
     }
 }

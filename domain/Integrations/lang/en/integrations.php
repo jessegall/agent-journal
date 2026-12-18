@@ -295,6 +295,7 @@ return [
     // ----------[ Repository Publication Refused ]----------
 
     'repository_publication_refused.ended' => 'This publication has ended.',
+    'repository_publication_refused.going_on' => 'This project is being published already.',
     'repository_publication_refused.name_taken' => 'You have a repository named :name already. Choose another name.',
     'repository_publication_refused.not_publishable' => 'This project has a repository already, or its files are on your machine.',
 

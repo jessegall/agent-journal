@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\ToolType;
 
 /**
@@ -19,17 +18,14 @@ final readonly class ScriptEditorProfile
     public const string KEY = 'scripts.script-editor';
 
     /**
-     * The profile's values as this version of the journal brings them, on the provider's everyday model.
+     * The profile's values as this version of the journal brings them; the chat adds what its agent runs.
      *
-     * @param  AccountProvider  $provider
      * @return array<string, mixed>
      */
-    public static function values(AccountProvider $provider): array
+    public static function values(): array
     {
         return [
             'name' => __('scripts.script_editor_profile.values.name'),
-            'program' => $provider->key(),
-            'model' => $provider->everydayModel()->key(),
             'brief' => __('scripts.script_editor_profile.brief'),
             'access' => [
                 'tools' => [

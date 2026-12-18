@@ -123,7 +123,7 @@ final readonly class InboxTurnRunner
             ...$folder->mounts,
         ];
 
-        $settings = $agent->sessionSettingsFor($inboxId, $folder->path, $mounts);
+        $settings = $agent->sessionSettingsFor($inboxId, $folder, $mounts);
 
         $this->sessions->assertStartable($actor, $settings);
 

@@ -6,7 +6,8 @@ namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\FinishedPage;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -17,11 +18,11 @@ use App\Http\Data\ListLandingData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\FilePreviewType;
 use App\Http\Layouts\GalleryPageLayout;
+use App\Http\Pages\Contracts\PreviewableFile;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Enums\FileFilter;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Number;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -31,7 +32,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  * The files given in the viewer's chats, newest first, as tiles that show a small preview of each, with its size and who
  * uploaded it; a tile opens the file's preview beside the grid.
  *
- * @extends GalleryPageLayout<Upload>
+ * @extends GalleryPageLayout<PreviewableFile>
  */
 abstract class FilesPageLayout extends GalleryPageLayout
 {
@@ -57,14 +58,14 @@ abstract class FilesPageLayout extends GalleryPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function query(): ListQuery
+    final protected function query(): ListSource
     {
         $member = $this->current->actor();
         $words = $this->searchWords();
         $filter = $this->filterIn(FileFilter::class);
         $records = $this->inboxes->uploadPaginator($member, self::PAGE_SIZE, $words, $filter);
 
-        return new ListQuery($records);
+        return new FinishedPage($records);
     }
 
     /**
@@ -81,7 +82,7 @@ abstract class FilesPageLayout extends GalleryPageLayout
     /**
      * The files of one page as tiles, each named by who gave it, the names read once for the page.
      *
-     * @param  list<Upload>  $records
+     * @param  list<PreviewableFile>  $records
      * @return list<GalleryTileData>
      */
     #[Override]
@@ -92,7 +93,7 @@ abstract class FilesPageLayout extends GalleryPageLayout
         $tiles = [];
 
         foreach ($records as $record) {
-            $uploader = Option::fromArraysValue($names, $record->actor_id)->getOrElse($record->actor_id);
+            $uploader = Option::fromArraysValue($names, $record->uploaderId())->getOrElse($record->uploaderId());
 
             $tiles[] = $this->tileOf($record, $uploader);
         }
@@ -103,31 +104,31 @@ abstract class FilesPageLayout extends GalleryPageLayout
     /**
      * The actor who gave the file.
      */
-    private static function uploaderIdOf(Upload $upload): string
+    private static function uploaderIdOf(PreviewableFile $file): string
     {
-        return $upload->actor_id;
+        return $file->uploaderId();
     }
 
     /**
      * How one file shows as a tile, named by who gave it.
      */
-    private function tileOf(Upload $record, string $uploader): GalleryTileData
+    private function tileOf(PreviewableFile $file, string $uploader): GalleryTileData
     {
-        $href = route('files.show', $record->id);
-        $contentHref = route('files.content', $record->id);
-        $size = Number::fileSize($record->size);
-        $type = FilePreviewType::labelOf($record);
+        $href = route('files.show', $file->fileId());
+        $contentHref = route('files.content', $file->fileId());
+        $size = Number::fileSize($file->fileSize());
+        $type = FilePreviewType::labelOf($file);
 
         $tile = GalleryTileData::from([
-            'key' => $record->id,
-            'label' => $record->name,
+            'key' => $file->fileId(),
+            'label' => $file->fileName(),
             'line' => __('chat.files.tile_line', ['type' => $type, 'size' => $size, 'uploader' => $uploader]),
             'href' => $href,
             'icon' => Icon::File,
-            'thumbnail' => FilePreviewData::thumbnailOf($record, $contentHref),
+            'thumbnail' => FilePreviewData::thumbnailOf($file, $contentHref),
         ]);
 
-        return $tile->withContextMenu(FileMenu::markOf($record->id));
+        return $tile->withContextMenu(FileMenu::markOf($file->fileId()));
     }
 
     /**

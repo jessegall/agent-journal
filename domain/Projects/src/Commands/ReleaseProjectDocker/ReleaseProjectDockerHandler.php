@@ -14,11 +14,13 @@ use Domain\Projects\Models\Project;
 final readonly class ReleaseProjectDockerHandler extends CommandHandler
 {
     /**
-     * Releases every store the container held; their data stays.
+     * Releases every store the container still holds, locked so a newer container given one keeps it; their data stays.
      */
     public function handle(ReleaseProjectDockerData $data): void
     {
-        foreach (FolderDocker::queryUnder(Project::query())->heldBy($data->container)->get() as $store) {
+        $held = FolderDocker::queryUnder(Project::query())->heldBy($data->container)->lockForUpdate()->get();
+
+        foreach ($held as $store) {
             $store->release($data);
         }
     }

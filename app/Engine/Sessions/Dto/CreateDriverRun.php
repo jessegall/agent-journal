@@ -22,6 +22,7 @@ final class CreateDriverRun extends JournalDto
      * @param  DriverRunType  $type
      * @param  Option<string>  $workingFolder  the root of the project the program works in, when it is known
      * @param  Option<ProgramImageData>  $programImage  the image the run's container runs on
+     * @param  Option<string>  $folderKey  what the source of the working folder calls it
      */
     public function __construct(
         public readonly string $subject,
@@ -30,5 +31,6 @@ final class CreateDriverRun extends JournalDto
         public readonly DriverRunType $type,
         public readonly Option $workingFolder,
         public readonly Option $programImage,
+        public readonly Option $folderKey,
     ) {}
 }

@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\AgentNotice;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -265,25 +266,19 @@ final readonly class AgentsApi implements DomainApi
      *
      * @param  string  $subject
      * @param  int  $size
-     * @return LengthAwarePaginator<int, Agent>
+     * @return LengthAwarePaginator<int, ListPageItemData>
      */
     public function subagents(string $subject, int $size): LengthAwarePaginator
     {
-        $page = Agent::query()
-            ->inSubject($subject)
-            ->newestNumberFirst()
-            ->paginate($size, pageName: self::CHILDREN_PAGE);
-
+        $subagents = Agent::query()->inSubject($subject)->newestNumberFirst();
+        $page = $subagents->clone()->paginate($size, pageName: self::CHILDREN_PAGE);
         $lastPage = $page->lastPage();
 
-        if ($page->currentPage() <= $lastPage) {
-            return $page;
+        if ($page->currentPage() > $lastPage) {
+            $page = $subagents->paginate($size, pageName: self::CHILDREN_PAGE, page: $lastPage);
         }
 
-        return Agent::query()
-            ->inSubject($subject)
-            ->newestNumberFirst()
-            ->paginate($size, pageName: self::CHILDREN_PAGE, page: $lastPage);
+        return $page->through(static fn (Agent $agent): ListPageItemData => $agent->toListItem());
     }
 
     /**

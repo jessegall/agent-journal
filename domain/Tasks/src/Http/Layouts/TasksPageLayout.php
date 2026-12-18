@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Layouts;
 
+use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -50,7 +51,7 @@ abstract class TasksPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function query(): ListQuery
+    final protected function query(): ListSource
     {
         return new ListQuery(Task::query()->newestNumberFirst());
     }
@@ -107,10 +108,10 @@ abstract class TasksPageLayout extends ListPageLayout
     final protected function landingLine(): Option
     {
         $counts = [
-            __('tasks.landing.line.working', ['count' => self::countOf(TaskStatus::Started)]),
-            __('tasks.landing.line.testing', ['count' => self::countOf(TaskStatus::Testing)]),
-            __('tasks.landing.line.blocked', ['count' => self::countOf(TaskStatus::Blocked)]),
-            __('tasks.landing.line.open', ['count' => self::countOf(TaskStatus::Open)]),
+            __('tasks.landing.line.working', ['count' => $this->countOf(TaskStatus::Started)]),
+            __('tasks.landing.line.testing', ['count' => $this->countOf(TaskStatus::Testing)]),
+            __('tasks.landing.line.blocked', ['count' => $this->countOf(TaskStatus::Blocked)]),
+            __('tasks.landing.line.open', ['count' => $this->countOf(TaskStatus::Open)]),
         ];
 
         return new Some(implode(' · ', $counts));
@@ -122,11 +123,11 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function landingSections(): array
     {
-        $waiting = self::firstWith(TaskStatus::Blocked, TaskStatus::Testing)->map(self::stateLineOf(...));
-        $working = self::startedWithLastLog()->map(self::workLineOf(...));
-        $next = self::firstWith(TaskStatus::Open)->map(self::stateLineOf(...));
+        $waiting = $this->firstWith(TaskStatus::Blocked, TaskStatus::Testing)->map(self::stateLineOf(...));
+        $working = $this->startedWithLastLog()->map(self::workLineOf(...));
+        $next = $this->firstWith(TaskStatus::Open)->map(self::stateLineOf(...));
 
-        $finishedTasks = Task::query()
+        $finishedTasks = $this->scoped(Task::query())
             ->withStatuses(TaskStatus::Completed)
             ->lastChangedFirst(self::LANDING_MAXIMUM)
             ->get();
@@ -146,9 +147,9 @@ abstract class TasksPageLayout extends ListPageLayout
      *
      * @return Collection<int, Task>
      */
-    private static function startedWithLastLog(): Collection
+    private function startedWithLastLog(): Collection
     {
-        $started = self::firstWith(TaskStatus::Started);
+        $started = $this->firstWith(TaskStatus::Started);
 
         return $started->load('lastLog');
     }
@@ -184,9 +185,9 @@ abstract class TasksPageLayout extends ListPageLayout
     /**
      * How many tasks are in the status.
      */
-    private static function countOf(TaskStatus $status): int
+    private function countOf(TaskStatus $status): int
     {
-        return Task::query()->withStatuses($status)->count();
+        return $this->scoped(Task::query())->withStatuses($status)->count();
     }
 
     /**
@@ -240,8 +241,11 @@ abstract class TasksPageLayout extends ListPageLayout
      * @param  TaskStatus  ...$statuses
      * @return Collection<int, Task>
      */
-    private static function firstWith(TaskStatus ...$statuses): Collection
+    private function firstWith(TaskStatus ...$statuses): Collection
     {
-        return Task::query()->withStatuses(...$statuses)->lowestNumbersFirst(self::LANDING_MAXIMUM)->get();
+        return $this->scoped(Task::query())
+            ->withStatuses(...$statuses)
+            ->lowestNumbersFirst(self::LANDING_MAXIMUM)
+            ->get();
     }
 }

@@ -5,27 +5,42 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\CommandBus;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Options\None;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Commands\CreateSubagentCheckout\CreateSubagentCheckoutCommand;
+use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\CreateSubagentCheckoutData;
+use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Drivers\SeenDocker;
 
 #[CommandTest(CreateSubagentCheckoutCommand::class)]
 final class CreateSubagentCheckoutTest extends EngineTestCase
 {
     use SeedsNativeHosts;
+
+    /**
+     * The commit the parent stands on.
+     */
+    private const string COMMIT = 'abcdef0123456789abcdef0123456789abcdef01';
 
     /**
      * {@inheritDoc}
@@ -81,6 +96,57 @@ final class CreateSubagentCheckoutTest extends EngineTestCase
         Queue::assertPushed(PrepareProjectCheckout::class);
     }
 
+    public function test_a_worktree_starts_from_the_parent_s_own_copy_and_commit(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        [$host, $parent] = $this->hostWithCopy($project, $docker, FolderMode::SeparateCopy);
+
+        $copy = $this->worktreeOf($host, $docker);
+
+        $this->assertSame($parent->storage_id, $copy->source_id);
+        $this->assertSame(self::COMMIT, $copy->start_commit->get());
+
+        new PrepareProjectCheckout($project->id, $copy->operation_id)->handle($this->app->make(CommandBus::class));
+
+        $added = collect($docker->startedContainers)
+            ->first(static fn (ContainerStart $start): bool => $start->environment->valueOf('MODE')->getOrElse(null) === 'worktree');
+
+        $common = collect($added->mounts)
+            ->first(static fn (Mount $mount): bool => $mount->target === WorktreeLayout::COMMON_FOLDER);
+
+        $this->assertSame(self::COMMIT, $added->environment->valueOf('BASE')->get());
+        $this->assertSame($parent->storage->location, $common->source->get());
+    }
+
+    public function test_a_worktree_of_a_worktree_shares_the_same_repository(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        [$host, $parent] = $this->hostWithCopy($project, $docker, FolderMode::Worktree);
+
+        $this->assertSame($parent->source_id, $this->worktreeOf($host, $docker)->source_id);
+    }
+
+    public function test_a_parent_whose_folder_was_replaced_since_its_run_started_is_refused(): void
+    {
+        [$host, $checkout] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $child = $this->childActor();
+        $inboxId = $this->assignmentInbox($child);
+
+        $this->dispatch(new UpdateProjectCommand($checkout->project_id, UpdateProjectData::from(['folder' => '/projects/moved'])));
+        $this->recordReady($checkout->storage()->firstOrFail());
+
+        $this->expectExceptionObject(ProjectRefused::dispatch('no_checkout'));
+
+        $this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct);
+    }
+
     public function test_a_parent_run_in_its_scratch_folder_is_refused(): void
     {
         [$host] = $this->hostWithCheckout();
@@ -91,6 +157,22 @@ final class CreateSubagentCheckoutTest extends EngineTestCase
         $this->expectExceptionObject(ProjectRefused::dispatch('no_checkout'));
 
         $this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct);
+    }
+
+    /**
+     * The worktree a new subagent gets from a run in the host's checkout, which stands on the commit.
+     */
+    private function worktreeOf(AgentResource $host, SeenDocker $docker): ProjectCheckout
+    {
+        $child = $this->childActor();
+        $docker->output = $this->agentsDocker()->output;
+
+        $this->app->instance(DockerService::class, $docker);
+        $this->printCommit($docker, self::COMMIT);
+
+        $this->createCheckout($this->mountedRunOf($host, 'claude'), $child, $this->assignmentInbox($child), DispatchMode::Worktree);
+
+        return ProjectCheckout::query()->activeOf($child->getKey())->firstOrFail();
     }
 
     /**

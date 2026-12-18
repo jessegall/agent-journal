@@ -100,8 +100,8 @@ final class RepositoryPublication extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * A publication of the project to a new repository of the account; refused for an account without Git access or a
-     * project that has a repository already.
+     * A publication of the project to a new repository of the account; refused for an account without Git access, a
+     * project that has a repository already and one that is being published now.
      */
     public static function create(
         IntegrationAccount $account,
@@ -114,6 +114,8 @@ final class RepositoryPublication extends RootModel
         if (! $project->isPublishable) {
             throw RepositoryPublicationRefused::notPublishable();
         }
+
+        self::assertNotPublishing($project);
 
         $publication = new self();
 
@@ -228,6 +230,16 @@ final class RepositoryPublication extends RootModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a project another publication still goes on for.
+     */
+    private static function assertNotPublishing(ProjectResource $project): void
+    {
+        if (self::query()->goingOnFor($project->id)->exists()) {
+            throw RepositoryPublicationRefused::goingOn();
+        }
+    }
 
     /**
      * Refuses a change once the publication ended.

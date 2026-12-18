@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Domains\Contracts;
+
+use App\Engine\Records\ReloadSignalReader;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+/**
+ * The records a list page shows, in their order.
+ *
+ * @template TRecord of object
+ */
+interface ListSource
+{
+    /**
+     * One page of the records, narrowed by the page's own filter where the source still can be.
+     *
+     * @param  int  $size
+     * @param  callable(Builder<covariant Model>): void  $filter
+     * @return LengthAwarePaginator<int, TRecord>
+     */
+    public function paginate(int $size, callable $filter): LengthAwarePaginator;
+
+    /**
+     * How many records the filter leaves.
+     *
+     * @param  callable(Builder<covariant Model>): void  $filter
+     * @return int
+     */
+    public function count(callable $filter): int;
+
+    /**
+     * The event groups that change the records; none for records that name none.
+     *
+     * @param  ReloadSignalReader  $signals
+     * @return list<class-string>
+     */
+    public function reloadSignals(ReloadSignalReader $signals): array;
+
+    /**
+     * Whether the records can be searched by words.
+     */
+    public function isSearchable(): bool;
+}

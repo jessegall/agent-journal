@@ -8,6 +8,7 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -121,7 +122,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => __('agents.states.held_notices.wake')],
+            ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -166,7 +167,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => __('agents.states.held_notices.wake')],
+            ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

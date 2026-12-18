@@ -33,10 +33,9 @@ use PhpParser\Node\UseItem;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tests\Architecture\Validators\Domains\ApiModelReturnValidator;
+use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\DocumentationComment;
 use Tools\Refactoring\PHP\Support\ForeignResourceNames;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -359,7 +358,7 @@ final class ApiResourceWriter extends RefactorTool
     {
         $native = $method->returnType instanceof Name ? CodebaseTree::resolvedNameOf($method->returnType) : null;
 
-        if (! $method->isPublic() || $native === ApiModelReturnValidator::PAGINATOR) {
+        if (! $method->isPublic()) {
             return null;
         }
 

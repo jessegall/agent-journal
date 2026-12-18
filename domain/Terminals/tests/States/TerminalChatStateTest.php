@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\States;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -63,9 +64,19 @@ final class TerminalChatStateTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => __('agents.states.held_notices.wake')]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))]);
 
         $this->assertCount(0, $this->messagesOf($chat));
+    }
+
+    public function test_a_typed_prompt_that_quotes_the_journals_line_is_written_as_typed(): void
+    {
+        $chat = $this->chat();
+        $quote = 'Why do you get this line? '.__('agents.states.held_notices.wake');
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => $quote]);
+
+        $this->assertSame($quote, $this->messagesOf($chat)[0]->body);
     }
 
     public function test_notices_and_claudes_own_feedback_are_not_written(): void

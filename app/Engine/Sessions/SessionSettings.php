@@ -8,6 +8,8 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * How an actor's program runs: the driver key, the account, the model and the folder it works in.
@@ -22,6 +24,7 @@ final readonly class SessionSettings
      * @param  string  $workingFolder
      * @param  string  $inboxId  the inbox the run works for
      * @param  class-string<Driver>  $driver
+     * @param  Option<string>  $folderKey  what the source of the working folder calls it
      */
     public function __construct(
         public string $driver,
@@ -31,5 +34,6 @@ final readonly class SessionSettings
         public string $workingFolder,
         public string $inboxId,
         public array $mounts = [],
+        public Option $folderKey = new None(),
     ) {}
 }

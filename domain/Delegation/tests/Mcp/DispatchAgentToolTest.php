@@ -14,7 +14,6 @@ use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Enums\SubagentType;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Delegation\Exceptions\DelegationRefused;
@@ -154,7 +153,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
 
-        $agents->delete($agents->subagents(InboxSubject::of('7'), 1)->items()[0]->id);
+        $agents->delete($this->newestSubagentIn('7')->id);
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([DelegationRefused::assignmentGone()->getMessage()]);
         $this->dispatchAs($host, $runId, [...$arguments, 'requestKey' => 'review-again'])->assertHasNoErrors();

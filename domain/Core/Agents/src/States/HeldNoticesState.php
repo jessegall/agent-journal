@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -142,7 +143,7 @@ final class HeldNoticesState extends ActorState
         $this->wakeSentAt = new Some(CarbonImmutable::now()->toIso8601String());
 
         return [
-            new ContextLine(__('agents.states.held_notices.wake')),
+            new ContextLine(JournalPrompt::of(__('agents.states.held_notices.wake'))),
         ];
     }
 

@@ -1,4 +1,4 @@
-import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, RecordCardStatus, RecordCardValueData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DriverRunResource, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
+import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, RecordCardStatus, RecordCardValueData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
 import { InboxResource } from '../inboxes';
 export type AddFolderProjectPage = {
 folderListing?: FolderListingData,
@@ -391,8 +391,11 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly role: CheckoutRole,
 readonly occurrence: string | null,
+readonly sourceGeneration: string,
 readonly assignmentInbox: InboxResource | null,
 readonly project: ProjectResource | null,
+readonly source: ProjectStorageResource | null,
+readonly storage: ProjectStorageResource | null,
 readonly isReadOnly: boolean,
 };
 export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
@@ -515,22 +518,6 @@ readonly volumeStorages: ProjectStorageResource[],
 readonly workingCheckouts: ProjectCheckoutResource[],
 readonly writtenBackups: ProjectBackupResource[],
 readonly isPublishable: boolean,
-};
-export type ProjectRunCheckoutResource = {
-readonly id: string,
-readonly projectId: string,
-readonly driverRunId: string,
-readonly actorId: string,
-readonly checkoutId: string,
-readonly storageId: string,
-readonly sourceId: string,
-readonly storageGeneration: string,
-readonly mountDigest: string,
-readonly createdAt: string,
-readonly updatedAt: string,
-readonly checkout: ProjectCheckoutResource | null,
-readonly driverRun: DriverRunResource | null,
-readonly project: ProjectResource | null,
 };
 export type ProjectShowPage = {
 reader?: RecordReaderData,
