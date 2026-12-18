@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
+import TitledLine from "@components/text/TitledLine.vue";
 import ScriptProblems from "./ScriptProblems.vue";
 import type { ScriptCompilationData } from "@generated/types/scripts";
 import { translate } from "@shared/translate";
@@ -32,6 +33,12 @@ const title = computed(() => {
 
     return problemCount.value === 1 ? "1 problem" : `${problemCount.value} problems`;
 });
+
+const line = computed(() =>
+    problemCount.value === 0
+        ? translate("scripts.frontend.reader.compilation_panel.what_runs_is_what")
+        : translate("scripts.frontend.reader.compilation_panel.your_text_is_kept"),
+);
 </script>
 
 <template>
@@ -42,18 +49,12 @@ const title = computed(() => {
             </h3>
             <div class="flex gap-2 text-field" :class="problemCount === 0 ? 'text-tone-good' : 'text-danger'">
                 <Icon :name="problemCount === 0 ? 'tick' : 'warning'" :size="14" class="mt-px flex-none" />
-                <div class="flex flex-col gap-0.5">
-                    <span class="font-medium" :data-script-no-problems="problemCount === 0 ? '' : undefined">
-                        {{ title }}
-                    </span>
-                    <span class="text-small text-text-2">
-                        {{
-                            problemCount === 0
-                                ? translate("scripts.frontend.reader.compilation_panel.what_runs_is_what")
-                                : translate("scripts.frontend.reader.compilation_panel.your_text_is_kept")
-                        }}
-                    </span>
-                </div>
+                <TitledLine
+                    :title="title"
+                    :line="line"
+                    class="font-medium"
+                    :data-script-no-problems="problemCount === 0 ? '' : undefined"
+                />
             </div>
             <template v-if="problemCount > 0">
                 <ScriptProblems :compilation="compilation" @line="emit('line', $event)" />

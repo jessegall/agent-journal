@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListBox from "@components/list/ListBox.vue";
-import MenuItem from "@components/menu/MenuItem.vue";
+import ChoiceItem from "../list/ChoiceItem.vue";
 import MarkFrame from "@components/icon/MarkFrame.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -25,8 +25,9 @@ const emit = defineEmits<{
 <template>
     <ListBox size="bare" :label="form.agentLabel" class="py-1">
         <template v-for="choice in form.accounts" :key="choice.id">
-            <MenuItem
-                option
+            <ChoiceItem
+                :label="choice.label"
+                :line="choice.mark.label"
                 :checked="choice.id === accountId"
                 :data-agent-account="choice.id"
                 @click="emit('chooseAccount', choice)"
@@ -36,18 +37,19 @@ const emit = defineEmits<{
                         <DriverMark :mark="choice.mark" :size="11" />
                     </MarkFrame>
                 </template>
-                <span class="text-text">{{ choice.label }}</span>
-                <span class="text-meta text-text-3">{{ choice.mark.label }}</span>
-            </MenuItem>
+            </ChoiceItem>
         </template>
-        <MenuItem :href="form.addAccountHref" option data-add-account>
+        <ChoiceItem
+            :label="form.addAccountLabel"
+            :line="form.addAccountLine"
+            :href="form.addAccountHref"
+            data-add-account
+        >
             <template #leading>
                 <MarkFrame is-dashed>
                     <Icon name="plus" :size="11" class="text-text-3" />
                 </MarkFrame>
             </template>
-            <span class="text-text">{{ form.addAccountLabel }}</span>
-            <span class="text-meta text-text-3">{{ form.addAccountLine }}</span>
-        </MenuItem>
+        </ChoiceItem>
     </ListBox>
 </template>

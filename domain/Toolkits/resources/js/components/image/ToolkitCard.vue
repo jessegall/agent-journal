@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconText from "@components/text/IconText.vue";
 import { computed } from "vue";
 import CommandChips from "@components/display/CommandChips.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -107,14 +108,14 @@ function drag(event: PointerEvent): void {
                     </SecondaryButton>
                 </template>
                 <template v-else>
-                    <span
-                        class="inline-flex items-center gap-1.5 text-small"
+                    <IconText
+                        :icon="isInBase ? 'lock' : 'tick'"
+                        :text="heldLabel"
+                        :size="14"
+                        class="text-small"
                         :class="isAdded ? 'text-tone-work' : 'text-text-3'"
                         data-toolkit-held
-                    >
-                        <Icon :name="isInBase ? 'lock' : 'tick'" :size="14" />
-                        {{ heldLabel }}
-                    </span>
+                    />
                 </template>
             </div>
         </div>

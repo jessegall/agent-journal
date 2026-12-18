@@ -21,7 +21,7 @@ const effort = defineModel<string>("effort", { required: true });
 </script>
 
 <template>
-    <SettingItem compact :title="form.agentLabel" class="py-2.5" data-new-chat-row="agent">
+    <SettingItem compact :title="form.agentLabel" class="border-t border-line px-3 py-2.5" data-new-chat-row="agent">
         <template v-if="form.accounts.length > 0">
             <AgentChoiceCard
                 v-model:account="account"

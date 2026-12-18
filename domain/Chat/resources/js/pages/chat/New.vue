@@ -29,10 +29,10 @@ const CONNECT_ICON = "plus" as const;
 const LOCAL_ICON = "laptop" as const;
 const PROJECT_FOLDER = "project-folder";
 const SEPARATE_COPY = "separate-copy";
+const KEEPS_FORM = { only: ["form"], preserveState: true, preserveScroll: true };
 
 // ----------[ State ]----------
 
-const isCancelling = ref(false);
 const isAwaitingChat = ref(isConnectingOnOpen());
 const chosenProjectValue = ref<string | null>(props.form.defaultProject);
 const isPickingProject = ref(props.form.defaultProject === null);
@@ -47,6 +47,9 @@ const values = useForm({
     model: FIRST_ACCOUNT?.models[0] ?? "",
     effort: FIRST_ACCOUNT?.defaultEffort ?? "",
 });
+
+const localProject = useForm({});
+const cancellation = useForm({});
 
 // ----------[ Computed ]----------
 
@@ -165,25 +168,16 @@ function chooseProfile(value: string | null): void {
 function connectLocalProject(localStart: LocalProjectStartData): void {
     const next = window.location.pathname + window.location.search;
 
-    router.post(
-        localStart.createHref,
-        { next, startsChat: true },
-        { only: ["form"], preserveState: true, preserveScroll: true, onSuccess: () => (isAwaitingChat.value = true) },
-    );
+    localProject
+        .transform(() => ({ next, startsChat: true }))
+        .post(localStart.createHref, { ...KEEPS_FORM, onSuccess: () => (isAwaitingChat.value = true) });
 }
 
 function cancelConnecting(): void {
     if (connecting.value === undefined) return;
 
-    isCancelling.value = true;
     isAwaitingChat.value = false;
-
-    router.delete(connecting.value.cancelHref, {
-        only: ["form"],
-        preserveState: true,
-        preserveScroll: true,
-        onFinish: () => (isCancelling.value = false),
-    });
+    cancellation.delete(connecting.value.cancelHref, KEEPS_FORM);
 }
 
 function isConnectingOnOpen(): boolean {
@@ -214,7 +208,11 @@ function start(): void {
         >
             <h1 id="new-chat-title" class="m-0 text-title font-medium text-text">{{ form.title }}</h1>
             <template v-if="shownStart">
-                <LocalProjectConnecting :start="shownStart" :is-cancelling="isCancelling" @cancel="cancelConnecting" />
+                <LocalProjectConnecting
+                    :start="shownStart"
+                    :is-cancelling="cancellation.processing"
+                    @cancel="cancelConnecting"
+                />
             </template>
             <form v-show="!shownStart" class="flex flex-col gap-5" @submit.prevent="start">
                 <NewChatProjects

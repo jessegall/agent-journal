@@ -81,8 +81,6 @@ const profileOptions = computed(() => [
                 @update:model-value="emit('chooseProfile', $event)"
             />
         </SettingItem>
-        <div class="border-t border-line px-3">
-            <slot />
-        </div>
+        <slot />
     </div>
 </template>

@@ -9,7 +9,7 @@ import ChatAvatar from "../display/ChatAvatar.vue";
 import { messageTime } from "@shared/format";
 import MessageTicks from "../conversation/MessageTicks.vue";
 import MessageFiles from "./MessageFiles.vue";
-import ChatBubble from "./ChatBubble.vue";
+import ChatBubble from "../display/ChatBubble.vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";

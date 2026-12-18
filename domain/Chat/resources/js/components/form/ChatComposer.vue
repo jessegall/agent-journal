@@ -205,8 +205,9 @@ defineExpose({
             <ComposerFiles :files="files" @remove-file="removeFile" />
         </template>
         <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5" :class="{ 'gap-y-2': isExpanded }">
-            <span class="col-start-1 flex" :class="{ 'row-start-2': isExpanded }">
                 <IconButton
+                    class="col-start-1"
+                    :class="{ 'row-start-2': isExpanded }"
                     icon="attach"
                     size="lg"
                     :icon-size="ATTACH_ICON_SIZE"
@@ -214,7 +215,6 @@ defineExpose({
                     data-chat-attach
                     @click.stop="pickFiles"
                 />
-            </span>
             <Input ref="picker" file multiple class="hidden" data-chat-file-picker @files="addPicked" />
             <Textarea
                 ref="field"
@@ -232,8 +232,9 @@ defineExpose({
                 @keydown.escape="pressEscape"
             />
             <template v-if="isActionShown">
-                <span class="col-start-3 flex" :class="{ 'row-start-2': isExpanded }">
                     <IconButton
+                        class="col-start-3"
+                        :class="{ 'row-start-2': isExpanded }"
                         :icon="isStop ? 'stop-filled' : 'enter'"
                         size="lg"
                         :label="buttonLabel"
@@ -242,7 +243,6 @@ defineExpose({
                         :data-chat-action="action"
                         @click.stop="act"
                     />
-                </span>
             </template>
         </div>
     </form>

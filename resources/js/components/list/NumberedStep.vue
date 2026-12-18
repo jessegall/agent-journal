@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import TitledLine from "@components/text/TitledLine.vue";
+
 /**
  * One step in the order it happens: its number, its line and what it holds below, such as a button or a field.
  */
@@ -18,12 +20,7 @@ defineProps<{
             {{ number }}
         </span>
         <div class="flex min-w-0 flex-1 flex-col gap-2">
-            <div class="flex flex-col gap-0.5">
-                <span class="text-text">{{ title }}</span>
-                <template v-if="line">
-                    <span class="text-small text-text-3">{{ line }}</span>
-                </template>
-            </div>
+            <TitledLine :title="title" :line="line" class="text-text" />
             <slot />
         </div>
     </li>

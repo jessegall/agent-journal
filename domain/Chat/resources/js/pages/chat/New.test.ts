@@ -13,8 +13,6 @@ const opened: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     router: {
-        post: (url: string, data: Record<string, unknown>) => visits.push({ url, data }),
-        delete: (url: string) => deletes.push(url),
         visit: (url: string) => opened.push(url),
     },
     useForm: (data: Record<string, unknown>) => {
@@ -23,8 +21,14 @@ vi.mock("@inertiajs/vue3", () => ({
             errors: {},
             processing: false,
             transform: (change: (values: Record<string, unknown>) => Record<string, unknown>) => ({
-                post: () => posts.push(change({ ...form })),
+                post: (url: string) => {
+                    const sent = change({ ...form });
+
+                    visits.push({ url, data: sent });
+                    posts.push(sent);
+                },
             }),
+            delete: (url: string) => deletes.push(url),
         });
 
         forms.push(form);

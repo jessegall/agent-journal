@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconText from "@components/text/IconText.vue";
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
@@ -75,10 +76,12 @@ const isWaiting = computed(() => props.turn.entry.delivery.state === "waiting");
                     @react="emit('react', turn.entry, $event)"
                 />
                 <template v-if="isWaiting">
-                    <span class="inline-flex items-center gap-1.25 text-badge text-text-3" data-chat-waiting>
-                        <Icon name="clock" :size="12" />
-                        {{ turn.entry.delivery.label }}
-                    </span>
+                    <IconText
+                        icon="clock"
+                        :text="turn.entry.delivery.label"
+                        class="text-badge text-text-3"
+                        data-chat-waiting
+                    />
                 </template>
             </div>
         </template>

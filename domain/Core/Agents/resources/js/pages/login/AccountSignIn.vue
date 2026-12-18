@@ -2,6 +2,7 @@
 import WaitingState from "@components/feedback/WaitingState.vue";
 import { watch } from "vue";
 import { useAppearance } from "@shared/useAppearance";
+import { replaceWithOtherSite } from "@/framework/otherSite";
 import OutcomeNotice from "../../components/feedback/OutcomeNotice.vue";
 import type { AccountSignInPage } from "@generated/types/agents";
 
@@ -25,7 +26,7 @@ useAppearance();
 // ----------[ Methods ]----------
 
 function openSignInPage(address: string | null | undefined): void {
-    if (address) window.location.replace(address);
+    if (address) replaceWithOtherSite(address);
 }
 </script>
 

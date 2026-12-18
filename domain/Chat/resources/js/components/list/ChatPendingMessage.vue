@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ChatBubble from "./ChatBubble.vue";
+import ChatBubble from "../display/ChatBubble.vue";
 
 /**
  * Your message on its way, drawn as your own message rising into place, until the chat holds it and draws it in its place.

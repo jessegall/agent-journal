@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { usePoll } from "@inertiajs/vue3";
 import NoteBox from "@components/feedback/NoteBox.vue";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import type { TabItem } from "@components/display/tabs";
 import { clockTime } from "@shared/format";
@@ -63,23 +62,21 @@ function firstTab(): string {
 
 <template>
     <section class="flex min-h-0 flex-1 flex-col" data-services>
-        <Tabs v-model="tab" :tabs="tabs" :label="services.labels.engineTab" variant="inline" :has-panels="false">
-            <template #end>
-                <span class="ml-auto self-center text-badge text-text-3 tabular-nums">{{ reportedText }}</span>
-            </template>
-        </Tabs>
         <template v-if="services.staleNotice">
-            <div class="px-8 pt-3">
+            <div class="px-8 py-3">
                 <NoteBox role="status">{{ services.staleNotice }}</NoteBox>
             </div>
         </template>
-        <SwitchCase :value="tab">
+        <Tabs v-model="tab" :tabs="tabs" :label="services.labels.engineTab" fill>
+            <template #end>
+                <span class="ml-auto self-center text-badge text-text-3 tabular-nums">{{ reportedText }}</span>
+            </template>
             <template #engine>
                 <ServicesEngineList :items="services.engine" :labels="services.labels" :chosen="chosenName" />
             </template>
             <template #agents>
                 <ServicesAgentList :items="services.agents" :labels="services.labels" :chosen="chosenName" />
             </template>
-        </SwitchCase>
+        </Tabs>
     </section>
 </template>

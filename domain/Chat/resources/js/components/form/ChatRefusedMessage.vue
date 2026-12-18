@@ -2,7 +2,7 @@
 import GhostButton from "@components/button/GhostButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import { translate } from "@shared/translate";
-import ChatBubble from "../list/ChatBubble.vue";
+import ChatBubble from "../display/ChatBubble.vue";
 
 /**
  * Your message that was not sent, in its place in the chat: faded, with why it was not sent, Try again, Edit to put it
