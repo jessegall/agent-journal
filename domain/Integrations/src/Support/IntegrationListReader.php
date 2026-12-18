@@ -20,7 +20,7 @@ final readonly class IntegrationListReader
 {
     public function __construct(
         private IntegrationRegistry $services,
-        private IntegrationCredentials $credentials,
+        private IntegrationSecretReader $credentials,
         private IntegrationClient $client,
     ) {}
 

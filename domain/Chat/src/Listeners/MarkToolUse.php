@@ -12,7 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
-use App\Http\Pages\ActionDefinition;
+use App\Http\Actions\ActionDefinition;
 use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;

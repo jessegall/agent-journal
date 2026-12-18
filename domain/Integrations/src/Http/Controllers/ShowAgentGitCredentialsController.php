@@ -14,7 +14,7 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Http\Requests\GitCredentialRequest;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\IntegrationCredentials;
+use Domain\Integrations\Support\IntegrationSecretReader;
 use Illuminate\Http\Response;
 
 /**
@@ -34,7 +34,7 @@ final readonly class ShowAgentGitCredentialsController
     private const string HOST = 'github.com';
 
     public function __construct(
-        private IntegrationCredentials $credentials,
+        private IntegrationSecretReader $credentials,
         private IntegrationRegistry $services,
         private ActorResolver $actors,
         private InboxesApi $inboxes,

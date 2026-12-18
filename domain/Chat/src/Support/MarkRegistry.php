@@ -7,7 +7,7 @@ namespace Domain\Chat\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Pages\ActionDefinition;
+use App\Http\Actions\ActionDefinition;
 use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;

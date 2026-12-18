@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Layouts;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Reflection\Reflector;
 use App\Http\Data\WayData;
 use App\Http\Layouts\Contracts\LandingWay;
 use App\Http\Layouts\Contracts\LandingWayProvider;
@@ -38,7 +39,7 @@ final readonly class LandingWayReader
              */
             $way = $this->container->make($class);
 
-            if (is_a($page, $way->page())) {
+            if (Reflector::matchesType($page::class, $way->page())) {
                 $ways[] = $way->way();
             }
         }

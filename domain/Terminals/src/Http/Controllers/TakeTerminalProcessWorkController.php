@@ -26,6 +26,6 @@ final readonly class TakeTerminalProcessWorkController
             return new Response(status: Response::HTTP_NO_CONTENT);
         }
 
-        return new JsonResponse($work->toArray());
+        return new JsonResponse($work);
     }
 }

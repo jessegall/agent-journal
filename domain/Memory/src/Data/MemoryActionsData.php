@@ -8,13 +8,13 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
-use App\Http\Pages\Readers\RecordAddressReader;
+use App\Http\Support\RecordAddressReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Models\Memory;
 use Illuminate\Container\Container;
-use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * A memory's actions in its list item's menu and on its reader, built from the model.

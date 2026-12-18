@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Reflection\Reflector;
 use Closure;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -26,7 +27,7 @@ final readonly class DisplayDelivery
      */
     public function attempt(string $class, Closure $deliver): void
     {
-        if (! is_a($class, DisplayOnly::class, true)) {
+        if (! Reflector::matchesType($class, DisplayOnly::class)) {
             $deliver();
 
             return;

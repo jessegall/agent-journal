@@ -7,7 +7,7 @@ namespace Domain\Integrations\Http\Resolvers;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Http\Requests\SetupRepositoryRequest;
 use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationCredentials;
+use Domain\Integrations\Support\IntegrationSecretReader;
 
 /**
  * The preview of the repository the setup's picker chose, read from GitHub with the setup's account.
@@ -17,7 +17,7 @@ final readonly class RepositoryPreviewResolver
     public function __construct(
         private SetupRepositoryRequest $request,
         private SetupGithubAccountResolver $setup,
-        private IntegrationCredentials $credentials,
+        private IntegrationSecretReader $credentials,
         private GithubClient $github,
     ) {}
 

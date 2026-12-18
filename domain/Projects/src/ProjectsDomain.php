@@ -23,13 +23,13 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
+use App\Http\Actions\ActionDefinition;
+use App\Http\Actions\Contracts\ActionMarkProvider;
+use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
-use App\Http\Pages\ActionDefinition;
-use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
-use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -52,7 +52,6 @@ use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectTransfer\CreateProjectTransferCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
-use Domain\Projects\Commands\CreateSubagentCheckout\CreateSubagentCheckoutCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
@@ -72,6 +71,7 @@ use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverComman
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
+use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -177,7 +177,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
         return [
             EndNativeCheckoutCommand::class,
             ShareNativeCheckoutCommand::class,
-            CreateSubagentCheckoutCommand::class,
+            StartSubagentCheckoutCommand::class,
             RefuseProjectDockerCommand::class,
             ChangeProjectDockerCommand::class,
             GrantProjectDockerCommand::class,

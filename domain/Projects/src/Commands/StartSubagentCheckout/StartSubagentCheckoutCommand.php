@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Commands\CreateSubagentCheckout;
+namespace Domain\Projects\Commands\StartSubagentCheckout;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
@@ -10,7 +10,7 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\ProjectCommand;
-use Domain\Projects\Data\CreateSubagentCheckoutData;
+use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 
 /**
@@ -19,7 +19,7 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
  *
  * @extends ProjectCommand<ProjectCheckoutResource>
  */
-final readonly class CreateSubagentCheckoutCommand extends ProjectCommand implements InternalCommand
+final readonly class StartSubagentCheckoutCommand extends ProjectCommand implements InternalCommand
 {
     public function __construct(
         #[Target(DriverRun::class)]
@@ -28,6 +28,6 @@ final readonly class CreateSubagentCheckoutCommand extends ProjectCommand implem
         public string $childActorId,
         #[Target(Inbox::class)]
         public string $inboxId,
-        public CreateSubagentCheckoutData $data,
+        public StartSubagentCheckoutData $data,
     ) {}
 }

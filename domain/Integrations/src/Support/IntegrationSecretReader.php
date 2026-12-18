@@ -13,7 +13,7 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
  * Opens an account's sealed token, refusing with what a person can do: connect again when the token cannot be read,
  * try again when the store cannot be reached.
  */
-final readonly class IntegrationCredentials
+final readonly class IntegrationSecretReader
 {
     public function __construct(private SecretStorage $secrets) {}
 

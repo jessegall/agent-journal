@@ -7,7 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
-use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Actions\Dto\MarkPreview;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Enums\ChatMarkType;
 use Spatie\LaravelData\Attributes\Validation\Max;

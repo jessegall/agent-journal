@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Commands\CreateSubagentCheckout;
+namespace Domain\Projects\Commands\StartSubagentCheckout;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
@@ -14,7 +14,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Data\CreateProjectCheckoutData;
-use Domain\Projects\Data\CreateSubagentCheckoutData;
+use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Dto\CheckoutPlacement;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\DispatchMode;
@@ -26,8 +26,8 @@ use Domain\Projects\Support\FolderSourceResolver;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 
-#[Handles(CreateSubagentCheckoutCommand::class)]
-final readonly class CreateSubagentCheckoutHandler extends CommandHandler
+#[Handles(StartSubagentCheckoutCommand::class)]
+final readonly class StartSubagentCheckoutHandler extends CommandHandler
 {
     public function __construct(
         private VolumeDiskReader $disk,
@@ -43,19 +43,19 @@ final readonly class CreateSubagentCheckoutHandler extends CommandHandler
      * commit the parent stands on, linked to its assignment and prepared by its job after the commit. A run that mounted
      * no checkout, or one that is no longer there, is refused.
      *
-     * @param  CreateSubagentCheckoutCommand  $command
+     * @param  StartSubagentCheckoutCommand  $command
      * @param  DriverRun  $run
      * @param  Actor  $childActor
      * @param  InboxResource  $inbox
-     * @param  CreateSubagentCheckoutData  $data
+     * @param  StartSubagentCheckoutData  $data
      * @return Generator<mixed, PrepareProjectCheckout, mixed, ProjectCheckout>
      */
     public function handle(
-        CreateSubagentCheckoutCommand $command,
+        StartSubagentCheckoutCommand $command,
         DriverRun $run,
         Actor $childActor,
         InboxResource $inbox,
-        CreateSubagentCheckoutData $data,
+        StartSubagentCheckoutData $data,
     ): Generator {
         $owner = ProjectCheckout::query()
             ->forRun($run)

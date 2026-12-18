@@ -94,7 +94,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $command = strtoupper($inbox->id);
         $words = "![reply:inbox={$command},message={$question->number}] Yes";
 
-        $this->asActor($agent, fn () => $inboxes->createTurnReply($inbox->id, $origin, $words));
+        $this->asActor($agent, fn () => $inboxes->writeTurnReply($inbox->id, $origin, $words));
 
         $told = __('agents.states.root.reply_dropped', ['number' => $question->number]);
 

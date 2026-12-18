@@ -7,6 +7,7 @@ namespace App\Mcp;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
+use App\Engine\Reflection\Reflector;
 use App\Mcp\Contracts\SensitiveTool;
 
 /**
@@ -36,6 +37,6 @@ final readonly class SensitiveToolReader
      */
     private static function isSensitiveClass(string $class): bool
     {
-        return is_a($class, SensitiveTool::class, true);
+        return Reflector::matchesType($class, SensitiveTool::class);
     }
 }

@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Reflection\Reflector;
 use App\Http\Screens\ChildScreenRegistry;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
@@ -74,7 +75,7 @@ final readonly class RecordPanelRegistry
         $pages = [];
 
         foreach ($this->screens->childrenOf(ChatPanelPageLayout::class) as $page) {
-            if (is_subclass_of($page, ChatRecordsPanelPageLayout::class)) {
+            if (Reflector::isStrictSubtype($page, ChatRecordsPanelPageLayout::class)) {
                 $pages[] = $page;
             }
         }

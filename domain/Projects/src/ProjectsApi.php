@@ -12,17 +12,17 @@ use App\Engine\Options\Some;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
-use Domain\Projects\Commands\CreateSubagentCheckout\CreateSubagentCheckoutCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
+use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Data\CreateSubagentCheckoutData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\LinkProjectFolderData;
+use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ImportDestination;
@@ -301,15 +301,15 @@ final readonly class ProjectsApi implements DomainApi
     /**
      * Gives a subagent its folder from the checkout its parent's run mounted: a share to read, or a copy of its own.
      */
-    public function createSubagentCheckout(
+    public function startSubagentCheckout(
         string $runId,
         string $childActorId,
         string $inboxId,
         DispatchMode $mode,
     ): ProjectCheckoutResource {
-        $data = CreateSubagentCheckoutData::from(['mode' => $mode]);
+        $data = StartSubagentCheckoutData::from(['mode' => $mode]);
 
-        return $this->commands->dispatch(new CreateSubagentCheckoutCommand($runId, $childActorId, $inboxId, $data));
+        return $this->commands->dispatch(new StartSubagentCheckoutCommand($runId, $childActorId, $inboxId, $data));
     }
 
     /**

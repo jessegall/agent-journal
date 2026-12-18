@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Inboxes\Commands\CreateTurnReply;
+namespace Domain\Core\Inboxes\Commands\WriteTurnReply;
 
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -25,7 +25,7 @@ use Domain\Core\Inboxes\Resources\MessageResource;
  *
  * @extends MessageCommand<Option<MessageResource>>
  */
-final readonly class CreateTurnReplyCommand extends MessageCommand implements AuthenticatedCommand, InternalCommand
+final readonly class WriteTurnReplyCommand extends MessageCommand implements AuthenticatedCommand, InternalCommand
 {
     use HasAuthenticatedActor;
 

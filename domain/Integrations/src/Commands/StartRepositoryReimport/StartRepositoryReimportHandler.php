@@ -11,7 +11,7 @@ use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationCredentials;
+use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Projects\ProjectsApi;
 use Generator;
 
@@ -20,7 +20,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
 {
     public function __construct(
         private GithubClient $github,
-        private IntegrationCredentials $credentials,
+        private IntegrationSecretReader $credentials,
         private ProjectsApi $projects,
     ) {}
 

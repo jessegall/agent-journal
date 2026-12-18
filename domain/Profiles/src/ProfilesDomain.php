@@ -19,9 +19,9 @@ use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Events\UserCreated;
-use App\Http\Pages\ActionDefinition;
-use App\Http\Pages\Contracts\ActionMarkProvider;
-use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Actions\ActionDefinition;
+use App\Http\Actions\Contracts\ActionMarkProvider;
+use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
@@ -64,7 +64,7 @@ use Domain\Profiles\Scripting\ProfileScriptBinding;
 use Domain\Profiles\States\CheckChangesState;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Support\ProfileDockerAccess;
-use Domain\Profiles\Support\ProfileToolkitChoices;
+use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Toolkits\Contracts\ToolkitChoiceSourceProvider;
 use Domain\Toolkits\Contracts\ToolkitsTabProvider;
 use Domain\Toolkits\ToolkitsDomain;
@@ -276,7 +276,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     public function toolkitChoiceSources(): array
     {
         return [
-            ProfileToolkitChoices::class,
+            ProfileToolkitChoiceSource::class,
         ];
     }
 

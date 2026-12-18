@@ -11,7 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
-use App\Http\Pages\Setups\SingleWayRedirection;
+use App\Http\Support\SingleWayRedirection;
 
 #[EngineTest(SingleWayRedirection::class)]
 final class SingleWayRedirectionTest extends EngineTestCase

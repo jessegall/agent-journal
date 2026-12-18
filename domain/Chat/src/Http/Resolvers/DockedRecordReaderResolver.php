@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Pages\Readers\ReadableRecordReader;
+use App\Http\Support\ReadableRecordReader;
 use Domain\Chat\Http\Requests\ChatDockItemRequest;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

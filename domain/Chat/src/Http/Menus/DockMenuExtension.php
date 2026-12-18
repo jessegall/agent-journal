@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
@@ -21,8 +22,8 @@ use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\Http\DockForm;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
-use Override;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Override;
 
 /**
  * Adds Dock in chat to the menu of a dock target that has a card, offering the viewer's chats.
@@ -85,7 +86,7 @@ final readonly class DockMenuExtension implements MenuExtension
      */
     private static function isTargetClass(string $class): bool
     {
-        return is_a($class, DockTarget::class, true);
+        return Reflector::matchesType($class, DockTarget::class);
     }
 
     /**

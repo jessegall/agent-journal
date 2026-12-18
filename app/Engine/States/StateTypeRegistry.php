@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorType;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
@@ -39,7 +40,10 @@ final class StateTypeRegistry
      */
     private array $declarations = [];
 
-    public function __construct(private readonly DomainRegistry $domains) {}
+    public function __construct(
+        private readonly DomainRegistry $domains,
+        private readonly ReflectorFactory $reflectors,
+    ) {}
 
     /**
      * The state class stored under the name.
@@ -60,7 +64,7 @@ final class StateTypeRegistry
      */
     public function declarationOf(string $class): State
     {
-        return $this->declarations[$class] ??= Reflector::of($class)->attribute(State::class);
+        return $this->declarations[$class] ??= $this->reflectors->make($class)->attribute(State::class);
     }
 
     /**

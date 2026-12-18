@@ -6,6 +6,7 @@ namespace Domain\Comments\Http\Menus;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Reflection\Reflector;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
@@ -75,7 +76,7 @@ final readonly class CommentMenuExtension implements MenuExtension
      */
     private static function isLeadingClass(string $class): bool
     {
-        return is_a($class, LeadingCommentTarget::class, true);
+        return Reflector::matchesType($class, LeadingCommentTarget::class);
     }
 
     /**
@@ -83,6 +84,6 @@ final readonly class CommentMenuExtension implements MenuExtension
      */
     private static function isTargetClass(string $class): bool
     {
-        return is_a($class, CommentTarget::class, true);
+        return Reflector::matchesType($class, CommentTarget::class);
     }
 }

@@ -12,7 +12,7 @@ use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationCredentials;
+use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\StorageOperationResource;
 use Generator;
@@ -22,7 +22,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
 {
     public function __construct(
         private GithubClient $github,
-        private IntegrationCredentials $credentials,
+        private IntegrationSecretReader $credentials,
         private ProjectsApi $projects,
     ) {}
 

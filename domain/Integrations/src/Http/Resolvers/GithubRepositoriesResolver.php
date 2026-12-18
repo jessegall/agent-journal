@@ -10,7 +10,7 @@ use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
 use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationCredentials;
+use Domain\Integrations\Support\IntegrationSecretReader;
 use Override;
 
 /**
@@ -28,7 +28,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
     public function __construct(
         private GithubRepositoriesRequest $request,
         private SetupGithubAccountResolver $setup,
-        private IntegrationCredentials $credentials,
+        private IntegrationSecretReader $credentials,
         private GithubClient $github,
     ) {}
 

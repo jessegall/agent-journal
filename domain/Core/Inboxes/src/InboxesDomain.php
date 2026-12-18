@@ -11,9 +11,9 @@ use App\Engine\Scripting\Contracts\ScriptCommandProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Pages\ActionDefinition;
-use App\Http\Pages\Contracts\ActionMarkProvider;
-use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Actions\ActionDefinition;
+use App\Http\Actions\Contracts\ActionMarkProvider;
+use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
@@ -21,7 +21,6 @@ use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
-use Domain\Core\Inboxes\Commands\CreateTurnReply\CreateTurnReplyCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
@@ -39,6 +38,7 @@ use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
+use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
 use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
@@ -110,7 +110,7 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
             MoveInboxMemberCommand::class,
             RemoveInboxMemberCommand::class,
             CreateMessageCommand::class,
-            CreateTurnReplyCommand::class,
+            WriteTurnReplyCommand::class,
             ReadInboxCommand::class,
             ReadMessageCommand::class,
             ReadMessagesCommand::class,

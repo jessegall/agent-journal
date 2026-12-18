@@ -18,7 +18,7 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Resources\ProfileResource;
-use Domain\Profiles\Support\ProfileToolkitChoices;
+use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Profiles\Tests\Support\SavesToolkitChoices;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
@@ -36,8 +36,8 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
 
-#[Tests(ProfileToolkitChoices::class)]
-final class ProfileToolkitChoicesTest extends EngineTestCase
+#[Tests(ProfileToolkitChoiceSource::class)]
+final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 {
     use SavesToolkitChoices;
     use SeedsProfiles;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages;
+namespace App\Http\Actions;
 
-use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\JournalTool;
 

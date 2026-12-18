@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Inboxes\Commands\CreateTurnReply;
+namespace Domain\Core\Inboxes\Commands\WriteTurnReply;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
@@ -17,8 +17,8 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Replies\TaggedReply;
 
-#[Handles(CreateTurnReplyCommand::class)]
-final readonly class CreateTurnReplyHandler extends CommandHandler
+#[Handles(WriteTurnReplyCommand::class)]
+final readonly class WriteTurnReplyHandler extends CommandHandler
 {
     public function __construct(private TaggedReply $taggedReply) {}
 
@@ -27,7 +27,7 @@ final readonly class CreateTurnReplyHandler extends CommandHandler
      * to the message each command names; gives the turn's reply, or the first answer when the words open with a command,
      * and none when the reply must answer a question and the turn was shown none.
      *
-     * @param  CreateTurnReplyCommand  $command
+     * @param  WriteTurnReplyCommand  $command
      * @param  Inbox  $inbox
      * @param  DriverRun  $run
      * @param  Actor  $actor
@@ -35,7 +35,7 @@ final readonly class CreateTurnReplyHandler extends CommandHandler
      * @return Option<Message>
      */
     public function handle(
-        CreateTurnReplyCommand $command,
+        WriteTurnReplyCommand $command,
         Inbox $inbox,
         DriverRun $run,
         Actor $actor,

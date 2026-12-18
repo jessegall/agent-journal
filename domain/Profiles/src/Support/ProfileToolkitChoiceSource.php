@@ -15,7 +15,7 @@ use Override;
 /**
  * The toolkits the profiles have chosen for their agents.
  */
-final readonly class ProfileToolkitChoices implements ToolkitChoiceSource
+final readonly class ProfileToolkitChoiceSource implements ToolkitChoiceSource
 {
     public function __construct(private ProfileImageReader $images) {}
 

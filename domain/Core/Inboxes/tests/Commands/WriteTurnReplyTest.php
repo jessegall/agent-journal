@@ -17,8 +17,8 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
-use Domain\Core\Inboxes\Commands\CreateTurnReply\CreateTurnReplyCommand;
 use Domain\Core\Inboxes\Commands\PresentMessages\PresentMessagesCommand;
+use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
@@ -29,8 +29,8 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-#[CommandTest(CreateTurnReplyCommand::class)]
-final class CreateTurnReplyTest extends EngineTestCase
+#[CommandTest(WriteTurnReplyCommand::class)]
+final class WriteTurnReplyTest extends EngineTestCase
 {
     use SeedsInbox;
 
@@ -218,7 +218,7 @@ final class CreateTurnReplyTest extends EngineTestCase
      */
     private function finish(InboxResource $inbox, Actor $agent, bool $answersOnly): Option
     {
-        $command = new CreateTurnReplyCommand(
+        $command = new WriteTurnReplyCommand(
             $inbox->id,
             $this->runOf($inbox, $agent)->id,
             CreateMessageData::from(['body' => 'Done']),
@@ -250,7 +250,7 @@ final class CreateTurnReplyTest extends EngineTestCase
      */
     private function finishWith(InboxResource $inbox, Actor $agent, string $words): Option
     {
-        $command = new CreateTurnReplyCommand(
+        $command = new WriteTurnReplyCommand(
             $inbox->id,
             $this->runOf($inbox, $agent)->id,
             CreateMessageData::from(['body' => $words]),
@@ -293,7 +293,7 @@ final class CreateTurnReplyTest extends EngineTestCase
      */
     private function closeWith(InboxResource $inbox, Actor $agent, DriverRun $run, string $hookId): Option
     {
-        $command = new CreateTurnReplyCommand(
+        $command = new WriteTurnReplyCommand(
             $inbox->id,
             $run->id,
             CreateMessageData::from(['body' => 'Done']),

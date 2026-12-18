@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Reflection\Reflector;
 use App\Engine\States\Exceptions\StateRefused;
 use Illuminate\Contracts\Container\Container;
 
@@ -60,16 +61,17 @@ final readonly class StateBuilder
             $name = $property->name();
 
             $value = $values[$name] ?? null;
+            $text = Option::fromText($value);
 
             if (self::holdsOption($property)) {
-                $property->writeTo($state, Option::fromText($value));
+                $property->writeTo($state, $text);
 
                 continue;
             }
 
             $isRequired = ! $property->hasDefault();
 
-            if ($isRequired && ($value === null || (Option::fromText($value)->isEmpty() && $property->isPublicString()))) {
+            if ($isRequired && ($value === null || ($text->isEmpty() && $property->isPublicString()))) {
                 throw StateRefused::missingValue($class, $name);
             }
 
@@ -139,7 +141,7 @@ final readonly class StateBuilder
      */
     private static function isOptionType(string $type): bool
     {
-        return is_a($type, Option::class, true);
+        return Reflector::matchesType($type, Option::class);
     }
 
     /**

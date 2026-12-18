@@ -6,7 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayOnly;
-use App\Http\Pages\ActionDefinition;
+use App\Http\Actions\ActionDefinition;
 use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;

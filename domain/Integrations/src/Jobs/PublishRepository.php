@@ -17,7 +17,7 @@ use Domain\Integrations\Dto\PushAttempt;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationCredentials;
+use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Integrations\Support\RepositoryCloner;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Bus\Queueable;
@@ -61,7 +61,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     public function handle(
         CommandBus $commands,
         GithubClient $github,
-        IntegrationCredentials $credentials,
+        IntegrationSecretReader $credentials,
         RepositoryCloner $git,
         ProjectsApi $projects,
     ): void {
@@ -96,7 +96,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     private function makeRepository(
         RepositoryPublication $publication,
         GithubClient $github,
-        IntegrationCredentials $credentials,
+        IntegrationSecretReader $credentials,
         ProjectsApi $projects,
         CommandBus $commands,
     ): void {

@@ -107,7 +107,7 @@ final readonly class InboxTurnRunner
         $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
         foreach ($reply as $reply) {
-            $this->inboxes->createTurnReply($inboxId, $reply->origin, $reply->text, repliesToMessageId: $newestId);
+            $this->inboxes->writeTurnReply($inboxId, $reply->origin, $reply->text, repliesToMessageId: $newestId);
         }
     }
 

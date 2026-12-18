@@ -18,7 +18,6 @@ use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
-use Domain\Core\Inboxes\Commands\CreateTurnReply\CreateTurnReplyCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
@@ -32,6 +31,7 @@ use Domain\Core\Inboxes\Commands\ToggleMessageReaction\ToggleMessageReactionComm
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
+use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
@@ -714,14 +714,14 @@ final readonly class InboxesApi implements DomainApi
      * @param  Option<string>  $repliesToMessageId
      * @return MessageResource
      */
-    public function createTurnReply(
+    public function writeTurnReply(
         string $inboxId,
         RunOrigin $origin,
         string $body,
         array $files = [],
         Option $repliesToMessageId = new None(),
     ): MessageResource {
-        $command = new CreateTurnReplyCommand(
+        $command = new WriteTurnReplyCommand(
             $inboxId,
             $origin->runId,
             CreateMessageData::from(['body' => $body, 'files' => $files]),
@@ -754,7 +754,7 @@ final readonly class InboxesApi implements DomainApi
         array $files = [],
         Option $closingHookId = new None(),
     ): Option {
-        $command = new CreateTurnReplyCommand(
+        $command = new WriteTurnReplyCommand(
             $inboxId,
             $origin->runId,
             CreateMessageData::from(['body' => $body, 'files' => $files]),

@@ -66,6 +66,7 @@ use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
+use Illuminate\Support\Collection;
 
 /**
  * Which handler runs which command, read from the #[Handles] of every handler the domains list.
@@ -254,12 +255,9 @@ final class HandlerRegistry
     private static function byName(array $commands): array
     {
         $named = [];
+        $offered = new Collection($commands)->reject(Reflector::isStrictSubtype(?, InternalCommand::class));
 
-        foreach ($commands as $command) {
-            if (is_subclass_of($command, InternalCommand::class)) {
-                continue;
-            }
-
+        foreach ($offered as $command) {
             $name = class_basename($command);
             $taken = $named[$name] ?? null;
 

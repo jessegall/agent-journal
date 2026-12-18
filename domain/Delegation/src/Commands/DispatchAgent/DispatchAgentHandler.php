@@ -91,7 +91,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $request->inputDigest,
         );
 
-        $checkout = $this->projects->createSubagentCheckout(
+        $checkout = $this->projects->startSubagentCheckout(
             $origin->runId,
             $childActorId,
             $conversation->inboxId,

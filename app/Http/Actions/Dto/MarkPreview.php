@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Dto;
+namespace App\Http\Actions\Dto;
 
 use App\Enums\Icon;
 

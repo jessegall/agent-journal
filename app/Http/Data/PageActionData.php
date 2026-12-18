@@ -7,13 +7,12 @@ namespace App\Http\Data;
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\RootModel;
-use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\PageActionMethod;
 use App\Http\Pages\Contracts\DownloadableRecord;
 use BackedEnum;
-use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -88,8 +87,8 @@ final class PageActionData extends JournalData
      */
     public static function downloadOf(string $label, RootModel&DownloadableRecord $record): self
     {
-        $type = Container::getInstance()->make(RecordTypeRegistry::class)->typeOf($record);
-        $href = route('records.download', ['type' => $type, 'id' => $record->getKey()]);
+        $reference = RecordReference::to($record::class, $record->getKey());
+        $href = route('records.download', ['type' => $reference->type, 'id' => $reference->id]);
 
         return self::download($label, $href);
     }

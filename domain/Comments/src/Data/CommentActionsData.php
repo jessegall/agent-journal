@@ -6,7 +6,7 @@ namespace Domain\Comments\Data;
 
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordActionsData;
-use App\Http\Pages\Readers\RecordAddressReader;
+use App\Http\Support\RecordAddressReader;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Http\CommentReplyForm;
 use Domain\Comments\Models\Comment;

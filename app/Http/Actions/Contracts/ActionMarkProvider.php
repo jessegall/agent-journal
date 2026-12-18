@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Contracts;
+namespace App\Http\Actions\Contracts;
 
-use App\Http\Pages\ActionDefinition;
+use App\Http\Actions\ActionDefinition;
 
 /**
  * A domain that says how a conversation shows what its tools are called to do: one default line, and the tools that show

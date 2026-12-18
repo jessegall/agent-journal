@@ -6,7 +6,7 @@ namespace Domain\Integrations\Http\Controllers;
 
 use Domain\Integrations\Http\Requests\CloneCredentialsRequest;
 use Domain\Integrations\Models\RepositoryPublication;
-use Domain\Integrations\Support\IntegrationCredentials;
+use Domain\Integrations\Support\IntegrationSecretReader;
 use Illuminate\Http\Response;
 
 /**
@@ -19,7 +19,7 @@ final readonly class ShowPushCredentialsController
      */
     private const string USERNAME = 'x-access-token';
 
-    public function __construct(private IntegrationCredentials $credentials) {}
+    public function __construct(private IntegrationSecretReader $credentials) {}
 
     /**
      * The login lines Git reads; not found for a token of no pushing publication or another repository.

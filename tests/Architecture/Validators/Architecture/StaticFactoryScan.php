@@ -40,9 +40,14 @@ final readonly class StaticFactoryScan extends CodeValidator
 
     /**
      * The Reflector's static answers that make no Reflector, so a class the container builds asks them of the
-     * Reflector itself: whether a name loads.
+     * Reflector itself: whether a name loads, what keeps it from loading and what it stands below.
      */
-    private const array NOT_FACTORIES = ['exists'];
+    private const array NOT_FACTORIES = [
+        'exists',
+        'isStrictSubtype',
+        'matchesType',
+        'missingTypeOf',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -52,7 +57,7 @@ final readonly class StaticFactoryScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'static-factories-5';
+        return 'static-factories-7';
     }
 
     /**

@@ -16,9 +16,9 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Projects\Commands\CreateSubagentCheckout\CreateSubagentCheckoutCommand;
+use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
-use Domain\Projects\Data\CreateSubagentCheckoutData;
+use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\DispatchMode;
@@ -32,8 +32,8 @@ use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\SeenDocker;
 
-#[CommandTest(CreateSubagentCheckoutCommand::class)]
-final class CreateSubagentCheckoutTest extends EngineTestCase
+#[CommandTest(StartSubagentCheckoutCommand::class)]
+final class StartSubagentCheckoutTest extends EngineTestCase
 {
     use SeedsNativeHosts;
 
@@ -200,8 +200,8 @@ final class CreateSubagentCheckoutTest extends EngineTestCase
      */
     private function createCheckout(string $runId, Actor $child, string $inboxId, DispatchMode $mode): void
     {
-        $data = CreateSubagentCheckoutData::from(['mode' => $mode]);
+        $data = StartSubagentCheckoutData::from(['mode' => $mode]);
 
-        $this->dispatch(new CreateSubagentCheckoutCommand($runId, $child->getKey(), $inboxId, $data));
+        $this->dispatch(new StartSubagentCheckoutCommand($runId, $child->getKey(), $inboxId, $data));
     }
 }

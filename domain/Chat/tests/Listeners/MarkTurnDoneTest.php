@@ -122,7 +122,7 @@ final class MarkTurnDoneTest extends EngineTestCase
 
         return $this->asActor(
             $this->agent,
-            fn () => $this->domain(InboxesApi::class)->createTurnReply($chatId, $origin, $body),
+            fn () => $this->domain(InboxesApi::class)->writeTurnReply($chatId, $origin, $body),
         )->id;
     }
 
