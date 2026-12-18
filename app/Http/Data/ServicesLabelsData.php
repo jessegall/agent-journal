@@ -12,8 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The words of the Services section: its tabs, the heads of its columns, its empty state and its log.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class ServicesLabelsData extends JournalData
 {
     use ServicesLabelsDataBuilder;

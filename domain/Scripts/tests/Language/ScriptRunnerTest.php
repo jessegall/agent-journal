@@ -173,7 +173,9 @@ final class ScriptRunnerTest extends EngineTestCase
                 ...new ScriptRunner()->run(
                     self::blocksOf($script, HookType::StopRequested),
                     $script->names,
-                    ['hook' => $hook],
+                    [
+                        'hook' => $hook,
+                    ],
                     ScriptDelivery::inReply(),
                     [],
                 ),
@@ -193,7 +195,11 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(
                 $handlers,
                 $script->names,
-                ['hook' => ['command' => 'git push --force']],
+                [
+                    'hook' => [
+                        'command' => 'git push --force',
+                    ],
+                ],
                 ScriptDelivery::inReply(),
                 [],
             ),
@@ -203,7 +209,11 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(
                 $handlers,
                 $script->names,
-                ['hook' => ['command' => 'git push']],
+                [
+                    'hook' => [
+                        'command' => 'git push',
+                    ],
+                ],
                 ScriptDelivery::inReply(),
                 [],
             ),
@@ -247,7 +257,9 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(
                 self::blocksOf($script, HookType::SessionStarted),
                 $script->names,
-                ['hook' => []],
+                [
+                    'hook' => [],
+                ],
                 ScriptDelivery::inReply(),
                 [],
             ),
@@ -307,7 +319,9 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(
                 self::blocksOf($script, HookType::ToolRequested),
                 $script->names,
-                ['hook' => []],
+                [
+                    'hook' => [],
+                ],
                 ScriptDelivery::inReply(),
                 [],
             ),
@@ -324,10 +338,13 @@ final class ScriptRunnerTest extends EngineTestCase
     private function runScript(HookType $hookType, array $hook): array
     {
         $script = ScriptParser::parse(self::SOURCE);
+
         $yields = new ScriptRunner()->run(
             self::blocksOf($script, $hookType),
             $script->names,
-            ['hook' => $hook],
+            [
+                'hook' => $hook,
+            ],
             ScriptDelivery::inReply(),
             [],
         );

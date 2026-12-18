@@ -250,12 +250,12 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
         $name = 'journal-image:'.substr($definition->key, 0, 16).'-'.strtolower((string) Str::ulid());
         $ownerHash = hash('sha256', $secret);
 
-        $reservation = $this->changeTo($definition, $machine, ImageOperation::Reserve, $deadline)
+        $reservationChange = $this->changeTo($definition, $machine, ImageOperation::Reserve, $deadline)
             ->ownerHash($ownerHash)
             ->tag($name)
             ->build();
 
-        $this->commands->dispatch(new RecordProgramImageCommand($reservation));
+        $this->commands->dispatch(new RecordProgramImageCommand($reservationChange));
 
         $prepare();
 
@@ -271,13 +271,13 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
             throw ProgramImageInterrupted::lockLost($definition->key);
         }
 
-        $publication = $this->changeTo($definition, $machine, ImageOperation::Publish, $deadline)
+        $publicationChange = $this->changeTo($definition, $machine, ImageOperation::Publish, $deadline)
             ->ownerHash($ownerHash)
             ->imageDigest($built->id)
             ->tag($name)
             ->build();
 
-        $this->commands->dispatch(new RecordProgramImageCommand($publication));
+        $this->commands->dispatch(new RecordProgramImageCommand($publicationChange));
 
         return $this->verifiedWinner($wanted)
             ->map($this->held($definition, ?))

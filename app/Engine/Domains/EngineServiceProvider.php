@@ -23,6 +23,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Events\AgentContainerStopped;
+use App\Engine\Http;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
@@ -35,6 +36,7 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Scripting\ScriptRegistry;
+use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
 use App\Engine\Sessions\DriverRunHookLog;
@@ -147,6 +149,10 @@ final class EngineServiceProvider extends ServiceProvider
 
         $this->app->bind(Settings\Contracts\InstallationId::class, Settings\InstallationId::class);
         $this->app->bind(Docker\Contracts\VolumeDiskReader::class, Docker\VolumeDiskReader::class);
+        $this->app->bind(Http\Contracts\DnsHostResolver::class, Http\DnsHostResolver::class);
+        $this->app->bind(Http\Contracts\InstallationAddress::class, Http\InstallationAddress::class);
+        $this->app->bind(Http\Contracts\PrivateHttpClient::class, Http\PrivateHttpClient::class);
+        $this->app->bind(Sessions\Contracts\ProgramImageResolver::class, Sessions\ProgramImageResolver::class);
     }
 
     /**

@@ -24,6 +24,7 @@ final class KeepSensitiveResponsesPrivate
             $response->setPrivate();
 
             $response->headers->addCacheControlDirective('no-store');
+
             $response->headers->set('Referrer-Policy', 'no-referrer');
         }
 

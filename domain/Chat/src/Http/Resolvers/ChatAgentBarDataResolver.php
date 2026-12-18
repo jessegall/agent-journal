@@ -115,7 +115,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             return RestingStatus::Starting;
         }
 
-        return $this->presence->isOnline($agent->actorId) ? RestingStatus::Idle : RestingStatus::Offline;
+        if ($this->presence->isOnline($agent->actorId)) {
+            return RestingStatus::Idle;
+        }
+
+        return RestingStatus::Offline;
     }
 
     /**

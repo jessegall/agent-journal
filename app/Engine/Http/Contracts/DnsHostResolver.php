@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Http\Contracts;
 
-use App\Engine\Http;
-use Illuminate\Container\Attributes\Bind;
-
 /**
  * Looks up the addresses a host name leads to.
  */
-#[Bind(Http\DnsHostResolver::class)]
 interface DnsHostResolver
 {
     /**

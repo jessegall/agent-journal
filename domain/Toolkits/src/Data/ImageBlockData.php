@@ -21,8 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A toolkit on an image: its commands, a note on what it holds or shares, and where its installing is.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class ImageBlockData extends JournalData
 {
     use ImageBlockDataBuilder;

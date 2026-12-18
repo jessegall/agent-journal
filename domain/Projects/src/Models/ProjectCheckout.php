@@ -143,10 +143,10 @@ final class ProjectCheckout extends RootModel
         $checkout->setProject($project);
         $checkout->setActor($actor);
 
-        $checkout->fillFromData($data);
-
         $checkout->setStorage($storage);
         $checkout->setSource($source);
+
+        $checkout->fillFromData($data);
 
         $checkout->source_generation = $source->generation;
         $checkout->operation_id = $operation->id;

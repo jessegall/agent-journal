@@ -15,8 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One container of the journal's own services on the Services page: its name, what it does, its state and health,
  * when it started, how often it restarted and the address of its log.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class EngineServiceItemData extends JournalData
 {
     use EngineServiceItemDataBuilder;

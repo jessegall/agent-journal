@@ -23,8 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The image of one profile as its page shows it: what it is, whether agents have it, the base with the toolkits on it,
  * the build while it runs and every Save.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class ImageData extends JournalData
 {
     use ImageDataBuilder;

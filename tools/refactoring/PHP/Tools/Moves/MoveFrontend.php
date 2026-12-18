@@ -307,9 +307,11 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         }
 
         $alias = self::aliasOf($target, $aliases);
+
         if ($alias === null) {
             return $relative;
         }
+
         return $alias.substr($target, strlen($aliases[$alias]));
     }
 

@@ -48,8 +48,12 @@ final readonly class ProfileMenuReader
     private function noProfileItemOf(StartSelection $selection): TerminalMenuItemData
     {
         $withoutProfile = $selection->with([
-            'tabChoices' => [...$selection->tabChoices, ProfileMenu::KEY => self::NO_PROFILE],
+            'tabChoices' => [
+                ...$selection->tabChoices,
+                ProfileMenu::KEY => self::NO_PROFILE,
+            ],
         ]);
+
         $address = $this->tabs->startAddressOf($withoutProfile);
         $start = new FetchMenu($address, MenuTarget::First);
 
@@ -91,7 +95,10 @@ final readonly class ProfileMenuReader
             'account' => $account,
             'model' => $profile->model,
             'effort' => $profile->effort,
-            'tabChoices' => [...$selection->tabChoices, ProfileMenu::KEY => $profile->id],
+            'tabChoices' => [
+                ...$selection->tabChoices,
+                ProfileMenu::KEY => $profile->id,
+            ],
         ]);
     }
 }

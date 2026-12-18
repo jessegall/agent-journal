@@ -13,8 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The status in the foot of a chat's message box: what the agent is doing now, or that it is idle, and which agent it is.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class ChatAgentBarData extends JournalData
 {
     use ChatAgentBarDataBuilder;

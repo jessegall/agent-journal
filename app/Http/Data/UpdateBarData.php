@@ -13,8 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The bar above the settings that says an update works, is done or failed, with the step it is in.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class UpdateBarData extends JournalData
 {
     use UpdateBarDataBuilder;
