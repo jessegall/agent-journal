@@ -24,7 +24,7 @@ final class DocumentRevisionPageTest extends EngineTestCase
         $actor = $this->actor();
         $documents = $this->domain(DocumentsApi::class);
 
-        $document = $documents->create(title: 'Plan', abstract: new Some('What we do next.'), body: self::FIRST_TEXT);
+        $document = $documents->create(title: 'Plan', abstract: new Some('What we do next.'), body: new Some(self::FIRST_TEXT));
 
         $documents->update($document->id, body: self::SECOND_TEXT);
 
@@ -52,7 +52,7 @@ final class DocumentRevisionPageTest extends EngineTestCase
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Plan',
             abstract: new Some('What we do next.'),
-            body: self::FIRST_TEXT,
+            body: new Some(self::FIRST_TEXT),
         );
 
         $this->withExceptionHandling()->get(route('documents.revision', ['document' => $document->id, 'revision' => 9]))

@@ -10,6 +10,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Messages\LinkedRecordWriter;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 
 #[Tests(LinkedRecordWriter::class)]
 final class LinkedRecordWriterTest extends EngineTestCase
@@ -18,12 +19,11 @@ final class LinkedRecordWriterTest extends EngineTestCase
     {
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor()]);
-        $model = $inboxes->findOrFail($inbox->id);
-        $source = RecordReference::of($model)->toText();
+        $source = RecordReference::to(Inbox::class, $inbox->id)->toText();
 
         $this->dispatch(new CreateLinkCommand($source, 'switched-off:01JAAAAAAAAAAAAAAAAAAAAAAA'));
 
-        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($model);
+        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($inbox);
 
         $this->assertTrue($line->isEmpty());
     }
@@ -33,13 +33,12 @@ final class LinkedRecordWriterTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor()]);
         $other = $inboxes->create(label: 'Private', members: [$this->newActor()]);
-        $model = $inboxes->findOrFail($inbox->id);
-        $source = RecordReference::of($model)->toText();
-        $target = RecordReference::of($inboxes->findOrFail($other->id))->toText();
+        $source = RecordReference::to(Inbox::class, $inbox->id)->toText();
+        $target = RecordReference::to(Inbox::class, $other->id)->toText();
 
         $this->dispatch(new CreateLinkCommand($source, $target));
 
-        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($model);
+        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($inbox);
 
         $this->assertStringContainsString($other->id, $line->get());
     }

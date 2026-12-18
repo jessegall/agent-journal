@@ -88,7 +88,7 @@ final class DocumentShowPageTest extends EngineTestCase
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Plan',
             abstract: new Some('What we do next.'),
-            body: implode("\n", ['Run this:', '', '    first();']),
+            body: new Some(implode("\n", ['Run this:', '', '    first();'])),
         );
 
         $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page

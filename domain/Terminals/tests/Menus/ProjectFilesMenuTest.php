@@ -9,7 +9,6 @@ use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use Domain\Projects\Dto\ProjectConnection;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\Actions\StartTransfer;
@@ -47,9 +46,7 @@ final class ProjectFilesMenuTest extends EngineTestCase
     {
         $this->actor();
 
-        $created = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
-
-        $project = Project::query()->findOrFail($created->id);
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
         $this->assertSame(__('projects.project_connection.no_copy'), ProjectFilesMenu::startLine($project));
     }

@@ -16,7 +16,7 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -117,7 +117,7 @@ final class TerminalChatStateTest extends EngineTestCase
 
     /**
      * @param  TerminalChat  $chat
-     * @return list<Message>
+     * @return list<MessageResource>
      */
     private function messagesOf(TerminalChat $chat): array
     {

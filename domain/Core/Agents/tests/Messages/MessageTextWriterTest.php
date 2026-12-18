@@ -14,7 +14,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Upload;
+use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -37,7 +37,7 @@ final class MessageTextWriterTest extends EngineTestCase
 
         $heading = __('agents.messages.text.attachment_of.tool_heading', [
             'upload' => $upload->name,
-            'inbox' => strtoupper($upload->inbox_id),
+            'inbox' => strtoupper($upload->inboxId),
             'id' => strtoupper($upload->id),
         ]);
 
@@ -48,7 +48,7 @@ final class MessageTextWriterTest extends EngineTestCase
      * The text an agent on the driver reads of a message sent to it with a file, and that file.
      *
      * @param  class-string  $driver
-     * @return array{string, Upload}
+     * @return array{string, UploadResource}
      */
     private function textOfMessageWithFile(string $driver): array
     {

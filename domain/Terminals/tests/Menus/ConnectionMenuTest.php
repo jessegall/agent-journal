@@ -12,7 +12,6 @@ use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ConnectionMenu;
@@ -55,9 +54,7 @@ final class ConnectionMenuTest extends EngineTestCase
     {
         $this->actor();
 
-        $created = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
-
-        $project = Project::query()->findOrFail($created->id);
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
         $this->assertSame($project->name, ConnectionMenu::startLine($project));
     }

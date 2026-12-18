@@ -9,7 +9,6 @@ use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ProfileMenu;
@@ -39,9 +38,7 @@ final class ProfileMenuTest extends EngineTestCase
     {
         $this->actor();
 
-        $created = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
-
-        $project = Project::query()->findOrFail($created->id);
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
         $this->assertSame(__('terminals.menus.profile.none'), ProfileMenu::startLine($project));
     }

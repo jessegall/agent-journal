@@ -130,6 +130,6 @@ final class CopyToolkitEntryTest extends EngineTestCase
             return;
         }
 
-        $this->fail("Copying {$entry->key} as {$data->key} was not refused.");
+        $this->fail("Copying {$entry->key} as {$data->name} was not refused.");
     }
 }

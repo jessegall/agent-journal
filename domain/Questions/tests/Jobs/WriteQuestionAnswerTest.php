@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\QuestionsApi;
 
@@ -30,7 +30,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
         $messages = $this->messagesIn($chat->id);
 
         $this->assertCount(1, $messages);
-        $this->assertSame($actor->getKey(), $messages[0]->actor_id);
+        $this->assertSame($actor->getKey(), $messages[0]->actorId);
         $this->assertSame($body, $messages[0]->body);
     }
 
@@ -90,7 +90,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
      * The messages written in the chat.
      *
      * @param  string  $chatId
-     * @return list<Message>
+     * @return list<MessageResource>
      */
     private function messagesIn(string $chatId): array
     {

@@ -213,12 +213,8 @@ final class SaveToolkitSelectionTest extends EngineTestCase
             'restoreVersion' => $restoreVersion,
         ];
 
-        $chosen = array_map(EntryReferenceData::ofPin(...), $pins);
-        $review = $this->app->make(SelectionReviewer::class)->review(
-            $this->worker,
-            SaveToolkitSelectionData::from($fields),
-            $chosen,
-        );
+        $data = SaveToolkitSelectionData::from($fields);
+        $review = $this->app->make(SelectionReviewer::class)->review($this->worker, $data);
 
         return SaveToolkitSelectionData::from([...$fields, 'preview' => $review->fingerprint]);
     }

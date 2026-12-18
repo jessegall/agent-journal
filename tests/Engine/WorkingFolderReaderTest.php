@@ -139,7 +139,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
      */
     private function generationOf(ProjectCheckout $checkout): string
     {
-        $project = $this->domain(ProjectsApi::class)->findOrFail($checkout->project_id);
+        $project = Project::query()->findOrFail($checkout->project_id);
 
         return $project->getStorage($checkout->storage_id)->generation;
     }

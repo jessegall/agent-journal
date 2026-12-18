@@ -25,7 +25,6 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Contracts;
 use Illuminate\Support\Facades\Queue;
-use RuntimeException;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 
@@ -139,7 +138,7 @@ final class RunAccountLoginTest extends EngineTestCase
 
         $login = $this->startedLogin(new CodexAccountProvider());
 
-        new RunAccountLogin($login->id)->failed(new RuntimeException('Job timed out'));
+        new RunAccountLogin($login->id)->failed();
 
         $login->refresh();
 

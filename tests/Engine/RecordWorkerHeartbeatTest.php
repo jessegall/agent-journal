@@ -7,6 +7,7 @@ namespace Tests\Engine;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
