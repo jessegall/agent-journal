@@ -8,7 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * A shop that makes lamps, and sells with an Option before a price it cannot move, as it is not final.
+ * A shop that makes lamps; a shop can be extended, so an Option before a price stays where it is.
  */
 class Shop
 {
@@ -23,6 +23,11 @@ class Shop
     }
 
     public function sell(Option $wrapping, int $price): int
+    {
+        return $price;
+    }
+
+    public function wrap(int $price, Option $paper = new None()): int
     {
         return $price;
     }

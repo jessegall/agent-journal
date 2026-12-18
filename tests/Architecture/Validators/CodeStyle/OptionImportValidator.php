@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\CodeStyle;
 
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\Node\UseItem;
 use Tests\Architecture\Engine\CodeValidator;
@@ -50,7 +51,13 @@ final readonly class OptionImportValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        return array_map(self::faultOf(...), self::libraryImportsIn($file->statements));
+        $faults = array_map(self::faultOf(...), self::libraryImportsIn($file->statements));
+
+        foreach (self::documentedLibraryNamesIn($file->statements) as $node) {
+            $faults[] = "{$node->getStartLine()}\tdoc comment names \\PhpOption";
+        }
+
+        return $faults;
     }
 
     /**
@@ -94,6 +101,39 @@ final readonly class OptionImportValidator extends CodeValidator
     }
 
     /**
+     * Each statement whose doc comment writes the library's Option, Some or None in full, such as an @column line.
+     *
+     * @param  array<Node>  $statements
+     * @return list<Stmt>
+     */
+    public static function documentedLibraryNamesIn(array $statements): array
+    {
+        $found = [];
+
+        foreach (NodeIndex::findInstanceOf($statements, Stmt::class) as $statement) {
+            if (str_contains($statement->getDocComment()?->getText() ?? '', '\\PhpOption\\')) {
+                $found[] = $statement;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The doc comment with each library class written in full replaced by the engine's.
+     */
+    public static function switchedDocOf(string $text): string
+    {
+        $replacements = [];
+
+        foreach (self::ENGINE_CLASSES as $library => $engine) {
+            $replacements['\\'.$library] = '\\'.$engine;
+        }
+
+        return strtr($text, $replacements);
+    }
+
+    /**
      * The fault of one import.
      */
     private static function faultOf(UseItem $item): string
@@ -128,6 +168,7 @@ final readonly class OptionImportValidator extends CodeValidator
                             "7\tPhpOption\\None",
                             "8\tPhpOption\\Option",
                             "9\tPhpOption\\Some",
+                            "31\tdoc comment names \\PhpOption",
                         ],
                         leftAfterTool: [],
                     ),

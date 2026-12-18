@@ -32,7 +32,7 @@ abstract class Option extends PhpOption\Option
      * @template S
      *
      * @param  S  $value
-     * @param  S  $noneValue
+     * @param  mixed  $noneValue
      * @return ($noneValue is null ? Option<(S is null ? never : S)> : Option<S>)
      */
     #[Override]
@@ -92,7 +92,7 @@ abstract class Option extends PhpOption\Option
      * @param  PhpOption\Option<S>  $option
      * @return Option<S>
      */
-    public static function fromOption(PhpOption\Option $option): self
+    public static function fromOption(PhpOption\Option $option = new None()): self
     {
         if ($option instanceof self) {
             return $option;

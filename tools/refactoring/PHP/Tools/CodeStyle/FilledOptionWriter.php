@@ -266,7 +266,7 @@ final class FilledOptionWriter extends RefactorTool
     private static function someValueOf(Expr $value): Expr|null
     {
         $isSome = ($value instanceof New_ || $value instanceof StaticCall) && $value->class instanceof Name
-            && FilledOptionValidator::resolvedOf($value->class) === 'PhpOption\\Some';
+            && FilledOptionValidator::isSomeClass($value->class);
 
         if ($isSome) {
             return $value->getArgs()[0]->value ?? null;
@@ -322,7 +322,7 @@ final class FilledOptionWriter extends RefactorTool
             return;
         }
 
-        $file->import('PhpOption\\Some');
+        $file->import('App\\Engine\\Options\\Some');
 
         $wrapped = new New_(new Name('Some'), [new Arg($read)]);
 

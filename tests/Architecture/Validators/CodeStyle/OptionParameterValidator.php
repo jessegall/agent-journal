@@ -135,6 +135,8 @@ final readonly class OptionParameterValidator extends CodeValidator
      * Each Option parameter of the method out of its place: before a parameter that is no Option, or at the end
      * without a default of new None().
      *
+     * @param  string  $className
+     * @param  ClassMethod  $method
      * @return list<array{string, ClassMethod, Param, string}>
      */
     private static function misplacedOf(string $className, ClassMethod $method): array

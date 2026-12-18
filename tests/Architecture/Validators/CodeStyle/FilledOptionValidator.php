@@ -35,14 +35,20 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\FilledOptionWriter;
 final readonly class FilledOptionValidator extends CodeValidator
 {
     /**
-     * The option.
+     * The Option classes a parameter may be typed with, the engine's and the library's.
      */
-    private const string OPTION = 'PhpOption\\Option';
+    private const array OPTION_CLASSES = [
+        'App\\Engine\\Options\\Option',
+        'PhpOption\\Option',
+    ];
 
     /**
-     * The some.
+     * The Some classes an argument may make, the engine's and the library's.
      */
-    private const string SOME = 'PhpOption\\Some';
+    private const array SOME_CLASSES = [
+        'App\\Engine\\Options\\Some',
+        'PhpOption\\Some',
+    ];
 
     /**
      * The base classes whose objects are also built from arrays, so not every construction is a call in the code.
@@ -290,10 +296,10 @@ final readonly class FilledOptionValidator extends CodeValidator
     private static function fillingOf(Arg $argument): string
     {
         $value = $argument->value;
-        $isNewSome = $value instanceof New_ && $value->class instanceof Name && self::resolvedOf($value->class) === self::SOME;
+        $isNewSome = $value instanceof New_ && $value->class instanceof Name && self::isSomeClass($value->class);
 
         $isSomeCreate = $value instanceof StaticCall && $value->class instanceof Name
-            && self::resolvedOf($value->class) === self::SOME && $value->name instanceof Node\Identifier
+            && self::isSomeClass($value->class) && $value->name instanceof Node\Identifier
             && $value->name->toString() === 'create';
 
         if ($isNewSome || $isSomeCreate) {
@@ -318,7 +324,7 @@ final readonly class FilledOptionValidator extends CodeValidator
      */
     private static function isOption(Param $parameter): bool
     {
-        return $parameter->type instanceof Name && self::resolvedOf($parameter->type) === self::OPTION;
+        return $parameter->type instanceof Name && in_array(self::resolvedOf($parameter->type), self::OPTION_CLASSES, true);
     }
 
     /**
@@ -348,6 +354,14 @@ final readonly class FilledOptionValidator extends CodeValidator
         }
 
         return '';
+    }
+
+    /**
+     * Whether the name stands for a Some class.
+     */
+    public static function isSomeClass(Name $name): bool
+    {
+        return in_array(self::resolvedOf($name), self::SOME_CLASSES, true);
     }
 
     /**

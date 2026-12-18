@@ -50,6 +50,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
         'bool',
         'Option',
         'PhpOption\Option',
+        'App\Engine\Options\Option',
     ];
 
     /**

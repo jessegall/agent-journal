@@ -25,7 +25,12 @@ final class Lamp
 
     public function switchOn(): int
     {
-        return $this->glow(3, new Some('linen')) + $this->glow(1, new None());
+        return $this->glow(3, new Some('linen')) + $this->glow(1, new None()) + self::hang(2, hook: new Some('hook'));
+    }
+
+    public static function hang(int $height, int $angle = 0, Option $hook = new None()): int
+    {
+        return $height + $angle;
     }
 
     public function dim(int $by, Option $shade = new None()): int

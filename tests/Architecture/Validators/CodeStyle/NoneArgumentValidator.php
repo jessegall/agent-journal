@@ -169,6 +169,7 @@ final readonly class NoneArgumentValidator extends CodeValidator
      * The places of the call's last arguments that make a None, from the last one back; none for a call with named or
      * spread arguments, which this rule leaves alone.
      *
+     * @param  New_|StaticCall|MethodCall  $call
      * @return list<int>
      */
     public static function trailingNonesOf(New_|StaticCall|MethodCall $call): array

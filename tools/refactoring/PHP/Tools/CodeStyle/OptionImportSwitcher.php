@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use Override;
+use PhpParser\Comment\Doc;
 use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -13,7 +14,8 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
- * Switches each import of the library's Option, Some or None to the engine's own class of that name.
+ * Switches each import of the library's Option, Some or None to the engine's own class of that name, also where a doc
+ * comment writes it in full.
  */
 final class OptionImportSwitcher extends RefactorTool
 {
@@ -21,7 +23,7 @@ final class OptionImportSwitcher extends RefactorTool
      * The words of the files that import the library.
      */
     private const array MENTIONS = [
-        'use PhpOption\\',
+        'PhpOption\\',
     ];
 
     // ----------[ Steps ]----------
@@ -46,6 +48,13 @@ final class OptionImportSwitcher extends RefactorTool
             foreach (OptionImportValidator::libraryImportsIn($file->statements) as $item) {
                 $engineClass = OptionImportValidator::ENGINE_CLASSES[$item->name->toString()];
                 $item->name = new Name($engineClass, $item->name->getAttributes());
+
+                $file->markChanged();
+            }
+
+            foreach (OptionImportValidator::documentedLibraryNamesIn($file->statements) as $statement) {
+                $doc = $statement->getDocComment();
+                $statement->setDocComment(new Doc(OptionImportValidator::switchedDocOf($doc->getText()), $doc->getStartLine()));
 
                 $file->markChanged();
             }

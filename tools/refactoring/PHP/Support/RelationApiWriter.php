@@ -263,7 +263,7 @@ final class RelationApiWriter
             $imports[] = 'Illuminate\Database\Eloquent\Collection';
         }
 
-        $imports[] = 'PhpOption\Option';
+        $imports[] = 'App\Engine\Options\Option';
 
         $imports = array_values(array_unique([...$imports, CodeGenerator::ATTRIBUTE]));
 
@@ -496,6 +496,9 @@ final class RelationApiWriter
      * The methods of a record the model holds the id of: its reads, and set and assign, which link another record
      * without and with saving; a column that may be empty is set from an Option.
      *
+     * @param  Class_  $model
+     * @param  ClassMethod  $method
+     * @param  string  $related
      * @return array<string, string>
      */
     private function linkMethods(Class_ $model, ClassMethod $method, string $related): array

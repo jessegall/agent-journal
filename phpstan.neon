@@ -35,7 +35,7 @@ parameters:
     ignoreErrors:
         # OptionCast wraps a plain value written to a model's Option column, null as None: writing the Option's own
         # type or null is allowed, any other type is still refused.
-        - message: '#^Property [A-Za-z\\]+\\Models\\[A-Za-z]+::\$[a-z_]+ \(PhpOption\\Option<(.+)>\) does not accept (?:\1|null|\1\|null)\.$#'
+        - message: '#^Property [A-Za-z\\]+\\Models\\[A-Za-z]+::\$[a-z_]+ \(App\\Engine\\Options\\Option<(.+)>\) does not accept (?:\1|null|\1\|null)\.$#'
           identifier: assign.propertyType
         # The engine's None returns what the library's None gives, so the IDE reads the inherited return type, where a body
         # that only throws would read as never and one that only calls as void.

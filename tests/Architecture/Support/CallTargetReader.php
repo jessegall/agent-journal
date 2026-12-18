@@ -27,6 +27,7 @@ final class CallTargetReader
     /**
      * Each call in the class with the method it reaches.
      *
+     * @param  ClassLike  $class
      * @return list<array{string, New_|StaticCall|MethodCall}>
      */
     public static function callsIn(ClassLike $class): array

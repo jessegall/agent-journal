@@ -10,13 +10,19 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\CallTargetReader;
+use Tests\Architecture\Validators\CodeStyle\NoneArgumentValidator;
 use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -24,9 +30,10 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Puts each method's Option parameters after its other ones, before a Data it takes last, and gives the Options at the
- * end a default of new None(). Arguments move with their parameters at every call, so a method is reordered only where
- * all its calls are found: a constructor of a final class, a static method of a final class, and a private method. A
- * method passed on as a callable, or called with spread arguments, is left for a hand fix.
+ * end a default of new None(), with the same defaults on every override. Arguments move with their parameters at
+ * every call, so a method is reordered only where all its calls are found: a constructor or static method of a final
+ * class, and a private method. A method passed on as a callable, or called with spread arguments, is left for a hand
+ * fix.
  */
 final class OptionDefaultWriter extends RefactorTool
 {
@@ -67,11 +74,100 @@ final class OptionDefaultWriter extends RefactorTool
         foreach ($orders as $key => [$file, $method, $class]) {
             $this->rewriteMethod($tree, $file, $method, $class, $calls[$key] ?? []);
         }
+
+        $this->defaultOverrides($tree);
+    }
+
+    /**
+     * Gives each override of a method that got its defaults the same defaults, as PHP refuses an override that asks for
+     * a value its parent lets a caller leave out.
+     */
+    private function defaultOverrides(CodebaseTree $tree): void
+    {
+        $defaulted = [];
+
+        foreach ($tree->files() as $file) {
+            foreach (NoneArgumentValidator::defaultsIn($file->statements) as $target => $positions) {
+                [$class, $name] = explode('::', $target);
+                $defaulted[] = [$class, $name, $positions];
+            }
+        }
+
+        foreach ($tree->files() as $file) {
+            foreach ($file->nodesOf(ClassLike::class) as $class) {
+                $className = $class->namespacedName?->toString();
+
+                if ($className === null) {
+                    continue;
+                }
+
+                foreach ($class->getMethods() as $method) {
+                    foreach ($defaulted as [$parent, $name, $positions]) {
+                        $isOverride = $method->name->toLowerString() === $name && in_array($parent, $this->ancestorsOf($tree, $className), true);
+
+                        if ($isOverride) {
+                            $this->defaultPositions($file, $method, $positions);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The classes and interfaces the class extends or implements, read from the tree and never loaded, as a class whose
+     * override does not fit yet cannot be loaded.
+     *
+     * @param  CodebaseTree  $tree
+     * @param  string  $className
+     * @return list<string>
+     */
+    private function ancestorsOf(CodebaseTree $tree, string $className): array
+    {
+        $declaration = $tree->classDeclaration($className);
+        $parents = match (true) {
+            $declaration instanceof Class_ => [...($declaration->extends === null ? [] : [$declaration->extends]), ...$declaration->implements],
+            $declaration instanceof Interface_ => $declaration->extends,
+            default => [],
+        };
+        $ancestors = [];
+
+        foreach ($parents as $parent) {
+            $parentName = $parent->getAttribute('resolvedName', $parent)->toString();
+            $ancestors = [...$ancestors, $parentName, ...$this->ancestorsOf($tree, $parentName)];
+        }
+
+        return $ancestors;
+    }
+
+    /**
+     * Gives each Option at the places a default of new None().
+     *
+     * @param  TreeFile  $file
+     * @param  ClassMethod  $method
+     * @param  list<int>  $positions
+     */
+    private function defaultPositions(TreeFile $file, ClassMethod $method, array $positions): void
+    {
+        foreach ($positions as $position) {
+            $parameter = $method->params[$position] ?? null;
+
+            if ($parameter !== null && OptionParameterValidator::isOption($parameter) && $parameter->default === null) {
+                $parameter->default = new New_(new Name('None', ['resolvedName' => new FullyQualified(None::class)]));
+
+                $file->import(None::class);
+                $file->markChanged();
+            }
+        }
     }
 
     /**
      * Reorders one method and its calls, or only gives its last Options their default when no move is needed.
      *
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  ClassMethod  $method
+     * @param  string  $class
      * @param  list<array{TreeFile, New_|StaticCall|MethodCall}>  $calls
      */
     private function rewriteMethod(CodebaseTree $tree, TreeFile $file, ClassMethod $method, string $class, array $calls): void
@@ -87,23 +183,24 @@ final class OptionDefaultWriter extends RefactorTool
             $method->params = array_map(static fn (int $position): Param => $method->params[$position], $order);
 
             foreach ($calls as [$callFile, $call]) {
-                self::reorderArguments($call, $order);
+                self::reorderArguments($call, $method, $order);
 
                 $callFile->markChanged();
             }
         }
 
-        if (! self::endsWithData($method)) {
-            $this->defaultLastOptions($file, $method);
-        }
-
         $file->markChanged();
+
+        if (! self::endsWithData($method)) {
+            $this->defaultPositions($file, $method, self::lastOptionPositionsOf($method));
+        }
     }
 
     /**
      * The new order of the method's parameters, by their old places: the others, then the Options, then a Data it takes
      * last.
      *
+     * @param  ClassMethod  $method
      * @return list<int>
      */
     private static function orderOf(ClassMethod $method): array
@@ -132,6 +229,9 @@ final class OptionDefaultWriter extends RefactorTool
      * Whether every call of the method is known and plain: a final class's constructor or static method, or a private
      * method, never passed on as a callable or called with spread arguments.
      *
+     * @param  CodebaseTree  $tree
+     * @param  ClassMethod  $method
+     * @param  string  $class
      * @param  list<array{TreeFile, New_|StaticCall|MethodCall}>  $calls
      */
     private function canReorder(CodebaseTree $tree, ClassMethod $method, string $class, array $calls): bool
@@ -150,55 +250,81 @@ final class OptionDefaultWriter extends RefactorTool
     }
 
     /**
-     * Gives each Option at the end of the method a default of new None().
+     * The places of the Options at the end of the method.
+     *
+     * @param  ClassMethod  $method
+     * @return list<int>
      */
-    private function defaultLastOptions(TreeFile $file, ClassMethod $method): void
+    private static function lastOptionPositionsOf(ClassMethod $method): array
     {
-        foreach (array_reverse($method->params) as $parameter) {
-            if (! OptionParameterValidator::isOption($parameter)) {
-                return;
-            }
+        $positions = [];
 
-            if ($parameter->default === null) {
-                $parameter->default = new New_(new Name('None'));
-
-                $file->import(None::class);
-            }
+        for ($position = count($method->params) - 1; $position >= 0 && OptionParameterValidator::isOption($method->params[$position]); $position--) {
+            $positions[] = $position;
         }
+
+        return $positions;
     }
 
     /**
-     * Puts the call's arguments in the new order; named arguments stay where they are.
+     * Puts the call's arguments in the new order: each given argument goes to its parameter's new place, and stays
+     * positional while every place before it is filled, else it is written as a named argument.
      *
+     * @param  New_|StaticCall|MethodCall  $call
+     * @param  ClassMethod  $method
      * @param  list<int>  $order
      */
-    private static function reorderArguments(New_|StaticCall|MethodCall $call, array $order): void
+    private static function reorderArguments(New_|StaticCall|MethodCall $call, ClassMethod $method, array $order): void
     {
         $arguments = $call->getArgs();
         $positional = array_values(array_filter($arguments, static fn (Arg $argument): bool => $argument->name === null));
         $named = array_values(array_filter($arguments, static fn (Arg $argument): bool => $argument->name !== null));
-        $moved = [];
+        $placed = [];
 
-        foreach ($order as $old) {
+        foreach ($order as $new => $old) {
             if (isset($positional[$old])) {
-                $moved[] = $positional[$old];
+                $placed[$new] = $positional[$old];
             }
         }
 
-        $call->args = [...self::keptPrefix($moved, $positional), ...$named];
+        $call->args = [...self::placedArguments($placed, $method), ...$named];
     }
 
     /**
-     * The moved arguments when the call gave every one up to the last it gives; the call as it was when it skipped
-     * one, which only named arguments allow.
+     * The placed arguments in the order of their new places: positional up to the first place left empty, named after.
      *
-     * @param  list<Arg>  $moved
-     * @param  list<Arg>  $positional
+     * @param  array<int, Arg>  $placed
+     * @param  ClassMethod  $method  with its parameters in their new order
      * @return list<Arg>
      */
-    private static function keptPrefix(array $moved, array $positional): array
+    private static function placedArguments(array $placed, ClassMethod $method): array
     {
-        return count($moved) === count($positional) ? $moved : $positional;
+        ksort($placed);
+
+        $arguments = [];
+        $isPositional = true;
+
+        foreach ($placed as $new => $argument) {
+            $isPositional = $isPositional && $new === count($arguments);
+
+            if (! $isPositional) {
+                $argument = new Arg($argument->value, name: new Identifier(self::nameOf($method->params[$new])));
+            }
+
+            $arguments[] = $argument;
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * The parameter's name without its dollar sign.
+     */
+    private static function nameOf(Param $parameter): string
+    {
+        $variable = $parameter->var;
+
+        return $variable instanceof Variable && is_string($variable->name) ? $variable->name : '';
     }
 
     // ----------[ Tests ]----------
@@ -219,12 +345,13 @@ final class OptionDefaultWriter extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'Options move after the other parameters with their arguments and get new None(); a public method of a class that is not final keeps its order',
+                        'Options move after the other parameters with their arguments and get new None(), on the overrides too; a public method of a class that is not final keeps its order',
                         new OptionDefaultWriter(),
                         [
                             'tests/Fixtures/RefactorTools/OptionDefaults/Lamp.php',
                             'tests/Fixtures/RefactorTools/OptionDefaults/LampData.php',
                             'tests/Fixtures/RefactorTools/OptionDefaults/Shop.php',
+                            'tests/Fixtures/RefactorTools/OptionDefaults/Kiosk.php',
                         ],
                     ),
                 ];

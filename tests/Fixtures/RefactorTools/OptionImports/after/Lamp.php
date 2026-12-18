@@ -22,4 +22,14 @@ final class Lamp
     {
         return $hasShade ? new Some('linen') : None::create();
     }
+
+    /**
+     * The lamp's columns.
+     *
+     * @column colour \App\Engine\Options\Option<string>
+     */
+    public function casts(): array
+    {
+        return [];
+    }
 }

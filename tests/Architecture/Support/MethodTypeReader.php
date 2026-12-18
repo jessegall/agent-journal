@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
@@ -14,7 +16,6 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use PhpOption\Option;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -614,7 +615,7 @@ final class MethodTypeReader
      * @param  Option<DeclaredType>  $type
      * @return string|null
      */
-    private static function classOfType(Option $type): string|null
+    private static function classOfType(Option $type = new None()): string|null
     {
         return $type->filter(static fn (DeclaredType $found) => $found->namesClass())
             ->map(static fn (DeclaredType $found) => $found->className())
@@ -725,7 +726,7 @@ final class MethodTypeReader
             'list',
             'iterable',
             'Generator',
-        ], true) || str_starts_with($type, 'PhpOption\\')
+        ], true) || str_starts_with($type, 'PhpOption\\') || str_starts_with($type, 'App\\Engine\\Options\\')
             || str_ends_with($type, 'Collection') || str_ends_with($type, 'Paginator');
     }
 

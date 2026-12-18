@@ -40,7 +40,7 @@ final class OptionTest extends EngineTestCase
 
         $this->assertInstanceOf(Some::class, $some);
         $this->assertSame('lamp', $some->get());
-        $this->assertInstanceOf(None::class, Option::fromOption(PhpOption\None::create()));
+        $this->assertInstanceOf(None::class, Option::fromOption());
     }
 
     public function test_an_empty_option_of_either_library_is_none(): void

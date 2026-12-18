@@ -41,7 +41,7 @@ final class OptionValueWriter extends RefactorTool
      */
     private function unwrapValues(CodebaseTree $tree): void
     {
-        foreach ($tree->files(['PhpOption']) as $file) {
+        foreach ($tree->files(['Option']) as $file) {
             $classes = $file->nodesOf(Class_::class);
 
             foreach (WrappedOptionValueValidator::wrapsIn($classes) as $wraps) {

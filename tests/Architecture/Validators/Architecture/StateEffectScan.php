@@ -72,6 +72,8 @@ final readonly class StateEffectScan extends CodeValidator
     private const array VALUE_CLASSES = [
         'PhpOption\\None',
         'PhpOption\\Some',
+        'App\\Engine\\Options\\None',
+        'App\\Engine\\Options\\Some',
         'None',
         'Some',
     ];

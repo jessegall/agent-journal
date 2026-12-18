@@ -8,11 +8,12 @@ use ArrayIterator;
 use Exception;
 use Override;
 use PhpOption;
+use Traversable;
 
 /**
  * The engine's Option that holds a value, as the library's Some; what it gives back is the engine's Some or None.
  *
- * @template T
+ * @template-covariant T
  *
  * @extends Option<T>
  */
@@ -192,10 +193,10 @@ final class Some extends Option
     /**
      * {@inheritDoc}
      *
-     * @return ArrayIterator<int, T>
+     * @return Traversable<int, T>
      */
     #[Override]
-    public function getIterator(): ArrayIterator
+    public function getIterator(): Traversable
     {
         return new ArrayIterator([$this->value]);
     }
