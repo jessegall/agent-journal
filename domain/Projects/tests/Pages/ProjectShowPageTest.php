@@ -483,7 +483,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $actors->update($writer->getKey(), UpdateActorData::from(['name' => 'Ada']));
         $actors->update($reader->getKey(), UpdateActorData::from(['name' => 'Grace']));
 
-        $checkoutData = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+        $checkoutData = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $checkout = $this->asActor($writer, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)));
         $readerCheckout = $this->asActor($reader, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)));
         $stored = ProjectCheckout::query()->findOrFail($checkout->id);

@@ -27,4 +27,12 @@ final class UpdateReminderData extends JournalData
         public readonly CarbonImmutable|Optional $dueAt = new Optional(),
         public readonly ReminderStatus|Optional $status = new Optional(),
     ) {}
+
+    /**
+     * The value with only its status given.
+     */
+    public static function fromReminderStatus(ReminderStatus $status): self
+    {
+        return self::from(['status' => $status]);
+    }
 }

@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One complete version of the files an agent gets: its number among the agent's versions, the digest of its file list and
@@ -88,5 +90,15 @@ final class PublicationVersion extends ChildModel
     public function asResource(): PublicationVersionResource
     {
         return PublicationVersionResource::from($this);
+    }
+    /**
+     * Limits the records to those with the digest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withDigest(Builder $query, string $digest): void
+    {
+        $query->where('digest', $digest);
     }
 }

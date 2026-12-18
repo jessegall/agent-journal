@@ -74,7 +74,7 @@ final class InstructionComposerTest extends EngineTestCase
 
         $project = $this->readyProject();
         $agent = $this->agentOn(StreamJsonDriver::class);
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);

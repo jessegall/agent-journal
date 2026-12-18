@@ -39,7 +39,11 @@ final class EnumColumnValueReader
             $cast = $casts[$column] ?? null;
 
             if ($cast !== null && self::isStoredValue($value)) {
-                $found[] = [$value, $column, $cast];
+                $found[] = [
+                    $value,
+                    $column,
+                    $cast,
+                ];
             }
         }
 
@@ -70,7 +74,10 @@ final class EnumColumnValueReader
             if ($property->props[0]->name->toString() === 'attributes' && $default instanceof Array_) {
                 foreach ($default->items as $item) {
                     if ($item->key instanceof String_) {
-                        $given[] = [$item->key->value, $item->value];
+                        $given[] = [
+                            $item->key->value,
+                            $item->value,
+                        ];
                     }
                 }
             }
@@ -82,7 +89,10 @@ final class EnumColumnValueReader
                 : null;
 
             if ($column !== null) {
-                $given[] = [$column, $assign->expr];
+                $given[] = [
+                    $column,
+                    $assign->expr,
+                ];
             }
         }
 

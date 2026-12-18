@@ -34,6 +34,14 @@ final class CreateChatMarkData extends JournalData
     ) {}
 
     /**
+     * The value with only its type given.
+     */
+    public static function fromChatMarkType(ChatMarkType $type): self
+    {
+        return self::from(['type' => $type]);
+    }
+
+    /**
      * The mark of the dockable's record.
      */
     public static function fromDockable(Dockable $dockable): self

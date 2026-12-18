@@ -62,10 +62,8 @@ use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\DockerAction;
-use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
-use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
@@ -163,7 +161,7 @@ use Override;
 #[Table('projects')]
 #[ReloadSignal(ProjectEvent::class, StorageLockEvent::class)]
 #[SequenceNumber('number')]
-final class Project extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, DockTarget, ListedRecord, SequentialRecord, ReadableRecord
+final class Project extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, DockTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -274,9 +272,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function dockerStoreOf(string $storageId, string $generation): HasMany
     {
-        return $this->hasMany(FolderDocker::class, 'project_id')
-            ->where('storage_id', $storageId)
-            ->where('generation', $generation);
+        return $this->hasMany(FolderDocker::class, 'project_id')->forStorage($storageId)->withGeneration($generation);
     }
 
     /**
@@ -286,7 +282,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function folderStorage(): HasOne
     {
-        return $this->hasOne(ProjectStorage::class, 'project_id')->where('type', StorageType::Folder);
+        return $this->hasOne(ProjectStorage::class, 'project_id')->folder();
     }
 
     /**
@@ -306,7 +302,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function runningOperations(): HasMany
     {
-        return $this->hasMany(StorageOperation::class, 'project_id')->where('status', StorageOperationStatus::Running);
+        return $this->hasMany(StorageOperation::class, 'project_id')->running();
     }
 
     /**
@@ -316,9 +312,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function preparingOperation(): HasOne
     {
-        return $this->hasOne(StorageOperation::class, 'project_id')
-            ->where('type', StorageOperationType::PrepareVolume)
-            ->where('status', '!=', StorageOperationStatus::Failed);
+        return $this->hasOne(StorageOperation::class, 'project_id')->prepareVolume()->notFailed();
     }
 
     /**
@@ -328,7 +322,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function volumeStorages(): HasMany
     {
-        return $this->hasMany(ProjectStorage::class, 'project_id')->where('type', StorageType::Volume);
+        return $this->hasMany(ProjectStorage::class, 'project_id')->volume();
     }
 
     /**
@@ -338,8 +332,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function newestVolumeStorage(): HasOne
     {
-        return $this->hasOne(ProjectStorage::class, 'project_id')
-            ->where('type', StorageType::Volume)
+        return $this->hasOne(ProjectStorage::class, 'project_id')->volume()
             ->orderByDesc('id');
     }
 
@@ -360,8 +353,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function workingCheckouts(): HasMany
     {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')
-            ->where('status', '<>', ProjectCheckoutStatus::Ended)
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->notEnded()
             ->oldest();
     }
 
@@ -373,9 +365,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function activeCheckoutsOf(string $actorId): HasMany
     {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')
-            ->where('actor_id', $actorId)
-            ->where('status', '<>', ProjectCheckoutStatus::Ended);
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->forActor($actorId)->notEnded();
     }
 
     /**
@@ -396,7 +386,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function transfersToward(TransferDirection $direction): HasMany
     {
-        return $this->hasMany(ProjectTransfer::class, 'project_id')->where('direction', $direction)->latest();
+        return $this->hasMany(ProjectTransfer::class, 'project_id')->withDirection($direction)->latest();
     }
 
     /**
@@ -407,7 +397,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function transfersOfOperation(string $operationId): HasMany
     {
-        return $this->hasMany(ProjectTransfer::class, 'project_id')->where('operation_id', $operationId);
+        return $this->hasMany(ProjectTransfer::class, 'project_id')->forOperation($operationId);
     }
 
     /**
@@ -438,7 +428,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function backupsOfOperation(string $operationId): HasMany
     {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->where('operation_id', $operationId);
+        return $this->hasMany(ProjectBackup::class, 'project_id')->forOperation($operationId);
     }
 
     /**
@@ -458,9 +448,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function runningBackup(): HasOne
     {
-        return $this->hasOne(StorageOperation::class, 'project_id')
-            ->where('type', StorageOperationType::Backup)
-            ->where('status', StorageOperationStatus::Running);
+        return $this->hasOne(StorageOperation::class, 'project_id')->backup()->running();
     }
 
     /**
@@ -481,9 +469,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function testedBackupsOf(string $storageId): HasMany
     {
-        return $this->hasMany(ProjectBackup::class, 'project_id')
-            ->where('storage_id', $storageId)
-            ->where('is_restore_tested', true);
+        return $this->hasMany(ProjectBackup::class, 'project_id')->forStorage($storageId)->restoreTested();
     }
 
     /**
@@ -493,7 +479,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function folderStorages(): HasMany
     {
-        return $this->hasMany(ProjectStorage::class, 'project_id')->where('type', StorageType::Folder);
+        return $this->hasMany(ProjectStorage::class, 'project_id')->folder();
     }
 
     /**
@@ -504,9 +490,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function activeCheckoutsOn(string $storageId): HasMany
     {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')
-            ->where('storage_id', $storageId)
-            ->where('status', '!=', ProjectCheckoutStatus::Ended);
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->forStorage($storageId)->notEnded();
     }
 
     /**
@@ -517,7 +501,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function backupsRestoredBy(string $operationId): HasMany
     {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->where('restore_operation_id', $operationId);
+        return $this->hasMany(ProjectBackup::class, 'project_id')->forRestoreOperation($operationId);
     }
 
     /**
@@ -528,7 +512,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function checkoutsOfOperation(string $operationId): HasMany
     {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->where('operation_id', $operationId)->notShared();
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->forOperation($operationId)->notShared();
     }
 
     /**
@@ -538,9 +522,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function readySources(): HasMany
     {
-        return $this->hasMany(ProjectStorage::class, 'project_id')
-            ->where('status', ProjectStorageStatus::Ready)
-            ->where('purpose', VolumePurpose::Repository)
+        return $this->hasMany(ProjectStorage::class, 'project_id')->ready()->repository()
             ->orderBy('id');
     }
 
@@ -552,9 +534,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function runningOperationsOn(string $storageId): HasMany
     {
-        return $this->hasMany(StorageOperation::class, 'project_id')
-            ->where('storage_id', $storageId)
-            ->where('status', StorageOperationStatus::Running);
+        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->running();
     }
 
     /**
@@ -565,9 +545,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function volumePreparationOf(string $storageId): HasMany
     {
-        return $this->hasMany(StorageOperation::class, 'project_id')
-            ->where('storage_id', $storageId)
-            ->where('type', StorageOperationType::PrepareVolume);
+        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->prepareVolume();
     }
 
     /**
@@ -578,9 +556,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function fillsOf(string $storageId): HasMany
     {
-        return $this->hasMany(StorageOperation::class, 'project_id')
-            ->where('storage_id', $storageId)
-            ->where('type', StorageOperationType::Fill);
+        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->fill();
     }
 
     /**
@@ -591,10 +567,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function runningFillOf(string $storageId): HasMany
     {
-        return $this->hasMany(StorageOperation::class, 'project_id')
-            ->where('storage_id', $storageId)
-            ->where('type', StorageOperationType::Fill)
-            ->where('status', StorageOperationStatus::Running);
+        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->fill()->running();
     }
 
     /**
@@ -604,9 +577,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function foldersAwaitingAccess(): HasMany
     {
-        return $this->hasMany(ProjectStorage::class, 'project_id')
-            ->where('type', StorageType::Folder)
-            ->where('status', ProjectStorageStatus::WaitingForAccess);
+        return $this->hasMany(ProjectStorage::class, 'project_id')->folder()->waitingForAccess();
     }
 
     /**
@@ -617,9 +588,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function foldersAt(string $location): HasMany
     {
-        return $this->hasMany(ProjectStorage::class, 'project_id')
-            ->where('type', StorageType::Folder)
-            ->where('location', $location);
+        return $this->hasMany(ProjectStorage::class, 'project_id')->folder()->withLocation($location);
     }
 
     // ----------[ Mutations ]----------

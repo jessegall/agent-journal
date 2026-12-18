@@ -15,6 +15,7 @@ use Tests\Architecture\Validators\Architecture\CopyingFactoryScan;
 use Tests\Architecture\Validators\Architecture\FileFunctionValidator;
 use Tests\Architecture\Validators\Architecture\GeneratedCodeValidator;
 use Tests\Architecture\Validators\Architecture\GlobalEventValidator;
+use Tests\Architecture\Validators\Architecture\GuessedStatusValidator;
 use Tests\Architecture\Validators\Architecture\HookMethodNameScan;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\JournalCallScan;
@@ -42,6 +43,7 @@ use Tests\Architecture\Validators\CodeStyle\ArrayLineValidator;
 use Tests\Architecture\Validators\CodeStyle\AttributeOrderValidator;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\CollectionArrayScan;
+use Tests\Architecture\Validators\CodeStyle\ChoiceChainValidator;
 use Tests\Architecture\Validators\CodeStyle\CollectionValuesValidator;
 use Tests\Architecture\Validators\CodeStyle\ComparedValueScan;
 use Tests\Architecture\Validators\CodeStyle\ConstantDocumentationValidator;
@@ -75,6 +77,7 @@ use Tests\Architecture\Validators\CodeStyle\OptionImportValidator;
 use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tests\Architecture\Validators\CodeStyle\OverrideAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\ParameterTagValidator;
+use Tests\Architecture\Validators\CodeStyle\PositiveQuestionValidator;
 use Tests\Architecture\Validators\CodeStyle\PublicMethodDeclarationScan;
 use Tests\Architecture\Validators\CodeStyle\PublicMethodStoryScan;
 use Tests\Architecture\Validators\CodeStyle\ReadTimeTypeTestScan;
@@ -114,6 +117,7 @@ use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
 use Tests\Architecture\Validators\Data\JournalBaseValidator;
 use Tests\Architecture\Validators\Data\JsonDecodeScan;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
+use Tests\Architecture\Validators\Data\OneValueBuildValidator;
 use Tests\Architecture\Validators\Data\OptionCastAttributeValidator;
 use Tests\Architecture\Validators\Data\TypeShapeScan;
 use Tests\Architecture\Validators\Data\ValidationAttributeListValidator;
@@ -122,6 +126,8 @@ use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Data\WireArrayScan;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\ApiCommandValidator;
+use Tests\Architecture\Validators\Domains\ApiOrFailValidator;
+use Tests\Architecture\Validators\Domains\JoinedCommandValidator;
 use Tests\Architecture\Validators\Domains\AuthenticatedActorValidator;
 use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
 use Tests\Architecture\Validators\Domains\CommandHandlerPairValidator;
@@ -217,6 +223,7 @@ use Tests\Architecture\Validators\Models\CheckedRecordsValidator;
 use Tests\Architecture\Validators\Models\ChildCreationValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\ConstructorOrderValidator;
+use Tests\Architecture\Validators\Models\RelationConditionValidator;
 use Tests\Architecture\Validators\Models\EnumColumnValueValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
 use Tests\Architecture\Validators\Models\GivenDataValidator;
@@ -449,10 +456,17 @@ final class CodeValidatorRegistry
         StateQuestionValidator::class,
         MethodBodyRunValidator::class,
         SureOptionFilterValidator::class,
+        ChoiceChainValidator::class,
+        PositiveQuestionValidator::class,
+        GuessedStatusValidator::class,
         ForwardingClosureValidator::class,
         SiblingChangeValidator::class,
         JoinedCastValidator::class,
+        OneValueBuildValidator::class,
+        ApiOrFailValidator::class,
+        JoinedCommandValidator::class,
         ConstructorOrderValidator::class,
+        RelationConditionValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
         CheckedRecordsValidator::class,

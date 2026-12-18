@@ -95,7 +95,7 @@ final class PlanShowPageTest extends EngineTestCase
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $finished->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $deleted->id));
 
-        $tasks->update($finished->id, UpdateTaskData::from(['status' => TaskStatus::Completed]));
+        $tasks->update($finished->id, UpdateTaskData::from(TaskStatus::Completed));
 
         $tasks->delete($deleted->id);
 

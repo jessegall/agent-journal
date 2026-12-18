@@ -73,6 +73,12 @@ final class DispatchAgentTest extends EngineTestCase
             $receipt->checkout->status,
         ]);
 
-        $this->assertSame([$checkout->project_id, $checkout->branch], [$receipt->checkout->projectId, $receipt->checkout->branch]);
+        $this->assertSame([
+            $checkout->project_id,
+            $checkout->branch,
+        ], [
+            $receipt->checkout->projectId,
+            $receipt->checkout->branch,
+        ]);
     }
 }

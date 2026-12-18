@@ -113,7 +113,7 @@ final class HookControllerTest extends EngineTestCase
             'brief' => 'It drops.',
         ])));
 
-        $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
+        $tasks->update($task->id, UpdateTaskData::from(TaskStatus::Started));
 
         $this->dispatch(new CreateDriverRunCommand($agent->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $this->recordEvents();

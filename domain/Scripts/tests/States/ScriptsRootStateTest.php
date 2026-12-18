@@ -355,8 +355,8 @@ final class ScriptsRootStateTest extends EngineTestCase
             'brief' => 'Ship it',
         ]));
 
-        $this->domain(PlansApi::class)->update($plan->id, UpdatePlanData::from(['status' => PlanStatus::Started]));
-        $this->domain(PlansApi::class)->update($plan->id, UpdatePlanData::from(['status' => PlanStatus::Completed]));
+        $this->domain(PlansApi::class)->update($plan->id, UpdatePlanData::from(PlanStatus::Started));
+        $this->domain(PlansApi::class)->update($plan->id, UpdatePlanData::from(PlanStatus::Completed));
 
         $done = "Plan {$plan->number} is done.";
         $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());

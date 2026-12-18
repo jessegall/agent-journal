@@ -38,7 +38,7 @@ final class UpdateDocumentTest extends EngineTestCase
         $document = $this->document();
         $authenticatedActorId = $this->actor()->getKey();
         $revisedData = UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]);
-        $settledData = UpdateDocumentData::from(['status' => DocumentStatus::Settled]);
+        $settledData = UpdateDocumentData::from(DocumentStatus::Settled);
 
         $this->dispatch(new UpdateDocumentCommand($document->id, $revisedData));
         $this->dispatch(new UpdateDocumentCommand($document->id, $settledData));

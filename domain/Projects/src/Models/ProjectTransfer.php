@@ -28,6 +28,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Files moving between the project's linked machine and the journal: which way, the machine's file list and its
@@ -440,5 +442,25 @@ final class ProjectTransfer extends ChildModel
     private function isLeftBehind(): bool
     {
         return $this->status->is(ProjectTransferStatus::Completed) && $this->left_paths !== [];
+    }
+    /**
+     * Limits the records to those with the direction.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withDirection(Builder $query, TransferDirection $direction): void
+    {
+        $query->where('direction', $direction);
+    }
+    /**
+     * Limits the records to those of the operation.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forOperation(Builder $query, string $operationId): void
+    {
+        $query->where('operation_id', $operationId);
     }
 }

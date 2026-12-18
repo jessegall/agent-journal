@@ -142,8 +142,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         ];
     }
 
-    // ----------[ Constructors ]----------
-
     /**
      * Gives a new agent its default name when it is saved, after its number is filled.
      */
@@ -152,6 +150,8 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     {
         self::creating(self::giveDefaultName(...));
     }
+
+    // ----------[ Constructors ]----------
 
     /**
      * A new agent for an actor that has none yet, with the next agent number.

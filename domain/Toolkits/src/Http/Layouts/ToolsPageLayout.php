@@ -65,9 +65,7 @@ abstract class ToolsPageLayout extends ToolkitsPageLayout
     #[Override]
     protected function actions(): PageActionSetData
     {
-        return PageActionSetData::withOptions(self::newToolAction(), [
-            ToolkitArchiveFormData::action(),
-        ]);
+        return PageActionSetData::withOptions(self::newToolAction(), [ToolkitArchiveFormData::action()]);
     }
 
     #[Override]

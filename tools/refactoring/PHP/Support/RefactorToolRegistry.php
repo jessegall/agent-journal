@@ -41,6 +41,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\OptionImportSwitcher;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ParameterTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\PartialCallWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\PositiveQuestionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\PublicMethodWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
@@ -58,10 +59,12 @@ use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
+use Tools\Refactoring\PHP\Tools\Data\OneValueMakerWriter;
 use Tools\Refactoring\PHP\Tools\Data\OptionCastAttributeRemover;
 use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
 use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
+use Tools\Refactoring\PHP\Tools\Domains\ApiOrFailWriter;
 use Tools\Refactoring\PHP\Tools\Domains\AuthenticatedActorMover;
 use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
 use Tools\Refactoring\PHP\Tools\Domains\CommandMerger;
@@ -97,6 +100,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
 use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 use Tools\Refactoring\PHP\Tools\Models\CastClassWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorOrderWriter;
+use Tools\Refactoring\PHP\Tools\Models\RelationScopeWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\EnumColumnValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
@@ -255,9 +259,13 @@ final class RefactorToolRegistry
         'state-questions' => StateQuestionWriter::class,
         'method-body-calls' => MethodBodyCaller::class,
         'option-conditions' => OptionConditionWriter::class,
+        'positive-questions' => PositiveQuestionWriter::class,
         'partial-calls' => PartialCallWriter::class,
         'cast-classes' => CastClassWriter::class,
+        'one-value-makers' => OneValueMakerWriter::class,
+        'api-or-fails' => ApiOrFailWriter::class,
         'constructor-orders' => ConstructorOrderWriter::class,
+        'relation-scopes' => RelationScopeWriter::class,
         'resources-from-models' => ModelResourceWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
         'id-relations' => IdRelationWriter::class,

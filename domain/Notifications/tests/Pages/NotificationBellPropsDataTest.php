@@ -26,7 +26,7 @@ final class NotificationBellPropsDataTest extends EngineTestCase
         $this->notificationFor($actor, $actor->getKey());
 
         $read = $this->notificationFor($actor, $actor->getKey());
-        $markRead = UpdateNotificationData::from(['status' => NotificationStatus::Read]);
+        $markRead = UpdateNotificationData::from(NotificationStatus::Read);
 
         $this->domain(NotificationsApi::class)->update($read->id, $markRead);
 

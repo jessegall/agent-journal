@@ -25,4 +25,12 @@ final class UpdateDocumentData extends JournalData
         public readonly string|Optional $body = new Optional(),
         public readonly DocumentStatus|Optional $status = new Optional(),
     ) {}
+
+    /**
+     * The value with only its status given.
+     */
+    public static function fromDocumentStatus(DocumentStatus $status): self
+    {
+        return self::from(['status' => $status]);
+    }
 }

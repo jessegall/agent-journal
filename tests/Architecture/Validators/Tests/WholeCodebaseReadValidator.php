@@ -83,7 +83,11 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
                     continue;
                 }
 
-                $methodTrees = [...$trees, ...self::treeParametersOf($method)];
+                $methodTrees = [
+                    ...$trees,
+                    ...self::treeParametersOf($method),
+                ];
+
                 $place = "{$class->namespacedName}::{$method->name}";
 
                 foreach (NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {

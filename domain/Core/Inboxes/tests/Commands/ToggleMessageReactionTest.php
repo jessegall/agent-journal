@@ -22,7 +22,7 @@ final class ToggleMessageReactionTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $message = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
-        $command = new ToggleMessageReactionCommand($chat->id, $message->id, MessageReactionData::from(['reaction' => Reaction::Party]));
+        $command = new ToggleMessageReactionCommand($chat->id, $message->id, MessageReactionData::from(Reaction::Party));
 
         $this->dispatch($command);
 

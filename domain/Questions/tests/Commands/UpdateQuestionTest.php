@@ -35,9 +35,9 @@ final class UpdateQuestionTest extends EngineTestCase
         $question = $this->question();
         $actor = $this->actor()->getKey();
 
-        $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['status' => QuestionStatus::Revoked])));
+        $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::from(QuestionStatus::Revoked)));
 
-        $moved = new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['status' => QuestionStatus::Open]));
+        $moved = new UpdateQuestionCommand($question->id, UpdateQuestionData::from(QuestionStatus::Open));
 
         $this->assertThrows(fn () => $this->dispatch($moved), QuestionRefused::class);
     }
@@ -45,7 +45,7 @@ final class UpdateQuestionTest extends EngineTestCase
     public function test_a_question_is_called_answered_only_with_its_answer(): void
     {
         $question = $this->question();
-        $answered = new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['status' => QuestionStatus::Answered]));
+        $answered = new UpdateQuestionCommand($question->id, UpdateQuestionData::from(QuestionStatus::Answered));
 
         $this->assertThrows(
             fn () => $this->dispatch($answered),

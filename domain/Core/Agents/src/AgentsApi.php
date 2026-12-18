@@ -116,6 +116,14 @@ final readonly class AgentsApi implements DomainApi
     }
 
     /**
+     * The record forActor() finds; refused as not found when there is none.
+     */
+    public function forActorOrFail(Actor $actor): Agent
+    {
+        return Agent::query()->forActor($actor)->firstOrFail();
+    }
+
+    /**
      * The newest agent among these actors, the one a chat with several agents shows; none when no actor is an agent.
      *
      * @param  list<string>  $actorIds

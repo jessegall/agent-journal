@@ -137,12 +137,19 @@ final class UnusedParameterRemover extends RefactorTool
                     $methodName = $method->name->toString();
 
                     if ($method->stmts === null && $isContract && ! self::isDeclaredAbove($tree, $type, $methodName)) {
-                        $declarations[$name][$methodName] = [$file, $method];
+                        $declarations[$name][$methodName] = [
+                            $file,
+                            $method,
+                        ];
                     }
 
                     if ($method->stmts !== null && $type instanceof Class_) {
                         foreach ($types->ancestorsOfDeclaration($type) as $ancestor) {
-                            $implementations[$ancestor][$methodName][] = [$file, $method, $name];
+                            $implementations[$ancestor][$methodName][] = [
+                                $file,
+                                $method,
+                                $name,
+                            ];
                         }
                     }
                 }
@@ -167,9 +174,19 @@ final class UnusedParameterRemover extends RefactorTool
                     continue;
                 }
 
-                foreach ([[$file, $method, $type], ...$family] as [$memberFile, $member, $owner]) {
+                foreach ([
+                    [
+                        $file,
+                        $method,
+                        $type,
+                    ],
+                    ...$family,
+                ] as [$memberFile, $member, $owner]) {
                     foreach ($unread as $index) {
-                        $removed[$owner][$methodName][] = [$index, self::nameOf($member->params[$index])];
+                        $removed[$owner][$methodName][] = [
+                            $index,
+                            self::nameOf($member->params[$index]),
+                        ];
 
                         array_splice($member->params, $index, 1);
                     }
@@ -435,7 +452,10 @@ final class UnusedParameterRemover extends RefactorTool
     private static function isDeclaredAbove(CodebaseTree $tree, ClassLike $class, string $method): bool
     {
         $above = match (true) {
-            $class instanceof Class_ => [...($class->extends === null ? [] : [$class->extends]), ...$class->implements],
+            $class instanceof Class_ => [
+                ...($class->extends === null ? [] : [$class->extends]),
+                ...$class->implements,
+            ],
             $class instanceof Interface_ => $class->extends,
             default => [],
         };

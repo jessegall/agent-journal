@@ -84,7 +84,7 @@ use Override;
 #[Table('skills')]
 #[ReloadSignal(SkillEvent::class)]
 #[SequenceNumber('number')]
-final class Skill extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
+final class Skill extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

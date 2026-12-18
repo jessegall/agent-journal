@@ -150,7 +150,14 @@ final class StackWalkTest extends TestDomainTestCase
         $this->assertSame(['tag:blue' => 1, 'tag:red' => 2], $tags);
 
         $this->assertSame(
-            ['boxes.check', 'boxes.note', 'boxes.packing', 'boxes.tag', 'boxes.tag', 'boxes.root'],
+            [
+                'boxes.check',
+                'boxes.note',
+                'boxes.packing',
+                'boxes.tag',
+                'boxes.tag',
+                'boxes.root',
+            ],
             $this->walkedTypes(),
         );
     }

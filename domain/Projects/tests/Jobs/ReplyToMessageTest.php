@@ -132,7 +132,7 @@ final class ReplyToMessageTest extends EngineTestCase
             'effort' => 'low',
         ]));
 
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
+        $data = CreateProjectCheckoutData::from(FolderMode::SeparateCopy);
 
         $created = $this->asActor($agentActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
 

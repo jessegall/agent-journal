@@ -162,9 +162,19 @@ final readonly class OptionParameterValidator extends CodeValidator
             }
 
             if ($position < $lastPlain) {
-                $found[] = [$className, $method, $parameter, 'stands before a parameter that is no Option'];
+                $found[] = [
+                    $className,
+                    $method,
+                    $parameter,
+                    'stands before a parameter that is no Option',
+                ];
             } elseif (! $endsWithData && ! self::defaultsToNone($parameter)) {
-                $found[] = [$className, $method, $parameter, 'has no default of new None()'];
+                $found[] = [
+                    $className,
+                    $method,
+                    $parameter,
+                    'has no default of new None()',
+                ];
             }
         }
 

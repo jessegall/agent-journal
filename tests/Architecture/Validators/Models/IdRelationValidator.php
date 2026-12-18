@@ -390,8 +390,12 @@ final readonly class IdRelationValidator extends CodeValidator
                         'type' => 'constraint',
                         'class' => '',
                         'table' => $table,
-                        'columns' => [$constrained[0]],
-                        'keys' => [$constrained[1]],
+                        'columns' => [
+                            $constrained[0],
+                        ],
+                        'keys' => [
+                            $constrained[1],
+                        ],
                         'location' => "{$relative}:{$call->getStartLine()}",
                     ];
                 }
@@ -427,7 +431,10 @@ final readonly class IdRelationValidator extends CodeValidator
         $method = $call->name instanceof Identifier ? $call->name->toString() : '';
         $table = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
 
-        if (! in_array($method, ['constrained', 'on'], true) || ! $table instanceof Arg || ! $table->value instanceof String_) {
+        if (! in_array($method, [
+            'constrained',
+            'on',
+        ], true) || ! $table instanceof Arg || ! $table->value instanceof String_) {
             return [];
         }
 

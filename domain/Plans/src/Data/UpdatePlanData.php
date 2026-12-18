@@ -23,4 +23,12 @@ final class UpdatePlanData extends JournalData
         public readonly string|Optional $brief = new Optional(),
         public readonly PlanStatus|Optional $status = new Optional(),
     ) {}
+
+    /**
+     * The value with only its status given.
+     */
+    public static function fromPlanStatus(PlanStatus $status): self
+    {
+        return self::from(['status' => $status]);
+    }
 }

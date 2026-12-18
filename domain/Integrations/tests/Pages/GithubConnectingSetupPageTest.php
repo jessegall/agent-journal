@@ -73,7 +73,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
                 ->where('importSteps.0.state', StepState::Done->value)
                 ->where('importSteps.1.state', StepState::Current->value));
 
-        $clonedData = UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned]);
+        $clonedData = UpdateRepositoryImportData::from(RepositoryImportStatus::Cloned);
 
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, $clonedData));
 
@@ -95,7 +95,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $dataData = $this->importData();
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $dataData));
-        $failedData = UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed]);
+        $failedData = UpdateRepositoryImportData::from(RepositoryImportStatus::Failed);
 
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, $failedData));
 

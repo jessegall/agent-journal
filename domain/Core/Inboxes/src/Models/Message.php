@@ -130,6 +130,7 @@ final class Message extends ChildModel
         CreateMessageData $data,
     ): self {
         $message = new self();
+
         $message->setActor($actor);
 
         $message->fillFromData($data);

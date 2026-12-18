@@ -77,7 +77,7 @@ use Override;
 #[Table('documents')]
 #[ReloadSignal(DocumentEvent::class)]
 #[SequenceNumber('number')]
-final class Document extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, DownloadableRecord, LeadingCommentTarget, ListedRecord, SequentialRecord, ReadableRecord
+final class Document extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, DownloadableRecord, LeadingCommentTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use DocumentRelationApi;

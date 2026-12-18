@@ -22,4 +22,12 @@ final class UpdateRuleData extends JournalData
         public readonly string|Optional $text = new Optional(),
         public readonly RuleStatus|Optional $status = new Optional(),
     ) {}
+
+    /**
+     * The value with only its status given.
+     */
+    public static function fromRuleStatus(RuleStatus $status): self
+    {
+        return self::from(['status' => $status]);
+    }
 }

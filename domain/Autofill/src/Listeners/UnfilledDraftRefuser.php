@@ -29,7 +29,7 @@ final readonly class UnfilledDraftRefuser
         $startedAt = $this->runs->startOf($event->runId);
         $drafts = Draft::query()->waitingInChat($inboxId)->createdBefore($startedAt)->get();
 
-        $data = UpdateDraftData::from(['status' => DialogDraftStatus::Refused]);
+        $data = UpdateDraftData::from(DialogDraftStatus::Refused);
 
         foreach ($drafts as $draft) {
             $this->commands->dispatch(new UpdateDraftCommand($draft->id, $data));

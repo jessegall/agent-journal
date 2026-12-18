@@ -58,8 +58,28 @@ final readonly class CopiedFunctionValidator extends CodeValidator
      * The words of the language, kept as they are.
      */
     private const array KEYWORDS = [
-        'async', 'await', 'break', 'const', 'continue', 'else', 'false', 'for', 'function', 'if', 'in', 'let', 'new',
-        'null', 'of', 'return', 'this', 'true', 'typeof', 'undefined', 'void', 'while',
+        'async',
+        'await',
+        'break',
+        'const',
+        'continue',
+        'else',
+        'false',
+        'for',
+        'function',
+        'if',
+        'in',
+        'let',
+        'new',
+        'null',
+        'of',
+        'return',
+        'this',
+        'true',
+        'typeof',
+        'undefined',
+        'void',
+        'while',
     ];
 
     /**

@@ -64,7 +64,7 @@ use Override;
 #[Table('reminders')]
 #[ReloadSignal(ReminderEvent::class)]
 #[SequenceNumber('number')]
-final class Reminder extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
+final class Reminder extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

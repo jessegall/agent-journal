@@ -79,7 +79,7 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->domain(TasksApi::class)->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
+        $this->domain(TasksApi::class)->update($task->id, UpdateTaskData::from(TaskStatus::Started));
 
         $forms = $this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.forms');
         $finish = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'tasks.finish');

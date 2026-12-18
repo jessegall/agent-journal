@@ -120,7 +120,7 @@ final class AgentPublication extends RootModel
      */
     public function versionOfDigest(string $digest): HasMany
     {
-        return $this->hasMany(PublicationVersion::class, 'publication_id')->where('digest', $digest);
+        return $this->hasMany(PublicationVersion::class, 'publication_id')->withDigest($digest);
     }
 
     // ----------[ Mutations ]----------

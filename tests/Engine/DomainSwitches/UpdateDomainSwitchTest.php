@@ -104,7 +104,9 @@ final class UpdateDomainSwitchTest extends EngineTestCase
             #[Override]
             public function runningWork(): array
             {
-                return ['Building the toolkit of Writer'];
+                return [
+                    'Building the toolkit of Writer',
+                ];
             }
         });
 

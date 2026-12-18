@@ -65,6 +65,7 @@ final class TaskLog extends ChildModel
     public static function create(Task $task, Actor $actor, CreateTaskLogData $data): self
     {
         $log = new self();
+
         $log->setActor($actor);
 
         $log->fillFromData($data);

@@ -15,4 +15,12 @@ final class CreateProjectCheckoutData extends JournalData
     public function __construct(
         public readonly FolderMode $mode,
     ) {}
+
+    /**
+     * The value with only its mode given.
+     */
+    public static function fromFolderMode(FolderMode $mode): self
+    {
+        return self::from(['mode' => $mode]);
+    }
 }

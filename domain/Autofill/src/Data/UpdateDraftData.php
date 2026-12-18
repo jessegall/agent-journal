@@ -28,6 +28,14 @@ final class UpdateDraftData extends JournalData
     ) {}
 
     /**
+     * The value with only its status given.
+     */
+    public static function fromDialogDraftStatus(DialogDraftStatus $status): self
+    {
+        return self::from(['status' => $status]);
+    }
+
+    /**
      * The values the tool's argument holds by the name of their field.
      */
     #[Override]

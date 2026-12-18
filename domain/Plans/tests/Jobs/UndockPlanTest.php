@@ -26,7 +26,7 @@ final class UndockPlanTest extends EngineTestCase
 
         $planId = $plans->create(CreatePlanData::from(['title' => 'Dock', 'brief' => 'Cards.']))->id;
 
-        $plans->update($planId, UpdatePlanData::from(['status' => PlanStatus::Started]));
+        $plans->update($planId, UpdatePlanData::from(PlanStatus::Started));
 
         $plans->delete($planId);
 

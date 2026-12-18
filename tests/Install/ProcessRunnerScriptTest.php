@@ -30,7 +30,15 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $script = base_path('resources/terminal/run-process.sh');
         $command = 'pwd; echo printed; exit 3';
 
-        $result = Process::run(['sh', $script, $journal->address(), "{$folder}/chat", 'process-1', self::KEY, $command]);
+        $result = Process::run([
+            'sh',
+            $script,
+            $journal->address(),
+            "{$folder}/chat",
+            'process-1',
+            self::KEY,
+            $command,
+        ]);
 
         $journal->stop();
 

@@ -23,7 +23,7 @@ final class CreateLocalAccountTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new CreateLocalAccountCommand($accountId, CreateLocalAccountData::from(['provider' => new ClaudeAccountProvider()])));
+        $this->dispatch(new CreateLocalAccountCommand($accountId, CreateLocalAccountData::from(new ClaudeAccountProvider())));
 
         $account = Account::query()->findOrFail($accountId);
 

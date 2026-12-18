@@ -95,7 +95,7 @@ use Override;
 #[Table('profiles')]
 #[ReloadSignal(ProfileEvent::class)]
 #[SequenceNumber('number')]
-final class Profile extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
+final class Profile extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -164,6 +164,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $profile->setActor($actor);
 
         $profile->setMissingEffort();
+
         $profile->validateChangedStart();
         $profile->trackText();
         $profile->save();

@@ -553,7 +553,11 @@ final class ModelSectionReader
                 continue;
             }
 
-            $found[] = [$method->getStartLine(), $name, self::reachedCallsOf($source, $class, $name)];
+            $found[] = [
+                $method->getStartLine(),
+                $name,
+                self::reachedCallsOf($source, $class, $name),
+            ];
         }
 
         return $found;

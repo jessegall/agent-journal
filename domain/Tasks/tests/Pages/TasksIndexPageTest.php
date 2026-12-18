@@ -52,7 +52,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $open = $this->task();
         $blocked = $this->task();
 
-        $this->domain(TasksApi::class)->update($blocked->id, UpdateTaskData::from(['status' => TaskStatus::Blocked]));
+        $this->domain(TasksApi::class)->update($blocked->id, UpdateTaskData::from(TaskStatus::Blocked));
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('landing.line', fn (string $line): bool => str_contains($line, __('tasks.landing.line.blocked', ['count' => 1])))

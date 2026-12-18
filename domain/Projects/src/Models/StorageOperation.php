@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One piece of work on storage, written down before it does anything, so it can go on after a crash: what it does, for which
@@ -221,5 +223,65 @@ final class StorageOperation extends ChildModel
     private function isSameEnd(UpdateStorageOperationData $data): bool
     {
         return $this->status->is($data->state->status) && ! $this->isRunning();
+    }
+    /**
+     * Limits the records to those whose status is running.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function running(Builder $query): void
+    {
+        $query->where('status', StorageOperationStatus::Running);
+    }
+    /**
+     * Limits the records to those whose type is prepare volume.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function prepareVolume(Builder $query): void
+    {
+        $query->where('type', StorageOperationType::PrepareVolume);
+    }
+    /**
+     * Limits the records to those whose status is not failed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notFailed(Builder $query): void
+    {
+        $query->where('status', '!=', StorageOperationStatus::Failed);
+    }
+    /**
+     * Limits the records to those whose type is backup.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function backup(Builder $query): void
+    {
+        $query->where('type', StorageOperationType::Backup);
+    }
+    /**
+     * Limits the records to those of the storage.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forStorage(Builder $query, string $storageId): void
+    {
+        $query->where('storage_id', $storageId);
+    }
+    /**
+     * Limits the records to those whose type is fill.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function fill(Builder $query): void
+    {
+        $query->where('type', StorageOperationType::Fill);
     }
 }

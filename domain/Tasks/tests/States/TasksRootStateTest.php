@@ -63,7 +63,7 @@ final class TasksRootStateTest extends EngineTestCase
             'brief' => 'It drops.',
         ])));
 
-        $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
+        $tasks->update($task->id, UpdateTaskData::from(TaskStatus::Started));
 
         return $actor;
     }

@@ -24,4 +24,12 @@ final class UpdateTaskData extends JournalData
         public readonly TaskStatus|Optional $status = new Optional(),
         public readonly string|Optional $outcome = new Optional(),
     ) {}
+
+    /**
+     * The value with only its status given.
+     */
+    public static function fromTaskStatus(TaskStatus $status): self
+    {
+        return self::from(['status' => $status]);
+    }
 }

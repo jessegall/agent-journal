@@ -158,7 +158,9 @@ final class ForwardingClosureReader
     {
         $nodes = is_array($nodes) ? array_values(array_filter($nodes, static fn (mixed $node): bool => $node instanceof Node)) : $nodes;
 
-        return NodeIndex::find($nodes, static fn (Node $node): bool => $node instanceof Variable && in_array($node->name, $names, true));
+        $variables = NodeIndex::findInstanceOf($nodes, Variable::class);
+
+        return array_values(array_filter($variables, static fn (Variable $variable): bool => in_array($variable->name, $names, true)));
     }
 
     /**

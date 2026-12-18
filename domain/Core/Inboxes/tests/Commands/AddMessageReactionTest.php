@@ -23,7 +23,7 @@ final class AddMessageReactionTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
-        $data = MessageReactionData::from(['reaction' => Reaction::ThumbsUp]);
+        $data = MessageReactionData::from(Reaction::ThumbsUp);
 
         $this->recordEvents();
 
@@ -41,7 +41,7 @@ final class AddMessageReactionTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer, $reader]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
-        $data = MessageReactionData::from(['reaction' => Reaction::ThumbsUp]);
+        $data = MessageReactionData::from(Reaction::ThumbsUp);
 
         $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data));
         $this->asActor($reader, fn () => $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data)));

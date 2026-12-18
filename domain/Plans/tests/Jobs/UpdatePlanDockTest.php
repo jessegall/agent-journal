@@ -30,7 +30,7 @@ final class UpdatePlanDockTest extends EngineTestCase
             'brief' => 'Cards.',
         ]))->id;
 
-        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(['status' => PlanStatus::Started]));
+        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(PlanStatus::Started));
 
         $secondChatId = $this->dockChat();
 
@@ -54,7 +54,7 @@ final class UpdatePlanDockTest extends EngineTestCase
             ],
         ])));
 
-        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(['status' => PlanStatus::Completed]));
+        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(PlanStatus::Completed));
 
         $this->assertSame(0, DockItem::query()->openIn($inboxId)->count());
     }
@@ -64,7 +64,7 @@ final class UpdatePlanDockTest extends EngineTestCase
         $chatId = $this->workingChat();
         $planId = $this->startedPlan();
 
-        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(['status' => PlanStatus::Cancelled]));
+        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(PlanStatus::Cancelled));
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
     }
@@ -79,7 +79,7 @@ final class UpdatePlanDockTest extends EngineTestCase
             'brief' => 'Cards.',
         ]))->id;
 
-        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(['status' => PlanStatus::Started]));
+        $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(PlanStatus::Started));
 
         return $planId;
     }

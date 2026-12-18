@@ -23,4 +23,12 @@ final class UpdateQuestionData extends JournalData
         public readonly string|Optional $context = new Optional(),
         public readonly QuestionStatus|Optional $status = new Optional(),
     ) {}
+
+    /**
+     * The value with only its status given.
+     */
+    public static function fromQuestionStatus(QuestionStatus $status): self
+    {
+        return self::from(['status' => $status]);
+    }
 }

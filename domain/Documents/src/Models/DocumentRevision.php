@@ -61,6 +61,7 @@ final class DocumentRevision extends ChildModel
         $revision = new self();
 
         $revision->setActor($actor);
+
         $revision->document_id = $document->id;
 
         $revision->title = $document->title;

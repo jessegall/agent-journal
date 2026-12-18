@@ -178,7 +178,10 @@ final readonly class LinkSetterValidator extends CodeValidator
             $setter = $setters[$write['class']][$write['column']] ?? null;
 
             if ($setter !== null) {
-                $found[] = [$write, $setter];
+                $found[] = [
+                    $write,
+                    $setter,
+                ];
             }
         }
 
@@ -202,7 +205,10 @@ final readonly class LinkSetterValidator extends CodeValidator
             $target = self::targetOf($assign, $class, $made);
 
             if ($target === $class && self::isRecordId($assign->expr)) {
-                $writes[] = [$assign, $target];
+                $writes[] = [
+                    $assign,
+                    $target,
+                ];
             }
         }
 

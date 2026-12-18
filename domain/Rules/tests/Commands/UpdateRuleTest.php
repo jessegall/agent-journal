@@ -37,9 +37,9 @@ final class UpdateRuleTest extends EngineTestCase
         $rule = $this->rule();
         $actor = $this->actor()->getKey();
 
-        $this->dispatch(new UpdateRuleCommand($rule->id, UpdateRuleData::from(['status' => RuleStatus::Refused])));
+        $this->dispatch(new UpdateRuleCommand($rule->id, UpdateRuleData::from(RuleStatus::Refused)));
 
-        $moved = new UpdateRuleCommand($rule->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
+        $moved = new UpdateRuleCommand($rule->id, UpdateRuleData::from(RuleStatus::Active));
 
         $this->assertThrows(fn () => $this->dispatch($moved), RuleRefused::class);
     }

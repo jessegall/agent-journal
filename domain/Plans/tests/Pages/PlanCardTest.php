@@ -56,7 +56,7 @@ final class PlanCardTest extends EngineTestCase
 
         $before = $this->cardOf($planId)->value?->text;
 
-        $this->domain(TasksApi::class)->update($taskIds[0], UpdateTaskData::from(['status' => TaskStatus::Cancelled]));
+        $this->domain(TasksApi::class)->update($taskIds[0], UpdateTaskData::from(TaskStatus::Cancelled));
 
         $after = $this->cardOf($planId)->value?->text;
 
@@ -86,7 +86,7 @@ final class PlanCardTest extends EngineTestCase
             ]))->id;
         }
 
-        $this->domain(PlansApi::class)->update($planIds[0], UpdatePlanData::from(['status' => PlanStatus::Cancelled]));
+        $this->domain(PlansApi::class)->update($planIds[0], UpdatePlanData::from(PlanStatus::Cancelled));
 
         $references = array_map(RecordReference::to(Plan::class, ?), $planIds);
 

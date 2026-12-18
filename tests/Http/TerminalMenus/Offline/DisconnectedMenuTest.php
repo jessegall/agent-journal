@@ -25,7 +25,11 @@ final class DisconnectedMenuTest extends EngineTestCase
     {
         $list = $this->app->make(DisconnectedMenu::class)->toMenuResponse()->sections[2];
 
-        $this->assertSame(['reconnect', 'without_journal'], array_map(static fn ($item): string => $item->key, $list->items));
+        $this->assertSame([
+            'reconnect',
+            'without_journal',
+        ], array_map(static fn ($item): string => $item->key, $list->items));
+
         $this->assertSame(new TryAgain()->selection(), $list->items[0]->onSelect);
         $this->assertSame(new WorkWithoutJournal()->selection(), $list->items[1]->onSelect);
     }

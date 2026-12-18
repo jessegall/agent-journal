@@ -44,7 +44,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     public function handle(DispatchAgentCommand $command, Actor $actor, DispatchAgentData $data): DispatchedAgentData
     {
         $origin = $this->current->origin()->getOrThrow(DispatchRefused::noLiveRun());
-        $parent = $this->agents->forActor($actor)->getOrThrow(DispatchRefused::noLiveRun());
+        $parent = $this->agents->forActorOrFail($actor);
 
         $this->profiles->requireJournalDispatch($actor->getKey());
 
@@ -54,7 +54,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             return $this->receiptOf($earlier, $parent);
         }
 
-        $profile = $this->profiles->lockedOffered($command->profileId)->getOrThrow(DispatchRefused::noProfile());
+        $profile = $this->profiles->lockedOfferedOrFail($command->profileId);
         $mode = $data->modeFor($profile->access->writesFiles());
 
         $account = Account::query()

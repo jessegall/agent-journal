@@ -48,7 +48,7 @@ trait SeedsNativeHosts
         $host = $this->host();
         $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
         $project = $this->readyProject();
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $command = new CreateProjectCheckoutCommand($project->id, $data);
         $created = $this->asActor($hostActor, fn () => $this->dispatch($command));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);

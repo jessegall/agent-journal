@@ -63,7 +63,7 @@ final class AccountSignInPageTest extends EngineTestCase
      */
     private function startedBy(Actor $actor): AccountLoginResource
     {
-        $data = StartAccountLoginData::from(['provider' => new CodexAccountProvider()]);
+        $data = StartAccountLoginData::from(new CodexAccountProvider());
 
         return $this->asActor($actor, fn () => $this->dispatch(new StartAccountLoginCommand($data)));
     }

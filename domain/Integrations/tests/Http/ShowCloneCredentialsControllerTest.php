@@ -53,7 +53,7 @@ final class ShowCloneCredentialsControllerTest extends EngineTestCase
         $this->loginResponseFor(self::CLONE_TOKEN, 'someone/else')->assertNotFound();
         $this->loginResponseFor('another-token', self::READABLE_REPOSITORY)->assertNotFound();
 
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned])));
+        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Cloned)));
 
         $this->loginResponseFor(self::CLONE_TOKEN, self::READABLE_REPOSITORY)->assertNotFound();
     }

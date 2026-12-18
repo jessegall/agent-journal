@@ -112,6 +112,10 @@ code. Read it before writing or changing a domain.
   is loaded on the records read (`->get()->load('members')`). A scope or an API read is named for what it selects by,
   `forActor`, `forRecord`, never `ofActor` (`ForScopeNameValidator`, `php tools/refactor rename-member --list=<file>
   --apply`, then `php tools/refactor scope-stubs --apply`).
+- A relation calls the scopes of the related model and never chains `where` or another builder condition, so no condition
+  is written twice: `hasMany(StorageOperation::class)->forStorage($storageId)->fill()->running()`
+  (`RelationConditionValidator`, `php tools/refactor relation-scopes scope-stubs relation-api --apply`, which names a scope
+  after the case, `running`, `notEnded`, or the column, `forStorage`, `withDigest`).
 - A query that may find no record ends in `->option()` (the engine's `ModelQuery`), never `->first()` wrapped in
   `Option::fromValue` (`FirstWrappedInOptionValidator`, `php tools/refactor query-option-calls --apply`).
 - No scope repeats a builder method: use `find`, `findOrFail`, `findMany`, `whereKey`, `latest` or `oldest`
@@ -215,9 +219,11 @@ code. Read it before writing or changing a domain.
   shows as a card, is a method of the interface, never a command of its own (`RecordCommandCopyValidator`).
 - A listener may queue a job itself, through Laravel's job dispatcher; a command a listener dispatches only to queue
   jobs goes (`QueueOnlyCommandValidator`). A command a page or a tool dispatches is its way in, and may only queue one.
+- A read of another domain that must find its record calls the API's `OrFail` sibling, `$this->agents->forActorOrFail($actor)`,
+  never an Option read refused only as missing (`ApiOrFailValidator`, `php tools/refactor api-or-fails --apply`).
 - Commands that are always sent together are one named command. Signs of it: the same commands sent by one method in
   two or more places, a command that takes the result of the one sent just before it, or two commands about the same
-  record sent one after the other. Commands sent apart on purpose carry `#[SeparateCommands('<reason>')]`.
+  record sent one after the other. Commands sent apart on purpose carry `#[SeparateCommands('<reason>')]` on their method (`JoinedCommandValidator`).
 - A listener, a job, a controller or an API method may dispatch several commands, each its own transaction. Changes
   that must always happen together are one action with a name of its own: one command named for it, such as
   `HandOverNote` where the note leaves one owner and goes to another, whose model does the whole change in one

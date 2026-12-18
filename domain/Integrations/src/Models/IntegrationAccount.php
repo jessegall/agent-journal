@@ -103,7 +103,7 @@ use Override;
 #[Table('integration_accounts')]
 #[ReloadSignal(IntegrationAccountEvent::class)]
 #[SequenceNumber('number')]
-final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
+final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use HoldsOneTimeCode;
@@ -213,6 +213,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $account->id = $account->newUniqueId();
 
         $account->setActor($actor);
+
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();
         $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();

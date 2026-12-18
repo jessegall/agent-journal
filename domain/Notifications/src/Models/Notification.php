@@ -66,7 +66,7 @@ use Override;
 #[Table('notifications')]
 #[ReloadSignal(NotificationEvent::class)]
 #[SequenceNumber('number')]
-final class Notification extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
+final class Notification extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

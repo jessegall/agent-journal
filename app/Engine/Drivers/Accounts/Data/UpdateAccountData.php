@@ -22,4 +22,12 @@ final class UpdateAccountData extends JournalData
         public readonly string|Optional $label = new Optional(),
         public readonly DeliveryMethod|Optional $deliveryMethod = new Optional(),
     ) {}
+
+    /**
+     * The value with only its deliveryMethod given.
+     */
+    public static function fromDeliveryMethod(DeliveryMethod $deliveryMethod): self
+    {
+        return self::from(['deliveryMethod' => $deliveryMethod]);
+    }
 }

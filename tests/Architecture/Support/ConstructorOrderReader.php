@@ -79,7 +79,10 @@ final class ConstructorOrderReader
 
         foreach ($statements as $index => $statement) {
             $isNew = $statement instanceof Expression && $statement->expr instanceof Assign && $statement->expr->expr instanceof New_
-                && $statement->expr->expr->class instanceof Name && in_array($statement->expr->expr->class->toLowerString(), ['self', 'static'], true)
+                && $statement->expr->expr->class instanceof Name && in_array($statement->expr->expr->class->toLowerString(), [
+                    'self',
+                    'static',
+                ], true)
                 && $statement->expr->var instanceof Variable && is_string($statement->expr->var->name);
 
             if ($isNew && $record === null) {
@@ -122,7 +125,13 @@ final class ConstructorOrderReader
             ];
         }
 
-        usort($ranked, static fn (array $first, array $second): int => [$first[0], $first[1]] <=> [$second[0], $second[1]]);
+        usort($ranked, static fn (array $first, array $second): int => [
+            $first[0],
+            $first[1],
+        ] <=> [
+            $second[0],
+            $second[1],
+        ]);
 
         return array_map(static fn (array $entry): Stmt => $entry[2], $ranked);
     }

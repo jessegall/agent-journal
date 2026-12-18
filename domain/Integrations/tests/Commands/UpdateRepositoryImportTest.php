@@ -30,7 +30,7 @@ final class UpdateRepositoryImportTest extends EngineTestCase
     {
         $import = $this->waitingImport();
 
-        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned])));
+        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Cloned)));
 
         $this->assertSame(RepositoryImportStatus::Cloned, $updated->status);
         $this->assertSame($import->projectId->get(), $updated->projectId->get());
@@ -41,7 +41,7 @@ final class UpdateRepositoryImportTest extends EngineTestCase
     {
         $import = $this->waitingImport();
 
-        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed])));
+        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Failed)));
 
         $this->assertSame(RepositoryImportStatus::Failed, $updated->status);
     }
@@ -64,9 +64,9 @@ final class UpdateRepositoryImportTest extends EngineTestCase
     {
         $import = $this->waitingImport();
 
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed])));
+        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Failed)));
 
-        $command = new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned]));
+        $command = new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Cloned));
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
     }

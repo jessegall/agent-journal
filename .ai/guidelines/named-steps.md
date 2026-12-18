@@ -32,6 +32,14 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
   written out with each side turned around (`is` and `isNot`, `isOneOf` and `isNotOneOf`, `===` and `!==`, a ! taken off
   or put on) and the operator swapped (`NegatedConditionScan`, `php tools/refactor negated-conditions --apply`).
 - A filter with a wholly negated predicate uses `filterNot` on an option or `reject` on a collection.
+- A yes-or-no method asks the positive question (`isOnline`) and its caller negates it, never a method under a negative
+  name whose whole body is a negation; a condition never repeats a check (A && A) or holds one beside its negation
+  (A && ! A) (`PositiveQuestionValidator`, `php tools/refactor positive-questions --apply` for a private `! X` question).
+- Three or more yes-or-no answers that each pick their own fixed value (a label, a case) through ifs or ternaries hold a
+  state: an enum named for it, its case worked out once, and a match on the case gives each value
+  (`ChoiceChainValidator`).
+- A status, label or state a page shows is one fact its owning domain records and the page reads, never a yes-or-no a
+  resolver, reader or page object joins with && or || from two or more sources (`GuessedStatusValidator`).
 - A fallback is never made only to be tested away in the next statement: write `getOrThrow(...)` or `?? throw` in
   place of the fallback and the if that throws, and a map that ends in the return where the if returns
   (`TestedFallbackValidator`, `php tools/refactor tested-fallbacks --apply`).

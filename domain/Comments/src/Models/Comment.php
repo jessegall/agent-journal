@@ -119,6 +119,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $comment->fillFromData($data);
 
         $comment->setActor($actor);
+
         $comment->replies_to_comment_id = $repliesTo->map(self::idOf(...));
         $comment->record = $repliesTo->map(self::recordOf(...))->getOrElse($data->record);
 

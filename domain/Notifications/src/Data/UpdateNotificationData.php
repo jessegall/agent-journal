@@ -25,4 +25,12 @@ final class UpdateNotificationData extends JournalData
         public readonly string|Optional $recipient = new Optional(),
         public readonly NotificationStatus|Optional $status = new Optional(),
     ) {}
+
+    /**
+     * The value with only its status given.
+     */
+    public static function fromNotificationStatus(NotificationStatus $status): self
+    {
+        return self::from(['status' => $status]);
+    }
 }

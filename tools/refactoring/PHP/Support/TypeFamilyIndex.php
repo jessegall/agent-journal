@@ -52,7 +52,11 @@ final class TypeFamilyIndex
         $found = [];
 
         foreach ($declaration === null ? [] : self::relatedOf($declaration) as $parent) {
-            $found = [...$found, $parent, ...$this->ancestorsOf($parent)];
+            $found = [
+                ...$found,
+                $parent,
+                ...$this->ancestorsOf($parent),
+            ];
         }
 
         return $this->ancestors[$type] = array_values(array_unique($found));
@@ -69,7 +73,11 @@ final class TypeFamilyIndex
         $found = [];
 
         foreach (self::relatedOf($type) as $parent) {
-            $found = [...$found, $parent, ...$this->ancestorsOf($parent)];
+            $found = [
+                ...$found,
+                $parent,
+                ...$this->ancestorsOf($parent),
+            ];
         }
 
         return array_values(array_unique($found));
@@ -84,7 +92,10 @@ final class TypeFamilyIndex
     private static function relatedOf(ClassLike $type): array
     {
         $names = match (true) {
-            $type instanceof Class_ => [...($type->extends === null ? [] : [$type->extends]), ...$type->implements],
+            $type instanceof Class_ => [
+                ...($type->extends === null ? [] : [$type->extends]),
+                ...$type->implements,
+            ],
             $type instanceof Interface_ => $type->extends,
             default => [],
         };

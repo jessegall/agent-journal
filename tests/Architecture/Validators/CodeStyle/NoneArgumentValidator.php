@@ -74,7 +74,11 @@ final readonly class NoneArgumentValidator extends CodeValidator
 
         foreach (self::defaultsIn($file->statements) as $target => $positions) {
             foreach ($positions as $position) {
-                $facts[] = ['type' => 'default', 'target' => $target, 'position' => $position];
+                $facts[] = [
+                    'type' => 'default',
+                    'target' => $target,
+                    'position' => $position,
+                ];
             }
         }
 
@@ -83,7 +87,13 @@ final readonly class NoneArgumentValidator extends CodeValidator
                 $nones = self::trailingNonesOf($call);
 
                 if ($nones !== []) {
-                    $facts[] = ['type' => 'call', 'target' => $target, 'nones' => $nones, 'path' => $path, 'line' => $call->getStartLine()];
+                    $facts[] = [
+                        'type' => 'call',
+                        'target' => $target,
+                        'nones' => $nones,
+                        'path' => $path,
+                        'line' => $call->getStartLine(),
+                    ];
                 }
             }
         }

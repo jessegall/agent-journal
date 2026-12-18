@@ -25,7 +25,13 @@ final class InstallationAddressTest extends EngineTestCase
 
         $this->assertSame('http://localhost:54700/integrations/abc', $local->route('integrations.show', ['integration' => 'abc']));
 
-        foreach (['http://journal.example.com', 'https://user:pass@journal.example.com', 'https://journal.example.com/sub', 'https://journal.example.com/?a=1', 'journal.example.com'] as $origin) {
+        foreach ([
+            'http://journal.example.com',
+            'https://user:pass@journal.example.com',
+            'https://journal.example.com/sub',
+            'https://journal.example.com/?a=1',
+            'journal.example.com',
+        ] as $origin) {
             $this->assertThrows(fn () => new InstallationAddress($origin)->route('integrations.index'), InstallationAddressRefused::class);
         }
     }

@@ -81,7 +81,10 @@ final class ToolkitCataloguePageTest extends EngineTestCase
         $this->get(route('toolkits.catalogue', ['search' => 'PYTHON']))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.label', 'Python')
-            ->where('results.items.0.href', route('toolkits.show', [$this->entryWithKey('python-toolkit')->id, 'search' => 'PYTHON'])));
+            ->where('results.items.0.href', route('toolkits.show', [
+                $this->entryWithKey('python-toolkit')->id,
+                'search' => 'PYTHON',
+            ])));
 
         $this->get(route('toolkits.catalogue', ['search' => 'python-toolkit']))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1));

@@ -53,4 +53,9 @@ final class Lamp extends RootModel
 
         return $lamp;
     }
+
+    public function asResource(): \Spatie\LaravelData\Resource
+    {
+        return LampResource::from($this);
+    }
 }

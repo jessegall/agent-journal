@@ -71,7 +71,7 @@ final class ChatNewPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateLocalAccountData::from(['provider' => new ClaudeAccountProvider()]);
+        $data = CreateLocalAccountData::from(new ClaudeAccountProvider());
 
         $this->dispatch(new CreateLocalAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAB', $data));
 

@@ -49,7 +49,11 @@ final readonly class ModelRelationWriter implements RefactorStep
             $file = $tree->textFile($path);
             $code = $this->withMethods($tree->codeOf($path), $this->methods[$path] ?? []);
             $code = self::withTraits($code, $this->traits[$path] ?? []);
-            $names = [...$this->imports[$path] ?? [], ...$this->traits[$path] ?? []];
+
+            $names = [
+                ...$this->imports[$path] ?? [],
+                ...$this->traits[$path] ?? [],
+            ];
 
             foreach ($names as $class) {
                 $code = self::withImport($code, $class);

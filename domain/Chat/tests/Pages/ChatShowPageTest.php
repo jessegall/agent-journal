@@ -73,7 +73,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Fix it']));
         $this->travel(1)->seconds();
-        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working])));
+        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(ChatMarkType::Working)));
         $this->travel(1)->seconds();
         $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Done']));
 
@@ -126,7 +126,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
-        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Activity])));
+        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(ChatMarkType::Activity)));
 
         $working = $this->get("/chats/{$chat->id}");
 

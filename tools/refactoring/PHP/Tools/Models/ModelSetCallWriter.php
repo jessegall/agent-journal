@@ -107,7 +107,11 @@ final class ModelSetCallWriter extends RefactorTool
             $position = array_search($statement, $parent->stmts, true);
             $next = $parent->stmts[$position + 1] ?? null;
             $set = new Expression(new MethodCall($call->var, $name, $call->args));
-            $added = self::isSaveOf($next, $call->var) ? [$set] : [$set, new Expression(new MethodCall($call->var, 'save'))];
+
+            $added = self::isSaveOf($next, $call->var) ? [$set] : [
+                $set,
+                new Expression(new MethodCall($call->var, 'save')),
+            ];
 
             array_splice($parent->stmts, $position, 1, $added);
 

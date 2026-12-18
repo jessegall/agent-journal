@@ -65,9 +65,7 @@ abstract class ToolkitCataloguePageLayout extends ToolkitsPageLayout
     #[Override]
     protected function actions(): PageActionSetData
     {
-        return PageActionSetData::withOptions(self::newToolkitAction(), [
-            ToolkitArchiveFormData::action(),
-        ]);
+        return PageActionSetData::withOptions(self::newToolkitAction(), [ToolkitArchiveFormData::action()]);
     }
 
     #[Override]

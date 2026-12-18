@@ -135,6 +135,14 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     /**
+     * The record lockedOffered() finds; refused as not found when there is none.
+     */
+    public function lockedOfferedOrFail(string $id): Profile
+    {
+        return Profile::query()->offered()->whereKey($id)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
      * The names of the offered profiles among the ids, by id; a hidden or missing one is left out. A caller names at most
      * fifty.
      *

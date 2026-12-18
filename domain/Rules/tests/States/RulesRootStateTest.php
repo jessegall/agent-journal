@@ -32,8 +32,8 @@ final class RulesRootStateTest extends EngineTestCase
 
         $second = $rules->create(CreateRuleData::from(['text' => 'Name things plainly.']));
 
-        $rules->update($first->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
-        $rules->update($second->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
+        $rules->update($first->id, UpdateRuleData::from(RuleStatus::Active));
+        $rules->update($second->id, UpdateRuleData::from(RuleStatus::Active));
 
         $agent = $this->agentActor();
         $call = new HookCall('SessionStart', '', ['source' => 'compact'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());

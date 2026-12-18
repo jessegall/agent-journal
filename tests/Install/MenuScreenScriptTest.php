@@ -97,12 +97,36 @@ final class MenuScreenScriptTest extends EngineTestCase
     public function test_options_with_a_line_below_stand_apart_with_an_empty_row_between_them(): void
     {
         $items = [
-            ['key' => 'first', 'label' => 'First', 'line' => 'Under first', 'markLabel' => null],
-            ['key' => 'second', 'label' => 'Second', 'line' => 'Under second', 'markLabel' => null],
+            [
+                'key' => 'first',
+                'label' => 'First',
+                'line' => 'Under first',
+                'markLabel' => null,
+            ],
+            [
+                'key' => 'second',
+                'label' => 'Second',
+                'line' => 'Under second',
+                'markLabel' => null,
+            ],
         ];
 
-        $list = ['type' => 'list', 'key' => 'list', 'isChoosable' => true, 'hasLinesBelow' => true, 'items' => $items];
-        $screen = ['screen' => ['sections' => [$list]], 'focus' => 'first'];
+        $list = [
+            'type' => 'list',
+            'key' => 'list',
+            'isChoosable' => true,
+            'hasLinesBelow' => true,
+            'items' => $items,
+        ];
+
+        $screen = [
+            'screen' => [
+                'sections' => [
+                    $list,
+                ],
+            ],
+            'focus' => 'first',
+        ];
 
         $drawn = array_map(trim(...), explode("\n", $this->drawnScreen(60, 12, $screen)));
         $firstLine = array_search('Under first', $drawn, true);
@@ -115,9 +139,30 @@ final class MenuScreenScriptTest extends EngineTestCase
     public function test_a_long_line_below_an_option_wraps_whole_instead_of_being_cut(): void
     {
         $line = str_repeat('word ', 20);
-        $items = [['key' => 'only', 'label' => 'Only', 'line' => $line, 'markLabel' => null]];
-        $list = ['type' => 'list', 'key' => 'list', 'isChoosable' => true, 'hasLinesBelow' => true, 'items' => $items];
-        $screen = ['screen' => ['sections' => [$list]], 'focus' => 'only'];
+
+        $items = [[
+            'key' => 'only',
+            'label' => 'Only',
+            'line' => $line,
+            'markLabel' => null,
+        ]];
+
+        $list = [
+            'type' => 'list',
+            'key' => 'list',
+            'isChoosable' => true,
+            'hasLinesBelow' => true,
+            'items' => $items,
+        ];
+
+        $screen = [
+            'screen' => [
+                'sections' => [
+                    $list,
+                ],
+            ],
+            'focus' => 'only',
+        ];
 
         $drawn = $this->drawnScreen(80, 12, $screen);
         $wordRows = array_filter(explode("\n", $drawn), str_contains(?, 'word'));
@@ -129,9 +174,32 @@ final class MenuScreenScriptTest extends EngineTestCase
 
     public function test_a_boxed_note_stands_in_a_frame_and_shows_a_field_as_it_is_typed(): void
     {
-        $note = ['type' => 'text', 'look' => 'boxed', 'lines' => ['Point your proxy at {field.address}.']];
-        $field = ['type' => 'field', 'field' => ['name' => 'address', 'label' => 'Web address', 'value' => '203.0.113.7:8080']];
-        $screen = ['screen' => ['sections' => [$note, $field]], 'focus' => 'address'];
+        $note = [
+            'type' => 'text',
+            'look' => 'boxed',
+            'lines' => [
+                'Point your proxy at {field.address}.',
+            ],
+        ];
+
+        $field = [
+            'type' => 'field',
+            'field' => [
+                'name' => 'address',
+                'label' => 'Web address',
+                'value' => '203.0.113.7:8080',
+            ],
+        ];
+
+        $screen = [
+            'screen' => [
+                'sections' => [
+                    $note,
+                    $field,
+                ],
+            ],
+            'focus' => 'address',
+        ];
 
         $drawn = $this->drawnScreen(80, 14, $screen);
         $noteRow = array_values(array_filter(explode("\n", $drawn), str_contains(?, 'proxy')))[0];
@@ -143,9 +211,30 @@ final class MenuScreenScriptTest extends EngineTestCase
 
     public function test_a_boxed_note_without_lines_draws_nothing(): void
     {
-        $note = ['type' => 'text', 'look' => 'boxed', 'lines' => []];
-        $field = ['type' => 'field', 'field' => ['name' => 'folder', 'label' => 'Folder', 'value' => '/srv']];
-        $screen = ['screen' => ['sections' => [$note, $field]], 'focus' => 'folder'];
+        $note = [
+            'type' => 'text',
+            'look' => 'boxed',
+            'lines' => [],
+        ];
+
+        $field = [
+            'type' => 'field',
+            'field' => [
+                'name' => 'folder',
+                'label' => 'Folder',
+                'value' => '/srv',
+            ],
+        ];
+
+        $screen = [
+            'screen' => [
+                'sections' => [
+                    $note,
+                    $field,
+                ],
+            ],
+            'focus' => 'folder',
+        ];
 
         $drawn = $this->drawnScreen(80, 14, $screen);
 

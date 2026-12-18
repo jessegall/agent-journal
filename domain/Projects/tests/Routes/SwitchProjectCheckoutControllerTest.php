@@ -25,7 +25,7 @@ final class SwitchProjectCheckoutControllerTest extends EngineTestCase
 
         $project = $this->readyProject();
         $agent = $this->newActor();
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $folder = $this->asActor($agent, fn (): mixed => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
 
         $response = $this->from("/projects/{$project->id}")->post("/projects/checkouts/{$folder->id}/switch");

@@ -15,4 +15,12 @@ final class MessageReactionData extends JournalData
     public function __construct(
         public readonly Reaction $reaction,
     ) {}
+
+    /**
+     * The value with only its reaction given.
+     */
+    public static function fromReaction(Reaction $reaction): self
+    {
+        return self::from(['reaction' => $reaction]);
+    }
 }

@@ -21,6 +21,14 @@ final class UpdateRepositoryImportData extends JournalData
     ) {}
 
     /**
+     * The value with only its status given.
+     */
+    public static function fromRepositoryImportStatus(RepositoryImportStatus $status): self
+    {
+        return self::from(['status' => $status]);
+    }
+
+    /**
      * The end of an import whose repository was cloned whole.
      */
     public static function cloned(): self

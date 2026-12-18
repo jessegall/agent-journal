@@ -90,6 +90,6 @@ final class UpdateDraftTest extends EngineTestCase
 
     private static function unfilled(): UpdateDraftData
     {
-        return UpdateDraftData::from(['status' => DialogDraftStatus::Refused]);
+        return UpdateDraftData::from(DialogDraftStatus::Refused);
     }
 }

@@ -55,7 +55,7 @@ final readonly class CreateSubagentCheckoutHandler extends CommandHandler
             return ProjectCheckout::createShare($childActor, $owner, CheckoutPlacement::reader($inbox->id));
         }
 
-        $copyData = CreateProjectCheckoutData::from(['mode' => FolderMode::Worktree]);
+        $copyData = CreateProjectCheckoutData::from(FolderMode::Worktree);
         $installation = Installation::of($this->installation);
 
         $copy = $owner->project->startCheckoutFor(

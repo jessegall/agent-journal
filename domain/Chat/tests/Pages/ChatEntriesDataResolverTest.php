@@ -186,7 +186,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function markChat(string $chatId): void
     {
-        $data = CreateChatMarkData::from(['type' => ChatMarkType::Working]);
+        $data = CreateChatMarkData::from(ChatMarkType::Working);
 
         $this->dispatch(new CreateChatMarkCommand($chatId, $data));
     }

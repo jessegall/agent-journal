@@ -107,7 +107,10 @@ final class StartProcessToolTest extends AgentContainerTestCase
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->firstOrFail());
 
-        JournalServer::tool(StartProcessTool::class, ['name' => 'tests', 'command' => self::COMMAND])->assertHasNoErrors();
+        JournalServer::tool(StartProcessTool::class, [
+            'name' => 'tests',
+            'command' => self::COMMAND,
+        ])->assertHasNoErrors();
 
         $process = Process::query()->runningInBackground()->forActor($actorId)->firstOrFail();
         $work = $this->withToken($token)->post(route('terminals.processes'))->assertOk();

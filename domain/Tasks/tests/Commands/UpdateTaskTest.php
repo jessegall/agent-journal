@@ -26,7 +26,7 @@ final class UpdateTaskTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(['status' => TaskStatus::Started])));
+        $updated = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(TaskStatus::Started)));
 
         $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Started], [$updated->title, $updated->status]);
         $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status->is(TaskStatus::Started));
@@ -38,12 +38,12 @@ final class UpdateTaskTest extends EngineTestCase
         $actor = $this->actor()->getKey();
         $data = UpdateTaskData::from(['status' => TaskStatus::Completed, 'outcome' => 'Fixed.']);
         $ended = $this->dispatch(new UpdateTaskCommand($task->id, $data));
-        $restarted = new UpdateTaskCommand($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
+        $restarted = new UpdateTaskCommand($task->id, UpdateTaskData::from(TaskStatus::Started));
 
         $this->assertSame('Fixed.', $ended->outcome->get());
         $this->assertThrows(fn () => $this->dispatch($restarted), TaskRefused::class);
 
-        $reopened = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(['status' => TaskStatus::Open])));
+        $reopened = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(TaskStatus::Open)));
 
         $this->assertSame(TaskStatus::Open, $reopened->status);
         $this->assertTrue($reopened->outcome->isEmpty());

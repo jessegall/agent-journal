@@ -47,7 +47,7 @@ final class SwitchProjectStorageTest extends EngineTestCase
 
         Bus::fake([PrepareProjectCheckout::class]);
 
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $checkout = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 
         $this->recordEvents();

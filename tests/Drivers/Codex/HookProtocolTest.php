@@ -23,8 +23,16 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $events = [];
 
-        foreach (['startup', 'resume', 'compact', 'clear'] as $source) {
-            $events[$source] = $hooks->callOf(['hook_event_name' => 'SessionStart', 'source' => $source], None::create())->event;
+        foreach ([
+            'startup',
+            'resume',
+            'compact',
+            'clear',
+        ] as $source) {
+            $events[$source] = $hooks->callOf([
+                'hook_event_name' => 'SessionStart',
+                'source' => $source,
+            ], None::create())->event;
         }
 
         $this->assertSame([

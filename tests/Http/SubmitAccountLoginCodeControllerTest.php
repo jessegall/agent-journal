@@ -27,7 +27,7 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
         config(['journal.accounts.root' => $root]);
 
         $authenticatedActorId = $this->actor()->getKey();
-        $login = $this->dispatch(new StartAccountLoginCommand(StartAccountLoginData::from(['provider' => new ClaudeAccountProvider()])));
+        $login = $this->dispatch(new StartAccountLoginCommand(StartAccountLoginData::from(new ClaudeAccountProvider())));
         $challenge = new LoginChallengeData('https://claude.ai/oauth/authorize?z-FAKE', None::create());
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));

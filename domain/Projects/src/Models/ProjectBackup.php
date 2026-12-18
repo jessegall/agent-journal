@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One backup of a project's files: of which storage and generation, where it lies once it was written, its digest, the
@@ -189,5 +191,45 @@ final class ProjectBackup extends RootModel
     private function isWritten(): bool
     {
         return $this->location->isDefined() && $this->key_reference->isDefined();
+    }
+    /**
+     * Limits the records to those of the operation.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forOperation(Builder $query, string $operationId): void
+    {
+        $query->where('operation_id', $operationId);
+    }
+    /**
+     * Limits the records to those of the storage.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forStorage(Builder $query, string $storageId): void
+    {
+        $query->where('storage_id', $storageId);
+    }
+    /**
+     * Limits the records to those marked restore tested.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function restoreTested(Builder $query): void
+    {
+        $query->where('is_restore_tested', true);
+    }
+    /**
+     * Limits the records to those of the restore operation.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forRestoreOperation(Builder $query, string $restoreOperationId): void
+    {
+        $query->where('restore_operation_id', $restoreOperationId);
     }
 }

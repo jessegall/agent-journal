@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One folder or volume that holds files of a project: where it is, which version of it the journal holds, and what the last check
@@ -489,5 +491,65 @@ final class ProjectStorage extends ChildModel
         $this->save();
 
         $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+    /**
+     * Limits the records to those whose type is folder.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function folder(Builder $query): void
+    {
+        $query->where('type', StorageType::Folder);
+    }
+    /**
+     * Limits the records to those whose type is volume.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function volume(Builder $query): void
+    {
+        $query->where('type', StorageType::Volume);
+    }
+    /**
+     * Limits the records to those whose status is ready.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ready(Builder $query): void
+    {
+        $query->where('status', ProjectStorageStatus::Ready);
+    }
+    /**
+     * Limits the records to those whose purpose is repository.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function repository(Builder $query): void
+    {
+        $query->where('purpose', VolumePurpose::Repository);
+    }
+    /**
+     * Limits the records to those whose status is waiting for access.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingForAccess(Builder $query): void
+    {
+        $query->where('status', ProjectStorageStatus::WaitingForAccess);
+    }
+    /**
+     * Limits the records to those with the location.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withLocation(Builder $query, string $location): void
+    {
+        $query->where('location', $location);
     }
 }

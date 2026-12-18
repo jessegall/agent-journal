@@ -23,7 +23,6 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.profile' => 'There is no profile with this number to start a subagent on. Use profiles_index to see the profiles.',
     'refused.account' => 'There is no account for this profile\'s driver. Connect one under Accounts, then dispatch again.',
     'refused.arguments' => 'agents_dispatch takes only profile, name, work, workspaceMode and requestKey. Leave out the others: the subagent works for you, in your folder.',
     'refused.assignment_gone' => 'The subagent of this request was deleted. To start the work again, call agents_dispatch with a new requestKey.',

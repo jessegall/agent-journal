@@ -32,8 +32,8 @@ final class UpdatePlanTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $done = $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::from(['status' => PlanStatus::Completed])));
-        $restart = new UpdatePlanCommand($plan->id, UpdatePlanData::from(['status' => PlanStatus::Started]));
+        $done = $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::from(PlanStatus::Completed)));
+        $restart = new UpdatePlanCommand($plan->id, UpdatePlanData::from(PlanStatus::Started));
 
         $this->assertSame([self::SAMPLE_SHIP_IT, PlanStatus::Completed], [$done->title, $done->status]);
         $this->assertRaised(PlanUpdated::class);

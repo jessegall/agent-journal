@@ -217,4 +217,24 @@ final class FolderDocker extends ChildModel
     {
         $query->whereNotNull('writer_id')->where('used_at', '<', $time);
     }
+    /**
+     * Limits the records to those of the storage.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forStorage(Builder $query, string $storageId): void
+    {
+        $query->where('storage_id', $storageId);
+    }
+    /**
+     * Limits the records to those with the generation.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withGeneration(Builder $query, string $generation): void
+    {
+        $query->where('generation', $generation);
+    }
 }

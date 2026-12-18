@@ -864,9 +864,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     protected function lastOpenedFirst(Builder $query, Actor $actor): void
     {
         $query
-            ->withMax([
-                'members as last_opened_at' => self::membershipOfActor(?, $actor),
-            ], 'opened_at')
+            ->withMax(['members as last_opened_at' => self::membershipOfActor(?, $actor)], 'opened_at')
             ->orderByDesc('last_opened_at')
             ->orderByDesc('created_at')
             ->orderByDesc('id');
@@ -881,9 +879,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     #[Scope]
     protected function withTabPosition(Builder $query, Actor $actor): void
     {
-        $query->withMax([
-            'members as tab_position' => self::membershipOfActor(?, $actor),
-        ], 'tab_position');
+        $query->withMax(['members as tab_position' => self::membershipOfActor(?, $actor)], 'tab_position');
     }
 
     /**

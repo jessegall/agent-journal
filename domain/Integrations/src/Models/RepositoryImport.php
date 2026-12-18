@@ -118,6 +118,7 @@ final class RepositoryImport extends RootModel implements SequentialRecord
         $import->setActor($actor);
 
         $import->setAccount($account);
+
         $import->fillFromData($data);
 
         $import->project_id = $fill->projectId;

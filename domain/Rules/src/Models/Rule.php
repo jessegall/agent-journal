@@ -66,7 +66,7 @@ use Override;
 #[Table('rules')]
 #[ReloadSignal(RuleEvent::class)]
 #[SequenceNumber('number')]
-final class Rule extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, ListedRecord, SequentialRecord, ReadableRecord
+final class Rule extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

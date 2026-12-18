@@ -85,7 +85,7 @@ use Override;
 #[Table('plans')]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
 #[SequenceNumber('number')]
-final class Plan extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, SequentialRecord, ReadableRecord
+final class Plan extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

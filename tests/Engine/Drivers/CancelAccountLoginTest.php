@@ -24,7 +24,7 @@ final class CancelAccountLoginTest extends EngineTestCase
 
         $this->actor();
 
-        $started = $this->dispatch(new StartAccountLoginCommand(StartAccountLoginData::from(['provider' => new ClaudeAccountProvider()])));
+        $started = $this->dispatch(new StartAccountLoginCommand(StartAccountLoginData::from(new ClaudeAccountProvider())));
 
         $this->recordEvents();
 

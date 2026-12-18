@@ -123,7 +123,7 @@ final class UpdateStorageOperationTest extends EngineTestCase
 
         Bus::fake([PrepareProjectCheckout::class]);
 
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 
         return $project->getCheckout($created->id);

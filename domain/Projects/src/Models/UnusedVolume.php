@@ -172,6 +172,8 @@ final class UnusedVolume extends RootModel implements ListedRecord
         return __('projects.unknown_volume.label', ['project' => $storage->root->name, 'files' => $storage->label()]);
     }
 
+    // ----------[ Queries ]----------
+
     /**
      * Forgets every volume but the named ones, as they need no look any more. No volume itself is touched.
      *

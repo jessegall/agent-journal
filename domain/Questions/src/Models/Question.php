@@ -77,7 +77,7 @@ use Override;
 #[Table('questions')]
 #[ReloadSignal(QuestionEvent::class)]
 #[SequenceNumber('number')]
-final class Question extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
+final class Question extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -121,6 +121,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $question = new self();
 
         $question->setActor($actor);
+
         $question->fillFromData($data);
 
         $question->inbox_id = $origin->runSubject->flatMap(InboxSubject::inboxIdOf(...));

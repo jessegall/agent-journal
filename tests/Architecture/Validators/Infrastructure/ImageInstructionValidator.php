@@ -218,7 +218,10 @@ final readonly class ImageInstructionValidator extends CodeValidator
                 foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
                     $format = $provider->instructionFiles();
 
-                    foreach ([...$format->files, ...$format->privateFiles] as $name) {
+                    foreach ([
+                        ...$format->files,
+                        ...$format->privateFiles,
+                    ] as $name) {
                         $line = "COPY {$name} /home/agent/";
 
                         $this->assertMatchesRegularExpression(ImageInstructionValidator::INSTRUCTION_COPY, $line);

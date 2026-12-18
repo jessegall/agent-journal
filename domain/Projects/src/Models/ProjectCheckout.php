@@ -365,4 +365,44 @@ final class ProjectCheckout extends RootModel
     {
         $query->where('assignment_inbox_id', $inboxId);
     }
+    /**
+     * Limits the records to those whose status is not ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notEnded(Builder $query): void
+    {
+        $query->where('status', '!=', ProjectCheckoutStatus::Ended);
+    }
+    /**
+     * Limits the records to those of the actor.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+    /**
+     * Limits the records to those of the storage.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forStorage(Builder $query, string $storageId): void
+    {
+        $query->where('storage_id', $storageId);
+    }
+    /**
+     * Limits the records to those of the operation.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forOperation(Builder $query, string $operationId): void
+    {
+        $query->where('operation_id', $operationId);
+    }
 }

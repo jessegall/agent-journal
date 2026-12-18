@@ -17,10 +17,7 @@ final class StateBuilderTest extends EngineTestCase
     {
         $state = app(StateBuilder::class)->build(LampState::class, ['room' => 'hall'], 'actor-1');
 
-        $this->assertSame([
-            'room' => 'hall',
-            'isOn' => false,
-        ], app(StateBuilder::class)->valuesOf($state));
+        $this->assertSame(['room' => 'hall', 'isOn' => false], app(StateBuilder::class)->valuesOf($state));
     }
 
     public function test_a_state_built_without_a_value_it_has_no_default_for_is_refused(): void
