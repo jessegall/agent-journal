@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Models;
 
 use App\Engine\Domains\ChildModel;
+use Domain\Plans\Models\Concerns\Api\PhaseTaskRelationApi;
 use Domain\Plans\Resources\PhaseTaskResource;
 use Domain\Tasks\Dto\TaskSummary;
 use Domain\Tasks\Models\Task;
@@ -41,7 +42,7 @@ use Override;
 #[Table('plan_phase_tasks')]
 final class PhaseTask extends ChildModel
 {
-
+    use PhaseTaskRelationApi;
     // ----------[ Constructors ]----------
 
     /**

@@ -10,6 +10,7 @@ use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
+use Domain\Core\Agents\Models\Concerns\Api\NativeOccurrenceRelationApi;
 use Domain\Core\Agents\Resources\NativeOccurrenceResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -46,6 +47,8 @@ use Override;
 #[Table('native_occurrences')]
 final class NativeOccurrence extends RootModel
 {
+    use NativeOccurrenceRelationApi;
+
     /**
      * @return array<string, string>
      */

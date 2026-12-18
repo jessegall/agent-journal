@@ -9,6 +9,7 @@ use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Models\Concerns\Api\AgentAssignmentRelationApi;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -54,7 +55,7 @@ use Override;
 #[Table('agent_assignments')]
 final class AgentAssignment extends RootModel
 {
-
+    use AgentAssignmentRelationApi;
     // ----------[ Constructors ]----------
 
     /**

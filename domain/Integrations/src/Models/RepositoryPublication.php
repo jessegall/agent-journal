@@ -16,6 +16,7 @@ use Domain\Integrations\Enums\RepositoryVisibility;
 use Domain\Integrations\Events\RepositoryPublicationCreated;
 use Domain\Integrations\Events\RepositoryPublicationUpdated;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
+use Domain\Integrations\Models\Concerns\Api\RepositoryPublicationRelationApi;
 use Domain\Integrations\Resources\RepositoryPublicationResource;
 use Domain\Projects\Models\Project;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -61,6 +62,7 @@ use PhpOption\Some;
 final class RepositoryPublication extends RootModel
 {
     use BelongsToOneActor;
+    use RepositoryPublicationRelationApi;
 
     /**
      * The address of every repository the journal publishes to, before its owner and name.

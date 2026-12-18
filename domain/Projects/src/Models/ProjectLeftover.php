@@ -13,6 +13,7 @@ use Domain\Projects\Data\LeftoverVolumeData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Events\ProjectLeftoverCleaned;
 use Domain\Projects\Events\ProjectLeftoverCreated;
+use Domain\Projects\Models\Concerns\Api\ProjectLeftoverRelationApi;
 use Domain\Projects\Resources\ProjectLeftoverResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -56,6 +57,7 @@ final class ProjectLeftover extends RootModel
 {
     use BelongsToOneActor;
     use MatchesWords;
+    use ProjectLeftoverRelationApi;
 
     /**
      * The words column.

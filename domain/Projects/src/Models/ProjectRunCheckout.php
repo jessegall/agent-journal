@@ -7,6 +7,7 @@ namespace Domain\Projects\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Projects\Models\Concerns\Api\ProjectRunCheckoutRelationApi;
 use Domain\Projects\Resources\ProjectRunCheckoutResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -47,6 +48,7 @@ use Override;
 final class ProjectRunCheckout extends RootModel
 {
     use BelongsToOneActor;
+    use ProjectRunCheckoutRelationApi;
 
     // ----------[ Constructors ]----------
 

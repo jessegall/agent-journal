@@ -13,6 +13,7 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Models\Concerns\Api\TurnDeliveryRelationApi;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -57,6 +58,7 @@ use PhpOption\Option;
 final class TurnDelivery extends RootModel
 {
     use BelongsToOneActor;
+    use TurnDeliveryRelationApi;
 
     /**
      * @var array<string, int>

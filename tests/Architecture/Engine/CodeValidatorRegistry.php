@@ -213,6 +213,7 @@ use Tests\Architecture\Validators\Models\GivenDataValidator;
 use Tests\Architecture\Validators\Models\HandedPieceValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\IdRelationValidator;
+use Tests\Architecture\Validators\Models\LinkSetterValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
 use Tests\Architecture\Validators\Models\ModelCommandBoundaryValidator;
@@ -417,6 +418,7 @@ final class CodeValidatorRegistry
         ModelCreateThenReadScan::class,
         ModelTimestampCastValidator::class,
         IdRelationValidator::class,
+        LinkSetterValidator::class,
         EnumValueStringValidator::class,
         EnumComparisonValidator::class,
         RecordCommandCopyValidator::class,

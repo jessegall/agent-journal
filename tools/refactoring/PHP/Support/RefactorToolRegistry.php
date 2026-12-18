@@ -90,6 +90,7 @@ use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\IdRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
+use Tools\Refactoring\PHP\Tools\Models\LinkSetterWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
@@ -232,6 +233,7 @@ final class RefactorToolRegistry
         'resources-from-models' => ModelResourceWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
         'id-relations' => IdRelationWriter::class,
+        'link-setters' => LinkSetterWriter::class,
         'unread-loads' => UnreadLoadRemover::class,
         'constructors-always-make' => ConstructorsAlwaysMake::class,
 

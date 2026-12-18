@@ -14,10 +14,10 @@ use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -48,6 +48,11 @@ final readonly class IdRelationValidator extends CodeValidator
      * The column of the actor a row belongs to.
      */
     public const string ACTOR_COLUMN = 'actor_id';
+
+    /**
+     * The relation BelongsToOneActor gives a model for its actor_id.
+     */
+    private const string ACTOR_RELATION = 'actor';
 
     /**
      * The model of an actor, the record an actor_id holds.
@@ -242,21 +247,32 @@ final readonly class IdRelationValidator extends CodeValidator
      */
     private static function coveredColumnsOf(Class_ $class): array
     {
-        $columns = [];
+        return array_keys(self::linksOf($class));
+    }
+
+    /**
+     * The relation that holds each id column of the model, by the column: the belongsTo whose foreign key it is, and
+     * actor for the actor_id of a model that uses BelongsToOneActor.
+     *
+     * @return array<string, string>
+     */
+    public static function linksOf(Class_ $class): array
+    {
+        $links = [];
 
         foreach ($class->getMethods() as $method) {
             foreach (NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
                 if ($call->name instanceof Identifier && $call->name->toString() === 'belongsTo') {
-                    $columns[] = self::foreignKeyOf($call, $method);
+                    $links[self::foreignKeyOf($call, $method)] = $method->name->toString();
                 }
             }
         }
 
         if (self::usesActorTrait($class)) {
-            $columns[] = self::ACTOR_COLUMN;
+            $links[self::ACTOR_COLUMN] = self::ACTOR_RELATION;
         }
 
-        return $columns;
+        return $links;
     }
 
     /**
@@ -276,13 +292,16 @@ final readonly class IdRelationValidator extends CodeValidator
     }
 
     /**
-     * Whether the class uses BelongsToOneActor.
+     * Whether the class uses BelongsToOneActor, by the name its import resolves to where the tree keeps one.
      */
-    private static function usesActorTrait(Class_ $class): bool
+    public static function usesActorTrait(Class_ $class): bool
     {
-        foreach (NodeIndex::findInstanceOf($class->stmts, TraitUse::class) as $use) {
+        foreach ($class->getTraitUses() as $use) {
             foreach ($use->traits as $trait) {
-                if ($trait->toString() === BelongsToOneActor::class) {
+                $resolved = $trait->getAttribute('resolvedName');
+                $name = $resolved instanceof Name ? $resolved->toString() : $trait->toString();
+
+                if ($name === BelongsToOneActor::class) {
                     return true;
                 }
             }

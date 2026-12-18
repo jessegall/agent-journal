@@ -12,6 +12,7 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait ProjectRelationApi
 {
+    use ProjectJoinedProjectApi;
     use ProjectLinkApi;
     use ProjectStoragesApi;
     use ProjectDockerStoresApi;

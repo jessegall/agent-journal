@@ -12,6 +12,7 @@ use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Events\StorageLockCreated;
 use Domain\Projects\Events\StorageLockDeleted;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\Concerns\Api\StorageLockRelationApi;
 use Domain\Projects\Resources\StorageLockResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -51,6 +52,7 @@ use PhpOption\Option;
 final class StorageLock extends RootModel
 {
     use BelongsToOneActor;
+    use StorageLockRelationApi;
 
     /**
      * @return array<string, string>

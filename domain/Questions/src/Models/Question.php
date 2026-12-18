@@ -34,6 +34,7 @@ use Domain\Questions\Events\QuestionDeleted;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\Exceptions\QuestionRefused;
+use Domain\Questions\Models\Concerns\Api\QuestionRelationApi;
 use Domain\Questions\Resources\QuestionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -78,6 +79,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
+    use QuestionRelationApi;
 
     /**
      * The words column.

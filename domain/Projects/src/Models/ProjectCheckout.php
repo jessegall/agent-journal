@@ -19,6 +19,7 @@ use Domain\Projects\Events\ProjectCheckoutConfirmed;
 use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCheckoutEnded;
 use Domain\Projects\Events\ProjectCheckoutFailed;
+use Domain\Projects\Models\Concerns\Api\ProjectCheckoutRelationApi;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -69,6 +70,7 @@ use PhpOption\Option;
 final class ProjectCheckout extends RootModel
 {
     use BelongsToOneActor;
+    use ProjectCheckoutRelationApi;
 
     /**
      * The values a new row starts with.

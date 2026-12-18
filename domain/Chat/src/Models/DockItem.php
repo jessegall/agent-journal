@@ -18,6 +18,7 @@ use Domain\Chat\Events\DockItemClosed;
 use Domain\Chat\Events\DockItemCreated;
 use Domain\Chat\Events\DockItemUpdated;
 use Domain\Chat\Exceptions\DockItemRefused;
+use Domain\Chat\Models\Concerns\Api\DockItemRelationApi;
 use Domain\Chat\Resources\DockItemResource;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -59,6 +60,8 @@ use PhpOption\Option;
 #[Table('chat_dock_items')]
 final class DockItem extends RootModel
 {
+    use DockItemRelationApi;
+
     /**
      * The most cards a chat shows at once.
      */

@@ -13,6 +13,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
@@ -62,6 +63,16 @@ final class RelationApiWriter
         'HasOne',
         'MorphOne',
     ];
+
+    /**
+     * The relation of a child to its root, which only the root sets when it creates the child.
+     */
+    private const string ROOT_RELATION = 'root';
+
+    /**
+     * The relation type of a record the model holds the id of.
+     */
+    private const string LINK_TYPE = 'BelongsTo';
 
     /**
      * The relation calls whose first argument names the related model.
@@ -306,6 +317,11 @@ final class RelationApiWriter
 
         $methods = match (true) {
             in_array($type, self::ONE_TYPES, true) && $signature === [] => $this->oneMethods($relation, $relatedName),
+            $type === self::LINK_TYPE && $signature === [] && $relation !== self::ROOT_RELATION => $this->linkMethods(
+                $model,
+                $method,
+                $relatedName,
+            ),
             ! in_array($type, [...self::ONE_TYPES, ...self::MANY_TYPES], true) => [],
             $signature === [] => [
                 ...$this->manyMethods($relation, $relatedName),
@@ -474,6 +490,96 @@ final class RelationApiWriter
                 "{$query}->exists()",
             ),
         ];
+    }
+
+    /**
+     * The methods of a record the model holds the id of: its reads, and set and assign, which link another record
+     * without and with saving; a column that may be empty is set from an Option.
+     *
+     * @return array<string, string>
+     */
+    private function linkMethods(Class_ $model, ClassMethod $method, string $related): array
+    {
+        $relation = $method->name->toString();
+        $record = Str::studly($relation);
+        $words = Str::lower(Str::snake($record, ' '));
+        $variable = Str::camel($related);
+        $query = "\$this->{$relation}()";
+        $mayBeEmpty = self::mayBeEmpty($model, $this->foreignKeyOf($method));
+        $type = $mayBeEmpty ? 'Option' : $related;
+        $tag = $mayBeEmpty ? "@param  Option<{$related}>  \${$variable}" : "@param  {$related}  \${$variable}";
+        $value = $mayBeEmpty ? "\${$variable}->getOrElse(null)" : "\${$variable}";
+
+        return [
+            "get{$record}" => $this->method(
+                "The record's {$words}; refused when it has none.",
+                [
+                    "@return {$related}",
+                ],
+                "get{$record}(): {$related}",
+                "{$query}->firstOrFail()",
+            ),
+            "find{$record}" => $this->method(
+                "The record's {$words}; none when it has none.",
+                [
+                    "@return Option<{$related}>",
+                ],
+                "find{$record}(): Option",
+                "{$query}->option()",
+            ),
+            "set{$record}" => $this->voidMethod(
+                "Links the record's {$words}, without saving.",
+                [
+                    $tag,
+                    '@return void',
+                ],
+                "set{$record}({$type} \${$variable}): void",
+                [
+                    "{$query}->associate({$value});",
+                ],
+            ),
+            "assign{$record}" => $this->voidMethod(
+                "Links the record's {$words} and saves the record.",
+                [
+                    $tag,
+                    '@return void',
+                ],
+                "assign{$record}({$type} \${$variable}): void",
+                [
+                    "\$this->set{$record}(\${$variable});",
+                    '',
+                    '$this->save();',
+                ],
+            ),
+        ];
+    }
+
+    /**
+     * The column a belongsTo holds: its second argument, or the relation's name in snake case with _id.
+     */
+    private function foreignKeyOf(ClassMethod $method): string
+    {
+        $call = $this->relationCallOf($method);
+        $key = $call === null || $call->isFirstClassCallable() ? null : ($call->getArgs()[1] ?? null);
+
+        if ($key !== null && $key->value instanceof String_) {
+            return $key->value->value;
+        }
+
+        $relation = Str::snake($method->name->toString());
+
+        return "{$relation}_id";
+    }
+
+    /**
+     * Whether the model's doc comment declares the column as one that may hold no id.
+     */
+    public static function mayBeEmpty(Class_ $model, string $column): bool
+    {
+        $doc = $model->getDocComment()?->getText() ?? '';
+        $quoted = preg_quote($column, '/');
+
+        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+)\s+\$'.$quoted.'\b/', $doc) === 1;
     }
 
     /**
@@ -892,6 +998,31 @@ final class RelationApiWriter
 
         return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    {$visibility} function {$signature}{$opening}\n"
             ."        return {$body};\n    }\n";
+    }
+
+    /**
+     * A generated method that gives back nothing, its statements one to a line, an empty one standing for a blank line.
+     *
+     * @param  string  $line
+     * @param  list<string>  $tags
+     * @param  string  $signature
+     * @param  list<string>  $statements
+     * @return string
+     */
+    private function voidMethod(string $line, array $tags, string $signature, array $statements): string
+    {
+        $tagLines = '';
+        $body = '';
+
+        foreach ($tags as $tag) {
+            $tagLines .= "     * {$tag}\n";
+        }
+
+        foreach ($statements as $statement) {
+            $body .= $statement === '' ? "\n" : "        {$statement}\n";
+        }
+
+        return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    public function {$signature}\n    {\n{$body}    }\n";
     }
 
     /**

@@ -25,6 +25,7 @@ use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Exceptions\ChatMarkRefused;
+use Domain\Chat\Models\Concerns\Api\ChatMarkRelationApi;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -88,6 +89,7 @@ use Spatie\LaravelData\DataCollection;
 final class ChatMark extends RootModel
 {
     use BelongsToOneActor;
+    use ChatMarkRelationApi;
     use HasChronologicalOrder;
 
     /**

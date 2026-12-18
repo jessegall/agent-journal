@@ -16,4 +16,6 @@ trait ToolkitSelectionRelationApi
     use ToolkitSelectionChoicesNumberedApi;
     use ToolkitSelectionNewestChoicesApi;
     use ToolkitSelectionLatestChoiceApi;
+    use ToolkitSelectionProfileApi;
+    use ToolkitSelectionDraftActorApi;
 }

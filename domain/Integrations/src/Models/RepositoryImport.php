@@ -18,6 +18,7 @@ use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\RepositoryImportCreated;
 use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
+use Domain\Integrations\Models\Concerns\Api\RepositoryImportRelationApi;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\StorageOperationResource;
@@ -70,6 +71,7 @@ use PhpOption\Option;
 final class RepositoryImport extends RootModel implements NumberedRecord
 {
     use BelongsToOneActor;
+    use RepositoryImportRelationApi;
 
     /**
      * {@inheritDoc}

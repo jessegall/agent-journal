@@ -13,6 +13,7 @@ use Domain\Projects\Events\ProjectBackupConfirmed;
 use Domain\Projects\Events\ProjectBackupCreated;
 use Domain\Projects\Events\ProjectBackupUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\Concerns\Api\ProjectBackupRelationApi;
 use Domain\Projects\Resources\ProjectBackupResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,6 +50,8 @@ use PhpOption\Option;
 #[Table('project_backups')]
 final class ProjectBackup extends RootModel
 {
+    use ProjectBackupRelationApi;
+
     /**
      * The values a new row starts with.
      *

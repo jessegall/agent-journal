@@ -68,7 +68,9 @@ code. Read it before writing or changing a domain.
   object that says what it is and answers what the model asks of it, never a bare string named like an id.
 - A model sets an id column through its generated relation API, never by hand: `set<Link>($record)` fills the column
   without saving, for a `create` that saves once at its end, and `assign<Link>($record)` fills it and saves, for a change
-  that only links. An `Option` link takes an `Option` of the record.
+  that only links. An `Option` link takes an `Option` of the record. The generator writes them, with `get<Link>` and
+  `find<Link>`, for every belongsTo but a child's root, and `BelongsToOneActor` gives `setActor` and `assignActor`
+  (`LinkSetterValidator`, `php tools/refactor link-setters --apply`).
 - Only a handler of the model's own domain, or the model itself (a parent making its child), calls a model's `create`
   and change methods. Every other class that needs a model's values, such as a service, a calculator or a formatter,
   takes the model's Resource, so it cannot change the record.

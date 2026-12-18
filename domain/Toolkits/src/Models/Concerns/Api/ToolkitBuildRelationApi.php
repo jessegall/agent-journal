@@ -14,6 +14,7 @@ trait ToolkitBuildRelationApi
 {
     use ToolkitBuildAttemptsNumberedApi;
     use ToolkitBuildProbesOfAttemptApi;
+    use ToolkitBuildSelectionApi;
     use ToolkitBuildAttemptsApi;
     use ToolkitBuildProbesApi;
 }

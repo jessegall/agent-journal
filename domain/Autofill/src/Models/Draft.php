@@ -18,6 +18,7 @@ use Domain\Autofill\Data\UpdateDraftData;
 use Domain\Autofill\Events\DraftCreated;
 use Domain\Autofill\Events\DraftUpdated;
 use Domain\Autofill\Exceptions\DraftRefused;
+use Domain\Autofill\Models\Concerns\Api\DraftRelationApi;
 use Domain\Autofill\Resources\DraftResource;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -65,6 +66,7 @@ use Spatie\LaravelData\DataCollection;
 final class Draft extends RootModel
 {
     use BelongsToOneActor;
+    use DraftRelationApi;
 
     /**
      * The values a new row starts with.

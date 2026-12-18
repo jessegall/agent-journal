@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Events\UploadCreated;
 use Domain\Core\Inboxes\Events\UploadDeleted;
 use Domain\Core\Inboxes\Events\UploadUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
+use Domain\Core\Inboxes\Models\Concerns\Api\UploadRelationApi;
 use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -65,6 +66,7 @@ final class Upload extends ChildModel implements PreviewableFile
 {
     use BelongsToOneActor;
     use MatchesWords;
+    use UploadRelationApi;
 
     /**
      * The words column.

@@ -20,4 +20,5 @@ trait MessageRelationApi
     use MessageRepliesByApi;
     use MessageReceiptsOfApi;
     use MessageUploadsApi;
+    use MessageRepliesToMessageApi;
 }

@@ -9,10 +9,29 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Gives a model whose row belongs to one actor, through its actor_id column, the scope that finds that actor's rows.
+ * Gives a model whose row belongs to one actor, through its actor_id column, the setters that link the actor and the
+ * scopes that find its rows.
  */
 trait BelongsToOneActor
 {
+    /**
+     * Links the row's actor, without saving.
+     */
+    public function setActor(Actor $actor): void
+    {
+        $this->setAttribute('actor_id', $actor->getKey());
+    }
+
+    /**
+     * Links the row's actor and saves the row.
+     */
+    public function assignActor(Actor $actor): void
+    {
+        $this->setActor($actor);
+
+        $this->save();
+    }
+
     /**
      * Limits the query to the rows of the actor.
      *

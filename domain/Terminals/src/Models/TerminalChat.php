@@ -26,6 +26,7 @@ use Domain\Terminals\Events\TerminalChatDisconnected;
 use Domain\Terminals\Events\TerminalChatReconnected;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
+use Domain\Terminals\Models\Concerns\Api\TerminalChatRelationApi;
 use Domain\Terminals\Resources\TerminalChatResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -81,6 +82,8 @@ use PhpOption\Option;
 #[Table('terminal_chats')]
 final class TerminalChat extends RootModel
 {
+    use TerminalChatRelationApi;
+
     /**
      * How long a chat counts as connected after the last sign from its program.
      */

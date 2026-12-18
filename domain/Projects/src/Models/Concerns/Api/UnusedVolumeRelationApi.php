@@ -13,4 +13,6 @@ use App\Engine\Attributes\Generated;
 trait UnusedVolumeRelationApi
 {
     use UnusedVolumeStorageApi;
+    use UnusedVolumeScratchVolumeApi;
+    use UnusedVolumeProjectApi;
 }

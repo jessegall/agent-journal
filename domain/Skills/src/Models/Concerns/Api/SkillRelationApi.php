@@ -13,5 +13,6 @@ use App\Engine\Attributes\Generated;
 trait SkillRelationApi
 {
     use SkillReadersApi;
+    use SkillTextActorApi;
     use SkillReadingsByApi;
 }

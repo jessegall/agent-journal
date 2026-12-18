@@ -11,6 +11,7 @@ use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Events\ScriptStoreValueDeleted;
 use Domain\Scripts\Events\ScriptStoreValueSet;
+use Domain\Scripts\Models\Concerns\Api\ScriptStoreValueRelationApi;
 use Domain\Scripts\Resources\ScriptStoreValueResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -47,6 +48,7 @@ use PhpOption\Option;
 final class ScriptStoreValue extends RootModel
 {
     use BelongsToOneActor;
+    use ScriptStoreValueRelationApi;
 
     /**
      * @var array<string, mixed>

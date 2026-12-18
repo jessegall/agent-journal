@@ -14,6 +14,8 @@ trait AgentRelationApi
 {
     use AgentOpenRunsApi;
     use AgentPublicationApi;
+    use AgentAccountApi;
     use AgentNewestChildrenApi;
     use AgentChildrenApi;
+    use AgentParentApi;
 }
