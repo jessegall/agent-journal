@@ -40,7 +40,7 @@ trait RepositoryImportAccountApi
      * @param  IntegrationAccount  $integrationAccount
      * @return void
      */
-    public function setAccount(IntegrationAccount $integrationAccount): void
+    protected function setAccount(IntegrationAccount $integrationAccount): void
     {
         $this->account()->associate($integrationAccount);
     }

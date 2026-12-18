@@ -40,7 +40,7 @@ trait NativeOccurrenceDriverRunApi
      * @param  DriverRun  $driverRun
      * @return void
      */
-    public function setDriverRun(DriverRun $driverRun): void
+    protected function setDriverRun(DriverRun $driverRun): void
     {
         $this->driverRun()->associate($driverRun);
     }

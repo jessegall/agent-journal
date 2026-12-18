@@ -40,7 +40,7 @@ trait DraftInboxApi
      * @param  Inbox  $inbox
      * @return void
      */
-    public function setInbox(Inbox $inbox): void
+    protected function setInbox(Inbox $inbox): void
     {
         $this->inbox()->associate($inbox);
     }

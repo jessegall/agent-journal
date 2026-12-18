@@ -243,11 +243,11 @@ final class RelationApi extends CodeGenerator
                 $lentFrom = $tree->codeOf($this->path('Concerns/Api/BookLentFromApi.php'));
 
                 $this->assertStringContainsString('public function getShelf(): Shelf', $shelf);
-                $this->assertStringContainsString('public function setShelf(Shelf $shelf): void', $shelf);
+                $this->assertStringContainsString('protected function setShelf(Shelf $shelf): void', $shelf);
                 $this->assertStringContainsString('$this->shelf()->associate($shelf);', $shelf);
                 $this->assertStringContainsString('public function assignShelf(Shelf $shelf): void', $shelf);
                 $this->assertStringContainsString('$this->save();', $shelf);
-                $this->assertStringContainsString('public function setLentFrom(Option $library): void', $lentFrom);
+                $this->assertStringContainsString('protected function setLentFrom(Option $library): void', $lentFrom);
                 $this->assertStringContainsString('$this->lentFrom()->associate($library->getOrElse(null));', $lentFrom);
             }
 

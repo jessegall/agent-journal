@@ -40,7 +40,7 @@ trait TerminalChatAgentActorApi
      * @param  Actor  $actor
      * @return void
      */
-    public function setAgentActor(Actor $actor): void
+    protected function setAgentActor(Actor $actor): void
     {
         $this->agentActor()->associate($actor);
     }

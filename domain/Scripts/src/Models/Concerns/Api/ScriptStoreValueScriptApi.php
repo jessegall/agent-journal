@@ -40,7 +40,7 @@ trait ScriptStoreValueScriptApi
      * @param  Script  $script
      * @return void
      */
-    public function setScript(Script $script): void
+    protected function setScript(Script $script): void
     {
         $this->script()->associate($script);
     }

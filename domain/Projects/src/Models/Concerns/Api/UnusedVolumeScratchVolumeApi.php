@@ -40,7 +40,7 @@ trait UnusedVolumeScratchVolumeApi
      * @param  ScratchVolume  $scratchVolume
      * @return void
      */
-    public function setScratchVolume(ScratchVolume $scratchVolume): void
+    protected function setScratchVolume(ScratchVolume $scratchVolume): void
     {
         $this->scratchVolume()->associate($scratchVolume);
     }

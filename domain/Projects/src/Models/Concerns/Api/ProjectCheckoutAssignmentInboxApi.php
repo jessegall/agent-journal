@@ -40,7 +40,7 @@ trait ProjectCheckoutAssignmentInboxApi
      * @param  Inbox  $inbox
      * @return void
      */
-    public function setAssignmentInbox(Inbox $inbox): void
+    protected function setAssignmentInbox(Inbox $inbox): void
     {
         $this->assignmentInbox()->associate($inbox);
     }

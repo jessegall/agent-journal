@@ -25,8 +25,8 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A record's id written into the id column of a model that links that record, in place of the setter the relation
- * gives (set<Link>, or setActor of BelongsToOneActor). Each fault is "path:line<TAB>Model::column is written by hand: use
+ * A record's id written into the id column of a model that links that record, by the model itself, in place of the
+ * protected setter the relation gives (set<Link>, or setActor of BelongsToOneActor). Each fault is "path:line<TAB>Model::column is written by hand: use
  * setter".
  *
  * @phpstan-type Fact array{
@@ -197,7 +197,7 @@ final readonly class LinkSetterValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
             $target = self::targetOf($assign, $class, $made);
 
-            if ($target !== null && self::isRecordId($assign->expr)) {
+            if ($target === $class && self::isRecordId($assign->expr)) {
                 $writes[] = [$assign, $target];
             }
         }

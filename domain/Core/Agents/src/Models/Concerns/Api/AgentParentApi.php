@@ -30,7 +30,7 @@ trait AgentParentApi
      * @param  Agent  $agent
      * @return void
      */
-    public function setParent(Agent $agent): void
+    protected function setParent(Agent $agent): void
     {
         $this->parent()->associate($agent);
     }

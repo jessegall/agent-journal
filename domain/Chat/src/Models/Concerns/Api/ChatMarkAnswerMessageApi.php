@@ -40,7 +40,7 @@ trait ChatMarkAnswerMessageApi
      * @param  Message  $message
      * @return void
      */
-    public function setAnswerMessage(Message $message): void
+    protected function setAnswerMessage(Message $message): void
     {
         $this->answerMessage()->associate($message);
     }

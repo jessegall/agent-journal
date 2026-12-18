@@ -40,7 +40,7 @@ trait AgentAccountApi
      * @param  Account  $account
      * @return void
      */
-    public function setAccount(Account $account): void
+    protected function setAccount(Account $account): void
     {
         $this->account()->associate($account);
     }

@@ -40,7 +40,7 @@ trait CommentRepliesToCommentApi
      * @param  Comment  $comment
      * @return void
      */
-    public function setRepliesToComment(Comment $comment): void
+    protected function setRepliesToComment(Comment $comment): void
     {
         $this->repliesToComment()->associate($comment);
     }

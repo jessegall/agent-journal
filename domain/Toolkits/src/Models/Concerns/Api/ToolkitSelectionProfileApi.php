@@ -40,7 +40,7 @@ trait ToolkitSelectionProfileApi
      * @param  Profile  $profile
      * @return void
      */
-    public function setProfile(Profile $profile): void
+    protected function setProfile(Profile $profile): void
     {
         $this->profile()->associate($profile);
     }

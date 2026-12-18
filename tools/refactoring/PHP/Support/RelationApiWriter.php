@@ -537,6 +537,7 @@ final class RelationApiWriter
                 [
                     "{$query}->associate({$value});",
                 ],
+                isProtected: true,
             ),
             "assign{$record}" => $this->voidMethod(
                 "Links the record's {$words} and saves the record.",
@@ -1007,10 +1008,17 @@ final class RelationApiWriter
      * @param  list<string>  $tags
      * @param  string  $signature
      * @param  list<string>  $statements
+     * @param  bool  $isProtected
      * @return string
      */
-    private function voidMethod(string $line, array $tags, string $signature, array $statements): string
-    {
+    private function voidMethod(
+        string $line,
+        array $tags,
+        string $signature,
+        array $statements,
+        bool $isProtected = false,
+    ): string {
+        $visibility = $isProtected ? 'protected' : 'public';
         $tagLines = '';
         $body = '';
 
@@ -1022,7 +1030,7 @@ final class RelationApiWriter
             $body .= $statement === '' ? "\n" : "        {$statement}\n";
         }
 
-        return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    public function {$signature}\n    {\n{$body}    }\n";
+        return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    {$visibility} function {$signature}\n    {\n{$body}    }\n";
     }
 
     /**

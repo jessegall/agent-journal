@@ -40,7 +40,7 @@ trait ChatMarkProcessApi
      * @param  Process  $process
      * @return void
      */
-    public function setProcess(Process $process): void
+    protected function setProcess(Process $process): void
     {
         $this->process()->associate($process);
     }

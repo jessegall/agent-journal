@@ -40,7 +40,7 @@ trait NativeOccurrenceHostActorApi
      * @param  Actor  $actor
      * @return void
      */
-    public function setHostActor(Actor $actor): void
+    protected function setHostActor(Actor $actor): void
     {
         $this->hostActor()->associate($actor);
     }

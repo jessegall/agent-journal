@@ -40,7 +40,7 @@ trait ProfileTextActorApi
      * @param  Actor  $actor
      * @return void
      */
-    public function setTextActor(Actor $actor): void
+    protected function setTextActor(Actor $actor): void
     {
         $this->textActor()->associate($actor);
     }

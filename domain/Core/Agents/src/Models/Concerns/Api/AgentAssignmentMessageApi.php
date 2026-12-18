@@ -40,7 +40,7 @@ trait AgentAssignmentMessageApi
      * @param  Message  $message
      * @return void
      */
-    public function setMessage(Message $message): void
+    protected function setMessage(Message $message): void
     {
         $this->message()->associate($message);
     }

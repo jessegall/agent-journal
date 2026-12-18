@@ -40,7 +40,7 @@ trait PhaseTaskTaskApi
      * @param  Task  $task
      * @return void
      */
-    public function setTask(Task $task): void
+    protected function setTask(Task $task): void
     {
         $this->task()->associate($task);
     }

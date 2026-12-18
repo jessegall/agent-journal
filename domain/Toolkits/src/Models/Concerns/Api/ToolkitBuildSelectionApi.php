@@ -40,7 +40,7 @@ trait ToolkitBuildSelectionApi
      * @param  ToolkitSelection  $toolkitSelection
      * @return void
      */
-    public function setSelection(ToolkitSelection $toolkitSelection): void
+    protected function setSelection(ToolkitSelection $toolkitSelection): void
     {
         $this->selection()->associate($toolkitSelection);
     }

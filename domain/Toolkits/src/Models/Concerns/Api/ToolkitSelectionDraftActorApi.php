@@ -40,7 +40,7 @@ trait ToolkitSelectionDraftActorApi
      * @param  Actor  $actor
      * @return void
      */
-    public function setDraftActor(Actor $actor): void
+    protected function setDraftActor(Actor $actor): void
     {
         $this->draftActor()->associate($actor);
     }

@@ -40,7 +40,7 @@ trait ProjectRunCheckoutCheckoutApi
      * @param  ProjectCheckout  $projectCheckout
      * @return void
      */
-    public function setCheckout(ProjectCheckout $projectCheckout): void
+    protected function setCheckout(ProjectCheckout $projectCheckout): void
     {
         $this->checkout()->associate($projectCheckout);
     }

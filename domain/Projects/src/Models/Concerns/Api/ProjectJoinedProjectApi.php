@@ -40,7 +40,7 @@ trait ProjectJoinedProjectApi
      * @param  Option<Project>  $project
      * @return void
      */
-    public function setJoinedProject(Option $project): void
+    protected function setJoinedProject(Option $project): void
     {
         $this->joinedProject()->associate($project->getOrElse(null));
     }

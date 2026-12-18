@@ -40,7 +40,7 @@ trait AgentAssignmentParentActorApi
      * @param  Actor  $actor
      * @return void
      */
-    public function setParentActor(Actor $actor): void
+    protected function setParentActor(Actor $actor): void
     {
         $this->parentActor()->associate($actor);
     }

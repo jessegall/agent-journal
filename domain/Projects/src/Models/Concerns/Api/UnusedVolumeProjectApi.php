@@ -40,7 +40,7 @@ trait UnusedVolumeProjectApi
      * @param  Project  $project
      * @return void
      */
-    public function setProject(Project $project): void
+    protected function setProject(Project $project): void
     {
         $this->project()->associate($project);
     }

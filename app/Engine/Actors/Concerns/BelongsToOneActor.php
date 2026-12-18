@@ -17,7 +17,7 @@ trait BelongsToOneActor
     /**
      * Links the row's actor, without saving.
      */
-    public function setActor(Actor $actor): void
+    protected function setActor(Actor $actor): void
     {
         $this->setAttribute('actor_id', $actor->getKey());
     }

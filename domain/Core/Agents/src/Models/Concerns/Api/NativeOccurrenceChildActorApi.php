@@ -40,7 +40,7 @@ trait NativeOccurrenceChildActorApi
      * @param  Actor  $actor
      * @return void
      */
-    public function setChildActor(Actor $actor): void
+    protected function setChildActor(Actor $actor): void
     {
         $this->childActor()->associate($actor);
     }

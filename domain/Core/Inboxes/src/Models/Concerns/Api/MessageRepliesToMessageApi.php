@@ -40,7 +40,7 @@ trait MessageRepliesToMessageApi
      * @param  Message  $message
      * @return void
      */
-    public function setRepliesToMessage(Message $message): void
+    protected function setRepliesToMessage(Message $message): void
     {
         $this->repliesToMessage()->associate($message);
     }
