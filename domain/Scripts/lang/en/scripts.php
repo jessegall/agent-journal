@@ -367,11 +367,8 @@ return [
 
     // ----------[ Chat Start ]----------
 
-    'chat_start.add_account_label' => 'Add an account',
-    'chat_start.no_account' => 'Add an account first to run an agent.',
     'chat_start.placeholder' => 'What must this script do?',
     'chat_start.purpose' => 'Say what this script must do. An agent writes it and tests it. Nothing runs until you save it.',
-    'chat_start.send_label' => 'Send',
     'chat_start.title' => 'Write a script',
 
     // ----------[ Landing ]----------

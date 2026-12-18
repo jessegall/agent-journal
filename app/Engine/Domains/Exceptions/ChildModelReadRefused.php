@@ -18,4 +18,12 @@ final class ChildModelReadRefused extends LogicException
     {
         return new self("{$child} is a child: read it through its root's relation, never on its own.");
     }
+
+    /**
+     * Fails for a child model read under a record that is not its root.
+     */
+    public static function underAnother(string $child, string $root, string $given): self
+    {
+        return new self("{$child} is a child of {$root}, so it is not read under {$given}.");
+    }
 }

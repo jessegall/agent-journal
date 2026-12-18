@@ -114,6 +114,14 @@ final class Link extends RootModel
         return new RecordReference($this->target_type, $this->target_id);
     }
 
+    /**
+     * The record at the end of the link where the given record does not stand.
+     */
+    public function endBeside(RecordReference $record): RecordReference
+    {
+        return $this->source()->is($record) ? $this->target() : $this->source();
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -164,6 +172,21 @@ final class Link extends RootModel
     protected function forRecord(Builder $query, RecordReference $record): void
     {
         $query->where(self::endIs('source', $record))->orWhere(self::endIs('target', $record));
+    }
+
+    /**
+     * Limits the links to those that join the record and one of the type, whichever end each is on.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     * @param  string  $type
+     */
+    #[Scope]
+    protected function joiningType(Builder $query, RecordReference $record, string $type): void
+    {
+        $query
+            ->where(static fn (Builder $links) => $links->where(self::endIs('source', $record))->where('target_type', $type))
+            ->orWhere(static fn (Builder $links) => $links->where(self::endIs('target', $record))->where('source_type', $type));
     }
 
     /**

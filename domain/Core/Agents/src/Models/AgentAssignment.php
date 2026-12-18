@@ -221,18 +221,6 @@ final class AgentAssignment extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the query to the receipts of the parent agent.
-     *
-     * @param  Builder<self>  $query
-     * @param  Agent  $parent
-     */
-    #[Scope]
-    protected function forParent(Builder $query, Agent $parent): void
-    {
-        $query->where('parent_id', $parent->id);
-    }
-
-    /**
      * Limits the query to the receipt of the request.
      *
      * @param  Builder<self>  $query

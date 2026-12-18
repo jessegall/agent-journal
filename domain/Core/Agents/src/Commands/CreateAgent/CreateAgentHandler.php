@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Commands\Concerns\CreatesAgents;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Generator;
@@ -17,6 +18,8 @@ use Generator;
 #[Handles(CreateAgentCommand::class)]
 final readonly class CreateAgentHandler extends CommandHandler
 {
+    use CreatesAgents;
+
     public function __construct(private ActorsApi $actors) {}
 
     /**
@@ -29,9 +32,7 @@ final readonly class CreateAgentHandler extends CommandHandler
      */
     public function handle(Actor $participant, Account $account, CreateAgentData $data): Generator
     {
-        $agent = Agent::create($participant, $account, $data);
-
-        $this->actors->update($agent->actor_id, $agent->name);
+        $agent = $this->createNamedAgent($this->actors, $participant, $account, $data);
 
         yield new PushRootStatesCommand($agent->actor_id);
 

@@ -13,7 +13,6 @@ use App\Engine\Records\Models\Link;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Pages\Contracts\ListedRecord;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -24,73 +23,39 @@ final readonly class LinkedRecordWriter
     public function __construct(private LinkReader $links, private RecordTypeRegistry $records) {}
 
     /**
-     * The line naming each record the inbox is linked to; none for an inbox linked to none.
+     * The line naming each record the inbox is linked to; none for an inbox linked to none. A record that is deleted, or
+     * whose domain is off, is left out; its link stays for when the domain is on again.
      *
-     * @param  InboxResource  $inbox
+     * @param  string  $inboxId
      * @return Option<string>
      */
-    public function lineOf(InboxResource $inbox): Option
+    public function lineOf(string $inboxId): Option
     {
-        $names = [];
-
-        foreach ($this->links->of(RecordReference::to(Inbox::class, $inbox->id)) as $link) {
-            foreach ($this->nameOf(self::recordBeside($inbox, $link)) as $name) {
-                $names[] = $name;
-            }
-        }
+        $inbox = RecordReference::to(Inbox::class, $inboxId);
+        $linked = $this->links->of($inbox)->map(static fn (Link $link): RecordReference => $link->endBeside($inbox));
+        $names = array_map(self::nameOf(...), $this->records->findRecords($linked->values()->all()));
 
         if ($names === []) {
-            return new None();
+            return None::create();
         }
 
-        $line = __('agents.messages.linked_record.line_of', ['value' => implode(' and ', $names)]);
-
-        return new Some($line);
-    }
-
-    /**
-     * The record at the end of the link where the inbox is not.
-     */
-    private static function recordBeside(InboxResource $inbox, Link $link): RecordReference
-    {
-        $isInboxSource = $link->source()->is(RecordReference::to(Inbox::class, $inbox->id));
-
-        if ($isInboxSource) {
-            return $link->target();
-        }
-
-        return $link->source();
-    }
-
-    /**
-     * The record by its type, its id and its name; none once it is deleted, or while its domain is off, which keeps the
-     * link for when the domain is on again.
-     *
-     * @param  RecordReference  $reference
-     * @return Option<string>
-     */
-    private function nameOf(RecordReference $reference): Option
-    {
-        foreach ($this->records->findRecord($reference) as $record) {
-            return new Some($this->namedOf($reference, $record));
-        }
-
-        return None::create();
+        return new Some(__('agents.messages.linked_record.line_of', ['value' => implode(' and ', $names)]));
     }
 
     /**
      * The record's type and id, with its label when it is listed.
      */
-    private function namedOf(RecordReference $reference, RootModel $record): string
+    private static function nameOf(RootModel $record): string
     {
-        $named = "{$reference->type} {$reference->id}";
+        $reference = RecordReference::of($record);
+        $name = "{$reference->type} {$reference->id}";
 
         if ($record instanceof ListedRecord) {
             $label = $record->toListItem()->label;
 
-            return "{$named} \"{$label}\"";
+            return "{$name} \"{$label}\"";
         }
 
-        return $named;
+        return $name;
     }
 }

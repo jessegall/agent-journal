@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\Events\LinkEvent;
+use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
@@ -29,18 +30,18 @@ use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatNameData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
-use Domain\Chat\Support\RecordChatReader;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Resources\ProfileResource;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Profiles\Resources\ProfileResource;
-use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * The page that starts a new chat: its name, the profile and project it starts from, and the account, model and effort
@@ -59,8 +60,8 @@ final class ChatNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(SetupOptionReader::class)]
     public SetupOptionReader $setupOptions;
 
-    #[Hidden, FromContainer(RecordChatReader::class)]
-    public RecordChatReader $recordChats;
+    #[Hidden, FromContainer(LinkReader::class)]
+    public LinkReader $links;
 
     #[Hidden, FromContainer(ChatAgentReader::class)]
     public ChatAgentReader $chatAgents;
@@ -193,7 +194,7 @@ final class ChatNewPage extends PageObject implements Screen
 
         $record = RecordReference::fromText($start->project->get());
         $since = $start->startedAt->get();
-        $chatIds = $this->recordChats->chatIdsOf($record);
+        $chatIds = $this->links->idsLinkedTo($record, Inbox::class);
         $started = array_filter($chatIds, $this->hasRunSince(?, $since));
 
         return Option::fromValue(array_last($started))->map(self::chatHrefOf(...));

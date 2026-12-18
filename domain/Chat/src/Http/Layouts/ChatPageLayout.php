@@ -296,14 +296,13 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $inboxIds = $inboxes->pluck('id')->all();
         $subjects = array_map(InboxSubject::of(...), $inboxIds);
         $workingSubjects = $this->runs->workingSubjectsOf($subjects);
-        $memberIdsByInbox = $this->inboxes->memberIdsByInbox($inboxIds);
-        $memberIds = array_values(array_unique(array_merge(...array_values($memberIdsByInbox))));
+        $memberIds = $inboxes->flatMap(self::memberIdsIn(...))->unique()->values()->all();
         $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actorId')->all();
         $onlineActorIds = $this->presence->onlineAmong($memberIds);
         $tabs = [];
 
         foreach ($inboxes->sortBy(self::tabPositionOf(...))->all() as $inbox) {
-            $agent = self::agentOf($memberIdsByInbox[$inbox->id], $agentsByActorId);
+            $agent = self::agentOf(self::memberIdsIn($inbox), $agentsByActorId);
 
             $mark = $agent->map(
                 fn (AgentResource $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver),
@@ -318,6 +317,17 @@ abstract class ChatPageLayout extends PageObject implements Screen
         }
 
         return $tabs;
+    }
+
+    /**
+     * The actor ids of the inbox's members.
+     *
+     * @param  InboxResource  $inbox
+     * @return list<string>
+     */
+    private static function memberIdsIn(InboxResource $inbox): array
+    {
+        return $inbox->members->pluck('actorId')->values()->all();
     }
 
     /**

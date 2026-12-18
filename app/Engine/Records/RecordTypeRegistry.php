@@ -70,9 +70,39 @@ final readonly class RecordTypeRegistry
      */
     public function findRecord(RecordReference $reference): Option
     {
-        return $this->findClassOf($reference->type)->flatMap(
-            static fn (string $class): Option => $class::offeredQuery()->whereKey($reference->id)->option(),
+        return Option::fromValue(array_first($this->findRecords([$reference])));
+    }
+
+    /**
+     * The records the references name, in the order of the references, each type read at once; one that is gone, or that no
+     * domain offers, is left out.
+     *
+     * @param  list<RecordReference>  $references
+     * @return list<RootModel>
+     */
+    public function findRecords(array $references): array
+    {
+        $idsByType = [];
+        $records = [];
+
+        foreach ($references as $reference) {
+            $idsByType[$reference->type][] = $reference->id;
+        }
+
+        foreach ($idsByType as $type => $ids) {
+            foreach ($this->findClassOf($type) as $class) {
+                foreach ($class::offeredQuery()->findMany($ids) as $record) {
+                    $records[RecordReference::of($record)->toText()] = $record;
+                }
+            }
+        }
+
+        $found = array_map(
+            static fn (RecordReference $reference): RootModel|null => $records[$reference->toText()] ?? null,
+            $references,
         );
+
+        return array_values(array_filter($found));
     }
 
     /**

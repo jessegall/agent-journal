@@ -156,7 +156,7 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $reads = array_filter(
             DB::getQueryLog(),
-            static fn (array $query): bool => str_contains($query['query'], 'from "project_storages"'),
+            static fn (array $query): bool => str_contains($query['query'], 'from "project_storage"'),
         );
 
         $this->assertCount(1, $reads);

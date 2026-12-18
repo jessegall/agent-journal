@@ -338,16 +338,10 @@ final readonly class AgentsApi implements DomainApi
         $parent = Agent::query()->forActorId($parentActorId)->option();
         $receipt = $request->receipt;
 
-        $earlier = $parent->flatMap(static fn (Agent $agent): Option => AgentAssignment::query()
-            ->forParent($agent)
-            ->forRequest($receipt->requestDigest)
-            ->option());
-
-        foreach ($earlier as $assignment) {
-            return Some::create($assignment->recall($receipt)->asResource());
-        }
-
-        return None::create();
+        return $parent
+            ->flatMap(static fn (Agent $agent): Option => $agent->firstAssignmentsForRequest($receipt->requestDigest))
+            ->map(static fn (AgentAssignment $earlier): AgentAssignment => $earlier->recall($receipt))
+            ->map(static fn (AgentAssignment $recalled): AgentAssignmentResource => $recalled->asResource());
     }
 
     /**

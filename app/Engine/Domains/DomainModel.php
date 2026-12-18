@@ -72,6 +72,24 @@ abstract class DomainModel extends Model implements EventRaiser
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function newHasOne(Builder $query, Model $parent, $foreignKey, $localKey)
+    {
+        return new OptionHasOne($query, $parent, $foreignKey, $localKey);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function newHasMany(Builder $query, Model $parent, $foreignKey, $localKey)
+    {
+        return new OptionHasMany($query, $parent, $foreignKey, $localKey);
+    }
+
+    /**
      * Sets each value the Data was given on the column of its name. The closure gets every given value with the name of its
      * property; what it returns is set in the value's place, and nothing returned keeps the value.
      *

@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Drivers\Accounts\Models\Account;
-use App\Enums\Icon;
-use App\Http\Data\PageNoticeData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatStartData;
@@ -30,22 +27,11 @@ final readonly class ScriptChatStartDataResolver implements PageResolver
     #[Override]
     public function resolve(): ChatStartData
     {
-        $hasAccount = Account::query()->held()->exists();
-
-        $notice = PageNoticeData::from([
-            'icon' => Icon::Speech,
-            'title' => __('scripts.chat_start.title'),
-            'text' => $hasAccount ? __('scripts.chat_start.purpose') : __('scripts.chat_start.no_account'),
-        ]);
-
-        return ChatStartData::from([
-            'notice' => $notice,
-            'placeholder' => __('scripts.chat_start.placeholder'),
-            'sendLabel' => __('scripts.chat_start.send_label'),
-            'url' => route('scripts.chat.store', $this->request->recordId()),
-            'hasAccount' => $hasAccount,
-            'addAccountLabel' => __('scripts.chat_start.add_account_label'),
-            'addAccountHref' => route('accounts.index'),
-        ]);
+        return ChatStartData::postingTo(
+            route('scripts.chat.store', $this->request->recordId()),
+            title: __('scripts.chat_start.title'),
+            purpose: __('scripts.chat_start.purpose'),
+            placeholder: __('scripts.chat_start.placeholder'),
+        );
     }
 }

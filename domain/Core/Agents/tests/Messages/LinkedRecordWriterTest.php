@@ -23,7 +23,7 @@ final class LinkedRecordWriterTest extends EngineTestCase
 
         $this->dispatch(new CreateLinkCommand($source, 'switched-off:01JAAAAAAAAAAAAAAAAAAAAAAA'));
 
-        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($inbox);
+        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($inbox->id);
 
         $this->assertTrue($line->isEmpty());
     }
@@ -38,7 +38,7 @@ final class LinkedRecordWriterTest extends EngineTestCase
 
         $this->dispatch(new CreateLinkCommand($source, $target));
 
-        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($inbox);
+        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($inbox->id);
 
         $this->assertStringContainsString($other->id, $line->get());
     }

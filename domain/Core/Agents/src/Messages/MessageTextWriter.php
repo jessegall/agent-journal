@@ -11,6 +11,7 @@ use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Resources\UploadResource;
+use Illuminate\Support\Collection;
 
 /**
  * Writes a message as an agent reads it: its text, what it replies to and its files.
@@ -24,64 +25,98 @@ final readonly class MessageTextWriter
     ) {}
 
     /**
-     * The messages as the reader reads them, one after another.
+     * The messages of one inbox as the reader reads them, one after another, after the line naming the record the chat is
+     * about; each as InboxesApi::messagesOf gives it, with its uploads and the message it answers.
      *
-     * @param  iterable<MessageResource>  $messages
+     * @param  string  $inboxId
+     * @param  list<MessageResource>  $messages
      * @param  Actor  $reader
      * @return string
      */
-    public function textsOf(iterable $messages, Actor $reader): string
+    public function textsOf(string $inboxId, array $messages, Actor $reader): string
     {
+        $subject = $this->records->lineOf($inboxId);
+        $files = $this->filesOf($inboxId, $messages, $reader);
         $texts = [];
 
         foreach ($messages as $message) {
-            $texts[] = $this->textOf($message, $reader);
+            $texts[] = self::textOf($message, $subject, $files);
         }
 
         return implode("\n\n", $texts);
     }
 
     /**
-     * A message as the reader reads it, after the line naming the record its chat is about and the message it answers
-     * as Markdown quote lines.
+     * A message as an agent reads it, with the message it answers as Markdown quote lines and its files.
+     *
+     * @param  MessageResource  $message
+     * @param  Option<string>  $subject
+     * @param  array<string, string>  $files  each file as the agent reads it, by the upload's id
+     * @return string
      */
-    public function textOf(MessageResource $message, Actor $reader): string
+    private static function textOf(MessageResource $message, Option $subject, array $files): string
     {
-        $replied = $this->inboxes->repliedMessageOf($message->inboxId, $message->id);
-        $quote = $replied->map(self::quoteOf(...));
-        $uploads = $this->inboxes->uploadsOfMessage($message->inboxId, $message->id);
-        $readsInContainer = self::readsUploadsInContainer($reader);
-        $files = $uploads->map($this->attachmentOf(?, $readsInContainer))->all();
-        $inbox = $this->inboxes->findOrFail($message->inboxId);
-        $subject = $this->records->lineOf($inbox);
-
         $origin = __('agents.messages.text.origin', [
             'inbox' => strtoupper($message->inboxId),
             'number' => $message->number,
         ]);
 
+        $uploadIds = $message->uploads->pluck('id')->flip()->all();
+
         $texts = array_filter([
             $origin,
             ...$subject,
-            ...$quote,
+            ...$message->repliesToMessage->map(self::quoteOf(...)),
             $message->body,
-            ...$files,
+            ...array_values(array_intersect_key($files, $uploadIds)),
         ], static fn (string $text): bool => Option::fromText($text)->isDefined());
 
         return implode("\n\n", $texts);
     }
 
     /**
-     * A file given with the message as the agent reads it: a text file whole in a Markdown code block, any other by
-     * where the agent opens it.
+     * The files given with the messages as the reader reads them, by the upload's id.
+     *
+     * @param  string  $inboxId
+     * @param  list<MessageResource>  $messages
+     * @param  Actor  $reader
+     * @return array<string, string>
      */
-    private function attachmentOf(UploadResource $upload, bool $readsInContainer): string
+    private function filesOf(string $inboxId, array $messages, Actor $reader): array
+    {
+        $uploads = new Collection($messages)->flatMap->uploads;
+
+        if ($uploads->isEmpty()) {
+            return [];
+        }
+
+        $readsInContainer = self::readsUploadsInContainer($reader);
+        $texts = $this->inboxes->readableTextsOf($inboxId, $uploads->pluck('id')->values()->all());
+        $files = [];
+
+        foreach ($uploads as $upload) {
+            $heading = $this->headingOf($upload, $readsInContainer);
+
+            $files[$upload->id] = self::attachmentOf($upload, $heading, Option::fromArraysValue($texts, $upload->id));
+        }
+
+        return $files;
+    }
+
+    /**
+     * A file as the agent reads it: a text file whole in a Markdown code block, any other by where the agent opens it.
+     *
+     * @param  UploadResource  $upload
+     * @param  string  $heading
+     * @param  Option<string>  $text
+     * @return string
+     */
+    private static function attachmentOf(UploadResource $upload, string $heading, Option $text): string
     {
         $mark = '```';
-        $heading = $this->headingOf($upload, $readsInContainer);
 
-        return $this->inboxes->readableTextOf($upload->inboxId, $upload->id)
-            ->map(static fn (string $text): string => "{$heading}:\n{$mark}\n{$text}\n{$mark}")
+        return $text
+            ->map(static fn (string $whole): string => "{$heading}:\n{$mark}\n{$whole}\n{$mark}")
             ->getOrElse(__('agents.messages.text.attachment_of.get_or_else', [
                 'heading' => $heading,
                 'mime_type' => $upload->mimeType,

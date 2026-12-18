@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -25,7 +26,7 @@ final readonly class ScriptChatIdResolver implements PageResolver
     public function __construct(
         private ScriptRequest $scripts,
         private ChatRequest $chatRequest,
-        private ChatApi $chat,
+        private LinkReader $links,
     ) {}
 
     /**
@@ -36,8 +37,9 @@ final readonly class ScriptChatIdResolver implements PageResolver
     {
         $script = RecordReference::of($this->scripts->record());
         $chatId = $this->chatRequest->recordId();
+        $chat = RecordReference::to(Inbox::class, $chatId);
 
-        if (! $this->chat->isChatOf($script, $chatId)) {
+        if (! $this->links->isLinked($script, $chat)) {
             throw new NotFoundHttpException();
         }
 

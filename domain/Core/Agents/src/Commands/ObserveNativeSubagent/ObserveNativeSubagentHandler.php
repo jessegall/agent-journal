@@ -86,7 +86,8 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
      */
     private function start(Agent $host, DriverRun $run, NativeSubagentData $report): PushRootStatesCommand
     {
-        $child = $this->createAgentWithActor($this->actors, $host->account, $this->settingsOf($host, $report));
+        $settings = $this->settingsOf($host, $report);
+        $child = $this->createNamedAgent($this->actors, $this->actors->create(), $host->account, $settings);
         $hostActor = $this->actors->findOrFail($host->actor_id);
 
         $child->linkTo($host, FamilyLink::native($run, $report));

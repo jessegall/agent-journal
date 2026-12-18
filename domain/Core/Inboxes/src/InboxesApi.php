@@ -43,6 +43,7 @@ use Domain\Core\Inboxes\Dto\MessageWindow;
 use Domain\Core\Inboxes\Dto\WaitingMessage;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -123,6 +124,21 @@ final readonly class InboxesApi implements DomainApi
     public function lockedInboxOf(string $inboxId): InboxResource
     {
         return Inbox::query()->lockForUpdate()->findOrFail($inboxId)->asResource();
+    }
+
+    /**
+     * The inbox with the id, locked until the command that reads it ends; none when it is gone.
+     *
+     * @param  string  $inboxId
+     * @return Option<InboxResource>
+     */
+    public function findLocked(string $inboxId): Option
+    {
+        return Inbox::query()
+            ->whereKey($inboxId)
+            ->lockForUpdate()
+            ->option()
+            ->map(static fn (Inbox $inbox): InboxResource => $inbox->asResource());
     }
 
     /**
@@ -364,21 +380,6 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The member ids of each of these inboxes, keyed by the inbox's id, read at once.
-     *
-     * @param  list<string>  $inboxIds
-     * @return array<string, list<string>>
-     */
-    public function memberIdsByInbox(array $inboxIds): array
-    {
-        $inboxes = Inbox::query()->whereKey($inboxIds)->get()->load('members');
-
-        return $inboxes->mapWithKeys(
-            static fn (Inbox $inbox): array => [$inbox->id => $inbox->memberActorIds()],
-        )->all();
-    }
-
-    /**
      * Everyone who shares an inbox with the actor, the actor included, read at once.
      *
      * @param  Actor  $actor
@@ -386,13 +387,14 @@ final readonly class InboxesApi implements DomainApi
      */
     public function fellowMemberIdsOf(Actor $actor): array
     {
-        $inboxes = Inbox::query()->withMember($actor)->get()->load('members');
+        $inboxes = Inbox::query()->withMember($actor);
 
-        return $inboxes->flatMap->memberActorIds()->unique()->values()->all();
+        return InboxMember::queryUnder($inboxes)->distinct()->pluck('actor_id')->values()->all();
     }
 
     /**
-     * The messages of the inbox with these ids, in the order of the ids, read at once through their inbox.
+     * The messages of the inbox with these ids, in the order of the ids, each with its uploads and the message it replies
+     * to, read at once through their inbox.
      *
      * @param  string  $inboxId
      * @param  list<string>  $messageIds
@@ -401,7 +403,7 @@ final readonly class InboxesApi implements DomainApi
     public function messagesOf(string $inboxId, array $messageIds): array
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
-        $messages = $inbox->getMessages($messageIds)->keyBy('id');
+        $messages = $inbox->getMessages($messageIds)->load(['uploads', 'repliesToMessage'])->keyBy('id');
         $inOrder = array_map($messages->get(...), $messageIds);
         $found = array_filter($inOrder);
 
@@ -432,22 +434,6 @@ final readonly class InboxesApi implements DomainApi
         return $inbox->getMessage($messageId)
             ->allUploads()
             ->map(static fn (Upload $upload): UploadResource => $upload->asResource());
-    }
-
-    /**
-     * The message the message replies to; none when it replies to none.
-     *
-     * @param  string  $inboxId
-     * @param  string  $messageId
-     * @return Option<MessageResource>
-     */
-    public function repliedMessageOf(string $inboxId, string $messageId): Option
-    {
-        $inbox = Inbox::query()->findOrFail($inboxId);
-
-        return $inbox->getMessage($messageId)
-            ->repliedMessage()
-            ->map(static fn (Message $message): MessageResource => $message->asResource());
     }
 
     /**
@@ -491,17 +477,25 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The text of an upload of the inbox an agent can read; none for a file that holds no readable text.
+     * The texts of the uploads of the inbox an agent can read, by the upload's id, read at once; one that holds no readable
+     * text is left out.
      *
      * @param  string  $inboxId
-     * @param  string  $uploadId
-     * @return Option<string>
+     * @param  list<string>  $uploadIds
+     * @return array<string, string>
      */
-    public function readableTextOf(string $inboxId, string $uploadId): Option
+    public function readableTextsOf(string $inboxId, array $uploadIds): array
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
+        $texts = [];
 
-        return $inbox->getUpload($uploadId)->readableText();
+        foreach ($inbox->getUploads($uploadIds) as $upload) {
+            foreach ($upload->readableText() as $text) {
+                $texts[$upload->id] = $text;
+            }
+        }
+
+        return $texts;
     }
 
     /**

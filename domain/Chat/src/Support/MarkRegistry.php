@@ -21,7 +21,6 @@ use Domain\Chat\Dto\MarkWrite;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -60,13 +59,12 @@ final readonly class MarkRegistry
         private MarkPreviewFilter $previews,
         private MarkSeal $seal,
         private MarkSummary $summary,
-        private InboxesApi $inboxes,
         private Container $container,
     ) {}
 
     /**
      * The command that writes the mark of the action with the key in the chat the source's run works in; none for a run
-     * of anything but a chat that exists. A source that does not match the action is refused.
+     * of anything but a chat. A source that does not match the action is refused.
      *
      * @param  MarkSource  $source
      * @param  string  $key
@@ -79,7 +77,7 @@ final readonly class MarkRegistry
             ->filter(self::isSourceOf(?, $source))
             ->getOrThrow(ChatMarkRefused::unknownSource());
 
-        foreach (InboxSubject::inboxIdOf($source->origin->subject)->filter($this->inboxes->exists(...)) as $inboxId) {
+        foreach (InboxSubject::inboxIdOf($source->origin->subject) as $inboxId) {
             $write = $this->writeOf($definition, $source, $inboxId, $content);
 
             return new Some(new WriteChatMarkCommand($source->origin->actorId, $inboxId, $write));

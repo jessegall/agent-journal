@@ -34,8 +34,8 @@ final readonly class StartConversationHandler extends CommandHandler
      */
     public function handle(Account $account, Actor $actor, StartConversationData $data): Generator
     {
-        $agent = $this->createAgentWithActor($this->actors, $account, $data->agent);
-        $participant = $this->actors->findOrFail($agent->actor_id);
+        $participant = $this->actors->create();
+        $agent = $this->createNamedAgent($this->actors, $participant, $account, $data->agent);
         $inbox = $this->inboxes->create(label: $data->label, members: [$actor, $participant]);
 
         yield new PushRootStatesCommand($agent->actor_id);

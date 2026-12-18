@@ -67,6 +67,6 @@ final class WriteChatMarkTest extends EngineTestCase
             ->commandOf($source, MarkRegistry::STOPPED, new MarkContent())
             ->get();
 
-        return $this->app->make(CommandBus::class)->dispatch($command);
+        return $this->app->make(CommandBus::class)->dispatch($command)->get();
     }
 }

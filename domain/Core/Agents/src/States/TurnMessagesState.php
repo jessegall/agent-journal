@@ -21,9 +21,9 @@ use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Generator;
 use Override;
-use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Gives a working agent the messages written in the inbox of its running turn, at its next tool or when it wants to
@@ -186,7 +186,7 @@ final class TurnMessagesState extends ActorState
     {
         $reader = $this->actors->actorOf($this->actorId);
 
-        return implode("\n\n", [$opening, $this->writer->textsOf($messages, $reader)]);
+        return implode("\n\n", [$opening, $this->writer->textsOf($this->inboxId, $messages, $reader)]);
     }
 
     /**

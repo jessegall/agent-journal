@@ -4,23 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\Concerns;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Models\Agent;
 
 /**
- * Creates a new agent with an actor of its own.
+ * Creates an agent and gives its actor the agent's name.
  */
 trait CreatesAgents
 {
     /**
-     * A new agent on the account, on a new actor that carries its name.
+     * A new agent of the actor on the account, whose actor now carries its name.
      */
-    private function createAgentWithActor(ActorsApi $actors, Account $account, CreateAgentData $data): Agent
-    {
-        $created = $actors->create();
-        $participant = $actors->findOrFail($created->id);
+    private function createNamedAgent(
+        ActorsApi $actors,
+        Actor $participant,
+        Account $account,
+        CreateAgentData $data,
+    ): Agent {
         $agent = Agent::create($participant, $account, $data);
 
         $actors->update($agent->actor_id, $agent->name);

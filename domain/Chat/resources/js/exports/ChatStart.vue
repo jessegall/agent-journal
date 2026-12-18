@@ -8,7 +8,7 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { ChatStartData } from "@generated/types/chat";
 
 /**
- * The Chat tab of a script nobody talked about yet: what it is for, and the box whose first message starts the chat.
+ * A tab about a record no chat is about yet: what its chat is for, and the box whose first message starts it.
  */
 
 // ----------[ Setup ]----------

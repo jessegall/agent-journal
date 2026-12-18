@@ -30,7 +30,6 @@ use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\ProfileAccountResolver;
-use Domain\Chat\Support\RecordChatReader;
 use Illuminate\Http\UploadedFile;
 use Spatie\LaravelData\Optional;
 
@@ -42,7 +41,6 @@ final readonly class ChatApi implements DomainApi
 {
     public function __construct(
         private CommandBus $commands,
-        private RecordChatReader $recordChats,
         private ProfileAccountResolver $accounts,
         private MarkRegistry $marks,
     ) {}
@@ -204,24 +202,5 @@ final readonly class ChatApi implements DomainApi
         );
 
         return $this->commands->dispatch($command)->id;
-    }
-
-    /**
-     * The ids of the chats about the record; Inboxes says which of them an actor is in.
-     *
-     * @param  RecordReference  $record
-     * @return list<string>
-     */
-    public function chatIdsOf(RecordReference $record): array
-    {
-        return $this->recordChats->chatIdsOf($record);
-    }
-
-    /**
-     * Whether the chat is one about the record.
-     */
-    public function isChatOf(RecordReference $record, string $inboxId): bool
-    {
-        return $this->recordChats->isChatOf($record, $inboxId);
     }
 }

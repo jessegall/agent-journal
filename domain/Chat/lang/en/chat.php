@@ -328,4 +328,10 @@ return [
 
     'action_marks.journal' => 'Journal request',
     'action_marks.process' => 'Process',
+
+    // ----------[ Chat Start ]----------
+
+    'chat_start.add_account_label' => 'Add an account',
+    'chat_start.no_account' => 'Add an account first to run an agent.',
+    'chat_start.send_label' => 'Send',
 ];

@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Messages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -16,6 +17,7 @@ use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
@@ -42,6 +44,40 @@ final class MessageTextWriterTest extends EngineTestCase
         ]);
 
         $this->assertStringContainsString($heading, $text);
+    }
+
+    public function test_messages_come_with_what_they_answer_and_their_files_read_at_once(): void
+    {
+        Storage::fake('uploads');
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $reader = $this->newActor();
+        $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $reader]);
+        $question = $inboxes->createMessage($inbox->id, body: 'Which port?');
+
+        $answer = $inboxes->createReply($inbox->id, new Some($question->id), 'The one in the file.', [
+            UploadedFile::fake()->createWithContent('port.txt', 'It is 8080.'),
+        ]);
+
+        $messages = $inboxes->messagesOf($inbox->id, [$question->id, $answer->id]);
+        $writer = $this->app->make(MessageTextWriter::class);
+
+        DB::enableQueryLog();
+
+        $writer->textsOf($inbox->id, [$messages[0]], $reader);
+
+        $readsForOne = count(DB::getQueryLog());
+
+        DB::flushQueryLog();
+
+        $text = $writer->textsOf($inbox->id, [...$messages, $messages[1]], $reader);
+
+        $readsForThree = count(DB::getQueryLog());
+
+        $this->assertStringContainsString('> Which port?', $text);
+        $this->assertStringContainsString("```\nIt is 8080.\n```", $text);
+        $this->assertSame(1, $readsForOne);
+        $this->assertSame(4, $readsForThree);
     }
 
     /**
@@ -76,10 +112,10 @@ final class MessageTextWriterTest extends EngineTestCase
         ]);
 
         $messages = $inboxes->messagesOf($inbox->id, [$message->id]);
-        $upload = $inboxes->uploadsOfMessage($inbox->id, $message->id)->firstOrFail();
+        $upload = $messages[0]->uploads->sole();
 
         return [
-            $this->app->make(MessageTextWriter::class)->textsOf($messages, $agentActor),
+            $this->app->make(MessageTextWriter::class)->textsOf($inbox->id, $messages, $agentActor),
             $upload,
         ];
     }

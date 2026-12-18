@@ -25,11 +25,10 @@ abstract class ChildModel extends DomainModel
      */
     public static function findLockedUnder(DomainModel $root, string $id): static
     {
-        $child = new static();
-        $foreignKey = $child->root()->getForeignKeyName();
+        $link = self::linkTo($root);
 
-        return $child->newQuery()
-            ->where($foreignKey, $root->getKey())
+        return new static()->newQuery()
+            ->where($link->getForeignKeyName(), $root->getAttribute($link->getOwnerKeyName()))
             ->whereKey($id)
             ->lockForUpdate()
             ->firstOrFail();
@@ -43,10 +42,27 @@ abstract class ChildModel extends DomainModel
      */
     public static function queryUnder(ModelQuery $roots): ModelQuery
     {
-        $child = new static();
-        $foreignKey = $child->root()->getForeignKeyName();
+        $link = self::linkTo($roots->getModel());
+        $rootKeys = $roots->select($link->getQualifiedOwnerKeyName());
 
-        return $child->newQuery()->whereIn($foreignKey, $roots->select('id'));
+        return new static()->newQuery()->whereIn($link->getForeignKeyName(), $rootKeys);
+    }
+
+    /**
+     * The link of a child to its root; refused when the record is of another class than that root.
+     *
+     * @return BelongsTo<covariant DomainModel, covariant static>
+     */
+    private static function linkTo(DomainModel $root): BelongsTo
+    {
+        $link = new static()->root();
+        $rootClass = $link->getRelated()::class;
+
+        if (! $root instanceof $rootClass) {
+            throw ChildModelReadRefused::underAnother(static::class, $rootClass, $root::class);
+        }
+
+        return $link;
     }
 
     // ----------[ Relations ]----------
