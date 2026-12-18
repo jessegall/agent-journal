@@ -7,14 +7,17 @@ namespace Tests\Architecture\Validators\Architecture;
 use Illuminate\Container\Container;
 use Illuminate\Support\Facades\App;
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Enum_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DeclaredTypeReader;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -34,7 +37,7 @@ final readonly class HttpContainerAccessScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'http-container-access-2';
+        return 'http-container-access-3';
     }
 
     /**
@@ -47,9 +50,17 @@ final readonly class HttpContainerAccessScan extends CodeValidator
             return [];
         }
 
-        $calls = NodeIndex::find($file->statements, self::callsContainer(...));
+        $calls = NodeIndex::find($file->statements, self::isInjectable(...));
 
         return array_map(fn ($call) => $call->getStartLine()."\tInject the dependency.", $calls);
+    }
+
+    /**
+     * Whether the node asks the container for what its class could take in its constructor, which an enum has none of.
+     */
+    private static function isInjectable(Node $node): bool
+    {
+        return self::callsContainer($node) && DeclaredTypeReader::enclosing($node, Enum_::class) === null;
     }
 
     /**

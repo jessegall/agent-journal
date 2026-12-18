@@ -103,12 +103,12 @@ final class MethodBodyRunFinder
      * @param  ClassMethod  $host
      * @return list<array<Stmt>>
      */
-    private static function statementListsOf(ClassMethod $host): array
+    public static function statementListsOf(ClassMethod $host): array
     {
         $lists = [$host->stmts ?? []];
 
         foreach (NodeIndex::findInstanceOf($host->stmts ?? [], Stmt::class) as $node) {
-            $inner = property_exists($node, 'stmts') ? $node->stmts : null;
+            $inner = $node->stmts ?? null;
 
             if (is_array($inner)) {
                 $lists[] = $inner;

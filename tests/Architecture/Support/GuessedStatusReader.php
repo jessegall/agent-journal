@@ -299,7 +299,7 @@ final class GuessedStatusReader
      */
     private static function identifierOf(Node $node): string
     {
-        $name = property_exists($node, 'name') ? $node->name : null;
+        $name = $node->name ?? null;
 
         if ($name instanceof Identifier) {
             return $name->toString();

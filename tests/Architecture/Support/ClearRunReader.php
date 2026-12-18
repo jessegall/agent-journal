@@ -11,7 +11,6 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
-use Tests\Support\ScanCache\NodeIndex;
 
 /**
  * Finds three or more statements in a row that each clear one of the model's columns, $this->folder->clear(), which
@@ -33,15 +32,7 @@ final class ClearRunReader
     public static function runsIn(ClassMethod $method): array
     {
         $runs = [];
-        $lists = [$method->stmts ?? []];
-
-        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Stmt::class) as $statement) {
-            $inner = property_exists($statement, 'stmts') ? $statement->stmts : null;
-
-            if (is_array($inner)) {
-                $lists[] = $inner;
-            }
-        }
+        $lists = MethodBodyRunFinder::statementListsOf($method);
 
         foreach ($lists as $statements) {
             array_push($runs, ...self::runsOf(array_values($statements)));

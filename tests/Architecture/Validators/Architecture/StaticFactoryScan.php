@@ -49,6 +49,14 @@ final readonly class StaticFactoryScan extends CodeValidator
         'missingTypeOf',
     ];
 
+    /**
+     * The types a class is handed by whoever makes it, never by the container: a closure and a query.
+     */
+    private const array HANDED_TYPES = [
+        'Closure',
+        'Builder',
+    ];
+
     // ----------[ Rule ]----------
 
     /**
@@ -57,7 +65,7 @@ final readonly class StaticFactoryScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'static-factories-7';
+        return 'static-factories-8';
     }
 
     /**
@@ -222,7 +230,7 @@ final readonly class StaticFactoryScan extends CodeValidator
         $hidden = ($parameter->flags & (Stmt\Class_::MODIFIER_PRIVATE | Stmt\Class_::MODIFIER_PROTECTED)) !== 0;
         $type = $parameter->type instanceof Node\NullableType ? $parameter->type->type : $parameter->type;
 
-        return $hidden && $type instanceof Node\Name && $type->toLowerString() !== 'closure';
+        return $hidden && $type instanceof Node\Name && ! in_array($type->getLast(), self::HANDED_TYPES, true);
     }
 
     // ----------[ Tests ]----------

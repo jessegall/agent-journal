@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\CodeStyle;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Reflection\Reflector;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -22,7 +23,6 @@ use PhpParser\Node\Expr\Match_;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Switch_;
-use ReflectionClass;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -249,12 +249,12 @@ final readonly class ComparedValueScan extends CodeValidator
              */
             private function ownerOf(AccountProvider $provider): array
             {
-                $class = new ReflectionClass($provider);
+                $class = Reflector::of($provider);
                 $driverKeys = array_map(static fn (string $driver): string => $driver::key(), $provider->drivers());
 
                 return [
-                    'namespace' => $class->getNamespaceName(),
-                    'folder' => dirname((string) $class->getFileName()),
+                    'namespace' => $class->namespaceName(),
+                    'folder' => dirname($class->fileName()->get()),
                     'words' => [
                         $provider->key(),
                         $provider->programName(),
