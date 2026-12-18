@@ -32,7 +32,7 @@ final class QuestionsChatPage extends ChatPanelPageLayout
      * @var list<ListPageItemData>
      */
     #[DataCollectionOf(ListPageItemData::class)]
-    #[DataResolver(ChatQuestionsResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(ChatQuestionsResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 
     #[Override]

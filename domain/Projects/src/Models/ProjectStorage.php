@@ -91,7 +91,7 @@ final class ProjectStorage extends ChildModel
             'total_bytes' => OptionCast::class,
             'checked_at' => OptionCast::class,
             'identity' => OptionCast::class,
-            'volume' => OptionCast::class.':'.VolumeInspectionData::class,
+            'volume' => Option::asCast(VolumeInspectionData::class),
         ];
     }
 
@@ -107,8 +107,8 @@ final class ProjectStorage extends ChildModel
         $storage->fillFromData($data);
 
         $storage->project_id = $project->id;
-        $storage->generation = Str::lower((string) Str::ulid());
         $storage->volume = null;
+        $storage->generation = Str::lower((string) Str::ulid());
 
         $storage->save();
 
@@ -136,9 +136,7 @@ final class ProjectStorage extends ChildModel
         $this->purpose = $data->purpose;
         $this->location = $this->reservation($installation)->name();
 
-        $this->save();
-
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+        $this->saveChange($project);
     }
 
     /**
@@ -155,9 +153,7 @@ final class ProjectStorage extends ChildModel
         $this->identity = null;
         $this->note = '';
 
-        $this->save();
-
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+        $this->saveChange($project);
     }
 
     /**
@@ -176,9 +172,7 @@ final class ProjectStorage extends ChildModel
         $this->total_bytes = null;
         $this->checked_at = null;
 
-        $this->save();
-
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+        $this->saveChange($project);
     }
 
     /**
@@ -264,9 +258,7 @@ final class ProjectStorage extends ChildModel
 
         $this->checked_at = now()->toIso8601String();
 
-        $this->save();
-
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+        $this->saveChange($project);
     }
 
     /**
@@ -289,9 +281,7 @@ final class ProjectStorage extends ChildModel
         $this->volume = $volume;
         $this->status = ProjectStorageStatus::WaitingForFiles;
 
-        $this->save();
-
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+        $this->saveChange($project);
     }
 
     /**

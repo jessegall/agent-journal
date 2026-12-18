@@ -49,7 +49,7 @@ final readonly class InstructionReader
         $kept = array_filter($files, self::isMarkdown(...));
         $markdown = array_values($kept);
 
-        return array_map(static fn (SplFileInfo $file): Instruction => Instruction::ofFile($file, $section), $markdown);
+        return array_map(Instruction::ofFile(?, $section), $markdown);
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http;
 
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\RecordCards\ModelRecordCard;
 use Domain\Documents\Data\DocumentCardData;
 use Domain\Documents\Events\DocumentEvent;
@@ -14,6 +15,7 @@ use Override;
 /**
  * The card of a document, read for all given documents at once.
  */
+#[ReloadSignal(DocumentEvent::class)]
 final readonly class DocumentCard extends ModelRecordCard
 {
     #[Override]
@@ -32,13 +34,5 @@ final readonly class DocumentCard extends ModelRecordCard
     protected function query(): Builder
     {
         return Document::query()->withRevisionCount();
-    }
-
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            DocumentEvent::class,
-        ];
     }
 }

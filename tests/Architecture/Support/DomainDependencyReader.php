@@ -126,7 +126,7 @@ final readonly class DomainDependencyReader
         );
 
         return array_merge([], ...array_map(
-            static fn (Arg $argument): array => NodeIndex::findInstanceOf($argument, ClassConstFetch::class),
+            NodeIndex::findInstanceOf(?, ClassConstFetch::class),
             array_values($lists),
         ));
     }

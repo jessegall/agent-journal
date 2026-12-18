@@ -25,7 +25,7 @@ final class CommentsReaderExtensionTest extends EngineTestCase
     {
         $extension = $this->app->make(CommentsReaderExtension::class);
 
-        $this->assertSame([CommentEvent::class], $extension->invalidatedBy(RecordReference::fromText(self::RECORD)));
+        $this->assertSame([CommentEvent::class], $extension->reloadSignals(RecordReference::fromText(self::RECORD)));
     }
 
     public function test_a_comment_follows_no_comment_events(): void
@@ -33,7 +33,7 @@ final class CommentsReaderExtensionTest extends EngineTestCase
         $extension = $this->app->make(CommentsReaderExtension::class);
         $comment = RecordReference::to(Comment::class, '01JAAAAAAAAAAAAAAAAAAAAAAA');
 
-        $this->assertSame([], $extension->invalidatedBy($comment));
+        $this->assertSame([], $extension->reloadSignals($comment));
     }
 
     public function test_a_long_thread_shows_the_newest_comments_and_counts_the_older_ones(): void

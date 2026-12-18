@@ -184,7 +184,7 @@ final class Upload extends ChildModel implements PreviewableFile
     // ----------[ Mutations ]----------
 
     /**
-     * Attaches the upload to the message it was stored for; only Message::create calls it.
+     * Attaches the upload to the message it was stored for; only its inbox calls it.
      */
     public function attachTo(Message $message): void
     {

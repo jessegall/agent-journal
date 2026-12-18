@@ -746,7 +746,7 @@ final class ScriptValidator implements ScriptValidation
     {
         $types = $scopeName->flatMap($this->typesOfScope(...));
         $held = $this->actorTypes();
-        $narrowed = $types->map(static fn (array $found): array => self::sharedTypes($held, $found));
+        $narrowed = $types->map(self::sharedTypes($held, ?));
 
         $this->validateBlockFor($statements, $narrowed->getOrElse($held));
     }
@@ -759,7 +759,7 @@ final class ScriptValidator implements ScriptValidation
     {
         $types = $scopeName->flatMap($this->typesOfScope(...));
         $held = $this->actorTypes();
-        $narrowed = $types->map(static fn (array $found): array => self::typesOutside($held, $found));
+        $narrowed = $types->map(self::typesOutside($held, ?));
 
         $this->validateBlockFor($statements, $narrowed->getOrElse($held));
     }
@@ -903,7 +903,7 @@ final class ScriptValidator implements ScriptValidation
      */
     private function isDefinedName(string $name): bool
     {
-        return array_any($this->frames, static fn (array $frame): bool => array_key_exists($name, $frame));
+        return array_any($this->frames, array_key_exists($name, ?));
     }
 
     /**

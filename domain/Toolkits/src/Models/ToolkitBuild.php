@@ -152,8 +152,8 @@ final class ToolkitBuild extends RootModel
         $build->profile_name = $request->profileName;
         $build->choice_version = $request->choiceVersion;
         $build->selection_digest = $request->selectionDigest;
-        $build->target = $request->target->toArray();
         $build->target_digest = $request->targetDigest;
+        $build->target = $request->target->toArray();
         $build->queued_at = now()->toIso8601String();
 
         $build->save();
@@ -296,7 +296,7 @@ final class ToolkitBuild extends RootModel
     public function resume(): bool
     {
         $abandoned = $this->active_attempt
-            ->flatMap(fn (int $number): Option => $this->firstAttemptsNumbered($number))
+            ->flatMap($this->firstAttemptsNumbered(...))
             ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->isAbandoned());
 
         foreach ($abandoned as $attempt) {
@@ -346,10 +346,10 @@ final class ToolkitBuild extends RootModel
     public function workOwnedBy(AttemptObservation $claim, CarbonImmutable $deadline): Option
     {
         $won = $this->active_attempt
-            ->flatMap(fn (int $number): Option => $this->firstAttemptsNumbered($number))
+            ->flatMap($this->firstAttemptsNumbered(...))
             ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->owns($claim, $claim->release));
 
-        return $won->map(fn (ToolkitAttempt $attempt): BuildWork => $this->workOf($attempt, $claim, $deadline));
+        return $won->map($this->workOf(?, $claim, $deadline));
     }
 
     /**
@@ -361,7 +361,7 @@ final class ToolkitBuild extends RootModel
     public function publishedImage(): Option
     {
         return $this->published_attempt
-            ->flatMap(fn (int $number): Option => $this->firstAttemptsNumbered($number))
+            ->flatMap($this->firstAttemptsNumbered(...))
             ->map($this->receiptOf(...));
     }
 
@@ -404,7 +404,10 @@ final class ToolkitBuild extends RootModel
             $pieces[] = $attempt->tail;
         }
 
-        return trim(implode("\n\n", array_filter($pieces)));
+        $shownPieces = array_filter($pieces);
+        $text = implode("\n\n", $shownPieces);
+
+        return trim($text);
     }
 
     /**

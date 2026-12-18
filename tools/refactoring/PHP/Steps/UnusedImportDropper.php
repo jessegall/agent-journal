@@ -47,7 +47,7 @@ final readonly class UnusedImportDropper implements RefactorStep
 
             $kept = array_values(array_filter(
                 $import->uses,
-                static fn (UseItem $item) => self::isUsed($item, $used, $comments),
+                self::isUsed(?, $used, $comments),
             ));
 
             if (count($kept) === count($import->uses)) {
@@ -125,7 +125,7 @@ final readonly class UnusedImportDropper implements RefactorStep
             return true;
         }
 
-        return array_any($comments, static fn (string $comment) => self::holdsWord($comment, $alias));
+        return array_any($comments, self::holdsWord(?, $alias));
     }
 
     /**

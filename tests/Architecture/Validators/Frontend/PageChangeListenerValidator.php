@@ -50,7 +50,7 @@ final readonly class PageChangeListenerValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $isGenerated = array_any(WordLineValidator::GENERATED, fn (string $piece) => str_contains($file->path, $piece));
+        $isGenerated = array_any(WordLineValidator::GENERATED, str_contains($file->path, ?));
 
         if ($isGenerated) {
             return [];

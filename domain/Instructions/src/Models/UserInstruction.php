@@ -10,6 +10,7 @@ use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -60,6 +61,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('user_instructions')]
+#[ReloadSignal(UserInstructionEvent::class)]
 final class UserInstruction extends RootModel implements ActionableRecord, DownloadableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
@@ -247,19 +249,6 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     protected function trackedText(): string
     {
         return implode("\n", [$this->name, $this->body]);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            UserInstructionEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

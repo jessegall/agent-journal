@@ -111,7 +111,7 @@ final readonly class MarkToolUse implements DisplayOnly
     private function addResult(HookCalled $call): void
     {
         $summary = $call->response->flatMap(
-            fn (string $output): Option => $this->labels->summaryOf($call->toolName, $output),
+            $this->labels->summaryOf($call->toolName, ?),
         );
 
         foreach ($summary as $result) {

@@ -196,7 +196,7 @@ final readonly class ComponentDrafter
             }
         }
 
-        $locations = array_map(static fn (VueElement $root): array => self::staying($root, $shared, $moved), $roots);
+        $locations = array_map(self::staying(?, $shared, $moved), $roots);
         $isEmpty = $first->openEnd === $first->end;
         $written = implode(' ', [$first->tag, ...array_filter($kept)]).($isEmpty ? ' />' : '>');
 
@@ -219,7 +219,7 @@ final readonly class ComponentDrafter
         $staying = [];
 
         foreach ($root->attributes as $attribute) {
-            $movedNames = array_map(static fn (string $name): string => ltrim($name, ':'), $moved);
+            $movedNames = array_map(ltrim(?, ':'), $moved);
 
             if ($attribute->name !== 'class' && in_array(ltrim($attribute->name, ':'), $movedNames, true)) {
                 continue;
@@ -551,7 +551,7 @@ final readonly class ComponentDrafter
                 : $this->rangeOf($rest[0], end($rest));
         }
 
-        return $draft->withSlot(new ComponentSlot(self::slotNameOf(array_map(static fn (array $content): array => array_slice($content, $start), $contents)), $ranges));
+        return $draft->withSlot(new ComponentSlot(self::slotNameOf(array_map(array_slice(?, $start), $contents)), $ranges));
     }
 
     /**

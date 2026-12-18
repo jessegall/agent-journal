@@ -48,7 +48,7 @@ final readonly class ContextMenuRegistry
     {
         $classes = $this->classesByKey();
 
-        return Option::fromValue($classes[$key] ?? null)->map(fn (string $class): ContextMenu => $this->container->make($class));
+        return Option::fromValue($classes[$key] ?? null)->map($this->container->make(...));
     }
 
     /**
@@ -63,7 +63,7 @@ final readonly class ContextMenuRegistry
         foreach ($this->get($request->key) as $menu) {
             if ($menu instanceof LazyMenu) {
                 return $menu->open($request)->map(
-                    fn (MenuData $opened): MenuData => $this->withExtensions($opened, $request),
+                    $this->withExtensions(?, $request),
                 );
             }
         }
@@ -94,7 +94,7 @@ final readonly class ContextMenuRegistry
         $request = self::requestOf($mark, $actor);
         $menu = $this->menuFor($request);
 
-        return $menu->map(static fn (MenuData $found): MenuReplyData => MenuReplyData::ready($opening, $request->key, $request->subject, $found))
+        return $menu->map(MenuReplyData::ready($opening, $request->key, $request->subject, ?))
             ->getOrCall(static fn (): MenuReplyData => MenuReplyData::unavailable($opening, $request->key, $request->subject));
     }
 
@@ -180,6 +180,6 @@ final readonly class ContextMenuRegistry
 
         $matching = array_filter($classes, static fn (string $class): bool => $class::menuKey() === $key);
 
-        return array_values(array_map(fn (string $class): MenuExtension => $this->container->make($class), $matching));
+        return array_values(array_map($this->container->make(...), $matching));
     }
 }

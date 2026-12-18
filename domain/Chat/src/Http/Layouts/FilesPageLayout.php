@@ -71,7 +71,7 @@ abstract class FilesPageLayout extends GalleryPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function resultEvents(): array
+    final protected function resultReloadSignals(): array
     {
         return [
             MessageEvent::class,

@@ -30,6 +30,6 @@ final class AccountShowPage extends AccountsPageLayout
     #[Hidden, FromContainer(AccountRequest::class)]
     public AccountRequest $request;
 
-    #[DataResolver(AccountReaderResolver::class, invalidatedBy: [AccountEvent::class, AgentEvent::class])]
+    #[DataResolver(AccountReaderResolver::class, reloadSignals: [AccountEvent::class, AgentEvent::class])]
     public LiveProp|RecordReaderData $reader;
 }

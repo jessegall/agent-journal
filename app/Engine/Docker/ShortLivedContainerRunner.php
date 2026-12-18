@@ -84,7 +84,7 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
      */
     private function probeWithin(int $seconds, Closure $receive): Closure
     {
-        return fn (Container $container): Option => $this->checkedExit($container, $seconds, $receive);
+        return $this->checkedExit(?, $seconds, $receive);
     }
 
     /**
@@ -117,7 +117,7 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
      */
     private function resultWithin(int $secondsLimit): Closure
     {
-        return fn (Container $container): ContainerResult => $this->resultOf($container, $secondsLimit);
+        return $this->resultOf(?, $secondsLimit);
     }
 
     /**

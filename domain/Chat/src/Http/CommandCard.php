@@ -6,6 +6,7 @@ namespace Domain\Chat\Http;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Events\ProcessEvent;
@@ -22,6 +23,7 @@ use Override;
 /**
  * The card of a command an agent ran, read with the end of each output at once.
  */
+#[ReloadSignal(ProcessEvent::class)]
 final readonly class CommandCard implements RecordCard
 {
     public function __construct(private ProcessReader $processes) {}
@@ -78,17 +80,6 @@ final readonly class CommandCard implements RecordCard
         $href = self::panelOf($run);
 
         return CommandCardData::ofObservation($observation, $href, $now);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            ProcessEvent::class,
-        ];
     }
 
     /**

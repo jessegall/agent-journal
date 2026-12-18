@@ -85,7 +85,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
     {
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
 
-        if (! array_any(self::JUDGED_FOLDERS, static fn (string $folder): bool => str_starts_with($relative, $folder))) {
+        if (! array_any(self::JUDGED_FOLDERS, str_starts_with($relative, ?))) {
             return [];
         }
 

@@ -50,7 +50,7 @@ final class TreeTypeReader
         $assigns = $finder->find($statements, static fn (Node $node): bool => $node instanceof Expr\Assign
             && self::isVariableNamed($node->var, $name));
 
-        $bindings = $finder->find($statements, static fn (Node $node): bool => self::bindsVariable($node, $name));
+        $bindings = $finder->find($statements, self::bindsVariable(?, $name));
         $types = [];
 
         foreach ($assigns as $assign) {
@@ -88,7 +88,7 @@ final class TreeTypeReader
         };
 
         return array_any($targets, static fn (Node|null $target = null): bool => $target !== null
-            && new NodeFinder()->findFirst([$target], static fn (Node $node): bool => self::isVariableNamed($node, $name)) !== null);
+            && new NodeFinder()->findFirst([$target], self::isVariableNamed(?, $name)) !== null);
     }
 
     /**
@@ -236,7 +236,7 @@ final class TreeTypeReader
                 self::declaredTypeOf($type->type, $class),
                 'null',
             ],
-            $type instanceof Node\UnionType => array_map(static fn (Node $segment) => self::declaredTypeOf($segment, $class), $type->types),
+            $type instanceof Node\UnionType => array_map(self::declaredTypeOf(?, $class), $type->types),
             default => [null],
         };
 
@@ -269,7 +269,7 @@ final class TreeTypeReader
      */
     public static function joined(array $types): string
     {
-        $pieces = array_values(array_unique(array_merge(...array_map(static fn (string $type) => explode('|', $type), $types))));
+        $pieces = array_values(array_unique(array_merge(...array_map(explode('|', ?), $types))));
         $withoutNull = array_values(array_diff($pieces, ['null']));
 
         return implode('|', in_array('null', $pieces, true) ? [

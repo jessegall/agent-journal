@@ -85,7 +85,7 @@ final readonly class AlikeMarkupFinder
 
         $pieces = array_merge([], ...array_map(self::piecesOf(...), $files));
         $frames = self::framesOf($files);
-        $styled = array_map(static fn (MarkupPiece $piece): StyledPiece => StyledPiece::of($piece, $frames), $pieces);
+        $styled = array_map(StyledPiece::of(?, $frames), $pieces);
 
         return self::largest([
             ...self::groupsByClasses($pieces),

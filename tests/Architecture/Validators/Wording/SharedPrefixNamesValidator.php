@@ -207,7 +207,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
             return true;
         }
 
-        $sharesIt = fn (string $parameter) => $this->sharesWord($parameter, $word);
+        $sharesIt = $this->sharesWord(?, $word);
 
         return count($parameters) > 1 && array_all($parameters, $sharesIt);
     }

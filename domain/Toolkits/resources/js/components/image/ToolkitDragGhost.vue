@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import CommandChip from "@components/display/CommandChip.vue";
 import DragGhost from "@components/display/DragGhost.vue";
 import Icon from "@components/icon/Icon.vue";
+import CommandNames from "./CommandNames.vue";
 import { toolkitDrag } from "../../composables/toolkitDrag";
 import { translate } from "@shared/translate";
 
@@ -25,11 +25,7 @@ const isTakingOut = computed(() => zone.value === "chooser" && isFromImage.value
                 <span class="text-text-3"><Icon name="grip" :size="14" /></span>
                 {{ toolkitDrag.drag.value.item.block.name }}
             </p>
-            <p class="mt-2 flex flex-wrap gap-1">
-                <template v-for="command in toolkitDrag.drag.value.item.block.commands" :key="command.name">
-                    <CommandChip :name="command.name" />
-                </template>
-            </p>
+            <CommandNames :commands="toolkitDrag.drag.value.item.block.commands" />
             <template v-if="isAdding">
                 <p class="mt-2 text-badge text-tone-work">{{ translate("toolkits.frontend.image.drag_add") }}</p>
             </template>

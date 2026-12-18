@@ -195,7 +195,7 @@ readonly class WordLineValidator extends CodeValidator
      */
     private function isLeftOut(string $path, string $relative): bool
     {
-        $isSkipped = array_any($this->skipped, fn (string $piece) => str_contains($path, $piece));
+        $isSkipped = array_any($this->skipped, str_contains($path, ?));
 
         return $isSkipped || in_array($relative, $this->exemptFiles, true);
     }

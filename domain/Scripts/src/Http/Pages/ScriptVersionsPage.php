@@ -24,7 +24,7 @@ final class ScriptVersionsPage extends ScriptPanelPageLayout
     /**
      * @var LiveProp|ScriptVersionsPanelData
      */
-    #[DataResolver(ScriptVersionsPanelDataResolver::class, invalidatedBy: [ScriptEvent::class])]
+    #[DataResolver(ScriptVersionsPanelDataResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptVersionsPanelData $versions;
 
     #[Override]

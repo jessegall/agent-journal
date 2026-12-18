@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\LiveRecord;
 use App\Engine\Options\Option;
+use App\Engine\Records\ReloadSignalReader;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -67,17 +67,16 @@ final readonly class ListQuery
     /**
      * The event groups that change the records; none for records that name none, and for an API's page.
      *
+     * @param  ReloadSignalReader  $signals
      * @return list<class-string>
      */
-    public function invalidatedBy(): array
+    public function reloadSignals(ReloadSignalReader $signals): array
     {
-        $record = $this->records instanceof Builder ? $this->records->getModel() : null;
-
-        if ($record instanceof LiveRecord) {
-            return $record::invalidatedBy();
+        if ($this->records instanceof LengthAwarePaginator) {
+            return [];
         }
 
-        return [];
+        return $signals->signalsOf($this->records->getModel()::class);
     }
 
     /**
@@ -89,7 +88,7 @@ final readonly class ListQuery
     public function find(string $key): Option
     {
         if ($this->records instanceof LengthAwarePaginator) {
-            $record = array_find($this->records->items(), static fn (Model $item): bool => self::hasKey($item, $key));
+            $record = array_find($this->records->items(), self::hasKey(?, $key));
 
             return Option::fromValue($record);
         }

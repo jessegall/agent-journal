@@ -219,7 +219,7 @@ final class ProjectShowPageTest extends EngineTestCase
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
                 ->where('deletion.recordId', $copy->id)
                 ->where('deletion.sections.0.lines.0.text', 'notes.txt')
-                ->where('deletion.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))));
+                ->where('deletion.deleteAction.href', str_contains(?, $digest))));
 
         $this->get("/projects/{$project->id}?record={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
@@ -246,11 +246,11 @@ final class ProjectShowPageTest extends EngineTestCase
             ->missing('projectDocker')
             ->reloadOnly('projectDocker', fn (AssertableInertia $reload) => $reload
                 ->where('projectDocker.note', __('projects.docker.note'))
-                ->where('projectDocker.disk', fn (string $disk): bool => str_contains($disk, '42'))
+                ->where('projectDocker.disk', str_contains(?, '42'))
                 ->where('projectDocker.folders.0.heading', $storage->label())
                 ->where('projectDocker.folders.0.state', __('projects.docker.running'))
                 ->where('projectDocker.switchAction.label', __('projects.actions.turn_off_docker'))
-                ->where('projectDocker.switchAction.href', fn (string $href): bool => str_contains($href, 'disable'))));
+                ->where('projectDocker.switchAction.href', str_contains(?, 'disable'))));
 
         $this->get("/projects/{$project->id}?record={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
@@ -323,7 +323,7 @@ final class ProjectShowPageTest extends EngineTestCase
                 ->where('transfers.transfers.0.direction', 'send')
                 ->where('transfers.transfers.0.choices.0.path', 'README')
                 ->where('transfers.transfers.0.choices.0.isChosen', true)
-                ->where('transfers.transfers.0.command', fn (string $command): bool => str_starts_with($command, 'journal tools send '))
+                ->where('transfers.transfers.0.command', str_starts_with(?, 'journal tools send '))
                 ->where('transfers.transfers.1.command', 'journal tools preview get')));
     }
 

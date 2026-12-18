@@ -354,7 +354,7 @@ final readonly class PhpTextReader
         $ancestors = self::ancestorsOf($class);
         $isException = array_any($ancestors, static fn (string $ancestor): bool => preg_match('/(Exception|Error)$/', $ancestor) === 1);
 
-        return $isException && ! array_any($ancestors, static fn (string $ancestor): bool => str_ends_with($ancestor, 'Refusal'));
+        return $isException && ! array_any($ancestors, str_ends_with(?, 'Refusal'));
     }
 
     /**

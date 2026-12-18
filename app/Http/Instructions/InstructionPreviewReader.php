@@ -51,7 +51,7 @@ final readonly class InstructionPreviewReader
     {
         $chosenId = $this->chosenAmong($actorIds);
 
-        return $chosenId->map(fn (string $id): InstructionPreviewData => $this->previewOf($id, $actorIds));
+        return $chosenId->map($this->previewOf(?, $actorIds));
     }
 
     /**
@@ -62,7 +62,7 @@ final readonly class InstructionPreviewReader
      */
     private function chosenAmong(array $actorIds): Option
     {
-        $namedId = $this->request->agentId()->filter(static fn (string $id): bool => in_array($id, $actorIds, true));
+        $namedId = $this->request->agentId()->filter(in_array(?, $actorIds, true));
         $firstId = Option::fromArraysValue($actorIds, 0);
 
         return $namedId->orElse($firstId);

@@ -6,8 +6,8 @@ namespace Domain\Tasks\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
-use App\Engine\Domains\NumberAllocator;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Resources\TaskLogResource;
@@ -41,6 +41,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('task_logs')]
+#[SequenceNumber('number')]
 final class TaskLog extends ChildModel
 {
     use BelongsToOneActor;
@@ -64,14 +65,11 @@ final class TaskLog extends ChildModel
     public static function create(Task $task, Actor $actor, CreateTaskLogData $data): self
     {
         $log = new self();
+        $log->setActor($actor);
 
         $log->fillFromData($data);
 
         $log->task_id = $task->id;
-
-        $log->setActor($actor);
-
-        $log->number = NumberAllocator::nextAmong($task->logs());
 
         $log->save();
 

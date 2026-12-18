@@ -157,7 +157,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
     private static function isJudged(string $path): bool
     {
         $isTest = str_contains($path, '.test.');
-        $isGenerated = array_any(self::GENERATED, fn (string $folder) => str_starts_with($path, $folder));
+        $isGenerated = array_any(self::GENERATED, str_starts_with($path, ?));
 
         return ! $isTest && ! $isGenerated && ! in_array($path, self::LIST_QUERY_OWNERS, true);
     }

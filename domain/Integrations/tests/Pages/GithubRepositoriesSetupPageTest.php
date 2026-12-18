@@ -44,11 +44,11 @@ final class GithubRepositoriesSetupPageTest extends EngineTestCase
             ->get(route('setup.connect.github.repositories'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('setups/GithubRepositories')
-                ->where('layout.line', fn (string $line): bool => str_ends_with($line, self::FAKE_LOGIN))
+                ->where('layout.line', str_ends_with(?, self::FAKE_LOGIN))
                 ->missing('listing')
                 ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                     ->where('listing.repositories.0.fullName', self::READABLE_REPOSITORY)
-                    ->where('listing.repositories.1.line', fn (string $line): bool => str_starts_with($line, 'Private'))
+                    ->where('listing.repositories.1.line', str_starts_with(?, 'Private'))
                     ->where('listing.repositories.0.icon', Icon::Github->value)
                     ->where('listing.repositories.1.icon', Icon::Lock->value)
                     ->where('listing.failure', null)));

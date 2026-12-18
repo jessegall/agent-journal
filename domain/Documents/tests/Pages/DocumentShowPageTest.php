@@ -41,7 +41,7 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.outline.title', __('documents.reader_outline'))
             ->where('reader.outline.entries.0.text', 'Domain blueprint')
             ->where('reader.outline.entries.0.level', 1)
-            ->where('reader.bodyHtml', fn (string $html): bool => str_contains($html, 'id="heading-domain-blueprint"')));
+            ->where('reader.bodyHtml', str_contains(?, 'id="heading-domain-blueprint"')));
     }
 
     public function test_the_edit_form_gives_the_document_the_title_it_sends(): void

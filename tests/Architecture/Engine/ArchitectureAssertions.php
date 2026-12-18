@@ -33,7 +33,7 @@ trait ArchitectureAssertions
         $changed = array_values(array_filter(explode("\n", (string) getenv(self::CHANGED_FILES))));
 
         if (is_string($results)) {
-            $lines = array_filter(explode("\n", $results), fn (string $line) => self::namesAny($line, $changed));
+            $lines = array_filter(explode("\n", $results), self::namesAny(?, $changed));
 
             $this->assertSame('', $changed === [] ? $results : implode("\n", $lines), $message);
 
@@ -232,6 +232,6 @@ trait ArchitectureAssertions
     {
         $result = str_replace('\\/', '/', $result);
 
-        return array_any($paths, fn (string $path) => str_contains($result, $path));
+        return array_any($paths, str_contains($result, ?));
     }
 }

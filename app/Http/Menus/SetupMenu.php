@@ -45,7 +45,7 @@ final readonly class SetupMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return $this->setups->find($request->subject)->map(static fn (Setup $setup): MenuData => self::ofSetup($setup, $request->actor));
+        return $this->setups->find($request->subject)->map(self::ofSetup(?, $request->actor));
     }
 
     /**

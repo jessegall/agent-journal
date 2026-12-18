@@ -86,9 +86,9 @@ final class SetupRun extends RootModel
     {
         $run = new self();
 
-        $run->fillFromData($data);
-
         $run->setActor($actor);
+
+        $run->fillFromData($data);
 
         $run->status_changed_at = Carbon::now()->toImmutable();
 

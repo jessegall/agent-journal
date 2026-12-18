@@ -200,7 +200,7 @@ final class StoreCallInliner extends RefactorTool
      */
     private static function rewritten(TreeFile $file, Node $body, array $arguments, string|null $storeBus, string $busProperty): Expr
     {
-        $nameFor = static fn (string $class): Name => self::nameFor($file, $class);
+        $nameFor = self::nameFor($file, ?);
 
         $visitor = new class($arguments, $storeBus, $busProperty, $nameFor) extends NodeVisitorAbstract
         {

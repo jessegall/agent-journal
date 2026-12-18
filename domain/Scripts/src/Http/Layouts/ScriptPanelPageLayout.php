@@ -53,10 +53,10 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildS
     #[DataResolver(ScriptVocabularyDataResolver::class)]
     public ClosureLazy|ScriptVocabularyData $vocabulary;
 
-    #[DataResolver(ScriptResourceResolver::class, invalidatedBy: [ScriptEvent::class])]
+    #[DataResolver(ScriptResourceResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptResource $script;
 
-    #[DataResolver(ScriptCompilationDataResolver::class, invalidatedBy: [ScriptEvent::class])]
+    #[DataResolver(ScriptCompilationDataResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptCompilationData $compilation;
 
     /**

@@ -186,7 +186,7 @@ final readonly class CheckoutGitRunner
         }
 
         $lines = explode("\n", $result->output);
-        $changed = array_filter($lines, static fn (string $line): bool => str_starts_with($line, self::CHANGED));
+        $changed = array_filter($lines, str_starts_with(?, self::CHANGED));
 
         $files = array_map(static fn (string $line): string => substr($line, strlen(self::CHANGED)), $changed);
 

@@ -24,7 +24,7 @@ final class UnusedVolumeListItemData extends ListPageItemData
             'made_on' => substr($volume->made_at, 0, 10),
         ]);
 
-        $href = $volume->project_id->map(static fn (string $projectId): string => route('projects.show', $projectId))
+        $href = $volume->project_id->map(route('projects.show', ?))
             ->getOrElse(route('projects.unused-files'));
 
         $actions = [];

@@ -31,7 +31,7 @@ final readonly class StoreIntegrationTokenController
     public function __invoke(StoreIntegrationTokenRequest $request, IntegrationTokenRequest $target): RedirectResponse
     {
         $accountId = $target->target()
-            ->map(fn (IntegrationAccount $account): string => $this->connect($account, $request))
+            ->map($this->connect(?, $request))
             ->getOrCall(fn (): string => $this->create($target, $request));
 
         return $this->redirect->route('integrations.show', $accountId);

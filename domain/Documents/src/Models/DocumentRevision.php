@@ -6,9 +6,9 @@ namespace Domain\Documents\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
-use App\Engine\Domains\NumberAllocator;
 use App\Http\Data\ReaderLineData;
 use Domain\Documents\Resources\DocumentRevisionResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -40,6 +40,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('document_revisions')]
+#[SequenceNumber('number')]
 final class DocumentRevision extends ChildModel
 {
     use BelongsToOneActor;
@@ -59,10 +60,8 @@ final class DocumentRevision extends ChildModel
     {
         $revision = new self();
 
-        $revision->document_id = $document->id;
-        $revision->number = NumberAllocator::nextAmong($document->revisions());
-
         $revision->setActor($actor);
+        $revision->document_id = $document->id;
 
         $revision->title = $document->title;
         $revision->abstract = $document->abstract;

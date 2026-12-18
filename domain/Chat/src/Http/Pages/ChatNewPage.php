@@ -92,7 +92,7 @@ final class ChatNewPage extends PageObject implements Screen
     #[Computed]
     public LiveProp|NewChatFormData $form {
         get => DataResolver::liveReadOf($this->formOf(...), [
-            ...$this->projectChoices->invalidatedBy(),
+            ...$this->projectChoices->reloadSignals(),
             LinkEvent::class,
             DriverRunEvent::class,
         ]);
@@ -156,7 +156,7 @@ final class ChatNewPage extends PageObject implements Screen
         $requestedProject = $this->request->requestedProject();
         $choices = array_map(self::valueOf(...), $projects);
 
-        return $requestedProject->filter(static fn (string $id): bool => in_array($id, $choices, true));
+        return $requestedProject->filter(in_array(?, $choices, true));
     }
 
     /**
@@ -194,7 +194,7 @@ final class ChatNewPage extends PageObject implements Screen
         $record = RecordReference::fromText($start->project->get());
         $since = $start->startedAt->get();
         $chatIds = $this->recordChats->chatIdsOf($record);
-        $started = array_filter($chatIds, fn (string $inboxId): bool => $this->hasRunSince($inboxId, $since));
+        $started = array_filter($chatIds, $this->hasRunSince(?, $since));
 
         return Option::fromValue(array_last($started))->map(self::chatHrefOf(...));
     }
@@ -281,7 +281,7 @@ final class ChatNewPage extends PageObject implements Screen
         $openable = array_filter($projects, self::isProject(...));
 
         $projectNames = array_map(
-            static fn (ProjectChoiceData $choice): NewChatNameData => self::projectChatNameOf($choice, $taken),
+            self::projectChatNameOf(?, $taken),
             $openable,
         );
 

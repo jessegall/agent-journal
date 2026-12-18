@@ -73,7 +73,7 @@ final class ScriptLineSorter
             $this->localScope,
         ]);
 
-        $texts = array_map(static fn (array $lines): string => implode("\n", $lines), $sections);
+        $texts = array_map(implode("\n", ?), $sections);
 
         return implode("\n\n", $texts)."\n";
     }

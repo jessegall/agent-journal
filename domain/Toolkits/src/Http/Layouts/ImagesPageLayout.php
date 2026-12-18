@@ -129,7 +129,7 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function resultEvents(): array
+    protected function resultReloadSignals(): array
     {
         return [
             ToolkitBuildEvent::class,

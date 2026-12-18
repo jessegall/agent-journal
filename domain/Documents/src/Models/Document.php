@@ -6,11 +6,12 @@ namespace Domain\Documents\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -74,7 +75,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('documents')]
-final class Document extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, DownloadableRecord, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(DocumentEvent::class)]
+#[SequenceNumber('number')]
+final class Document extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, DownloadableRecord, LeadingCommentTarget, ListedRecord, SequentialRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use DocumentRelationApi;
@@ -129,11 +132,8 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     {
         $document = new self();
 
-        $document->fillFromData($data);
-
         $document->setActor($actor);
-
-        $document->number = NumberAllocator::of(self::class)->next();
+        $document->fillFromData($data);
 
         $document->save();
         $document->createRevision($actor);
@@ -297,19 +297,6 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     private function endedRefusalOf(DocumentStatus $next): DocumentRefused
     {
         return DocumentRefused::ended($this->number, $next->value);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            DocumentEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

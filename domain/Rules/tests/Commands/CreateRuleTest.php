@@ -16,7 +16,7 @@ final class CreateRuleTest extends EngineTestCase
 {
     private const string SAMPLE_WRITE_PLAIN_ENGLISH = 'Write plain English.';
 
-    public function test_a_rule_gets_the_next_number(): void
+    public function test_a_rule_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

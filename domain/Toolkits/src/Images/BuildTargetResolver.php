@@ -124,7 +124,7 @@ final readonly class BuildTargetResolver
     private function keptTarget(string $providerKey): Option
     {
         return Option::fromValue($this->cache->get(self::cacheKeyOf($providerKey)))
-            ->map(static fn (array $kept): BuildTargetData => BuildTargetData::from($kept));
+            ->map(BuildTargetData::from(...));
     }
 
     /**

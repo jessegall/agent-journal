@@ -24,7 +24,7 @@ final class AgentStorePage extends AgentPanelPageLayout
     /**
      * @var LiveProp|ScriptStorePanelData
      */
-    #[DataResolver(AgentStorePanelDataResolver::class, invalidatedBy: [ScriptEvent::class])]
+    #[DataResolver(AgentStorePanelDataResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptStorePanelData $store;
 
     #[Override]

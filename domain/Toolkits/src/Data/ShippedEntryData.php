@@ -92,7 +92,7 @@ final class ShippedEntryData extends JournalData
             ];
         }
 
-        return array_map(static fn (mixed $item): mixed => self::repinnedItem($item, $versions), $value);
+        return array_map(self::repinnedItem(?, $versions), $value);
     }
 
     /**

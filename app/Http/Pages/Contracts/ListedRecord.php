@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Contracts;
 
-use App\Engine\Domains\Contracts\LiveRecord;
 use App\Http\Data\ListPageItemData;
 
 /**
- * A record that shows as an item of its list page.
+ * A record that shows as an item of its list page; its #[ReloadSignal] names the event groups after which the list is
+ * read again.
  */
-interface ListedRecord extends LiveRecord
+interface ListedRecord
 {
     /**
      * The record as an item of its list.

@@ -7,13 +7,14 @@ namespace Domain\Comments\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordActionsData;
@@ -74,7 +75,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('comments')]
-final class Comment extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(CommentEvent::class)]
+#[SequenceNumber('number')]
+final class Comment extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use CommentRelationApi;
@@ -116,8 +119,6 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $comment->fillFromData($data);
 
         $comment->setActor($actor);
-
-        $comment->number = NumberAllocator::of(self::class)->next();
         $comment->replies_to_comment_id = $repliesTo->map(self::idOf(...));
         $comment->record = $repliesTo->map(self::recordOf(...))->getOrElse($data->record);
 
@@ -324,19 +325,6 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     private static function idOf(self $comment): string
     {
         return $comment->id;
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            CommentEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

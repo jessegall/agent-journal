@@ -61,6 +61,6 @@ final class ProjectModelList
      */
     private static function filesIn(array $roots): array
     {
-        return array_values(array_filter(DomainFileReader::in($roots), fn (string $path) => str_contains($path, '/Models/')));
+        return array_values(array_filter(DomainFileReader::in($roots), str_contains(?, '/Models/')));
     }
 }

@@ -7,12 +7,13 @@ namespace Domain\Questions\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -74,7 +75,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('questions')]
-final class Question extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(QuestionEvent::class)]
+#[SequenceNumber('number')]
+final class Question extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -117,12 +120,10 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     {
         $question = new self();
 
+        $question->setActor($actor);
         $question->fillFromData($data);
 
-        $question->setActor($actor);
-
         $question->inbox_id = $origin->runSubject->flatMap(InboxSubject::inboxIdOf(...));
-        $question->number = NumberAllocator::of(self::class)->next();
 
         $question->save();
 
@@ -263,19 +264,6 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         if ($lacksAnswer) {
             throw QuestionRefused::withoutAnswer($this->number);
         }
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            QuestionEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

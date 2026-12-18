@@ -29,7 +29,7 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
      * @var list<ChatFileEditData>
      */
     #[DataCollectionOf(ChatFileEditData::class)]
-    #[DataResolver(ChatFileEditsDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(ChatFileEditsDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 
     #[Override]

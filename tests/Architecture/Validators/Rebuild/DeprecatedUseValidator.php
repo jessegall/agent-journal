@@ -145,7 +145,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
 
         $comment = $file->reflectorOf($class)->flatMap(static fn ($reflector) => $reflector->documentationComment());
 
-        return $comment->map(static fn (string $text): bool => str_contains($text, '@deprecated'))->getOrElse(false);
+        return $comment->map(str_contains(?, '@deprecated'))->getOrElse(false);
     }
 
     /**

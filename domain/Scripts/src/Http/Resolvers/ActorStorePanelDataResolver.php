@@ -33,7 +33,7 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
         $scriptNames = $scripts->pluck('name', 'id')->all();
 
         $items = array_map(
-            static fn (ScriptStoreValue $value): ScriptStoreItemData => self::itemOf($value, $scriptNames),
+            self::itemOf(?, $scriptNames),
             $values,
         );
 

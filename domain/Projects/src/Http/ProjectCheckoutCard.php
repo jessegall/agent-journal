@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http;
 
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Pages\Contracts\RecordCard;
 use Domain\Projects\Data\ProjectCheckoutCardData;
 use Domain\Projects\Events\ProjectEvent;
@@ -13,6 +14,7 @@ use Override;
 /**
  * The card of an agent's folder in a project, in the chat and its dock.
  */
+#[ReloadSignal(ProjectEvent::class)]
 final readonly class ProjectCheckoutCard implements RecordCard
 {
     #[Override]
@@ -33,14 +35,6 @@ final readonly class ProjectCheckoutCard implements RecordCard
         }
 
         return $cards;
-    }
-
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            ProjectEvent::class,
-        ];
     }
 
     #[Override]

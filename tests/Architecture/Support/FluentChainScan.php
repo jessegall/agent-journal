@@ -73,7 +73,7 @@ final readonly class FluentChainScan
      */
     public function faults(): array
     {
-        $fluent = array_values(array_filter($this->classes, fn (string $class) => self::isFluent($class)));
+        $fluent = array_values(array_filter($this->classes, self::isFluent(...)));
         $faults = [];
 
         foreach ($fluent as $class) {

@@ -177,7 +177,7 @@ final class ChatNewPageTest extends EngineTestCase
         $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.localStarts.0.command', fn (string $command): bool => str_contains($command, '/projects/link/'))
+            ->where('form.localStarts.0.command', str_contains(?, '/projects/link/'))
             ->where('form.localStarts.0.expiresAt', fn (string $time): bool => $time !== '')
             ->where('form.localStarts.0.cancelHref', route('setup.connect.local.destroy'))
             ->where('form.startedChatHref', null));

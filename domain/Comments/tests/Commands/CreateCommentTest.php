@@ -18,7 +18,7 @@ final class CreateCommentTest extends EngineTestCase
 {
     private const string SAMPLE_CURRENT_NEEDS_A = 'This needs a test.';
 
-    public function test_a_comment_gets_the_next_number(): void
+    public function test_a_comment_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

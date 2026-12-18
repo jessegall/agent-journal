@@ -60,7 +60,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
      * @var list<AccountLoginResource>
      */
     #[DataCollectionOf(AccountLoginResource::class)]
-    #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
+    #[DataResolver(AccountLoginsResolver::class, reloadSignals: [AccountLoginEvent::class])]
     public LiveProp|array $accountLogins;
 
     /**
@@ -69,7 +69,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
      * @var list<ConnectedAccountData>
      */
     #[DataCollectionOf(ConnectedAccountData::class)]
-    #[DataResolver(ConnectedAccountsResolver::class, invalidatedBy: [AccountLoginEvent::class, AccountEvent::class])]
+    #[DataResolver(ConnectedAccountsResolver::class, reloadSignals: [AccountLoginEvent::class, AccountEvent::class])]
     public LiveProp|array $connectedAccounts;
 
     /**

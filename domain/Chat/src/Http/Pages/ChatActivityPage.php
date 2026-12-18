@@ -32,7 +32,7 @@ final class ChatActivityPage extends ChatPanelPageLayout
     #[DataCollectionOf(ChatActivityData::class)]
     #[DataResolver(
         ChatToolCallsDataResolver::class,
-        invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS,
+        reloadSignals: ChatPageLayout::CONVERSATION_EVENTS,
         parameters: [
             'types' => [
                 ToolType::Journal,

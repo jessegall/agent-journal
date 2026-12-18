@@ -54,13 +54,13 @@ final readonly class DataResolver implements InjectsPropertyValue
 
     /**
      * @param  class-string<PageResolver<mixed>>  $resolver
-     * @param  list<class-string>  $invalidatedBy  the event groups whose changes reload a LiveProp
+     * @param  list<class-string>  $reloadSignals  the event groups whose changes reload a LiveProp
      * @param  int|null  $throttle  the least milliseconds between two writes of a LiveProp; Inertia's own when null
      * @param  array<string, mixed>  $parameters  the values the resolver's constructor takes by name beside its services
      */
     public function __construct(
         public string $resolver,
-        public array $invalidatedBy = [],
+        public array $reloadSignals = [],
         public int|null $throttle = null,
         public array $parameters = [],
     ) {}
@@ -109,15 +109,15 @@ final readonly class DataResolver implements InjectsPropertyValue
      * on the viewer's channel; for a page that builds a prop itself, such as one computed from its own methods.
      *
      * @param  Closure  $read
-     * @param  list<class-string>  $invalidatedBy
+     * @param  list<class-string>  $reloadSignals
      * @param  int|null  $throttle
      * @return LiveProp
      */
-    public static function liveReadOf(Closure $read, array $invalidatedBy, int|null $throttle = null): LiveProp
+    public static function liveReadOf(Closure $read, array $reloadSignals, int|null $throttle = null): LiveProp
     {
         $guard = Container::getInstance()->make(Guard::class);
         $channel = ViewerChannel::of((string) $guard->id());
-        $events = array_map(self::broadcastNameOf(...), $invalidatedBy);
+        $events = array_map(self::broadcastNameOf(...), $reloadSignals);
 
         return new LiveProp($read, $events, $channel, $throttle);
     }
@@ -127,7 +127,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private function liveProperty(Closure $read): LiveProp
     {
-        return self::liveReadOf($read, $this->invalidatedBy, $this->throttle);
+        return self::liveReadOf($read, $this->reloadSignals, $this->throttle);
     }
 
     /**

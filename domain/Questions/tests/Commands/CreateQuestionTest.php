@@ -16,7 +16,7 @@ final class CreateQuestionTest extends EngineTestCase
 {
     private const string SAMPLE_WHICH_DATABASE = 'Which database?';
 
-    public function test_a_question_gets_the_next_number(): void
+    public function test_a_question_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

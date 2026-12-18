@@ -6,11 +6,12 @@ namespace Domain\Rules\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\States\ContextLine;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -63,7 +64,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('rules')]
-final class Rule extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(RuleEvent::class)]
+#[SequenceNumber('number')]
+final class Rule extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, ListedRecord, SequentialRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -103,11 +106,8 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $rule = new self();
 
-        $rule->fillFromData($data);
-
         $rule->setActor($actor);
-
-        $rule->number = NumberAllocator::of(self::class)->next();
+        $rule->fillFromData($data);
 
         $rule->save();
 
@@ -213,19 +213,6 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     private function endedRefusalOf(RuleStatus $next): RuleRefused
     {
         return RuleRefused::ended($this->number, $next->value);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            RuleEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

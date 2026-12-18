@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models\Concerns\Api;
 
+use App\Engine\Actors\Contracts;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use Domain\Core\Actors\Models\Actor;
@@ -37,21 +38,23 @@ trait ToolkitSelectionDraftActorApi
     /**
      * Links the record's draft actor, without saving.
      *
-     * @param  Actor|Option<Actor>  $actor
+     * @param  Contracts\Actor|Option<Contracts\Actor>  $actor
      * @return void
      */
-    protected function setDraftActor(Actor|Option $actor): void
+    protected function setDraftActor(Contracts\Actor|Option $actor): void
     {
-        $this->draftActor()->associate(Option::ensure($actor)->getOrElse(null));
+        $this->draft_actor_id = Option::ensure($actor)
+            ->map(static fn (Contracts\Actor $given): string => $given->getKey())
+            ->getOrElse(null);
     }
 
     /**
      * Links the record's draft actor and saves the record.
      *
-     * @param  Actor|Option<Actor>  $actor
+     * @param  Contracts\Actor|Option<Contracts\Actor>  $actor
      * @return void
      */
-    public function assignDraftActor(Actor|Option $actor): void
+    public function assignDraftActor(Contracts\Actor|Option $actor): void
     {
         $this->setDraftActor($actor);
 

@@ -30,7 +30,7 @@ final class ActAsDriverRunTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)
             ->assertOk()
-            ->assertJsonPath('result.tools.0.name', fn (mixed $name): bool => is_string($name));
+            ->assertJsonPath('result.tools.0.name', is_string(...));
     }
 
     public function test_each_address_of_a_program_takes_only_the_token_of_an_open_run(): void

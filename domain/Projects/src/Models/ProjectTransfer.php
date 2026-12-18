@@ -90,7 +90,7 @@ final class ProjectTransfer extends ChildModel
             'base' => OptionCast::class,
             'includes_history' => 'boolean',
             'is_separate_copy' => 'boolean',
-            'preview' => OptionCast::class.':'.TransferPreviewData::class,
+            'preview' => Option::asCast(TransferPreviewData::class),
             'chosen_paths' => 'array',
             'left_paths' => 'array',
             'operation_id' => OptionCast::class,

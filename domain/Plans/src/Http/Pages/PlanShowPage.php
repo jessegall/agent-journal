@@ -42,7 +42,7 @@ final class PlanShowPage extends PlansPageLayout
     /**
      * The plan's phases with their tasks, read again after each event of a plan or a task.
      */
-    #[DataResolver(PlanPhasesResolver::class, invalidatedBy: [PlanEvent::class, TaskEvent::class])]
+    #[DataResolver(PlanPhasesResolver::class, reloadSignals: [PlanEvent::class, TaskEvent::class])]
     public LiveProp|PlanPhasesData $phases;
 
     /**

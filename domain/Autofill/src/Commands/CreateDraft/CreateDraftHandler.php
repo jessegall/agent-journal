@@ -49,7 +49,7 @@ final readonly class CreateDraftHandler extends CommandHandler
     private function chatOf(CreateDraftCommand $command, Actor $actor): Option
     {
         $memberChat = $command->chatId->flatMap(
-            fn (string $chatId): Option => $this->inboxes->memberInboxOf($actor, $chatId),
+            $this->inboxes->memberInboxOf($actor, ?),
         );
 
         if ($memberChat->isDefined()) {

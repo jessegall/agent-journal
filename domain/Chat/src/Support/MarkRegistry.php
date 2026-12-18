@@ -76,7 +76,7 @@ final readonly class MarkRegistry
     public function commandOf(MarkSource $source, string $key, MarkContent $content): Option
     {
         $definition = $this->actions->definitionWithKey($key)
-            ->filter(static fn (ActionDefinition $found): bool => self::isSourceOf($found, $source))
+            ->filter(self::isSourceOf(?, $source))
             ->getOrThrow(ChatMarkRefused::unknownSource());
 
         foreach (InboxSubject::inboxIdOf($source->origin->subject)->filter($this->inboxes->exists(...)) as $inboxId) {
@@ -98,7 +98,7 @@ final readonly class MarkRegistry
         $public = $this->summary->publicDetails($mark);
 
         $dialog = $mark->binding()->map(
-            fn (MarkBinding $binding): MarkDialogData => $this->dialogOf($mark, $binding),
+            $this->dialogOf($mark, ?),
         );
 
         return $dialog->getOrCall(static fn (): MarkDialogData => MarkDialogData::facts($mark, []))
@@ -224,7 +224,7 @@ final readonly class MarkRegistry
     private function dialogOf(ChatMark $mark, MarkBinding $binding): MarkDialogData
     {
         $definition = $this->actions->definitionWithKey($binding->key)->filter(
-            fn (ActionDefinition $found): bool => $this->isInstalledFor($found, $binding),
+            $this->isInstalledFor(?, $binding),
         );
 
         foreach ($definition as $installed) {
@@ -235,7 +235,7 @@ final readonly class MarkRegistry
             $reader = $this->container->make($installed->dialog);
 
             $payload = $mark->snapshot->flatMap(
-                fn (string $sealed): Option => $this->seal->opened($sealed, $binding),
+                $this->seal->opened(?, $binding),
             );
 
             $isReadable = $reader instanceof MarkDialog

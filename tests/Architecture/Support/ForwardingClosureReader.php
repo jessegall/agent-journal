@@ -1,0 +1,175 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\ArgPlaceholder;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Param;
+use PhpParser\Node\VariadicPlaceholder;
+use Tests\Support\ScanCache\NodeIndex;
+
+/**
+ * Finds arrow functions that only pass their parameters on to one call, each once and in order, beside plain values:
+ * the call with ? in place of each parameter says the same, or the call with ... when it takes only the parameters.
+ */
+final class ForwardingClosureReader
+{
+    /**
+     * Each such arrow function, with the call that replaces it.
+     *
+     * @param  Node|array<Node>  $nodes
+     * @return list<array{ArrowFunction, FuncCall|MethodCall|StaticCall}>
+     */
+    public static function closuresIn(Node|array $nodes): array
+    {
+        $found = [];
+
+        foreach (NodeIndex::findInstanceOf($nodes, ArrowFunction::class) as $closure) {
+            $call = self::partialCallOf($closure);
+
+            if ($call !== null) {
+                $found[] = [
+                    $closure,
+                    $call,
+                ];
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The call that says what the arrow function says, or none.
+     */
+    private static function partialCallOf(ArrowFunction $closure): FuncCall|MethodCall|StaticCall|null
+    {
+        $call = $closure->expr;
+        $names = self::parameterNamesOf($closure->params);
+
+        if (! $call instanceof FuncCall && ! $call instanceof MethodCall && ! $call instanceof StaticCall) {
+            return null;
+        }
+
+        if ($names === null || $names === [] || $call->isFirstClassCallable() || ! self::isPlainReceiver($call, $names)) {
+            return null;
+        }
+
+        $arguments = [];
+        $next = 0;
+
+        foreach ($call->args as $argument) {
+            if (! $argument instanceof Arg || $argument->unpack || $argument->byRef || $argument->name !== null) {
+                return null;
+            }
+
+            $read = self::readNames($argument->value, $names);
+            $isNextParameter = $argument->value instanceof Variable && ($names[$next] ?? null) === $argument->value->name;
+
+            if ($isNextParameter) {
+                $arguments[] = new ArgPlaceholder();
+
+                $next++;
+
+                continue;
+            }
+
+            if ($read !== [] || ! self::isPlain($argument->value)) {
+                return null;
+            }
+
+            $arguments[] = $argument;
+        }
+
+        if ($next !== count($names)) {
+            return null;
+        }
+
+        $isAllParameters = count($arguments) === count($names);
+        $replacement = clone $call;
+
+        $replacement->args = $isAllParameters ? [new VariadicPlaceholder()] : $arguments;
+
+        return $replacement;
+    }
+
+    /**
+     * The names of plain parameters, or none when one is taken by reference, is variadic or has a default.
+     *
+     * @param  array<Param>  $parameters
+     * @return list<string>|null
+     */
+    private static function parameterNamesOf(array $parameters): array|null
+    {
+        $names = [];
+
+        foreach ($parameters as $parameter) {
+            $isPlain = ! $parameter->byRef && ! $parameter->variadic && $parameter->default === null
+                && $parameter->var instanceof Variable && is_string($parameter->var->name);
+
+            if (! $isPlain) {
+                return null;
+            }
+
+            $names[] = $parameter->var->name;
+        }
+
+        return $names;
+    }
+
+    /**
+     * Whether the call's receiver and name are read the same when the call is made as when the closure was: a named
+     * function, a class, or a variable or its property that is no parameter of the closure.
+     *
+     * @param  list<string>  $names
+     */
+    private static function isPlainReceiver(FuncCall|MethodCall|StaticCall $call, array $names): bool
+    {
+        $receiver = match (true) {
+            $call instanceof MethodCall => $call->var,
+            $call instanceof StaticCall => $call->class,
+            default => $call->name,
+        };
+
+        $isPlain = $receiver instanceof Node\Name || $receiver instanceof Variable
+            || ($receiver instanceof Expr\PropertyFetch && $receiver->var instanceof Variable);
+
+        $isNamed = $call->name instanceof Node\Identifier || $call->name instanceof Node\Name;
+
+        return $isPlain && $isNamed && self::readNames($receiver, $names) === [];
+    }
+
+    /**
+     * The parameters the nodes read.
+     *
+     * @param  Node|array<mixed>  $nodes
+     * @param  list<string>  $names
+     * @return list<Variable>
+     */
+    private static function readNames(Node|array $nodes, array $names): array
+    {
+        $nodes = is_array($nodes) ? array_values(array_filter($nodes, static fn (mixed $node): bool => $node instanceof Node)) : $nodes;
+
+        return NodeIndex::find($nodes, static fn (Node $node): bool => $node instanceof Variable && in_array($node->name, $names, true));
+    }
+
+    /**
+     * Whether the value is the same whenever it is read: a variable, a property of one, a constant or a literal.
+     */
+    private static function isPlain(Expr $value): bool
+    {
+        return $value instanceof Variable
+            || ($value instanceof Expr\PropertyFetch && $value->var instanceof Variable)
+            || $value instanceof Expr\ConstFetch
+            || $value instanceof Expr\ClassConstFetch
+            || $value instanceof Node\Scalar;
+    }
+}

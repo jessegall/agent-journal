@@ -186,7 +186,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
 
         foreach ($vue as $file) {
             $path = VueFile::located($file->path)[1] ?? null;
-            $isGenerated = array_any(self::GENERATED, static fn (string $folder): bool => str_contains($file->path, $folder));
+            $isGenerated = array_any(self::GENERATED, str_contains($file->path, ?));
 
             if ($path !== null && ! $isGenerated) {
                 $files[$path] = $file;

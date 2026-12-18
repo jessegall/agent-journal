@@ -7,9 +7,9 @@ namespace Domain\Integrations\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\CreateRepositoryImportData;
@@ -68,7 +68,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('repository_imports')]
-final class RepositoryImport extends RootModel implements NumberedRecord
+#[SequenceNumber('number')]
+final class RepositoryImport extends RootModel implements SequentialRecord
 {
     use BelongsToOneActor;
     use RepositoryImportRelationApi;
@@ -114,13 +115,10 @@ final class RepositoryImport extends RootModel implements NumberedRecord
 
         $import = new self();
 
-        $import->fillFromData($data);
-
         $import->setActor($actor);
 
-        $import->number = NumberAllocator::of(self::class)->next();
-
         $import->setAccount($account);
+        $import->fillFromData($data);
 
         $import->project_id = $fill->projectId;
         $import->fill_operation_id = $fill->id;

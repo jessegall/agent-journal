@@ -28,16 +28,19 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongCallBreaker;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongConditionBreaker;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongStringSplitter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\MethodBodyCaller;
 use Tools\Refactoring\PHP\Tools\CodeStyle\MethodDocumentationWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NegatedConditionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NoneArgumentDropper;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OptionComparisonWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\OptionConditionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OptionDefaultWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OptionImportSwitcher;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ParameterTagWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\PartialCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\PublicMethodWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
@@ -68,6 +71,7 @@ use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\PageRouteMover;
+use Tools\Refactoring\PHP\Tools\Domains\ReloadSignalWriter;
 use Tools\Refactoring\PHP\Tools\Domains\RequiredCoreDomainWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateSectionSorter;
@@ -91,6 +95,8 @@ use Tools\Refactoring\PHP\Tools\Frontend\ConstantRenamer;
 use Tools\Refactoring\PHP\Tools\Frontend\DerivedPropertyMover;
 use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
 use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
+use Tools\Refactoring\PHP\Tools\Models\CastClassWriter;
+use Tools\Refactoring\PHP\Tools\Models\ConstructorOrderWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\EnumColumnValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
@@ -109,6 +115,7 @@ use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 use Tools\Refactoring\PHP\Tools\Models\RelationReadMover;
 use Tools\Refactoring\PHP\Tools\Models\ScopeStubWriter;
+use Tools\Refactoring\PHP\Tools\Models\SequenceNumberWriter;
 use Tools\Refactoring\PHP\Tools\Models\UnreadLoadRemover;
 use Tools\Refactoring\PHP\Tools\Moves\ClassMover;
 use Tools\Refactoring\PHP\Tools\Moves\ContractTypeWriter;
@@ -222,6 +229,7 @@ final class RefactorToolRegistry
         'handler-command-first' => HandlerCommandFirst::class,
         'command-id-reads' => CommandIdReadWriter::class,
         'tool-data' => ToolDataWriter::class,
+        'reload-signals' => ReloadSignalWriter::class,
         'option-cast-attributes' => OptionCastAttributeRemover::class,
         'tool-commands' => ToolCommandWriter::class,
         'state-sections' => StateSectionSorter::class,
@@ -243,7 +251,13 @@ final class RefactorToolRegistry
         'model-attribute-defaults' => ModelAttributeDefaultWriter::class,
         'enum-column-values' => EnumColumnValueWriter::class,
         'model-set-calls' => ModelSetCallWriter::class,
+        'sequence-numbers' => SequenceNumberWriter::class,
         'state-questions' => StateQuestionWriter::class,
+        'method-body-calls' => MethodBodyCaller::class,
+        'option-conditions' => OptionConditionWriter::class,
+        'partial-calls' => PartialCallWriter::class,
+        'cast-classes' => CastClassWriter::class,
+        'constructor-orders' => ConstructorOrderWriter::class,
         'resources-from-models' => ModelResourceWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
         'id-relations' => IdRelationWriter::class,

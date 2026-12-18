@@ -62,7 +62,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         }
 
         $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();
-        $chosen = $command->accountId->map(static fn (string $id): Account => self::usableAccount($command, $id));
+        $chosen = $command->accountId->map(self::usableAccount($command, ?));
 
         return yield from $this->startChat($command, $actor, $local, $chosen);
     }

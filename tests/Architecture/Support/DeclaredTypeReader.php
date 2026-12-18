@@ -154,7 +154,7 @@ final readonly class DeclaredTypeReader
 
         foreach (NodeIndex::findInstanceOf((array) $function->getStmts(), Stmt\Foreach_::class) as $loop) {
             if ($loop->valueVar instanceof Expr\Variable && $loop->valueVar->name === $variable->name) {
-                return array_map(fn (string $type) => rtrim($type, '[]'), $this->typesOf($loop->expr, $depth + 1));
+                return array_map(rtrim(?, '[]'), $this->typesOf($loop->expr, $depth + 1));
             }
         }
 

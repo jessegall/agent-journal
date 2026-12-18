@@ -76,9 +76,9 @@ final class InboxMember extends ChildModel
     {
         $member = new self();
 
-        $member->inbox_id = $inbox->id;
-
         $member->setActor($actor);
+
+        $member->inbox_id = $inbox->id;
 
         $member->opened_at = now();
         $member->tab_position = (float) now()->format('U.u');

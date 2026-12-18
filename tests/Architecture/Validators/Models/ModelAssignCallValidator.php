@@ -51,6 +51,7 @@ final readonly class ModelAssignCallValidator extends CodeValidator
 
             foreach (ModelSetCallWriter::assignCallsIn($class) as $call) {
                 $method = $call->name instanceof Identifier ? $call->name->toString() : '';
+
                 $faults[] = "{$call->getStartLine()}\t{$class->name} calls {$method}";
             }
         }

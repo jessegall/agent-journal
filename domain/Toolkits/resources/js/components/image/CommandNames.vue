@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import CommandChip from "@components/display/CommandChip.vue";
+import { computed } from "vue";
+import CommandChips from "@components/display/CommandChips.vue";
 import type { ImageCommandData } from "@/generated/types/toolkits";
 
 /**
@@ -9,15 +10,17 @@ import type { ImageCommandData } from "@/generated/types/toolkits";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     commands: readonly ImageCommandData[];
 }>();
+
+// ----------[ Computed ]----------
+
+const names = computed(() => props.commands.map((command) => command.name));
+const leftOut = computed(() => props.commands.filter((command) => command.isLeftOut).map((command) => command.name));
+const clashing = computed(() => props.commands.filter((command) => command.isClashing).map((command) => command.name));
 </script>
 
 <template>
-    <p class="mt-1.5 flex flex-wrap gap-1" data-command-names>
-        <template v-for="command in commands" :key="command.name">
-            <CommandChip :name="command.name" :is-left-out="command.isLeftOut" :is-clashing="command.isClashing" />
-        </template>
-    </p>
+    <CommandChips class="mt-1.5" :commands="names" :left-out="leftOut" :clashing="clashing" data-command-names />
 </template>

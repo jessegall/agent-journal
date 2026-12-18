@@ -315,7 +315,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     {
         return self::regexReplaceCallback(
             self::MASKED,
-            fn (array $found) => self::maskOf($found, $hasBlankStrings),
+            self::maskOf(?, $hasBlankStrings),
             $script,
         );
     }
@@ -418,7 +418,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     {
         $normal = str_replace('\\', '/', $path);
 
-        return array_any(self::FETCH_FILES, fn (string $allowed) => str_ends_with($normal, $allowed));
+        return array_any(self::FETCH_FILES, str_ends_with($normal, ?));
     }
 
     /**

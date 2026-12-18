@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Toolkits\Models\ToolkitEntry;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,4 +27,17 @@ final class InstallStepChoiceData extends JournalData
         public readonly array $programs,
         public readonly string $source,
     ) {}
+
+    /**
+     * The install step as a choice, with the programs it puts on an image and where it came from.
+     */
+    public static function fromToolkitEntry(ToolkitEntry $step): self
+    {
+        $frozen = $step->frozen();
+        $programs = array_keys($frozen->stepExports());
+        $sourceKey = $frozen->isFromArchive() ? 'toolkits.tool_editor.from_archive' : 'toolkits.tool_editor.from_journal';
+        $source = __($sourceKey);
+
+        return new self($step->key, $step->name, $programs, $source);
+    }
 }

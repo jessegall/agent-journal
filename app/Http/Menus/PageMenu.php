@@ -45,7 +45,7 @@ final readonly class PageMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return $this->openPage()->map(static fn (PageObject $page): MenuData => self::of($page, $request->subject));
+        return $this->openPage()->map(self::of(?, $request->subject));
     }
 
     /**

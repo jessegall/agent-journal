@@ -229,7 +229,7 @@ final readonly class LinkSetterValidator extends CodeValidator
      */
     private static function settersOf(Class_ $class, string $name): array
     {
-        $isGenerated = array_any(self::GENERATED_BASES, static fn (string $base): bool => ParsedFile::extendsType($name, $base));
+        $isGenerated = array_any(self::GENERATED_BASES, ParsedFile::extendsType($name, ?));
         $setters = [];
 
         foreach (IdRelationValidator::linksOf($class) as $column => $relation) {

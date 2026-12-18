@@ -78,7 +78,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private function hasUnreadFor(Inbox $inbox, Option $foundAgent = new None()): bool
     {
-        return $foundAgent->filter(fn (Agent $agent): bool => $this->hasUnreadMessagesFor($agent, $inbox))->isDefined();
+        return $foundAgent->filter($this->hasUnreadMessagesFor(?, $inbox))->isDefined();
     }
 
     /**
@@ -92,9 +92,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
+
         $waitingFor = $foundAgent->flatMap(
             fn (Agent $found): Option => $this->waitingForOf($found, $this->hasUnreadFor($inbox, $foundAgent)),
         );
+
         $isWorking = $stop->isDefined();
         $restingLabel = self::restingLabelOf($this->isStarting($inbox, $foundAgent), $this->isOffline($inbox, $foundAgent));
 
@@ -178,9 +180,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             return new Some($title);
         }
 
-        return Option::fromValue(__('chat.agent_bar.until_back'))->filter(
-            fn (): bool => $this->isAwaited($agent, $hasUnread),
-        );
+        if ($this->isAwaited($agent, $hasUnread)) {
+            return new Some(__('chat.agent_bar.until_back'));
+        }
+
+        return new None();
     }
 
     /**

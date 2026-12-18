@@ -48,6 +48,7 @@ final readonly class ProfileToolsPlaceholder implements InstructionPlaceholder
             ->map(self::toolsOf(...))
             ->filter(self::namesAny(...))
             ->getOrCall(JournalServer::toolNames(...));
+
         $lines = array_map(static fn (string $name): string => "- {$name}", $names);
 
         return new Some(implode("\n", $lines));

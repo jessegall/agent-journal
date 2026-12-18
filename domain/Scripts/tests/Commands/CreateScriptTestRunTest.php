@@ -75,7 +75,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
         $this->assertSame($expectations[0], $expectations[1]);
     }
 
-    public function test_the_text_on_screen_runs_and_each_run_gets_the_next_number(): void
+    public function test_the_text_on_screen_runs_and_each_run_gets_the_sequence_number(): void
     {
         $this->actor();
 

@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 #[CommandTest(CreateSkillCommand::class)]
 final class CreateSkillTest extends EngineTestCase
 {
-    public function test_a_skill_gets_the_next_number(): void
+    public function test_a_skill_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

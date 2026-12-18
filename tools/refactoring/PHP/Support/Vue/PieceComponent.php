@@ -192,7 +192,7 @@ final readonly class PieceComponent
 
         ksort($names);
 
-        return array_map(static fn (array $given): array => array_values($given), $names);
+        return array_map(array_values(...), $names);
     }
 
     /**

@@ -257,7 +257,7 @@ final readonly class NamedIfScan extends CodeValidator
                     ];
 
                     $printed = new Process($tool, base_path())->mustRun()->getOutput();
-                    $lines = array_filter(explode("\n", $printed), static fn (string $line) => str_starts_with($line, '{'));
+                    $lines = array_filter(explode("\n", $printed), str_starts_with(?, '{'));
 
                     file_put_contents($plan, implode("\n", $lines)."\n");
 

@@ -152,7 +152,7 @@ final readonly class StyledPiece
 
         return $isBox && array_any(
             $this->childrenOf($position),
-            fn (int $child): bool => $this->holdsBelow($child, $other, $wantedPosition),
+            $this->holdsBelow(?, $other, $wantedPosition),
         );
     }
 

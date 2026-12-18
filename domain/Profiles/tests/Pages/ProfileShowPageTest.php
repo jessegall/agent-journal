@@ -104,7 +104,7 @@ final class ProfileShowPageTest extends EngineTestCase
                 ->where('preview.pieces', fn (Collection $pieces): bool => $pieces->pluck('key')->contains('access')
                     && $pieces->pluck('key')->doesntContain('shell')
                     && $pieces->last()['text'] === 'Write the code the task asks for.'
-                    && $pieces->pluck('text')->doesntContain(static fn (string $text): bool => str_contains($text, '{{ agent.name }}')))));
+                    && $pieces->pluck('text')->doesntContain(str_contains(?, '{{ agent.name }}')))));
     }
 
     public function test_the_preview_shows_what_an_agent_of_the_profile_reads(): void

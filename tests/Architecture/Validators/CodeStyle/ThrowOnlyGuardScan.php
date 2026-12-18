@@ -87,7 +87,7 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
      */
     private static function doesOnlyThrow(array $statements): bool
     {
-        return array_all($statements, fn (Stmt $statement) => self::isThrowOnly($statement));
+        return array_all($statements, self::isThrowOnly(...));
     }
 
     /**
@@ -128,7 +128,7 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
             $arms[] = $branch->else->stmts;
         }
 
-        return array_all($arms, fn (array $statements) => self::doesOnlyThrow($statements));
+        return array_all($arms, self::doesOnlyThrow(...));
     }
 
     /**

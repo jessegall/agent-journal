@@ -145,7 +145,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      */
     public static function findingsOf(array $facts): array
     {
-        $items = array_map(static fn (string $fact): array => explode("\t", $fact), $facts);
+        $items = array_map(explode("\t", ?), $facts);
         $handlers = [];
         $used = [];
         $withChild = [];
@@ -310,8 +310,8 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
         foreach ($class->getMethods() as $method) {
             foreach (self::commandNamesIn($method, $command) as $variable) {
-                $reads = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => self::isReadOf($node, $variable));
-                $passes = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => self::isSelfCallWith($node, $variable));
+                $reads = NodeIndex::find($method->stmts ?? [], self::isReadOf(?, $variable));
+                $passes = NodeIndex::find($method->stmts ?? [], self::isSelfCallWith(?, $variable));
                 $uses = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $variable);
                 $handsOut = $handsOut || count($uses) > count($reads) + count($passes);
 

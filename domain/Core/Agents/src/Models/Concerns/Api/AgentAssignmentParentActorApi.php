@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models\Concerns\Api;
 
+use App\Engine\Actors\Contracts;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use Domain\Core\Actors\Models\Actor;
@@ -37,21 +38,21 @@ trait AgentAssignmentParentActorApi
     /**
      * Links the record's parent actor, without saving.
      *
-     * @param  Actor  $actor
+     * @param  Contracts\Actor  $actor
      * @return void
      */
-    protected function setParentActor(Actor $actor): void
+    protected function setParentActor(Contracts\Actor $actor): void
     {
-        $this->parentActor()->associate($actor);
+        $this->parent_actor_id = $actor->getKey();
     }
 
     /**
      * Links the record's parent actor and saves the record.
      *
-     * @param  Actor  $actor
+     * @param  Contracts\Actor  $actor
      * @return void
      */
-    public function assignParentActor(Actor $actor): void
+    public function assignParentActor(Contracts\Actor $actor): void
     {
         $this->setParentActor($actor);
 

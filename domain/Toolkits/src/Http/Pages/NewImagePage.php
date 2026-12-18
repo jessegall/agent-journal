@@ -29,13 +29,13 @@ final class NewImagePage extends ImagesPageLayout
     /**
      * The profiles a new image can be for.
      */
-    #[DataResolver(NewImageResolver::class, invalidatedBy: [ToolkitSelectionEvent::class, ProfileEvent::class])]
+    #[DataResolver(NewImageResolver::class, reloadSignals: [ToolkitSelectionEvent::class, ProfileEvent::class])]
     public LiveProp|NewImageData $newImage;
 
     /**
      * Every toolkit to add.
      */
-    #[DataResolver(AddableToolkitsResolver::class, invalidatedBy: [ToolkitEntryEvent::class])]
+    #[DataResolver(AddableToolkitsResolver::class, reloadSignals: [ToolkitEntryEvent::class])]
     public LiveProp|AddableToolkitsData $addable;
 
     #[Override]

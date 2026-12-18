@@ -6,11 +6,12 @@ namespace Domain\Notifications\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -63,7 +64,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('notifications')]
-final class Notification extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(NotificationEvent::class)]
+#[SequenceNumber('number')]
+final class Notification extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -103,11 +106,8 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     {
         $notification = new self();
 
-        $notification->fillFromData($data);
-
         $notification->setActor($actor);
-
-        $notification->number = NumberAllocator::of(self::class)->next();
+        $notification->fillFromData($data);
 
         $notification->save();
 
@@ -187,19 +187,6 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     private function endedRefusalOf(NotificationStatus $next): NotificationRefused
     {
         return NotificationRefused::ended($this->number, $next->value);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            NotificationEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

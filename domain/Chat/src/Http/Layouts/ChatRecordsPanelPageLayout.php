@@ -26,7 +26,7 @@ abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
      * @var list<ListPageItemData>
      */
     #[DataCollectionOf(ListPageItemData::class)]
-    #[DataResolver(DockedRecordsResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(DockedRecordsResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 
     /**

@@ -63,8 +63,8 @@ final class DeclaredNameReader
 
             $typeRole = match (true) {
                 $isActionClass => 'action',
-                $type instanceof Class_ && array_any($parents, fn (string $parent) => str_ends_with($parent, 'Event')) => 'event',
-                $type instanceof Class_ && array_any($parents, fn (string $parent) => str_ends_with($parent, 'AgentState')) => 'state',
+                $type instanceof Class_ && array_any($parents, str_ends_with(?, 'Event')) => 'event',
+                $type instanceof Class_ && array_any($parents, str_ends_with(?, 'AgentState')) => 'state',
                 default => 'thing',
             };
 

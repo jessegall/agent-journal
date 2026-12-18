@@ -12,7 +12,8 @@ use App\Http\Data\ProjectPlaceData;
 use Illuminate\Contracts\Session\Session;
 
 /**
- * The projects an actor can choose from, such as one for a new agent to work in.
+ * The projects an actor can choose from, such as one for a new agent to work in; its #[ReloadSignal] names the event
+ * groups that change the choices.
  */
 interface ProjectChoiceSource
 {
@@ -29,13 +30,6 @@ interface ProjectChoiceSource
      * project the session made for it.
      */
     public function localStart(Session $session): LocalProjectStartData;
-
-    /**
-     * The event groups that change the choices, such as a project linked or an agent that started in one.
-     *
-     * @return list<class-string>
-     */
-    public function invalidatedBy(): array;
 
     /**
      * Whether the actor can choose the project, checked for the one project alone.

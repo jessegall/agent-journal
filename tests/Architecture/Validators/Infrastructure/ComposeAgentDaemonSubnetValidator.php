@@ -55,7 +55,7 @@ final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
         /** @var array{services: array<string, array{command?: list<string>}>} $compose */
         $compose = Yaml::parse($file->code);
         $command = $compose['services']['agent-docker']['command'] ?? [];
-        $ranges = array_filter($command, fn (string $piece) => str_starts_with($piece, self::SUBNETS_FLAG));
+        $ranges = array_filter($command, str_starts_with(?, self::SUBNETS_FLAG));
 
         if ($ranges === []) {
             return [

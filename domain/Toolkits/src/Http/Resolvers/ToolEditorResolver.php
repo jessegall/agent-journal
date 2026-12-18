@@ -37,8 +37,10 @@ final readonly class ToolEditorResolver implements PageResolver
 
         foreach ($steps as $step) {
             if ($step->frozen()->installsFiles()) {
-                $choice = self::choiceOf($step);
+                $choice = InstallStepChoiceData::from($step);
+
                 $choices[] = $choice;
+
                 $stepPrograms[$choice->key] = $choice->programs;
             }
         }
@@ -61,25 +63,6 @@ final readonly class ToolEditorResolver implements PageResolver
             'saveHref' => ToolEditorData::saveAddress(),
             'toolsHref' => route('toolkits.tools'),
             'archive' => ToolkitArchiveFormData::action(),
-        ]);
-    }
-
-    /**
-     * One install step as a choice of the form, with the programs it puts on an image.
-     */
-    private static function choiceOf(ToolkitEntry $step): InstallStepChoiceData
-    {
-        $frozen = $step->frozen();
-        $programs = array_keys($frozen->stepExports());
-
-        $sourceKey = $frozen->isFromArchive() ? 'toolkits.tool_editor.from_archive' : 'toolkits.tool_editor.from_journal';
-        $source = __($sourceKey);
-
-        return InstallStepChoiceData::from([
-            'key' => $step->key,
-            'name' => $step->name,
-            'programs' => $programs,
-            'source' => $source,
         ]);
     }
 }

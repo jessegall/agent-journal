@@ -112,7 +112,7 @@ final readonly class ClassTermValidator extends CodeValidator
 
         foreach ($file->reflectors() as $reflector) {
             $class = $reflector->name();
-            $types = array_keys(array_filter(self::TYPES, static fn (string $base) => Reflector::matchesType($class, $base)));
+            $types = array_keys(array_filter(self::TYPES, Reflector::matchesType($class, ?)));
 
             array_push($types, ...self::shapesOf($reflector, $class));
 
@@ -156,8 +156,8 @@ final readonly class ClassTermValidator extends CodeValidator
      */
     private static function faultsOf(string $name, array $types): array
     {
-        $is = static fn (string $type): bool => in_array($type, $types, true);
-        $endsIn = static fn (string $ending): bool => str_ends_with($name, $ending);
+        $is = in_array(?, $types, true);
+        $endsIn = str_ends_with($name, ?);
         $faults = [];
 
         if (preg_match(self::HIDDEN_TYPE, $name) === 1) {

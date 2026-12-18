@@ -120,12 +120,12 @@ final readonly class StateEffectScan extends CodeValidator
         $results = [];
         $inStates = str_contains($file->path, '/States/');
 
-        foreach (NodeIndex::find($file->statements, fn (Node $node) => self::isStatePiece($node, $inStates)) as $type) {
+        foreach (NodeIndex::find($file->statements, self::isStatePiece(?, $inStates)) as $type) {
             /** @var Stmt\Class_|Stmt\Trait_ $type */
             $name = self::identifier($type->name);
 
             foreach ($type->getMethods() as $method) {
-                foreach (NodeIndex::find($method->stmts ?? [], fn (Node $node) => self::isEffect($node)) as $call) {
+                foreach (NodeIndex::find($method->stmts ?? [], self::isEffect(...)) as $call) {
                     $results[] = sprintf('%d %s::%s %s', $call->getStartLine(), $name, $method->name, self::callOf($call));
                 }
             }

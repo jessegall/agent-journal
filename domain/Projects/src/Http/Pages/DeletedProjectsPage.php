@@ -50,7 +50,7 @@ final class DeletedProjectsPage extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function resultEvents(): array
+    protected function resultReloadSignals(): array
     {
         return [
             ProjectLeftoverEvent::class,

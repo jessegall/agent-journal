@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -67,7 +66,7 @@ final class AgentSession extends RootModel
     protected function casts(): array
     {
         return [
-            'program_image' => OptionCast::class.':'.ProgramImageData::class,
+            'program_image' => Option::asCast(ProgramImageData::class),
             'driver' => DriverCast::class,
         ];
     }

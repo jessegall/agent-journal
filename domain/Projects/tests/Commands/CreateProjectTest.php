@@ -26,7 +26,7 @@ final class CreateProjectTest extends EngineTestCase
 
     private const string SAMPLE_AGENT_JOURNAL = 'Agent journal';
 
-    public function test_a_project_gets_the_next_number(): void
+    public function test_a_project_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

@@ -291,7 +291,7 @@ final readonly class LiveValueScan extends CodeValidator
      */
     private static function isLiveArgument(Arg $argument): bool
     {
-        return $argument->name?->toString() === 'invalidatedBy';
+        return $argument->name?->toString() === 'reloadSignals';
     }
 
     /**
@@ -372,7 +372,7 @@ final readonly class LiveValueScan extends CodeValidator
                     ...DomainFileReader::domainCode(),
                 ];
 
-                $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[Resolver(..., invalidatedBy: [...])]: ');
+                $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[Resolver(..., reloadSignals: [...])]: ');
             }
 
             public function test_a_list_a_hand_built_value_a_made_live_value_and_a_live_property_without_events_are_listed(): void

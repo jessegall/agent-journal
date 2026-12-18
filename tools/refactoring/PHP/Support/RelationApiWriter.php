@@ -65,6 +65,16 @@ final class RelationApiWriter
     ];
 
     /**
+     * The model of an actor, which a link to an actor names.
+     */
+    private const string ACTOR_MODEL = 'Domain\Core\Actors\Models\Actor';
+
+    /**
+     * The namespace of the actor contract, imported so an actor's setter takes any actor as Contracts\Actor.
+     */
+    private const string ACTOR_CONTRACTS = 'App\Engine\Actors\Contracts';
+
+    /**
      * The relation of a child to its root, which only the root sets when it creates the child.
      */
     private const string ROOT_RELATION = 'root';
@@ -320,7 +330,7 @@ final class RelationApiWriter
             $type === self::LINK_TYPE && $signature === [] && $relation !== self::ROOT_RELATION => $this->linkMethods(
                 $model,
                 $method,
-                $relatedName,
+                $related,
             ),
             ! in_array($type, [...self::ONE_TYPES, ...self::MANY_TYPES], true) => [],
             $signature === [] => [
@@ -329,6 +339,10 @@ final class RelationApiWriter
             ],
             default => $this->listMethods($relation, $relatedName, $query, $signature, $tags),
         };
+
+        if ($type === self::LINK_TYPE && $related === self::ACTOR_MODEL) {
+            $imports[] = self::ACTOR_CONTRACTS;
+        }
 
         return [
             'methods' => $this->freeMethods($methods, $taken),
@@ -496,22 +510,29 @@ final class RelationApiWriter
      * The methods of a record the model holds the id of: its reads, and set and assign, which link another record
      * without and with saving; a column that may be empty is set from the record or an Option of it.
      *
+     * An actor's link is set from any actor, a user too, by its key, as the actor model is not every actor's record.
+     *
      * @param  Class_  $model
      * @param  ClassMethod  $method
-     * @param  string  $related
+     * @param  string  $relatedClass  the full name of the related model
      * @return array<string, string>
      */
-    private function linkMethods(Class_ $model, ClassMethod $method, string $related): array
+    private function linkMethods(Class_ $model, ClassMethod $method, string $relatedClass): array
     {
+        $related = Str::afterLast($relatedClass, '\\');
         $relation = $method->name->toString();
         $record = Str::studly($relation);
         $words = Str::lower(Str::snake($record, ' '));
         $variable = Str::camel($related);
         $query = "\$this->{$relation}()";
-        $mayBeEmpty = self::mayBeEmpty($model, $this->foreignKeyOf($method));
-        $type = $mayBeEmpty ? "{$related}|Option" : $related;
-        $tag = $mayBeEmpty ? "@param  {$related}|Option<{$related}>  \${$variable}" : "@param  {$related}  \${$variable}";
+        $column = $this->foreignKeyOf($method);
+        $mayBeEmpty = self::mayBeEmpty($model, $column);
+        $isActor = $relatedClass === self::ACTOR_MODEL;
+        $given = $isActor ? 'Contracts\\Actor' : $related;
+        $type = $mayBeEmpty ? "{$given}|Option" : $given;
+        $tag = $mayBeEmpty ? "@param  {$given}|Option<{$given}>  \${$variable}" : "@param  {$given}  \${$variable}";
         $value = $mayBeEmpty ? "Option::ensure(\${$variable})->getOrElse(null)" : "\${$variable}";
+        $setting = $isActor ? $this->actorKeySetting($column, $variable, $mayBeEmpty) : "{$query}->associate({$value});";
 
         return [
             "get{$record}" => $this->method(
@@ -538,7 +559,7 @@ final class RelationApiWriter
                 ],
                 "set{$record}({$type} \${$variable}): void",
                 [
-                    "{$query}->associate({$value});",
+                    $setting,
                 ],
                 isProtected: true,
             ),
@@ -556,6 +577,20 @@ final class RelationApiWriter
                 ],
             ),
         ];
+    }
+
+    /**
+     * The line that sets an actor's link from the actor's key, or none when an Option of an actor holds none.
+     */
+    private function actorKeySetting(string $column, string $variable, bool $mayBeEmpty): string
+    {
+        if ($mayBeEmpty) {
+            return "\$this->{$column} = Option::ensure(\${$variable})\n"
+                ."            ->map(static fn (Contracts\\Actor \$given): string => \$given->getKey())\n"
+                .'            ->getOrElse(null);';
+        }
+
+        return "\$this->{$column} = \${$variable}->getKey();";
     }
 
     /**

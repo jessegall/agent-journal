@@ -71,7 +71,7 @@ final class StorageOperation extends ChildModel
         return [
             'type' => StorageOperationType::class,
             'status' => StorageOperationStatus::class,
-            'agreed_files' => OptionCast::class.':'.StorageContentsData::class,
+            'agreed_files' => Option::asCast(StorageContentsData::class),
             'source_id' => OptionCast::class,
         ];
     }

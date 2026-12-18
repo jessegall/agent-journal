@@ -16,7 +16,7 @@ final class CreateDocumentTest extends EngineTestCase
 {
     private const string SAMPLE_DOMAIN_BLUEPRINT = 'Domain blueprint';
 
-    public function test_a_document_gets_the_next_number(): void
+    public function test_a_document_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

@@ -111,7 +111,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $tester = $tree->codeOf($tree->root().'/'.$this->home()->registry);
 
         $this->registered = implode('', array_map(
-            static fn (string $list): string => self::listOf($tester, $list),
+            self::listOf($tester, ?),
             $this->home()->registryLists,
         ));
 
@@ -120,7 +120,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             static fn (TreeFile $file): bool => dirname($file->path) === $folder,
         );
 
-        $this->eachFile($tests, fn (TreeFile $file) => $this->pickTest($tree, $file, $tester));
+        $this->eachFile($tests, $this->pickTest($tree, ?, $tester));
     }
 
     /**
@@ -179,7 +179,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     private static function holdsTestsOf(CodebaseTree $tree, string $validator, Class_ $class): bool
     {
         $file = $tree->declaringFileOf($validator);
-        $tests = array_filter($class->getMethods(), static fn (ClassMethod $method): bool => self::isTest($method));
+        $tests = array_filter($class->getMethods(), self::isTest(...));
         $first = array_values($tests)[0] ?? null;
 
         if ($file === null || $first === null) {
@@ -227,7 +227,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
         $validators = $this->ruleFiles($tree, ['class ', ...$targets]);
 
-        $this->eachFile($validators, fn (TreeFile $file) => $this->layOut($tree, $file));
+        $this->eachFile($validators, $this->layOut($tree, ?));
 
         $this->promote($tree);
     }
@@ -470,7 +470,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     private function validatorOf(Class_ $class, string $tester): string
     {
         $named = [];
-        $lists = array_map(static fn (string $list): string => self::listOf($tester, $list), $this->home()->registryLists);
+        $lists = array_map(self::listOf($tester, ?), $this->home()->registryLists);
         $registered = implode('', $lists);
 
         foreach (TreeFile::findIn($class, static fn (Node $node): bool => $node instanceof Name) as $name) {
@@ -495,7 +495,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         }
 
         $stem = substr($class->name?->toString() ?? '', 0, -strlen('Test'));
-        $local = array_values(array_filter($validators, fn (string $validator): bool => $this->isNamedAs($validator, $stem)));
+        $local = array_values(array_filter($validators, $this->isNamedAs(?, $stem)));
 
         return $local[0] ?? throw TestMoveRefused::severalValidators($validators);
     }

@@ -309,7 +309,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
     {
         $isKit = str_starts_with($path, 'resources/js/components/');
 
-        return $isKit || array_any(self::SKIPPED, fn (string $folder) => str_contains("/{$path}", $folder));
+        return $isKit || array_any(self::SKIPPED, str_contains("/{$path}", ?));
     }
 
     // ----------[ Tests ]----------

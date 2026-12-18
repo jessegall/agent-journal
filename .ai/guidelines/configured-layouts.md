@@ -95,9 +95,11 @@ lists and how; the base pages the query in the database, and makes items of only
   `return AgentListItemData::from($this);`, and the domain's `AgentListItemData extends ListPageItemData` builds it in
   its magic `fromAgent(Agent $agent)` (`RecordDataValidator`, `php tools/refactor record-data --apply`). A page that lists a model its own way, such as Chat listing
   inboxes as chats, overrides `itemOf()`. An item component's data extends `ListPageItemData`.
-- Open pages follow their records. A listed or readable record names the event groups that change what it shows in
-  `invalidatedBy()` (`LiveRecord`), and its list and its reader are read again after each of them. A page whose records come
-  from another domain's API, or that lists them its own way, names them in `resultEvents()`.
+- Open pages follow their records. A listed or readable record names the event groups that change what it shows as its
+  reload signals, in one attribute on its class: `#[ReloadSignal(TaskEvent::class)]`. Its list and its reader are read
+  again after each of them, and a record card and a project choice source name theirs the same way. The signals are a
+  fixed list: no method returns them (`ReloadSignalMethodValidator`, `php tools/refactor reload-signals --apply`). A page
+  whose records come from another domain's API, or that lists them its own way, names them in `resultEvents()`.
 - `searchProvider()`: the class that filters the query to the words searched for (`SearchProvider` for a database
   query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
 - `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its case of value `''`, or else its

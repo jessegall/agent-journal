@@ -24,7 +24,7 @@ final class ScriptTestPage extends ScriptPanelPageLayout
     /**
      * @var LiveProp|ScriptTestPanelData|null
      */
-    #[DataResolver(ScriptTestPanelDataResolver::class, invalidatedBy: [ScriptEvent::class])]
+    #[DataResolver(ScriptTestPanelDataResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptTestPanelData|null $test;
 
     #[Override]

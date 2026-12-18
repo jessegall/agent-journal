@@ -75,7 +75,7 @@ final class MethodDocumentationWriter extends RefactorTool
             return false;
         }
 
-        $isRepeated = static fn (ClassMethod $method): bool => self::repeatsContract($class, $method);
+        $isRepeated = self::repeatsContract($class, ?);
 
         $methods = [
             ...$documented,

@@ -53,13 +53,13 @@ final readonly class ReaderDecorator
      * @param  RootModel  $record
      * @return list<class-string<BusMessage>>
      */
-    public function invalidatedBy(RootModel $record): array
+    public function reloadSignals(RootModel $record): array
     {
         $reference = RecordReference::of($record);
         $groups = [];
 
         foreach ($this->extensions() as $extension) {
-            array_push($groups, ...$extension->invalidatedBy($reference));
+            array_push($groups, ...$extension->reloadSignals($reference));
         }
 
         $unique = array_unique($groups);

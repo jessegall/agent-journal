@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Marks;
 
 use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\ProcessReader;
 use App\Http\Data\PageComponentData;
@@ -49,7 +48,7 @@ final readonly class ProcessDialog implements MarkDialog
         $runId = $mark->run_id->getOrElse('');
 
         $observation = $processId->flatMap(
-            fn (string $id): Option => $this->processes->observation($id, $runId, $mark->actor_id),
+            $this->processes->observation(?, $runId, $mark->actor_id),
         );
 
         foreach ($observation as $seen) {

@@ -80,7 +80,7 @@ final class NamedCodeFinder
         preg_match_all(self::IMPORT, $code, $imports);
         preg_match_all(self::CLASS_NAME, $code, $names);
 
-        $imported = array_map(static fn (string $class): string => self::pathOf($root, $class), $imports[1]);
+        $imported = array_map(self::pathOf($root, ?), $imports[1]);
         $beside = array_map(static fn (string $name): string => dirname($file)."/{$name}.php", array_unique($names[0]));
 
         return array_values(array_filter([...$imported, ...$beside], is_file(...)));

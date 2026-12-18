@@ -31,7 +31,7 @@ final readonly class FolderRemover
      */
     private static function longestFirst(iterable $folders): array
     {
-        $names = array_map(static fn (string $folder): string => rtrim($folder, '/'), [...$folders]);
+        $names = array_map(rtrim(?, '/'), [...$folders]);
         $named = array_filter($names, static fn (string $name): bool => $name !== '');
 
         usort($named, static fn (string $first, string $second): int => strlen($second) <=> strlen($first));

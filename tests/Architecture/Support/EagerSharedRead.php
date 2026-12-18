@@ -193,7 +193,7 @@ final readonly class EagerSharedRead
     {
         $parent = $class->extends?->getLast() ?? '';
 
-        return array_any(self::PAGE_PARENT_ENDINGS, fn (string $ending) => str_ends_with($parent, $ending));
+        return array_any(self::PAGE_PARENT_ENDINGS, str_ends_with($parent, ?));
     }
 
     /**

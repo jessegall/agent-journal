@@ -144,7 +144,7 @@ final readonly class ChildPageScan extends CodeValidator
             return false;
         }
 
-        return array_any(self::SELECTED_VALUES, fn (string $value): bool => str_contains($path->value, $value));
+        return array_any(self::SELECTED_VALUES, str_contains($path->value, ?));
     }
 
     /**

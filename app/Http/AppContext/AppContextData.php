@@ -48,7 +48,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     /**
      * The journal's own version and whether an update works, read again whenever the updater reports a change.
      */
-    #[DataResolver(SystemDataResolver::class, invalidatedBy: [UpdateEvent::class])]
+    #[DataResolver(SystemDataResolver::class, reloadSignals: [UpdateEvent::class])]
     public LiveProp|SystemData $system;
 
     /**
@@ -57,7 +57,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
      *
      * @var LiveProp|UpdateBarData|null
      */
-    #[DataResolver(UpdateBarDataResolver::class, invalidatedBy: [UpdateEvent::class])]
+    #[DataResolver(UpdateBarDataResolver::class, reloadSignals: [UpdateEvent::class])]
     public LiveProp|UpdateBarData|null $updateBar;
 
     /**

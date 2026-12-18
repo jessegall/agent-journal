@@ -125,7 +125,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
      */
     private static function isJudged(string $path): bool
     {
-        return ! array_any(self::NOT_JUDGED, fn (string $skipped) => str_contains($path, $skipped));
+        return ! array_any(self::NOT_JUDGED, str_contains($path, ?));
     }
 
     // ----------[ Tests ]----------

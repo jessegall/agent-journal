@@ -20,7 +20,7 @@ final class ContinuationReaderExtensionTest extends EngineTestCase
         $extension = $this->app->make(ContinuationReaderExtension::class);
         $project = RecordReference::to(Project::class, '01JAAAAAAAAAAAAAAAAAAAAAAA');
 
-        $this->assertSame([TerminalChatEvent::class], $extension->invalidatedBy($project));
+        $this->assertSame([TerminalChatEvent::class], $extension->reloadSignals($project));
     }
 
     public function test_the_reader_of_another_record_is_left_as_it_is(): void
@@ -29,7 +29,7 @@ final class ContinuationReaderExtensionTest extends EngineTestCase
         $other = RecordReference::fromText('task:01JAAAAAAAAAAAAAAAAAAAAAAA');
         $reader = RecordReaderData::titled('A task');
 
-        $this->assertSame([], $extension->invalidatedBy($other));
+        $this->assertSame([], $extension->reloadSignals($other));
         $this->assertSame($reader, $extension->addTo($reader, $other));
     }
 }

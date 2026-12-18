@@ -59,7 +59,7 @@ final readonly class PageTabsValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        if (array_any(self::LAYOUT_FOLDERS, static fn (string $folder): bool => str_contains($file->path, $folder))) {
+        if (array_any(self::LAYOUT_FOLDERS, str_contains($file->path, ?))) {
             return [];
         }
 

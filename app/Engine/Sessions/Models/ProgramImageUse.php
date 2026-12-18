@@ -57,8 +57,8 @@ final class ProgramImageUse extends ChildModel
         $use = new self();
 
         $use->program_image_id = $image->id;
-        $use->reservation_key = $change->useKey->get();
         $use->expires_at = $change->expiresAt;
+        $use->reservation_key = $change->useKey->get();
 
         $use->save();
 

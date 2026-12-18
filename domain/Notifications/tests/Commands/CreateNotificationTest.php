@@ -16,7 +16,7 @@ final class CreateNotificationTest extends EngineTestCase
 {
     private const string SAMPLE_TASK_12_IS = 'Task 12 is done';
 
-    public function test_a_notification_gets_the_next_number(): void
+    public function test_a_notification_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

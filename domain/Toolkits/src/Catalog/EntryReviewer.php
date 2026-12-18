@@ -124,20 +124,36 @@ final readonly class EntryReviewer
      */
     public function archive(ToolkitEntryResource $entry, ToolkitVersionData $data): ArchiveReview
     {
-        $blockerCount = $this->catalogue->countParentsOf(
-            $entry->key,
-        ) + $this->catalogue->countChoicesUsing($entry->key);
-
-        $firstBlockers = [
-            ...$this->catalogue->firstParentsOf($entry->key),
-            ...$this->catalogue->firstChoicesUsing($entry->key),
-        ];
-
         return ArchiveReview::from([
             'expectedVersion' => $data->version,
-            'blockerCount' => $blockerCount,
-            'firstBlockers' => $firstBlockers,
+            'blockerCount' => $this->blockerCountOf($entry->key),
+            'firstBlockers' => $this->firstBlockersOf($entry->key),
         ]);
+    }
+
+    /**
+     * How many kits, tools and profile choices still use the entry of the key.
+     */
+    private function blockerCountOf(string $key): int
+    {
+        $parentCount = $this->catalogue->countParentsOf($key);
+        $choiceCount = $this->catalogue->countChoicesUsing($key);
+
+        return $parentCount + $choiceCount;
+    }
+
+    /**
+     * The first kits and tools, then the first profiles, that still use the entry of the key.
+     *
+     * @param  string  $key
+     * @return list<string>
+     */
+    private function firstBlockersOf(string $key): array
+    {
+        return [
+            ...$this->catalogue->firstParentsOf($key),
+            ...$this->catalogue->firstChoicesUsing($key),
+        ];
     }
 
     /**

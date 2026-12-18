@@ -138,7 +138,7 @@ final class RecordDataWriter extends RefactorTool
         $members = [
             ...self::movedConstantsOf($class, $constants),
             self::fromMethodOf($builder, $context),
-            ...array_map(static fn (string $name): ClassMethod => self::movedMethodOf($class, $name, $context), $methods),
+            ...array_map(self::movedMethodOf($class, ?, $context), $methods),
         ];
 
         $dataFile = $this->writeDataClass($tree, $folder, $context, $short.$suffix, $members);

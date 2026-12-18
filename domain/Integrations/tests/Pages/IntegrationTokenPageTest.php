@@ -33,7 +33,7 @@ final class IntegrationTokenPageTest extends EngineTestCase
         $form = $this->get(route('integrations.token', ['provider' => 'linear']))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('dialog/Index')
-                ->where('tokenForm.reads.0.text', fn (string $text): bool => str_contains($text, 'issues')))
+                ->where('tokenForm.reads.0.text', str_contains(?, 'issues')))
             ->inertiaProps('tokenForm');
 
         $this->post($form['storeHref'], ['token' => 'fake-linear-key'])->assertRedirect();

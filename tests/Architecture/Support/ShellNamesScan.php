@@ -41,7 +41,7 @@ final readonly class ShellNamesScan implements FileScan
             return [];
         }
 
-        return array_map(fn (string $name) => $this->declaredName($name, $script->path), $script->names());
+        return array_map($this->declaredName(?, $script->path), $script->names());
     }
 
     /**

@@ -6,11 +6,12 @@ namespace Domain\Memory\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -67,7 +68,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('memories')]
-final class Memory extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(MemoryEvent::class)]
+#[SequenceNumber('number')]
+final class Memory extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -112,11 +115,8 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     {
         $memory = new self();
 
-        $memory->fillFromData($data);
-
         $memory->setActor($actor);
-
-        $memory->number = NumberAllocator::of(self::class)->next();
+        $memory->fillFromData($data);
 
         $memory->save();
 
@@ -293,17 +293,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         }
 
         self::announceFaded($actorId, $memoryIds, $fadedIds);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            MemoryEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

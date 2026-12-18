@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
@@ -79,6 +80,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('toolkit_entries')]
+#[ReloadSignal(ToolkitEntryEvent::class, ToolkitSelectionEvent::class)]
 final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord
 {
     use MatchesWords;
@@ -518,20 +520,6 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         $this->save();
 
         $this->createRevision($review);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            ToolkitEntryEvent::class,
-            ToolkitSelectionEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

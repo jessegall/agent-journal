@@ -76,7 +76,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
         $actorNames = $this->names->namesOf(array_column($scriptValues, 'actor_id'));
 
         $scriptItems = array_map(
-            fn (ScriptStoreValue $value): ScriptStoreItemData => $this->itemOf($value, $actorNames),
+            $this->itemOf(?, $actorNames),
             $scriptValues,
         );
 

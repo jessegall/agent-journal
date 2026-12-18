@@ -36,7 +36,7 @@ final readonly class AccountRecipientReaderExtension implements ReaderExtension
     }
 
     #[Override]
-    public function invalidatedBy(RecordReference $record): array
+    public function reloadSignals(RecordReference $record): array
     {
         if ($record->isOf(IntegrationAccount::class)) {
             return [

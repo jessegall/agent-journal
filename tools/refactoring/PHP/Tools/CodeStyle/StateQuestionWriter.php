@@ -178,6 +178,7 @@ final class StateQuestionWriter extends RefactorTool
     private static function isOwnCall(Node $value): bool
     {
         $isThisCall = $value instanceof MethodCall && $value->var instanceof Variable && $value->var->name === 'this';
+
         $isSelfCall = $value instanceof Node\Expr\StaticCall && $value->class instanceof Node\Name
             && in_array($value->class->toLowerString(), ['self', 'static'], true);
 
@@ -196,6 +197,7 @@ final class StateQuestionWriter extends RefactorTool
         }
 
         $parent = $statement->getAttribute('parent');
+
         $parent->stmts = array_values(array_filter($parent->stmts, static fn (Node $kept): bool => $kept !== $statement));
 
         $file->markChanged();
@@ -354,6 +356,7 @@ final class StateQuestionWriter extends RefactorTool
         foreach ($parameters as $parameter) {
             $variable = $parameter->var->name;
             $type = $sourceTags[$variable] ?? self::nativeTypeOf($parameter);
+
             $lines[] = "     * @param  {$type}  \${$variable}";
         }
 

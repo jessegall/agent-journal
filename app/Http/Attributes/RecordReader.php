@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Attributes;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\ReloadSignalReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Requests\RecordRequest;
@@ -51,8 +52,9 @@ final readonly class RecordReader implements InjectsPropertyValue
          */
         $record = $request->record();
 
-        $added = Container::getInstance()->make(ReaderDecorator::class)->invalidatedBy($record);
-        $unique = array_unique([...$record::invalidatedBy(), ...$added]);
+        $own = Container::getInstance()->make(ReloadSignalReader::class)->signalsOf($record::class);
+        $added = Container::getInstance()->make(ReaderDecorator::class)->reloadSignals($record);
+        $unique = array_unique([...$own, ...$added]);
         $events = array_values($unique);
 
         return DataResolver::liveReadOf(fn (): RecordReaderData => $this->readerOf($record), $events);

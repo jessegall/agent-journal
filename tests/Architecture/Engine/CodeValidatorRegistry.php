@@ -52,6 +52,7 @@ use Tests\Architecture\Validators\CodeStyle\EnumComparisonValidator;
 use Tests\Architecture\Validators\CodeStyle\FilledOptionValidator;
 use Tests\Architecture\Validators\CodeStyle\FindAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
+use Tests\Architecture\Validators\CodeStyle\ForwardingClosureValidator;
 use Tests\Architecture\Validators\CodeStyle\ForwardingConstantScan;
 use Tests\Architecture\Validators\CodeStyle\GeneratorReturnValidator;
 use Tests\Architecture\Validators\CodeStyle\GlobalImportValidator;
@@ -59,6 +60,7 @@ use Tests\Architecture\Validators\CodeStyle\ImportAliasValidator;
 use Tests\Architecture\Validators\CodeStyle\InlineArgumentScan;
 use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
 use Tests\Architecture\Validators\CodeStyle\MappedCollectionScan;
+use Tests\Architecture\Validators\CodeStyle\MethodBodyRunValidator;
 use Tests\Architecture\Validators\CodeStyle\MixedDocumentationValidator;
 use Tests\Architecture\Validators\CodeStyle\NamedIfScan;
 use Tests\Architecture\Validators\CodeStyle\NegatedConditionScan;
@@ -89,6 +91,7 @@ use Tests\Architecture\Validators\CodeStyle\StandaloneTernaryValidator;
 use Tests\Architecture\Validators\CodeStyle\StatementSpacingValidator;
 use Tests\Architecture\Validators\CodeStyle\StateQuestionValidator;
 use Tests\Architecture\Validators\CodeStyle\StringLiteralScan;
+use Tests\Architecture\Validators\CodeStyle\SureOptionFilterValidator;
 use Tests\Architecture\Validators\CodeStyle\SwallowedFailureScan;
 use Tests\Architecture\Validators\CodeStyle\TernaryReturnValidator;
 use Tests\Architecture\Validators\CodeStyle\TernaryWorkScan;
@@ -213,12 +216,14 @@ use Tests\Architecture\Validators\Models\ArrayCastValidator;
 use Tests\Architecture\Validators\Models\CheckedRecordsValidator;
 use Tests\Architecture\Validators\Models\ChildCreationValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
+use Tests\Architecture\Validators\Models\ConstructorOrderValidator;
 use Tests\Architecture\Validators\Models\EnumColumnValueValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
 use Tests\Architecture\Validators\Models\GivenDataValidator;
 use Tests\Architecture\Validators\Models\HandedPieceValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\IdRelationValidator;
+use Tests\Architecture\Validators\Models\JoinedCastValidator;
 use Tests\Architecture\Validators\Models\LinkSetterValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelAssignCallValidator;
@@ -246,6 +251,8 @@ use Tests\Architecture\Validators\Models\RelationIdsValidator;
 use Tests\Architecture\Validators\Models\RelationQueryScan;
 use Tests\Architecture\Validators\Models\ResourceBuildScan;
 use Tests\Architecture\Validators\Models\ScopeIndexValidator;
+use Tests\Architecture\Validators\Models\SequenceNumberValidator;
+use Tests\Architecture\Validators\Models\SiblingChangeValidator;
 use Tests\Architecture\Validators\Models\TableModelValidator;
 use Tests\Architecture\Validators\Models\WrappedOptionValueValidator;
 use Tests\Architecture\Validators\Pages\BroadPageChangeValidator;
@@ -271,6 +278,7 @@ use Tests\Architecture\Validators\Pages\PageRequestReadValidator;
 use Tests\Architecture\Validators\Pages\PageRouteValidator;
 use Tests\Architecture\Validators\Pages\PageSelectionValidator;
 use Tests\Architecture\Validators\Pages\PageTextValidator;
+use Tests\Architecture\Validators\Pages\ReloadSignalMethodValidator;
 use Tests\Architecture\Validators\Pages\RulesMethodScan;
 use Tests\Architecture\Validators\Rebuild\DeprecatedUseValidator;
 use Tests\Architecture\Validators\Rebuild\MethodDescriptionValidator;
@@ -420,6 +428,7 @@ final class CodeValidatorRegistry
         ListItemScan::class,
         ListPageLayoutValidator::class,
         LiveValueScan::class,
+        ReloadSignalMethodValidator::class,
         StringLiteralScan::class,
         ClassesDeclared::class,
         ModelCommandBoundaryValidator::class,
@@ -435,8 +444,15 @@ final class CodeValidatorRegistry
         ModelCreateDefaultValidator::class,
         EnumColumnValueValidator::class,
         ModelAssignCallValidator::class,
+        SequenceNumberValidator::class,
         ForScopeNameValidator::class,
         StateQuestionValidator::class,
+        MethodBodyRunValidator::class,
+        SureOptionFilterValidator::class,
+        ForwardingClosureValidator::class,
+        SiblingChangeValidator::class,
+        JoinedCastValidator::class,
+        ConstructorOrderValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
         CheckedRecordsValidator::class,

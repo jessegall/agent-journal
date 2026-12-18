@@ -67,11 +67,11 @@ final class MessageReaction extends ChildModel
     {
         $given = new self();
 
+        $given->setActor($actor);
+
         $given->fillFromData($data);
 
         $given->message_id = $message->id;
-
-        $given->setActor($actor);
 
         $given->save();
 

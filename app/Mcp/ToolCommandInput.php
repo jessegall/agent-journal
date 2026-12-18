@@ -77,7 +77,7 @@ final readonly class ToolCommandInput implements CommandInput
     private function idsOf(string $class, mixed $given): mixed
     {
         if (is_array($given)) {
-            return array_map(fn (mixed $one): mixed => $this->idsOf($class, $one), $given);
+            return array_map($this->idsOf($class, ?), $given);
         }
 
         if (! is_string($given) && ! is_int($given)) {

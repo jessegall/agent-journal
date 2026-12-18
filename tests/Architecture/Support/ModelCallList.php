@@ -193,6 +193,6 @@ final class ModelCallList
      */
     private static function startsWith(string $name, array $prefixes): bool
     {
-        return array_any($prefixes, static fn (string $prefix) => str_starts_with($name, $prefix));
+        return array_any($prefixes, str_starts_with($name, ?));
     }
 }

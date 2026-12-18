@@ -79,7 +79,7 @@ final readonly class StackWriteScan extends CodeValidator
 
         $results = [];
 
-        foreach (NodeIndex::find($file->statements, fn (Node $node) => self::persists($node, $namesRecord)) as $node) {
+        foreach (NodeIndex::find($file->statements, self::persists(?, $namesRecord)) as $node) {
             $results[] = $node->getStartLine().' '.self::describe($node);
         }
 

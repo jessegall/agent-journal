@@ -218,7 +218,7 @@ final class DataBaseSwitcher extends RefactorTool
     private static function homeOf(string $class, string $needed, array $takenNames): string
     {
         $pieces = explode('\\', $class);
-        $folderAt = array_key_last(array_filter($pieces, static fn (string $piece) => in_array($piece, self::FOLDERS, true)));
+        $folderAt = array_key_last(array_filter($pieces, in_array(?, self::FOLDERS, true)));
 
         if ($folderAt === null) {
             return $class;

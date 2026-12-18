@@ -402,7 +402,7 @@ final readonly class ModelWriteRule
             return null;
         }
 
-        $owners = array_keys(array_filter($writers, fn (array $names) => in_array($method, $names, true)));
+        $owners = array_keys(array_filter($writers, in_array($method, ?, true)));
         $shortOwners = array_map(ModelWriteScan::shortName(...), $owners);
 
         $ownerNames = implode(', ', $shortOwners);

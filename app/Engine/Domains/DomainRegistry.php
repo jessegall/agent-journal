@@ -296,7 +296,7 @@ final class DomainRegistry implements Contracts\DomainRegistry
 
                 return array_any(
                     $optional,
-                    static fn (string $other): bool => self::isDeletedOwnerOf($other, $missing),
+                    self::isDeletedOwnerOf(?, $missing),
                 );
             }
         }
@@ -347,7 +347,7 @@ final class DomainRegistry implements Contracts\DomainRegistry
     {
         $container = Container::getInstance();
         $present = array_values(array_filter($this->classes(), $this->isPresent(...)));
-        $domains = array_map(static fn (string $class) => $container->make($class), $present);
+        $domains = array_map($container->make(...), $present);
 
         array_walk($domains, self::assertNotOptionalToItself(...));
 

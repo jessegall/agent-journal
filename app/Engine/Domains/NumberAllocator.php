@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Gives a numbered model its next number from the model's own sequence, `<table>_number_seq`: journal-wide, never given
- * twice, gaps allowed after a rollback.
+ * Gives a numbered model its next number: from the model's own sequence, `<table>_number_seq`, journal-wide, never
+ * given twice, gaps allowed after a rollback; or the highest among the records under one parent, plus one.
  */
 final readonly class NumberAllocator
 {
@@ -27,15 +27,20 @@ final readonly class NumberAllocator
     }
 
     /**
-     * The next number among the records of one root, such as the revisions of a document. The command that creates the record
-     * has locked the root, so no two get one number.
+     * The highest value of the column among the records under the record's parent, plus one. The command that creates
+     * the record has locked the parent, so no two get one number.
      *
-     * @param  HasMany<covariant Model, covariant Model>  $records
+     * @param  BelongsTo<covariant Model, covariant Model>  $parent
+     * @param  string  $column
      * @return int
      */
-    public static function nextAmong(HasMany $records): int
+    public static function nextUnder(BelongsTo $parent, string $column): int
     {
-        return (int) $records->max('number') + 1;
+        $foreignKey = $parent->getForeignKeyName();
+        $parentId = $parent->getParentKey();
+        $highest = $parent->getChild()->newQuery()->where($foreignKey, $parentId)->max($column);
+
+        return (int) $highest + 1;
     }
 
     /**

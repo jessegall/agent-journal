@@ -93,7 +93,7 @@ final readonly class ScriptTriggerRunner
 
                 $chosen = array_filter(
                     $blocks,
-                    fn (CachedBlock $cached): bool => $this->isChosen($cached, $records, $trigger, $actor, $type),
+                    $this->isChosen(?, $records, $trigger, $actor, $type),
                 );
 
                 foreach ($chosen as $cached) {
@@ -351,7 +351,7 @@ final readonly class ScriptTriggerRunner
         RegisteredScope $type,
     ): bool {
         $scope = $cached->block->scope->flatMap($this->registry->scopeNamed(...));
-        $holdingScope = $scope->filter(fn (RegisteredScope $found): bool => $this->holds($found, $actor, $cached));
+        $holdingScope = $scope->filter($this->holds(?, $actor, $cached));
         $isInScope = $holdingScope->isDefined();
 
         return $isInScope && in_array($type->key(), $trigger->trigger->recipients(), true);

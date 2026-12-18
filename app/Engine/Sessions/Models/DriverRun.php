@@ -153,7 +153,7 @@ final class DriverRun extends RootModel
     protected function casts(): array
     {
         return [
-            'program_image' => OptionCast::class.':'.ProgramImageData::class,
+            'program_image' => Option::asCast(ProgramImageData::class),
             'type' => DriverRunType::class,
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
@@ -177,8 +177,8 @@ final class DriverRun extends RootModel
     {
         $run = new self();
 
-        $run->fillFromData($data);
         $run->setActor($actor);
+        $run->fillFromData($data);
         $run->save();
 
         $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type, $run->working_folder));
@@ -598,7 +598,7 @@ final class DriverRun extends RootModel
         return $this->allFileChangesInOrder()
             ->pluck('path')
             ->unique()
-            ->map(static fn (string $path): string => self::pathWithin($folder, $path))
+            ->map(self::pathWithin($folder, ?))
             ->values()
             ->all();
     }

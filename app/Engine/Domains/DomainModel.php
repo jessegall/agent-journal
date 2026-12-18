@@ -6,6 +6,7 @@ namespace App\Engine\Domains;
 
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
+use App\Engine\Domains\Concerns\AssignsSequenceNumbers;
 use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -17,10 +18,12 @@ use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Resource;
 
 /**
- * The base of every model of a domain on the engine: keyed by a ULID, writing only its own rows, raising its own events.
+ * The base of every model of a domain on the engine: keyed by a ULID, writing only its own rows, raising its own events
+ * and numbering the columns it marks with #[SequenceNumber].
  */
 abstract class DomainModel extends Model implements EventRaiser
 {
+    use AssignsSequenceNumbers;
     use HasUlids;
     use RaisesEvents;
 

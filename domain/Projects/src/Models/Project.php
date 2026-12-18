@@ -10,16 +10,17 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Domains\TransactionLock;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -160,7 +161,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('projects')]
-final class Project extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, DockTarget, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(ProjectEvent::class, StorageLockEvent::class)]
+#[SequenceNumber('number')]
+final class Project extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, DockTarget, ListedRecord, SequentialRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -202,11 +205,8 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $project = new self();
 
-        $project->fillFromData($data);
-
         $project->setActor($actor);
-
-        $project->number = NumberAllocator::of(self::class)->next();
+        $project->fillFromData($data);
 
         $project->save();
 
@@ -1941,20 +1941,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     private static function locationOf(ProjectStorage $storage): string
     {
         return $storage->location;
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            ProjectEvent::class,
-            StorageLockEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

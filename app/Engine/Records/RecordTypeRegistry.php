@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
-use App\Engine\Domains\Contracts\NumberedRecord;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -122,7 +122,7 @@ final readonly class RecordTypeRegistry
      */
     public function idOf(string $class, string|int $given): string
     {
-        $isNumber = ctype_digit((string) $given) && Reflector::isStrictSubtype($class, NumberedRecord::class);
+        $isNumber = ctype_digit((string) $given) && Reflector::isStrictSubtype($class, SequentialRecord::class);
 
         if (! $isNumber) {
             return (string) $given;
@@ -138,7 +138,7 @@ final readonly class RecordTypeRegistry
     {
         $class = $this->classOf($type);
 
-        if (! Reflector::isStrictSubtype($class, NumberedRecord::class)) {
+        if (! Reflector::isStrictSubtype($class, SequentialRecord::class)) {
             throw RecordNumberUnknown::withoutNumbers($type);
         }
 

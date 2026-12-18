@@ -7,6 +7,7 @@ namespace Domain\Autofill\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -30,7 +31,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\DataCollection;
 
 /**
  * An agent's draft of a creation dialog for an actor: the sentence, the dialog's fields, the chat its drafter answers in
@@ -84,8 +84,8 @@ final class Draft extends RootModel
     protected function casts(): array
     {
         return [
-            'fields' => DataCollection::class.':'.DraftFieldData::class,
-            'values' => DataCollection::class.':'.DraftValueData::class,
+            'fields' => DataCollection::asCast(DraftFieldData::class),
+            'values' => DataCollection::asCast(DraftValueData::class),
             'status' => DialogDraftStatus::class,
             'refusal' => OptionCast::class,
             'inbox_id' => OptionCast::class,
@@ -106,10 +106,10 @@ final class Draft extends RootModel
     {
         $draft = new self();
 
-        $draft->fillFromData($data);
-
         $draft->setActor($actor);
         $draft->setInbox($chat);
+
+        $draft->fillFromData($data);
 
         $draft->status = $chat->isDefined() ? DialogDraftStatus::Waiting : DialogDraftStatus::Refused;
         $draft->refusal = self::refusalWithout($chat);

@@ -7,14 +7,15 @@ namespace Domain\Skills\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -81,7 +82,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('skills')]
-final class Skill extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(SkillEvent::class)]
+#[SequenceNumber('number')]
+final class Skill extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -141,8 +144,6 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
         $skill->setActor($actor);
 
         $skill->trackText();
-
-        $skill->number = NumberAllocator::of(self::class)->next();
 
         $skill->save();
 
@@ -305,19 +306,6 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     protected function trackedText(): string
     {
         return implode("\n", [$this->name, $this->description, $this->body]);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            SkillEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

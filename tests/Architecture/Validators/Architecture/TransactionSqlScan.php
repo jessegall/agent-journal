@@ -55,7 +55,7 @@ final readonly class TransactionSqlScan extends CodeValidator
     {
         $found = [];
 
-        if (array_any(self::LOCK_FILES, static fn (string $lock): bool => str_ends_with($file->path, $lock))) {
+        if (array_any(self::LOCK_FILES, str_ends_with($file->path, ?))) {
             return $found;
         }
 

@@ -152,7 +152,7 @@ final readonly class EmptyDefaultScan extends CodeValidator
             $types = $class instanceof Class_ && $class->extends !== null ? [$class->extends->toString()] : [];
         }
 
-        return array_any($types, fn (string $type) => ParsedFile::matchesType($type, Request::class));
+        return array_any($types, ParsedFile::matchesType(?, Request::class));
     }
 
     /**
@@ -172,7 +172,7 @@ final readonly class EmptyDefaultScan extends CodeValidator
 
         $matches = array_filter(
             $assignments,
-            fn (Expr\Assign $assignment) => self::assignsBefore($assignment, $variable, $scope),
+            self::assignsBefore(?, $variable, $scope),
         );
 
         $matches = array_values($matches);

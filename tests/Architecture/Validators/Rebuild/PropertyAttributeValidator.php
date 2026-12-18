@@ -59,7 +59,7 @@ final readonly class PropertyAttributeValidator extends CodeValidator
                 continue;
             }
 
-            foreach (NodeIndex::find($loop->stmts, static fn (Node $node): bool => self::isVariable($node, $owner)) as $use) {
+            foreach (NodeIndex::find($loop->stmts, self::isVariable(?, $owner)) as $use) {
                 $faults[] = "{$use->getStartLine()}\t\${$owner}";
             }
         }

@@ -51,7 +51,7 @@ final readonly class ActAsDriverRun
     public function handle(Request $request, Closure $next): HttpFoundation\Response
     {
         $run = $this->runs->openRunWithToken((string) $request->bearerToken());
-        $allowed = $run->filter(static fn (DriverRun $found): bool => self::isOfProgram($found, $request));
+        $allowed = $run->filter(self::isOfProgram(?, $request));
 
         foreach ($allowed as $found) {
             $request->attributes->set(self::RUN, $found);

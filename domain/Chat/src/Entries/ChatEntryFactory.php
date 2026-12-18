@@ -108,7 +108,7 @@ final readonly class ChatEntryFactory
     {
         $card = $mark->record()->flatMap($this->cardOf(...));
 
-        return $card->map(fn (RecordCardData $shown): ChatEntryData => $this->entryOfCard($mark, $shown))
+        return $card->map($this->entryOfCard($mark, ?))
             ->getOrCall(fn (): ChatEntryData => $this->entryOfPlainMark($mark));
     }
 

@@ -190,7 +190,7 @@ final readonly class OptionParameterValidator extends CodeValidator
      */
     private static function extendsValueClass(string $class): bool
     {
-        return array_any(self::BUILT_FROM_ARRAYS, static fn (string $base): bool => ParsedFile::extendsType($class, $base));
+        return array_any(self::BUILT_FROM_ARRAYS, ParsedFile::extendsType($class, ?));
     }
 
     /**

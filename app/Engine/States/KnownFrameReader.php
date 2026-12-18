@@ -115,7 +115,7 @@ final readonly class KnownFrameReader
             $placed[] = $frame;
         }
 
-        $groups = array_map(fn (ActorFrame $frame): array => $this->withBesideChildren($frame, $besideParent), $placed);
+        $groups = array_map($this->withBesideChildren(?, $besideParent), $placed);
 
         return array_merge(...$groups);
     }
@@ -168,7 +168,7 @@ final readonly class KnownFrameReader
      */
     private function isPassedOver(ActorFrame $frame, array $passedOver): bool
     {
-        $isFromPassedOver = $frame->parent_id->filter(static fn (string $id): bool => in_array($id, $passedOver, true))->isDefined();
+        $isFromPassedOver = $frame->parent_id->filter(in_array(?, $passedOver, true))->isDefined();
 
         return $isFromPassedOver || ! $this->types->knows($frame->type);
     }

@@ -157,7 +157,7 @@ final readonly class GivenDataValidator extends CodeValidator
             default => [],
         };
 
-        $values = array_map(static fn (Node $source): string|null => GivenDataReader::valueReadBy($source, $variable), $sources);
+        $values = array_map(GivenDataReader::valueReadBy(?, $variable), $sources);
 
         return array_values(array_filter($values, is_string(...)));
     }

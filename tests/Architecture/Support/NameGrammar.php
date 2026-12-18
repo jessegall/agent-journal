@@ -512,7 +512,7 @@ final class NameGrammar
     {
         $first = $declared->firstWord();
         $subject = implode(' ', array_slice($declared->words(), 0, -1));
-        $namesEventSubject = array_any(array_keys($happenings), fn (string $event) => str_starts_with($event, "{$subject} "));
+        $namesEventSubject = array_any(array_keys($happenings), str_starts_with(?, "{$subject} "));
 
         if ($declared->role === 'state' && str_ends_with($first, 'ing') && ! $namesEventSubject) {
             return "a state says what the agent is to do with the plain verb, not {$first}";
@@ -598,7 +598,7 @@ final class NameGrammar
         }
 
         if (isset($nouns[$participle])
-            && ! array_any(array_keys($happenings), fn (string $event) => str_ends_with($event, " {$participle}"))) {
+            && ! array_any(array_keys($happenings), str_ends_with(?, " {$participle}"))) {
             return null;
         }
 

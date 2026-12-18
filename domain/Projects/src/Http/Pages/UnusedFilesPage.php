@@ -166,7 +166,7 @@ final class UnusedFilesPage extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function pendingActionEvents(): array
+    protected function pendingActionReloadSignals(): array
     {
         return [
             VolumeEvent::class,

@@ -70,15 +70,15 @@ final class AgentAssignment extends RootModel
     ): self {
         $assignment = new self();
 
+        $assignment->setInbox($inbox);
+        $assignment->setMessage($message);
+
         $assignment->fillFromData($data);
 
         $assignment->parent_id = $parent->id;
         $assignment->parent_actor_id = $parent->actor_id;
         $assignment->child_id = $child->id;
         $assignment->child_actor_id = $child->actor_id;
-
-        $assignment->setInbox($inbox);
-        $assignment->setMessage($message);
 
         $assignment->save();
 

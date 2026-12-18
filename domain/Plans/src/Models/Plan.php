@@ -6,11 +6,12 @@ namespace Domain\Plans\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -82,7 +83,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('plans')]
-final class Plan extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(PlanEvent::class, TaskEvent::class)]
+#[SequenceNumber('number')]
+final class Plan extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, SequentialRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -125,11 +128,8 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $plan = new self();
 
-        $plan->fillFromData($data);
-
         $plan->setActor($actor);
-
-        $plan->number = NumberAllocator::of(self::class)->next();
+        $plan->fillFromData($data);
 
         $plan->save();
 
@@ -391,20 +391,6 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     private static function hasEnded(TaskSummary $task): bool
     {
         return $task->hasEnded;
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            PlanEvent::class,
-            TaskEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

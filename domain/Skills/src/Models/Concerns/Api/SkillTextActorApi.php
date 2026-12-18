@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Models\Concerns\Api;
 
+use App\Engine\Actors\Contracts;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use Domain\Core\Actors\Models\Actor;
@@ -37,21 +38,23 @@ trait SkillTextActorApi
     /**
      * Links the record's text actor, without saving.
      *
-     * @param  Actor|Option<Actor>  $actor
+     * @param  Contracts\Actor|Option<Contracts\Actor>  $actor
      * @return void
      */
-    protected function setTextActor(Actor|Option $actor): void
+    protected function setTextActor(Contracts\Actor|Option $actor): void
     {
-        $this->textActor()->associate(Option::ensure($actor)->getOrElse(null));
+        $this->text_actor_id = Option::ensure($actor)
+            ->map(static fn (Contracts\Actor $given): string => $given->getKey())
+            ->getOrElse(null);
     }
 
     /**
      * Links the record's text actor and saves the record.
      *
-     * @param  Actor|Option<Actor>  $actor
+     * @param  Contracts\Actor|Option<Contracts\Actor>  $actor
      * @return void
      */
-    public function assignTextActor(Actor|Option $actor): void
+    public function assignTextActor(Contracts\Actor|Option $actor): void
     {
         $this->setTextActor($actor);
 

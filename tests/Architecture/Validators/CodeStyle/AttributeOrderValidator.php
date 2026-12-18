@@ -158,7 +158,7 @@ final readonly class AttributeOrderValidator extends CodeValidator
      */
     private static function orderedTextOf(array $run, string $code): string
     {
-        $texts = array_map(static fn (AttributeGroup $group): string => self::textOf($group, $code), $run);
+        $texts = array_map(self::textOf(?, $code), $run);
         $separators = [];
 
         for ($position = 1; $position < count($run); $position++) {

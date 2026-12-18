@@ -88,7 +88,7 @@ final class MenuScreenScriptTest extends EngineTestCase
     {
         $drawn = $this->drawnAt(80, 6, [self::item('a', str_repeat('label ', 20), 'Running')], 'a');
 
-        $longLine = array_values(array_filter($drawn, static fn (string $line): bool => str_contains($line, 'Running')))[0];
+        $longLine = array_values(array_filter($drawn, str_contains(?, 'Running')))[0];
 
         $this->assertStringContainsString('~', $longLine);
         $this->assertLessThan(strpos($longLine, 'Running'), strrpos($longLine, '~'));
@@ -120,7 +120,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         $screen = ['screen' => ['sections' => [$list]], 'focus' => 'only'];
 
         $drawn = $this->drawnScreen(80, 12, $screen);
-        $wordRows = array_filter(explode("\n", $drawn), static fn (string $row): bool => str_contains($row, 'word'));
+        $wordRows = array_filter(explode("\n", $drawn), str_contains(?, 'word'));
 
         $this->assertStringNotContainsString('~', $drawn);
         $this->assertCount(2, $wordRows);
@@ -134,7 +134,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         $screen = ['screen' => ['sections' => [$note, $field]], 'focus' => 'address'];
 
         $drawn = $this->drawnScreen(80, 14, $screen);
-        $noteRow = array_values(array_filter(explode("\n", $drawn), static fn (string $row): bool => str_contains($row, 'proxy')))[0];
+        $noteRow = array_values(array_filter(explode("\n", $drawn), str_contains(?, 'proxy')))[0];
 
         $this->assertMatchesRegularExpression('/^\s*[|│]/u', $noteRow);
         $this->assertStringContainsString('203.0.113.7:8080.', $drawn);
@@ -321,10 +321,10 @@ final class MenuScreenScriptTest extends EngineTestCase
             'text' => self::IMAGE_PULLED,
         ]])));
 
-        $longLine = static fn (array $drawn): array => array_values(array_filter($drawn, static fn (string $line): bool => str_contains($line, 'Steps')));
+        $longLine = static fn (array $drawn): array => array_values(array_filter($drawn, str_contains(?, 'Steps')));
 
-        $this->assertSame([], array_values(array_filter($closed, static fn (string $line): bool => str_contains($line, 'DETAILS'))));
-        $this->assertNotSame([], array_values(array_filter($open, static fn (string $line): bool => str_contains($line, 'DETAILS'))));
+        $this->assertSame([], array_values(array_filter($closed, str_contains(?, 'DETAILS'))));
+        $this->assertNotSame([], array_values(array_filter($open, str_contains(?, 'DETAILS'))));
         $this->assertSame($longLine($closed), $longLine($open));
     }
 
@@ -403,8 +403,8 @@ final class MenuScreenScriptTest extends EngineTestCase
         ];
 
         $drawn = explode("\n", $this->drawnScreen(80, 40, $screen));
-        $titleLines = array_keys(array_filter($drawn, static fn (string $line): bool => str_contains($line, 'Installing')));
-        $keyLines = array_keys(array_filter($drawn, static fn (string $line): bool => str_contains($line, 'hide details')));
+        $titleLines = array_keys(array_filter($drawn, str_contains(?, 'Installing')));
+        $keyLines = array_keys(array_filter($drawn, str_contains(?, 'hide details')));
 
         return $keyLines[0] - $titleLines[0];
     }

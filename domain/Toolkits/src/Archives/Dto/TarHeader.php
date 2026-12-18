@@ -67,7 +67,7 @@ final class TarHeader extends JournalDto
             throw ArchiveRefused::unreadable();
         }
 
-        $fields = array_map(static fn (string $field): string => rtrim($field, "\0 "), unpack(self::FIELDS, $block) ?: []);
+        $fields = array_map(rtrim(?, "\0 "), unpack(self::FIELDS, $block) ?: []);
         $folder = $fields['magic'] === 'ustar' ? $fields['prefix'] : '';
         $shortPath = ltrim("{$folder}/{$fields['name']}", '/');
         $isFromRoot = $folder === '' && str_starts_with($fields['name'], '/');

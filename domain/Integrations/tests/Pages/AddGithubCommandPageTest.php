@@ -25,7 +25,7 @@ final class AddGithubCommandPageTest extends EngineTestCase
                 ->component('dialog/Index')
                 ->where('dialog.title', __('projects.add_project_dialog.title'))
                 ->where('body.path', 'components/setups/GithubCommandStep')
-                ->where('githubCommand.command', fn (string $command): bool => str_contains($command, '/integrations/github/'))
+                ->where('githubCommand.command', str_contains(?, '/integrations/github/'))
                 ->where('isConnected', false)
                 ->where('nextHref', route('projects.add.github.repositories')));
     }

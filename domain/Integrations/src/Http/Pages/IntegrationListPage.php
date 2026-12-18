@@ -32,6 +32,6 @@ final class IntegrationListPage extends IntegrationsPageLayout
     /**
      * The list's items, or what keeps it from being read.
      */
-    #[DataResolver(IntegrationListResolver::class, invalidatedBy: [IntegrationAccountEvent::class])]
+    #[DataResolver(IntegrationListResolver::class, reloadSignals: [IntegrationAccountEvent::class])]
     public LiveProp|RecordReaderData $reader;
 }

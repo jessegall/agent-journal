@@ -39,8 +39,8 @@ trait ReconcilesSelections
         Option $observation = new None(),
     ): Generator {
         $provider = $profile->map(self::providerKeyOf(...));
-        $target = $provider->flatMap(fn (string $key): Option => $this->targets->targetOf($key, $observation));
-        $builtTarget = $target->filter(static fn (BuildTargetData $known): bool => self::isBuilt($selection, $known));
+        $target = $provider->flatMap($this->targets->targetOf(?, $observation));
+        $builtTarget = $target->filter(self::isBuilt($selection, ?));
 
         $profileTarget = ProfileTarget::from([
             'provider' => $provider,

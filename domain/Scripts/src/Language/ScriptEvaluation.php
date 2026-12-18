@@ -284,7 +284,7 @@ final class ScriptEvaluation implements ScriptRun
     private function holderOf(string $name): array
     {
         $frames = array_reverse($this->frames);
-        $frame = array_find($frames, static fn (array $found): bool => array_key_exists($name, $found));
+        $frame = array_find($frames, array_key_exists($name, ?));
 
         return $frame ?? $this->objects;
     }

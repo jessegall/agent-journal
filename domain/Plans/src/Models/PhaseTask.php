@@ -52,10 +52,10 @@ final class PhaseTask extends ChildModel
         $last = $phase->firstPhaseTasksFromLast()->map(self::positionOf(...));
         $location = new self();
 
-        $location->plan_id = $phase->plan_id;
-
         $location->setPhase($phase);
         $location->setTask($task);
+
+        $location->plan_id = $phase->plan_id;
 
         $location->position = $last->getOrElse(0) + 1;
 

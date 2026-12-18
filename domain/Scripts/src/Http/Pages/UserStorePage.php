@@ -25,7 +25,7 @@ final class UserStorePage extends DomainSettingsPanelPageLayout
     /**
      * @var LiveProp|ScriptStorePanelData
      */
-    #[DataResolver(UserStorePanelDataResolver::class, invalidatedBy: [ScriptEvent::class])]
+    #[DataResolver(UserStorePanelDataResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptStorePanelData $store;
 
     #[Override]

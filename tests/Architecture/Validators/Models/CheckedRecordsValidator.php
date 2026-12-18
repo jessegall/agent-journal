@@ -292,11 +292,11 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     private static function isOnlyChecked(ClassMethod $method, string $name): bool
     {
         $statements = $method->stmts ?? [];
-        $uses = count(NodeIndex::find($statements, fn (Node $node): bool => self::isVariableNamed($node, $name)));
+        $uses = count(NodeIndex::find($statements, self::isVariableNamed(?, $name)));
         $checks = 0;
 
         foreach (self::checkingParts($statements) as $part) {
-            $checks += count(NodeIndex::find($part, fn (Node $node): bool => self::isVariableNamed($node, $name)));
+            $checks += count(NodeIndex::find($part, self::isVariableNamed(?, $name)));
         }
 
         return $uses > 0 && $checks === $uses;

@@ -55,7 +55,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     {
         $checkout = ProjectCheckout::query()->activeOf($actor->getKey())->option();
 
-        return $checkout->map(fn (ProjectCheckout $active): WorkingFolder => $this->folderOf($actor, $active));
+        return $checkout->map($this->folderOf($actor, ?));
     }
 
     /**

@@ -178,7 +178,7 @@ final class InstallChosenFolderTest extends EngineTestCase
 
         $run = $this->clear($docker, $folder, ['start_over', 'delete']);
 
-        $imageRemovals = array_filter($docker->calls(), static fn (string $call): bool => str_starts_with($call, 'image rm -f '));
+        $imageRemovals = array_filter($docker->calls(), str_starts_with(?, 'image rm -f '));
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame(['install-unfinished', 'install-start-over'], $this->shownScreens($docker));

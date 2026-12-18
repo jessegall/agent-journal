@@ -58,7 +58,7 @@ final class FolderSetupPageTest extends EngineTestCase
         $this->get(route('setup.connect.folder', ['path' => '/Volumes/Backup']))->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload
                 ->where('folderListing.folders', [])
-                ->where('folderListing.failure', fn (string $failure): bool => str_contains($failure, '/Volumes/Backup'))));
+                ->where('folderListing.failure', str_contains(?, '/Volumes/Backup'))));
     }
 
     public function test_the_picker_finds_folders_by_the_words_typed(): void

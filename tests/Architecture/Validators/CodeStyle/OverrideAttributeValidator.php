@@ -196,7 +196,7 @@ final readonly class OverrideAttributeValidator extends CodeValidator
         $parents = $class instanceof Class_ && $class->extends !== null ? [$class->extends] : [];
         $interfaces = $class instanceof Class_ || $class instanceof Enum_ ? $class->implements : [];
 
-        return array_values(array_map(static fn (Name $name): string => CodebaseTree::resolvedNameOf($name), [
+        return array_values(array_map(CodebaseTree::resolvedNameOf(...), [
             ...$parents,
             ...$interfaces,
         ]));

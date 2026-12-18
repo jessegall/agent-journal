@@ -53,7 +53,7 @@ final class ScriptTestCaseData extends JournalData
         $text = implode("\n", $given);
 
         $missing = self::textIn($this->expectedText)
-            ->filterNot(static fn (string $wanted): bool => str_contains($text, $wanted));
+            ->filterNot(str_contains($text, ?));
 
         return $outcome->is($this->expected) && $missing->isEmpty();
     }

@@ -7,6 +7,7 @@ namespace Domain\Chat\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
@@ -39,7 +40,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\DataCollection;
 
 /**
  * A short line about what an actor in a chat is doing, drawn between the chat's messages: the root of the Chat domain.
@@ -120,7 +120,7 @@ final class ChatMark extends RootModel
             'icon' => OptionCast::class,
             'tool_call_id' => OptionCast::class,
             'answer_message_id' => OptionCast::class,
-            'details' => DataCollection::class.':'.ChatMarkDetailData::class,
+            'details' => DataCollection::asCast(ChatMarkDetailData::class),
             'owner' => OptionCast::class,
             'mark_key' => OptionCast::class,
             'version' => 'integer',
@@ -547,7 +547,7 @@ final class ChatMark extends RootModel
 
         $details[$data->label] = $data->value;
 
-        $this->details = ChatMarkDetailData::collect(ChatMarkDetailData::listOf($details), DataCollection::class);
+        $this->details = DataCollection::of(ChatMarkDetailData::class, ChatMarkDetailData::listOf($details));
     }
 
     /**

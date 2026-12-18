@@ -22,7 +22,7 @@ final class ScanSetupPageTest extends EngineTestCase
         $this->actingAs($user)->get('/setup/scan')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Scan')
             ->where('header.stage', 5)
-            ->where('qrCodeSvg', fn (string $svg): bool => str_contains($svg, '<svg'))
+            ->where('qrCodeSvg', str_contains(?, '<svg'))
             ->has('keyGroups'));
     }
 }

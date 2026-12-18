@@ -24,5 +24,5 @@ interface ReaderExtension
      * @param  RecordReference  $record
      * @return list<class-string<BusMessage>>
      */
-    public function invalidatedBy(RecordReference $record): array;
+    public function reloadSignals(RecordReference $record): array;
 }

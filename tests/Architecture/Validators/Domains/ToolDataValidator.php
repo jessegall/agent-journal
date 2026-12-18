@@ -8,7 +8,6 @@ use App\Engine\Reflection\DeclaredType;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -167,7 +166,7 @@ final readonly class ToolDataValidator extends CodeValidator
 
             foreach (self::methodCallsIn($method) as $call) {
                 $arguments = $call->getArgs();
-                $isFed = array_any($arguments, static fn (Arg $given): bool => self::holdsAny($given, $requestValues));
+                $isFed = array_any($arguments, self::holdsAny(?, $requestValues));
                 $built = $isFed ? self::valueClassOf($class, $call, $file) : null;
 
                 if ($built !== null) {

@@ -177,7 +177,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
             {
                 $fixture = base_path('tests/Fixtures/Architecture/Compose/missing-restart.yaml');
                 $services = CodeValidatorRegistry::findings(ComposeRestartPolicyValidator::class, [$fixture]);
-                $without = array_filter($services, fn (string $service) => str_ends_with($service, "\t0"));
+                $without = array_filter($services, str_ends_with(?, "\t0"));
 
                 $this->assertSame(['queue', 'vite'], array_values(array_map($this->nameOf(...), $without)));
             }

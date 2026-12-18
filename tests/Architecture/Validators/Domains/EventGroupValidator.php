@@ -194,7 +194,7 @@ final readonly class EventGroupValidator extends CodeValidator
         $judged = array_values(array_unique([...$bases, ...$groups]));
 
         foreach ($judged as $group) {
-            $members = array_values(array_filter($events, fn (string $event) => self::joins($event, $group)));
+            $members = array_values(array_filter($events, self::joins(?, $group)));
 
             if (count($members) < 2) {
                 continue;
@@ -314,7 +314,7 @@ final readonly class EventGroupValidator extends CodeValidator
      */
     private static function isJoinedBy(string $group, array $events): bool
     {
-        return array_any($events, fn (string $event) => self::joins($event, $group));
+        return array_any($events, self::joins(?, $group));
     }
 
     /**

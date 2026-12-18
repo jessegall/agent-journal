@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models\Concerns\Api;
 
+use App\Engine\Actors\Contracts;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use Domain\Core\Actors\Models\Actor;
@@ -37,21 +38,21 @@ trait NativeOccurrenceHostActorApi
     /**
      * Links the record's host actor, without saving.
      *
-     * @param  Actor  $actor
+     * @param  Contracts\Actor  $actor
      * @return void
      */
-    protected function setHostActor(Actor $actor): void
+    protected function setHostActor(Contracts\Actor $actor): void
     {
-        $this->hostActor()->associate($actor);
+        $this->host_actor_id = $actor->getKey();
     }
 
     /**
      * Links the record's host actor and saves the record.
      *
-     * @param  Actor  $actor
+     * @param  Contracts\Actor  $actor
      * @return void
      */
-    public function assignHostActor(Actor $actor): void
+    public function assignHostActor(Contracts\Actor $actor): void
     {
         $this->setHostActor($actor);
 

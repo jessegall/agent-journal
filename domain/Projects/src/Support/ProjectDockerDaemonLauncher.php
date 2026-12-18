@@ -69,7 +69,7 @@ final readonly class ProjectDockerDaemonLauncher
     public function start(ProjectDockerFolder $folder, string $writerId, array $projectMounts): void
     {
         $daemon = Option::fromValue($this->docker->inspectNamed($folder->daemonName()));
-        $serving = $daemon->filter(fn (ContainerInspection $found): bool => $this->serves($found, $writerId));
+        $serving = $daemon->filter($this->serves(?, $writerId));
 
         if ($serving->isDefined()) {
             return;

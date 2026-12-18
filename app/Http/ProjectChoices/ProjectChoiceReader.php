@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\ReloadSignalReader;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
 use App\Http\Data\ProjectPlaceData;
@@ -21,7 +22,11 @@ use Illuminate\Contracts\Session\Session;
  */
 final readonly class ProjectChoiceReader
 {
-    public function __construct(private DomainRegistry $domains, private Container $container) {}
+    public function __construct(
+        private DomainRegistry $domains,
+        private Container $container,
+        private ReloadSignalReader $reloadSignals,
+    ) {}
 
     /**
      * The projects the actor can choose, from every domain that offers them.
@@ -75,20 +80,15 @@ final readonly class ProjectChoiceReader
      *
      * @return list<class-string>
      */
-    public function invalidatedBy(): array
+    public function reloadSignals(): array
     {
-        $groups = [];
+        $sources = [];
 
         foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
-            /**
-             * @var ProjectChoiceSource $source
-             */
-            $source = $this->container->make($domain->projectChoiceSource());
-
-            array_push($groups, ...$source->invalidatedBy());
+            $sources[] = $domain->projectChoiceSource();
         }
 
-        return array_values(array_unique($groups));
+        return $this->reloadSignals->signalsOf(...$sources);
     }
 
     /**

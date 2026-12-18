@@ -187,7 +187,7 @@ final class MethodExtraction
 
         preg_match_all('/\\\\?[A-Z][A-Za-z0-9_]*(?:\\\\[A-Za-z0-9_]+)+/', $described, $named);
 
-        $classes = array_map(fn (string $class) => ltrim($class, '\\'), $named[0]);
+        $classes = array_map(ltrim(?, '\\'), $named[0]);
 
         foreach (self::unionPieces($described) as $piece) {
             $piece = (string) preg_replace('/^(static|\$this)\((.+)\)$/', '$2', $piece);

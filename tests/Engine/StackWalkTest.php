@@ -47,10 +47,7 @@ final class StackWalkTest extends TestDomainTestCase
 
     public function test_an_event_reaches_the_root_which_pushes_a_child(): void
     {
-        $this->listen('SessionStart');
-
-        $this->dispatch(new StockBoxCommand('First'));
-        $this->dispatch(new StockBoxCommand('Second'));
+        $this->pushCollectionValidate();
 
         $this->assertSame(['boxes.check', 'boxes.root'], $this->stackTypes());
     }

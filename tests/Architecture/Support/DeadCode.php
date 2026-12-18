@@ -154,7 +154,7 @@ final class DeadCode
 
         $commands = array_filter(
             array_diff_key($commands, $production),
-            static fn (string $type) => str_ends_with($type, 'Command'),
+            str_ends_with(?, 'Command'),
             ARRAY_FILTER_USE_KEY,
         );
 
@@ -688,7 +688,7 @@ final class DeadCode
     private static function unreadConfigKeys(string $root, array $scanned, array $paths, array $references): array
     {
         $unread = [];
-        $config = array_filter($paths, static fn (string $path) => str_contains($path, '/config/'));
+        $config = array_filter($paths, str_contains(?, '/config/'));
         $defaults = [];
 
         foreach ($config as $path) {

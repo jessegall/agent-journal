@@ -89,7 +89,7 @@ final readonly class PageComponentLoadScan extends CodeValidator
             return false;
         }
 
-        return array_any(self::COMPONENT_FOLDERS, fn (string $folder): bool => str_starts_with($node->value, $folder));
+        return array_any(self::COMPONENT_FOLDERS, str_starts_with($node->value, ?));
     }
 
     /**

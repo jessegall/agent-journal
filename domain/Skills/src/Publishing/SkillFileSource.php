@@ -134,7 +134,7 @@ final readonly class SkillFileSource implements AgentFileSource
 
         return $this->agentEdits->textsGiven(
             $current,
-            fn (string $key): Option => $this->publishedSkill($actorId, $key),
+            $this->publishedSkill($actorId, ?),
         );
     }
 

@@ -43,7 +43,7 @@ final class ToolkitEntryShowPage extends ToolkitCataloguePageLayout
     /**
      * The images the toolkit can be put on.
      */
-    #[DataResolver(ToolkitPositionResolver::class, invalidatedBy: [ToolkitSelectionEvent::class, ProfileEvent::class])]
+    #[DataResolver(ToolkitPositionResolver::class, reloadSignals: [ToolkitSelectionEvent::class, ProfileEvent::class])]
     public LiveProp|ToolkitPositionData $position;
 
     #[Override]

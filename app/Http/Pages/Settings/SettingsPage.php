@@ -31,7 +31,7 @@ final class SettingsPage extends SettingGroupPageLayout
     /**
      * The version of the journal, from the status the host updater last wrote, read again whenever it reports a change.
      */
-    #[DataResolver(VersionDataResolver::class, invalidatedBy: [UpdateEvent::class])]
+    #[DataResolver(VersionDataResolver::class, reloadSignals: [UpdateEvent::class])]
     public LiveProp|VersionData $version;
 
     /**
@@ -43,7 +43,7 @@ final class SettingsPage extends SettingGroupPageLayout
     /**
      * Every setup with how far the viewer came, read again whenever one changes.
      */
-    #[DataResolver(SetupsDataResolver::class, invalidatedBy: [SetupRunEvent::class])]
+    #[DataResolver(SetupsDataResolver::class, reloadSignals: [SetupRunEvent::class])]
     public LiveProp|SetupsData $setups;
 
     #[Override]

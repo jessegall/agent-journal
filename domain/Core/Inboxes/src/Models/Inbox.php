@@ -11,6 +11,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\ListPageItemData;
@@ -87,6 +88,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
+#[ReloadSignal(InboxEvent::class)]
 final class Inbox extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use InboxRelationApi;
@@ -549,7 +551,8 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Adds a message of a member, replying to another one or not, with the files sent with it stored as its uploads.
+     * Adds a message of a member, replying to another one or not, with the files sent with it stored and attached as
+     * its uploads; a message written on its own that replies to another answers that one for its writer.
      *
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
@@ -565,7 +568,19 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
             $uploads[] = $this->createUpload($actor, CreateUploadData::from(['file' => $file]));
         }
 
-        return $this->createMessage($actor, $uploads, $repliesTo, $turn, $data);
+        $message = $this->createMessage($actor, $repliesTo, $turn, $data);
+
+        foreach ($uploads as $upload) {
+            $upload->attachTo($message);
+        }
+
+        $deliberateTarget = $repliesTo->filter(static fn (): bool => $turn->isEmpty());
+
+        foreach ($deliberateTarget as $target) {
+            $target->receiptOf($actor)->answerWith($message);
+        }
+
+        return $message;
     }
 
     /**
@@ -727,6 +742,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         foreach ($covered as $question) {
             $question->receiptOf($actor)->answerWith($message);
         }
+
         $coveredIds = array_values(array_map(strval(...), $covered->modelKeys()));
 
         $this->raise(new TurnReplyWritten(
@@ -762,19 +778,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     private static function unreadMessagesOf(Builder $messages, Actor $actor): Builder
     {
         return $messages->unreadBy($actor);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            InboxEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------
@@ -862,7 +865,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     {
         $query
             ->withMax([
-                'members as last_opened_at' => static fn (Builder $members) => self::membershipOfActor($members, $actor),
+                'members as last_opened_at' => self::membershipOfActor(?, $actor),
             ], 'opened_at')
             ->orderByDesc('last_opened_at')
             ->orderByDesc('created_at')
@@ -879,7 +882,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     protected function withTabPosition(Builder $query, Actor $actor): void
     {
         $query->withMax([
-            'members as tab_position' => static fn (Builder $members) => self::membershipOfActor($members, $actor),
+            'members as tab_position' => self::membershipOfActor(?, $actor),
         ], 'tab_position');
     }
 
@@ -892,6 +895,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     #[Scope]
     protected function withUnreadCount(Builder $query, Actor $actor): void
     {
-        $query->withCount(['messages as unread_count' => static fn (Builder $messages) => self::unreadMessagesOf($messages, $actor)]);
+        $query->withCount(['messages as unread_count' => self::unreadMessagesOf(?, $actor)]);
     }
 }

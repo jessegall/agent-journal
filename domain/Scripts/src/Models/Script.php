@@ -11,6 +11,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -85,6 +86,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('scripts')]
+#[ReloadSignal(ScriptEvent::class)]
 final class Script extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use BelongsToOneActor;
@@ -443,19 +445,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         }
 
         return $value;
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            ScriptEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

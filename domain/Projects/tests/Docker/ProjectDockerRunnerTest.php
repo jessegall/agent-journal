@@ -172,7 +172,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $daemons = array_values($this->startsNamed($docker, 'journal-project-docker-'));
         $writers = array_values($this->startsNamed($docker, 'journal-agent-'));
-        $writerIds = array_map(fn (ContainerStart $writer): string => $this->idOf($docker, $writer), $writers);
+        $writerIds = array_map($this->idOf($docker, ?), $writers);
 
         $this->assertCount(2, $daemons);
         $this->assertNotSame($daemons[0]->name, $daemons[1]->name);

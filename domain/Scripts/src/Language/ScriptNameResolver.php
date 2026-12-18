@@ -291,7 +291,7 @@ final readonly class ScriptNameResolver
     private function matchesOf(string $name, array $registered): array
     {
         $isFullName = str_starts_with($name, self::FULL_NAME_START);
-        $matches = array_filter($registered, fn (RegisteredName $found): bool => $this->isMatch($found, $name, $isFullName));
+        $matches = array_filter($registered, $this->isMatch(?, $name, $isFullName));
 
         return array_values($matches);
     }

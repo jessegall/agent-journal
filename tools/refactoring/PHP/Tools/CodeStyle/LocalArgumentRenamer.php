@@ -40,7 +40,7 @@ final class LocalArgumentRenamer extends RefactorTool
      */
     private function renameLocals(CodebaseTree $tree): void
     {
-        $parametersOf = static fn (string $class): array|null => self::constructorParametersOf($tree, $class);
+        $parametersOf = self::constructorParametersOf($tree, ?);
 
         foreach ($tree->files('new ') as $file) {
             foreach ($file->nodesOf(ClassMethod::class) as $method) {

@@ -7,9 +7,9 @@ namespace Domain\Core\Inboxes\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
-use App\Engine\Domains\NumberAllocator;
 use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -89,6 +89,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('messages')]
+#[SequenceNumber('number')]
 final class Message extends ChildModel
 {
     use BelongsToOneActor;
@@ -111,14 +112,12 @@ final class Message extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new message in the inbox, replying to a message of it or not, with uploads of the inbox attached. A message
-     * written on its own that replies to another answers that one for its writer; the reply a turn ended with leaves
-     * what it answers to its command.
+     * A new message in the inbox, replying to a message of it or not; the inbox attaches its uploads and answers the
+     * message it replies to.
      *
      * @param  Inbox  $inbox
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
-     * @param  list<Upload>  $uploads
      * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
      * @param  CreateMessageData  $data
      * @return self
@@ -126,35 +125,23 @@ final class Message extends ChildModel
     public static function create(
         Inbox $inbox,
         Actor $actor,
-        array $uploads,
         Option $repliesTo,
         Option $turn,
         CreateMessageData $data,
     ): self {
         $message = new self();
+        $message->setActor($actor);
 
         $message->fillFromData($data);
 
         $message->inbox_id = $inbox->id;
-
-        $message->setActor($actor);
-
-        $message->number = NumberAllocator::nextAmong($inbox->messages());
         $message->replies_to_message_id = $repliesTo->map(self::idOf(...));
         $message->turn_id = $turn->map(self::turnIdOf(...));
         $message->closing_hook_id = $turn->flatMap(self::closingHookIdOf(...));
 
         $message->save();
 
-        foreach ($uploads as $upload) {
-            $upload->attachTo($message);
-        }
-
         $deliberateTarget = $repliesTo->filter(static fn (): bool => $turn->isEmpty());
-
-        foreach ($deliberateTarget as $target) {
-            $target->receiptOf($actor)->answerWith($message);
-        }
         $writerId = $actor->getKey();
         $deliberateTargetId = $deliberateTarget->map(self::idOf(...));
 

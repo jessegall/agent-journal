@@ -243,7 +243,7 @@ final readonly class MethodEffectScan extends CodeValidator
         $returned = ParsedFile::reflectionOf($model)->method($call->name->toString())->returnType();
         $classNames = $returned->map(static fn (DeclaredType $type) => $type->classNames())->getOrElse([]);
 
-        return array_any($classNames, static fn (string $class) => ParsedFile::matchesType($class, Relation::class));
+        return array_any($classNames, ParsedFile::matchesType(?, Relation::class));
     }
 
     // ----------[ Tests ]----------

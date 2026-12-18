@@ -478,7 +478,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             $node instanceof Expr\Variable => is_string($node->name),
             $node instanceof Expr\PropertyFetch => self::isPure($node->var) && $node->name instanceof Node\Identifier,
             $node instanceof Expr\StaticPropertyFetch => $node->class instanceof Node\Name,
-            $node instanceof Expr\Array_ => array_all($node->items, fn (Node $item) => self::isPure($item)),
+            $node instanceof Expr\Array_ => array_all($node->items, self::isPure(...)),
             $node instanceof Expr\ArrayDimFetch => self::isPure($node->var) && ($node->dim === null || self::isPure($node->dim)),
             $node instanceof Expr\UnaryMinus, $node instanceof Expr\BooleanNot,
             $node instanceof Expr\Cast => self::isPure($node->expr),

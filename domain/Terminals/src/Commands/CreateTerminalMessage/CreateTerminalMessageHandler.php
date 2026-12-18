@@ -27,7 +27,7 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
     public function handle(CreateTerminalMessageCommand $command): MessageResource
     {
         $turn = $this->run->origin()
-            ->filter(fn (RunOrigin $origin): bool => $this->isTurnInChat($command, $origin))
+            ->filter($this->isTurnInChat($command, ?))
             ->filter(fn (): bool => $this->isTurnEnd($command));
 
         $message = $this->current->actingAs(

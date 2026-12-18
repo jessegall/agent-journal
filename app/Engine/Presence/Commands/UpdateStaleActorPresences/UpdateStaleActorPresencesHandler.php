@@ -10,7 +10,6 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Segments\ShellSegmentCache;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 
 #[Handles(UpdateStaleActorPresencesCommand::class)]
@@ -81,7 +80,7 @@ final readonly class UpdateStaleActorPresencesHandler extends CommandHandler
     private function isRunningCommand(string $actorId): bool
     {
         return $this->launcher->agentContainerStartedAt($actorId)->map(
-            fn (CarbonImmutable $at): bool => $this->segments->hasRunningSegmentSince($actorId, $at),
+            $this->segments->hasRunningSegmentSince($actorId, ?),
         )->getOrElse(false);
     }
 

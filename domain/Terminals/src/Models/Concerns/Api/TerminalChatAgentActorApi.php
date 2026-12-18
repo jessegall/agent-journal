@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Models\Concerns\Api;
 
+use App\Engine\Actors\Contracts;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use Domain\Core\Actors\Models\Actor;
@@ -37,21 +38,21 @@ trait TerminalChatAgentActorApi
     /**
      * Links the record's agent actor, without saving.
      *
-     * @param  Actor  $actor
+     * @param  Contracts\Actor  $actor
      * @return void
      */
-    protected function setAgentActor(Actor $actor): void
+    protected function setAgentActor(Contracts\Actor $actor): void
     {
-        $this->agentActor()->associate($actor);
+        $this->agent_actor_id = $actor->getKey();
     }
 
     /**
      * Links the record's agent actor and saves the record.
      *
-     * @param  Actor  $actor
+     * @param  Contracts\Actor  $actor
      * @return void
      */
-    public function assignAgentActor(Actor $actor): void
+    public function assignAgentActor(Contracts\Actor $actor): void
     {
         $this->setAgentActor($actor);
 

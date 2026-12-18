@@ -144,14 +144,14 @@ final class TerminalChat extends RootModel
     ): self {
         $chat = new self();
 
-        $chat->fillFromData($data);
-
-        $chat->owner_id = $owner->getKey();
-
         $chat->setProject($project);
         $chat->setAgentActor($agent);
         $chat->setInbox($inbox);
         $chat->setDriverRun($run);
+
+        $chat->fillFromData($data);
+
+        $chat->owner_id = $owner->getKey();
 
         $chat->connected_until = now()->addMinutes(self::QUIET_MINUTES);
 
@@ -410,7 +410,7 @@ final class TerminalChat extends RootModel
      */
     private function isRequested(): bool
     {
-        $until = $this->continue_until->map(static fn (string $time): Carbon => Carbon::parse($time));
+        $until = $this->continue_until->map(Carbon::parse(...));
 
         return $until->filter(static fn (Carbon $time): bool => $time->isFuture())->isDefined();
     }

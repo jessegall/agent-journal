@@ -8,10 +8,10 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -25,6 +25,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\Models\AgentPublication;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
@@ -105,7 +106,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('agents')]
-final class Agent extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, NumberedRecord, ReadableRecord
+#[SequenceNumber('number')]
+#[ReloadSignal(AgentEvent::class, PublicationEvent::class)]
+final class Agent extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use AgentRelationApi;
     use BelongsToOneActor;
@@ -133,13 +136,22 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
             'model' => DriverModelCast::class,
             'effort' => DriverEffortCast::class,
             'parent_id' => OptionCast::class,
-            'subagent_type' => OptionCast::class.':'.SubagentType::class,
+            'subagent_type' => Option::asCast(SubagentType::class),
             'origin_subject' => OptionCast::class,
             'native_key' => OptionCast::class,
         ];
     }
 
     // ----------[ Constructors ]----------
+
+    /**
+     * Gives a new agent its default name when it is saved, after its number is filled.
+     */
+    #[Override]
+    protected static function booted(): void
+    {
+        self::creating(self::giveDefaultName(...));
+    }
 
     /**
      * A new agent for an actor that has none yet, with the next agent number.
@@ -159,15 +171,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
 
         $agent->setActor($actor);
         $agent->setAccount($account);
-
-        $agent->number = NumberAllocator::of(self::class)->next();
-
-        if (! $agent->hasAttribute('name')) {
-            $isLocal = ! $agent->driver::worksInAgentContainer();
-            $nameKey = $isLocal ? 'agents.model.agent.default_local_name' : 'agents.model.agent.default_name';
-
-            $agent->name = __($nameKey, ['number' => $agent->number]);
-        }
 
         $agent->save();
 
@@ -536,6 +539,21 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     // ----------[ Internals ]----------
 
     /**
+     * Names a new agent that was given no name after its number, once the number is filled.
+     */
+    private static function giveDefaultName(self $agent): void
+    {
+        if ($agent->hasAttribute('name')) {
+            return;
+        }
+
+        $isLocal = ! $agent->driver::worksInAgentContainer();
+        $nameKey = $isLocal ? 'agents.model.agent.default_local_name' : 'agents.model.agent.default_name';
+
+        $agent->name = __($nameKey, ['number' => $agent->number]);
+    }
+
+    /**
      * The driver the agent works on once it moves to the account: the journal's own on a handover, else the one its
      * driver keeps there; refused when its driver cannot work on that account.
      *
@@ -580,20 +598,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         $provider = $this->driver::provider();
 
         return new $provider();
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            AgentEvent::class,
-            PublicationEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Records\RecordReference;
+use App\Engine\Records\ReloadSignalReader;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\RecordCardStatus;
@@ -58,7 +59,7 @@ final class RecordCardReaderTest extends EngineTestCase
 
     public function test_a_second_card_for_a_type_is_refused(): void
     {
-        $registry = new RecordCardRegistry();
+        $registry = new RecordCardRegistry($this->domain(ReloadSignalReader::class));
 
         $registry->add(QuestionCard::class);
 

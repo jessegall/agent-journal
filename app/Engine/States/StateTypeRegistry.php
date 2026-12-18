@@ -141,7 +141,7 @@ final class StateTypeRegistry
      */
     public function anyEventClasses(): array
     {
-        return array_values(array_filter($this->all(), static fn (string $class): bool => Reflector::isStrictSubtype($class, AnyEventReceiver::class)));
+        return array_values(array_filter($this->all(), Reflector::isStrictSubtype(?, AnyEventReceiver::class)));
     }
 
     /**

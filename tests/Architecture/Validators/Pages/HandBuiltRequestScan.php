@@ -73,7 +73,7 @@ final readonly class HandBuiltRequestScan extends CodeValidator
             }
         }
 
-        foreach (NodeIndex::find($file->statements, fn (Node $node) => self::holdsRequestLine($node)) as $text) {
+        foreach (NodeIndex::find($file->statements, self::holdsRequestLine(...)) as $text) {
             $results[] = [
                 'line' => $text->getStartLine(),
                 'fault' => 'an HTTP request written as text: send it through the HTTP client',

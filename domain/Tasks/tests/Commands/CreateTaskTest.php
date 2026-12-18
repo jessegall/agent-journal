@@ -17,7 +17,7 @@ final class CreateTaskTest extends EngineTestCase
 {
     private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
 
-    public function test_a_task_opens_with_the_next_number(): void
+    public function test_a_task_opens_with_the_sequence_number(): void
     {
         $this->recordEvents();
 

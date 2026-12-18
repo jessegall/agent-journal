@@ -492,7 +492,7 @@ final readonly class FrontendImportValidator extends CodeValidator
             ));
         }
 
-        $pages = array_unique(array_map(fn (string $importer) => self::pageOf($importer, $roots), $codeImporters));
+        $pages = array_unique(array_map(self::pageOf(?, $roots), $codeImporters));
         $isUsedByOnePage = $isShared && count($pages) === 1 && current($pages) !== null;
 
         if (! $isUsedByOnePage) {

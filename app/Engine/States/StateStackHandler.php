@@ -200,11 +200,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         yield from $this->enterState(
             $actor,
             $state,
-            fn (
-                Actor $owner,
-                string $type,
-                array $data,
-            ): ActorFrame => $this->pushedOn($owner, $type, $data, $parentId),
+            $this->pushedOn(?, ?, ?, $parentId),
         );
     }
 
@@ -308,7 +304,7 @@ abstract readonly class StateStackHandler extends CommandHandler
             return null;
         }
 
-        $values = array_map(static fn (string $field): string => self::keyValueOf($state, $field), $fields);
+        $values = array_map(self::keyValueOf($state, ?), $fields);
 
         return [
             $state::class,

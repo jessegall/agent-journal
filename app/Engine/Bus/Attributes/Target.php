@@ -67,11 +67,11 @@ final class Target implements PropertyAttribute
         $value = $this->valueIn($command);
 
         if ($value instanceof Option) {
-            return $value->flatMap(fn (mixed $id): Option => $this->foundTargetOf($command, $id, $actors));
+            return $value->flatMap($this->foundTargetOf($command, ?, $actors));
         }
 
         if (is_array($value)) {
-            return array_map(fn (mixed $id): object => $this->targetOf($command, $id, $actors), $value);
+            return array_map($this->targetOf($command, ?, $actors), $value);
         }
 
         return $this->targetOf($command, $value, $actors);

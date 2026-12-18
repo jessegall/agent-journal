@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Events\ScratchVolumeEvent;
 use App\Engine\Projects\Models\ScratchVolume;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\ListedRecord;
 use Carbon\CarbonInterface;
@@ -58,6 +59,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('unused_volumes')]
+#[ReloadSignal(VolumeEvent::class, ScratchVolumeEvent::class)]
 final class UnusedVolume extends RootModel implements ListedRecord
 {
     use UnusedVolumeRelationApi;
@@ -72,7 +74,7 @@ final class UnusedVolume extends RootModel implements ListedRecord
     {
         return [
             'fault' => VolumeFault::class,
-            'inspection' => OptionCast::class.':'.VolumeInspectionData::class,
+            'inspection' => Option::asCast(VolumeInspectionData::class),
             'project_id' => OptionCast::class,
             'scratch_volume_id' => OptionCast::class,
             'agent_name' => OptionCast::class,
@@ -168,20 +170,6 @@ final class UnusedVolume extends RootModel implements ListedRecord
     private static function labelOf(ProjectStorage $storage): string
     {
         return __('projects.unknown_volume.label', ['project' => $storage->root->name, 'files' => $storage->label()]);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            VolumeEvent::class,
-            ScratchVolumeEvent::class,
-        ];
     }
 
     /**

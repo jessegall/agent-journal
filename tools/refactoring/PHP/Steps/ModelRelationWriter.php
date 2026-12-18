@@ -92,7 +92,7 @@ final readonly class ModelRelationWriter implements RefactorStep
         $next = strpos($code, '    // ----------[', $from + 1);
 
         if ($relations === false) {
-            $later = array_filter(array_map(static fn (string $divider): int|false => strpos($code, $divider), self::LATER_DIVIDERS));
+            $later = array_filter(array_map(strpos($code, ?), self::LATER_DIVIDERS));
             $next = $later === [] ? false : min($later);
         }
 

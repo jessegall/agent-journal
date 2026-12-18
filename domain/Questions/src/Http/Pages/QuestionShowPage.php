@@ -40,7 +40,7 @@ final class QuestionShowPage extends QuestionsPageLayout
     /**
      * The question's card, which answers it, read again after each event of a question.
      */
-    #[DataResolver(QuestionCardResolver::class, invalidatedBy: [QuestionEvent::class])]
+    #[DataResolver(QuestionCardResolver::class, reloadSignals: [QuestionEvent::class])]
     public LiveProp|QuestionCardData $card;
 
     /**

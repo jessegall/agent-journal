@@ -90,7 +90,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        if (array_any(self::SKIPPED_PATH_SEGMENTS, fn (string $segment) => str_contains($file->path, $segment))) {
+        if (array_any(self::SKIPPED_PATH_SEGMENTS, str_contains($file->path, ?))) {
             return [];
         }
 

@@ -68,7 +68,7 @@ final readonly class StreamJsonDriver implements Driver
     private static function argumentsFor(DriverStartOptions $start): array
     {
         $session = $start->resumedSessionId
-            ->map(static fn (string $id): array => ClaudeProgram::resuming($start, $id))
+            ->map(ClaudeProgram::resuming($start, ?))
             ->getOrCall(static fn (): array => ClaudeProgram::opening($start, $start->newSessionId));
 
         return [

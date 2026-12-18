@@ -88,7 +88,7 @@ final class PlanCardTest extends EngineTestCase
 
         $this->domain(PlansApi::class)->update($planIds[0], UpdatePlanData::from(['status' => PlanStatus::Cancelled]));
 
-        $references = array_map(static fn (string $planId): RecordReference => RecordReference::to(Plan::class, $planId), $planIds);
+        $references = array_map(RecordReference::to(Plan::class, ?), $planIds);
 
         DB::enableQueryLog();
 

@@ -52,7 +52,7 @@ final class ProjectNameReader
     {
         $root = dirname(__DIR__, 3);
         $files = self::projectFiles($paths);
-        $skipsOldCode = ! array_any($paths, static fn (string $path): bool => str_contains($path, self::DEPRECATED_FOLDER));
+        $skipsOldCode = ! array_any($paths, str_contains(?, self::DEPRECATED_FOLDER));
         $php = [];
         $frontend = [];
         $shell = [];

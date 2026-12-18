@@ -101,11 +101,11 @@ final readonly class RefactorToolValidator extends CodeValidator
         $classes = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isNamed(...));
 
         if (str_starts_with($location, 'PHP/Tools/')) {
-            return array_merge([], ...array_map(fn (Class_ $class) => $this->toolFaultsOf($location, $class), $classes));
+            return array_merge([], ...array_map($this->toolFaultsOf($location, ?), $classes));
         }
 
         if (str_starts_with($location, 'PHP/Steps/')) {
-            return array_merge([], ...array_map(fn (Class_ $class) => $this->stepFaultsOf($location, $class), $classes));
+            return array_merge([], ...array_map($this->stepFaultsOf($location, ?), $classes));
         }
 
         return [];

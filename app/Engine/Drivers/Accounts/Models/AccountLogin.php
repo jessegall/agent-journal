@@ -82,8 +82,8 @@ final class AccountLogin extends RootModel
     {
         $login = new self();
 
-        $login->fillFromData($data);
         $login->setActor($actor);
+        $login->fillFromData($data);
         $login->save();
 
         $login->raise(new AccountLoginChanged($login->id, $login->actor_id));

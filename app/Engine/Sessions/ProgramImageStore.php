@@ -108,7 +108,7 @@ final readonly class ProgramImageStore
         $winner = $this->verifiedWinner($this->wantedChangeOf($definition, $this->docker->imageMachine()));
 
         return $winner->map(
-            static fn (ProgramImage $published): SourceImage => self::sourceOf($definition, $published),
+            self::sourceOf($definition, ?),
         );
     }
 
@@ -280,7 +280,7 @@ final readonly class ProgramImageStore
         $this->commands->dispatch(new RecordProgramImageCommand($publicationChange));
 
         return $this->verifiedWinner($wanted)->map(
-            fn (ProgramImage $winner): SourceImage => $this->held($definition, $winner),
+            $this->held($definition, ?),
         )
             ->getOrThrow(ImageBuildFailed::unfinished($name));
     }

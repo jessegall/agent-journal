@@ -14,7 +14,7 @@ use Domain\Plans\Events\PlanCreated;
 #[CommandTest(CreatePlanCommand::class)]
 final class CreatePlanTest extends EngineTestCase
 {
-    public function test_a_plan_starts_as_a_draft_with_the_next_number(): void
+    public function test_a_plan_starts_as_a_draft_with_the_sequence_number(): void
     {
         $this->recordEvents();
 

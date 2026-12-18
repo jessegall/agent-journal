@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
-use App\Engine\Domains\NumberAllocator;
 use App\Engine\Options\Option;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Language\Grammar\ScriptParser;
@@ -44,6 +43,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('script_revisions')]
+#[SequenceNumber('number')]
 final class ScriptRevision extends ChildModel
 {
     use BelongsToOneActor;
@@ -58,7 +58,7 @@ final class ScriptRevision extends ChildModel
     protected function casts(): array
     {
         return [
-            'compiled' => OptionCast::class.':'.CompiledScriptData::class,
+            'compiled' => Option::asCast(CompiledScriptData::class),
         ];
     }
 
@@ -71,11 +71,9 @@ final class ScriptRevision extends ChildModel
     {
         $revision = new self();
 
-        $revision->script_id = $script->id;
-
         $revision->setActor($actor);
 
-        $revision->number = NumberAllocator::nextAmong($script->revisions());
+        $revision->script_id = $script->id;
         $revision->source = $script->source;
         $revision->compiled = $compiled;
 

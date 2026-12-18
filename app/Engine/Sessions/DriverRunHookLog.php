@@ -24,7 +24,7 @@ final readonly class DriverRunHookLog implements HookLog
     {
         $run = $this->runs->openRunWithToken($token);
 
-        return $run->map(static fn (DriverRun $open): array => self::callsOf($open, $number))->getOrElse([]);
+        return $run->map(self::callsOf(?, $number))->getOrElse([]);
     }
 
     /**

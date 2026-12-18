@@ -38,10 +38,10 @@ final class DocumentRevisionPageTest extends EngineTestCase
 
         $this->get(route('documents.show', $document->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.factSections.0.lines.1.href', $first)
-            ->where('reader.bodyHtml', fn (string $html): bool => str_contains($html, self::SECOND_TEXT)));
+            ->where('reader.bodyHtml', str_contains(?, self::SECOND_TEXT)));
 
         $this->get($first)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.bodyHtml', fn (string $html): bool => str_contains($html, self::FIRST_TEXT))
+            ->where('reader.bodyHtml', str_contains(?, self::FIRST_TEXT))
             ->where('reader.meta', __('documents.revision.reader.meta', [
                 'document' => $document->number,
                 'revision' => 1,

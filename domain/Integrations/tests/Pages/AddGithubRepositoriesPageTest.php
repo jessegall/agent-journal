@@ -38,7 +38,7 @@ final class AddGithubRepositoriesPageTest extends EngineTestCase
                 ->component('dialog/Index')
                 ->where('dialog.title', __('projects.add_project_dialog.title'))
                 ->where('body.path', 'components/setups/GithubRepositoriesStep')
-                ->where('layout.line', fn (string $line): bool => str_ends_with($line, self::FAKE_LOGIN))
+                ->where('layout.line', str_ends_with(?, self::FAKE_LOGIN))
                 ->where('previewHref', route('projects.add.github.preview'))
                 ->missing('listing')
                 ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred

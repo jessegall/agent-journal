@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\DockCards;
 
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Enums\Icon;
 use App\Http\Data\RecordCardData;
 use App\Http\Enums\RecordCardStatus;
@@ -14,6 +15,7 @@ use Override;
 /**
  * The card of a bookmark: a domain's own card, which the chat draws without knowing the domain.
  */
+#[ReloadSignal(BookmarkEvent::class)]
 final readonly class BookmarkCard implements RecordCard
 {
     #[Override]
@@ -39,14 +41,6 @@ final readonly class BookmarkCard implements RecordCard
         }
 
         return $cards;
-    }
-
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            BookmarkEvent::class,
-        ];
     }
 
     #[Override]

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
-use App\Engine\Domains\NumberAllocator;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
@@ -52,6 +52,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('toolkit_attempts')]
+#[SequenceNumber('number')]
 final class ToolkitAttempt extends ChildModel
 {
     /**
@@ -116,10 +117,9 @@ final class ToolkitAttempt extends ChildModel
         $attempt = new self();
 
         $attempt->toolkit_build_id = $build->id;
-        $attempt->number = NumberAllocator::nextAmong($build->attempts());
+        $attempt->release = $claim->release;
         $attempt->lease_hash = $claim->secretHash();
         $attempt->lease_until = now()->addSeconds(self::LEASE_SECONDS)->toIso8601String();
-        $attempt->release = $claim->release;
         $attempt->started_at = now();
 
         $attempt->save();

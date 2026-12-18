@@ -77,7 +77,7 @@ final readonly class WireTestsValidator extends CodeValidator
     {
         $path = substr($file->path, strlen(base_path()) + 1);
 
-        if (array_any(self::NOT_JUDGED, fn (string $skipped) => str_starts_with($path, $skipped))) {
+        if (array_any(self::NOT_JUDGED, str_starts_with($path, ?))) {
             return [];
         }
 
@@ -143,7 +143,7 @@ final readonly class WireTestsValidator extends CodeValidator
             private static function faultsOf(string $rule): array
             {
                 $faults = CodeValidatorRegistry::findingsOf(WireTestsValidator::class);
-                $ofRule = array_filter($faults, fn (string $fault) => str_starts_with($fault, "{$rule}\t"));
+                $ofRule = array_filter($faults, str_starts_with(?, "{$rule}\t"));
 
                 return array_values(array_map(fn (string $fault) => substr($fault, strlen($rule) + 1), $ofRule));
             }

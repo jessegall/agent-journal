@@ -57,7 +57,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
             ->extension(new LaravelDataTypeScriptTransformerExtension())
             ->replaceTransformer(DataClassTransformer::class, new HiddenAwareDataTransformer())
             ->providedVisitorHook(
-                static fn (TypeScriptGeneric $node) => self::optionValueOf($node),
+                self::optionValueOf(...),
                 [
                     TypeScriptGeneric::class,
                 ],

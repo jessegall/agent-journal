@@ -80,7 +80,7 @@ final readonly class UpdateFolder
         $requested = $this->requestedAt();
         $installedStatus = UpdateStatus::ofInstalled($this->installedCommit(), $requested);
 
-        return $statusFile->map(static fn (string $text): UpdateStatus => UpdateStatus::ofStatusFile($text, $requested))
+        return $statusFile->map(UpdateStatus::ofStatusFile(?, $requested))
             ->getOrElse($installedStatus);
     }
 

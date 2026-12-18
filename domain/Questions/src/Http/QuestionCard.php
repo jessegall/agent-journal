@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http;
 
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\RecordCards\ModelRecordCard;
 use Domain\Questions\Data\QuestionCardData;
 use Domain\Questions\Events\QuestionEvent;
@@ -13,6 +14,7 @@ use Override;
 /**
  * The card of a question, which is answered on the card itself.
  */
+#[ReloadSignal(QuestionEvent::class)]
 final readonly class QuestionCard extends ModelRecordCard
 {
     #[Override]
@@ -25,14 +27,6 @@ final readonly class QuestionCard extends ModelRecordCard
     protected function cardDataClass(): string
     {
         return QuestionCardData::class;
-    }
-
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            QuestionEvent::class,
-        ];
     }
 
     #[Override]

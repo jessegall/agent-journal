@@ -31,6 +31,8 @@ node_modules, and this project's rule for pages.
   Keep location and history writes in the framework. Page code may read the current address.
 - Declare live data as a `LiveProp|T` page property with
   `#[DataResolver(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]`. Choose the event group that changes the value.
+  A record's list, reader and card follow the `#[ReloadSignal(...)]` on its class (see "Pages are configured by the
+  backend").
 - Configure Echo once with `configureEcho` when using Laravel's Vue Echo package and pass the built-in
   `echo()` transport to `createInertiaApp({ live: echo() })`. When the bootstrap already owns an Echo instance,
   give that instance to Inertia's Echo adapter. Inertia manages subscriptions and refreshes the affected props.

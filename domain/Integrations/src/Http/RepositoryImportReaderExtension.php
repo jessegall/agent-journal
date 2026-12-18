@@ -45,7 +45,7 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function invalidatedBy(RecordReference $record): array
+    public function reloadSignals(RecordReference $record): array
     {
         if ($record->isOf(Project::class)) {
             return [

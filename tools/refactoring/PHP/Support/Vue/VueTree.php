@@ -51,7 +51,7 @@ final readonly class VueTree
 
         foreach (self::filesOf($tree) as $file) {
             $located = VueFile::located($file->path);
-            $isGenerated = array_any(self::GENERATED, static fn (string $folder): bool => str_contains($file->path, $folder));
+            $isGenerated = array_any(self::GENERATED, str_contains($file->path, ?));
 
             if ($located !== [] && ! $isGenerated) {
                 [$project, $path] = $located;
@@ -82,7 +82,7 @@ final readonly class VueTree
     {
         $written = array_filter($this->paths(), fn (string $path): bool => $this->codeOf($path) !== '');
 
-        return array_values(array_map(static fn (string $path): string => basename($path, '.vue'), $written));
+        return array_values(array_map(basename(?, '.vue'), $written));
     }
 
     /**

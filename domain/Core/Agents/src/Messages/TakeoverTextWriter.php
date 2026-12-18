@@ -43,7 +43,7 @@ final readonly class TakeoverTextWriter
 
         return $agent
             ->filter(fn (Agent $found): bool => $this->sessions->isBackFromAnother($actor, $found->driver))
-            ->map(fn (Agent $back): Collection => $this->missedBy($back, $actor, $inboxId))
+            ->map($this->missedBy(?, $actor, $inboxId))
             ->filter(static fn (Collection $messages): bool => $messages->isNotEmpty())
             ->map($this->textOf(...));
     }

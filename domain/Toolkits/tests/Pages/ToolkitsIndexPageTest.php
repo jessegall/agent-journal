@@ -48,10 +48,12 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 
         $this->saveKits($profile, 0, ['python-toolkit@1', 'search@1']);
 
+        $toolkitLine = implode(', ', ['Python', 'Search']);
+
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.label', 'Researcher')
-            ->where('results.items.0.line', 'Python, Search')
+            ->where('results.items.0.line', $toolkitLine)
             ->where('results.items.0.mark', 'busy')
             ->where('results.items.0.href', route('toolkits.images.show', $profile->id))
             ->where('landing.sections.0.lines', fn ($lines): bool => collect($lines)->pluck('text')->contains('Reviewer'))

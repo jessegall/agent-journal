@@ -47,7 +47,7 @@ final readonly class InboxMessagesDataResolver implements PageResolver
 
         $page = $inbox->newestMessages()
             ->simplePaginate(self::PAGE_LIMIT, pageName: self::PAGE_NAME)
-            ->through(static fn (Message $message): ReaderLineData => self::lineOf($message, $authorNames));
+            ->through(self::lineOf(?, $authorNames));
 
         return ScrollListData::ofPage(__('inboxes.inbox_messages.title'), $page);
     }

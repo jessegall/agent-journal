@@ -113,7 +113,7 @@ final readonly class SilentMutationScan extends CodeValidator
             return false;
         }
 
-        $calls = NodeIndex::find($methods[$name]->stmts ?? [], fn (Node $node) => $this->isSelfCall($node));
+        $calls = NodeIndex::find($methods[$name]->stmts ?? [], $this->isSelfCall(...));
 
         foreach ($calls as $call) {
             if ($validation($call)) {
@@ -240,7 +240,7 @@ final readonly class SilentMutationScan extends CodeValidator
             public function test_a_model_on_the_list_still_has_a_silent_mutation(): void
             {
                 $stillSilent = array_map(
-                    fn (string $mutation) => strstr($mutation, '::', true),
+                    strstr(?, '::', true),
                     $this->silentMutationsIn(ProjectModelList::files()),
                 );
 

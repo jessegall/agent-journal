@@ -60,7 +60,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     /**
      * The archive the viewer is making tools of, read again while its check runs.
      */
-    #[DataResolver(ToolkitArchiveFormResolver::class, invalidatedBy: [ToolkitArchiveEvent::class])]
+    #[DataResolver(ToolkitArchiveFormResolver::class, reloadSignals: [ToolkitArchiveEvent::class])]
     public LiveProp|ToolkitArchiveFormData $archive;
 
     /**

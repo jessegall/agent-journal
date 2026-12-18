@@ -1377,7 +1377,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 continue;
             }
 
-            foreach ($finder->find($method, static fn (Node $node) => self::isVariableNamed($node, $old)) as $variable) {
+            foreach ($finder->find($method, self::isVariableNamed(?, $old)) as $variable) {
                 $sites[] = [
                     $variable->getStartFilePos(),
                     $variable->getEndFilePos(),
@@ -1409,7 +1409,7 @@ final readonly class RenameMembersStep implements RefactorStep
             $found = [];
             $statements = $line > 0 ? self::parameterScope($file['statements'], $path, $line, $old) : $file['statements'];
 
-            foreach ($finder->find($statements, static fn (Node $node) => self::isVariableNamed($node, $old)) as $variable) {
+            foreach ($finder->find($statements, self::isVariableNamed(?, $old)) as $variable) {
                 $found[] = [
                     $variable->getStartFilePos(),
                     $variable->getEndFilePos(),

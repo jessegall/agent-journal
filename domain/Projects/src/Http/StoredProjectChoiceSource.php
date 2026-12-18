@@ -7,6 +7,7 @@ namespace Domain\Projects\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
@@ -27,6 +28,7 @@ use Override;
 /**
  * Every project, to choose from by its name, with where its files are and the workspaces it offers.
  */
+#[ReloadSignal(ProjectEvent::class)]
 final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 {
     /**
@@ -47,7 +49,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $localProjects = Project::query()->linkedWithoutReadySource()->get()->all();
 
         $choices = [
-            ...array_map(fn (Project $project): ProjectChoiceData => $this->choiceOf($project, $actor), $projects),
+            ...array_map($this->choiceOf(?, $actor), $projects),
             ...array_map(self::localChoiceOf(...), $localProjects),
         ];
 
@@ -92,17 +94,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             ->project($projectReference)
             ->startedAt($startedAt)
             ->build();
-    }
-
-    /**
-     * A project changes the choices: made, linked, or an agent that started or ended in it.
-     */
-    #[Override]
-    public function invalidatedBy(): array
-    {
-        return [
-            ProjectEvent::class,
-        ];
     }
 
     /**

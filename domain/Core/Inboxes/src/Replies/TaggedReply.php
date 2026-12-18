@@ -83,7 +83,7 @@ final readonly class TaggedReply
         $rest = substr($words, $close + 1);
         $parameters = $this->parametersOf($inside);
 
-        return $parameters->flatMap(fn (array $values): Option => $this->replyOf($values, $rest, $words));
+        return $parameters->flatMap($this->replyOf(?, $rest, $words));
     }
 
     /**
@@ -137,7 +137,7 @@ final readonly class TaggedReply
             return None::create();
         }
 
-        return Option::fromValue(rawurldecode($value))->filter(static fn (string $text): bool => mb_check_encoding($text, 'UTF-8'));
+        return Option::fromValue(rawurldecode($value))->filter(mb_check_encoding(?, 'UTF-8'));
     }
 
     /**

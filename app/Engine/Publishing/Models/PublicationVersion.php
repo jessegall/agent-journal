@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Models;
 
+use App\Engine\Data\DataCollection;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
-use App\Engine\Domains\NumberAllocator;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Resources\PublicationVersionResource;
@@ -13,7 +14,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\DataCollection;
 
 /**
  * One complete version of the files an agent gets: its number among the agent's versions, the digest of its file list and
@@ -35,6 +35,7 @@ use Spatie\LaravelData\DataCollection;
  * @mixin \Eloquent
  */
 #[Table('publication_versions')]
+#[SequenceNumber('number')]
 final class PublicationVersion extends ChildModel
 {
     /**
@@ -44,7 +45,7 @@ final class PublicationVersion extends ChildModel
     protected function casts(): array
     {
         return [
-            'files' => DataCollection::class.':'.PublishedFileData::class,
+            'files' => DataCollection::asCast(PublishedFileData::class),
         ];
     }
 
@@ -60,7 +61,6 @@ final class PublicationVersion extends ChildModel
         $version->fillFromData($data);
 
         $version->publication_id = $publication->id;
-        $version->number = NumberAllocator::nextAmong($publication->newestVersion());
         $version->digest = $data->digest();
 
         $version->save();

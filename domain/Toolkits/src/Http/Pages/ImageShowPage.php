@@ -30,7 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/toolkits/images/{profile}', 'toolkits.images.show')]
 final class ImageShowPage extends ImagesPageLayout
 {
-    #[DataResolver(ImageResolver::class, invalidatedBy: [
+    #[DataResolver(ImageResolver::class, reloadSignals: [
         ToolkitBuildEvent::class,
         ToolkitSelectionEvent::class,
         ProfileEvent::class,
@@ -43,7 +43,7 @@ final class ImageShowPage extends ImagesPageLayout
     /**
      * Every toolkit to add, beside the image.
      */
-    #[DataResolver(AddableToolkitsResolver::class, invalidatedBy: [ToolkitEntryEvent::class])]
+    #[DataResolver(AddableToolkitsResolver::class, reloadSignals: [ToolkitEntryEvent::class])]
     public LiveProp|AddableToolkitsData $addable;
 
     #[Override]

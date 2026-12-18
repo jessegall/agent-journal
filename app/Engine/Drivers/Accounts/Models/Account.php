@@ -80,7 +80,7 @@ final class Account extends RootModel
         return [
             'provider' => AccountProvider::class,
             'actor_id' => OptionCast::class,
-            'delivery_method' => OptionCast::class.':'.DeliveryMethod::class,
+            'delivery_method' => Option::asCast(DeliveryMethod::class),
             'usage_week' => OptionCast::class,
             'used_tokens' => 'integer',
         ];
@@ -124,11 +124,11 @@ final class Account extends RootModel
     {
         $account = new self();
 
+        $account->setActor($actor);
+
         $account->fillFromData($data);
 
         $account->id = $id;
-
-        $account->setActor($actor);
 
         $account->label = __('core.engine.drivers.accounts.local_label_prefix').$data->provider->label();
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Options;
 
+use App\Casts\OptionCast;
 use ArrayAccess;
 use Override;
 use PhpOption;
@@ -18,6 +19,17 @@ use PhpOption;
  */
 abstract class Option extends PhpOption\Option
 {
+    /**
+     * The cast of a model column that holds an Option of the class: a Data read from and written as JSON, or an enum.
+     *
+     * @param  class-string  $class
+     * @return string
+     */
+    public static function asCast(string $class): string
+    {
+        return OptionCast::class.':'.$class;
+    }
+
     /**
      * Whether the value is an empty Option, the engine's or the library's.
      */

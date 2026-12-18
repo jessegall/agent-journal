@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
@@ -22,7 +23,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\DataCollection;
 
 /**
  * What is left of a deleted project: the name and id it had, who deleted it, the facts of its backups, and the volumes and
@@ -82,8 +82,8 @@ final class ProjectLeftover extends RootModel
     protected function casts(): array
     {
         return [
-            'backups' => DataCollection::class.':'.LeftoverBackupData::class,
-            'volumes' => DataCollection::class.':'.LeftoverVolumeData::class,
+            'backups' => DataCollection::asCast(LeftoverBackupData::class),
+            'volumes' => DataCollection::asCast(LeftoverVolumeData::class),
             'folder_grants' => 'array',
             'is_cleaned' => 'boolean',
         ];
@@ -103,10 +103,10 @@ final class ProjectLeftover extends RootModel
     {
         $deleted = new self();
 
-        $deleted->fillFromData($project->leftovers($contents));
-
         $deleted->setProject($project);
         $deleted->setActor($actor);
+
+        $deleted->fillFromData($project->leftovers($contents));
 
         $deleted->save();
 

@@ -23,7 +23,7 @@ abstract readonly class RecipientScope implements ScriptScope
     #[Override]
     public function includes(Actor $actor, string $writerId): bool
     {
-        return array_any($this->recipients(), fn (string $key): bool => $this->isOfType($actor, $key));
+        return array_any($this->recipients(), $this->isOfType($actor, ?));
     }
 
     /**

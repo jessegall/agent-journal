@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Contracts;
 
-use App\Engine\Domains\Contracts\LiveRecord;
 use App\Http\Data\RecordReaderData;
 
 /**
- * A record that shows in the library's record reader beside its list.
+ * A record that shows in the library's record reader beside its list; its #[ReloadSignal] names the event groups after
+ * which the reader is read again.
  */
-interface ReadableRecord extends LiveRecord
+interface ReadableRecord
 {
     /**
      * The record as the reader shows it.

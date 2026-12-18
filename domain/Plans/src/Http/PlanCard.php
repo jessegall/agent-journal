@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http;
 
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\RecordCards\ModelRecordCard;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Events\PlanEvent;
@@ -16,6 +17,7 @@ use Override;
 /**
  * The card of a plan, with how many of its tasks are done as they are now.
  */
+#[ReloadSignal(PlanEvent::class, TaskEvent::class)]
 final readonly class PlanCard extends ModelRecordCard
 {
     public function __construct(private PlanProgressReader $progress) {}
@@ -52,17 +54,5 @@ final readonly class PlanCard extends ModelRecordCard
         $this->progress->count($plans->values()->all());
 
         return $plans;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            PlanEvent::class,
-            TaskEvent::class,
-        ];
     }
 }

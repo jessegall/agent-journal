@@ -80,7 +80,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('services.agents', 1)
-            ->where('services.agents.0.container', fn (string $name): bool => str_starts_with($name, 'journal-agent-'))
+            ->where('services.agents.0.container', str_starts_with(?, 'journal-agent-'))
             ->etc());
     }
 

@@ -7,7 +7,6 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatEntryListData;
-use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
@@ -38,7 +37,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         $inbox = $this->request->record();
 
         $page = $this->request->entryCursor()
-            ->map(fn (ChatEntryCursor $cursor): ChatEntryPage => $this->pager->at($inbox, $cursor))
+            ->map($this->pager->at($inbox, ?))
             ->getOrCall(fn (): ChatEntryPage => $this->firstPageOf($inbox));
 
         return $this->reader->listOf($inbox, $page);
@@ -51,7 +50,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     {
         return $this->request->firstUnreadMessage()
             ->map(ChronologicalPosition::of(...))
-            ->map(fn (ChronologicalPosition $position): ChatEntryPage => $this->pager->around($inbox, $position))
+            ->map($this->pager->around($inbox, ?))
             ->getOrCall(fn (): ChatEntryPage => $this->pager->newest($inbox));
     }
 }

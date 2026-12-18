@@ -24,7 +24,7 @@ final class ScriptStorePage extends ScriptPanelPageLayout
     /**
      * @var LiveProp|ScriptStorePanelData
      */
-    #[DataResolver(ScriptStorePanelDataResolver::class, invalidatedBy: [ScriptEvent::class])]
+    #[DataResolver(ScriptStorePanelDataResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptStorePanelData $store;
 
     #[Override]

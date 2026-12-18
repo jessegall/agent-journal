@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\RecordCards;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\ReloadSignalReader;
 use App\Http\Pages\Contracts\RecordCard;
 use App\Http\RecordCards\Exceptions\RecordCardRefused;
 
@@ -17,6 +18,8 @@ final class RecordCardRegistry
      * @var array<class-string<RootModel>, class-string<RecordCard>>
      */
     private array $cards = [];
+
+    public function __construct(private readonly ReloadSignalReader $reloadSignals) {}
 
     /**
      * Adds the card of a model, refusing a second one for the same model.
@@ -78,18 +81,7 @@ final class RecordCardRegistry
      */
     public function eventGroups(): array
     {
-        $groups = [];
-
-        foreach ($this->cards as $card) {
-            $groups = [
-                ...$groups,
-                ...$card::invalidatedBy(),
-            ];
-        }
-
-        $uniqueGroups = array_unique($groups);
-
-        return array_values($uniqueGroups);
+        return $this->reloadSignals->signalsOf(...array_values($this->cards));
     }
 
     /**

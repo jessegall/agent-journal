@@ -46,7 +46,7 @@ final class ScriptRegistry
     {
         $classes = $this->classesByWords();
 
-        return Option::fromValue($classes[$words] ?? null)->map(fn (string $class): ScriptKeyword => $this->container->make($class));
+        return Option::fromValue($classes[$words] ?? null)->map($this->container->make(...));
     }
 
     /**
@@ -58,7 +58,7 @@ final class ScriptRegistry
     {
         $classes = array_values($this->classesByWords());
 
-        return array_map(fn (string $class): ScriptKeyword => $this->container->make($class), $classes);
+        return array_map($this->container->make(...), $classes);
     }
 
     /**
@@ -162,7 +162,7 @@ final class ScriptRegistry
     {
         $classes = $this->domains->classesOf(ScriptRecipientProvider::class, static fn (ScriptRecipientProvider $domain): array => $domain->scriptRecipients());
 
-        return array_map(fn (string $class): ScriptRecipient => $this->container->make($class), $classes);
+        return array_map($this->container->make(...), $classes);
     }
 
     /**
@@ -174,7 +174,7 @@ final class ScriptRegistry
     {
         $classes = $this->domains->classesOf(ScriptComparisonProvider::class, static fn (ScriptComparisonProvider $domain): array => $domain->scriptComparisons());
 
-        return array_map(fn (string $class): ScriptCondition => $this->container->make($class), $classes);
+        return array_map($this->container->make(...), $classes);
     }
 
     /**
@@ -293,7 +293,7 @@ final class ScriptRegistry
     {
         $loaded = array_filter($classes, $this->domains->loads(...));
 
-        $made = array_map(fn (string $class): object => $this->container->make($class), $loaded);
+        $made = array_map($this->container->make(...), $loaded);
 
         /**
          * @var list<T> $objects

@@ -31,9 +31,15 @@ final readonly class ToolkitEditorResolver implements PageResolver
     #[Override]
     public function resolve(): ToolkitEditorData
     {
-        $fill = $this->request->isEdit() ? $this->edited(...) : $this->copied(...);
+        return $this->request->toolkit()->map($this->filled(...))->getOrCall($this->blank(...));
+    }
 
-        return $this->request->toolkit()->map($fill)->getOrCall($this->blank(...));
+    /**
+     * The dialog that edits the toolkit, or else the dialog of a new toolkit that starts as a copy of it.
+     */
+    private function filled(ToolkitEntry $toolkit): ToolkitEditorData
+    {
+        return $this->request->isEdit() ? $this->edited($toolkit) : $this->copied($toolkit);
     }
 
     /**

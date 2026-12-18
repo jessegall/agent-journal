@@ -8,7 +8,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\RecordCardData;
 
 /**
- * The card of one type of record, the same one wherever the record is shown as a card.
+ * The card of one type of record, the same one wherever the record is shown as a card; its #[ReloadSignal] names the
+ * event groups that change what it shows.
  */
 interface RecordCard
 {
@@ -37,11 +38,4 @@ interface RecordCard
      * was put.
      */
     public static function showsOnlyWhereMarked(): bool;
-
-    /**
-     * The event groups that change what the card shows.
-     *
-     * @return list<class-string>
-     */
-    public static function invalidatedBy(): array;
 }

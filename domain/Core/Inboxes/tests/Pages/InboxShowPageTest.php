@@ -38,14 +38,14 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.owner', 'Core/Inboxes')
             ->where('frame.slotComponent.path', 'components/reader/InboxReader')
             ->where('reader.title', 'Team')
-            ->where('reader.menu.groups', fn (Collection $groups): bool => self::hasNoWriteItem($groups))
-            ->where('reader.menu.groups', fn (Collection $groups): bool => self::endsInDelete($groups))
+            ->where('reader.menu.groups', self::hasNoWriteItem(...))
+            ->where('reader.menu.groups', self::endsInDelete(...))
             ->has('reader.sections', 0)
             ->where('members.title', 'Members')
             ->has('members.lines', 1)
             ->has('messages.items', 2)
             ->where('messages.items.0.text', 'Second')
-            ->where('messages.items.0.note', fn (string $note) => str_starts_with($note, 'Tester')));
+            ->where('messages.items.0.note', str_starts_with(?, 'Tester')));
 
         $this->assertDatabaseCount('message_readers', 0);
     }

@@ -141,7 +141,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
         if (! str_ends_with($path, '.php')) {
             preg_match_all(self::FRONTEND_TRANSLATION, $file->code, $translations);
 
-            return array_map(static fn (string $key): array => self::factOf(self::TRANSLATED, $key, $path), $translations[1]);
+            return array_map(self::factOf(self::TRANSLATED, ?, $path), $translations[1]);
         }
 
         if (str_contains("/{$path}", '/lang/')) {

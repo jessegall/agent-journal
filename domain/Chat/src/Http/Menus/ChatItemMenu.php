@@ -55,7 +55,7 @@ abstract readonly class ChatItemMenu implements ContextMenu, LazyMenu
             $chatSubject = InboxSubject::of($inbox->id);
 
             return $this->itemOf($chatSubject, $itemKey)
-                ->map(fn (object $item): MenuData => $this->menuOf($request->subject, $item));
+                ->map($this->menuOf($request->subject, ?));
         }
 
         return None::create();

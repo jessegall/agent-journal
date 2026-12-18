@@ -209,7 +209,7 @@ final readonly class CallGraphScan extends CodeValidator
 
         return self::writes($method, $file) || array_any(
             self::privateMethodsCalled($method),
-            static fn (Stmt\ClassMethod $private) => self::writes($private, $file),
+            self::writes(?, $file),
         );
     }
 

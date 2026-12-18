@@ -484,7 +484,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     {
         $statements = array_filter(
             self::statementsIn($tokens, $pairs, $from, $to),
-            fn (array $statement) => self::isExecutable($tokens, $statement),
+            self::isExecutable($tokens, ?),
         );
 
         if (count($statements) < self::MIN_STATEMENTS) {

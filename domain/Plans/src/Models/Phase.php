@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Models;
 
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Events\PhaseCreated;
@@ -48,6 +49,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('plan_phases')]
+#[SequenceNumber('position')]
 final class Phase extends ChildModel
 {
     use PhaseRelationApi;
@@ -59,14 +61,11 @@ final class Phase extends ChildModel
      */
     public static function create(Plan $plan, CreatePhaseData $data): self
     {
-        $position = (int) $plan->phases()->max('position') + 1;
-
         $phase = new self();
 
         $phase->fillFromData($data);
 
         $phase->plan_id = $plan->id;
-        $phase->position = $position;
 
         $phase->save();
 

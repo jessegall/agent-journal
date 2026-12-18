@@ -83,7 +83,7 @@ final readonly class ToolLabelReader
 
         $tool = JournalServer::toolNamed(JournalTool::nameOf($toolName));
 
-        return $tool->flatMap(static fn (Tool $named): Option => self::summaryBy($named, $output));
+        return $tool->flatMap(self::summaryBy(?, $output));
     }
 
     /**
@@ -154,7 +154,7 @@ final readonly class ToolLabelReader
         $action = Str::afterLast($name, '_');
         $past = Option::fromArraysValue(self::PAST_TENSES, $action);
 
-        return $past->map(static fn (string $done): string => self::doneWordsOf($name, $done))
+        return $past->map(self::doneWordsOf($name, ?))
             ->getOrElse(__('core.mcp.tool_label.unknown_journal_tool'));
     }
 

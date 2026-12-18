@@ -107,7 +107,7 @@ final readonly class ScriptLayoutValidator
      */
     private function localScopeProblems(LocalScopeNode $scope, Option $next = new None()): array
     {
-        $isAboveBlock = $next->filter(fn (ScriptNode $following): bool => $this->isBlockDirectlyUnder($scope, $following))->isDefined();
+        $isAboveBlock = $next->filter($this->isBlockDirectlyUnder($scope, ?))->isDefined();
 
         if ($isAboveBlock) {
             return [];

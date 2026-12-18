@@ -49,9 +49,9 @@ final class MessageReader extends ChildModel
     {
         $reader = new self();
 
-        $reader->message_id = $message->id;
-
         $reader->setActor($actor);
+
+        $reader->message_id = $message->id;
 
         $reader->save();
 

@@ -22,7 +22,7 @@ abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout implements 
     /**
      * The record as its reader shows it.
      */
-    #[DataResolver(DockedRecordReaderResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(DockedRecordReaderResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|RecordReaderData $record;
 
     /**

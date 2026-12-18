@@ -80,9 +80,9 @@ final class User extends Auth\User implements Actor, EventRaiser
 
         $user->first_name = $data->firstName;
         $user->last_name = $data->lastName;
-        $user->name = trim("{$data->firstName} {$data->lastName}");
         $user->email = $data->email;
         $user->password = $data->password;
+        $user->name = trim("{$data->firstName} {$data->lastName}");
 
         $user->save();
 

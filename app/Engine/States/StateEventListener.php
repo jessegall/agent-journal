@@ -48,7 +48,7 @@ final readonly class StateEventListener
         $declared = $this->types->actorTypes();
         $candidates = array_unique([...$this->actors->actorClasses(), ...$declared]);
 
-        $created = array_filter($candidates, static fn (string $class): bool => self::isOfAnyType($class, $declared));
+        $created = array_filter($candidates, self::isOfAnyType(?, $declared));
 
         return array_values($created);
     }
@@ -66,6 +66,6 @@ final readonly class StateEventListener
             return false;
         }
 
-        return array_any($types, static fn (string $type): bool => Reflector::matchesType($class, $type));
+        return array_any($types, Reflector::matchesType($class, ?));
     }
 }

@@ -50,7 +50,7 @@ abstract class AccountsPageLayout extends ListPageLayout
      * @var list<AccountLoginResource>
      */
     #[DataCollectionOf(AccountLoginResource::class)]
-    #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
+    #[DataResolver(AccountLoginsResolver::class, reloadSignals: [AccountLoginEvent::class])]
     public LiveProp|array $accountLogins;
 
     /**
@@ -59,7 +59,7 @@ abstract class AccountsPageLayout extends ListPageLayout
      * @var list<ConnectedAccountData>
      */
     #[DataCollectionOf(ConnectedAccountData::class)]
-    #[DataResolver(ConnectedAccountsResolver::class, invalidatedBy: [AccountLoginEvent::class, AccountEvent::class])]
+    #[DataResolver(ConnectedAccountsResolver::class, reloadSignals: [AccountLoginEvent::class, AccountEvent::class])]
     public LiveProp|array $connectedAccounts;
 
     /**
@@ -90,7 +90,7 @@ abstract class AccountsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function resultEvents(): array
+    final protected function resultReloadSignals(): array
     {
         return [
             AccountEvent::class,

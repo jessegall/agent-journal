@@ -106,7 +106,7 @@ final class CompileScriptsAgain implements ShouldQueue
     {
         $scripts = Script::query()->newestFirst()->get()->load('newestRevision');
 
-        return $scripts->filter(static fn (Script $script): bool => self::hasChanged($script, $vocabulary));
+        return $scripts->filter(self::hasChanged(?, $vocabulary));
     }
 
     /**

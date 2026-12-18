@@ -45,11 +45,13 @@ final class UndockItemTool extends CommandTool
     {
         $inboxId = $this->currentInbox->id()->getOrThrow(DockItemRefused::noChat());
         $record = $this->types->referenceOf($request->string('record')->toString());
+
         $item = DockItem::query()
             ->openIn($inboxId)
             ->forRecordIn($inboxId, $record)
             ->option()
             ->getOrThrow(DockItemRefused::notDocked());
+
         $data = UndockItemData::from(['version' => $item->version, 'closer' => DockItemCloser::Agent]);
 
         return new UndockItemCommand($inboxId, $item->id, $data);

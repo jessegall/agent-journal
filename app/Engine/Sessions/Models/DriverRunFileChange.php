@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
@@ -17,7 +18,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\DataCollection;
 
 /**
  * A file a driver run changed in its working folder, as the run's file watcher reported it.
@@ -54,7 +54,7 @@ final class DriverRunFileChange extends ChildModel
         return [
             'moved_from' => OptionCast::class,
             'type' => FileChangeType::class,
-            'entries' => DataCollection::class.':'.FileChangeEntryData::class,
+            'entries' => DataCollection::asCast(FileChangeEntryData::class),
         ];
     }
 
@@ -73,7 +73,7 @@ final class DriverRunFileChange extends ChildModel
         $fileChange->added = $change->added;
         $fileChange->removed = $change->removed;
         $fileChange->moved_from = $change->movedFromPath();
-        $fileChange->entries = FileChangeEntryData::collect($change->entries, DataCollection::class);
+        $fileChange->entries = DataCollection::of(FileChangeEntryData::class, $change->entries);
 
         $fileChange->save();
 

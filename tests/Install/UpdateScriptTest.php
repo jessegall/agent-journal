@@ -612,7 +612,7 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private function installation(string ...$changes): void
     {
-        $recordings = array_map(fn (string $name): string => $this->recording($name), $changes);
+        $recordings = array_map($this->recording(...), $changes);
 
         $this->docker = RecordedDocker::fromFiles([
             ...$recordings,

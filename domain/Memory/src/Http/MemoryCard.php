@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Http;
 
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\RecordCards\ModelRecordCard;
 use Domain\Memory\Data\MemoryCardData;
 use Domain\Memory\Events\MemoryEvent;
@@ -13,6 +14,7 @@ use Override;
 /**
  * The card of a memory, read for all given memories at once.
  */
+#[ReloadSignal(MemoryEvent::class)]
 final readonly class MemoryCard extends ModelRecordCard
 {
     #[Override]
@@ -25,13 +27,5 @@ final readonly class MemoryCard extends ModelRecordCard
     protected function cardDataClass(): string
     {
         return MemoryCardData::class;
-    }
-
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            MemoryEvent::class,
-        ];
     }
 }

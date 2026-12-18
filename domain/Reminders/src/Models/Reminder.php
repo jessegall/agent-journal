@@ -6,11 +6,12 @@ namespace Domain\Reminders\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -61,7 +62,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('reminders')]
-final class Reminder extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(ReminderEvent::class)]
+#[SequenceNumber('number')]
+final class Reminder extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -102,11 +105,8 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     {
         $reminder = new self();
 
-        $reminder->fillFromData($data);
-
         $reminder->setActor($actor);
-
-        $reminder->number = NumberAllocator::of(self::class)->next();
+        $reminder->fillFromData($data);
 
         $reminder->save();
 
@@ -186,19 +186,6 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     private function endedRefusalOf(ReminderStatus $next): ReminderRefused
     {
         return ReminderRefused::ended($this->number, $next->value);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            ReminderEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

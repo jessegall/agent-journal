@@ -29,14 +29,14 @@ final class NotificationBellPropsData extends JournalData implements ProvidesIne
     #[DataResolver(NotificationBellDataResolver::class)]
     public OnceProp|NotificationBellData $notificationBell;
 
-    #[DataResolver(UnreadCountResolver::class, invalidatedBy: [NotificationEvent::class])]
+    #[DataResolver(UnreadCountResolver::class, reloadSignals: [NotificationEvent::class])]
     public LiveProp|int $unreadNotifications;
 
     /**
      * @var list<ListPageItemData>
      */
     #[DataCollectionOf(ListPageItemData::class)]
-    #[DataResolver(RecentNotificationItemsDataResolver::class, invalidatedBy: [NotificationEvent::class])]
+    #[DataResolver(RecentNotificationItemsDataResolver::class, reloadSignals: [NotificationEvent::class])]
     public LiveProp|array $recentNotificationItems;
 
     /**

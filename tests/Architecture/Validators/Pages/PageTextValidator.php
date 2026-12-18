@@ -234,7 +234,7 @@ final readonly class PageTextValidator extends CodeValidator
                 $root = base_path('tests/Fixtures/PageTexts');
                 $faults = $this->faultsIn($root, [$root]);
 
-                $actual = array_map(fn (string $fault) => strtok($fault, ' '), $faults);
+                $actual = array_map(strtok(?, ' '), $faults);
 
                 $this->assertSame(
                     [

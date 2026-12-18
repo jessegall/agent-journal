@@ -116,11 +116,13 @@ code. Read it before writing or changing a domain.
   `Option::fromValue` (`FirstWrappedInOptionValidator`, `php tools/refactor query-option-calls --apply`).
 - No scope repeats a builder method: use `find`, `findOrFail`, `findMany`, `whereKey`, `latest` or `oldest`
   (`RedundantScopeValidator`, `php tools/refactor redundant-scopes --apply`).
-- A numbered model takes its number in `create` from the engine's `NumberAllocator::of(self::class)->next()`, which
-  reads the model's own sequence (`<table>_number_seq`). A child numbered within its root, such as a revision, takes
-  `NumberAllocator::nextAmong($root->revisions())`. Both use `MatchesNumber` for the scopes `withNumber` and
-  `newestNumberFirst`, and a root with a number implements `NumberedRecord`, so a tool finds it by `task:12`
-  (`RecordTypeRegistry::referenceOf`).
+- A numbered model declares its column on its class with the engine's `#[SequenceNumber('number')]`, and a new record
+  that was not given one takes the next of the model's own sequence (`<table>_number_seq`) when it is saved. A child
+  model, such as a revision or a phase (`#[SequenceNumber('position')]`), takes the highest among its root's records plus
+  one. A value made from the number, such as a default name, is given in the model's own `creating` step, which runs after the number is filled. `create` never works a
+  number out itself, from `NumberAllocator` or from `max() + 1` (`SequenceNumberValidator`, `php tools/refactor
+  sequence-numbers --apply`). A numbered model uses `MatchesNumber` for the scopes `withNumber` and `newestNumberFirst`, and
+  a root with a number implements `SequentialRecord`, so a tool finds it by `task:12` (`RecordTypeRegistry::referenceOf`).
 - The name of a record type, such as `project`, is written once, in its domain's `recordTypes()`. Everyone else names the
   class: `RecordReference::to(Project::class, $id)`, or the subject class the domain offers. A name before a colon, in a
   constant or given to a `new RecordReference` is a fault (`RecordTypeNameValidator`).
@@ -291,8 +293,8 @@ code. Read it before writing or changing a domain.
   is read through `DomainRegistry::classesOf()`, which leaves those classes out.
 
 - A domain gives its records a card for the chat and its dock with three pieces, and Chat never names it: a `RecordCard`
-  (the record's class, its cards read in one query, the event groups that change them), named in the domain class's
-  `recordCards()` (`RecordCardProvider`); and, to dock a new record in the chat its agent works in, a job marked
+  (the record's class, its cards read in one query, and `#[ReloadSignal(...)]` with the event groups that change them),
+  named in the domain class's `recordCards()` (`RecordCardProvider`); and, to dock a new record in the chat its agent works in, a job marked
   `#[RequiresOptionalDomain(ChatDomain::class)]` that the handler of the record's command yields and that calls
   `ChatApi::dock()` with the domain's own `Dockable`, with Chat among its optional domains. `tests/Fixtures/DockCards` is the worked example.
 

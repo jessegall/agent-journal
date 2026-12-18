@@ -217,8 +217,8 @@ final readonly class TableModelValidator extends CodeValidator
             private function isPivotTable(string $table): bool
             {
                 $columns = array_values(array_diff(Schema::getColumnListing($table), self::PIVOT_BOOKKEEPING_COLUMNS));
-                $references = array_filter($columns, fn (string $column) => str_ends_with($column, '_id'));
-                $types = array_filter($columns, fn (string $column) => str_ends_with($column, '_type'));
+                $references = array_filter($columns, str_ends_with(?, '_id'));
+                $types = array_filter($columns, str_ends_with(?, '_type'));
 
                 $matchedTypes = array_filter(
                     $types,

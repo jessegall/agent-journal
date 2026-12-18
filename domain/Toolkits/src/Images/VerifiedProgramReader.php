@@ -46,7 +46,7 @@ final readonly class VerifiedProgramReader
             ->active()
             ->withPrograms()
             ->option()
-            ->map(fn (ToolkitSelection $selection): ProgramImageData => $this->imageFor($selection, $provider));
+            ->map($this->imageFor(?, $provider));
     }
 
     /**

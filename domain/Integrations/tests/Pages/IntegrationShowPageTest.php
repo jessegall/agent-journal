@@ -29,7 +29,7 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->where('selectedKey', $account->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->missing('reader.state')
-            ->where('reader.fields.0.value', fn (string $line) => str_contains($line, $code))
+            ->where('reader.fields.0.value', str_contains(?, $code))
             ->where('reader.menu.groups.2.items.0.label', __('integrations.form.disconnect')));
     }
 

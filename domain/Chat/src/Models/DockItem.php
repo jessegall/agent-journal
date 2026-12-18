@@ -116,10 +116,10 @@ final class DockItem extends RootModel
 
         $item = new self();
 
+        $item->setInbox($inbox);
+
         $item->fillFromData($data);
         $item->fillFromData($data->state);
-
-        $item->setInbox($inbox);
 
         $item->shown_at = now();
 

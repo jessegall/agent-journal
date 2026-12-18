@@ -172,7 +172,7 @@ final readonly class FrontendLayout
             ));
         }
 
-        $pages = array_unique(array_map(fn (string $importer) => $this->pageOf($importer), $codeImporters));
+        $pages = array_unique(array_map($this->pageOf(...), $codeImporters));
         $isUsedByOnePage = $isShared && count($pages) === 1 && current($pages) !== null;
 
         if ($isUsedByOnePage) {
@@ -305,7 +305,7 @@ final readonly class FrontendLayout
             $entry = $page || in_array($path, [$this->shell.'/app.ts', $this->shell.'/ssr.ts'], true);
 
             if (! $entry && ! isset($imports[$path]) && ! in_array($path, $registered, true)
-                && ! array_any($globs, fn (string $pattern) => fnmatch($pattern, $path, FNM_PATHNAME))) {
+                && ! array_any($globs, fnmatch(?, $path, FNM_PATHNAME))) {
                 $findings[] = $path;
             }
         }

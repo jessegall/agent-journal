@@ -50,7 +50,7 @@ final readonly class MessageTextWriter
         $quote = $replied->map(self::quoteOf(...))->getOrElse('');
         $uploads = $this->inboxes->uploadsOfMessage($message->inbox_id, $message->id);
         $readsInContainer = self::readsUploadsInContainer($reader);
-        $files = $uploads->map(fn (Upload $upload): string => $this->attachmentOf($upload, $readsInContainer))->all();
+        $files = $uploads->map($this->attachmentOf(?, $readsInContainer))->all();
         $inbox = $this->inboxes->findOrFail($message->inbox_id);
         $subject = $this->records->lineOf($inbox);
 

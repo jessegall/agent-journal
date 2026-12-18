@@ -129,7 +129,7 @@ final readonly class RequestServiceScan extends CodeValidator
      */
     private static function isService(string $class): bool
     {
-        return array_any(self::SERVICE_ENDINGS, fn (string $ending): bool => str_ends_with($class, $ending));
+        return array_any(self::SERVICE_ENDINGS, str_ends_with($class, ?));
     }
 
     /**
@@ -138,7 +138,7 @@ final readonly class RequestServiceScan extends CodeValidator
      */
     private static function isValueFile(string $path): bool
     {
-        return array_any(self::VALUE_FOLDERS, static fn (string $folder) => str_contains($path, $folder));
+        return array_any(self::VALUE_FOLDERS, str_contains($path, ?));
     }
 
     // ----------[ Tests ]----------

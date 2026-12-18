@@ -139,7 +139,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
                     'implementation',
                     $above,
                     $methodName,
-                    array_map(static fn (Param $parameter): bool => self::isRead($method, $parameter), $method->params),
+                    array_map(self::isRead($method, ?), $method->params),
                 ];
             }
         }
@@ -234,7 +234,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
         $methodName = $method->name->toString();
 
         return $file->reflectorOf($className)
-            ->map(static fn (Reflector $class): bool => self::declaresAbove($class, $methodName))
+            ->map(self::declaresAbove(?, $methodName))
             ->getOrElse(false);
     }
 

@@ -10,7 +10,6 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -104,19 +103,13 @@ trait InboxMessagesApi
      * Creates a message of the record, with the record as its parent.
      *
      * @param  Actor  $actor
-     * @param  list<Upload>  $uploads
      * @param  Option<Message>  $repliesTo
      * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
      * @param  CreateMessageData  $data
      * @return Message
      */
-    protected function createMessage(
-        Actor $actor,
-        array $uploads,
-        Option $repliesTo,
-        Option $turn,
-        CreateMessageData $data,
-    ): Message {
-        return Message::create($this, $actor, $uploads, $repliesTo, $turn, $data);
+    protected function createMessage(Actor $actor, Option $repliesTo, Option $turn, CreateMessageData $data): Message
+    {
+        return Message::create($this, $actor, $repliesTo, $turn, $data);
     }
 }

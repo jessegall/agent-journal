@@ -85,7 +85,9 @@ final class ProfileImage extends JournalDto
             ];
         }
 
-        return array_values(array_unique($names));
+        $commands = array_unique($names);
+
+        return array_values($commands);
     }
 
     /**
@@ -215,15 +217,18 @@ final class ProfileImage extends JournalDto
      */
     public function clashOf(FrozenEntryData $toolkit): Option
     {
-        $toolkitCommands = array_values(
-            array_intersect($this->tree->commandsUnder($toolkit), $this->clashingCommands()),
-        );
+        $ownCommands = $this->tree->commandsUnder($toolkit);
+        $clashing = array_intersect($ownCommands, $this->clashingCommands());
+        $toolkitCommands = array_values($clashing);
 
         foreach ($this->stack as $other) {
             $shared = array_intersect($toolkitCommands, $this->tree->commandsUnder($other));
 
             if ($shared !== [] && $other !== $toolkit) {
-                return new Some(ToolkitClash::from(['command' => array_first($shared), 'rivalName' => $other->name]));
+                $command = array_first($shared);
+                $clash = ToolkitClash::from(['command' => $command, 'rivalName' => $other->name]);
+
+                return new Some($clash);
             }
         }
 

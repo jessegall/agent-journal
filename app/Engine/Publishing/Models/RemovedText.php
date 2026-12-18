@@ -49,8 +49,8 @@ final class RemovedText extends RootModel
     {
         $removed = new self();
 
-        $removed->fillFromData($data);
         $removed->setActor($actor);
+        $removed->fillFromData($data);
         $removed->save();
 
         return $removed;

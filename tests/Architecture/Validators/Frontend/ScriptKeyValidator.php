@@ -271,7 +271,7 @@ final readonly class ScriptKeyValidator extends CodeValidator
 
         $patterns = explode('|', $arm[1]);
 
-        return array_map(static fn (string $pattern): string => trim($pattern, " \"'"), $patterns);
+        return array_map(trim(?, " \"'"), $patterns);
     }
 
     /**

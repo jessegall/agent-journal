@@ -31,7 +31,7 @@ final class AccountSignInPage extends PageObject implements Screen
      * @var list<AccountLoginResource>
      */
     #[DataCollectionOf(AccountLoginResource::class)]
-    #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
+    #[DataResolver(AccountLoginsResolver::class, reloadSignals: [AccountLoginEvent::class])]
     public LiveProp|array $accountLogins;
 
     #[Computed]

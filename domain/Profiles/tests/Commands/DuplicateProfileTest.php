@@ -21,7 +21,7 @@ final class DuplicateProfileTest extends EngineTestCase
 {
     use SeedsProfiles;
 
-    public function test_the_copy_has_the_values_of_the_profile_and_the_next_number_but_not_its_agents(): void
+    public function test_the_copy_has_the_values_of_the_profile_and_the_sequence_number_but_not_its_agents(): void
     {
         $this->actor();
 

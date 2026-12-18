@@ -101,7 +101,7 @@ final readonly class ComposeCredentialValidator extends CodeValidator
     {
         $declaration = (string) json_encode($service);
 
-        return array_any(self::CREDENTIAL_HOLDINGS, fn (string $holding) => str_contains($declaration, $holding));
+        return array_any(self::CREDENTIAL_HOLDINGS, str_contains($declaration, ?));
     }
 
     // ----------[ Tests ]----------

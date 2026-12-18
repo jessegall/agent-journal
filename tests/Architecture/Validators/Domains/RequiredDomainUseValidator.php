@@ -220,7 +220,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
             $before = count($extras);
 
             foreach (array_keys($uses) as $class) {
-                $users = array_keys(array_filter($uses, static fn (array $used): bool => in_array($class, $used, true)));
+                $users = array_keys(array_filter($uses, in_array($class, ?, true)));
 
                 if (! isset($extras[$class]) && $users !== [] && array_all($users, static fn (string $user): bool => isset($extras[$user]))) {
                     $extras[$class] = true;

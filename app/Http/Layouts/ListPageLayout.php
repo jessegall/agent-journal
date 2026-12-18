@@ -9,6 +9,7 @@ use App\Engine\Domains\ListQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\ReloadSignalReader;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Scoped;
@@ -108,6 +109,9 @@ abstract class ListPageLayout extends PageObject implements Screen
 
     #[Hidden, FromContainer(LandingWayReader::class)]
     public LandingWayReader $landingWays;
+
+    #[Hidden, FromContainer(ReloadSignalReader::class)]
+    public ReloadSignalReader $reloadSignals;
 
     /**
      * The records the page gave when it was first read; none before.
@@ -245,9 +249,9 @@ abstract class ListPageLayout extends PageObject implements Screen
      *
      * @return list<class-string>
      */
-    protected function resultEvents(): array
+    protected function resultReloadSignals(): array
     {
-        return $this->listQuery()->invalidatedBy();
+        return $this->listQuery()->reloadSignals($this->reloadSignals);
     }
 
     /**
@@ -408,7 +412,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      *
      * @return list<class-string>
      */
-    protected function pendingActionEvents(): array
+    protected function pendingActionReloadSignals(): array
     {
         return [];
     }
@@ -968,7 +972,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function withEvents(Closure $read): LiveProp|ClosureLazy
     {
-        $events = $this->resultEvents();
+        $events = $this->resultReloadSignals();
 
         if ($events === []) {
             return Lazy::closure($read);
@@ -982,7 +986,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function readPendingAction(): LiveProp|null
     {
-        $events = $this->pendingActionEvents();
+        $events = $this->pendingActionReloadSignals();
 
         if ($events === []) {
             return null;

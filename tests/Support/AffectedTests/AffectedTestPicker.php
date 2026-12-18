@@ -72,21 +72,21 @@ final readonly class AffectedTestPicker
     public function for(array $changedFiles, int $mostMethods = self::MOST_TEST_METHODS): AffectedTestSelection
     {
         $index = CodeIndex::of($this->factsByFile());
-        $packages = array_map(fn (string $file): string => substr($file, strlen(self::PACKAGE)), array_filter($changedFiles, fn (string $file): bool => str_starts_with($file, self::PACKAGE)));
+        $packages = array_map(fn (string $file): string => substr($file, strlen(self::PACKAGE)), array_filter($changedFiles, str_starts_with(?, self::PACKAGE)));
 
         $changedFiles = [
             ...array_diff($changedFiles, array_map(fn (string $package): string => self::PACKAGE.$package, $packages)),
             ...$this->filesUsingPackages($index, $packages),
         ];
 
-        $configKeys = array_map(fn (string $file): string => substr($file, strlen(self::CONFIG)), array_filter($changedFiles, fn (string $file): bool => str_starts_with($file, self::CONFIG)));
+        $configKeys = array_map(fn (string $file): string => substr($file, strlen(self::CONFIG)), array_filter($changedFiles, str_starts_with(?, self::CONFIG)));
 
         $changedFiles = [
             ...array_diff($changedFiles, array_map(fn (string $key): string => self::CONFIG.$key, $configKeys)),
             ...$this->filesReadingConfig($index, $configKeys),
         ];
 
-        $alwaysRun = array_filter($index->tests, fn (string $path): bool => $this->isAlwaysRun($path), ARRAY_FILTER_USE_KEY);
+        $alwaysRun = array_filter($index->tests, $this->isAlwaysRun(...), ARRAY_FILTER_USE_KEY);
         $tests = array_diff_key($index->tests, $alwaysRun);
         $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
         $ranked = $this->rankedAmong($reached, 0, [], $tests);
@@ -197,7 +197,7 @@ final readonly class AffectedTestPicker
      */
     private function isAlwaysRun(string $path): bool
     {
-        return array_any(self::ALWAYS_RUN, fn (string $folder): bool => str_starts_with($path, $folder));
+        return array_any(self::ALWAYS_RUN, str_starts_with($path, ?));
     }
 
     /**
@@ -242,7 +242,7 @@ final readonly class AffectedTestPicker
             foreach ($files as $file) {
                 $path = substr($file->getPathname(), strlen($this->root) + 1);
 
-                if ($file->getExtension() !== 'php' || array_any(self::SEPARATE_RUN_FOLDERS, fn (string $folder): bool => str_starts_with($path, $folder))) {
+                if ($file->getExtension() !== 'php' || array_any(self::SEPARATE_RUN_FOLDERS, str_starts_with($path, ?))) {
                     continue;
                 }
 

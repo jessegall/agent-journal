@@ -587,7 +587,7 @@ final class Reflector implements Contracts\Reflector
      */
     public function uses(string $trait): bool
     {
-        return array_any($this->classAndParents(), fn (self $class) => $this->usesTrait($class, $trait));
+        return array_any($this->classAndParents(), $this->usesTrait(?, $trait));
     }
 
     /**
@@ -968,7 +968,7 @@ final class Reflector implements Contracts\Reflector
      */
     public function interfaces(): array
     {
-        return array_map(fn (string $interface) => self::of($interface), $this->type->getInterfaceNames());
+        return array_map(self::of(...), $this->type->getInterfaceNames());
     }
 
     /**
@@ -1000,7 +1000,7 @@ final class Reflector implements Contracts\Reflector
      */
     public function traits(): array
     {
-        return array_map(fn (string $trait) => self::of($trait), $this->type->getTraitNames());
+        return array_map(self::of(...), $this->type->getTraitNames());
     }
 
     /**
@@ -1122,7 +1122,7 @@ final class Reflector implements Contracts\Reflector
     {
         $prefix = "{$name}.";
 
-        $below = array_filter($out, fn (string $path) => str_starts_with($path, $prefix));
+        $below = array_filter($out, str_starts_with(?, $prefix));
 
         return array_values(array_map(fn (string $path) => substr($path, strlen($prefix)), $below));
     }

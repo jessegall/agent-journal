@@ -245,7 +245,7 @@ final readonly class InlineLocalValidator extends CodeValidator
      */
     private static function fitsArgument(Stmt $next, Expr $value, string $name, string $code): bool
     {
-        $use = NodeIndex::findFirst($next, static fn (Node $node): bool => self::isVariable($node, $name));
+        $use = NodeIndex::findFirst($next, self::isVariable(?, $name));
 
         if ($use === null) {
             return false;
@@ -307,7 +307,7 @@ final readonly class InlineLocalValidator extends CodeValidator
      */
     private static function readsRecord(Expr $value): bool
     {
-        $calls = NodeIndex::find($value, static fn (Node $node): bool => self::isRecordRead($node));
+        $calls = NodeIndex::find($value, self::isRecordRead(...));
 
         return $calls !== [];
     }
@@ -463,7 +463,7 @@ final readonly class InlineLocalValidator extends CodeValidator
      */
     private static function usesOf(array $statements, string $name): int
     {
-        $uses = NodeIndex::find($statements, static fn (Node $node): bool => self::isVariable($node, $name));
+        $uses = NodeIndex::find($statements, self::isVariable(?, $name));
 
         return count($uses);
     }

@@ -106,7 +106,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
             return false;
         }
 
-        $makes = NodeIndex::findFirst($method->stmts ?? [], fn (Node $node) => self::makesRecordOfClass($node, $class));
+        $makes = NodeIndex::findFirst($method->stmts ?? [], self::makesRecordOfClass(?, $class));
 
         return $makes !== null;
     }

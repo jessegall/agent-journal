@@ -6,6 +6,7 @@ namespace Domain\Scripts\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\ChildModel;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
@@ -18,7 +19,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\DataCollection;
 
 /**
  * One test run of a script: its number, the working copy it ran and what came of each case.
@@ -54,7 +54,7 @@ final class ScriptTestRun extends ChildModel
     protected function casts(): array
     {
         return [
-            'results' => DataCollection::class.':'.ScriptTestResultData::class,
+            'results' => DataCollection::asCast(ScriptTestResultData::class),
         ];
     }
 
@@ -81,7 +81,7 @@ final class ScriptTestRun extends ChildModel
 
         $run->number = $newest->getOrElse(0) + 1;
         $run->source = $source->text();
-        $run->results = ScriptTestResultData::collect($results, DataCollection::class);
+        $run->results = DataCollection::of(ScriptTestResultData::class, $results);
 
         $run->save();
 

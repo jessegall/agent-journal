@@ -8,14 +8,15 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Http\Contracts\InstallationAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
@@ -100,7 +101,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('integration_accounts')]
-final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(IntegrationAccountEvent::class)]
+#[SequenceNumber('number')]
+final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, SequentialRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use HoldsOneTimeCode;
@@ -210,8 +213,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $account->id = $account->newUniqueId();
 
         $account->setActor($actor);
-
-        $account->number = NumberAllocator::of(self::class)->next();
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();
         $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
@@ -780,19 +781,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     private function isNotAcceptingCode(string $code): bool
     {
         return ! $this->isWaitingOnCode() || ! $this->hasDigestOf($code);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            IntegrationAccountEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
-use App\Engine\Domains\NumberAllocator;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -63,6 +63,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('driver_run_hook_calls')]
+#[SequenceNumber('number')]
 final class DriverRunHookCall extends ChildModel
 {
     use MatchesNumber;
@@ -99,7 +100,6 @@ final class DriverRunHookCall extends ChildModel
         $hookCall->fillFromData($data);
 
         $hookCall->driver_run_id = $run->id;
-        $hookCall->number = NumberAllocator::nextAmong($run->hookCalls());
 
         $hookCall->save();
 

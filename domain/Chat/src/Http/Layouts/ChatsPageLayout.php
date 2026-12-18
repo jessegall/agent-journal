@@ -61,7 +61,7 @@ abstract class ChatsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function resultEvents(): array
+    final protected function resultReloadSignals(): array
     {
         return [
             InboxEvent::class,

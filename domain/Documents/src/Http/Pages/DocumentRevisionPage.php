@@ -32,6 +32,6 @@ final class DocumentRevisionPage extends DocumentsPageLayout
     /**
      * The revision's text, who saved it and when.
      */
-    #[DataResolver(DocumentRevisionReaderResolver::class, invalidatedBy: [DocumentEvent::class])]
+    #[DataResolver(DocumentRevisionReaderResolver::class, reloadSignals: [DocumentEvent::class])]
     public LiveProp|RecordReaderData $reader;
 }

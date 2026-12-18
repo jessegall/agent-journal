@@ -152,7 +152,7 @@ final class OptionDefaultWriter extends RefactorTool
             }
         }
 
-        $holdsOverride = static fn (array $statements): bool => self::holdsOverrideOf($statements, $defaultedByName);
+        $holdsOverride = self::holdsOverrideOf(?, $defaultedByName);
         $parentNames = [];
 
         foreach ($defaultedByName as $defaults) {
@@ -203,7 +203,7 @@ final class OptionDefaultWriter extends RefactorTool
      */
     private function isValueClass(string $class): bool
     {
-        return array_any(OptionParameterValidator::valueBases(), fn (string $base): bool => $this->types->isBelow($class, $base));
+        return array_any(OptionParameterValidator::valueBases(), $this->types->isBelow($class, ?));
     }
 
     /**

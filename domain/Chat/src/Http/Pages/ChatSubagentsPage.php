@@ -25,7 +25,7 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
     /**
      * One page of the subagents started in the chat, the newest first.
      */
-    #[DataResolver(ChatSubagentsDataResolver::class, invalidatedBy: [AgentEvent::class])]
+    #[DataResolver(ChatSubagentsDataResolver::class, reloadSignals: [AgentEvent::class])]
     public LiveProp|ChatSubagentsData $items;
 
     #[Override]

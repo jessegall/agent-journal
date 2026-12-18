@@ -1673,7 +1673,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private function localized(TreeFile $file, Node $expression): Node
     {
-        $visitor = new class(fn (string $class): Name => $this->nameFor($file, $class)) extends NodeVisitorAbstract
+        $visitor = new class($this->nameFor($file, ?)) extends NodeVisitorAbstract
         {
             public function __construct(private readonly Closure $name) {}
 
@@ -1759,7 +1759,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     {
         $bodies = $this->bodiesOf($class, $method);
         $rules = $this->rulesNamedIn($tree, $bodies);
-        $validators = array_values(array_filter($rules, static fn (string $rule) => str_starts_with($rule, 'Tests\\Architecture\\Validators\\')));
+        $validators = array_values(array_filter($rules, str_starts_with(?, 'Tests\\Architecture\\Validators\\')));
         $rules = count($rules) > 1 && count($validators) === 1 ? $validators : $rules;
 
         if ($rules === []) {
@@ -1968,7 +1968,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         if (is_array($value)) {
-            return array_map(static fn (mixed $item) => self::withoutRoot($item, $root), $value);
+            return array_map(self::withoutRoot(?, $root), $value);
         }
 
         if (is_object($value)) {

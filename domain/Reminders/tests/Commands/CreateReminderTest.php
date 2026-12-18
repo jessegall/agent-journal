@@ -17,7 +17,7 @@ final class CreateReminderTest extends EngineTestCase
 {
     private const string SAMPLE_VALIDATE_THE_RELEASE = 'Check the release';
 
-    public function test_a_reminder_gets_the_next_number(): void
+    public function test_a_reminder_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

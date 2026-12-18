@@ -535,7 +535,7 @@ final readonly class TestOverlapValidator extends CodeValidator
 
             public function test_two_tests_on_the_same_facts_overlap_and_a_test_inside_a_command_test_is_covered(): void
             {
-                $lines = array_map(fn (string $line) => explode("\t", $line), $this->overlapLines());
+                $lines = array_map(explode("\t", ?), $this->overlapLines());
 
                 $actual = array_map(fn (array $line) => [
                     $line[0],

@@ -111,7 +111,7 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
     {
         $clones = array_filter($this->docker->startedContainers, static fn (ContainerStart $start): bool => ($start->environment['MODE'] ?? '') === 'clone');
 
-        return array_values(array_filter($clones, static fn (ContainerStart $start): bool => self::mountsVolume($start, $volume)));
+        return array_values(array_filter($clones, self::mountsVolume(?, $volume)));
     }
 
     /**

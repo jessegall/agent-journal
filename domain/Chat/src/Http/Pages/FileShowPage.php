@@ -36,7 +36,7 @@ final class FileShowPage extends FilesPageLayout
     #[Hidden, FromContainer(UploadRequest::class)]
     public UploadRequest $request;
 
-    #[DataResolver(FileReaderDataResolver::class, invalidatedBy: [MessageEvent::class])]
+    #[DataResolver(FileReaderDataResolver::class, reloadSignals: [MessageEvent::class])]
     public LiveProp|RecordReaderData $reader;
 
     #[DataResolver(FilePreviewDataResolver::class)]

@@ -40,7 +40,7 @@ final class TaskShowPage extends TasksPageLayout
     /**
      * The task's log grouped by day, read again after each event of a task.
      */
-    #[DataResolver(TaskTimelineResolver::class, invalidatedBy: [TaskEvent::class])]
+    #[DataResolver(TaskTimelineResolver::class, reloadSignals: [TaskEvent::class])]
     public LiveProp|TimelineData $timeline;
 
     /**

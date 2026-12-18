@@ -144,7 +144,7 @@ final class FrontendNameText
         foreach ($this->scriptTexts() as $path => $text) {
             preg_match_all(FrontendLayout::IMPORT, $text, $found);
 
-            $targets = array_map(fn (string $specifier) => $this->resolved($path, $specifier), $found[2]);
+            $targets = array_map($this->resolved($path, ?), $found[2]);
 
             $this->imports[$path] = array_values(array_filter($targets));
         }

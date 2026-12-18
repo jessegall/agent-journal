@@ -92,8 +92,8 @@ final class ToolkitArchive extends RootModel
 
         $archive = new self();
 
-        $archive->fillFromData($data);
         $archive->setActor($actor);
+        $archive->fillFromData($data);
         $archive->save();
 
         $archive->raise(new ToolkitArchiveChanged($archive->id, $archive->status));

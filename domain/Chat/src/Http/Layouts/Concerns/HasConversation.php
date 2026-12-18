@@ -64,7 +64,7 @@ trait HasConversation
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
 
-    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [
+    #[DataResolver(ChatAgentBarDataResolver::class, reloadSignals: [
         ChatEvent::class,
         DriverRunEvent::class,
         AgentWaitEvent::class,
@@ -92,7 +92,7 @@ trait HasConversation
     /**
      * The newest of them, read again as something happens in the chat.
      */
-    #[DataResolver(NewestChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|ChatEntryListData|null $newestEntries;
 
     /**
@@ -102,7 +102,7 @@ trait HasConversation
      */
     #[DataCollectionOf(ChatAgentActivityData::class)]
     #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
-    #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class], throttle: 0)]
+    #[DataResolver(ChatAgentActivityDataResolver::class, reloadSignals: [ChatAgentActivityShown::class], throttle: 0)]
     public LiveProp|array $agentActivity;
 
     /**

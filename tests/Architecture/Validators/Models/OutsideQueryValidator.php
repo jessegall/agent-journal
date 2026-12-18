@@ -449,7 +449,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
      */
     private static function isAnyScope(string $name, array $scopes): bool
     {
-        return array_any($scopes, static fn (array $names) => in_array($name, $names, true));
+        return array_any($scopes, in_array($name, ?, true));
     }
 
     /**
@@ -459,7 +459,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
      */
     private static function isTraitOfAModel(string|null $writer, array $modelTraits): bool
     {
-        return $writer !== null && array_any($modelTraits, static fn (array $traits) => in_array($writer, $traits, true));
+        return $writer !== null && array_any($modelTraits, in_array($writer, ?, true));
     }
 
     /**

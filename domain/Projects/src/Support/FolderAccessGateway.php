@@ -58,7 +58,7 @@ final readonly class FolderAccessGateway
     public function cancel(string $grantId): void
     {
         $kept = collect($this->linesOf($this->requested))
-            ->reject(static fn (string $line): bool => str_contains($line, " {$grantId}"))
+            ->reject(str_contains(?, " {$grantId}"))
             ->all();
 
         $this->write($this->requested, $kept);

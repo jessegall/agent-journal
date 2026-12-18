@@ -16,7 +16,7 @@ final class CreateMemoryTest extends EngineTestCase
 {
     private const string SAMPLE_RUN_ONLY_THE = 'Run only the domain tests.';
 
-    public function test_a_memory_gets_the_next_number(): void
+    public function test_a_memory_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

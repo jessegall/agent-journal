@@ -71,7 +71,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
      */
     private function reorder(CodebaseTree $tree): void
     {
-        $isCall = fn (MethodCall $call): bool => $this->isCallOfMethod($call);
+        $isCall = $this->isCallOfMethod(...);
 
         foreach ($tree->nodesOf(MethodCall::class, "{$this->method}(", $isCall) as [$file, $call]) {
             $arguments = $call->getArgs();

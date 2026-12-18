@@ -107,7 +107,7 @@ final class ToolkitSelection extends RootModel
             'applied_version' => 'integer',
             'applied_keys' => 'array',
             'arrangement' => 'array',
-            'draft' => OptionCast::class.':'.ToolkitManifestData::class,
+            'draft' => Option::asCast(ToolkitManifestData::class),
             'draft_actor_id' => OptionCast::class,
             'draft_at' => OptionCast::class,
             'last_provider' => OptionCast::class,
@@ -217,7 +217,9 @@ final class ToolkitSelection extends RootModel
 
         if ($review->mode->is(SelectionMode::Draft)) {
             $this->draft = $review->manifest;
-            $this->draft_actor_id = $actor->getKey();
+
+            $this->setDraftActor($actor);
+
             $this->draft_at = now()->toIso8601String();
         }
 

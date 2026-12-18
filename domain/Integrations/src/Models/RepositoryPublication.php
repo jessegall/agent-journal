@@ -112,11 +112,11 @@ final class RepositoryPublication extends RootModel
 
         $publication = new self();
 
-        $publication->fillFromData($data);
-
         $publication->setActor($actor);
         $publication->setAccount($account);
         $publication->setProject($project);
+
+        $publication->fillFromData($data);
 
         $publication->save();
 

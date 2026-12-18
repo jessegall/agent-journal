@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 #[CommandTest(CreateProfileCommand::class)]
 final class CreateProfileTest extends EngineTestCase
 {
-    public function test_a_profile_gets_the_next_number(): void
+    public function test_a_profile_gets_the_sequence_number(): void
     {
         $this->recordEvents();
 

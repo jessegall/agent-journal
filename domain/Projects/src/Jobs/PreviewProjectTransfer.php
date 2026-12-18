@@ -13,7 +13,6 @@ use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FileLister;
 use Domain\Projects\Support\TransferPreviewer;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -41,7 +40,7 @@ final class PreviewProjectTransfer implements BusMessage, ShouldQueue
             $machineFiles = $transfer->machineFiles();
 
             $serverFiles = $project->firstReadySource()
-                ->map(static fn (ProjectStorage $source): Option => $lister->listOf($source, $machineFiles->head))
+                ->map($lister->listOf(?, $machineFiles->head))
                 ->getOrElse(new Some(ListedFolder::empty()));
 
             $data = self::outcomeOf($machineFiles, $serverFiles);

@@ -7,12 +7,13 @@ namespace Domain\Tasks\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\NumberedRecord;
-use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -81,7 +82,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('tasks')]
-final class Task extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
+#[ReloadSignal(TaskEvent::class)]
+#[SequenceNumber('number')]
+final class Task extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -123,11 +126,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $task = new self();
 
-        $task->fillFromData($data);
-
         $task->setActor($actor);
-
-        $task->number = NumberAllocator::of(self::class)->next();
+        $task->fillFromData($data);
 
         $task->save();
 
@@ -308,19 +308,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     private function isChangedAfterEnd(TaskStatus $status): bool
     {
         return $this->status->isEnded() && $status->isNot(TaskStatus::Open);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            TaskEvent::class,
-        ];
     }
 
     // ----------[ Scopes ]----------

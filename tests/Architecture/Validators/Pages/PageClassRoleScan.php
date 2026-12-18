@@ -50,7 +50,7 @@ final readonly class PageClassRoleScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString();
 
-            if ($name !== null && ! array_any(self::PAGE_CLASSES, fn (string $base) => ParsedFile::matchesType($name, $base))) {
+            if ($name !== null && ! array_any(self::PAGE_CLASSES, ParsedFile::matchesType($name, ?))) {
                 $findings[] = $class->getStartLine()."\tMove {$name} beside the code it supports.";
             }
         }
