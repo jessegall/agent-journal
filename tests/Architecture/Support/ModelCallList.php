@@ -68,7 +68,7 @@ final class ModelCallList
      */
     public static function modelOf(StaticCall $call): string|null
     {
-        if (! $call->class instanceof Name || ! $call->name instanceof Identifier || $call->isFirstClassCallable()) {
+        if (! $call->class instanceof Name || ! $call->name instanceof Identifier || $call->isPartialFunctionApplication()) {
             return null;
         }
 
@@ -138,7 +138,7 @@ final class ModelCallList
             return true;
         }
 
-        if (! $call->class instanceof Name || ! $call->name instanceof Identifier || $call->isFirstClassCallable()) {
+        if (! $call->class instanceof Name || ! $call->name instanceof Identifier || $call->isPartialFunctionApplication()) {
             return false;
         }
 

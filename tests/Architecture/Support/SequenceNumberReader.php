@@ -223,7 +223,7 @@ final class SequenceNumberReader
      */
     private static function columnArgumentOf(MethodCall $call): string|null
     {
-        $value = $call->isFirstClassCallable() ? null : ($call->getArgs()[0]->value ?? null);
+        $value = $call->isPartialFunctionApplication() ? null : ($call->getArgs()[0]->value ?? null);
 
         if ($value instanceof String_) {
             return $value->value;

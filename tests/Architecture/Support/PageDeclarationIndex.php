@@ -829,7 +829,7 @@ final class PageDeclarationIndex
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
             $isNamed = $call->name instanceof Identifier && $call->name->toString() === self::RELATIVE_COMPONENT;
-            $path = $isNamed && ! $call->isFirstClassCallable() ? ($call->getArgs()[0]->value ?? null) : null;
+            $path = $isNamed && ! $call->isPartialFunctionApplication() ? ($call->getArgs()[0]->value ?? null) : null;
 
             if ($path instanceof String_) {
                 $values[] = $path->value;
@@ -870,7 +870,7 @@ final class PageDeclarationIndex
     private function readFieldFamilies(StaticCall $call, string $file): void
     {
         $isFrom = $call->name instanceof Identifier && $call->name->toString() === 'from';
-        $values = $isFrom && ! $call->isFirstClassCallable() ? $call->getArgs()[0]->value ?? null : null;
+        $values = $isFrom && ! $call->isPartialFunctionApplication() ? $call->getArgs()[0]->value ?? null : null;
 
         if (! $isFrom || ! $call->class instanceof Name || ! $values instanceof Array_) {
             return;
@@ -912,7 +912,7 @@ final class PageDeclarationIndex
     {
         $method = $call->name instanceof Identifier ? $call->name->toString() : '';
 
-        if (! in_array($method, self::OCCURRENCE_METHODS, true) || $call->isFirstClassCallable()) {
+        if (! in_array($method, self::OCCURRENCE_METHODS, true) || $call->isPartialFunctionApplication()) {
             return;
         }
 

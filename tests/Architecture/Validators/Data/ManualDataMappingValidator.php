@@ -158,7 +158,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
             return null;
         }
 
-        if ($call->isFirstClassCallable() || $call->getArgs() === []) {
+        if ($call->isPartialFunctionApplication() || $call->getArgs() === []) {
             return null;
         }
 
@@ -172,7 +172,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
      */
     private static function dataClassBuiltBy(Expr $callback, Class_ $class, string $className): string|null
     {
-        if ($callback instanceof StaticCall && $callback->isFirstClassCallable()) {
+        if ($callback instanceof StaticCall && $callback->isPartialFunctionApplication()) {
             $isLocalFunction = self::isProjectClass($callback->class) && ! self::givesBackSameClass($class, $callback);
 
             if ($isLocalFunction) {

@@ -7,6 +7,7 @@ namespace App\Engine\Domains;
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
 use App\Engine\Domains\Concerns\AssignsSequenceNumbers;
+use App\Engine\Domains\Concerns\ClearsOptions;
 use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -24,6 +25,7 @@ use Spatie\LaravelData\Resource;
 abstract class DomainModel extends Model implements EventRaiser
 {
     use AssignsSequenceNumbers;
+    use ClearsOptions;
     use HasUlids;
     use RaisesEvents;
 

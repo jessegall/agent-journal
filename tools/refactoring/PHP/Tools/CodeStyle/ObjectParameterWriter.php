@@ -22,6 +22,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\UnpackedObjectValidator;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\NodeReplacer;
 use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -285,23 +286,7 @@ final class ObjectParameterWriter extends RefactorTool
      */
     private static function replace(Node $old, Node $new): void
     {
-        $parent = $old->getAttribute('parent');
-
-        foreach ($parent->getSubNodeNames() as $property) {
-            if ($old === $parent->$property) {
-                $parent->$property = $new;
-            }
-
-            if (is_array($parent->$property)) {
-                foreach ($parent->$property as $key => $child) {
-                    if ($child === $old) {
-                        $parent->$property[$key] = $new;
-                    }
-                }
-            }
-        }
-
-        $parent->setAttribute('origNode', null);
+        NodeReplacer::replace($old, $new)->setAttribute('origNode', null);
     }
 
     // ----------[ Tests ]----------

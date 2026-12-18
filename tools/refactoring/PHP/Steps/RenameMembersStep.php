@@ -378,15 +378,15 @@ final readonly class RenameMembersStep implements RefactorStep
             [$function] = self::parameterScope($all[$path]['statements'], $path, $line, $new);
 
             return [
-                'edits' => self::namedArgumentEdits($namedIndex[$old] ?? [], $function, $old, $new),
-                'unresolved' => [],
+                ...self::namedArgumentEdits($namedIndex[$old] ?? [], [$function], $old, $new, $index),
                 'strings' => [],
             ];
         }
 
         $files = $what === 'variable' ? self::under($all, $path) : $searched;
         $callOld = $what === 'method' ? self::scopeCallName($old) : $old;
-        $memberNamed = self::withNodesOf($namedIndex[$old] ?? [], $callOld === $old ? [] : $namedIndex[$callOld] ?? []);
+        $callNodes = $callOld === $old ? [] : $namedIndex[$callOld] ?? [];
+        $memberNamed = self::withNodesOf($namedIndex[$old] ?? [], $callNodes);
         $named = $what === 'variable' ? self::nameIndex($files)[$old] ?? [] : $memberNamed;
 
         $changes = $what === 'variable'
@@ -396,15 +396,24 @@ final readonly class RenameMembersStep implements RefactorStep
             ]
             : self::memberEdits($files, $named, $index, $what, ltrim($owner, '\\'), $old, $new, $this->with);
 
-        if ($what === 'variable' && $line > 0) {
-            [$function] = self::parameterScope($files[$path]['statements'], $path, $line, $old);
+        if ($what === 'variable') {
+            $functions = $line > 0
+                ? self::parameterScope($files[$path]['statements'], $path, $line, $old)
+                : self::functionsTaking($files, $old);
 
-            foreach (self::namedArgumentEdits($namedIndex[$old] ?? [], $function, $old, $new) as $file => $sites) {
+            $arguments = self::namedArgumentEdits($namedIndex[$old] ?? [], $functions, $old, $new, $index);
+
+            foreach ($arguments['edits'] as $file => $sites) {
                 $changes['edits'][$file] = [
                     ...$changes['edits'][$file] ?? [],
                     ...$sites,
                 ];
             }
+
+            $changes['unresolved'] = [
+                ...$changes['unresolved'],
+                ...$arguments['unresolved'],
+            ];
         }
 
         return [
@@ -489,7 +498,8 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  array<string, array{code: string, statements: list<Node>}>  $files
      * @return array<string, array{related: list<string>, method: list<string>, property: list<string>,
-     *     constant: list<string>, propertyTypes: array<string, string|null>, returns: array<string, string|null>}>
+     *     constant: list<string>, propertyTypes: array<string, string|null>, returns: array<string, string|null>,
+     *     scopes: list<string>, relations: array<string, string>}>
      */
     private static function typeIndex(array $files): array
     {
@@ -745,7 +755,7 @@ final readonly class RenameMembersStep implements RefactorStep
             $receiverOf = static fn (Node\Expr $receiver): string => self::scopeReceiverIn($receiver, $index, $family) ?? $plainReceiverOf($receiver);
         }
 
-        if ($callOld === $old || $callNew === $new) {
+        if (! $isScope || $callOld === $old || $callNew === $new) {
             $callOld = '';
             $callNew = '';
         }
@@ -902,11 +912,12 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The type a member of the class or one of its ancestors declares: a property's or a method's return type.
+     * The type a member of the class or one of its ancestors declares: a property's or a method's return type, or the
+     * related class of a relation.
      *
      * @param  string|null  $class
      * @param  Node  $name
-     * @param  'propertyTypes'|'returns'|'classStrings'  $type
+     * @param  'propertyTypes'|'returns'|'classStrings'|'relations'  $type
      * @param  array  $index
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
@@ -1334,7 +1345,11 @@ final readonly class RenameMembersStep implements RefactorStep
                 default => null,
             };
 
-            if ($node instanceof Node\Expr\New_ && $inFamily($node->class)) {
+            $isConstruction = ($node instanceof Node\Expr\New_ && $inFamily($node->class))
+                || ($node instanceof Node\Attribute && $inFamily($node->name))
+                || ($node instanceof Node\Expr\StaticCall && self::isConstructorCall($node) && $inFamily($node->class));
+
+            if ($isConstruction) {
                 array_push($sites, ...self::namedArgumentSites($node, $old, $new));
             }
         } else {
@@ -1392,7 +1407,8 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The scopes a type declares, by the name they are called by: a method marked #[Scope], or one named scopeOpen.
+     * The scopes a type declares, by the name they are called by: a method marked #[Scope], or one named scopeOpen that
+     * takes the query first.
      *
      * @return list<string>
      */
@@ -1401,15 +1417,32 @@ final readonly class RenameMembersStep implements RefactorStep
         $scopes = [];
 
         foreach ($type->getMethods() as $method) {
-            $name = $method->name->toString();
-            $callName = self::scopeCallName($name);
-
-            if ($callName !== $name || ScopeMethodReader::isMarkedScope($method)) {
-                $scopes[] = $callName;
+            if (self::isNamedScope($method) || ScopeMethodReader::isMarkedScope($method)) {
+                $scopes[] = self::scopeCallName($method->name->toString());
             }
         }
 
         return $scopes;
+    }
+
+    /**
+     * Whether the method is a scope Eloquent finds by its name: scopeOpen, whose first parameter is the query, typed as
+     * a builder or named $query.
+     */
+    private static function isNamedScope(Node\Stmt\ClassMethod $method): bool
+    {
+        $name = $method->name->toString();
+        $first = $method->params[0] ?? null;
+
+        if (self::scopeCallName($name) === $name || $first === null) {
+            return false;
+        }
+
+        if ($first->type instanceof Node\Name) {
+            return self::isQueryType(self::fullName($first->type));
+        }
+
+        return $first->type === null && self::isVariableNamed($first->var, 'query');
     }
 
     /**
@@ -1663,14 +1696,22 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The named arguments of a constructor call that pass the old property name.
+     * Whether the static call calls a constructor, such as parent::__construct(...).
+     */
+    private static function isConstructorCall(Node\Expr\StaticCall $call): bool
+    {
+        return $call->name instanceof Node\Identifier && $call->name->toLowerString() === '__construct';
+    }
+
+    /**
+     * The named arguments of a new, an attribute or a constructor call that pass the old name.
      *
-     * @param  Node\Expr\New_  $node
+     * @param  Node\Expr\New_|Node\Attribute|Node\Expr\StaticCall  $node
      * @param  string  $old
      * @param  string  $new
      * @return list<array{int, int, string}>
      */
-    private static function namedArgumentSites(Node\Expr\New_ $node, string $old, string $new): array
+    private static function namedArgumentSites(Node\Expr\New_|Node\Attribute|Node\Expr\StaticCall $node, string $old, string $new): array
     {
         $sites = [];
 
@@ -1873,51 +1914,204 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The named arguments that pass the function's parameter by its old name, at every call that names the function: a
-     * call of a method by its name, a call of the function, or a new of the class for its constructor.
+     * The functions, methods and closures of the files that take a parameter of the name, which is no promoted property.
      *
-     * @param  array  $nodesByFile
-     * @param  Node\FunctionLike  $function
-     * @param  string  $old
-     * @param  string  $new
-     * @return array<string, list<array{int, int, string}>>
+     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @param  string  $name
+     * @return list<Node\FunctionLike>
      */
-    private static function namedArgumentEdits(array $nodesByFile, Node\FunctionLike $function, string $old, string $new): array
+    private static function functionsTaking(array $files, string $name): array
     {
-        $isConstructor = $function instanceof Node\Stmt\ClassMethod && $function->name->toLowerString() === '__construct';
-        $functionName = $function instanceof Node\Stmt\ClassMethod || $function instanceof Node\Stmt\Function_ ? $function->name->toString() : null;
+        $functions = [];
+        $finder = new NodeFinder();
 
-        $classOf = static fn (Node\Expr\New_ $node): string|null => match (true) {
-            ! $node->class instanceof Node\Name => null,
-            in_array($node->class->toLowerString(), ['self', 'static'], true) => self::enclosingClass($node),
-            default => self::fullName($node->class),
-        };
-
-        $callsFunction = static fn (Node $node): bool => match (true) {
-            $functionName === null => false,
-            $isConstructor => $node instanceof Node\Expr\New_ && $classOf($node) === self::declaringType($function),
-            $node instanceof Node\Expr\MethodCall, $node instanceof Node\Expr\NullsafeMethodCall, $node instanceof Node\Expr\StaticCall => $node->name instanceof Node\Identifier && $node->name->toString() === $functionName,
-            $node instanceof Node\Expr\FuncCall => $node->name instanceof Node\Name && $node->name->getLast() === $functionName,
-            default => false,
-        };
-
-        $edits = [];
-
-        foreach ($nodesByFile as $path => $nodes) {
-            foreach (array_filter($nodes, $callsFunction) as $call) {
-                foreach ($call->args as $argument) {
-                    if ($argument instanceof Node\Arg && $argument->name?->toString() === $old) {
-                        $edits[$path][] = [
-                            $argument->name->getStartFilePos(),
-                            $argument->name->getEndFilePos(),
-                            $new,
-                        ];
+        foreach ($files as $file) {
+            foreach ($finder->findInstanceOf($file['statements'], Node\FunctionLike::class) as $function) {
+                foreach ($function->getParams() as $parameter) {
+                    if (self::isVariableNamed($parameter->var, $name) && $parameter->flags === 0) {
+                        $functions[] = $function;
                     }
                 }
             }
         }
 
-        return $edits;
+        return $functions;
+    }
+
+    /**
+     * The named arguments that pass a parameter of the functions by its old name, at every call tied to one of them,
+     * and each call by a method's name whose receiver the code does not tie to a class, left to check.
+     *
+     * @param  array<string, list<Node>>  $nodesByFile  the nodes carrying the old name, by file
+     * @param  list<Node>  $functions
+     * @param  string  $old
+     * @param  string  $new
+     * @param  array  $index
+     * @return array{edits: array<string, list<array{int, int, string}>>, unresolved: list<string>}
+     */
+    private static function namedArgumentEdits(array $nodesByFile, array $functions, string $old, string $new, array $index): array
+    {
+        $edits = [];
+        $unresolved = [];
+
+        foreach ($nodesByFile as $path => $nodes) {
+            foreach ($nodes as $node) {
+                $argument = self::namedArgumentOf($node, $old);
+                $ties = $argument === null ? [] : array_map(self::callTie($node, ?, $index), $functions);
+
+                if ($argument !== null && in_array(self::IN_FAMILY, $ties, true)) {
+                    $edits[$path][] = [
+                        $argument->name->getStartFilePos(),
+                        $argument->name->getEndFilePos(),
+                        $new,
+                    ];
+                } elseif (in_array(self::UNKNOWN, $ties, true)) {
+                    $unresolved[] = $path.':'.$node->getStartLine();
+                }
+            }
+        }
+
+        return [
+            'edits' => $edits,
+            'unresolved' => array_values(array_unique($unresolved)),
+        ];
+    }
+
+    /**
+     * The argument of a call or an attribute that passes a value by the name; null for any other node.
+     *
+     * @phpstan-return (Node\Arg&object{name: Node\Identifier})|null
+     */
+    private static function namedArgumentOf(Node $node, string $name): Node\Arg|null
+    {
+        $isCall = ($node instanceof Node\Expr\CallLike && ! $node->isPartialFunctionApplication()) || $node instanceof Node\Attribute;
+
+        foreach ($isCall ? $node->args : [] as $argument) {
+            if ($argument instanceof Node\Arg && $argument->name?->toString() === $name) {
+                return $argument;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Where a call or an attribute lies for the function: in its family when it reaches it, unknown when it calls a
+     * method of its name on a receiver the code does not tie to a class, elsewhere otherwise.
+     *
+     * @param  Node  $call
+     * @param  Node  $function
+     * @param  array  $index
+     * @return string
+     */
+    private static function callTie(Node $call, Node $function, array $index): string
+    {
+        $isConstructor = $function instanceof Node\Stmt\ClassMethod && $function->name->toLowerString() === '__construct';
+
+        return match (true) {
+            $function instanceof Node\Stmt\Function_ => self::functionTie($call, $function->name->toString()),
+            $isConstructor => self::constructorTie($call, self::declaringType($function), $index),
+            $function instanceof Node\Stmt\ClassMethod => self::methodTie($call, $function, $index),
+            default => self::ELSEWHERE,
+        };
+    }
+
+    /**
+     * Where a call lies for a function of the name: in its family when it calls the function.
+     */
+    private static function functionTie(Node $call, string $name): string
+    {
+        $isCall = $call instanceof Node\Expr\FuncCall && $call->name instanceof Node\Name && $call->name->getLast() === $name;
+
+        return $isCall ? self::IN_FAMILY : self::ELSEWHERE;
+    }
+
+    /**
+     * Where a new, an attribute or parent::__construct lies for the constructor of the class: in its family when it
+     * builds the class or a class below it that keeps the constructor, unknown for a new of a class the code holds in
+     * a value.
+     *
+     * @param  Node  $call
+     * @param  string  $class
+     * @param  array  $index
+     * @return string
+     */
+    private static function constructorTie(Node $call, string $class, array $index): string
+    {
+        $builders = array_fill_keys(self::constructorKeepersOf($index, $class), true);
+        $enclosing = self::enclosingClass($call);
+        $parent = $enclosing === null ? null : ($index[$enclosing]['parent'] ?? null);
+
+        $built = match (true) {
+            $call instanceof Node\Expr\New_ && $call->class instanceof Node\Name => self::staticClass($call->class),
+            $call instanceof Node\Expr\New_ && $call->class instanceof Node\Expr => self::UNKNOWN,
+            $call instanceof Node\Attribute => self::fullName($call->name),
+            $call instanceof Node\Expr\StaticCall && self::isConstructorCall($call) && $call->class instanceof Node\Name
+                && $call->class->toLowerString() === 'parent' => $parent,
+            default => null,
+        };
+
+        return match (true) {
+            $built === self::UNKNOWN => self::UNKNOWN,
+            isset($builders[$built ?? '']) => self::IN_FAMILY,
+            default => self::ELSEWHERE,
+        };
+    }
+
+    /**
+     * The class and each class below it that declares no constructor of its own, so a new of it reaches the class's.
+     *
+     * @param  array<string, array{parent: string|null, method: list<string>}>  $index
+     * @param  string  $class
+     * @return list<string>
+     */
+    private static function constructorKeepersOf(array $index, string $class): array
+    {
+        $keepers = [$class];
+
+        for ($at = 0; $at < count($keepers); $at++) {
+            foreach ($index as $other => $entry) {
+                $keepsConstructor = ! in_array('__construct', $entry['method'], true);
+
+                if ($entry['parent'] === $keepers[$at] && $keepsConstructor && ! in_array($other, $keepers, true)) {
+                    $keepers[] = $other;
+                }
+            }
+        }
+
+        return $keepers;
+    }
+
+    /**
+     * Where a call lies for a method: in its family when it calls the method by its name on a receiver of the method's
+     * family, or a static method on a class that reaches it; unknown when the receiver is not tied to a class.
+     *
+     * @param  Node  $call
+     * @param  Node\Stmt\ClassMethod  $method
+     * @param  array  $index
+     * @return string
+     */
+    private static function methodTie(Node $call, Node\Stmt\ClassMethod $method, array $index): string
+    {
+        $name = $method->name->toString();
+
+        $isNamed = ($call instanceof Node\Expr\MethodCall || $call instanceof Node\Expr\NullsafeMethodCall || $call instanceof Node\Expr\StaticCall)
+            && $call->name instanceof Node\Identifier
+            && $call->name->toString() === $name;
+
+        if (! $isNamed) {
+            return self::ELSEWHERE;
+        }
+
+        $class = self::declaringType($method);
+        $members = $method->isStatic() ? self::descendantsOf($index, $class) : self::familyOf($index, $class, 'method', $name);
+        $family = array_fill_keys($members, true);
+
+        return match (true) {
+            $call instanceof Node\Expr\StaticCall && $call->class instanceof Node\Expr => self::UNKNOWN,
+            $call instanceof Node\Expr\StaticCall => self::doesStaticCallReach($call, $family) ? self::IN_FAMILY : self::ELSEWHERE,
+            default => self::receiverIn(self::receiverType($call->var, $index), $family),
+        };
     }
 
     /**
@@ -1951,7 +2145,9 @@ final readonly class RenameMembersStep implements RefactorStep
     {
         $name = in_array('name', $node->getSubNodeNames(), true) ? $node->name : null;
 
-        $argumentNames = $node instanceof Node\Expr\CallLike && ! $node->isFirstClassCallable() ? array_filter(array_map(
+        $isCall = ($node instanceof Node\Expr\CallLike && ! $node->isPartialFunctionApplication()) || $node instanceof Node\Attribute;
+
+        $argumentNames = $isCall ? array_filter(array_map(
             static fn ($argument) => $argument instanceof Node\Arg ? $argument->name?->toString() : null,
             $node->args,
         )) : [];

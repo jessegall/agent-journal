@@ -88,7 +88,7 @@ final class TrailingNullRemover extends RefactorTool
      */
     private static function endsWithNull(CallLike $call): bool
     {
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return false;
         }
 
@@ -225,7 +225,7 @@ final class TrailingNullRemover extends RefactorTool
      */
     private static function targetOf(CallLike $call): array|null
     {
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return null;
         }
 

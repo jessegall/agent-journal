@@ -522,7 +522,7 @@ final readonly class DataFeatureScan implements FileScan
      */
     private static function argumentsOf(CallLike $call): array
     {
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return [];
         }
 

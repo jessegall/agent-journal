@@ -117,7 +117,7 @@ final readonly class CommandTestRequestScan extends CodeValidator
      */
     private static function sendsRequest(Expr\MethodCall $call): bool
     {
-        if (! $call->name instanceof Identifier || $call->isFirstClassCallable() || $call->getArgs() === []) {
+        if (! $call->name instanceof Identifier || $call->isPartialFunctionApplication() || $call->getArgs() === []) {
             return false;
         }
 

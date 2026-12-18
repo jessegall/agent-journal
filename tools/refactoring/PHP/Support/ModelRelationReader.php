@@ -84,7 +84,7 @@ final class ModelRelationReader
      */
     private static function classArgumentOf(MethodCall $call): string|null
     {
-        $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
+        $first = $call->isPartialFunctionApplication() ? null : ($call->getArgs()[0] ?? null);
         $value = $first instanceof Arg ? $first->value : null;
         $isClass = $value instanceof ClassConstFetch && $value->class instanceof Name;
 

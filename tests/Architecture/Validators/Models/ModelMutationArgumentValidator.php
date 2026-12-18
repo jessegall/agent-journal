@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Data\JournalData;
-use App\Engine\Data\JournalDto;
-use App\Engine\Data\JournalResource;
-use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpParser\Node;
@@ -23,8 +17,8 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Architecture\Support\IdParameterReader;
+use Tests\Architecture\Support\LooseValueReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -172,7 +166,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
 
             if (isset($ids[$name])) {
                 $facts[] = self::fact('id', $name, "{$location}\t{$prefix} takes {$ids[$name]}");
-            } elseif (self::isLooseValue($parameter) && self::takesData($method)) {
+            } elseif (LooseValueReader::isLooseValue($parameter) && self::takesData($method)) {
                 $facts[] = self::fact('order', $name, "{$location}\t{$prefix} takes the loose value {$name} beside its Data");
             }
         }
@@ -192,39 +186,6 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
         }
 
         return false;
-    }
-
-    /**
-     * Whether the parameter is a loose value: no record, no list of them, no Option and no Data or Dto.
-     */
-    private static function isLooseValue(Param $parameter): bool
-    {
-        $type = $parameter->type;
-
-        if ($type instanceof Identifier) {
-            return ! in_array($type->toLowerString(), ['array', 'iterable'], true);
-        }
-
-        if (! $type instanceof Name) {
-            return false;
-        }
-
-        $class = DomainDependencyReader::fullNameOf($type);
-
-        if (! ParsedFile::isLoadable($class)) {
-            return false;
-        }
-
-        $isRecord = ParsedFile::matchesType($class, Model::class)
-            || ParsedFile::matchesType($class, Actor::class)
-            || ParsedFile::matchesType($class, RecordReference::class)
-            || ParsedFile::matchesType($class, JournalResource::class);
-
-        $isWrapper = ParsedFile::matchesType($class, Option::class)
-            || ParsedFile::matchesType($class, JournalData::class)
-            || ParsedFile::matchesType($class, JournalDto::class);
-
-        return ! $isRecord && ! $isWrapper;
     }
 
     /**

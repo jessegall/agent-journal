@@ -184,7 +184,7 @@ final readonly class NoneArgumentValidator extends CodeValidator
      */
     public static function trailingNonesOf(New_|StaticCall|MethodCall $call): array
     {
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return [];
         }
 

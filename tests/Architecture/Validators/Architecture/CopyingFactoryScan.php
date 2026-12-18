@@ -105,7 +105,7 @@ final readonly class CopyingFactoryScan extends CodeValidator
         }
 
         $isFrom = $built instanceof StaticCall && self::isSelf($built->class) && $built->name instanceof Identifier
-            && $built->name->toString() === 'from' && ! $built->isFirstClassCallable();
+            && $built->name->toString() === 'from' && ! $built->isPartialFunctionApplication();
 
         $array = $isFrom && count($built->getArgs()) === 1 ? $built->getArgs()[0]->value : null;
 

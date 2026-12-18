@@ -288,7 +288,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
      */
     private static function isCallBesideQuery(Node $node): bool
     {
-        $isCall = ($node instanceof MethodCall || $node instanceof StaticCall) && ! $node->isFirstClassCallable();
+        $isCall = ($node instanceof MethodCall || $node instanceof StaticCall) && ! $node->isPartialFunctionApplication();
         $isQueryStep = $node instanceof MethodCall && NodeIndex::findFirst($node->var, self::startsModelQuery(...)) !== null;
 
         return $isCall && ! $isQueryStep;
@@ -410,7 +410,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     private static function checkedPartsOf(Node $node): array
     {
         if ($node instanceof MethodCall || $node instanceof StaticCall) {
-            return $node->isFirstClassCallable() ? [] : array_values($node->getArgs());
+            return $node->isPartialFunctionApplication() ? [] : array_values($node->getArgs());
         }
 
         return $node instanceof If_ || $node instanceof ElseIf_ || $node instanceof Ternary ? [$node->cond] : [];

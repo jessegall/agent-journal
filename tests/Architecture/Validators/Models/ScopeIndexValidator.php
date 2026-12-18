@@ -654,7 +654,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     private static function columnOf(MethodCall $call, array $qualified): string|null
     {
         // A first-class callable, such as ->where(...), names no column.
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return null;
         }
 

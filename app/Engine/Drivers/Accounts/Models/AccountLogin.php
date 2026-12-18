@@ -16,6 +16,7 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -52,9 +53,9 @@ final class AccountLogin extends RootModel
 
     protected $attributes = [
         'status' => AccountLoginStatus::Starting,
-        'challenge_url' => null,
-        'challenge_code' => null,
-        'failure' => null,
+        'challenge_url' => None::class,
+        'challenge_code' => None::class,
+        'failure' => None::class,
     ];
 
     /**
@@ -130,9 +131,9 @@ final class AccountLogin extends RootModel
     public function fail(FailAccountLoginData $data): void
     {
         $this->assertLive();
+        $this->fillFromData($data);
 
         $this->status = AccountLoginStatus::Failed;
-        $this->failure = $data->failure;
 
         $this->save();
 

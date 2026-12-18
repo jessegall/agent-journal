@@ -8,14 +8,11 @@ use App\Http\Layouts\GalleryPageLayout;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Override;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassConst;
-use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Support\PageComponentReader;
 use Tests\Fixtures\PageLayoutBase\Pages\BarePage;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -179,7 +176,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
         $facts = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            $component = self::componentOf($class);
+            $component = PageComponentReader::componentOf($class);
 
             if ($class->namespacedName !== null && $component !== null) {
                 $facts[] = [
@@ -230,29 +227,6 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
     private function coreFolders(): array
     {
         return $this->coreSources ?? [$this->rootFolder().'/app'];
-    }
-
-    /**
-     * The component a page object renders: its COMPONENT constant or what its component() returns as a literal.
-     */
-    private static function componentOf(Class_ $class): string|null
-    {
-        foreach (NodeIndex::findInstanceOf($class->stmts, ClassConst::class) as $declaration) {
-            foreach ($declaration->consts as $const) {
-                if ($const->name->toString() === 'COMPONENT' && $const->value instanceof String_) {
-                    return $const->value->value;
-                }
-            }
-        }
-
-        $method = $class->getMethod('component');
-        $first = $method instanceof ClassMethod ? ($method->stmts[0] ?? null) : null;
-
-        if ($first instanceof Return_ && $first->expr instanceof String_) {
-            return $first->expr->value;
-        }
-
-        return null;
     }
 
     /**

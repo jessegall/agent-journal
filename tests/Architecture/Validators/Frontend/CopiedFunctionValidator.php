@@ -8,6 +8,7 @@ use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\BracketReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -255,34 +256,11 @@ final readonly class CopiedFunctionValidator extends CodeValidator
             return '';
         }
 
-        $position = $this->closingOf($code, $open);
+        $position = BracketReader::closingOf($code, $open);
         $start = $this->bodyStartAfter($code, $position + 1);
-        $end = $this->closingOf($code, $start);
+        $end = BracketReader::closingOf($code, $start);
 
         return substr($code, $start + 1, $end - $start - 1);
-    }
-
-    /**
-     * The offset of the bracket that closes the one at the offset.
-     */
-    private function closingOf(string $code, int $offset): int
-    {
-        $depth = 0;
-        $length = strlen($code);
-
-        for ($position = $offset; $position < $length; $position++) {
-            $depth += match ($code[$position]) {
-                '(', '{', '[' => 1,
-                ')', '}', ']' => -1,
-                default => 0,
-            };
-
-            if ($depth === 0) {
-                return $position;
-            }
-        }
-
-        return $length;
     }
 
     /**
@@ -301,7 +279,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
             }
 
             if ($character === '{' || $character === '(' || $character === '[') {
-                $position = $this->closingOf($code, $position);
+                $position = BracketReader::closingOf($code, $position);
                 $character = '}';
             }
 

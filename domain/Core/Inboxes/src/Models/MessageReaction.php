@@ -71,9 +71,9 @@ final class MessageReaction extends ChildModel
 
         $given->setActor($actor);
 
-        $given->fillFromData($data);
-
         $given->setMessage($message);
+
+        $given->fillFromData($data);
 
         $given->save();
 

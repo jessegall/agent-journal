@@ -85,7 +85,7 @@ final readonly class InlineArgumentScan extends CodeValidator
         $exceptionFactories = self::exceptionFactoryCallsIn($statements);
 
         foreach (NodeIndex::findInstanceOf($statements, CallLike::class) as $call) {
-            if ($call->isFirstClassCallable() || isset($exceptionFactories[spl_object_id($call)])) {
+            if ($call->isPartialFunctionApplication() || isset($exceptionFactories[spl_object_id($call)])) {
                 continue;
             }
 
@@ -181,7 +181,7 @@ final readonly class InlineArgumentScan extends CodeValidator
             return self::isConstant($value->expr);
         }
 
-        if (! $value instanceof CallLike || $value->isFirstClassCallable()
+        if (! $value instanceof CallLike || $value->isPartialFunctionApplication()
             || ! array_all($value->getArgs(), fn (Node\Arg $argument) => self::isConstant($argument->value))) {
             return false;
         }
@@ -201,7 +201,7 @@ final readonly class InlineArgumentScan extends CodeValidator
      */
     public static function isPlainCall(Node $value): bool
     {
-        if (! $value instanceof CallLike || $value->isFirstClassCallable()) {
+        if (! $value instanceof CallLike || $value->isPartialFunctionApplication()) {
             return false;
         }
 
@@ -298,7 +298,7 @@ final readonly class InlineArgumentScan extends CodeValidator
             return false;
         }
 
-        if ($value instanceof CallLike && ! $value->isFirstClassCallable() && $value->getArgs() !== []) {
+        if ($value instanceof CallLike && ! $value->isPartialFunctionApplication() && $value->getArgs() !== []) {
             return true;
         }
 
@@ -334,7 +334,7 @@ final readonly class InlineArgumentScan extends CodeValidator
      */
     private static function buildsString(FuncCall|MethodCall|NullsafeMethodCall|StaticCall $call): bool
     {
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return false;
         }
 

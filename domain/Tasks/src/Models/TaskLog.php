@@ -70,9 +70,9 @@ final class TaskLog extends ChildModel
 
         $log->setActor($actor);
 
-        $log->fillFromData($data);
-
         $log->setTask($task);
+
+        $log->fillFromData($data);
 
         $log->save();
 

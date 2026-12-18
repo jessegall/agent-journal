@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\Concerns\ResetsAttributes;
+use App\Engine\Domains\Contracts\Resettable;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -50,10 +52,11 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('project_links')]
-final class ProjectLink extends ChildModel
+final class ProjectLink extends ChildModel implements Resettable
 {
     use HoldsOneTimeCode;
     use ProjectLinkRelationApi;
+    use ResetsAttributes;
 
     /**
      * The code minutes.
@@ -69,7 +72,12 @@ final class ProjectLink extends ChildModel
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'folder' => Option::NONE,
+        'key_digest' => Option::NONE,
+        'key_issued_at' => Option::NONE,
         'keeps_files' => false,
+        'machine' => Option::NONE,
+        'remote' => Option::NONE,
         'starts_chat' => false,
         'status' => ProjectLinkStatus::Waiting,
     ];
@@ -104,6 +112,7 @@ final class ProjectLink extends ChildModel
         $link = new self();
 
         $link->setProject($project);
+
         $link->code_expires_at = now();
 
         $link->save();
@@ -169,14 +178,7 @@ final class ProjectLink extends ChildModel
      */
     public function unlinkFolder(Project $project): void
     {
-        $this->status = ProjectLinkStatus::Waiting;
-        $this->folder->clear();
-        $this->remote->clear();
-        $this->machine->clear();
-        $this->key_digest->clear();
-        $this->key_issued_at->clear();
-        $this->keeps_files = false;
-
+        $this->reset();
         $this->save();
 
         $this->raise(new ProjectLinkUpdated($project->id, $project->number));

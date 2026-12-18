@@ -220,15 +220,16 @@ final class ProgramImage extends RootModel
      * let go, retired or stamped as removed. A change by another owner, after the reservation ran out or under an older
      * generation is refused.
      *
-     * @param  Option<self>  $current  the image of the change's tag, when the inventory holds one
-     * @param  Option<self>  $winner  the image published for the change's key, when there is one
      * @param  ImageChange  $change
      * @return self
      *
      * @throws ProgramImageRefused
      */
-    public static function record(Option $current, Option $winner, ImageChange $change): self
+    public static function record(ImageChange $change): self
     {
+        $current = self::query()->withTag($change->tag)->lockForUpdate()->option();
+        $winner = self::query()->winnerFor($change)->lockForUpdate()->option();
+
         return match ($change->operation) {
             ImageOperation::Reserve => self::reserve($current, $change),
             ImageOperation::Publish => self::existing($current, $change)->publish($winner, $change),

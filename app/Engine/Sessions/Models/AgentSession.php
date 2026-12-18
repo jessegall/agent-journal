@@ -79,12 +79,12 @@ final class AgentSession extends RootModel
      * one up from the one it replaces.
      *
      * @param  Actor  $actor
-     * @param  Option<self>  $existing  the session the actor had on the driver, locked
      * @param  RecordAgentSession  $data
      * @return self
      */
-    public static function record(Actor $actor, Option $existing, RecordAgentSession $data): self
+    public static function record(Actor $actor, RecordAgentSession $data): self
     {
+        $existing = self::query()->forActor($actor)->onDriver($data->driver)->lockForUpdate()->option();
         $session = $existing->getOrCall(static fn (): self => new self());
         $version = $existing->map(static fn (self $kept): int => $kept->version + 1)->getOrElse(1);
 

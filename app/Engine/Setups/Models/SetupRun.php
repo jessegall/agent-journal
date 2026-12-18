@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Dto\CreateSetupRun;
@@ -58,7 +59,7 @@ final class SetupRun extends RootModel
     protected $attributes = [
         'stage' => 1,
         'status' => SetupRunStatus::InProgress,
-        'completed_at' => null,
+        'completed_at' => None::class,
     ];
 
     /**

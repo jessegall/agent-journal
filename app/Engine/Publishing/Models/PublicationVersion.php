@@ -64,9 +64,10 @@ final class PublicationVersion extends ChildModel
     {
         $version = new self();
 
+        $version->setAgentPublication($publication);
+
         $version->fillFromData($data);
 
-        $version->setAgentPublication($publication);
         $version->digest = $data->digest();
 
         $version->save();

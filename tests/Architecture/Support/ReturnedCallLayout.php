@@ -100,7 +100,7 @@ final class ReturnedCallLayout
         $call = $isYield ? $value->value : $value;
         $isHandedBack = $isYield || $node instanceof Return_;
 
-        if (! $isHandedBack || ! $call instanceof CallLike || $call->isFirstClassCallable()) {
+        if (! $isHandedBack || ! $call instanceof CallLike || $call->isPartialFunctionApplication()) {
             return null;
         }
 
@@ -142,7 +142,7 @@ final class ReturnedCallLayout
      */
     private static function takesManyArguments(Node $statement): bool
     {
-        $takesMany = static fn (Node $node): bool => $node instanceof CallLike && ! $node->isFirstClassCallable()
+        $takesMany = static fn (Node $node): bool => $node instanceof CallLike && ! $node->isPartialFunctionApplication()
             && count($node->getArgs()) > self::ARGUMENT_LIMIT;
 
         return NodeIndex::find([$statement], $takesMany) !== [];
@@ -235,7 +235,7 @@ final class ReturnedCallLayout
             $call,
             ...$passed,
         ] as $candidate) {
-            if (! $candidate instanceof CallLike || $candidate->isFirstClassCallable()) {
+            if (! $candidate instanceof CallLike || $candidate->isPartialFunctionApplication()) {
                 continue;
             }
 

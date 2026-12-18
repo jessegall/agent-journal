@@ -338,7 +338,7 @@ final readonly class LinkSetterValidator extends CodeValidator
 
         $map = $isEmptyFallback ? $value->var : null;
         $reader = $map instanceof MethodCall && self::isNamed($map, 'map') ? ($map->getArgs()[0]->value ?? null) : null;
-        $isMethodReference = $reader instanceof CallLike && $reader->isFirstClassCallable();
+        $isMethodReference = $reader instanceof CallLike && $reader->isPartialFunctionApplication();
 
         return $isMethodReference ? $map : null;
     }

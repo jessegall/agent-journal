@@ -222,7 +222,7 @@ final class HandedReadReader
      */
     private static function isCall(Node $node): bool
     {
-        return ($node instanceof MethodCall || $node instanceof StaticCall) && ! $node->isFirstClassCallable();
+        return ($node instanceof MethodCall || $node instanceof StaticCall) && ! $node->isPartialFunctionApplication();
     }
 
     /**

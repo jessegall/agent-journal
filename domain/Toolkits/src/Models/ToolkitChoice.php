@@ -76,6 +76,7 @@ final class ToolkitChoice extends ChildModel
         $choice->setActor($actor);
 
         $choice->setToolkitSelection($selection);
+
         $choice->number = $selection->version;
 
         $choice->manifest = $review->manifest;

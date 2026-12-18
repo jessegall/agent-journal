@@ -97,7 +97,7 @@ final readonly class NestedCallScan extends CodeValidator
             return $faults;
         }
 
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return $faults;
         }
 

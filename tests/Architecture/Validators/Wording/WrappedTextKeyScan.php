@@ -47,7 +47,7 @@ final readonly class WrappedTextKeyScan extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
             $isRender = $call->name instanceof Node\Identifier && $call->name->toString() === 'render'
-                && ! $call->isFirstClassCallable();
+                && ! $call->isPartialFunctionApplication();
 
             $text = $isRender ? $call->getArgs()[0]->value ?? null : null;
 

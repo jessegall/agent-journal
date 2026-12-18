@@ -63,9 +63,8 @@ final class Phase extends ChildModel
     {
         $phase = new self();
 
-        $phase->fillFromData($data);
-
         $phase->setPlan($plan);
+        $phase->fillFromData($data);
 
         $phase->save();
 

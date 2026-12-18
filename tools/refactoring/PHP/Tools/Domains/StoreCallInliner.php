@@ -33,6 +33,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\ClassNameText;
+use Tools\Refactoring\PHP\Support\ClassNameWriter;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -200,7 +201,7 @@ final class StoreCallInliner extends RefactorTool
      */
     private static function rewritten(TreeFile $file, Node $body, array $arguments, string|null $storeBus, string $busProperty): Expr
     {
-        $nameFor = self::nameFor($file, ?);
+        $nameFor = ClassNameWriter::nameFor($file, ?);
 
         $visitor = new class($arguments, $storeBus, $busProperty, $nameFor) extends NodeVisitorAbstract
         {
@@ -641,29 +642,6 @@ final class StoreCallInliner extends RefactorTool
         }
 
         return $name->toString();
-    }
-
-    /**
-     * The name the file writes for the class: short when the file imports it, is in its namespace, or can import it.
-     */
-    private static function nameFor(TreeFile $file, string $class): Name
-    {
-        $short = ClassNameText::shortName($class);
-        $namespace = $file->namespaceNode()?->name?->toString() ?? '';
-        $imported = $file->imports()[strtolower($short)] ?? null;
-        $name = new Name($short);
-
-        if ($namespace !== ClassNameText::namespaceOf($class) && $imported === null) {
-            $file->import($class);
-        }
-
-        if ($imported !== null && $imported !== $class) {
-            $name = new FullyQualified($class);
-        }
-
-        $name->setAttribute('resolvedName', new FullyQualified($class));
-
-        return $name;
     }
 
     // ----------[ Tests ]----------

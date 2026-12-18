@@ -121,18 +121,17 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * A new skill with the next skill number and the folder name of its name; refused when another skill has that folder
      * name.
      *
      * @param  Actor  $actor
-     * @param  Option<self>  $sameFolder
      * @param  CreateSkillData  $data
      * @return self
      */
-    public static function create(Actor $actor, Option $sameFolder, CreateSkillData $data): self
+    public static function create(Actor $actor, CreateSkillData $data): self
     {
+        $sameFolder = self::query()->withFolderOf($data->name)->option();
         $skill = new self();
 
         $skill->assertFolderFree($data->name, $sameFolder);
@@ -158,12 +157,13 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      * Changes the skill by the given values, its folder name with its name, and raises its update event; refused when
      * another skill has the new folder name.
      *
-     * @param  Option<self>  $sameFolder
      * @param  UpdateSkillData  $data
      * @return void
      */
-    public function updateWith(Option $sameFolder, UpdateSkillData $data): void
+    public function updateWith(UpdateSkillData $data): void
     {
+        $sameFolder = self::query()->withFolderOf($data->nameOr($this->name))->option();
+
         $this->assertFolderFree($data->nameOr($this->name), $sameFolder);
 
         $this->fillFromData($data);
@@ -287,7 +287,6 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      * Refuses a name whose folder name another skill has, naming both skills.
      *
      * @param  string  $name
-     * @param  Option<self>  $sameFolder
      * @return void
      */
     private function assertFolderFree(string $name, Option $sameFolder = new None()): void

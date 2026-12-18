@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Data;
 
 use Override;
-use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
@@ -19,6 +18,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Data\HandBuiltValueValidator;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\NodeReplacer;
 use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
@@ -85,7 +85,7 @@ final class ValueFromWriter extends RefactorTool
                     continue;
                 }
 
-                self::replace($new, new StaticCall(clone $new->class, 'from', [new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT]))]));
+                NodeReplacer::replace($new, new StaticCall(clone $new->class, 'from', [new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT]))]));
 
                 $file->markChanged();
             }
@@ -118,30 +118,6 @@ final class ValueFromWriter extends RefactorTool
         }
 
         return $items;
-    }
-
-    /**
-     * Puts the new node where the old one stood in its parent.
-     */
-    private static function replace(Node $old, Node $new): void
-    {
-        $parent = $old->getAttribute('parent');
-
-        foreach ($parent->getSubNodeNames() as $property) {
-            if ($old === $parent->$property) {
-                $parent->$property = $new;
-            }
-
-            if (is_array($parent->$property)) {
-                foreach ($parent->$property as $key => $child) {
-                    if ($child === $old) {
-                        $parent->$property[$key] = $new;
-                    }
-                }
-            }
-        }
-
-        $new->setAttribute('parent', $parent);
     }
 
     // ----------[ Tests ]----------

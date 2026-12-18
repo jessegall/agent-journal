@@ -443,14 +443,30 @@ final class ModelSectionReader
     }
 
     /**
+     * Whether the method fills in a parent's method, whose shape the parent sets.
+     */
+    private static function isOverride(ClassMethod $method): bool
+    {
+        foreach ($method->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === 'Override') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Why a method does not belong in the section it sits in: a predicate answers yes or no, a getter gives a value.
      */
     private static function lookFaultOf(ClassMethod $method, string $section): string|null
     {
         $name = $method->name->toString();
-        $isRecordReply = $method->isPublic() && ! $method->isStatic();
+        $isRecordReply = $method->isPublic();
 
-        if (self::isAccessor($method)) {
+        if (self::isAccessor($method) || self::isOverride($method)) {
             return null;
         }
 

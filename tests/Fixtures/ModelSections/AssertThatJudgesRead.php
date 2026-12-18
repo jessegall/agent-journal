@@ -34,6 +34,16 @@ final class AssertThatJudgesRead extends Model
         $this->assertOpen();
     }
 
+    // ----------[ Getters ]----------
+
+    public static function ofId(string $id): self
+    {
+        $record = self::query()->whereKey($id)->first();
+        self::assertFound($record);
+
+        return $record;
+    }
+
     // ----------[ Asserts ]----------
 
     private function assertOpen(): void
@@ -55,15 +65,5 @@ final class AssertThatJudgesRead extends Model
         if ($record === null) {
             throw new RuntimeException('Missing.');
         }
-    }
-
-    // ----------[ Queries ]----------
-
-    public static function ofId(string $id): self
-    {
-        $record = self::query()->whereKey($id)->first();
-        self::assertFound($record);
-
-        return $record;
     }
 }

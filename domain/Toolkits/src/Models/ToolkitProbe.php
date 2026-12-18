@@ -92,6 +92,7 @@ final class ToolkitProbe extends ChildModel
         $record = new self();
 
         $record->setToolkitBuild($build);
+
         $record->attempt_number = $attempt->number;
         $record->probe_key = $probe->key;
         $record->essential = $probe->isEssential;

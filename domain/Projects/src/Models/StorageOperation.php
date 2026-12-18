@@ -96,9 +96,10 @@ final class StorageOperation extends ChildModel
     {
         $operation = new self();
 
+        $operation->setProject($project);
+
         $operation->fillFromData($data);
 
-        $operation->setProject($project);
         $operation->storage_id = $storage->id;
         $operation->generation = $storage->generation;
 

@@ -67,6 +67,7 @@ final class ToolkitRevision extends ChildModel
         $revision = new self();
 
         $revision->setToolkitEntry($entry);
+
         $revision->number = $entry->version;
         $revision->name = $entry->name;
         $revision->definition = $entry->definition;

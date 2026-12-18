@@ -104,7 +104,7 @@ final readonly class RawSqlScan extends CodeValidator
 
         $isCall = $node instanceof Expr\MethodCall || $node instanceof Expr\NullsafeMethodCall || $node instanceof Expr\StaticCall;
 
-        if (! $isCall || ! $node->name instanceof Identifier || $node->isFirstClassCallable()) {
+        if (! $isCall || ! $node->name instanceof Identifier || $node->isPartialFunctionApplication()) {
             return false;
         }
 

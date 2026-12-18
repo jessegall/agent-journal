@@ -261,7 +261,7 @@ final readonly class ToolDataValidator extends CodeValidator
      */
     private static function takesArguments(MethodCall|StaticCall $call): bool
     {
-        return ! $call->isFirstClassCallable();
+        return ! $call->isPartialFunctionApplication();
     }
 
     /**
@@ -425,7 +425,7 @@ final readonly class ToolDataValidator extends CodeValidator
     private static function isFromRequest(StaticCall|New_ $build, string $request): bool
     {
         $isFrom = $build instanceof StaticCall && $build->name instanceof Identifier && $build->name->toString() === 'from'
-            && ! $build->isFirstClassCallable();
+            && ! $build->isPartialFunctionApplication();
 
         $given = $isFrom ? ($build->getArgs()[0]->value ?? null) : null;
 
@@ -447,7 +447,7 @@ final readonly class ToolDataValidator extends CodeValidator
     private static function isFromRecord(StaticCall|New_ $build, ClassMethod $method, string $request): bool
     {
         $isFrom = $build instanceof StaticCall && $build->name instanceof Identifier && $build->name->toString() === 'from'
-            && ! $build->isFirstClassCallable();
+            && ! $build->isPartialFunctionApplication();
 
         $given = $isFrom ? ($build->getArgs()[0]->value ?? null) : null;
 

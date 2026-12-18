@@ -151,7 +151,7 @@ final class RepositoryPublication extends RootModel
         $this->assertGoingOn();
 
         $this->attempt++;
-        $this->token_digest = $data->tokenDigest;
+        $this->fillFromData($data);
 
         $this->save();
 

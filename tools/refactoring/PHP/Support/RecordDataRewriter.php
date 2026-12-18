@@ -86,7 +86,7 @@ final class RecordDataRewriter extends NodeVisitorAbstract
 
         $name = $moved->name->toString();
 
-        if (! $call->isFirstClassCallable()) {
+        if (! $call->isPartialFunctionApplication()) {
             return new StaticCall(new Name('self'), $name, [new Arg($this->modelVariable()), ...$call->args]);
         }
 

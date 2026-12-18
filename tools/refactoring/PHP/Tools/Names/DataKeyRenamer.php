@@ -104,7 +104,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
         foreach ($tree->nodesOf(StaticCall::class, $words, $isFilling) as [$file, $call]) {
             $class = self::calledClass($call);
 
-            $isRenamed = $class !== null && isset($this->renames[$class]) && ! $call->isFirstClassCallable()
+            $isRenamed = $class !== null && isset($this->renames[$class]) && ! $call->isPartialFunctionApplication()
                 && ! str_contains($file->path, '/migrations/');
 
             if (! $isRenamed) {
@@ -140,7 +140,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
     {
         $isBuild = $call->name instanceof Identifier && $call->name->toString() === self::BUILD_METHOD;
 
-        return $isBuild && ! $call->isFirstClassCallable() && count($call->getArgs()) >= 2;
+        return $isBuild && ! $call->isPartialFunctionApplication() && count($call->getArgs()) >= 2;
     }
 
     /**

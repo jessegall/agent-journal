@@ -84,7 +84,7 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
     {
         $isFrom = $node instanceof StaticCall && $node->name instanceof Identifier && $node->name->toString() === 'from';
 
-        return ($node instanceof New_ || $isFrom) && $node->class instanceof Name && ! $node->isFirstClassCallable();
+        return ($node instanceof New_ || $isFrom) && $node->class instanceof Name && ! $node->isPartialFunctionApplication();
     }
 
     /**

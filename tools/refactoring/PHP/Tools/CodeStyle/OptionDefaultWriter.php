@@ -322,7 +322,7 @@ final class OptionDefaultWriter extends RefactorTool
         $isReachable = $method->isPrivate() || ($isFinal && ($method->isStatic() || $method->name->toString() === CallTargetReader::CONSTRUCTOR));
 
         foreach ($calls as [, $call]) {
-            if ($call->isFirstClassCallable() || array_any($call->getArgs(), static fn (Arg $argument): bool => $argument->unpack)) {
+            if ($call->isPartialFunctionApplication() || array_any($call->getArgs(), static fn (Arg $argument): bool => $argument->unpack)) {
                 return false;
             }
         }

@@ -550,7 +550,7 @@ final readonly class DataExitScan extends CodeValidator
     {
         $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::RENDER_METHOD;
 
-        return $isNamed && self::isRootedAtCurrent($call->var) && ! $call->isFirstClassCallable();
+        return $isNamed && self::isRootedAtCurrent($call->var) && ! $call->isPartialFunctionApplication();
     }
 
     /**
@@ -580,7 +580,7 @@ final readonly class DataExitScan extends CodeValidator
         $types = [];
 
         foreach (NodeIndex::findInstanceOf($class->stmts, MethodCall::class) as $call) {
-            if (! self::isRootedAtCurrent($call->var) || $call->isFirstClassCallable() || self::isPageRender($call)
+            if (! self::isRootedAtCurrent($call->var) || $call->isPartialFunctionApplication() || self::isPageRender($call)
                 || self::isPipelineRun($call) || self::isScopeRestriction($call)) {
                 continue;
             }
@@ -680,7 +680,7 @@ final readonly class DataExitScan extends CodeValidator
                 self::typesOf($value->var, $variables, $properties, $returns),
             ),
             // What a function such as array_map(Item::of(...), $rows) gives back is made from its arguments.
-            $value instanceof FuncCall && ! $value->isFirstClassCallable() => array_merge(...array_map(
+            $value instanceof FuncCall && ! $value->isPartialFunctionApplication() => array_merge(...array_map(
                 fn (Node\Arg $argument) => self::typesOf($argument->value, $variables, $properties, $returns),
                 $value->getArgs(),
             )),

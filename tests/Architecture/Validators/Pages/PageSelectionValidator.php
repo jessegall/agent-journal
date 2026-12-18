@@ -14,17 +14,15 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\IntersectionType;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\PageComponentReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -254,7 +252,7 @@ final readonly class PageSelectionValidator extends CodeValidator
 
         foreach ($declarations as $class) {
             $name = $class->namespacedName?->toString();
-            $component = $class instanceof Class_ ? self::componentOf($class) : null;
+            $component = $class instanceof Class_ ? PageComponentReader::componentOf($class) : null;
             $props = self::propsDeclaredBy($class);
             $parent = $class instanceof Class_ ? $class->extends : null;
             $traits = self::traitsOf($class);
@@ -355,29 +353,6 @@ final readonly class PageSelectionValidator extends CodeValidator
         $names = array_map(static fn (Name $name): string => $name->toString(), NodeIndex::findInstanceOf($file->statements, Name::class));
 
         return array_values(array_unique($names));
-    }
-
-    /**
-     * The component a page object renders: its COMPONENT constant or what its component() returns as a literal.
-     */
-    private static function componentOf(Class_ $class): string|null
-    {
-        foreach (NodeIndex::findInstanceOf($class->stmts, ClassConst::class) as $declaration) {
-            foreach ($declaration->consts as $const) {
-                if ($const->name->toString() === 'COMPONENT' && $const->value instanceof String_) {
-                    return $const->value->value;
-                }
-            }
-        }
-
-        $method = $class->getMethod('component');
-        $first = $method instanceof ClassMethod ? ($method->stmts[0] ?? null) : null;
-
-        if ($first instanceof Return_ && $first->expr instanceof String_) {
-            return $first->expr->value;
-        }
-
-        return null;
     }
 
     /**

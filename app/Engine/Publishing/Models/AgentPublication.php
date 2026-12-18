@@ -143,7 +143,7 @@ final class AgentPublication extends RootModel
             return;
         }
 
-        $this->current_digest = $data->currentDigest;
+        $this->fillFromData($data);
 
         $this->save();
 

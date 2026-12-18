@@ -79,8 +79,9 @@ final class NegativeQuestionReader
 
         foreach ($class->getMethods() as $method) {
             $question = self::questionOf($method);
+            $isOfferedPair = $question !== null && $method->isPublic() && $class->getMethod($question->positiveName) !== null;
 
-            if ($question !== null) {
+            if ($question !== null && ! $isOfferedPair) {
                 $questions[] = $question;
             }
         }

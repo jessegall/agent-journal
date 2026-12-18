@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Engine\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Reads the findings of a scan whose findings are `class|path:line`, keeping those of value classes.
@@ -25,11 +25,22 @@ final class ValueClassFindingReader
     public static function locationsIn(string $scan, array $folders): array
     {
         $findings = CodeValidatorRegistry::findings($scan, DomainFileReader::in($folders));
-        $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::isValue(...))));
+        $locations = self::locationsOf($findings);
 
         sort($locations);
 
         return $locations;
+    }
+
+    /**
+     * The path:line of each finding about a value class, in the order found.
+     *
+     * @param  list<string>  $findings
+     * @return list<string>
+     */
+    public static function locationsOf(array $findings): array
+    {
+        return array_values(array_map(self::locationOf(...), array_filter($findings, self::isValue(...))));
     }
 
     /**
@@ -42,7 +53,7 @@ final class ValueClassFindingReader
     {
         $class = explode('|', $finding, 2)[0];
 
-        return Reflector::isExistingClass($class) && Reflector::isStrictSubtype($class, BaseData::class);
+        return ParsedFile::isExistingClass($class) && ParsedFile::extendsType($class, BaseData::class);
     }
 
     /**

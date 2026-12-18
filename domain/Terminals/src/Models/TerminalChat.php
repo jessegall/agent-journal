@@ -237,10 +237,7 @@ final class TerminalChat extends RootModel
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
 
-        $this->continue_code->clear();
-        $this->continue_secret_digest->clear();
-        $this->continue_machine->clear();
-        $this->continue_until->clear();
+        $this->clearAll($this->continue_code, $this->continue_secret_digest, $this->continue_machine, $this->continue_until);
 
         $this->is_continue_allowed = false;
 

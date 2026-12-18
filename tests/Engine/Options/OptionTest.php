@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Options;
 
+use App\Engine\Domains\Concerns\ClearsOptions;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -66,17 +67,44 @@ final class OptionTest extends EngineTestCase
         $this->assertTrue($shelf->note->isEmpty());
     }
 
-    public function test_a_column_cast_to_a_plain_option_gives_no_clearable_option(): void
+    public function test_a_model_empties_several_columns_in_one_call(): void
     {
-        $shelf = self::shelf();
+        $shelf = new class extends Model
+        {
+            use ClearsOptions;
 
-        $shelf->label = 'Oak';
+            /**
+             * Empties the shelf's note and tag.
+             */
+            public function forget(): void
+            {
+                $this->clearAll($this->note, $this->tag);
+            }
 
-        $this->assertNotInstanceOf(ClearableOption::class, $shelf->label);
+            /**
+             * @return array<string, string>
+             */
+            #[Override]
+            protected function casts(): array
+            {
+                return [
+                    'note' => ClearableOption::class,
+                    'tag' => ClearableOption::class,
+                ];
+            }
+        };
+
+        $shelf->note = 'Dusty';
+        $shelf->tag = 'Oak';
+
+        $shelf->forget();
+
+        $this->assertTrue($shelf->note->isEmpty());
+        $this->assertTrue($shelf->tag->isEmpty());
     }
 
     /**
-     * A model with a column that casts to ClearableOption and one that casts to a plain Option.
+     * A model with a column that casts to ClearableOption.
      */
     private static function shelf(): Model
     {
@@ -90,7 +118,6 @@ final class OptionTest extends EngineTestCase
             {
                 return [
                     'note' => ClearableOption::class,
-                    'label' => ClearableOption::class,
                 ];
             }
         };

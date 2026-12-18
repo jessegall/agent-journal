@@ -133,9 +133,10 @@ final class Message extends ChildModel
 
         $message->setActor($actor);
 
+        $message->setInbox($inbox);
+
         $message->fillFromData($data);
 
-        $message->setInbox($inbox);
         $message->replies_to_message_id = $repliesTo->map(self::idOf(...));
         $message->turn_id = $turn->map(self::turnIdOf(...));
         $message->closing_hook_id = $turn->flatMap(self::closingHookIdOf(...));

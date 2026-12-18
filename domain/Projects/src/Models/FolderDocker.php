@@ -7,6 +7,7 @@ namespace Domain\Projects\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\ReleaseProjectDockerData;
@@ -63,8 +64,8 @@ final class FolderDocker extends ChildModel
     protected $attributes = [
         'state' => ProjectDockerStatus::Off,
         'grant_version' => 0,
-        'writer_id' => null,
-        'actor_id' => null,
+        'writer_id' => None::class,
+        'actor_id' => None::class,
     ];
 
     /**
@@ -91,6 +92,7 @@ final class FolderDocker extends ChildModel
         $store = new self();
 
         $store->setProject($project);
+
         $store->storage_id = $storage->id;
         $store->generation = $storage->generation;
         $store->used_at = CarbonImmutable::now();

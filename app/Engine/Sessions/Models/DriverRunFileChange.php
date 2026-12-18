@@ -70,10 +70,7 @@ final class DriverRunFileChange extends ChildModel
         $fileChange = new self();
 
         $fileChange->setDriverRun($run);
-        $fileChange->path = $change->path;
-        $fileChange->type = $change->type;
-        $fileChange->added = $change->added;
-        $fileChange->removed = $change->removed;
+        $fileChange->fillFromData($change);
         $fileChange->moved_from = $change->movedFromPath();
         $fileChange->entries = DataCollection::of(FileChangeEntryData::class, $change->entries);
 

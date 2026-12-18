@@ -8,6 +8,7 @@ use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\ScriptBlockReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -177,11 +178,6 @@ final readonly class ScriptShapeValidator extends CodeValidator
     ];
 
     /**
-     * The script block.
-     */
-    private const string SCRIPT_BLOCK = '~<script\b[^>]*>(.*?)</script>~s';
-
-    /**
      * The token.
      */
     private const string TOKEN = '~//[^\n]*|/\*.*?\*/|"(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\''
@@ -236,7 +232,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
         $shapes = [];
 
-        foreach (self::scriptsOf($file) as [$script, $base]) {
+        foreach (ScriptBlockReader::scriptsOf($file) as [$script, $base]) {
             array_push($shapes, ...self::shapesIn($file->code, $script, $base));
         }
 
@@ -307,29 +303,6 @@ final readonly class ScriptShapeValidator extends CodeValidator
         }
 
         return $path;
-    }
-
-    /**
-     * @param  ParsedFile  $file
-     * @return list<array{string, int}> the text of each script and where it starts in the file
-     */
-    private static function scriptsOf(ParsedFile $file): array
-    {
-        if (! str_ends_with($file->path, '.vue')) {
-            return [
-                [
-                    $file->code,
-                    0,
-                ],
-            ];
-        }
-
-        self::regexMatchAll(self::SCRIPT_BLOCK, $file->code, $blocks, PREG_OFFSET_CAPTURE);
-
-        return array_values(array_map(static fn (array $block) => [
-            (string) $block[0],
-            (int) $block[1],
-        ], $blocks[1]));
     }
 
     /**

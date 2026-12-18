@@ -15,6 +15,7 @@ use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
@@ -37,6 +38,7 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\ConstructorParameterRemover;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Support\TreeTypeReader;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
@@ -89,9 +91,9 @@ final class HandedReadMover extends RefactorTool
 
         foreach ($tree->files(self::MENTIONS) as $file) {
             foreach ($file->nodesOf(Class_::class) as $handler) {
-                $name = $handler->namespacedName?->toString() ?? '';
+                $name = $handler->namespacedName?->toString();
 
-                if (! $types->isBelow($name, CommandHandler::class)) {
+                if ($name === null || ! $types->isBelow($name, CommandHandler::class)) {
                     continue;
                 }
 
@@ -103,13 +105,14 @@ final class HandedReadMover extends RefactorTool
     }
 
     /**
-     * Moves each read the handler's method hands to a method of its model.
+     * Moves each read the handler's method hands to a method of its model, the last first, so reads that stand one
+     * after another before their call each come to stand right before it.
      */
     private static function moveReadsOf(CodebaseTree $tree, TypeFamilyIndex $types, TreeFile $file, ClassMethod $handle): void
     {
         $reads = HandedReadReader::readsIn($handle, self::startsQuery($tree, $types, ?));
 
-        foreach ($reads as $read) {
+        foreach (array_reverse($reads) as $read) {
             $call = HandedReadReader::handingCallOf($handle, $read, $reads, self::declaresMethod($tree, ?, ?));
 
             if ($call !== null) {
@@ -502,9 +505,80 @@ final class HandedReadMover extends RefactorTool
 
         foreach ($tree->files([$name]) as $file) {
             foreach ($file->find(self::isCallNamed(?, $name)) as $other) {
-                if ($other !== $call && self::handsPlace($other, $place, self::nameOf($parameter))) {
+                $isOther = $other !== $call && self::mayReach($other, $target);
+
+                if ($isOther && self::handsPlace($other, $place, self::nameOf($parameter))) {
                     return true;
                 }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the call may reach the model's method: a static call only when it names the model, or self or static
+     * inside it; a call on an object only a method of the record, as the tool cannot type its receiver.
+     */
+    private static function mayReach(Node $call, ClassMethod $target): bool
+    {
+        if (! $call instanceof StaticCall) {
+            return ! $target->isStatic() && self::mayBeRecordOf($call, $target);
+        }
+
+        if (! $call->class instanceof Name) {
+            return true;
+        }
+
+        $model = $target->getAttribute('parent');
+        $modelName = $model instanceof Class_ ? $model->namespacedName?->toString() : null;
+        $named = CodebaseTree::resolvedNameOf($call->class);
+        $isOwn = in_array($call->class->toLowerString(), ['self', 'static'], true);
+
+        return $named === $modelName || ($isOwn && $call->getAttribute('parent') !== null && self::standsIn($call, $model));
+    }
+
+    /**
+     * Whether the call's receiver may be a record of the model: false only when its declared type is another class.
+     */
+    private static function mayBeRecordOf(Node $call, ClassMethod $target): bool
+    {
+        $receiver = $call instanceof MethodCall ? $call->var : null;
+        $class = self::classAround($call);
+        $type = match (true) {
+            $class === null => null,
+            $receiver instanceof Variable && is_string($receiver->name) => TreeTypeReader::variableTypeOf($receiver->name, $call, $class),
+            $receiver instanceof PropertyFetch => TreeTypeReader::propertyTypeOf($receiver, $class),
+            default => null,
+        };
+        $model = $target->getAttribute('parent');
+        $shortName = $model instanceof Class_ ? $model->name?->toString() : null;
+
+        return $type === null || $shortName === null || str_ends_with('\\'.$type, '\\'.$shortName);
+    }
+
+    /**
+     * The class the node stands in; null outside a class.
+     */
+    private static function classAround(Node $node): Class_|null
+    {
+        for ($parent = $node->getAttribute('parent'); $parent !== null; $parent = $parent->getAttribute('parent')) {
+            if ($parent instanceof Class_) {
+                return $parent;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether the node stands inside the class.
+     */
+    private static function standsIn(Node $node, mixed $class): bool
+    {
+        for ($parent = $node->getAttribute('parent'); $parent !== null; $parent = $parent->getAttribute('parent')) {
+            if ($parent === $class) {
+                return true;
             }
         }
 

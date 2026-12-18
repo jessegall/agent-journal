@@ -196,7 +196,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
 
             $spreads = array_filter($new->args, static fn (Node $argument): bool => $argument instanceof Node\Arg && $argument->unpack) !== [];
 
-            if ($isNamed && ! $spreads && ! $new->isFirstClassCallable()) {
+            if ($isNamed && ! $spreads && ! $new->isPartialFunctionApplication()) {
                 $name = $new->class->getAttribute('resolvedName', $new->class)->toString();
 
                 $facts[] = [

@@ -327,6 +327,17 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     /**
+     * The work the agent handed its subagents for one request.
+     *
+     * @param  string  $requestDigest
+     * @return HasMany<AgentAssignment, $this>
+     */
+    public function assignmentsForRequest(string $requestDigest): HasMany
+    {
+        return $this->hasMany(AgentAssignment::class, 'parent_id')->forRequest($requestDigest);
+    }
+
+    /**
      * Every subagent of the agent.
      *
      * @return HasMany<Agent, $this>

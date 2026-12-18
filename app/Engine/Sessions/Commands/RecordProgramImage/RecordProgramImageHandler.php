@@ -17,9 +17,7 @@ final readonly class RecordProgramImageHandler extends CommandHandler
     public function handle(RecordProgramImageCommand $command): ProgramImage
     {
         $change = $command->change;
-        $current = ProgramImage::query()->withTag($change->tag)->lockForUpdate()->option();
-        $winner = ProgramImage::query()->winnerFor($change)->lockForUpdate()->option();
 
-        return ProgramImage::record($current, $winner, $change);
+        return ProgramImage::record($change);
     }
 }

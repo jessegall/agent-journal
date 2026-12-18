@@ -98,7 +98,7 @@ final readonly class TrailingNullScan extends CodeValidator
         $calls = NodeIndex::findInstanceOf($file->statements, Expr\CallLike::class);
 
         foreach ($calls as $site) {
-            if ($site->isFirstClassCallable()) {
+            if ($site->isPartialFunctionApplication()) {
                 continue;
             }
 

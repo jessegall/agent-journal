@@ -223,6 +223,7 @@ use Tests\Architecture\Validators\Models\ArrayCastValidator;
 use Tests\Architecture\Validators\Models\CheckedRecordsValidator;
 use Tests\Architecture\Validators\Models\ChildCreationValidator;
 use Tests\Architecture\Validators\Models\ClearableOptionValidator;
+use Tests\Architecture\Validators\Models\ClearRunValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\ConstructorOrderValidator;
 use Tests\Architecture\Validators\Models\EnumColumnValueValidator;
@@ -249,6 +250,7 @@ use Tests\Architecture\Validators\Models\ModelThrowValidator;
 use Tests\Architecture\Validators\Models\ModelTimestampCastValidator;
 use Tests\Architecture\Validators\Models\ModelWriteScan;
 use Tests\Architecture\Validators\Models\MorphKeyScan;
+use Tests\Architecture\Validators\Models\NullAttributeValidator;
 use Tests\Architecture\Validators\Models\NullColumnValidator;
 use Tests\Architecture\Validators\Models\OptionCastNameValidator;
 use Tests\Architecture\Validators\Models\OutsideQueryValidator;
@@ -477,6 +479,8 @@ final class CodeValidatorRegistry
         TimeTextValidator::class,
         NullColumnValidator::class,
         ClearableOptionValidator::class,
+        ClearRunValidator::class,
+        NullAttributeValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
         CheckedRecordsValidator::class,

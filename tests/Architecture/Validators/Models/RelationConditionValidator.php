@@ -129,7 +129,10 @@ final readonly class RelationConditionValidator extends CodeValidator
                             "21\tShelf::lentBooksOf chains where",
                             "22\tShelf::lentBooksOf chains where",
                         ],
-                        [],
+                        [
+                            "21\tShelf::lentBooksOf chains where",
+                            "22\tShelf::lentBooksOf chains where",
+                        ],
                     ),
                 ];
             }

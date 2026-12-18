@@ -8,6 +8,9 @@ use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Support\BracketReader;
+use Tests\Architecture\Support\FrontendPathReader;
+use Tests\Architecture\Support\ScriptBlockReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -25,27 +28,6 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     private const string SHELL = 'resources/js';
 
     /**
-     * The left out.
-     */
-    private const array LEFT_OUT = [
-        'generated',
-        'routes',
-        'actions',
-        'wayfinder',
-        'testing',
-    ];
-
-    /**
-     * The left out names.
-     */
-    private const array LEFT_OUT_NAMES = [
-        '.test.ts',
-        '.spec.ts',
-        '.d.ts',
-        'Testing.ts',
-    ];
-
-    /**
      * The empty literal.
      */
     private const string EMPTY_LITERAL = 'an empty literal invents a value for server or dataset input';
@@ -59,11 +41,6 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
      * The cast.
      */
     private const string CAST = 'a cast invents the type of server data';
-
-    /**
-     * The script block.
-     */
-    private const string SCRIPT_BLOCK = '~<script\b[^>]*>(.*?)</script>~s';
 
     /**
      * The masked.
@@ -122,13 +99,13 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        if (self::isLeftOut($file->path)) {
+        if (FrontendPathReader::isLeftOut($file->path)) {
             return [];
         }
 
         $faults = [];
 
-        foreach (self::scriptsOf($file) as [$script, $base]) {
+        foreach (ScriptBlockReader::scriptsOf($file) as [$script, $base]) {
             foreach (self::faultsIn($script) as [$offset, $fault]) {
                 $faults[] = [
                     $base + $offset,
@@ -163,7 +140,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 
         foreach ($facts as $path => $faults) {
             foreach ($faults as $fault) {
-                $findings[] = self::relative($path).':'.$fault;
+                $findings[] = FrontendPathReader::relative($path).':'.$fault;
             }
         }
 
@@ -177,65 +154,6 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     public function message(): string
     {
         return 'Read server data through its generated type and leave out the literal that stands in for it.';
-    }
-
-    /**
-     * @param  string  $path
-     * @return bool
-     */
-    private static function isLeftOut(string $path): bool
-    {
-        $normal = str_replace('\\', '/', $path);
-
-        foreach (self::LEFT_OUT_NAMES as $name) {
-            if (str_ends_with($normal, $name)) {
-                return true;
-            }
-        }
-
-        $start = strrpos($normal, self::SHELL.'/');
-        $inside = $start === false ? self::relative($normal) : substr($normal, $start + strlen(self::SHELL) + 1);
-        $folders = array_slice(explode('/', $inside), 0, -1);
-
-        return array_intersect($folders, self::LEFT_OUT) !== [];
-    }
-
-    /**
-     * @param  string  $path
-     * @return string
-     */
-    private static function relative(string $path): string
-    {
-        $prefix = base_path().'/';
-
-        if (str_starts_with($path, $prefix)) {
-            return substr($path, strlen($prefix));
-        }
-
-        return $path;
-    }
-
-    /**
-     * @param  ParsedFile  $file
-     * @return list<array{string, int}> the text of each script and where it starts in the file
-     */
-    private static function scriptsOf(ParsedFile $file): array
-    {
-        if (! str_ends_with($file->path, '.vue')) {
-            return [
-                [
-                    $file->code,
-                    0,
-                ],
-            ];
-        }
-
-        self::regexMatchAll(self::SCRIPT_BLOCK, $file->code, $blocks, PREG_OFFSET_CAPTURE);
-
-        return array_values(array_map(static fn (array $block) => [
-            (string) $block[0],
-            (int) $block[1],
-        ], $blocks[1]));
     }
 
     /**
@@ -554,7 +472,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             $isGenerated = in_array($casts[1][$index][0], $generated, true)
                 && $start !== null
                 && self::buildsGenerated(
-                    substr($bare, $start, self::closerOf($bare, $start) - $start + 1),
+                    substr($bare, $start, BracketReader::closingOf($bare, $start) - $start + 1),
                     intdiv(strlen($casts[2][$index][0]), 2),
                 );
 
@@ -617,7 +535,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             return null;
         }
 
-        return substr($text, $location, self::closerOf($text, $location) - $location + 1);
+        return substr($text, $location, BracketReader::closingOf($text, $location) - $location + 1);
     }
 
     /**
@@ -650,31 +568,6 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         }
 
         return null;
-    }
-
-    /**
-     * @param  string  $text
-     * @param  int  $open
-     * @return int
-     */
-    private static function closerOf(string $text, int $open): int
-    {
-        $depth = 0;
-        $length = strlen($text);
-
-        for ($location = $open; $location < $length; $location++) {
-            $depth += match ($text[$location]) {
-                '(', '[', '{' => 1,
-                ')', ']', '}' => -1,
-                default => 0,
-            };
-
-            if ($depth === 0) {
-                return $location;
-            }
-        }
-
-        return $length - 1;
     }
 
     /**

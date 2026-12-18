@@ -115,7 +115,7 @@ final readonly class PageReadScan extends CodeValidator
      */
     private static function isHeaderOrRefusalRead(MethodCall $call): bool
     {
-        if (! $call->name instanceof Identifier || $call->isFirstClassCallable()) {
+        if (! $call->name instanceof Identifier || $call->isPartialFunctionApplication()) {
             return false;
         }
 
@@ -133,7 +133,7 @@ final readonly class PageReadScan extends CodeValidator
      */
     private static function isStaticRefusalRead(StaticCall $call): bool
     {
-        if (! $call->class instanceof Name || ! $call->name instanceof Identifier || $call->isFirstClassCallable()) {
+        if (! $call->class instanceof Name || ! $call->name instanceof Identifier || $call->isPartialFunctionApplication()) {
             return false;
         }
 

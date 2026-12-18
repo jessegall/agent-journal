@@ -435,7 +435,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
      */
     private static function isListOrTextCall(FuncCall $call): bool
     {
-        if (! $call->name instanceof Name || $call->isFirstClassCallable()) {
+        if (! $call->name instanceof Name || $call->isPartialFunctionApplication()) {
             return false;
         }
 

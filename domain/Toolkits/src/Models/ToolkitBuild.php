@@ -147,14 +147,9 @@ final class ToolkitBuild extends RootModel
     public static function create(BuildRequest $request): self
     {
         $build = new self();
-
-        $build->profile_id = $request->profileId;
-        $build->profile_name = $request->profileName;
-        $build->choice_version = $request->choiceVersion;
-        $build->selection_digest = $request->selectionDigest;
-        $build->target_digest = $request->targetDigest;
+        $build->fillFromData($request);
         $build->target = $request->target->toArray();
-        $build->queued_at = now()->toIso8601String();
+        $build->queued_at = now();
 
         $build->save();
 
@@ -308,7 +303,7 @@ final class ToolkitBuild extends RootModel
 
             if ($canTryAgain) {
                 $this->recoveries++;
-                $this->queued_at = now()->toIso8601String();
+                $this->queued_at = now();
             }
 
             $this->changeStatus($canTryAgain ? BuildStatus::Queued : BuildStatus::Interrupted);
@@ -463,7 +458,7 @@ final class ToolkitBuild extends RootModel
         $this->published_attempt->clear();
 
         $this->availability = 'absent';
-        $this->queued_at = now()->toIso8601String();
+        $this->queued_at = now();
 
         $this->changeStatus(BuildStatus::Queued);
     }

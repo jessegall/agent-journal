@@ -614,7 +614,7 @@ final class RelationApiWriter
     private function foreignKeyOf(ClassMethod $method): string
     {
         $call = $this->relationCallOf($method);
-        $key = $call === null || $call->isFirstClassCallable() ? null : ($call->getArgs()[1] ?? null);
+        $key = $call === null || $call->isPartialFunctionApplication() ? null : ($call->getArgs()[1] ?? null);
 
         if ($key !== null && $key->value instanceof String_) {
             return $key->value->value;
@@ -983,7 +983,7 @@ final class RelationApiWriter
      */
     private function classArgumentOf(Class_ $model, MethodCall $call): string|null
     {
-        $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
+        $first = $call->isPartialFunctionApplication() ? null : ($call->getArgs()[0] ?? null);
         $value = $first?->value;
         $isClass = $value instanceof ClassConstFetch && $value->class instanceof Name;
 

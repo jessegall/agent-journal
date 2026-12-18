@@ -356,13 +356,13 @@ final readonly class ModelSectionValidator extends CodeValidator
                         ],
                         [
                             'fault',
-                            53,
-                            'assert assertFound takes the nullable $record: an assert guards a precondition, so read the row with firstOr or findOr instead',
+                            41,
+                            'method ofId reads $record and then judges it for absence: read it with firstOr or findOr and the exception\'s throwing()',
                         ],
                         [
                             'fault',
-                            64,
-                            'method ofId reads $record and then judges it for absence: read it with firstOr or findOr and the exception\'s throwing()',
+                            63,
+                            'assert assertFound takes the nullable $record: an assert guards a precondition, so read the row with firstOr or findOr instead',
                         ],
                         [
                             'mutation',

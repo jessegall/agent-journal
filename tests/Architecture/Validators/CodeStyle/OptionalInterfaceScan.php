@@ -91,7 +91,7 @@ final readonly class OptionalInterfaceScan extends CodeValidator
             $no,
         ];
 
-        return self::isDefault($default) && $call instanceof Expr\MethodCall && ! $call->isFirstClassCallable()
+        return self::isDefault($default) && $call instanceof Expr\MethodCall && ! $call->isPartialFunctionApplication()
             && $printer->prettyPrintExpr($validation->expr) === $printer->prettyPrintExpr($call->var);
     }
 

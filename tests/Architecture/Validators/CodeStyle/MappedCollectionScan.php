@@ -181,15 +181,15 @@ final readonly class MappedCollectionScan extends CodeValidator
     {
         $value = self::unwrapped($value);
 
-        if ($value instanceof StaticCall && self::isNamed($value, 'collect') && ! $value->isFirstClassCallable()) {
+        if ($value instanceof StaticCall && self::isNamed($value, 'collect') && ! $value->isPartialFunctionApplication()) {
             return $value->class instanceof Name && count($value->getArgs()) === 1;
         }
 
         if ($value instanceof FuncCall && $value->name instanceof Name && $value->name->toString() === 'array_map') {
-            return ! $value->isFirstClassCallable() && self::isItemFactory($value->getArgs()[0]->value);
+            return ! $value->isPartialFunctionApplication() && self::isItemFactory($value->getArgs()[0]->value);
         }
 
-        if ($value instanceof MethodCall && self::isNamed($value, 'map') && ! $value->isFirstClassCallable()) {
+        if ($value instanceof MethodCall && self::isNamed($value, 'map') && ! $value->isPartialFunctionApplication()) {
             return count($value->getArgs()) === 1 && self::isItemFactory($value->getArgs()[0]->value);
         }
 
@@ -204,7 +204,7 @@ final readonly class MappedCollectionScan extends CodeValidator
     {
         while (true) {
             $isArrayValues = $value instanceof FuncCall && $value->name instanceof Name
-                && $value->name->toString() === 'array_values' && ! $value->isFirstClassCallable();
+                && $value->name->toString() === 'array_values' && ! $value->isPartialFunctionApplication();
 
             $isUnwrapper = $value instanceof MethodCall && $value->name instanceof Identifier
                 && in_array($value->name->toString(), self::UNWRAPPERS, true);
@@ -223,7 +223,7 @@ final readonly class MappedCollectionScan extends CodeValidator
     private static function isItemFactory(Expr $callback): bool
     {
         if ($callback instanceof StaticCall) {
-            return $callback->isFirstClassCallable() && $callback->class instanceof Name && self::isFactory($callback);
+            return $callback->isPartialFunctionApplication() && $callback->class instanceof Name && self::isFactory($callback);
         }
 
         if (! $callback instanceof ArrowFunction && ! $callback instanceof Closure) {
@@ -296,7 +296,7 @@ final readonly class MappedCollectionScan extends CodeValidator
 
         $isFrom = $node instanceof StaticCall && self::isNamed($node, 'from') && $node->class instanceof Name;
 
-        return $isFrom && ! $node->isFirstClassCallable() && count($node->getArgs()) === 1;
+        return $isFrom && ! $node->isPartialFunctionApplication() && count($node->getArgs()) === 1;
     }
 
     /**

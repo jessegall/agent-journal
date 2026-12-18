@@ -9,6 +9,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\ScriptLabelReader;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -149,21 +150,10 @@ final readonly class PageTextValidator extends CodeValidator
      */
     private static function inScript(string $source): array
     {
-        $hasScriptTag = self::regexMatch('/<script[^>]*>(.*?)<\/script>/s', $source, $match, PREG_OFFSET_CAPTURE) === 1;
-
-        [$code, $offset] = $hasScriptTag ? $match[1] : [
-            $source,
-            0,
-        ];
-
-        $keys = str_replace('-', '', self::LABEL_KEYS);
-
-        self::regexMatchAll('/\b(?:'.$keys.')\s*:\s*([\'"`])((?:(?!\1).)+)\1/', $code, $found, PREG_OFFSET_CAPTURE);
-
         $texts = [];
 
-        foreach ($found[2] as [$text, $at]) {
-            $texts[] = self::textAt($text, $source, $offset + $at);
+        foreach (ScriptLabelReader::labelsIn($source) as $offset => $text) {
+            $texts[] = self::textAt($text, $source, $offset);
         }
 
         return array_values(array_filter($texts));

@@ -230,7 +230,7 @@ final readonly class InlineLocalValidator extends CodeValidator
         }
 
         foreach (NodeIndex::findInstanceOf([$next], CallLike::class) as $call) {
-            $isSpread = ! $call->isFirstClassCallable() && InlineArgumentScan::spreadsArguments($call);
+            $isSpread = ! $call->isPartialFunctionApplication() && InlineArgumentScan::spreadsArguments($call);
 
             if ($isSpread && array_any($call->getArgs(), static fn (Arg $argument): bool => self::isVariable($argument->value, $name))) {
                 return true;
@@ -352,7 +352,7 @@ final readonly class InlineLocalValidator extends CodeValidator
         }
 
         $isChainStart = self::isVariable(self::chainStartOf($handed), $name) && self::canStartChain($handed, $name, $value);
-        $arguments = $handed instanceof CallLike && ! $handed->isFirstClassCallable() ? $handed->getArgs() : [];
+        $arguments = $handed instanceof CallLike && ! $handed->isPartialFunctionApplication() ? $handed->getArgs() : [];
 
         $isArrayArgument = $value instanceof Array_
             && array_any($arguments, static fn (Arg $argument): bool => self::isVariable($argument->value, $name));

@@ -167,7 +167,7 @@ final readonly class WrappedOptionValueValidator extends CodeValidator
      */
     private static function dataInputOf(StaticCall $from): array
     {
-        $isFrom = $from->name instanceof Identifier && $from->name->toString() === 'from' && ! $from->isFirstClassCallable();
+        $isFrom = $from->name instanceof Identifier && $from->name->toString() === 'from' && ! $from->isPartialFunctionApplication();
         $input = $isFrom ? ($from->getArgs()[0]->value ?? null) : null;
         $values = [];
 

@@ -6,13 +6,13 @@ namespace Tests\Architecture\Validators\Domains;
 
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\HandledCommandReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -97,7 +97,7 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
      */
     public static function commandPositionIn(Class_ $class, ClassMethod $handle): int|null
     {
-        $command = self::handledCommandOf($class);
+        $command = HandledCommandReader::commandOf($class);
 
         foreach ($handle->params as $position => $parameter) {
             $isCommand = $command !== null
@@ -106,28 +106,6 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
 
             if ($isCommand) {
                 return $position;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * The short name of the command the #[Handles] attribute names; none for a class without it.
-     */
-    private static function handledCommandOf(Class_ $class): string|null
-    {
-        foreach ($class->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                $argument = $attribute->args[0]->value ?? null;
-
-                $isHandles = $attribute->name->getLast() === 'Handles'
-                    && $argument instanceof ClassConstFetch
-                    && $argument->class instanceof Name;
-
-                if ($isHandles) {
-                    return $argument->class->getLast();
-                }
             }
         }
 

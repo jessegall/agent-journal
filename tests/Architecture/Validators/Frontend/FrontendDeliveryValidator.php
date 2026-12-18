@@ -9,6 +9,8 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\BracketReader;
+use Tests\Architecture\Support\FrontendPathReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -25,27 +27,6 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
      * The shell.
      */
     private const string SHELL = 'resources/js';
-
-    /**
-     * The left out.
-     */
-    private const array LEFT_OUT = [
-        'generated',
-        'routes',
-        'actions',
-        'wayfinder',
-        'testing',
-    ];
-
-    /**
-     * The left out names.
-     */
-    private const array LEFT_OUT_NAMES = [
-        '.test.ts',
-        '.spec.ts',
-        '.d.ts',
-        'Testing.ts',
-    ];
 
     /**
      * The fetch files.
@@ -191,7 +172,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        if (self::isLeftOut($file->path)) {
+        if (FrontendPathReader::isLeftOut($file->path)) {
             return [];
         }
 
@@ -222,7 +203,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
         foreach ($facts as $path => $faults) {
             foreach ($faults as $fault) {
-                $findings[] = self::relative($path).':'.$fault;
+                $findings[] = FrontendPathReader::relative($path).':'.$fault;
             }
         }
 
@@ -236,42 +217,6 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     public function message(): string
     {
         return 'Send page requests through Inertia, read page data from named props and keep Inertia\'s router reload.';
-    }
-
-    /**
-     * @param  string  $path
-     * @return bool
-     */
-    private static function isLeftOut(string $path): bool
-    {
-        $normal = str_replace('\\', '/', $path);
-
-        foreach (self::LEFT_OUT_NAMES as $name) {
-            if (str_ends_with($normal, $name)) {
-                return true;
-            }
-        }
-
-        $start = strrpos($normal, self::SHELL.'/');
-        $inside = $start === false ? self::relative($normal) : substr($normal, $start + strlen(self::SHELL) + 1);
-        $folders = array_slice(explode('/', $inside), 0, -1);
-
-        return array_intersect($folders, self::LEFT_OUT) !== [];
-    }
-
-    /**
-     * @param  string  $path
-     * @return string
-     */
-    private static function relative(string $path): string
-    {
-        $prefix = base_path().'/';
-
-        if (str_starts_with($path, $prefix)) {
-            return substr($path, strlen($prefix));
-        }
-
-        return $path;
     }
 
     /**
@@ -858,7 +803,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
             self::regexMatchAll('~(?:^|,)\s*(?:\.\.\.)?([\w$]+)\s*(?=[:?=,]|$)~', $found[2][$index][0], $names);
 
             $open = $offset + strlen($text) - 1;
-            $close = self::closing($bare, $open);
+            $close = BracketReader::closingBraceOf($bare, $open);
 
             foreach ($names[1] as $name) {
                 $shadows[] = [
@@ -884,31 +829,6 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
             $shadows,
             fn (array $shadow) => $shadow[0] === $name && $shadow[1] < $offset && $offset < $shadow[2],
         );
-    }
-
-    /**
-     * @param  string  $text
-     * @param  int  $open
-     * @return int
-     */
-    private static function closing(string $text, int $open): int
-    {
-        $depth = 0;
-        $length = strlen($text);
-
-        for ($location = $open; $location < $length; $location++) {
-            $depth += match ($text[$location]) {
-                '{' => 1,
-                '}' => -1,
-                default => 0,
-            };
-
-            if ($depth === 0) {
-                return $location;
-            }
-        }
-
-        return $length;
     }
 
     // ----------[ Tests ]----------

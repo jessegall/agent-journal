@@ -77,7 +77,7 @@ final readonly class TernaryWorkScan extends CodeValidator
             return false;
         }
 
-        if ($value instanceof CallLike && ! $value->isFirstClassCallable() && $value->getArgs() !== []) {
+        if ($value instanceof CallLike && ! $value->isPartialFunctionApplication() && $value->getArgs() !== []) {
             return true;
         }
 

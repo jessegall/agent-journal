@@ -40,7 +40,7 @@ final class ParameterTagLine
      */
     public static function typed(ClassMethod $method, string $name, string $type): string
     {
-        $tag = "@param  {$type}  \${$name}";
+        $tag = self::tagOf($method, $name, $type);
         $comment = $method->getDocComment();
 
         if ($comment === null) {
@@ -64,6 +64,22 @@ final class ParameterTagLine
         array_splice($lines, $position, 0, $added);
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * Whether the method's doc comment has an @param line for the parameter.
+     */
+    public static function hasLine(ClassMethod $method, string $name): bool
+    {
+        $comment = $method->getDocComment();
+
+        if ($comment === null) {
+            return false;
+        }
+
+        $lines = self::linesOf($comment->getText());
+
+        return self::tagLineOf($lines, $name) !== null;
     }
 
     /**
@@ -169,6 +185,30 @@ final class ParameterTagLine
         }
 
         return $end;
+    }
+
+    /**
+     * The @param tag of the parameter with the type, its name spread when the parameter is variadic.
+     */
+    private static function tagOf(ClassMethod $method, string $name, string $type): string
+    {
+        $spread = self::isVariadic($method, $name) ? '...' : '';
+
+        return "@param  {$type}  {$spread}\${$name}";
+    }
+
+    /**
+     * Whether the method's parameter of the name takes any number of values.
+     */
+    private static function isVariadic(ClassMethod $method, string $name): bool
+    {
+        foreach ($method->params as $parameter) {
+            if (self::nameOf($parameter) === $name) {
+                return $parameter->variadic;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -26,7 +26,7 @@ final class CallableMethodReader
         $names = [];
 
         foreach ($calls as $call) {
-            $name = ($call instanceof MethodCall || $call instanceof StaticCall) && $call->isFirstClassCallable() ? $call->name : null;
+            $name = ($call instanceof MethodCall || $call instanceof StaticCall) && $call->isPartialFunctionApplication() ? $call->name : null;
 
             if ($name instanceof Identifier) {
                 $names[] = $name->toString();

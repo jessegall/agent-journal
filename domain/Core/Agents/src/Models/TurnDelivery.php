@@ -86,12 +86,10 @@ final class TurnDelivery extends RootModel
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * The delivery of the batch after what the turn observed: made at its first observation, moved on at each later one,
      * and refused when it would go back.
      *
-     * @param  Option<self>  $previous  the delivery of the batch so far, locked
      * @param  Actor  $actor
      * @param  string  $inboxId
      * @param  DeliveryObservation  $observation
@@ -102,9 +100,10 @@ final class TurnDelivery extends RootModel
     public static function record(
         Actor $actor,
         string $inboxId,
-        Option $previous,
         DeliveryObservation $observation,
     ): self {
+        $previous = self::query()->forActor($actor)->forCause($observation->causeKey)->lockForUpdate()->option();
+
         foreach ($previous as $delivery) {
             $delivery->moveTo($observation);
 
@@ -114,11 +113,9 @@ final class TurnDelivery extends RootModel
         $delivery = new self();
 
         $delivery->setActor($actor);
+        $delivery->fillFromData($observation);
 
         $delivery->inbox_id = $inboxId;
-        $delivery->cause_key = $observation->causeKey;
-        $delivery->message_ids = $observation->messageIds;
-        $delivery->status = $observation->status;
         $delivery->reason = Option::fromValue($observation->reason)->filterNot(self::isEmpty(...));
 
         $delivery->save();

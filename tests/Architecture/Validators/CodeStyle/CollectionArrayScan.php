@@ -116,7 +116,7 @@ final readonly class CollectionArrayScan extends CodeValidator
                 $collections[$node->var->name] = $resolved;
             }
 
-            if (! $node instanceof FuncCall || ! $node->name instanceof Name || $node->isFirstClassCallable()) {
+            if (! $node instanceof FuncCall || ! $node->name instanceof Name || $node->isPartialFunctionApplication()) {
                 continue;
             }
 

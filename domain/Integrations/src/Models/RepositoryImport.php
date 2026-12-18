@@ -135,7 +135,6 @@ final class RepositoryImport extends RootModel implements SequentialRecord
      * import failed and is still the newest import of its project.
      *
      * @param  RepositoryImport  $failed
-     * @param  RepositoryImport  $newest  the newest import of the failed import's project
      * @param  Actor  $actor
      * @param  StorageOperationResource  $fill
      * @param  CreateRepositoryImportData  $data
@@ -143,11 +142,12 @@ final class RepositoryImport extends RootModel implements SequentialRecord
      */
     public static function createRetryOf(
         RepositoryImport $failed,
-        RepositoryImport $newest,
         Actor $actor,
         StorageOperationResource $fill,
         CreateRepositoryImportData $data,
     ): self {
+        $newest = self::query()->forProject($failed->project_id->get())->newestNumberFirst()->firstOrFail();
+
         $failed->assertRetryable($newest);
 
         return self::create($failed->account, $actor, $fill, $data);
@@ -179,7 +179,7 @@ final class RepositoryImport extends RootModel implements SequentialRecord
         $this->assertWaiting();
 
         $this->attempt++;
-        $this->token_digest = $data->tokenDigest;
+        $this->fillFromData($data);
 
         $this->save();
 

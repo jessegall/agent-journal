@@ -54,7 +54,7 @@ final readonly class NegatedFilterScan extends CodeValidator
      */
     private static function negates(CallLike $call): bool
     {
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return false;
         }
 

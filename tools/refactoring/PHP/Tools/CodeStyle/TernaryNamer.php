@@ -26,6 +26,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\MethodExtraction;
+use Tools\Refactoring\PHP\Support\NamedLocationList;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeTypeReader;
@@ -57,21 +58,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $locations = [];
-        $names = [];
+        $list = NamedLocationList::fromLines($arguments);
 
-        foreach ($arguments as $line) {
-            [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
-            [$file, $number] = explode(':', $location) + [1 => '0'];
-
-            $locations[$file][] = (int) $number;
-
-            if ($name !== '') {
-                $names[$location] = $name;
-            }
-        }
-
-        return new self($locations, $names, dirname(__DIR__, 5));
+        return new self($list->locations, $list->names, dirname(__DIR__, 5));
     }
 
     /**
@@ -362,7 +351,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     private static function holdsCallWithArguments(Expr $value): bool
     {
         $found = new NodeFinder()->findFirst([$value], static fn (Node $node) => $node instanceof Expr\CallLike
-            && ! $node->isFirstClassCallable() && $node->getArgs() !== []);
+            && ! $node->isPartialFunctionApplication() && $node->getArgs() !== []);
 
         return $found !== null;
     }

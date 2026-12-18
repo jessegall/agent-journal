@@ -7,6 +7,7 @@ namespace Tools\Refactoring\PHP\Tools\Names;
 use Override;
 use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -89,13 +90,47 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
 
     /**
      * How the arguments are read: renames as lines or as words, comments and blanks skipped, and the classes after
-     * with= listed without a leading backslash. The step itself reads the whole project and is not run here.
+     * with= listed without a leading backslash; and a scope renamed at its calls through a query, a relation and a
+     * builder of its model, its class and the models that take it from a trait.
      */
     #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
         {
+            /**
+             * The scope fixtures.
+             */
+            private const string SCOPE_FIXTURES = 'tests/Fixtures/RefactorTools/RenameScopes';
+
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            #[Override]
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a scope a trait gives is renamed at its calls on a query, a relation, a documented builder and the class of a model that uses the trait; another model\'s scope of the name and a builder of no known model stay',
+                        new RenameMember([
+                            [
+                                'method',
+                                'Tests\\Fixtures\\RefactorTools\\RenameScopes\\BelongsToShelf',
+                                'ofShelf',
+                                'forShelf',
+                            ],
+                        ], []),
+                        [
+                            self::SCOPE_FIXTURES.'/BelongsToShelf.php',
+                            self::SCOPE_FIXTURES.'/Book.php',
+                            self::SCOPE_FIXTURES.'/Magazine.php',
+                            self::SCOPE_FIXTURES.'/Shelf.php',
+                            self::SCOPE_FIXTURES.'/Library.php',
+                        ],
+                    ),
+                ];
+            }
+
             public function test_a_rename_given_as_a_line_is_read_as_its_words(): void
             {
                 $tool = RenameMember::fromArguments(['method App\Task cancel abort']);

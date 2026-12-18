@@ -99,9 +99,8 @@ final class DriverRunHookCall extends ChildModel
     {
         $hookCall = new self();
 
-        $hookCall->fillFromData($data);
-
         $hookCall->setDriverRun($run);
+        $hookCall->fillFromData($data);
 
         $hookCall->save();
 

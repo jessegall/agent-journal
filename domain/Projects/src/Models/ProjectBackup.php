@@ -114,11 +114,7 @@ final class ProjectBackup extends RootModel
      */
     public function markWritten(Project $project, WrittenBackupData $data): void
     {
-        $this->location = $data->location;
-        $this->digest = $data->digest;
-        $this->key_reference = $data->keyReference;
-        $this->disk = $data->disk;
-
+        $this->fillFromData($data);
         $this->save();
 
         $this->raise(new ProjectBackupConfirmed($project->id, $project->number, $this->id));

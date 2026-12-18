@@ -158,7 +158,7 @@ final class CodeScan
         $links = [];
 
         foreach ($this->finder->findInstanceOf($statements, CallLike::class) as $call) {
-            if ($call->isFirstClassCallable()) {
+            if ($call->isPartialFunctionApplication()) {
                 continue;
             }
 
@@ -201,7 +201,7 @@ final class CodeScan
         $values = [];
 
         foreach ($this->finder->findInstanceOf($statements, $type) as $call) {
-            if (! $call instanceof CallLike || $call->isFirstClassCallable() || ! in_array($this->callName($call), $callNames, true)) {
+            if (! $call instanceof CallLike || $call->isPartialFunctionApplication() || ! in_array($this->callName($call), $callNames, true)) {
                 continue;
             }
 
@@ -248,7 +248,7 @@ final class CodeScan
         $keys = $this->stringArgumentsOf($statements, FuncCall::class, ['config'], 0);
 
         foreach ($this->finder->findInstanceOf($statements, StaticCall::class) as $call) {
-            if ($call->class instanceof Name && $call->class->getLast() === 'Config' && ! $call->isFirstClassCallable()) {
+            if ($call->class instanceof Name && $call->class->getLast() === 'Config' && ! $call->isPartialFunctionApplication()) {
                 $argument = $call->getArgs()[0] ?? null;
 
                 if ($argument instanceof Arg && $argument->value instanceof String_) {

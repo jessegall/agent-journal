@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Data;
 
 use Override;
-use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\ValueClassFindingReader;
 use Tests\Architecture\Validators\Pages\FormattedDateArgumentScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -42,18 +42,7 @@ final readonly class FormattedDatesValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $formatted = new FormattedDateArgumentScan()->collect($file);
-        $locations = [];
-
-        foreach ($formatted as $finding) {
-            [$class, $location] = explode('|', $finding, 2);
-
-            if (ParsedFile::isExistingClass($class) && ParsedFile::extendsType($class, BaseData::class)) {
-                $locations[] = $location;
-            }
-        }
-
-        return $locations;
+        return ValueClassFindingReader::locationsOf(new FormattedDateArgumentScan()->collect($file));
     }
 
     #[Override]

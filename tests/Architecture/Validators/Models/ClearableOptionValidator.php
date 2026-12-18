@@ -24,11 +24,13 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class ClearableOptionValidator extends CodeValidator
 {
     /**
-     * The folders whose code makes a ClearableOption.
+     * The folders and files whose code makes or clears a ClearableOption: the Option classes, their cast and the trait
+     * every model uses.
      */
     private const array MAKERS = [
         'app/Engine/Options/',
         'app/Casts/',
+        'app/Engine/Domains/Concerns/ClearsOptions.php',
     ];
 
     // ----------[ Rule ]----------
@@ -113,7 +115,7 @@ final readonly class ClearableOptionValidator extends CodeValidator
                             'tests/Fixtures/ClearableOptions',
                         ],
                         [
-                            '16',
+                            '17',
                         ],
                         [],
                     ),

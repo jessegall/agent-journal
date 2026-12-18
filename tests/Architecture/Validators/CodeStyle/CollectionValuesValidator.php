@@ -83,7 +83,7 @@ final readonly class CollectionValuesValidator extends CodeValidator
         $isArrayValues = $node instanceof FuncCall
             && $node->name instanceof Name
             && $node->name->toLowerString() === 'array_values'
-            && ! $node->isFirstClassCallable()
+            && ! $node->isPartialFunctionApplication()
             && count($node->getArgs()) === 1;
 
         $inner = $isArrayValues ? $node->getArgs()[0]->value : null;

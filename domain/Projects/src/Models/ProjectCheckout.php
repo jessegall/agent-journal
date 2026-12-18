@@ -150,10 +150,8 @@ final class ProjectCheckout extends RootModel
         $checkout->setProject($project);
         $checkout->setActor($child);
 
-        $checkout->role = $placement->role;
+        $checkout->fillFromData($placement);
         $checkout->shared_from_id = $owner->id;
-        $checkout->occurrence = $placement->occurrence;
-        $checkout->assignment_inbox_id = $placement->assignmentInboxId;
         $checkout->mode = $owner->mode;
         $checkout->status = $owner->status;
         $checkout->storage_id = $owner->storage_id;

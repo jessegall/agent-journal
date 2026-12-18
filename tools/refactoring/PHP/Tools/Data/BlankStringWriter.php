@@ -663,7 +663,7 @@ final class BlankStringWriter extends RefactorTool
         $line = $call->getStartLine();
         $place = "{$file->path}:{$line}";
 
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             throw BlankDefaultLeft::because("passed on as a callable at {$place}");
         }
 

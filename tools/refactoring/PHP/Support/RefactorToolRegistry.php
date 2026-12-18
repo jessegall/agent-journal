@@ -100,6 +100,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\DerivedPropertyMover;
 use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
 use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 use Tools\Refactoring\PHP\Tools\Models\CastClassWriter;
+use Tools\Refactoring\PHP\Tools\Models\ClearAllWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorOrderWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\EnumColumnValueWriter;
@@ -112,6 +113,7 @@ use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSetCallWriter;
+use Tools\Refactoring\PHP\Tools\Models\NoneAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionCastNameWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionClearWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionValueWriter;
@@ -275,6 +277,8 @@ final class RefactorToolRegistry
         'option-cast-names' => OptionCastNameWriter::class,
         'time-texts' => TimeTextWriter::class,
         'option-clears' => OptionClearWriter::class,
+        'clear-all' => ClearAllWriter::class,
+        'none-attributes' => NoneAttributeWriter::class,
         'resources-from-models' => ModelResourceWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
         'id-relations' => IdRelationWriter::class,

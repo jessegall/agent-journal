@@ -99,7 +99,7 @@ final readonly class NamedTwiceScan extends CodeValidator
     private static function firstLiteral(Expr\MethodCall $call): string
     {
         // A first-class callable such as $this->make(...) holds no arguments to read.
-        $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
+        $first = $call->isPartialFunctionApplication() ? null : ($call->getArgs()[0] ?? null);
 
         if ($first !== null && $first->value instanceof String_) {
             return $first->value->value;

@@ -339,7 +339,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     {
         $isNamed = $call->name instanceof Identifier && $call->name->toString() === $method;
 
-        return $isNamed && ! $call->isFirstClassCallable();
+        return $isNamed && ! $call->isPartialFunctionApplication();
     }
 
     /**

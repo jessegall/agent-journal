@@ -89,7 +89,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
      */
     private function isCallOfMethod(MethodCall $call): bool
     {
-        return $this->isNamed($call) && ! $call->isFirstClassCallable() && count($call->getArgs()) === count($this->order);
+        return $this->isNamed($call) && ! $call->isPartialFunctionApplication() && count($call->getArgs()) === count($this->order);
     }
 
     /**

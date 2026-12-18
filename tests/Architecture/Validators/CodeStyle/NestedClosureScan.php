@@ -121,7 +121,7 @@ final readonly class NestedClosureScan extends CodeValidator
      */
     private static function takesClosure(Node $node): bool
     {
-        return $node instanceof CallLike && ! $node->isFirstClassCallable()
+        return $node instanceof CallLike && ! $node->isPartialFunctionApplication()
             && array_any($node->getArgs(), fn (Node\Arg $argument) => self::isClosure($argument->value));
     }
 

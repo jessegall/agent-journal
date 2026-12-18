@@ -160,7 +160,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
 
         $pieces = match (true) {
             $value instanceof Expr\Array_ => array_map(static fn (Node\ArrayItem $item) => $item->value, $value->items),
-            $value instanceof Expr\New_, $value instanceof Expr\StaticCall && ! $value->isFirstClassCallable() => array_map(static fn (Node\Arg $argument) => $argument->value, $value->getArgs()),
+            $value instanceof Expr\New_, $value instanceof Expr\StaticCall && ! $value->isPartialFunctionApplication() => array_map(static fn (Node\Arg $argument) => $argument->value, $value->getArgs()),
             default => [],
         };
 
@@ -380,7 +380,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
      */
     private static function sentencesOf(Expr\MethodCall|Expr\StaticCall $call, array $locals): array
     {
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return [];
         }
 
@@ -418,7 +418,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             ];
         }
 
-        if ($value instanceof Expr\New_ || ($value instanceof Expr\StaticCall && ! $value->isFirstClassCallable())) {
+        if ($value instanceof Expr\New_ || ($value instanceof Expr\StaticCall && ! $value->isPartialFunctionApplication())) {
             $arguments = array_filter($value->args, fn (Node $argument) => $argument instanceof Node\Arg);
 
             return array_merge([], ...array_map(fn (Node\Arg $argument) => self::literalTextsOf($argument->value, $locals), $arguments));

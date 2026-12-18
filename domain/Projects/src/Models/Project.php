@@ -291,11 +291,12 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * project made for the link joins the project that already holds that folder instead.
      *
      * @param  LinkProjectFolderData  $data
-     * @param  Option<self>  $holder  the project whose link already reported the same folder on the same machine
      * @return void
      */
-    public function linkFolder(LinkProjectFolderData $data, Option $holder = new None()): void
+    public function linkFolder(LinkProjectFolderData $data): void
     {
+        $holder = self::query()->holdingFolder($data->machine, $data->folder, $this->id)->option();
+
         $this->assertHasLink();
 
         $this->getLink()->updateWith($this, $data);

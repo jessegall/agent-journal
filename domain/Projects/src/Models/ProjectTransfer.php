@@ -113,9 +113,10 @@ final class ProjectTransfer extends ChildModel
     {
         $transfer = new self();
 
+        $transfer->setProject($project);
+
         $transfer->fillFromData($data);
 
-        $transfer->setProject($project);
         $transfer->machine_list_digest = ListedFolder::fromPrinted($data->machineList)->digest;
 
         $transfer->save();

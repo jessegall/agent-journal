@@ -43,6 +43,7 @@ use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\ClassNameText;
+use Tools\Refactoring\PHP\Support\ClassNameWriter;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\FailureSkipper;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -766,7 +767,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private static function argumentsOf(FuncCall|MethodCall|StaticCall $call): array
     {
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             throw new UnexpectedValueException('it holds a callable of a method');
         }
 
@@ -1404,7 +1405,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         if (! self::isListed($listed, $validator)) {
-            $listed->items[] = new ArrayItem(new ClassConstFetch($this->nameFor($tester, $validator), 'class'));
+            $listed->items[] = new ArrayItem(new ClassConstFetch(ClassNameWriter::nameFor($tester, $validator), 'class'));
         }
 
         $scans = self::constantList($tester, 'FACT_SCANS');
@@ -1553,7 +1554,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             $arguments[] = new Arg($configuredValidator, false, false, [], new Identifier('configuredValidator'));
         }
 
-        return new New_($this->nameFor($file, FixtureCase::class), $arguments);
+        return new New_(ClassNameWriter::nameFor($file, FixtureCase::class), $arguments);
     }
 
     /**
@@ -1585,7 +1586,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         $tool = $this->localized($file, $action['tool']);
-        $returnType = new UnionType([$this->nameFor($file, RefactorTool::class), new Identifier('null')]);
+        $returnType = new UnionType([ClassNameWriter::nameFor($file, RefactorTool::class), new Identifier('null')]);
 
         $method = new ClassMethod('fixingTool', [
             'flags' => Modifiers::PUBLIC,
@@ -1673,7 +1674,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private function localized(TreeFile $file, Node $expression): Node
     {
-        $visitor = new class($this->nameFor($file, ?)) extends NodeVisitorAbstract
+        $visitor = new class(ClassNameWriter::nameFor($file, ?)) extends NodeVisitorAbstract
         {
             public function __construct(private readonly Closure $name) {}
 
@@ -1689,29 +1690,6 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         };
 
         return new NodeTraverser($visitor)->traverse([$expression])[0];
-    }
-
-    /**
-     * The name the file writes for the class: short when the file imports it, is in its namespace, or can import it.
-     */
-    private function nameFor(TreeFile $file, string $class): Name
-    {
-        $short = ClassNameText::shortName($class);
-        $namespace = $file->namespaceNode()?->name?->toString() ?? '';
-        $imported = $file->imports()[strtolower($short)] ?? null;
-        $name = new Name($short);
-
-        if ($namespace !== ClassNameText::namespaceOf($class) && $imported === null) {
-            $file->import($class);
-        }
-
-        if ($imported !== null && $imported !== $class) {
-            $name = new FullyQualified($class);
-        }
-
-        $name->setAttribute('resolvedName', new FullyQualified($class));
-
-        return $name;
     }
 
     /**

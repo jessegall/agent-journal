@@ -162,7 +162,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
                     'static',
                 ], true);
 
-            if ($isNamed && $isClassCall && ! $call->isFirstClassCallable()) {
+            if ($isNamed && $isClassCall && ! $call->isPartialFunctionApplication()) {
                 $calls[] = $call;
             }
         }

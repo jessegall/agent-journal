@@ -88,7 +88,7 @@ final readonly class StaticFactoryScan extends CodeValidator
                 }
 
                 if ($call->args === []
-                    || $call->isFirstClassCallable()
+                    || $call->isPartialFunctionApplication()
                     || $call->class->isSpecialClassName()
                     || self::buildsAFailure($call->class)) {
                     continue;

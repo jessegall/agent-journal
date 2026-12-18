@@ -160,7 +160,7 @@ final readonly class EnumComparisonValidator extends CodeValidator
      */
     public static function listedCasesOf(FuncCall $call): array
     {
-        $isInArray = $call->name instanceof Name && $call->name->toLowerString() === 'in_array' && ! $call->isFirstClassCallable();
+        $isInArray = $call->name instanceof Name && $call->name->toLowerString() === 'in_array' && ! $call->isPartialFunctionApplication();
 
         if (! $isInArray) {
             return [];

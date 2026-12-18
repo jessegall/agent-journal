@@ -19,6 +19,11 @@ use PhpOption;
 abstract class Option extends PhpOption\Option
 {
     /**
+     * The default of an empty Option column in a model's $attributes, where PHP takes no new None().
+     */
+    public const string NONE = None::class;
+
+    /**
      * Whether the value is an empty Option, the engine's or the library's.
      */
     public static function isNone(mixed $value): bool

@@ -486,7 +486,24 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
                     $this->receiverCase('ClassStringValue', 'a static call through a class name held in a property is renamed'),
                     $this->enumCase(),
                     $this->localVariableCase(),
+                    $this->namedArgumentCase(),
                 ];
+            }
+
+            /**
+             * A case renaming a constructor parameter and a method parameter that calls pass by name: in an attribute, a
+             * new and a call on a typed receiver the name follows, and a call on a receiver the code does not tie keeps it.
+             */
+            private function namedArgumentCase(): ToolFixtureCase
+            {
+                $path = self::RECEIVER_FIXTURES.'/NamedArguments';
+                $tool = NameRenamer::fromArguments(['--map=shade:tint', '--path='.$path]);
+
+                return new ToolFixtureCase('a parameter\'s named arguments follow it in an attribute, a new and a call tied by type', $tool, [
+                    "{$path}/Caller.php",
+                    "{$path}/Target/Glow.php",
+                    "{$path}/Target/Painter.php",
+                ]);
             }
 
             /**

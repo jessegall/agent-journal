@@ -726,7 +726,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      */
     private static function keyNameOf(Expr $value): string|null
     {
-        $arguments = $value instanceof MethodCall && ! $value->isFirstClassCallable() ? $value->getArgs() : [];
+        $arguments = $value instanceof MethodCall && ! $value->isPartialFunctionApplication() ? $value->getArgs() : [];
         $key = $arguments === [] ? null : $arguments[0]->value;
 
         if (! $key instanceof Node\Scalar\String_ || preg_match('/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/', $key->value) !== 1) {
@@ -741,7 +741,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      */
     private static function valueNameOf(Expr $value): string|null
     {
-        if ($value instanceof FuncCall && $value->name instanceof Node\Name && ! $value->isFirstClassCallable()) {
+        if ($value instanceof FuncCall && $value->name instanceof Node\Name && ! $value->isPartialFunctionApplication()) {
             return self::pipelineNameOf($value);
         }
 
@@ -782,7 +782,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         if (in_array($function, self::WRAPPERS, true) && $arguments !== []) {
             $wrapped = $arguments[0]->value;
 
-            if ($wrapped instanceof FuncCall && $wrapped->name instanceof Node\Name && ! $wrapped->isFirstClassCallable()) {
+            if ($wrapped instanceof FuncCall && $wrapped->name instanceof Node\Name && ! $wrapped->isPartialFunctionApplication()) {
                 return self::pipelineNameOf($wrapped);
             }
 

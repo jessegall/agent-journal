@@ -284,7 +284,7 @@ final readonly class IdRelationValidator extends CodeValidator
      */
     private static function foreignKeyOf(MethodCall $call, ClassMethod $method): string
     {
-        $key = $call->isFirstClassCallable() ? null : ($call->getArgs()[1] ?? null);
+        $key = $call->isPartialFunctionApplication() ? null : ($call->getArgs()[1] ?? null);
 
         if ($key instanceof Arg && $key->value instanceof String_) {
             return $key->value->value;
@@ -376,7 +376,7 @@ final readonly class IdRelationValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($statements, StaticCall::class) as $schema) {
             $table = self::schemaTableOf($schema);
-            $closure = $schema->isFirstClassCallable() ? null : ($schema->getArgs()[1]->value ?? null);
+            $closure = $schema->isPartialFunctionApplication() ? null : ($schema->getArgs()[1]->value ?? null);
 
             if ($table === '' || ! $closure instanceof Closure) {
                 continue;
@@ -411,7 +411,7 @@ final readonly class IdRelationValidator extends CodeValidator
     private static function schemaTableOf(StaticCall $call): string
     {
         $isSchema = $call->name instanceof Identifier && in_array($call->name->toString(), self::SCHEMA_METHODS, true);
-        $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
+        $first = $call->isPartialFunctionApplication() ? null : ($call->getArgs()[0] ?? null);
 
         if ($isSchema && $first instanceof Arg && $first->value instanceof String_) {
             return $first->value->value;
@@ -429,7 +429,7 @@ final readonly class IdRelationValidator extends CodeValidator
     private static function constrainedColumnOf(MethodCall $call): array
     {
         $method = $call->name instanceof Identifier ? $call->name->toString() : '';
-        $table = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
+        $table = $call->isPartialFunctionApplication() ? null : ($call->getArgs()[0] ?? null);
 
         if (! in_array($method, [
             'constrained',
@@ -456,7 +456,7 @@ final readonly class IdRelationValidator extends CodeValidator
     private static function firstColumnOf(mixed $expression): string
     {
         while ($expression instanceof MethodCall) {
-            $first = $expression->isFirstClassCallable() ? null : ($expression->getArgs()[0] ?? null);
+            $first = $expression->isPartialFunctionApplication() ? null : ($expression->getArgs()[0] ?? null);
             $isStart = ! $expression->var instanceof MethodCall;
 
             if ($isStart && $first instanceof Arg && $first->value instanceof String_) {

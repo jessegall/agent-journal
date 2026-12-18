@@ -251,7 +251,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
             return 'line';
         }
 
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return '';
         }
 

@@ -262,7 +262,7 @@ final readonly class CommandIdReadValidator extends CodeValidator
         foreach ($calls as $call) {
             $method = $call->name instanceof Node\Identifier ? $class->getMethod($call->name->toString()) : null;
 
-            if ($method === null || ! $method->isPrivate() || $call->isFirstClassCallable()) {
+            if ($method === null || ! $method->isPrivate() || $call->isPartialFunctionApplication()) {
                 continue;
             }
 

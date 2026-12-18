@@ -22,6 +22,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Domains\CommandIdReadValidator;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\NodeReplacer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -226,24 +227,7 @@ final class CommandIdReadWriter extends RefactorTool
      */
     private static function replace(Node $old, Node $new): void
     {
-        $parent = $old->getAttribute('parent');
-
-        foreach ($parent->getSubNodeNames() as $name) {
-            if ($old === $parent->$name) {
-                $parent->$name = $new;
-            }
-
-            if (is_array($parent->$name)) {
-                foreach ($parent->$name as $key => $child) {
-                    if ($child === $old) {
-                        $parent->$name[$key] = $new;
-                    }
-                }
-            }
-        }
-
-        $new->setAttribute('parent', $parent);
-        $parent->setAttribute('origNode', null);
+        NodeReplacer::replace($old, $new)->setAttribute('origNode', null);
     }
 
     // ----------[ Tests ]----------

@@ -118,7 +118,7 @@ final readonly class NullableOptionScan extends CodeValidator
             && $expression->class instanceof Name
             && $expression->class->toString() === Some::class;
 
-        return ($isFactory || $isConstructor) && ! $expression->isFirstClassCallable()
+        return ($isFactory || $isConstructor) && ! $expression->isPartialFunctionApplication()
             && count($expression->getArgs()) === 1;
     }
 
@@ -131,7 +131,7 @@ final readonly class NullableOptionScan extends CodeValidator
     {
         return $expression->class instanceof Name && $expression->class->toString() === $class
             && $expression->name instanceof Identifier && $expression->name->toLowerString() === 'create'
-            && ! $expression->isFirstClassCallable();
+            && ! $expression->isPartialFunctionApplication();
     }
 
     /**

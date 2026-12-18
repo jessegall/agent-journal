@@ -59,7 +59,7 @@ final class ForwardingClosureReader
             return null;
         }
 
-        if ($names === null || $names === [] || $call->isFirstClassCallable() || ! self::isPlainReceiver($call, $names)) {
+        if ($names === null || $names === [] || $call->isPartialFunctionApplication() || ! self::isPlainReceiver($call, $names)) {
             return null;
         }
 

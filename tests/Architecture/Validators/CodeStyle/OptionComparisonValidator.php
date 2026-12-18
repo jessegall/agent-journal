@@ -121,7 +121,7 @@ final readonly class OptionComparisonValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($statements, MethodCall::class) as $call) {
             $name = $call->name instanceof Identifier ? $call->name->toString() : '';
-            $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
+            $first = $call->isPartialFunctionApplication() ? null : ($call->getArgs()[0] ?? null);
 
             if (in_array($name, self::COMPARING_ASSERTIONS, true) && $first !== null && self::isMadeOption($first->value)) {
                 $found[] = $call;

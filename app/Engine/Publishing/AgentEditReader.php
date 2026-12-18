@@ -30,7 +30,7 @@ final readonly class AgentEditReader
      */
     public function isAgentEdit(Option $actorId = new None()): bool
     {
-        return $actorId->flatMap($this->actors->findActor(...))->filter($this->isNoUser(...))->isDefined();
+        return $actorId->flatMap($this->actors->findActor(...))->filterNot($this->isUser(...))->isDefined();
     }
 
     /**
@@ -53,11 +53,11 @@ final readonly class AgentEditReader
     }
 
     /**
-     * Whether the actor is not a user.
+     * Whether the actor is a user.
      */
-    private function isNoUser(Actor $actor): bool
+    private function isUser(Actor $actor): bool
     {
-        return ! $this->users->includes($actor);
+        return $this->users->includes($actor);
     }
 
     /**

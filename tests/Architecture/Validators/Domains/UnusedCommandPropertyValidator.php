@@ -7,7 +7,6 @@ namespace Tests\Architecture\Validators\Domains;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
-use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
@@ -21,6 +20,7 @@ use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\HandledCommandReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -289,7 +289,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      */
     private static function handlerFactsOf(Class_ $class): array
     {
-        $command = self::handledCommandOf($class);
+        $command = HandledCommandReader::commandOf($class);
         $handle = $class->getMethod('handle');
 
         if ($command === null || $handle === null) {
@@ -329,28 +329,6 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
             "handler\t{$command}\t{$flag}",
             ...$facts,
         ];
-    }
-
-    /**
-     * The short name of the command the #[Handles] attribute names; none for a class without it.
-     */
-    private static function handledCommandOf(Class_ $class): string|null
-    {
-        foreach ($class->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                $argument = $attribute->args[0]->value ?? null;
-
-                $isHandles = $attribute->name->getLast() === 'Handles'
-                    && $argument instanceof ClassConstFetch
-                    && $argument->class instanceof Name;
-
-                if ($isHandles) {
-                    return $argument->class->getLast();
-                }
-            }
-        }
-
-        return null;
     }
 
     /**
@@ -404,7 +382,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
         ], true))
             || ($node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this');
 
-        return $isSelfCall && ! $node->isFirstClassCallable() && array_any(
+        return $isSelfCall && ! $node->isPartialFunctionApplication() && array_any(
             $node->getArgs(),
             static fn (Arg $argument): bool => $argument->value instanceof Variable && $argument->value->name === $variable,
         );

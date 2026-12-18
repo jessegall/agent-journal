@@ -25,6 +25,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\FilledOptionValidator;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\NodeReplacer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -224,7 +225,7 @@ final class FilledOptionWriter extends RefactorTool
                 && ($call instanceof New_ ? $methodName === '__construct' : $call->name instanceof Node\Identifier
                     && strtolower($call->name->toString()) === $methodName);
 
-            if (! $isTarget || ($call instanceof StaticCall && $call->isFirstClassCallable())) {
+            if (! $isTarget || ($call instanceof StaticCall && $call->isPartialFunctionApplication())) {
                 continue;
             }
 
@@ -322,7 +323,7 @@ final class FilledOptionWriter extends RefactorTool
             && in_array($holder->name->toString(), self::VALUE_READS, true);
 
         if ($isValueRead) {
-            self::replaceIn($holder->getAttribute('parent'), $holder, $read);
+            NodeReplacer::replace($holder, $read)->setAttribute('origNode', null);
 
             return;
         }
@@ -331,30 +332,7 @@ final class FilledOptionWriter extends RefactorTool
 
         $wrapped = new New_(new Name('Some'), [new Arg($read)]);
 
-        self::replaceIn($holder, $read, $wrapped);
-    }
-
-    /**
-     * Puts the new node where the old one stood in its parent.
-     */
-    private static function replaceIn(Node $parent, Node $old, Node $new): void
-    {
-        foreach ($parent->getSubNodeNames() as $property) {
-            if ($old === $parent->$property) {
-                $parent->$property = $new;
-            }
-
-            if (is_array($parent->$property)) {
-                foreach ($parent->$property as $key => $child) {
-                    if ($child === $old) {
-                        $parent->$property[$key] = $new;
-                    }
-                }
-            }
-        }
-
-        $new->setAttribute('parent', $parent);
-        $parent->setAttribute('origNode', null);
+        NodeReplacer::replace($read, $wrapped)->setAttribute('origNode', null);
     }
 
     /**

@@ -18,8 +18,6 @@ final readonly class CreateSkillHandler extends CommandHandler
      */
     public function handle(Actor $actor, CreateSkillData $data): Skill
     {
-        $sameFolder = Skill::query()->withFolderOf($data->name)->option();
-
-        return Skill::create($actor, $sameFolder, $data);
+        return Skill::create($actor, $data);
     }
 }

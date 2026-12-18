@@ -243,7 +243,7 @@ final readonly class ForeignUseValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($class, MethodCall::class) as $call) {
             $isRelation = $call->name instanceof Identifier && in_array($call->name->name, self::RELATION_CALLS, true);
-            $related = $isRelation && ! $call->isFirstClassCallable() ? ($call->getArgs()[0]->value ?? null) : null;
+            $related = $isRelation && ! $call->isPartialFunctionApplication() ? ($call->getArgs()[0]->value ?? null) : null;
 
             if (! $related instanceof ClassConstFetch || ! $related->class instanceof Name) {
                 continue;

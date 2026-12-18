@@ -168,7 +168,7 @@ final class RelationApi extends CodeGenerator
         $isCreate = $call->name instanceof Identifier && $call->name->name === 'create';
         $arguments = self::argumentsOf($call);
 
-        if (! $isCreate || ! isset($creates[$class]) || $arguments === [] || $call->isFirstClassCallable()) {
+        if (! $isCreate || ! isset($creates[$class]) || $arguments === [] || $call->isPartialFunctionApplication()) {
             return;
         }
 

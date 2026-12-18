@@ -77,6 +77,7 @@ final class ScriptRevision extends ChildModel
         $revision->setActor($actor);
 
         $revision->setScript($script);
+
         $revision->source = $script->source;
         $revision->compiled = $compiled;
 

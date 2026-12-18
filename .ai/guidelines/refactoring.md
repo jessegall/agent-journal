@@ -74,7 +74,9 @@ already does the job, is a fault.
 ## Which tool for which change
 
 - **Any rename** of a class, method, property, constant, variable, TypeScript or Vue name: `rename`
-  (`--map=old:new,... [--type=] [--namespace=] [--path=] [--verb]`). Members alone: `rename-member`.
+  (`--map=old:new,... [--type=] [--namespace=] [--path=] [--verb]`). Members alone: `rename-member`. A renamed scope
+  follows its calls through a query, a relation or a builder of its model, and a renamed parameter its named arguments
+  in a new, an attribute and a call tied by type; a call neither can tie is listed for a hand fix.
 - **A class moved** with every reference and its file, one by one or a whole namespace: `move-classes <Old> <New>`.
   Classes to where their users meet: `place-classes`. Core classes one domain uses: `core-classes-into-their-domains`.
 - **The keys that fill a Data class** after its property is renamed: `rename-data-keys`.

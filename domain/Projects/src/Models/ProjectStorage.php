@@ -11,6 +11,7 @@ use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Data\MoveProjectStorageData;
@@ -80,10 +81,10 @@ final class ProjectStorage extends ChildModel
         'purpose' => VolumePurpose::Repository,
         'format' => StorageFormat::CURRENT,
         'status' => ProjectStorageStatus::NotChecked,
-        'free_bytes' => null,
-        'total_bytes' => null,
-        'checked_at' => null,
-        'identity' => null,
+        'free_bytes' => None::class,
+        'total_bytes' => None::class,
+        'checked_at' => None::class,
+        'identity' => None::class,
     ];
 
     /**
@@ -118,7 +119,9 @@ final class ProjectStorage extends ChildModel
         $storage->fillFromData($data);
 
         $storage->setProject($project);
+
         $storage->volume->clear();
+
         $storage->generation = Str::lower((string) Str::ulid());
 
         $storage->save();
@@ -133,7 +136,7 @@ final class ProjectStorage extends ChildModel
      */
     public function nameVolume(Project $project, Installation $installation, NameProjectVolumeData $data): void
     {
-        $this->purpose = $data->purpose;
+        $this->fillFromData($data);
         $this->location = $this->reservation($installation)->name();
 
         $this->saveChange($project);
@@ -144,13 +147,11 @@ final class ProjectStorage extends ChildModel
      */
     public function moveTo(Project $project, MoveProjectStorageData $data): void
     {
-        $this->location = $data->location;
+        $this->fillFromData($data);
         $this->generation = Str::lower((string) Str::ulid());
         $this->status = ProjectStorageStatus::NotChecked;
-        $this->free_bytes->clear();
-        $this->total_bytes->clear();
-        $this->checked_at->clear();
-        $this->identity->clear();
+        $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at, $this->identity);
+
         $this->note = '';
 
         $this->saveChange($project);
@@ -166,11 +167,11 @@ final class ProjectStorage extends ChildModel
 
         $this->location = $data->folder;
         $this->status = ProjectStorageStatus::NotChecked;
+
         $this->identity->clear();
+
         $this->note = '';
-        $this->free_bytes->clear();
-        $this->total_bytes->clear();
-        $this->checked_at->clear();
+        $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at);
 
         $this->saveChange($project);
     }
@@ -256,7 +257,7 @@ final class ProjectStorage extends ChildModel
         $this->identity = $this->identity
             ->orElse(Option::fromValue($data->identity)->filter(static fn (string $given): bool => $given !== ''));
 
-        $this->checked_at = now()->toIso8601String();
+        $this->checked_at = now();
 
         $this->saveChange($project);
     }
