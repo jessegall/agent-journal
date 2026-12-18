@@ -43,10 +43,11 @@ main() {
     build_images "$work" "$rebuilt"
     mark_phase "$lock" "check $tip"
     check_release "$work"
-    # The old release serves until here, while the new one downloads and builds; then new work waits, and the work that
-    # runs may end before the backup and the migration.
-    hold_new_work
+    # The old release serves while the new one builds and while running work ends; only then does new work wait, and
+    # work that started in between gets a short while to end before the backup and the migration.
     ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || abort_update "$work" "$(text_of update.work_started)"
+    hold_new_work
+    ensure_idle "${JOURNAL_UPDATE_HELD_WAIT:-120}" || abort_update "$work" "$(text_of update.work_started)"
     mark_phase "$lock" "backup $tip"
     back_up_database "$folder/backups" "$installed" "$work"
     mark_phase "$lock" "migrate $tip"

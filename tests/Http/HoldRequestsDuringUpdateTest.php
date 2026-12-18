@@ -66,4 +66,17 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
 
         $this->get('/login')->assertServiceUnavailable();
     }
+
+    public function test_a_held_request_is_refused_before_the_request_time_limit_cuts_it_off(): void
+    {
+        $this->withExceptionHandling();
+
+        config(['octane.max_execution_time' => 10]);
+
+        $this->app->maintenanceMode()->activate(['status' => 503]);
+
+        $this->get('/login')->assertServiceUnavailable();
+
+        Sleep::assertSleptTimes(20);
+    }
 }

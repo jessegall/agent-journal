@@ -70,8 +70,6 @@ final readonly class TransferApplier
         $folder = $this->stagedFolder();
         $pathLines = implode("\n", $paths)."\n";
 
-        $this->files->ensureDirectoryExists($folder);
-
         $this->files->put("{$folder}/{$transferId}.paths", $pathLines);
 
         foreach ($archive as $uploaded) {
@@ -85,8 +83,6 @@ final readonly class TransferApplier
     public function stageHistory(string $transferId, UploadedFile $bundle): void
     {
         $folder = $this->stagedFolder();
-
-        $this->files->ensureDirectoryExists($folder);
 
         $bundle->move($folder, "{$transferId}.bundle");
     }
@@ -208,10 +204,15 @@ final readonly class TransferApplier
     }
 
     /**
-     * Where the machine's upload of a transfer is kept until it is written.
+     * Where the machine's upload of a transfer is kept until it is written, made when it is not there yet, as the
+     * agents' Docker refuses to mount a folder that does not exist.
      */
     private function stagedFolder(): string
     {
-        return "{$this->uploadsFolder}/transfers";
+        $folder = "{$this->uploadsFolder}/transfers";
+
+        $this->files->ensureDirectoryExists($folder);
+
+        return $folder;
     }
 }

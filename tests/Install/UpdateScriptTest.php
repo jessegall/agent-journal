@@ -517,7 +517,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
 
-    public function test_work_that_still_runs_after_the_build_puts_the_old_release_back(): void
+    public function test_work_that_still_runs_after_the_build_puts_the_old_release_back_while_the_journal_keeps_serving(): void
     {
         $this->installation('work-running');
 
@@ -529,8 +529,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::SAMPLE_RUNNING_STORAGE_WORK, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
-        $this->assertContains(self::SAMPLE_COMPOSE_EXEC_DOWN, $this->docker()->calls());
-        $this->assertContains(self::SAMPLE_COMPOSE_EXEC_UP, $this->docker()->calls());
+        $this->assertNotContains(self::SAMPLE_COMPOSE_EXEC_DOWN, $this->docker()->calls());
     }
 
     /**
