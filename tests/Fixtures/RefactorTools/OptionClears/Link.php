@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\OptionClears;
 
-use App\Engine\Options\Option;
+use App\Engine\Options\ClearableOption;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 
@@ -26,8 +26,8 @@ final class Link extends Model
     protected function casts(): array
     {
         return [
-            'folder' => Option::class,
-            'remote' => Option::asCast(LinkRemote::class),
+            'folder' => ClearableOption::class,
+            'remote' => ClearableOption::asCast(LinkRemote::class),
         ];
     }
 }

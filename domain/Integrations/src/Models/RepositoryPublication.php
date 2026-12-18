@@ -7,6 +7,7 @@ namespace Domain\Integrations\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
@@ -86,8 +87,8 @@ final class RepositoryPublication extends RootModel
         return [
             'status' => RepositoryPublicationStatus::class,
             'visibility' => RepositoryVisibility::class,
-            'repository' => Option::class,
-            'token_digest' => Option::class,
+            'repository' => ClearableOption::class,
+            'token_digest' => ClearableOption::class,
         ];
     }
 

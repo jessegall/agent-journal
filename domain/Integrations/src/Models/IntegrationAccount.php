@@ -13,6 +13,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Http\Contracts\InstallationAddress;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -158,12 +159,12 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         return [
             'status' => IntegrationAccountStatus::class,
             'code_expires_at' => 'datetime',
-            'code_digest' => Option::class,
-            'login' => Option::class,
-            'remote_id' => Option::class,
-            'secret_ref' => Option::class,
-            'connection_hash' => Option::class,
-            'reads_hash' => Option::class,
+            'code_digest' => ClearableOption::class,
+            'login' => ClearableOption::class,
+            'remote_id' => ClearableOption::class,
+            'secret_ref' => ClearableOption::class,
+            'connection_hash' => ClearableOption::class,
+            'reads_hash' => ClearableOption::class,
         ];
     }
 

@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Options;
 
-use App\Casts\OptionCast;
-use App\Engine\Options\Exceptions\OptionUnbound;
 use ArrayAccess;
-use Illuminate\Contracts\Database\Eloquent\Castable;
-use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpOption;
 
@@ -20,60 +16,8 @@ use PhpOption;
  *
  * @extends PhpOption\Option<T>
  */
-abstract class Option extends PhpOption\Option implements Castable
+abstract class Option extends PhpOption\Option
 {
-    /**
-     * The model column the Option was read from, which clear() empties; unset for an Option made anywhere else.
-     */
-    private ColumnBinding $column;
-
-    /**
-     * Binds the Option to the model column it was read from, so clear() can empty that column.
-     */
-    public function boundTo(Model $model, string $column): static
-    {
-        $this->column = new ColumnBinding($model, $column);
-
-        return $this;
-    }
-
-    /**
-     * Empties the model column the Option was read from; an Option made anywhere else refuses.
-     */
-    public function clear(): void
-    {
-        if (! isset($this->column)) {
-            throw OptionUnbound::cannotClear();
-        }
-
-        $this->column->clear();
-    }
-
-    /**
-     * The cast of a model column that holds an Option of the class: a Data read from and written as JSON, or an enum.
-     *
-     * @param  class-string  $class
-     * @return string
-     */
-    public static function asCast(string $class): string
-    {
-        return self::class.':'.$class;
-    }
-
-    /**
-     * The cast of a model column that holds an Option, of the Data or enum its first argument names when it names one.
-     *
-     * @param  array<int, string>  $arguments
-     * @return OptionCast
-     */
-    #[Override]
-    public static function castUsing(array $arguments): OptionCast
-    {
-        $dataClass = $arguments[0] ?? null;
-
-        return new OptionCast($dataClass);
-    }
-
     /**
      * Whether the value is an empty Option, the engine's or the library's.
      */

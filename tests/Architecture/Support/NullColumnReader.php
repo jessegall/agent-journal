@@ -30,6 +30,7 @@ final class NullColumnReader
     private const array OPTION_CASTS = [
         'Option',
         'OptionCast',
+        'ClearableOption',
     ];
 
     /**

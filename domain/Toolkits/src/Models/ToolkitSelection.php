@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -106,11 +107,11 @@ final class ToolkitSelection extends RootModel
             'applied_version' => 'integer',
             'applied_keys' => 'array',
             'arrangement' => 'array',
-            'draft' => Option::asCast(ToolkitManifestData::class),
-            'draft_actor_id' => Option::class,
-            'draft_at' => Option::class,
-            'last_provider' => Option::class,
-            'retired_at' => Option::class,
+            'draft' => ClearableOption::asCast(ToolkitManifestData::class),
+            'draft_actor_id' => ClearableOption::class,
+            'draft_at' => ClearableOption::class,
+            'last_provider' => ClearableOption::class,
+            'retired_at' => ClearableOption::class,
         ];
     }
 

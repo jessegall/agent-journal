@@ -6,7 +6,7 @@ namespace Tests\Fixtures\CastClasses;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
-use App\Engine\Options\Option;
+use App\Engine\Options\ClearableOption;
 use Override;
 use Spatie\LaravelData\DataCollection;
 
@@ -25,7 +25,7 @@ final class Shelf extends RootModel
         return [
             'label' => OptionCast::class.':'.ShelfLabel::class,
             'books' => DataCollection::class.':'.ShelfLabel::class,
-            'note' => Option::asCast(ShelfLabel::class),
+            'note' => ClearableOption::asCast(ShelfLabel::class),
         ];
     }
 }

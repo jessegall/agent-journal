@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Models;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Enums\ImageOperation;
@@ -74,9 +75,9 @@ final class ProgramImage extends RootModel
             'state' => ProgramImageStatus::class,
             'generation' => 'integer',
             'expires_at' => 'immutable_datetime',
-            'image_digest' => Option::class,
-            'last_used_at' => Option::class,
-            'removed_at' => Option::class,
+            'image_digest' => ClearableOption::class,
+            'last_used_at' => ClearableOption::class,
+            'removed_at' => ClearableOption::class,
         ];
     }
 

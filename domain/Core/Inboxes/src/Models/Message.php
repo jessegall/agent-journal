@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -102,9 +103,9 @@ final class Message extends ChildModel
     protected function casts(): array
     {
         return [
-            'replies_to_message_id' => Option::class,
-            'turn_id' => Option::class,
-            'closing_hook_id' => Option::class,
+            'replies_to_message_id' => ClearableOption::class,
+            'turn_id' => ClearableOption::class,
+            'closing_hook_id' => ClearableOption::class,
         ];
     }
 

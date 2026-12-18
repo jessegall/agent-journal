@@ -59,7 +59,9 @@ code. Read it before writing or changing a domain.
   domain's answers through its API, values from outside the database (a Docker answer, a file) and the Data of the change.
   A handler never looks up a record of its own domain only to hand it in, and a model never takes a list only to check
   a rule against it, which a caller could leave empty: `StorageLock::create` reads the locks held near its folder
-  itself (`CheckedRecordsValidator`).
+  itself (`CheckedRecordsValidator`). A record, an Option or a list a handler reads with a query or a scope of its model
+  and hands to that model's method is read in the method: `php tools/refactor handed-reads --apply` moves the read there
+  when the method is handed every value it takes.
 - The same holds for every method that changes a model (`updateWith`, a verb of its own): it takes the records it works on
   and the change's Data where one exists, never their ids and never loose values. `Project::moveStorageIntoVolume`
   takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). The handler finds a child through its root
@@ -91,8 +93,9 @@ code. Read it before writing or changing a domain.
 - A method of a model that takes a Data never changes a value of it by hand (`trim($data->name)`), never asserts one by
   itself (blank, too long) and never asks whether one is `Optional`. The `casts()` of a model for its columns stay: they
   turn the value that is set into the enum or the `Option`. An `assert...` method is only for what depends on the record or
-  on others, such as a task that has ended or a name that is taken. `GivenDataValidator` finds each such place, and
-  `php tools/refactor given-data --apply` makes one `fillFromData` of plain sets.
+  on others, such as a task that has ended or a name that is taken. `GivenDataValidator` finds each such place, and each
+  `$model->column = $data->column` set by hand, and `php tools/refactor given-data --apply` makes one `fillFromData` of
+  plain sets when the method sets the column of every value of the Data.
 - Every method that creates or changes a model (`create`, `updateWith`, `delete`, a verb of its own) sets its columns
   itself, however long it gets. A private method may set columns only when two such methods share it, and never calls
   `fillFromData` (`PrivateStepValidator`, `php tools/refactor private-steps --apply`). A private method that only calls
@@ -145,13 +148,13 @@ code. Read it before writing or changing a domain.
 - A column with a constant default declares it in the model's `$attributes`, never in a migration alone, and `create`
   never sets a column to a fixed value such as `0`, `''` or `false` (`ModelCreateDefaultValidator`,
   `php tools/refactor model-attribute-defaults --apply`).
-- A value not there yet is an `Option`, never null or a blank string: the column casts to `Option::class` (or `Option::asCast(Data::class)`), which casts through `App\Casts\OptionCast` (`OptionCastNameValidator`, `php tools/refactor option-cast-names --apply`), and
+- A value not there yet is an `Option`, never null or a blank string: every Option column of a model casts to `ClearableOption::class` (or `ClearableOption::asCast(Data::class)`), an Option of ours that `App\Casts\OptionCast` hands out (`OptionCastNameValidator`, `php tools/refactor option-cast-names --apply`), and
   the model's Resource keeps the same `Option` property through the same cast.
 - No blank string literal stands in the code of the app, the domains or the tools, only in tests, fixtures, language
   files and config: a text that may be missing is an `Option<string>` defaulting to `new None()`, asked with
   `isEmpty()` or `isDefined()`, never compared with a blank string (`BlankStringValidator`, `php tools/refactor
   blank-strings --apply`, which lists what it leaves for a hand fix).
-- A model column and a value class are given the plain value, and an Option column is emptied with `clear()` on the Option it gives (`$this->folder->clear()`), never set to null (`NullColumnValidator`, `php tools/refactor option-clears --apply`); the cast makes the `Option`: never
+- A model column and a value class are given the plain value, and is emptied with `clear()` on the Option it gives (`$this->folder->clear()`), never set to null; only a model names ClearableOption (`ClearableOptionValidator`) (`NullColumnValidator`, `php tools/refactor option-clears --apply`); the cast makes the `Option`: never
   `new Some(...)`, `None::create()` or `Option::fromValue(...)` written to a column or handed to `::from()`
   (`WrappedOptionValueValidator`, `php tools/refactor option-values --apply`). An `Option` property of a value class
   takes no cast attribute, as laravel-data casts and sends out every `Option` through `OptionCast`

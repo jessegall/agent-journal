@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
@@ -75,13 +76,13 @@ final class DriverRunHookCall extends ChildModel
     {
         return [
             'payload' => 'array',
-            'tool_name' => Option::class,
+            'tool_name' => ClearableOption::class,
             'tool_type' => ToolType::class,
-            'detail' => Option::class,
-            'refusal' => Option::class,
-            'turn_id' => Option::class,
-            'native_subagent_key' => Option::class,
-            'driver_call_id' => Option::class,
+            'detail' => ClearableOption::class,
+            'refusal' => ClearableOption::class,
+            'turn_id' => ClearableOption::class,
+            'native_subagent_key' => ClearableOption::class,
+            'driver_call_id' => ClearableOption::class,
             'decision' => HookDecision::class,
         ];
     }

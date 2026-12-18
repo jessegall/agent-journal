@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
@@ -90,18 +91,18 @@ final class ToolkitAttempt extends ChildModel
     {
         return [
             'number' => 'integer',
-            'lease_hash' => Option::class,
-            'lease_until' => Option::class,
-            'observed_target' => Option::class,
+            'lease_hash' => ClearableOption::class,
+            'lease_until' => ClearableOption::class,
+            'observed_target' => ClearableOption::class,
             'steps' => 'array',
             'artifact_refs' => 'array',
-            'image_digest' => Option::class,
-            'proof_digest' => Option::class,
+            'image_digest' => ClearableOption::class,
+            'proof_digest' => ClearableOption::class,
             'status' => BuildStatus::class,
             'dropped_bytes' => 'integer',
             'dropped_lines' => 'integer',
             'started_at' => 'datetime',
-            'ended_at' => Option::class,
+            'ended_at' => ClearableOption::class,
         ];
     }
 

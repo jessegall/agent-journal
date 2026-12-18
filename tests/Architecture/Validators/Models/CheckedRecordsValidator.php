@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Ternary;
@@ -26,13 +25,19 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DomainDependencyReader;
+use Tests\Architecture\Support\HandedRead;
+use Tests\Architecture\Support\HandedReadReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\Models\HandedReadMover;
 
 /**
  * A model reads what it can read itself: a list a public method of it takes only to check a rule lets a caller skip the
- * rule, and a list a command handler reads with a query only to hand it to a model is a second answer to what the
- * model can read. Values from outside the database, such as a Docker report, stay. Each fault is "path:line<TAB>...".
+ * rule, and a record or a list a command handler reads with a query of its own domain's model only to hand it in is a
+ * second answer to what the model can read. A list counts when it is handed to any call, a record or an Option when it
+ * is handed to a method of the model it was read from. A read by ids, the records a command names, and values from
+ * outside the database, such as a Docker report, stay. Each fault is "path:line<TAB>...".
  *
  * @extends CodeValidator<string>
  */
@@ -47,7 +52,18 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'checked-records:1';
+        return 'checked-records:2';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function codeFiles(): array
+    {
+        return [
+            base_path('tests/Architecture/Support/HandedReadReader.php'),
+        ];
     }
 
     /**
@@ -66,7 +82,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
             if ($name !== '' && ParsedFile::extendsType($name, CommandHandler::class)) {
                 $faults = [
                     ...$faults,
-                    ...self::handedListsOf($class, $relative),
+                    ...self::handedReadsOf($class, $relative),
                 ];
             }
 
@@ -107,7 +123,16 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'A model reads what it can read itself: other rows of its own model, its children and its relations. Its methods take only the records the command names or it works on, another domain\'s answers, values from outside the database and the Data of the change; a list a model takes only to check a rule, or a list a handler reads with a query only to hand it in, is read by the model itself. Read it there and drop the parameter and its arguments.';
+        return 'A model reads what it can read itself: other rows of its own model, its children and its relations. Its methods take only the records the command names or it works on, another domain\'s answers, values from outside the database and the Data of the change; a list a model takes only to check a rule, or a record or a list a handler reads with a query only to hand it to the model, is read by the model itself. Read it there and drop the parameter and its arguments: php tools/refactor handed-reads --apply moves a handler\'s read whose values the model method is handed.';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fixingTool(): RefactorTool
+    {
+        return new HandedReadMover();
     }
 
     /**
@@ -142,24 +167,24 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     }
 
     /**
-     * Each list a method of the handler reads with a query of a model and hands to a call.
+     * Each record or list a method of the handler reads with a query of a model of its own domain and hands in.
      *
      * @param  Class_  $handler
      * @param  string  $relative
      * @return list<string>
      */
-    private static function handedListsOf(Class_ $handler, string $relative): array
+    private static function handedReadsOf(Class_ $handler, string $relative): array
     {
+        $domain = self::domainOf($handler->namespacedName?->toString() ?? '');
         $faults = [];
 
         foreach ($handler->getMethods() as $method) {
             $prefix = ($handler->name?->toString() ?? '').'::'.$method->name->toString();
+            $reads = HandedReadReader::readsIn($method, self::startsModelQuery(...));
 
-            foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
-                $name = $assign->var instanceof Variable && is_string($assign->var->name) ? $assign->var->name : '';
-
-                if ($name !== '' && self::readsList($assign->expr) && self::isHandedOn($method, $name)) {
-                    $faults[] = "{$relative}:{$assign->getStartLine()}\t{$prefix} reads {$name} with a query to hand it in";
+            foreach ($reads as $read) {
+                if (self::domainOf($read->model) === $domain && self::isHanded($method, $read, $reads)) {
+                    $faults[] = "{$relative}:{$read->assign->getStartLine()}\t{$prefix} reads {$read->variable} with a query to hand it in";
                 }
             }
         }
@@ -168,28 +193,70 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     }
 
     /**
-     * Whether the expression reads a list of a model's rows: a chain that starts at Model::query() and ends in get,
-     * all or values.
+     * Whether the handler hands the read on: a list to any call beside a query, a record or an Option to a method of
+     * the model it was read from.
+     *
+     * @param  ClassMethod  $method
+     * @param  HandedRead  $read
+     * @param  list<HandedRead>  $reads
+     * @return bool
      */
-    private static function readsList(Node $expression): bool
+    private static function isHanded(ClassMethod $method, HandedRead $read, array $reads): bool
     {
-        $isListCall = $expression instanceof MethodCall
-            && $expression->name instanceof Identifier
-            && in_array($expression->name->toString(), ['get', 'all', 'values'], true);
+        if ($read->isList) {
+            return self::isHandedOn($method, $read->variable);
+        }
 
-        return $isListCall && NodeIndex::findFirst($expression, self::startsModelQuery(...)) !== null;
+        return HandedReadReader::handingCallOf($method, $read, $reads, self::isOwnMethod(...)) !== null;
     }
 
     /**
-     * Whether the node is Model::query() on a model class.
+     * The namespace of the domain or engine part a class belongs to: Domain\<Name>, Domain\Core\<Name>,
+     * App\Engine\<Name>, or the fixture folder a fixture stands in.
+     */
+    private static function domainOf(string $class): string
+    {
+        $isDeep = str_starts_with($class, 'Domain\\Core\\')
+            || str_starts_with($class, 'App\\Engine\\')
+            || str_starts_with($class, 'Tests\\Fixtures\\');
+
+        $depth = $isDeep ? 3 : 2;
+        $parts = explode('\\', $class);
+
+        return implode('\\', array_slice($parts, 0, $depth));
+    }
+
+    /**
+     * Whether the node starts a query of a model: Model::query(), or a scope or a builder method called on the model's
+     * class, which the model forwards to a new query.
      */
     private static function startsModelQuery(Node $node): bool
     {
-        return $node instanceof StaticCall
-            && $node->class instanceof Name
-            && $node->name instanceof Identifier
-            && $node->name->toString() === 'query'
-            && ParsedFile::matchesType(DomainDependencyReader::fullNameOf($node->class), Model::class);
+        $class = $node instanceof StaticCall && $node->class instanceof Name ? DomainDependencyReader::fullNameOf($node->class) : '';
+        $method = $node instanceof StaticCall && $node->name instanceof Identifier ? $node->name->toString() : '';
+
+        return $class !== '' && $method !== '' && ParsedFile::matchesType($class, Model::class) && self::isQueryMethod($class, $method);
+    }
+
+    /**
+     * Whether a call of the model's method on its class reads a query: query itself, or a method that is not static,
+     * such as a scope, or that the model does not declare, such as where.
+     */
+    private static function isQueryMethod(string $model, string $method): bool
+    {
+        $reflector = ParsedFile::reflectionOf($model);
+
+        return $method === HandedReadReader::QUERY || ! $reflector->hasMethod($method) || ! $reflector->method($method)->isStatic();
+    }
+
+    /**
+     * Whether the model declares the method itself, or a type of the project it stands on does, rather than Eloquent.
+     */
+    private static function isOwnMethod(string $model, string $method): bool
+    {
+        $reflector = ParsedFile::reflectionOf($model);
+
+        return $reflector->hasMethod($method) && ! str_starts_with($reflector->declaringClassOf($method), 'Illuminate\\');
     }
 
     /**
@@ -383,6 +450,20 @@ final readonly class CheckedRecordsValidator extends CodeValidator
                             "tests/Fixtures/CheckedRecordsValidator/Lock.php:11\tLock::create takes heldLocks only to check it",
                             "tests/Fixtures/CheckedRecordsValidator/Lock.php:32\tLock::extend takes others only to check it",
                             "tests/Fixtures/CheckedRecordsValidator/LockHandler.php:16\tLockHandler::handle reads others with a query to hand it in",
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a record or an Option a handler reads with a query or a scope and hands to its model is found and moved into the model when the model method is handed what the read takes; a read by ids, or one handed to another class, is kept',
+                        [
+                            'tests/Fixtures/HandedReads',
+                        ],
+                        [
+                            "tests/Fixtures/HandedReads/MarkHandler.php:13\tMarkHandler::handle reads newer with a query to hand it in",
+                            "tests/Fixtures/HandedReads/MarkHandler.php:22\tMarkHandler::handle reads previous with a query to hand it in",
+                            "tests/Fixtures/HandedReads/MarkHandler.php:25\tMarkHandler::handle reads written with a query to hand it in",
+                        ],
+                        leftAfterTool: [
+                            "tests/Fixtures/HandedReads/MarkHandler.php:13\tMarkHandler::handle reads newer with a query to hand it in",
                         ],
                     ),
                 ];

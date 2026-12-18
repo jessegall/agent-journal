@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -86,8 +87,8 @@ final class Draft extends RootModel
             'fields' => DataCollection::asCast(DraftFieldData::class),
             'values' => DataCollection::asCast(DraftValueData::class),
             'status' => DialogDraftStatus::class,
-            'refusal' => Option::class,
-            'inbox_id' => Option::class,
+            'refusal' => ClearableOption::class,
+            'inbox_id' => ClearableOption::class,
         ];
     }
 

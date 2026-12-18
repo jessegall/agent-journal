@@ -22,7 +22,7 @@ final class JoinedCastReader
      * Each cast that asCast() names, by its short name, with the class whose asCast() names it.
      */
     public const array NAMED_BY = [
-        'OptionCast' => 'App\Engine\Options\Option',
+        'OptionCast' => 'App\Engine\Options\ClearableOption',
         'DataCollection' => 'App\Engine\Data\DataCollection',
     ];
 

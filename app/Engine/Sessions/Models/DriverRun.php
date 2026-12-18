@@ -16,6 +16,7 @@ use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProviderHooksRegistry;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Data\RecordFileChangesData;
@@ -151,14 +152,14 @@ final class DriverRun extends RootModel
     protected function casts(): array
     {
         return [
-            'program_image' => Option::asCast(ProgramImageData::class),
+            'program_image' => ClearableOption::asCast(ProgramImageData::class),
             'type' => DriverRunType::class,
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
             'is_stop_requested' => 'boolean',
-            'current_turn_id' => Option::class,
-            'working_folder' => Option::class,
-            'context_percent' => Option::class,
+            'current_turn_id' => ClearableOption::class,
+            'working_folder' => ClearableOption::class,
+            'context_percent' => ClearableOption::class,
         ];
     }
 

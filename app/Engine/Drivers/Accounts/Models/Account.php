@@ -22,6 +22,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
@@ -78,9 +79,9 @@ final class Account extends RootModel
     {
         return [
             'provider' => AccountProvider::class,
-            'actor_id' => Option::class,
-            'delivery_method' => Option::asCast(DeliveryMethod::class),
-            'usage_week' => Option::class,
+            'actor_id' => ClearableOption::class,
+            'delivery_method' => ClearableOption::asCast(DeliveryMethod::class),
+            'usage_week' => ClearableOption::class,
             'used_tokens' => 'integer',
         ];
     }

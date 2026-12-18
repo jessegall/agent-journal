@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -126,7 +127,7 @@ final class Upload extends ChildModel implements PreviewableFile
     protected function casts(): array
     {
         return [
-            'message_id' => Option::class,
+            'message_id' => ClearableOption::class,
         ];
     }
 

@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Events\ScratchVolumeEvent;
 use App\Engine\Projects\Models\ScratchVolume;
@@ -73,10 +74,10 @@ final class UnusedVolume extends RootModel implements ListedRecord
     {
         return [
             'fault' => VolumeFault::class,
-            'inspection' => Option::asCast(VolumeInspectionData::class),
-            'project_id' => Option::class,
-            'scratch_volume_id' => Option::class,
-            'agent_name' => Option::class,
+            'inspection' => ClearableOption::asCast(VolumeInspectionData::class),
+            'project_id' => ClearableOption::class,
+            'scratch_volume_id' => ClearableOption::class,
+            'agent_name' => ClearableOption::class,
         ];
     }
 

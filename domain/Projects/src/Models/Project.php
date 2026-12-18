@@ -15,6 +15,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Domains\TransactionLock;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -185,7 +186,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         return [
             'docker_allowed' => 'boolean',
-            'remote' => Option::class,
+            'remote' => ClearableOption::class,
         ];
     }
 

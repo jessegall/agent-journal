@@ -14,7 +14,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Models\CastClassWriter;
 
 /**
- * A cast joined into a string with the class it takes, OptionCast::class.':'.Data::class, where Option::asCast(...) or
+ * A cast joined into a string with the class it takes, OptionCast::class.':'.Data::class, where ClearableOption::asCast(...) or
  * DataCollection::asCast(...) names it. Each fault is "line<TAB>Cast".
  *
  * @extends CodeValidator<string>

@@ -6,7 +6,7 @@ namespace Tests\Fixtures\RefactorTools\CastClasses;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
-use App\Engine\Options\Option;
+use App\Engine\Options\ClearableOption;
 use Override;
 use App\Engine\Data\DataCollection;
 
@@ -23,9 +23,9 @@ final class Shelf extends RootModel
     protected function casts(): array
     {
         return [
-            'label' => Option::asCast(ShelfLabel::class),
+            'label' => ClearableOption::asCast(ShelfLabel::class),
             'books' => DataCollection::asCast(ShelfLabel::class),
-            'note' => Option::asCast(ShelfLabel::class),
+            'note' => ClearableOption::asCast(ShelfLabel::class),
         ];
     }
 }

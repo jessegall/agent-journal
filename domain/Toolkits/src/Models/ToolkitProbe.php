@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Enums\ProbeStatus;
@@ -69,9 +70,9 @@ final class ToolkitProbe extends ChildModel
         return [
             'attempt_number' => 'integer',
             'essential' => 'boolean',
-            'resolved_path' => Option::class,
+            'resolved_path' => ClearableOption::class,
             'status' => ProbeStatus::class,
-            'exit_code' => Option::class,
+            'exit_code' => ClearableOption::class,
             'elapsed_ms' => 'integer',
             'dropped_bytes' => 'integer',
             'dropped_lines' => 'integer',

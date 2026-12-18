@@ -7,6 +7,7 @@ namespace App\Engine\States\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\States\Dto\FramePosition;
@@ -52,7 +53,7 @@ final class ActorFrame extends RootModel
     {
         return [
             'data' => 'array',
-            'parent_id' => Option::class,
+            'parent_id' => ClearableOption::class,
         ];
     }
 

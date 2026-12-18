@@ -66,18 +66,8 @@ final readonly class GivenDataReader
      */
     public static function plainSetsOf(ClassMethod $method, string $variable, string $data): array
     {
-        $sets = [];
-
-        foreach ($method->stmts ?? [] as $statement) {
-            $property = self::propertySetBy($statement, $variable);
-
-            if ($property !== null) {
-                $sets[$property] = $statement;
-            }
-        }
-
-        $declared = ParsedFile::reflectionOf($data)->declaredProperties();
-        $names = array_map(static fn (ReflectedProperty $property): string => $property->name(), $declared);
+        $sets = self::bodySetsOf($method, $variable);
+        $names = self::propertiesOf($data);
         $isComplete = $names !== [] && array_diff($names, array_keys($sets)) === [];
 
         if ($isComplete) {
@@ -85,6 +75,79 @@ final readonly class GivenDataReader
         }
 
         return [];
+    }
+
+    /**
+     * Each value of the Data the method sets on the column of its name by hand, anywhere in its body, with the line of
+     * the set: $shelf->title = $data->title. A value worked out from it, such as Status::from($data->status), is no such
+     * set.
+     *
+     * @param  ClassMethod  $method
+     * @param  string  $variable
+     * @return list<array{line: int, value: string}>
+     */
+    public static function handSetsOf(ClassMethod $method, string $variable): array
+    {
+        $sets = [];
+
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
+            $value = self::valueSetBy($assign, $variable);
+
+            if ($value !== null) {
+                $sets[] = [
+                    'line' => $assign->getStartLine(),
+                    'value' => $value,
+                ];
+            }
+        }
+
+        return $sets;
+    }
+
+    /**
+     * The sets of the method's body that one fillFromData takes the place of, and the statement it stands before: when
+     * the method calls none yet, and sets the column of every value of the Data on one model, some by hand and the others
+     * worked out, at once or when the value was given. Null when one call cannot take their place.
+     *
+     * @param  ClassMethod  $method
+     * @param  string  $variable
+     * @param  class-string  $data
+     * @return array{before: Stmt, sets: non-empty-list<Stmt>}|null
+     */
+    public static function fillableSetsOf(ClassMethod $method, string $variable, string $data): array|null
+    {
+        $hasCall = NodeIndex::findFirst($method->stmts ?? [], ModelStepReader::takesData(...)) !== null;
+        $sets = self::bodySetsOf($method, $variable);
+        $columns = self::columnsOf($data);
+        $setColumns = [];
+        $models = [];
+        $before = null;
+
+        foreach ($method->stmts ?? [] as $statement) {
+            $set = self::columnSetBy($statement);
+            $isDataColumn = $set !== null && in_array($set['column'], $columns, true);
+
+            if ($isDataColumn) {
+                $before ??= $statement;
+                $setColumns[] = $set['column'];
+                $models[] = $set['model'];
+            }
+        }
+
+        $isFillable = ! $hasCall
+            && $sets !== []
+            && $before !== null
+            && array_diff($columns, $setColumns) === []
+            && count(array_unique($models)) === 1;
+
+        if (! $isFillable) {
+            return null;
+        }
+
+        return [
+            'before' => $before,
+            'sets' => array_values($sets),
+        ];
     }
 
     /**
@@ -184,6 +247,42 @@ final readonly class GivenDataReader
     }
 
     /**
+     * The sets of the method's body that each set one value of the Data on the column of its name, at once or when it
+     * was given, by the value.
+     *
+     * @param  ClassMethod  $method
+     * @param  string  $variable
+     * @return array<string, Stmt>
+     */
+    private static function bodySetsOf(ClassMethod $method, string $variable): array
+    {
+        $sets = [];
+
+        foreach ($method->stmts ?? [] as $statement) {
+            $property = self::propertySetBy($statement, $variable);
+
+            if ($property !== null) {
+                $sets[$property] = $statement;
+            }
+        }
+
+        return $sets;
+    }
+
+    /**
+     * The names of the properties the Data class declares itself.
+     *
+     * @param  class-string  $data
+     * @return list<string>
+     */
+    private static function propertiesOf(string $data): array
+    {
+        $declared = ParsedFile::reflectionOf($data)->declaredProperties();
+
+        return array_values(array_map(static fn (ReflectedProperty $property): string => $property->name(), $declared));
+    }
+
+    /**
      * The value of the Data a statement sets on the column of its name, at once or when it was given; null for any other
      * statement.
      */
@@ -195,7 +294,15 @@ final readonly class GivenDataReader
 
         $set = $statement instanceof Expression && $statement->expr instanceof Assign ? $statement->expr : null;
 
-        if ($set === null || ! $set->var instanceof PropertyFetch || ! $set->var->name instanceof Identifier) {
+        return $set === null ? null : self::valueSetBy($set, $variable);
+    }
+
+    /**
+     * The value of the Data an assignment sets on the column of its name, as it was given; null for any other.
+     */
+    private static function valueSetBy(Assign $set, string $variable): string|null
+    {
+        if (! $set->var instanceof PropertyFetch || ! $set->var->name instanceof Identifier) {
             return null;
         }
 
@@ -206,6 +313,35 @@ final readonly class GivenDataReader
         }
 
         return null;
+    }
+
+    /**
+     * The model and the column a statement of the body sets, with any value: at once, or alone behind a check that a
+     * value of the Data was given. Null for any other statement.
+     *
+     * @return array{model: string, column: string}|null
+     */
+    private static function columnSetBy(Stmt $statement): array|null
+    {
+        $isGuarded = $statement instanceof If_
+            && $statement->cond instanceof BooleanNot
+            && $statement->cond->expr instanceof Instanceof_
+            && count($statement->stmts) === 1
+            && $statement->elseifs === []
+            && $statement->else === null;
+
+        $inner = $isGuarded ? $statement->stmts[0] : $statement;
+        $set = $inner instanceof Expression && $inner->expr instanceof Assign ? $inner->expr : null;
+        $target = $set?->var;
+
+        if (! $target instanceof PropertyFetch || ! $target->name instanceof Identifier) {
+            return null;
+        }
+
+        return [
+            'model' => self::variableNameOf($target->var),
+            'column' => $target->name->toString(),
+        ];
     }
 
     /**

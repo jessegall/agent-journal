@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\DockerStoreFolderData;
@@ -71,8 +72,8 @@ final class FolderDocker extends ChildModel
     {
         return [
             'state' => ProjectDockerStatus::class,
-            'writer_id' => Option::class,
-            'actor_id' => Option::class,
+            'writer_id' => ClearableOption::class,
+            'actor_id' => ClearableOption::class,
             'used_at' => 'immutable_datetime',
         ];
     }

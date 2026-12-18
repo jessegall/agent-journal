@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\RecordActionsData;
@@ -113,7 +114,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
             'origin' => EntryOrigin::class,
             'version' => 'integer',
             'definition' => EntryDefinitionData::class,
-            'archived_at' => Option::class,
+            'archived_at' => ClearableOption::class,
         ];
     }
 

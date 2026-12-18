@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Models;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateDockItemData;
@@ -85,7 +86,7 @@ final class DockItem extends RootModel
             'is_pinned' => 'boolean',
             'is_waiting' => 'boolean',
             'shown_at' => 'datetime',
-            'closed_at' => Option::class,
+            'closed_at' => ClearableOption::class,
             'version' => 'integer',
         ];
     }

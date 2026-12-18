@@ -17,7 +17,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Fixes what JoinedCastValidator finds: each cast joined with its class becomes Option::asCast(...) or
+ * Fixes what JoinedCastValidator finds: each cast joined with its class becomes ClearableOption::asCast(...) or
  * DataCollection::asCast(...), and a file that imported Spatie's DataCollection imports the journal's. Run as
  * php tools/refactor cast-classes [--apply].
  */

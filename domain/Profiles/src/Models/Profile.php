@@ -14,6 +14,7 @@ use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
@@ -139,8 +140,8 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     protected function casts(): array
     {
         return [
-            'key' => Option::class,
-            'text_actor_id' => Option::class,
+            'key' => ClearableOption::class,
+            'text_actor_id' => ClearableOption::class,
             'program' => AccountProvider::class,
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,

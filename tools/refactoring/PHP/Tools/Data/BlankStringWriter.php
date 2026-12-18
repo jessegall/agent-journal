@@ -329,9 +329,19 @@ final class BlankStringWriter extends RefactorTool
     private static function isCallSite(Node $node): bool
     {
         $isCall = $node instanceof New_ || $node instanceof StaticCall || $node instanceof MethodCall || $node instanceof NullsafeMethodCall;
-        $isCallablePair = $node instanceof Array_ && count($node->items) === 2;
+        $isCallablePair = $node instanceof Array_ && self::isPair($node);
 
         return $isCall || $isCallablePair || ($node instanceof String_ && str_contains($node->value, '::'));
+    }
+
+    /**
+     * Whether the array holds two items without keys, as a callable of an object or class and a method name does.
+     */
+    private static function isPair(Array_ $array): bool
+    {
+        $items = $array->items;
+
+        return count($items) === 2 && $items[0]?->key === null && $items[1]?->key === null;
     }
 
     /**

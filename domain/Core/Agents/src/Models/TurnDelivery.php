@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
@@ -80,7 +81,7 @@ final class TurnDelivery extends RootModel
             'status' => TurnDeliveryStatus::class,
             'message_ids' => 'array',
             'version' => 'integer',
-            'reason' => Option::class,
+            'reason' => ClearableOption::class,
         ];
     }
 

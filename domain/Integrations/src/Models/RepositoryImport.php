@@ -10,6 +10,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\StartCloneAttemptData;
@@ -93,9 +94,9 @@ final class RepositoryImport extends RootModel implements SequentialRecord
     {
         return [
             'status' => RepositoryImportStatus::class,
-            'project_id' => Option::class,
-            'token_digest' => Option::class,
-            'fill_operation_id' => Option::class,
+            'project_id' => ClearableOption::class,
+            'token_digest' => ClearableOption::class,
+            'fill_operation_id' => ClearableOption::class,
         ];
     }
 

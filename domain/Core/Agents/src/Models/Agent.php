@@ -20,6 +20,7 @@ use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Events\PublicationEvent;
@@ -134,10 +135,10 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
             'driver' => DriverCast::class,
             'model' => DriverModelCast::class,
             'effort' => DriverEffortCast::class,
-            'parent_id' => Option::class,
-            'subagent_type' => Option::asCast(SubagentType::class),
-            'origin_subject' => Option::class,
-            'native_key' => Option::class,
+            'parent_id' => ClearableOption::class,
+            'subagent_type' => ClearableOption::asCast(SubagentType::class),
+            'origin_subject' => ClearableOption::class,
+            'native_key' => ClearableOption::class,
         ];
     }
 

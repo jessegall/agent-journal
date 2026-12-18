@@ -113,9 +113,9 @@ final readonly class ConstructorParameterRemover
     }
 
     /**
-     * Removes the property's @param line from the constructor's doc comment, and the comment when nothing is left.
+     * Removes the parameter's @param line from the method's doc comment, and the comment when nothing is left.
      */
-    private static function dropParameterTag(object $constructor, string $property): void
+    public static function dropParameterTag(object $constructor, string $property): void
     {
         $document = $constructor->getDocComment();
 

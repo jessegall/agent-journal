@@ -87,6 +87,23 @@ final readonly class SharedCodeValidator extends CodeValidator
     }
 
     /**
+     * The app, every domain, and the rules and refactor tools themselves, so a walk is never written twice there either.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function paths(): array
+    {
+        return [
+            base_path('app'),
+            ...self::domainCode(),
+            base_path('tests/Architecture/Support'),
+            base_path('tests/Architecture/Validators'),
+            base_path('tools/refactoring/PHP'),
+        ];
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

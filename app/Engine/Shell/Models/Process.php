@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -86,10 +87,10 @@ final class Process extends RootModel
     {
         return [
             'status' => ProcessStatus::class,
-            'output' => Option::class,
-            'name' => Option::class,
-            'exit_code' => Option::class,
-            'working_folder' => Option::class,
+            'output' => ClearableOption::class,
+            'name' => ClearableOption::class,
+            'exit_code' => ClearableOption::class,
+            'working_folder' => ClearableOption::class,
             'driver' => DriverCast::class,
         ];
     }

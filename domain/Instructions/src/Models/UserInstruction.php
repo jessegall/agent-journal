@@ -8,6 +8,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Instructions\Dto\Instruction;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
@@ -89,7 +90,7 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     {
         return [
             'is_enabled' => 'boolean',
-            'text_actor_id' => Option::class,
+            'text_actor_id' => ClearableOption::class,
         ];
     }
 

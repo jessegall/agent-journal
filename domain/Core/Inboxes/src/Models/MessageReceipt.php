@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Dto\TurnPresentation;
 use Domain\Core\Inboxes\Resources\MessageReceiptResource;
@@ -55,10 +56,10 @@ final class MessageReceipt extends ChildModel
     {
         return [
             'first_read_at' => 'datetime',
-            'last_run_id' => Option::class,
-            'last_turn_id' => Option::class,
-            'answered_at' => Option::class,
-            'answer_id' => Option::class,
+            'last_run_id' => ClearableOption::class,
+            'last_turn_id' => ClearableOption::class,
+            'answered_at' => ClearableOption::class,
+            'answer_id' => ClearableOption::class,
         ];
     }
 

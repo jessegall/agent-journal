@@ -6,6 +6,7 @@ namespace Domain\Terminals\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
@@ -118,10 +119,10 @@ final class TerminalChat extends RootModel
             'is_connected' => 'boolean',
             'connected_until' => 'datetime',
             'version' => 'integer',
-            'continue_code' => Option::class,
-            'continue_secret_digest' => Option::class,
-            'continue_machine' => Option::class,
-            'continue_until' => Option::class,
+            'continue_code' => ClearableOption::class,
+            'continue_secret_digest' => ClearableOption::class,
+            'continue_machine' => ClearableOption::class,
+            'continue_until' => ClearableOption::class,
             'is_continue_allowed' => 'boolean',
             'skips_permissions' => 'boolean',
             'can_type' => 'boolean',

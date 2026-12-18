@@ -104,6 +104,7 @@ use Tools\Refactoring\PHP\Tools\Models\ConstructorOrderWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\EnumColumnValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
+use Tools\Refactoring\PHP\Tools\Models\HandedReadMover;
 use Tools\Refactoring\PHP\Tools\Models\IdRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\LinkSetterWriter;
@@ -270,6 +271,7 @@ final class RefactorToolRegistry
         'api-or-fails' => ApiOrFailWriter::class,
         'constructor-orders' => ConstructorOrderWriter::class,
         'relation-scopes' => RelationScopeWriter::class,
+        'handed-reads' => HandedReadMover::class,
         'option-cast-names' => OptionCastNameWriter::class,
         'time-texts' => TimeTextWriter::class,
         'option-clears' => OptionClearWriter::class,

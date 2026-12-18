@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Data\MoveProjectStorageData;
@@ -88,11 +89,11 @@ final class ProjectStorage extends ChildModel
             'type' => StorageType::class,
             'purpose' => VolumePurpose::class,
             'status' => ProjectStorageStatus::class,
-            'free_bytes' => Option::class,
-            'total_bytes' => Option::class,
-            'checked_at' => Option::class,
-            'identity' => Option::class,
-            'volume' => Option::asCast(VolumeInspectionData::class),
+            'free_bytes' => ClearableOption::class,
+            'total_bytes' => ClearableOption::class,
+            'checked_at' => ClearableOption::class,
+            'identity' => ClearableOption::class,
+            'volume' => ClearableOption::asCast(VolumeInspectionData::class),
         ];
     }
 

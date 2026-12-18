@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Casts;
 
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\ColumnBinding;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use BackedEnum;
@@ -36,7 +38,17 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     /**
      * @param  class-string<Data>|null  $dataClass  the Data a model's JSON column holds, none for a plain value
      */
-    public function __construct(private string|null $dataClass = null) {}
+    public function __construct(private string|null $dataClass = null, private bool $isClearable = false) {}
+
+    /**
+     * The cast of a column whose Option a model can clear: it gives a ClearableOption bound to the column.
+     *
+     * @param  class-string<Data>|null  $dataClass
+     */
+    public static function clearable(string|null $dataClass = null): self
+    {
+        return new self($dataClass, true);
+    }
 
     /**
      * @param  Model  $model
@@ -48,7 +60,13 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     #[Override]
     public function get(Model $model, string $key, mixed $value, array $attributes): Option
     {
-        return $this->optionOf($model, $key, $value, $attributes)->boundTo($model, $key);
+        $option = $this->optionOf($model, $key, $value, $attributes);
+
+        if ($this->isClearable) {
+            return new ClearableOption($option, new ColumnBinding($model, $key));
+        }
+
+        return $option;
     }
 
     /**

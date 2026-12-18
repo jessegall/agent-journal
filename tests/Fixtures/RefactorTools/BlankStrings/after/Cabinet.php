@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\RefactorTools\BlankStrings;
+
+/**
+ * A cabinet whose blank strings the tool leaves for a hand fix: a class that may be extended, a text read outside a
+ * check, a call that gives a text that may be blank, a property and a text built up from a blank string.
+ */
+class Cabinet
+{
+    private string $owner = '';
+
+    public function title(string $suffix = ''): string
+    {
+        return "Cabinet{$suffix}";
+    }
+
+    public function line(): string
+    {
+        return $this->bullet().$this->tagged($this->owner);
+    }
+
+    private function bullet(string $text = ''): string
+    {
+        return "- {$text}";
+    }
+
+    private function tagged(string $tag = ''): string
+    {
+        return $tag === '' ? 'untagged' : 'tagged';
+    }
+
+    public function listed(array $parts): string
+    {
+        $text = '';
+
+        foreach ($parts as $part) {
+            $text .= $part;
+        }
+
+        return $text;
+    }
+}

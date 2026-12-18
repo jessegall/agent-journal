@@ -7,6 +7,7 @@ namespace App\Engine\Publishing\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Data\ComparePublicationData;
@@ -77,9 +78,9 @@ final class AgentPublication extends RootModel
     protected function casts(): array
     {
         return [
-            'delivery_failure' => Option::class,
-            'selected_digest' => Option::class,
-            'current_digest' => Option::class,
+            'delivery_failure' => ClearableOption::class,
+            'selected_digest' => ClearableOption::class,
+            'current_digest' => ClearableOption::class,
         ];
     }
 

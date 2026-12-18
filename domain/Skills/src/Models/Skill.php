@@ -12,6 +12,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -115,7 +116,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     {
         return [
             'is_required' => 'boolean',
-            'text_actor_id' => Option::class,
+            'text_actor_id' => ClearableOption::class,
         ];
     }
 

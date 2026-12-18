@@ -7,6 +7,7 @@ namespace Domain\Projects\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Enums\FolderMode;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -93,9 +94,9 @@ final class ProjectCheckout extends RootModel
             'mode' => FolderMode::class,
             'status' => ProjectCheckoutStatus::class,
             'role' => CheckoutRole::class,
-            'shared_from_id' => Option::class,
-            'occurrence' => Option::class,
-            'assignment_inbox_id' => Option::class,
+            'shared_from_id' => ClearableOption::class,
+            'occurrence' => ClearableOption::class,
+            'assignment_inbox_id' => ClearableOption::class,
         ];
     }
 

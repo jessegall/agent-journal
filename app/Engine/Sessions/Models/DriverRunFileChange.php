@@ -9,6 +9,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -51,7 +52,7 @@ final class DriverRunFileChange extends ChildModel
     protected function casts(): array
     {
         return [
-            'moved_from' => Option::class,
+            'moved_from' => ClearableOption::class,
             'type' => FileChangeType::class,
             'entries' => DataCollection::asCast(FileChangeEntryData::class),
         ];

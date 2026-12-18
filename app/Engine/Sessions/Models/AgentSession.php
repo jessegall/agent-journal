@@ -11,6 +11,7 @@ use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Dto\AgentActivity;
@@ -66,7 +67,7 @@ final class AgentSession extends RootModel
     protected function casts(): array
     {
         return [
-            'program_image' => Option::asCast(ProgramImageData::class),
+            'program_image' => ClearableOption::asCast(ProgramImageData::class),
             'driver' => DriverCast::class,
         ];
     }

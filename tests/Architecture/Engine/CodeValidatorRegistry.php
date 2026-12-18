@@ -222,6 +222,7 @@ use Tests\Architecture\Validators\Models\AccessorReadValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
 use Tests\Architecture\Validators\Models\CheckedRecordsValidator;
 use Tests\Architecture\Validators\Models\ChildCreationValidator;
+use Tests\Architecture\Validators\Models\ClearableOptionValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\ConstructorOrderValidator;
 use Tests\Architecture\Validators\Models\EnumColumnValueValidator;
@@ -475,6 +476,7 @@ final class CodeValidatorRegistry
         OptionCastNameValidator::class,
         TimeTextValidator::class,
         NullColumnValidator::class,
+        ClearableOptionValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
         CheckedRecordsValidator::class,

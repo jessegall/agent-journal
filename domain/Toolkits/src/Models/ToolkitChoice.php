@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\SelectionReview;
@@ -57,7 +58,7 @@ final class ToolkitChoice extends ChildModel
         return [
             'number' => 'integer',
             'manifest' => ToolkitManifestData::class,
-            'restored_from' => Option::class,
+            'restored_from' => ClearableOption::class,
         ];
     }
 

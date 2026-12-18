@@ -11,6 +11,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
@@ -112,7 +113,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         return [
             'status' => TaskStatus::class,
-            'outcome' => Option::class,
+            'outcome' => ClearableOption::class,
         ];
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\ChooseProjectTransferData;
@@ -87,14 +88,14 @@ final class ProjectTransfer extends ChildModel
         return [
             'direction' => TransferDirection::class,
             'status' => ProjectTransferStatus::class,
-            'server_list_digest' => Option::class,
-            'base' => Option::class,
+            'server_list_digest' => ClearableOption::class,
+            'base' => ClearableOption::class,
             'includes_history' => 'boolean',
             'is_separate_copy' => 'boolean',
-            'preview' => Option::asCast(TransferPreviewData::class),
+            'preview' => ClearableOption::asCast(TransferPreviewData::class),
             'chosen_paths' => 'array',
             'left_paths' => 'array',
-            'operation_id' => Option::class,
+            'operation_id' => ClearableOption::class,
         ];
     }
 

@@ -7,6 +7,7 @@ namespace App\Engine\Setups\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Dto\CreateSetupRun;
@@ -72,7 +73,7 @@ final class SetupRun extends RootModel
             'status' => SetupRunStatus::class,
             'stage' => 'integer',
             'status_changed_at' => 'immutable_datetime',
-            'completed_at' => Option::class,
+            'completed_at' => ClearableOption::class,
         ];
     }
 

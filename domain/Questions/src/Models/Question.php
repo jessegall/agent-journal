@@ -11,6 +11,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
@@ -105,8 +106,8 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     {
         return [
             'status' => QuestionStatus::class,
-            'answer' => Option::class,
-            'inbox_id' => Option::class,
+            'answer' => ClearableOption::class,
+            'inbox_id' => ClearableOption::class,
         ];
     }
 

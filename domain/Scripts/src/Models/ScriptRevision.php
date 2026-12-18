@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Language\Grammar\ScriptParser;
@@ -58,7 +59,7 @@ final class ScriptRevision extends ChildModel
     protected function casts(): array
     {
         return [
-            'compiled' => Option::asCast(CompiledScriptData::class),
+            'compiled' => ClearableOption::asCast(CompiledScriptData::class),
         ];
     }
 

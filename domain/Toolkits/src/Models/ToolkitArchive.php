@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ArchiveFileData;
 use Domain\Toolkits\Data\ArchiveFindingsData;
@@ -70,7 +71,7 @@ final class ToolkitArchive extends RootModel
         return [
             'programs' => 'array',
             'status' => ArchiveStatus::class,
-            'problem' => Option::class,
+            'problem' => ClearableOption::class,
         ];
     }
 

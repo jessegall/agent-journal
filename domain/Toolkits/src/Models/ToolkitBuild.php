@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -131,10 +132,10 @@ final class ToolkitBuild extends RootModel
             'target' => 'array',
             'status' => BuildStatus::class,
             'version' => 'integer',
-            'active_attempt' => Option::class,
-            'published_attempt' => Option::class,
+            'active_attempt' => ClearableOption::class,
+            'published_attempt' => ClearableOption::class,
             'recoveries' => 'integer',
-            'queued_at' => Option::class,
+            'queued_at' => ClearableOption::class,
         ];
     }
 

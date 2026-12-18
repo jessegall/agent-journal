@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Data\WrittenBackupData;
@@ -70,13 +71,13 @@ final class ProjectBackup extends RootModel
     protected function casts(): array
     {
         return [
-            'location' => Option::class,
-            'digest' => Option::class,
-            'key_reference' => Option::class,
+            'location' => ClearableOption::class,
+            'digest' => ClearableOption::class,
+            'key_reference' => ClearableOption::class,
             'disk' => BackupDisk::class,
             'is_restore_tested' => 'boolean',
-            'restore_fault' => Option::class,
-            'restore_operation_id' => Option::class,
+            'restore_fault' => ClearableOption::class,
+            'restore_operation_id' => ClearableOption::class,
         ];
     }
 

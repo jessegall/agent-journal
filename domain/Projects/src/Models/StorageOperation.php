@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateStorageOperationData;
@@ -72,8 +73,8 @@ final class StorageOperation extends ChildModel
         return [
             'type' => StorageOperationType::class,
             'status' => StorageOperationStatus::class,
-            'agreed_files' => Option::asCast(StorageContentsData::class),
-            'source_id' => Option::class,
+            'agreed_files' => ClearableOption::asCast(StorageContentsData::class),
+            'source_id' => ClearableOption::class,
         ];
     }
 

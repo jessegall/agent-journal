@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -116,17 +117,17 @@ final class ChatMark extends RootModel
     {
         return [
             'type' => ChatMarkType::class,
-            'icon' => Option::class,
-            'tool_call_id' => Option::class,
-            'answer_message_id' => Option::class,
+            'icon' => ClearableOption::class,
+            'tool_call_id' => ClearableOption::class,
+            'answer_message_id' => ClearableOption::class,
             'details' => DataCollection::asCast(ChatMarkDetailData::class),
-            'owner' => Option::class,
-            'mark_key' => Option::class,
+            'owner' => ClearableOption::class,
+            'mark_key' => ClearableOption::class,
             'version' => 'integer',
-            'run_id' => Option::class,
-            'occurrence' => Option::class,
-            'process_id' => Option::class,
-            'snapshot' => Option::class,
+            'run_id' => ClearableOption::class,
+            'occurrence' => ClearableOption::class,
+            'process_id' => ClearableOption::class,
+            'snapshot' => ClearableOption::class,
         ];
     }
 

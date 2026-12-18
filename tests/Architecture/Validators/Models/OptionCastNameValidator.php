@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
@@ -18,8 +20,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Models\OptionCastNameWriter;
 
 /**
- * A model's casts() that names OptionCast, where it names Option::class, which gives OptionCast as its cast. Each
- * fault is "line".
+ * A model's casts() that names Option or OptionCast, where it names ClearableOption, the Option a model's column gives.
+ * Each fault is "line".
  *
  * @extends CodeValidator<string>
  */
@@ -50,8 +52,8 @@ final readonly class OptionCastNameValidator extends CodeValidator
                 continue;
             }
 
-            foreach (NodeIndex::findInstanceOf($method->stmts ?? [], ClassConstFetch::class) as $fetch) {
-                $isOptionCast = $fetch->class instanceof Name && $fetch->class->toString() === OptionCast::class;
+            foreach (self::castClassesIn($method) as $fetch) {
+                $isOptionCast = $fetch->class instanceof Name && in_array($fetch->class->toString(), [OptionCast::class, Option::class], true);
 
                 if ($isOptionCast) {
                     $faults[] = (string) $fetch->getStartLine();
@@ -68,8 +70,21 @@ final readonly class OptionCastNameValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'A model column that holds an Option casts to Option::class, never OptionCast::class: '
-            .'php tools/refactor option-cast-names --apply';
+        return 'A model column that holds an Option casts to ClearableOption::class or ClearableOption::asCast(...), '
+            .'never Option or OptionCast: php tools/refactor option-cast-names --apply';
+    }
+
+    /**
+     * The class names of the method's casts: X::class and the class of X::asCast(...).
+     *
+     * @return list<ClassConstFetch|StaticCall>
+     */
+    private static function castClassesIn(ClassMethod $method): array
+    {
+        return [
+            ...NodeIndex::findInstanceOf($method->stmts ?? [], ClassConstFetch::class),
+            ...NodeIndex::findInstanceOf($method->stmts ?? [], StaticCall::class),
+        ];
     }
 
     /**
@@ -99,11 +114,12 @@ final readonly class OptionCastNameValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'OptionCast in casts() is found; Option::class and a Data attribute are not',
+                        'Option and OptionCast in casts() are found; ClearableOption and a Data attribute are not',
                         [
                             'tests/Fixtures/OptionCastNames',
                         ],
                         [
+                            '21',
                             '22',
                         ],
                         [],

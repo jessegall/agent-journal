@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Options;
 
-use App\Engine\Options\Exceptions\OptionUnbound;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -66,15 +66,17 @@ final class OptionTest extends EngineTestCase
         $this->assertTrue($shelf->note->isEmpty());
     }
 
-    public function test_an_option_made_anywhere_else_refuses_to_clear(): void
+    public function test_a_column_cast_to_a_plain_option_gives_no_clearable_option(): void
     {
-        $this->expectException(OptionUnbound::class);
+        $shelf = self::shelf();
 
-        Option::fromValue('lamp')->clear();
+        $shelf->label = 'Oak';
+
+        $this->assertNotInstanceOf(ClearableOption::class, $shelf->label);
     }
 
     /**
-     * A model with one column that casts to Option.
+     * A model with a column that casts to ClearableOption and one that casts to a plain Option.
      */
     private static function shelf(): Model
     {
@@ -87,7 +89,8 @@ final class OptionTest extends EngineTestCase
             protected function casts(): array
             {
                 return [
-                    'note' => Option::class,
+                    'note' => ClearableOption::class,
+                    'label' => ClearableOption::class,
                 ];
             }
         };

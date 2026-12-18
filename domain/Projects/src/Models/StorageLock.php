@@ -7,6 +7,7 @@ namespace Domain\Projects\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -61,7 +62,7 @@ final class StorageLock extends RootModel
     protected function casts(): array
     {
         return [
-            'identity' => Option::class,
+            'identity' => ClearableOption::class,
         ];
     }
 

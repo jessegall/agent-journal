@@ -15,6 +15,7 @@ use App\Engine\Drivers\Accounts\Events\AccountLoginChanged;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -66,9 +67,9 @@ final class AccountLogin extends RootModel
         return [
             'provider' => AccountProvider::class,
             'status' => AccountLoginStatus::class,
-            'challenge_url' => Option::class,
-            'challenge_code' => Option::class,
-            'failure' => Option::class,
+            'challenge_url' => ClearableOption::class,
+            'challenge_code' => ClearableOption::class,
+            'failure' => ClearableOption::class,
         ];
     }
 

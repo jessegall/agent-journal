@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -79,15 +80,15 @@ final class ProjectLink extends ChildModel
     {
         return [
             'status' => ProjectLinkStatus::class,
-            'code_digest' => Option::class,
+            'code_digest' => ClearableOption::class,
             'code_expires_at' => 'datetime',
-            'folder' => Option::class,
-            'remote' => Option::class,
-            'key_digest' => Option::class,
-            'machine' => Option::class,
+            'folder' => ClearableOption::class,
+            'remote' => ClearableOption::class,
+            'key_digest' => ClearableOption::class,
+            'machine' => ClearableOption::class,
             'keeps_files' => 'boolean',
             'starts_chat' => 'boolean',
-            'key_issued_at' => Option::class,
+            'key_issued_at' => ClearableOption::class,
         ];
     }
 

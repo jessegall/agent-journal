@@ -11,6 +11,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -95,7 +96,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     protected function casts(): array
     {
         return [
-            'replies_to_comment_id' => Option::class,
+            'replies_to_comment_id' => ClearableOption::class,
         ];
     }
 
