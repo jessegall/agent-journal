@@ -41,7 +41,7 @@ function lineOf(save: ImageSaveData): string {
     >
         <div role="list" class="border-t border-line" data-image-saves>
             <template v-for="save in saves" :key="save.number">
-                <ListItem role="listitem" variant="two" static>
+                <ListItem role="listitem" variant="two" static is-inset>
                     <template #title>{{ save.title }}</template>
                     <template #subline>{{ lineOf(save) }}</template>
                     <template v-if="!save.isInUse" #trail>

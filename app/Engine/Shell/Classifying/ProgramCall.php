@@ -19,12 +19,14 @@ final readonly class ProgramCall
     /**
      * @param  string  $program
      * @param  list<Argument>  $arguments  the arguments after the program
+     * @param  bool  $isNamedByPath  whether the program was named by a path, such as ./build, not found on the PATH
      * @param  int  $depth
      * @param  RuleBasedClassifier  $classifier
      */
     public function __construct(
         public string $program,
         public array $arguments,
+        public bool $isNamedByPath,
         private int $depth,
         private RuleBasedClassifier $classifier,
     ) {}

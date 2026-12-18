@@ -19,6 +19,7 @@ const props = withDefaults(
         option?: boolean;
         opens?: boolean;
         bare?: boolean;
+        isInset?: boolean;
     }>(),
     {
         variant: "single",
@@ -27,6 +28,7 @@ const props = withDefaults(
         dim: false,
         option: false,
         opens: false,
+        isInset: false,
     },
 );
 
@@ -35,11 +37,13 @@ const props = withDefaults(
 const shape = computed(
     () =>
         ({
-            single: "flex items-center gap-2.5 px-3 py-[7px]",
-            two: "flex min-h-[53px] items-center gap-2.5 px-3 py-2",
-            grid: "grid items-center gap-3 px-3 py-1",
+            single: "flex items-center gap-2.5 py-[7px]",
+            two: "flex min-h-[53px] items-center gap-2.5 py-2",
+            grid: "grid items-center gap-3 py-1",
         })[props.variant],
 );
+
+const padding = computed(() => (props.isInset ? "px-6" : "px-3"));
 
 // ----------[ Methods ]----------
 
@@ -72,6 +76,7 @@ function moveBetweenOptions(event: KeyboardEvent): void {
                 : [
                       'w-full border-b border-line text-left text-field outline-none',
                       shape,
+                      padding,
                       static && !opens && 'cursor-default',
                       static && opens && 'cursor-pointer',
                       !static && 'focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset',

@@ -54,6 +54,12 @@ readonly notices: MenuNoticeData[],
 readonly values: Record<string, string>,
 readonly refreshValues: Record<string, string>,
 };
+export type TerminalAgentData = {
+readonly name: string,
+readonly driver: string,
+readonly model: string,
+readonly effort: string,
+};
 export type TerminalChatResource = {
 readonly id: string,
 readonly ownerId: string,

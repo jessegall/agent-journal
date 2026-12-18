@@ -416,6 +416,14 @@ final class RuleBasedClassifierTest extends EngineTestCase
         $this->assertSame([Action::Read, Action::Delete], $this->classify('find . -exec rm {} \\;')->actions());
     }
 
+    public function test_a_program_on_the_path_asked_only_for_its_version_reads(): void
+    {
+        $this->assertSame([Action::Read], $this->classify('python3 --version')->actions());
+        $this->assertSame([Action::Read], $this->classify('rg --version')->actions());
+        $this->assertFalse($this->classify('./build --version')->isKnown());
+        $this->assertFalse($this->classify('python3 --version script.py')->isKnown());
+    }
+
     public function test_an_assignment_that_changes_the_program_leaves_the_segment_unknown(): void
     {
         $segment = $this->classify('PATH=/tmp ls')->segments[0];

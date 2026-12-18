@@ -12,6 +12,7 @@ use App\Engine\Shell\Classifying\CallClassifiers\JournalCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\RuleCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\ShellCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\SourceReaderCallClassifier;
+use App\Engine\Shell\Classifying\CallClassifiers\VersionCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\WrapperCallClassifier;
 use App\Engine\Shell\Classifying\Contracts\CallClassifier;
 use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
@@ -46,6 +47,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
         private GitCallClassifier $git,
         private WrapperCallClassifier $wrappers,
         private RuleCallClassifier $ruleCalls,
+        private VersionCallClassifier $versions,
     ) {}
 
     /**
@@ -93,8 +95,11 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
             return SegmentClassification::unknownWithoutProgram(UnresolvedReason::UnresolvedExecutable);
         }
 
-        $program = $this->rules->programNamed(basename($name->get()));
-        $call = new ProgramCall($program, array_slice($command, 1), $depth, $this);
+        $written = $name->get();
+        $program = $this->rules->programNamed(basename($written));
+        $arguments = array_slice($command, 1);
+        $isNamedByPath = basename($written) !== $written;
+        $call = new ProgramCall($program, $arguments, $isNamedByPath, $depth, $this);
 
         return $this->callClassifierFor($call)->classify($call);
     }
@@ -179,6 +184,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
     private function callClassifiers(): array
     {
         return [
+            $this->versions,
             $this->journal,
             $this->sourceReaders,
             $this->shells,

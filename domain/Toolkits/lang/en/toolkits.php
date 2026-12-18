@@ -10,7 +10,7 @@ return [
     'image.saved' => 'Saved. Building the image.',
     'image.clash' => '{1} :commands comes from two toolkits. Take one of them out.|[2,*] :commands come from two toolkits. Take one of them out.',
     'image.base' => 'Always there',
-    'image.save' => 'Save :number · :toolkits',
+    'image.save' => 'Build :number · :toolkits',
     'image.step' => 'Step :step of :count',
     'image.keeping' => '{0} |{1} 1 running agent keeps what it started with.|[2,*] :count running agents keep what they started with.',
     'image.open_profile' => 'Open profile',
@@ -25,7 +25,7 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.image.earlier' => 'Go back to save :number',
+    'frontend.image.earlier' => 'Go back to build :number',
     'frontend.image.details' => 'Details',
     'frontend.image.drop' => 'Drop to add :name',
     'frontend.image.drop_line' => 'It goes on top of the others.',
@@ -75,9 +75,9 @@ return [
     'frontend.image.discard' => 'Discard',
     'frontend.image.save' => 'Save',
     'frontend.image.restore' => 'Restore',
-    'frontend.image.restore_named' => 'Restore save :number',
+    'frontend.image.restore_named' => 'Restore build :number',
     'frontend.image.base' => 'Base image',
-    'frontend.image.saves' => 'Saves',
+    'frontend.image.saves' => 'Builds',
     'frontend.image.in_use' => 'in use',
     'frontend.placement.add' => 'Add to image',
     'frontend.placement.add_to' => 'Add to :name',
