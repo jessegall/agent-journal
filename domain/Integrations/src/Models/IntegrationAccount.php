@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -88,6 +89,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofAnyActor(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> ofProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -100,6 +102,7 @@ use PhpOption\Option;
 #[Table('integration_accounts')]
 final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use BelongsToOneActor;
     use HoldsOneTimeCode;
     use IntegrationAccountRelationApi;
     use MatchesNumber;

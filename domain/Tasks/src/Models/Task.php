@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -68,6 +69,8 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -80,6 +83,7 @@ use PhpOption\Option;
 #[Table('tasks')]
 final class Task extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
     use TaskRelationApi;

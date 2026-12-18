@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Models;
 
 use App\Engine\Domains\RootModel;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -14,6 +15,7 @@ use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -33,6 +35,10 @@ use Override;
  * @property string $message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Actor $childActor
+ * @property-read Inbox $inbox
+ * @property-read Message $message
+ * @property-read Actor $parentActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forRequest(string $requestDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -118,6 +124,48 @@ final class AgentAssignment extends RootModel
     public function asResource(): AgentAssignmentResource
     {
         return AgentAssignmentResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The parent actor of the agent assignment.
+     *
+     * @return BelongsTo<Actor, $this>
+     */
+    public function parentActor(): BelongsTo
+    {
+        return $this->belongsTo(Actor::class);
+    }
+
+    /**
+     * The child actor of the agent assignment.
+     *
+     * @return BelongsTo<Actor, $this>
+     */
+    public function childActor(): BelongsTo
+    {
+        return $this->belongsTo(Actor::class);
+    }
+
+    /**
+     * The inbox of the agent assignment.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * The message of the agent assignment.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function message(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
     }
 
     // ----------[ Asserts ]----------

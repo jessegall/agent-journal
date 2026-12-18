@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Publishing\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Publishing\Data\ComparePublicationData;
@@ -49,6 +50,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -58,6 +60,7 @@ use PhpOption\Option;
 final class AgentPublication extends RootModel
 {
     use AgentPublicationRelationApi;
+    use BelongsToOneActor;
 
     /**
      * @var array<string, mixed>

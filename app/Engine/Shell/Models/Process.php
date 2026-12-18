@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
@@ -51,6 +52,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
@@ -64,6 +66,8 @@ use PhpOption\Option;
 #[Table('processes')]
 final class Process extends RootModel
 {
+    use BelongsToOneActor;
+
     /**
      * The values a new row starts with.
      *

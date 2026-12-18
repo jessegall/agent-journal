@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
@@ -16,6 +17,7 @@ use Domain\Projects\Resources\ProjectLeftoverResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -36,10 +38,13 @@ use Spatie\LaravelData\DataCollection;
  * @property bool $is_cleaned
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> uncleaned()
  * @method static \App\Engine\Domains\ModelQuery<static> withBackups()
@@ -49,6 +54,7 @@ use Spatie\LaravelData\DataCollection;
 #[Table('project_leftovers')]
 final class ProjectLeftover extends RootModel
 {
+    use BelongsToOneActor;
     use MatchesWords;
 
     /**
@@ -145,6 +151,18 @@ final class ProjectLeftover extends RootModel
     public function asResource(): ProjectLeftoverResource
     {
         return ProjectLeftoverResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The project of the project leftover.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Scopes ]----------

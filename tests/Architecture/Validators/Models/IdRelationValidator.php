@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
@@ -37,6 +38,7 @@ use Tests\Support\ScanCache\ParsedFile;
  *     keys: list<string>,
  *     location: string,
  * }
+ * @phpstan-type MissingRelation array{location: string, class: string, column: string, record: string}
  *
  * @extends CodeValidator<Fact>
  */
@@ -45,7 +47,12 @@ final readonly class IdRelationValidator extends CodeValidator
     /**
      * The column of the actor a row belongs to.
      */
-    private const string ACTOR_COLUMN = 'actor_id';
+    public const string ACTOR_COLUMN = 'actor_id';
+
+    /**
+     * The model of an actor, the record an actor_id holds.
+     */
+    private const string ACTOR_RECORD = 'Domain\\Core\\Actors\\Models\\Actor';
 
     /**
      * A column a model's generated doc comment declares, holding an id.
@@ -77,19 +84,32 @@ final readonly class IdRelationValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $relative = ltrim(substr($file->path, strlen(base_path())), '/');
+        return self::factsOf($file->statements, $file->path);
+    }
 
-        if (str_contains($file->path, '/database/migrations/')) {
-            return self::constraintFactsOf($file, $relative);
+    /**
+     * The facts of one file: each model with its id columns and the columns its relations cover, and each id column a
+     * migration constrains to a table.
+     *
+     * @param  array<Node>  $statements
+     * @param  string  $path
+     * @return list<Fact>
+     */
+    public static function factsOf(array $statements, string $path): array
+    {
+        $relative = ltrim(substr($path, strlen(base_path())), '/');
+
+        if (str_contains($path, '/database/migrations/')) {
+            return self::constraintFactsOf($statements, $relative);
         }
 
-        if (! str_contains($file->path, '/Models/')) {
+        if (! str_contains($path, '/Models/')) {
             return [];
         }
 
         $facts = [];
 
-        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString() ?? '';
 
             if ($name !== '' && ! $class->isAbstract() && ParsedFile::extendsType($name, Model::class)) {
@@ -106,10 +126,30 @@ final readonly class IdRelationValidator extends CodeValidator
     #[Override]
     public function validate(array $facts): array
     {
+        $faults = [];
+
+        foreach (self::missingRelationsOf(array_merge([], ...array_values($facts))) as $missing) {
+            $record = class_basename($missing['record']);
+            $faults[] = "{$missing['location']}\t{$missing['class']} holds {$missing['column']}, the id of {$record}, without its relation";
+        }
+
+        sort($faults);
+
+        return $faults;
+    }
+
+    /**
+     * Each id column a model holds without its relation, with the class of the record it holds.
+     *
+     * @param  list<Fact>  $facts
+     * @return list<MissingRelation>
+     */
+    public static function missingRelationsOf(array $facts): array
+    {
         $models = [];
         $constraints = [];
 
-        foreach (array_merge([], ...array_values($facts)) as $fact) {
+        foreach ($facts as $fact) {
             match ($fact['type']) {
                 'model' => $models[] = $fact,
                 'constraint' => $constraints["{$fact['table']}.{$fact['columns'][0]}"] = $fact['keys'][0],
@@ -123,21 +163,24 @@ final readonly class IdRelationValidator extends CodeValidator
             $classesByName[class_basename($model['class'])][] = $model['class'];
         }
 
-        $faults = [];
+        $missing = [];
 
         foreach ($models as $model) {
             foreach ($model['columns'] as $column) {
                 $record = self::recordOf($column, $model['table'], $constraints, $classesByTable, $classesByName);
 
                 if ($record !== '' && ! in_array($column, $model['keys'], true)) {
-                    $faults[] = "{$model['location']}\t{$model['class']} holds {$column}, the id of {$record}, without its relation";
+                    $missing[] = [
+                        'location' => $model['location'],
+                        'class' => $model['class'],
+                        'column' => $column,
+                        'record' => $record,
+                    ];
                 }
             }
         }
 
-        sort($faults);
-
-        return $faults;
+        return $missing;
     }
 
     /**
@@ -249,7 +292,7 @@ final readonly class IdRelationValidator extends CodeValidator
     }
 
     /**
-     * The name of the record the column holds: an actor, the model of the table a migration constrains it to, or the
+     * The class of the record the column holds: an actor, the model of the table a migration constrains it to, or the
      * one model its last words name; empty when it holds no record of a model.
      *
      * @param  array<string, string>  $constraints
@@ -264,13 +307,12 @@ final readonly class IdRelationValidator extends CodeValidator
         array $classesByName,
     ): string {
         if ($column === self::ACTOR_COLUMN) {
-            return 'Actor';
+            return self::ACTOR_RECORD;
         }
 
         $constrainedTable = $constraints["{$table}.{$column}"] ?? '';
-        $constrained = $classesByTable[$constrainedTable] ?? self::recordNamedBy($column, $classesByName);
 
-        return class_basename($constrained);
+        return $classesByTable[$constrainedTable] ?? self::recordNamedBy($column, $classesByName);
     }
 
     /**
@@ -298,13 +340,15 @@ final readonly class IdRelationValidator extends CodeValidator
     /**
      * The facts of the id columns a migration constrains to a table: [owning table, column, constrained table].
      *
+     * @param  array<Node>  $statements
+     * @param  string  $relative
      * @return list<Fact>
      */
-    private static function constraintFactsOf(ParsedFile $file, string $relative): array
+    private static function constraintFactsOf(array $statements, string $relative): array
     {
         $facts = [];
 
-        foreach (NodeIndex::findInstanceOf($file->statements, StaticCall::class) as $schema) {
+        foreach (NodeIndex::findInstanceOf($statements, StaticCall::class) as $schema) {
             $table = self::schemaTableOf($schema);
             $closure = $schema->isFirstClassCallable() ? null : ($schema->getArgs()[1]->value ?? null);
 

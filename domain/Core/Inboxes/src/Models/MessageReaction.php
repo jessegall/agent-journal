@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Core\Inboxes\Data\MessageReactionData;
@@ -28,7 +29,9 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorAndReaction(\App\Engine\Actors\Contracts\Actor $actor, \Domain\Core\Inboxes\Enums\Reaction $reaction)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -37,6 +40,8 @@ use Override;
 #[Table('message_reactions')]
 final class MessageReaction extends ChildModel
 {
+    use BelongsToOneActor;
+
     /**
      * The updated at.
      */

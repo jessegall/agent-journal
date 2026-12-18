@@ -8,7 +8,11 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
+use Domain\Core\Actors\Models;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Models\Project;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
@@ -26,6 +30,7 @@ use Domain\Terminals\Resources\TerminalChatResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -53,6 +58,10 @@ use PhpOption\Option;
  * @property bool $is_continue_allowed
  * @property bool $skips_permissions
  * @property bool $can_type
+ * @property-read Models\Actor $agentActor
+ * @property-read DriverRun $driverRun
+ * @property-read Inbox $inbox
+ * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> latestUsed(int $count)
@@ -275,6 +284,48 @@ final class TerminalChat extends RootModel
     public function asResource(): TerminalChatResource
     {
         return TerminalChatResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The agent actor of the terminal chat.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function agentActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
+    }
+
+    /**
+     * The inbox of the terminal chat.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * The project of the terminal chat.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * The driver run of the terminal chat.
+     *
+     * @return BelongsTo<DriverRun, $this>
+     */
+    public function driverRun(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class);
     }
 
     // ----------[ Asserts ]----------

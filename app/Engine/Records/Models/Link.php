@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Events\LinkCreated;
@@ -33,6 +34,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> between(\App\Engine\Records\RecordReference $one, \App\Engine\Records\RecordReference $different)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -41,6 +44,7 @@ use Override;
 #[Table('record_links')]
 final class Link extends RootModel
 {
+    use BelongsToOneActor;
 
     // ----------[ Constructors ]----------
 

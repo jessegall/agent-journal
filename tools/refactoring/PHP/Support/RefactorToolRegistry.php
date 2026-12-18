@@ -88,6 +88,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
 use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
+use Tools\Refactoring\PHP\Tools\Models\IdRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
@@ -230,6 +231,7 @@ final class RefactorToolRegistry
         'model-attribute-defaults' => ModelAttributeDefaultWriter::class,
         'resources-from-models' => ModelResourceWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
+        'id-relations' => IdRelationWriter::class,
         'unread-loads' => UnreadLoadRemover::class,
         'constructors-always-make' => ConstructorsAlwaysMake::class,
 

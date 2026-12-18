@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Setups\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Setups\Data\RecordSetupProgressData;
@@ -39,6 +40,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorAndSetup(string $actorId, string $setup)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -46,6 +48,8 @@ use PhpOption\Option;
 #[Table('setup_runs')]
 final class SetupRun extends RootModel
 {
+    use BelongsToOneActor;
+
     /**
      * The values a new row starts with.
      *

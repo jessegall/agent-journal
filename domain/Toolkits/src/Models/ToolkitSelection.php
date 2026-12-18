@@ -7,6 +7,8 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use Domain\Core\Actors\Models;
+use Domain\Profiles\Models\Profile;
 use Domain\Toolkits\Data\ArrangeToolkitSelectionData;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Data\FrozenEntryData;
@@ -26,6 +28,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
@@ -53,7 +56,9 @@ use PhpOption\Some;
  * @property list<string> $arrangement
  * @property-read Collection<int, ToolkitChoice> $choices
  * @property-read int|null $choices_count
+ * @property-read Models\Actor|null $draftActor
  * @property-read ToolkitChoice|null $latestChoice
+ * @property-read Profile $profile
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> forProfile(string $profileId)
@@ -297,6 +302,26 @@ final class ToolkitSelection extends RootModel
     public function latestChoice(): HasOne
     {
         return $this->hasOne(ToolkitChoice::class)->ofMany('number', 'max');
+    }
+
+    /**
+     * The profile of the toolkit selection.
+     *
+     * @return BelongsTo<Profile, $this>
+     */
+    public function profile(): BelongsTo
+    {
+        return $this->belongsTo(Profile::class);
+    }
+
+    /**
+     * The draft actor of the toolkit selection.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function draftActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
     }
 
     // ----------[ Asserts ]----------

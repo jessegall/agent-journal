@@ -16,6 +16,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\DownloadableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Data\UserInstructionActionsData;
@@ -29,6 +30,7 @@ use Domain\Instructions\Resources\UserInstructionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
@@ -45,6 +47,7 @@ use PhpOption\Option;
  * @property bool $is_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Actor|null $textActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> enabled()
@@ -219,6 +222,18 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     public function instructionKey(): string
     {
         return "user/{$this->id}";
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The text actor of the user instruction.
+     *
+     * @return BelongsTo<Actor, $this>
+     */
+    public function textActor(): BelongsTo
+    {
+        return $this->belongsTo(Actor::class);
     }
 
     // ----------[ Internals ]----------

@@ -55,6 +55,7 @@ use PhpOption\Option;
  * @property-read int|null $readers_count
  * @property-read Collection<int, MessageReceipt> $receipts
  * @property-read int|null $receipts_count
+ * @property-read Message|null $repliesToMessage
  * @property-read Inbox $root
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
@@ -419,6 +420,16 @@ final class Message extends ChildModel
     public function uploads(): HasMany
     {
         return $this->hasMany(Upload::class);
+    }
+
+    /**
+     * The replies to message of the message.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function repliesToMessage(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
     }
 
     // ----------[ Scopes ]----------

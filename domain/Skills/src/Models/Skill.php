@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Skills\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -18,6 +19,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Actors\Models;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\SkillActionsData;
 use Domain\Skills\Data\SkillListItemData;
@@ -36,6 +38,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
@@ -59,12 +62,15 @@ use PhpOption\Option;
  * @property string $folder_name
  * @property-read Collection<int, SkillReader> $readers
  * @property-read int|null $readers_count
+ * @property-read Models\Actor|null $textActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inFolders(list<string> $folderNames)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> required()
@@ -76,6 +82,7 @@ use PhpOption\Option;
 #[Table('skills')]
 final class Skill extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
     use SkillRelationApi;
@@ -240,6 +247,16 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     public function readers(): HasMany
     {
         return $this->hasMany(SkillReader::class);
+    }
+
+    /**
+     * The text actor of the skill.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function textActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
     }
 
     // ----------[ Asserts ]----------

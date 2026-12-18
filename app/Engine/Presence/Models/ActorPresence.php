@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Presence\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Presence\Data\SignActorPresenceData;
@@ -29,6 +30,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> onlineActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onlineWithoutSignSince(\Illuminate\Support\Carbon $since)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -38,6 +40,8 @@ use Override;
 #[Table('actor_presences')]
 final class ActorPresence extends RootModel
 {
+    use BelongsToOneActor;
+
     /**
      * The values a new row starts with.
      *

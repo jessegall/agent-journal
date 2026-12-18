@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Autofill\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\DialogDraftData;
@@ -22,6 +23,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
@@ -44,11 +46,14 @@ use Spatie\LaravelData\DataCollection;
  * @property Option<string> $inbox_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> createdBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingInChat(string $inboxId)
@@ -59,6 +64,8 @@ use Spatie\LaravelData\DataCollection;
 #[Table('drafts')]
 final class Draft extends RootModel
 {
+    use BelongsToOneActor;
+
     /**
      * The values a new row starts with.
      *
@@ -181,6 +188,18 @@ final class Draft extends RootModel
         $fields = implode("\n", $lines);
 
         return __('autofill.draft.prompt', ['id' => $this->id, 'fields' => $fields, 'sentence' => $this->sentence]);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the draft.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Asserts ]----------

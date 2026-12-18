@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\NumberedRecord;
@@ -18,6 +19,7 @@ use Domain\Integrations\Events\RepositoryImportCreated;
 use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Resources\RepositoryImportResource;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -48,12 +50,15 @@ use PhpOption\Option;
  * @property string $note
  * @property Option<string> $fill_operation_id
  * @property-read IntegrationAccount $account
+ * @property-read Project|null $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> cloningWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, string $repository, string $commit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
@@ -64,6 +69,8 @@ use PhpOption\Option;
 #[Table('repository_imports')]
 final class RepositoryImport extends RootModel implements NumberedRecord
 {
+    use BelongsToOneActor;
+
     /**
      * {@inheritDoc}
      */
@@ -231,6 +238,16 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     public function account(): BelongsTo
     {
         return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    /**
+     * The project of the repository import.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Asserts ]----------

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -15,6 +16,7 @@ use Domain\Projects\Resources\StorageLockResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -31,12 +33,14 @@ use PhpOption\Option;
  * @property Option<string> $identity
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> heldByOthersThan(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldNear(string $location, \PhpOption\Option<string> $identity)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> onStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -46,6 +50,8 @@ use PhpOption\Option;
 #[Table('storage_locks')]
 final class StorageLock extends RootModel
 {
+    use BelongsToOneActor;
+
     /**
      * @return array<string, string>
      */
@@ -119,6 +125,18 @@ final class StorageLock extends RootModel
     public function asResource(): StorageLockResource
     {
         return StorageLockResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The project of the storage lock.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Asserts ]----------

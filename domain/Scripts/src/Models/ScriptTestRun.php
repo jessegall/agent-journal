@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Scripts\Data\ScriptTestCaseData;
@@ -35,6 +36,8 @@ use Spatie\LaravelData\DataCollection;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -42,6 +45,8 @@ use Spatie\LaravelData\DataCollection;
 #[Table('script_test_runs')]
 final class ScriptTestRun extends ChildModel
 {
+    use BelongsToOneActor;
+
     /**
      * @return array<string, string>
      */

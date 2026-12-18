@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\FailAccountLoginData;
@@ -38,6 +39,8 @@ use PhpOption\Option;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorNewestFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -46,6 +49,8 @@ use PhpOption\Option;
 #[Table('account_logins')]
 final class AccountLogin extends RootModel
 {
+    use BelongsToOneActor;
+
     protected $attributes = [
         'status' => AccountLoginStatus::Starting->value,
         'challenge_url' => null,

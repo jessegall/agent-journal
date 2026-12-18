@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Shell\Classifying\Enums\Action;
@@ -30,6 +31,8 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofShape(string $shape)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -37,6 +40,8 @@ use Override;
  */
 final class LearnedClassification extends RootModel
 {
+    use BelongsToOneActor;
+
     protected $table = 'shell_dynamic_learned_classifications';
 
     // ----------[ Constructors ]----------

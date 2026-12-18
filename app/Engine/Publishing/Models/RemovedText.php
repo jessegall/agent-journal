@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Publishing\Data\CreateRemovedTextData;
@@ -27,6 +28,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> lastOfEachKey()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -35,6 +38,7 @@ use Override;
 #[Table('removed_texts')]
 final class RemovedText extends RootModel
 {
+    use BelongsToOneActor;
 
     // ----------[ Constructors ]----------
 

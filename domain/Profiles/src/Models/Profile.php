@@ -20,6 +20,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Actors\Models;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileActionsData;
@@ -40,6 +41,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -69,6 +71,7 @@ use Spatie\LaravelData\DataCollection;
  * @property list<string> $excluded_instructions
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
+ * @property-read Models\Actor|null $textActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forMainAgent()
@@ -329,6 +332,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public function agents(): HasMany
     {
         return $this->hasMany(AgentProfile::class);
+    }
+
+    /**
+     * The text actor of the profile.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function textActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
     }
 
     // ----------[ Asserts ]----------

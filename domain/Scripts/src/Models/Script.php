@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
@@ -77,6 +78,8 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -84,6 +87,7 @@ use PhpOption\Some;
 #[Table('scripts')]
 final class Script extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
+    use BelongsToOneActor;
     use MatchesWords;
     use ScriptRelationApi;
 

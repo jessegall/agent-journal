@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -43,11 +44,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property int $size
  * @property string $stored_path
  * @property Carbon $created_at
+ * @property-read Message|null $message
  * @property-read Inbox $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withExtensions(list<string> $extensions)
@@ -59,6 +63,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 #[Table('uploads')]
 final class Upload extends ChildModel implements PreviewableFile
 {
+    use BelongsToOneActor;
     use MatchesWords;
 
     /**
@@ -361,6 +366,16 @@ final class Upload extends ChildModel implements PreviewableFile
     public function root(): BelongsTo
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
+    /**
+     * The message of the upload.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function message(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
     }
 
     // ----------[ Asserts ]----------

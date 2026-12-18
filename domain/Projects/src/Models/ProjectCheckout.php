@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Enums\FolderMode;
@@ -48,12 +49,15 @@ use PhpOption\Option;
  * @property Option<string> $shared_from_id
  * @property Option<string> $occurrence
  * @property Option<string> $assignment_inbox_id
+ * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notShared()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
@@ -64,6 +68,8 @@ use PhpOption\Option;
 #[Table('project_checkouts')]
 final class ProjectCheckout extends RootModel
 {
+    use BelongsToOneActor;
+
     /**
      * The values a new row starts with.
      *
@@ -282,6 +288,16 @@ final class ProjectCheckout extends RootModel
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * The assignment inbox of the project checkout.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function assignmentInbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Scopes ]----------

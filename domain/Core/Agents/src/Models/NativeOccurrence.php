@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
@@ -13,6 +14,7 @@ use Domain\Core\Agents\Resources\NativeOccurrenceResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -29,6 +31,9 @@ use Override;
  * @property NativeStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Actor $childActor
+ * @property-read DriverRun $driverRun
+ * @property-read Actor $hostActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -116,6 +121,38 @@ final class NativeOccurrence extends RootModel
     public function asResource(): NativeOccurrenceResource
     {
         return NativeOccurrenceResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The child actor of the native occurrence.
+     *
+     * @return BelongsTo<Actor, $this>
+     */
+    public function childActor(): BelongsTo
+    {
+        return $this->belongsTo(Actor::class);
+    }
+
+    /**
+     * The host actor of the native occurrence.
+     *
+     * @return BelongsTo<Actor, $this>
+     */
+    public function hostActor(): BelongsTo
+    {
+        return $this->belongsTo(Actor::class);
+    }
+
+    /**
+     * The driver run of the native occurrence.
+     *
+     * @return BelongsTo<DriverRun, $this>
+     */
+    public function driverRun(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class);
     }
 
     // ----------[ Internals ]----------

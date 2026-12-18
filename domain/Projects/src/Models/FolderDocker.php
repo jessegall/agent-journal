@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Domains\ChildModel;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\DockerStoreFolderData;
@@ -42,6 +43,8 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string $containerId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -49,6 +52,8 @@ use PhpOption\Option;
 #[Table('project_docker_stores')]
 final class FolderDocker extends ChildModel
 {
+    use BelongsToOneActor;
+
     /**
      * @var array<string, mixed>
      */

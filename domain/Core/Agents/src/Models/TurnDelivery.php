@@ -14,9 +14,11 @@ use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -35,6 +37,7 @@ use PhpOption\Option;
  * @property Option<string> $reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingAny(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forCause(string $causeKey)
@@ -154,6 +157,18 @@ final class TurnDelivery extends RootModel
     public function asResource(): TurnDeliveryResource
     {
         return TurnDeliveryResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the turn delivery.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Asserts ]----------

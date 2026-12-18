@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -26,10 +28,12 @@ use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
@@ -59,6 +63,9 @@ use Spatie\LaravelData\DataCollection;
  * @property Option<string> $process_id
  * @property string $preview
  * @property Option<string> $snapshot
+ * @property-read Message|null $answerMessage
+ * @property-read Inbox $inbox
+ * @property-read Process|null $process
  *
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
@@ -67,6 +74,8 @@ use Spatie\LaravelData\DataCollection;
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -78,6 +87,7 @@ use Spatie\LaravelData\DataCollection;
 #[Table('chat_marks')]
 final class ChatMark extends RootModel
 {
+    use BelongsToOneActor;
     use HasChronologicalOrder;
 
     /**
@@ -331,6 +341,38 @@ final class ChatMark extends RootModel
     public function shownIcon(): Icon
     {
         return $this->icon->map(Icon::from(...))->getOrElse($this->type->icon());
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the chat mark.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * The answer message of the chat mark.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function answerMessage(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
+    }
+
+    /**
+     * The process of the chat mark.
+     *
+     * @return BelongsTo<Process, $this>
+     */
+    public function process(): BelongsTo
+    {
+        return $this->belongsTo(Process::class);
     }
 
     // ----------[ Asserts ]----------

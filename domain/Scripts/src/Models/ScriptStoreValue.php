@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Scripts\Data\SetScriptStoreValueData;
@@ -14,6 +15,7 @@ use Domain\Scripts\Resources\ScriptStoreValueResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -28,11 +30,14 @@ use PhpOption\Option;
  * @property StoreValueData $value
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Script $script
  *
  * @method static \App\Engine\Domains\ModelQuery<static> keptForActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> of(string $scriptId, string $actorId, string $name)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedNamed(list<string> $names)
  *
@@ -41,6 +46,8 @@ use PhpOption\Option;
 #[Table('script_store_values')]
 final class ScriptStoreValue extends RootModel
 {
+    use BelongsToOneActor;
+
     /**
      * @var array<string, mixed>
      */
@@ -123,6 +130,18 @@ final class ScriptStoreValue extends RootModel
     public function asResource(): ScriptStoreValueResource
     {
         return ScriptStoreValueResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The script of the script store value.
+     *
+     * @return BelongsTo<Script, $this>
+     */
+    public function script(): BelongsTo
+    {
+        return $this->belongsTo(Script::class);
     }
 
     // ----------[ Scopes ]----------

@@ -16,6 +16,8 @@ use PhpOption\Option;
 final class ToolkitEditorRequest extends FormRequest
 {
     /**
+     * The checks of the dialog's values.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array

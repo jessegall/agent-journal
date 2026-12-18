@@ -7,6 +7,7 @@ namespace Domain\Plans\Models;
 use App\Engine\Domains\ChildModel;
 use Domain\Plans\Resources\PhaseTaskResource;
 use Domain\Tasks\Dto\TaskSummary;
+use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +25,9 @@ use Override;
  * @property int $position
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Phase $phase
  * @property-read Plan $root
+ * @property-read Task $task
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
@@ -79,6 +82,26 @@ final class PhaseTask extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Plan::class, 'plan_id');
+    }
+
+    /**
+     * The phase of the phase task.
+     *
+     * @return BelongsTo<Phase, $this>
+     */
+    public function phase(): BelongsTo
+    {
+        return $this->belongsTo(Phase::class);
+    }
+
+    /**
+     * The task of the phase task.
+     *
+     * @return BelongsTo<Task, $this>
+     */
+    public function task(): BelongsTo
+    {
+        return $this->belongsTo(Task::class);
     }
 
     // ----------[ Scopes ]----------

@@ -23,6 +23,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -40,6 +41,7 @@ use PhpOption\Option;
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -249,6 +251,16 @@ final class DockItem extends RootModel
         $isChangedSince = ($data->versions[$this->id] ?? null) !== $this->version;
 
         return $isLateClose && ($this->is_pinned || $isChangedSince);
+    }
+
+    /**
+     * The inbox of the dock item.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Asserts ]----------

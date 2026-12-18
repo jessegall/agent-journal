@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -34,6 +35,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
@@ -52,12 +54,15 @@ use PhpOption\Option;
  * @property Option<string> $replies_to_comment_id
  * @property-read Collection<int, Comment> $replies
  * @property-read int|null $replies_count
+ * @property-read Comment|null $repliesToComment
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastNumbers(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onRecord(string $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -70,6 +75,7 @@ use PhpOption\Option;
 #[Table('comments')]
 final class Comment extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use BelongsToOneActor;
     use CommentRelationApi;
     use MatchesNumber;
     use MatchesWords;
@@ -194,6 +200,18 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
             'text' => $this->text,
             'note' => __('comments.to_reader_line.note', ['number' => $this->number, 'replies' => $replies]),
         ]);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The replies to comment of the comment.
+     *
+     * @return BelongsTo<Comment, $this>
+     */
+    public function repliesToComment(): BelongsTo
+    {
+        return $this->belongsTo(Comment::class);
     }
 
     // ----------[ Asserts ]----------

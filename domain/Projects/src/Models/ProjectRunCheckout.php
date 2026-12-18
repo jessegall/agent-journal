@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Resources\ProjectRunCheckoutResource;
@@ -30,9 +31,13 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ProjectCheckout $checkout
+ * @property-read DriverRun $driverRun
+ * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -41,6 +46,7 @@ use Override;
 #[Table('project_run_checkouts')]
 final class ProjectRunCheckout extends RootModel
 {
+    use BelongsToOneActor;
 
     // ----------[ Constructors ]----------
 
@@ -86,6 +92,26 @@ final class ProjectRunCheckout extends RootModel
     public function checkout(): BelongsTo
     {
         return $this->belongsTo(ProjectCheckout::class, 'checkout_id');
+    }
+
+    /**
+     * The project of the project run checkout.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * The driver run of the project run checkout.
+     *
+     * @return BelongsTo<DriverRun, $this>
+     */
+    public function driverRun(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class);
     }
 
     // ----------[ Scopes ]----------

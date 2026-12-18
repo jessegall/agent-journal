@@ -10,12 +10,12 @@ use Override;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Steps\ModelRelationWriter;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\FailureSkipper;
 use Tools\Refactoring\PHP\Support\ModelRelationReader;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Gives each model the inverse of every relation that points at it: a belongsTo gets its hasMany, a hasMany or hasOne
@@ -28,19 +28,6 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
      * The relations.
      */
     private const string RELATIONS = 'Illuminate\\Database\\Eloquent\\Relations\\';
-
-    /**
-     * The relations divider.
-     */
-    private const string RELATIONS_DIVIDER = '    // ----------[ Relations ]----------';
-
-    /**
-     * The sections that come after the relations in a model, by the model section rule.
-     */
-    private const array LATER_DIVIDERS = [
-        '    // ----------[ Internals ]----------',
-        '    // ----------[ Scopes ]----------',
-    ];
 
     /**
      * The inverse of each relation kind this tool writes.
@@ -82,9 +69,10 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         }
 
         $missing = $this->inversesByModel($tree, $relations);
-        $files = array_map(static fn (string $path): TreeFile => $tree->textFile($path), array_keys($missing));
+        $methods = array_map(self::methodsOf(...), $missing);
+        $imports = array_map(self::importsOf(...), $missing);
 
-        $this->eachFile($files, fn (TreeFile $file) => $this->write($tree, $file, $missing[$file->path]));
+        (new ModelRelationWriter($methods, $imports, []))($tree);
     }
 
     /**
@@ -257,76 +245,32 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
-     * Writes the model's missing inverses at the end of its relations section, opening one before its internals or
-     * scopes when it has none, with the imports they need.
+     * The text of each inverse.
      *
-     * @param  CodebaseTree  $tree
-     * @param  TreeFile  $file
-     * @param  list<array{string, string, string, string}>  $missing  each inverse's name, text, relation type and other model
+     * @param  list<array{string, string, string, string}>  $inverses  each inverse's name, text, relation type and other model
+     * @return list<string>
      */
-    private function write(CodebaseTree $tree, TreeFile $file, array $missing): void
+    private static function methodsOf(array $inverses): array
     {
-        $code = $tree->codeOf($file->path);
-        $methods = implode("\n", array_map(static fn (array $inverse): string => $inverse[1], $missing));
-        $types = array_unique(array_map(static fn (array $inverse): string => $inverse[2], $missing));
-        $at = self::insertionPoint($code);
-        $opensSection = ! str_contains($code, self::RELATIONS_DIVIDER);
-        $content = $opensSection ? self::RELATIONS_DIVIDER."\n\n{$methods}" : $methods;
-        // At the class's closing brace the block follows a method; before a section it is followed by one.
-        $isClassEnd = substr($code, $at, 2) === "}\n";
-        $block = $isClassEnd ? "\n{$content}" : "{$content}\n";
-        $code = substr($code, 0, $at).$block.substr($code, $at);
-
-        foreach ($types as $type) {
-            $code = self::withImport($code, self::RELATIONS.$type);
-        }
-
-        foreach ($missing as [, , , $owner]) {
-            $isNeighbour = str_contains($code, 'namespace '.ClassNameText::namespaceOf($owner).';');
-            $code = $isNeighbour ? $code : self::withImport($code, $owner);
-        }
-
-        $file->rewriteText($code);
+        return array_column($inverses, 1);
     }
 
     /**
-     * Where the inverses go: before the section after the relations, or before the class's closing brace.
+     * The classes the inverses name: their relation types and the other models.
+     *
+     * @param  list<array{string, string, string, string}>  $inverses  each inverse's name, text, relation type and other model
+     * @return list<string>
      */
-    private static function insertionPoint(string $code): int
+    private static function importsOf(array $inverses): array
     {
-        $relations = strpos($code, self::RELATIONS_DIVIDER);
-        $from = $relations === false ? 0 : $relations + strlen(self::RELATIONS_DIVIDER);
-        $next = strpos($code, '    // ----------[', $from + 1);
+        $imports = [];
 
-        if ($relations === false) {
-            $later = array_filter(array_map(static fn (string $divider): int|false => strpos($code, $divider), self::LATER_DIVIDERS));
-            $next = $later === [] ? false : min($later);
+        foreach ($inverses as [, , $type, $owner]) {
+            $imports[] = self::RELATIONS.$type;
+            $imports[] = $owner;
         }
 
-        if ($next === false) {
-            return (int) strrpos($code, "}\n");
-        }
-
-        return $next;
-    }
-
-    /**
-     * @param  string  $code
-     * @param  string  $class
-     * @return string
-     */
-    private static function withImport(string $code, string $class): string
-    {
-        $line = "use {$class};";
-
-        if (str_contains($code, "\n{$line}\n")) {
-            return $code;
-        }
-
-        $lastImport = strrpos($code, "\nuse ");
-        $at = $lastImport === false ? (int) strpos($code, ";\n", (int) strpos($code, 'namespace ')) + 2 : (int) strpos($code, "\n", $lastImport + 1) + 1;
-
-        return substr($code, 0, $at).$line."\n".substr($code, $at);
+        return array_values(array_unique($imports));
     }
 
     // ----------[ Tests ]----------

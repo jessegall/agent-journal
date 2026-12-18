@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Toolkits\Data\ToolkitManifestData;
@@ -34,6 +35,8 @@ use PhpOption\Option;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -41,6 +44,8 @@ use PhpOption\Option;
 #[Table('toolkit_choices')]
 final class ToolkitChoice extends ChildModel
 {
+    use BelongsToOneActor;
+
     /**
      * @column manifest \Domain\Toolkits\Data\ToolkitManifestData
      * @column restored_from \PhpOption\Option<int>

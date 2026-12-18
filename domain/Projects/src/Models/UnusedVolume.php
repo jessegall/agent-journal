@@ -40,6 +40,7 @@ use PhpOption\Option;
  * @property Option<VolumeInspectionData> $inspection
  * @property Option<string> $scratch_volume_id
  * @property Option<string> $agent_name
+ * @property-read Project|null $project
  * @property-read ScratchVolume|null $scratchVolume
  * @property-read ProjectStorage|null $storage
  *
@@ -147,6 +148,16 @@ final class UnusedVolume extends RootModel implements ListedRecord
     public function scratchVolume(): BelongsTo
     {
         return $this->belongsTo(ScratchVolume::class);
+    }
+
+    /**
+     * The project of the unused volume.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Internals ]----------

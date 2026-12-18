@@ -13,7 +13,9 @@
   A model holds an id only of a record of its own domain, the engine, a core domain or a domain its domain lists as
   required, never optional, in a column, a property, a command or an event: holding the id is crossing the boundary as
   much as naming the class (`DomainRequirementValidator` reads every id property and column). Every id it may hold has
-  its relation declared, so the generated relation API reads and sets it.
+  its relation declared, so the generated relation API reads and sets it: `BelongsToOneActor` for `actor_id`, a
+  belongsTo named after the column for any other (`IdRelationValidator`, `php tools/refactor id-relations
+  relation-api --apply`).
 - An id a model may not hold is untangled by hand, never by loosening the rule. Check these questions in order and
   stop at the first yes: does the link belong the other way around, so the domain that owns the subject keeps it? Does a
   plain refactor remove it? Otherwise build an abstraction: a contract the needed side owns and the other domain fills

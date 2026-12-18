@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
@@ -90,6 +91,8 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notStopRequested()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
@@ -111,6 +114,7 @@ use PhpOption\Some;
 #[Table('driver_runs')]
 final class DriverRun extends RootModel
 {
+    use BelongsToOneActor;
     use DriverRunRelationApi;
     use UsesProgramImage;
 

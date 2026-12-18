@@ -15,6 +15,7 @@ use Domain\Projects\Events\ProjectBackupUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectBackupResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -37,6 +38,7 @@ use PhpOption\Option;
  * @property Option<string> $restore_operation_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -145,6 +147,18 @@ final class ProjectBackup extends RootModel
     public function asResource(): ProjectBackupResource
     {
         return ProjectBackupResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The project of the project backup.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Asserts ]----------

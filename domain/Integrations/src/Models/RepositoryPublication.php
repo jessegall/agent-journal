@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
@@ -44,10 +45,13 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount $account
+ * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> goingOnFor(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pushingWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -56,6 +60,8 @@ use PhpOption\Some;
 #[Table('repository_publications')]
 final class RepositoryPublication extends RootModel
 {
+    use BelongsToOneActor;
+
     /**
      * The address of every repository the journal publishes to, before its owner and name.
      */
@@ -192,11 +198,23 @@ final class RepositoryPublication extends RootModel
     // ----------[ Relations ]----------
 
     /**
+     * The account the repository is published with.
+     *
      * @return BelongsTo<IntegrationAccount, $this>
      */
     public function account(): BelongsTo
     {
         return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    /**
+     * The project of the repository publication.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Asserts ]----------
