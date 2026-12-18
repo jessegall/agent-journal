@@ -44,6 +44,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
         $case = [
             'trigger' => 'Journal.Agents.Hooks.StopRequested',
             'situation' => 'a finished stop',
+            'actorType' => 'Agent',
             'expected' => 'output',
             'expectedText' => 'CreateMessageCommand',
             'values' => [

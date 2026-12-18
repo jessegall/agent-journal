@@ -232,7 +232,7 @@ return [
     'mcp.tools.update.source.description' => 'The new text of the script: ON a trigger, its statements, END. It is saved as a new version the user can look at and turn back; a text with mistakes is refused with each one and its line.',
     'mcp.tools.update.script.description' => 'The id of the script.',
     'mcp.tools.create_test_run.trigger.description' => 'The full name of the trigger the case starts, such as Journal.Agents.Hooks.StopRequested or Journal.Tasks.Events.TaskCreated.',
-    'mcp.tools.create_test_run.actor_type.description' => 'The type of actor the case happens for, such as Agent or User; an agent when left out.',
+    'mcp.tools.create_test_run.actor_type.description' => 'The type of actor the case happens for, such as Agent or User.',
     'mcp.tools.create_test_run.values.description' => 'The values the trigger brings, by the names a script reads them with, such as closingWords for StopRequested. A value of the wrong type is refused.',
 
     // ----------[ Navigation ]----------

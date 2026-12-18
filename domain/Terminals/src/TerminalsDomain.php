@@ -71,10 +71,8 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
                 AgentsDomain::class,
                 ChatDomain::class,
                 InboxesDomain::class,
-                ProjectsDomain::class,
-            ],
-            optional: [
                 ProfilesDomain::class,
+                ProjectsDomain::class,
             ],
         );
     }

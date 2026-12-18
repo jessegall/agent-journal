@@ -7,7 +7,6 @@ namespace Domain\Questions\Docking;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Docking\Concerns\DocksAtOnce;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Questions\Models\Question;
 use Override;
@@ -18,8 +17,6 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class DockableQuestion implements Dockable
 {
-    use DocksAtOnce;
-
     public function __construct(private string $questionId) {}
 
     #[Override]

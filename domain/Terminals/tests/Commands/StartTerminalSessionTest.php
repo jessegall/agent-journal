@@ -8,8 +8,6 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
-use App\Engine\Bus\CommandBus;
-use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\CurrentRun;
@@ -24,7 +22,6 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\ProfilesApi;
-use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -289,32 +286,6 @@ final class StartTerminalSessionTest extends EngineTestCase
         $run = $this->dispatch($this->startCommand($chat));
 
         $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($run->actorId)->get()->id);
-    }
-
-    public function test_without_profiles_the_terminal_starts_on_no_profile(): void
-    {
-        $this->actor();
-
-        $profile = $this->workerProfile();
-
-        $chat = CreateTerminalChatData::from([
-            'startCode' => self::START,
-            'tabChoices' => [
-                ProfileMenu::KEY => $profile->id,
-            ],
-        ]);
-
-        $domains = array_diff(config('journal.domains'), [ProfilesDomain::class]);
-
-        config(['journal.domains' => array_values($domains)]);
-
-        $this->app->forgetInstance(DomainRegistry::class);
-        $this->app->forgetInstance(CommandBus::class);
-
-        $run = $this->dispatch($this->startCommand($chat));
-
-        $this->assertDatabaseHas('driver_runs', ['id' => $run->id]);
-        $this->assertTrue($this->domain(ProfilesApi::class)->forAgent($run->actorId)->isEmpty());
     }
 
     /**

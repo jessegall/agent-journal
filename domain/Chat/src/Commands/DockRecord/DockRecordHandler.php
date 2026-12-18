@@ -13,14 +13,15 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Docking\DockTiming;
 use Domain\Chat\Dto\CardedRecordTypes;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
-use Generator;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Generator;
 
 #[Handles(DockRecordCommand::class)]
 final readonly class DockRecordHandler extends CommandHandler
@@ -42,10 +43,10 @@ final readonly class DockRecordHandler extends CommandHandler
      */
     public function handle(DockRecordCommand $command): Generator
     {
-        $dockable = $command->dockable;
+        $timing = new DockTiming($command->dockable);
 
-        if (! $dockable->isReadyToDock()) {
-            yield new DockRecordWhenReady($command->inboxId, $dockable, $dockable->dockDelaySeconds());
+        if (! $timing->isReady()) {
+            yield new DockRecordWhenReady($command->inboxId, $command->dockable, $timing->delaySeconds());
 
             return None::create();
         }

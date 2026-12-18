@@ -498,9 +498,9 @@ readonly script: ScriptResource | null,
 export type ScriptTestCaseData = {
 readonly trigger: string,
 readonly situation: string,
+readonly actorType: string,
 readonly expected: ScriptTestOutcome,
 readonly expectedText?: string,
-readonly actorType?: string,
 readonly values: Record<string, any>,
 };
 export type ScriptTestItemData = {

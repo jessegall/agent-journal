@@ -33,6 +33,7 @@ final class ScriptTestPageTest extends EngineTestCase
         $case = [
             'trigger' => 'Journal.Agents.Hooks.PromptSubmitted',
             'situation' => 'a question',
+            'actorType' => 'Agent',
             'expected' => 'output',
         ];
 
@@ -78,6 +79,7 @@ final class ScriptTestPageTest extends EngineTestCase
         $case = [
             'trigger' => 'Journal.Agents.Hooks.PromptSubmitted',
             'situation' => 'a question',
+            'actorType' => 'Agent',
             'expected' => 'output',
         ];
 

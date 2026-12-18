@@ -5,16 +5,13 @@ declare(strict_types=1);
 namespace Domain\Terminals\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use Domain\Profiles\ProfilesApi;
-use Domain\Profiles\ProfilesDomain;
 use Domain\Terminals\Menus\ProfileMenu;
 
 /**
  * Adds the agent of a new terminal chat to the profile chosen in the terminal's menu.
  */
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class AddAgentToChosenProfile implements Job
 {
     /**

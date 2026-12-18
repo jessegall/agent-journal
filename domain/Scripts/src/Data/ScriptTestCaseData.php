@@ -7,8 +7,8 @@ namespace Domain\Scripts\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Scripts\Enums\ScriptTestOutcome;
+use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Optional;
@@ -22,9 +22,9 @@ final class ScriptTestCaseData extends JournalData
     /**
      * @param  string  $trigger  the full name of a registered trigger, such as Journal.Agents.Hooks.ToolRequested
      * @param  string  $situation
+     * @param  string  $actorType  the key of the type of actor the case happens for, such as Agent
      * @param  ScriptTestOutcome  $expected
      * @param  string|Optional  $expectedText
-     * @param  string|Optional  $actorType  the key of the type of actor, such as Agent; an agent when left out
      * @param  array<string, mixed>  $values  the values of the trigger, by the names its values class gives them
      */
     public function __construct(
@@ -32,11 +32,11 @@ final class ScriptTestCaseData extends JournalData
         public readonly string $trigger,
         #[Max(200)]
         public readonly string $situation,
+        #[Filled, Max(60)]
+        public readonly string $actorType,
         public readonly ScriptTestOutcome $expected,
         #[Max(500)]
         public readonly string|Optional $expectedText = new Optional(),
-        #[Max(60)]
-        public readonly string|Optional $actorType = new Optional(),
         #[Present]
         public readonly array $values = [],
     ) {}
@@ -71,14 +71,6 @@ final class ScriptTestCaseData extends JournalData
                 'text' => $text,
             ]))
             ->getOrElse($outcome);
-    }
-
-    /**
-     * The key of the type of actor the case happens for; an agent when the case names none.
-     */
-    public function actorTypeKey(): string
-    {
-        return self::textIn($this->actorType)->getOrElse(AgentRecipient::key());
     }
 
     /**

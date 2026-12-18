@@ -9,14 +9,14 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Docking\Contracts\Dockable;
+use Domain\Chat\Docking\Contracts\TimedDockable;
 use Override;
 
 /**
  * A command running in the background as a card in its chat: a named one shows at once, any other once it has run
  * five seconds, and the cards of one that ended well close five seconds after it ended.
  */
-final readonly class DockableProcess implements Dockable
+final readonly class DockableProcess implements TimedDockable
 {
     /**
      * The seconds a command runs before it shows by itself, and its cards stay after it ended well.
@@ -66,9 +66,10 @@ final readonly class DockableProcess implements Dockable
     }
 
     /**
-     * {@inheritDoc}
+     * The seconds after the command ended before its cards that are not pinned close; none while they stay.
+     *
+     * @return Option<int>
      */
-    #[Override]
     public function closeDelaySeconds(): Option
     {
         if ($this->process()->filter(self::isEndedWell(...))->isDefined()) {

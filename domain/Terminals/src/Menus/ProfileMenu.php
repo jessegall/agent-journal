@@ -4,25 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Profiles\ProfilesApi;
-use Domain\Profiles\ProfilesDomain;
+use Domain\Profiles\Resources\ProfileResource;
+use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Illuminate\Container\Container;
 use Override;
-use Domain\Projects\Resources\ProjectResource;
-use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * The profiles a new terminal chat can start on, as a tab of the start screen; choosing one goes back to the start screen
  * with its program, model and effort.
  */
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 final class ProfileMenu extends StartMenuTab
 {
     /**

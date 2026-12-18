@@ -31,7 +31,7 @@ final class CreateScriptTestRunTool extends CommandTool
             'situation' => $schema->string()->description(__('scripts.mcp.tools.create_test_run.situation.description'))->required(),
             'expected' => $schema->string()->enum($outcomes)->description(__('scripts.mcp.tools.create_test_run.expected.description'))->required(),
             'expectedText' => $schema->string()->description(__('scripts.mcp.tools.create_test_run.expected_text.description')),
-            'actorType' => $schema->string()->description(__('scripts.mcp.tools.create_test_run.actor_type.description')),
+            'actorType' => $schema->string()->description(__('scripts.mcp.tools.create_test_run.actor_type.description'))->required(),
             'values' => $schema->object()->description(__('scripts.mcp.tools.create_test_run.values.description')),
         ]);
 

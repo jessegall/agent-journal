@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\FetchMenu;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Profiles\ProfilesApi;
-use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartSelection;
@@ -20,7 +18,6 @@ use Domain\Terminals\Dto\StartSelection;
  * Reads the profiles tab of the start screen: the profiles the Profiles page offers, each with the start screen it leads
  * to when chosen.
  */
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ProfileMenuReader
 {
     /**

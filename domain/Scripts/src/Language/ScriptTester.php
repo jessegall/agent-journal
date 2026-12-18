@@ -96,7 +96,7 @@ final readonly class ScriptTester
         $objects = [
             ...$stores,
             ...array_fill_keys($valuesNames, $values),
-            'actor' => $this->testActor($case->actorTypeKey()),
+            'actor' => $this->testActor($case->actorType),
         ];
 
         $names = ScriptNameResolver::ofRegistry($this->registry);

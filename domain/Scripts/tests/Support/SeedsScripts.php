@@ -69,6 +69,7 @@ trait SeedsScripts
         return [
             'trigger' => 'Journal.Agents.Hooks.PromptSubmitted',
             'situation' => 'a question',
+            'actorType' => 'Agent',
             'expected' => 'output',
             'expectedText' => self::GREETING,
             'values' => [
@@ -87,6 +88,7 @@ trait SeedsScripts
         return [
             'trigger' => 'Journal.Agents.Hooks.StopRequested',
             'situation' => 'a stop halfway',
+            'actorType' => 'Agent',
             'expected' => 'nothing',
             'values' => [
                 'closingWords' => 'halfway',
