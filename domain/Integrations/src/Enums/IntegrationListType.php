@@ -18,7 +18,7 @@ enum IntegrationListType: string
     case Items = 'items';
 
     /**
-     * The name of a list of this type, as a person reads it.
+     * The name of a list of this type, as a user reads it.
      */
     public function label(): string
     {

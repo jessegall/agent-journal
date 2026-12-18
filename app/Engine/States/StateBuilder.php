@@ -45,7 +45,7 @@ final readonly class StateBuilder
     }
 
     /**
-     * Builds the state of this class from its saved values for no actor, only to ask it what it does.
+     * Builds the state of this class from its saved values for no actor, only to read what it does.
      *
      * @template TState of ActorState
      *

@@ -390,15 +390,15 @@ final class Menu
     }
 
     /**
-     * The key line of a question with buttons: Enter chooses, Tab moves to the next button, Esc cancels.
+     * The key line of a confirmation with buttons: Enter chooses, Tab moves to the next button, Esc cancels.
      */
-    public static function questionKeys(): MenuKeysData
+    public static function confirmKeys(): MenuKeysData
     {
         return self::keys([new Choose(), new Next(), new Cancel()]);
     }
 
     /**
-     * The key line of a screen that only tells: close it, or quit.
+     * The key line of a screen that only shows something: close it, or quit.
      */
     public static function closeKeys(): MenuKeysData
     {

@@ -10,8 +10,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Danger section at the end of the System page: the actions that cannot be undone, each of which asks first, and
- * the dialogs they open.
+ * The Danger section at the end of the System page: the actions that cannot be undone, each of which needs a
+ * confirmation, and the dialogs they open.
  */
 #[TypeScript]
 final class DangerSectionData extends JournalData

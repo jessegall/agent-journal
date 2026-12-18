@@ -36,7 +36,7 @@ final readonly class CommentValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'comments:2';
+        return 'comments:3';
     }
 
     /**
@@ -90,7 +90,7 @@ final readonly class CommentValidator extends CodeValidator
         $faults = [];
 
         foreach (self::commentsOf($file, str_starts_with($path, 'config/')) as [$line, $prose]) {
-            foreach (CommentProse::faultsOf($prose, $rules) as $fault) {
+            foreach (CommentProse::faultsOf($path, $prose, $rules) as $fault) {
                 $faults[] = "{$path}:{$line}\t{$fault}";
             }
         }

@@ -7,7 +7,7 @@ namespace App\Drivers\Data;
 use App\Engine\Data\JournalData;
 
 /**
- * A background process the waiter beside a terminal chat starts: its id, its command and the key it reports with.
+ * A background process the waiter beside a terminal starts: its id, its command and the key it reports with.
  */
 final class TerminalProcessStartData extends JournalData
 {

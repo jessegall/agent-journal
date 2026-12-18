@@ -13,7 +13,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 
 /**
- * Tells a fixed value a method can choose, such as a label or a case: a text that is not empty, an enum case or class
+ * Finds a fixed value a method can choose, such as a label or a case: a text that is not empty, an enum case or class
  * constant, or the translation of a written key. Numbers, yes or no, null and anything worked out are no such value.
  */
 final class FixedValueReader

@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Data\JournalData;
 
 /**
- * The receipt of a request for a subagent: the subject it was asked in and the digests that recognise it again.
+ * The receipt of a request for a subagent: the subject it was made in and the digests that recognise it again.
  */
 final class AssignmentReceiptData extends JournalData
 {

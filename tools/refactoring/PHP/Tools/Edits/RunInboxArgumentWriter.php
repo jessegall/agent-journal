@@ -49,7 +49,7 @@ final class RunInboxArgumentWriter extends RefactorTool
     private const string INBOX_SUBJECT = 'Domain\\Core\\Agents\\InboxSubject';
 
     /**
-     * The tests' helpers that open a run for their actor and the subject they are given second.
+     * The tests' methods that open a run for their actor and the subject they are given second.
      */
     private const array RUN_HELPERS = [
         'workInRun',
@@ -57,7 +57,7 @@ final class RunInboxArgumentWriter extends RefactorTool
     ];
 
     /**
-     * The tests' helpers that open a run for the subject they are given first.
+     * The tests' methods that open a run for the subject they are given first.
      */
     private const array SUBJECT_FIRST_HELPERS = [
         'startRun',
@@ -108,7 +108,7 @@ final class RunInboxArgumentWriter extends RefactorTool
     }
 
     /**
-     * Rewrites the subject of each call of a test's helper that opens a run, at the place the helper takes it.
+     * Rewrites the subject of each call of a test's method that opens a run, at the place the method takes it.
      */
     private function rewriteHelperCalls(CodebaseTree $tree): void
     {
@@ -222,7 +222,7 @@ final class RunInboxArgumentWriter extends RefactorTool
     }
 
     /**
-     * Whether the call is one of a test's helpers that open a run.
+     * Whether the call is of one of the tests' methods that open a run.
      */
     private static function callsRunHelper(MethodCall $call): bool
     {
@@ -235,7 +235,7 @@ final class RunInboxArgumentWriter extends RefactorTool
     }
 
     /**
-     * Whether the call is of a helper that takes the subject first.
+     * Whether the call is of a method that takes the subject first.
      */
     private static function isSubjectFirst(MethodCall $call): bool
     {

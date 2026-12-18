@@ -10,8 +10,8 @@ use App\Engine\Options\Option;
 use Illuminate\Cache\CacheManager;
 
 /**
- * Keeps in the cache the process starts and stops that wait for the waiter beside an agent's terminal chat, and what
- * each process printed as the waiter reported it.
+ * Keeps in the cache the process starts and stops that wait for the waiter beside an agent's terminal, and what each
+ * process printed as the waiter reported it.
  */
 final readonly class TerminalProcessQueue
 {

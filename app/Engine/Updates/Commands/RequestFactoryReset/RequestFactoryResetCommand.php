@@ -7,7 +7,7 @@ namespace App\Engine\Updates\Commands\RequestFactoryReset;
 use App\Engine\Bus\Command;
 
 /**
- * Asks the host updater to delete everything in the journal and start it again as a bare new installation.
+ * Requests that the host updater delete everything in the journal and start it again as a bare new installation.
  *
  * @extends Command<null>
  */

@@ -60,8 +60,8 @@ final class LeftoverLoginsMenu extends TerminalMenu
         return [
             Menu::header($this->title(), '{state.project}'),
             Menu::repeatedReport('folders', 'folders', $folder),
-            Menu::confirm($this->text('question'), $this->text('removed'), $keep, $remove),
-            Menu::questionKeys(),
+            Menu::confirm($this->text('prompt'), $this->text('removed'), $keep, $remove),
+            Menu::confirmKeys(),
         ];
     }
 }

@@ -19,7 +19,7 @@ final readonly class RequestProfileToolkitBuild implements Job
     public function __construct(public array $pins, public string $providerKey) {}
 
     /**
-     * Asks Toolkits to make or find the build and queue it.
+     * Has Toolkits make or find the build and queue it.
      */
     public function handle(ToolkitsApi $toolkits): void
     {

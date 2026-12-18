@@ -11,16 +11,16 @@ use App\Engine\Options\Some;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One project to start a chat in: its option, and which workspaces it offers; the project folder is not offered while
- * another agent works in it, and a separate copy not for a project without Git.
+ * One project to start in: its option, and which workspaces it offers; the project folder is not offered while another
+ * agent works in it, and a separate copy not for a project without Git.
  */
 #[TypeScript]
 final class ProjectChoiceData extends JournalData
 {
     /**
      * @param  CreationOptionData  $option
-     * @param  Option<string>  $startCommand  the line that starts its chat from a terminal in its folder on the user's
-     *                                        machine; none for a project whose chat starts here
+     * @param  Option<string>  $startCommand  the line that starts the work from a terminal in its folder on the user's
+     *                                        machine; none for a project it starts in here
      * @param  bool  $isFolderOffered
      * @param  bool  $isCopyOffered
      */
@@ -32,7 +32,7 @@ final class ProjectChoiceData extends JournalData
     ) {}
 
     /**
-     * A project whose chat starts here, in the workspaces it offers.
+     * A project the work starts in here, in the workspaces it offers.
      */
     public static function withWorkspaces(CreationOptionData $option, bool $isFolderOffered, bool $isCopyOffered): self
     {
@@ -40,7 +40,7 @@ final class ProjectChoiceData extends JournalData
     }
 
     /**
-     * A project whose chat starts from a terminal in its folder on the user's machine, with the line that starts it.
+     * A project the work starts in from a terminal in its folder on the user's machine, with the line that starts it.
      */
     public static function withStartCommand(CreationOptionData $option, string $startCommand): self
     {

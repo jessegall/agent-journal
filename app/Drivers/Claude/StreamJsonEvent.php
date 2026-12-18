@@ -8,7 +8,7 @@ use App\Drivers\JsonLine;
 use App\Engine\Options\Option;
 
 /**
- * One event Claude wrote in stream-json mode, read by the questions the run puts to it.
+ * One event Claude wrote in stream-json mode, read through its own methods.
  */
 final readonly class StreamJsonEvent
 {

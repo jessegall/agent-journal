@@ -52,7 +52,7 @@ final class GitCredentialScriptTest extends EngineTestCase
         $this->assertSame(self::SAMPLE_LOGIN, $result->output());
         $this->assertStringNotContainsString(self::SAMPLE_TOKEN, File::get("{$folder}/arguments"));
         $this->assertStringContainsString(self::SAMPLE_TOKEN, File::get("{$folder}/standard-input"));
-        $this->assertStringContainsString('http://journal.test/integrations/git/credentials', File::get("{$folder}/arguments"));
+        $this->assertStringContainsString('http://journal.test/git/credentials', File::get("{$folder}/arguments"));
     }
 
     public function test_without_an_response_from_the_journal_git_gets_nothing(): void

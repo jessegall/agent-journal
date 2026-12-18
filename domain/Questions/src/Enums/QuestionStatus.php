@@ -59,7 +59,7 @@ enum QuestionStatus: string
     }
 
     /**
-     * The mark on the question's card: waiting while it is open, a tick once answered, ended once withdrawn.
+     * The mark on the question's card: waiting while it is open, a tick once answered, ended once cancelled.
      */
     public function mark(): IconMark
     {

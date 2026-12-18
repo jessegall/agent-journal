@@ -30,7 +30,7 @@ interface CheckoutFileReader
      *
      * @param  Actor  $actor
      * @param  string  $path
-     * @param  list<string>  $privateFiles  the names of the program's files of one person
+     * @param  list<string>  $privateFiles  the names of the program's files of one user
      * @return Option<string>
      *
      * @throws CheckoutFileRefused when the file is private, too large or its path leads out of the folder

@@ -185,7 +185,7 @@ final class None extends Option
     }
 
     /**
-     * The library's empty Option, which refuses a value as Option's contract asks.
+     * The library's empty Option, which refuses a value as Option's contract requires.
      *
      * @return PhpOption\None<never>
      */

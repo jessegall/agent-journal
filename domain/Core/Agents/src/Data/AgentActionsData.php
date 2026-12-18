@@ -44,8 +44,8 @@ final class AgentActionsData extends RecordActionsData
     }
 
     /**
-     * The delete of the agent: asked once while it is idle, and while a run keeps it busy a Force that says why and ends
-     * that run.
+     * The delete of the agent: one confirmation while it is idle, and while a run keeps it busy a Force that says why
+     * and ends that run.
      */
     private static function deleteOf(Agent $agent): PageActionData
     {

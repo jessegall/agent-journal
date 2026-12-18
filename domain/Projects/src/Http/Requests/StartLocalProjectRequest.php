@@ -15,7 +15,7 @@ final class StartLocalProjectRequest extends FormRequest
     use HasNextAddress;
 
     /**
-     * The name of the value that asks the link to start a chat once it linked the folder.
+     * The name of the value that makes the link start a chat once it linked the folder.
      */
     public const string STARTS_CHAT = 'startsChat';
 

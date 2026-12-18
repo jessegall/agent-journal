@@ -1,4 +1,4 @@
-# The texts a person reads, which the journal writes into texts.tsv beside the screens: the file JOURNAL_TEXTS names,
+# The texts a user reads, which the journal writes into texts.tsv beside the screens: the file JOURNAL_TEXTS names,
 # else the one in JOURNAL_BUNDLE, else the installation's own when a script runs in its folder.
 
 # The text of the key, with each :name mark named after it filled in with the value after the name; the key itself

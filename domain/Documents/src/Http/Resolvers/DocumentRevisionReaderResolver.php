@@ -25,7 +25,7 @@ final readonly class DocumentRevisionReaderResolver implements PageResolver
     ) {}
 
     /**
-     * The revision's title, abstract and text under its number, the person who saved it and when, the current text and
+     * The revision's title, abstract and text under its number, the user who saved it and when, the current text and
      * the document's history.
      */
     #[Override]

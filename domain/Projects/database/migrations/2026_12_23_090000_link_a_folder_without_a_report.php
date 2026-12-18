@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * A folder is linked as soon as the person who got the link command says yes in their terminal, so a link keeps no
+     * A folder is linked as soon as the user who got the link command says yes in their terminal, so a link keeps no
      * report that waits for the owner; a link that waited on one waits on its code again.
      */
     public function up(): void

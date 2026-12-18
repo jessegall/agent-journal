@@ -8,7 +8,7 @@ use App\Drivers\JsonLine;
 use App\Engine\Options\Option;
 
 /**
- * One event `codex exec` printed as a JSON line, read through the questions the run puts to it.
+ * One event `codex exec` printed as a JSON line, read through its own methods.
  */
 final readonly class ExecEvent
 {

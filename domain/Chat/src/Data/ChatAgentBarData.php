@@ -11,7 +11,8 @@ use Domain\Chat\Data\Builders\ChatAgentBarDataBuilder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The status in the foot of a chat's message box: what the agent is doing now, or that it is idle, and which agent it is.
+ * The status at the bottom of a chat's message box: what the agent is doing now, or that it is idle, and which agent it
+ * is.
  */
 #[Buildable]
 #[TypeScript]

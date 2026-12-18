@@ -17,7 +17,7 @@ final class MountReportInvalid extends RuntimeException
     }
 
     /**
-     * Fails for a target Docker reports twice, or configured twice, so its mount cannot be told apart.
+     * Fails for a target Docker reports twice, or configured twice, so its mount is not certain.
      */
     public static function ambiguousTarget(string $target): self
     {

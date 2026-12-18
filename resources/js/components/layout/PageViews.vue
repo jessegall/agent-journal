@@ -6,8 +6,7 @@ import type { PageLinkData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
 /**
- * A page's views under its header as tabs that open their page, such as Images beside Toolkits, each with its icon and
- * how many it holds.
+ * A page's views under its header as tabs that open their page, each with its icon and how many it holds.
  */
 
 // ----------[ Setup ]----------
@@ -26,7 +25,10 @@ const tabs = computed<TabItem[]>(() => props.views.map(tabOf));
 
 // ----------[ Watchers ]----------
 
-watch(() => props.views, () => (current.value = currentHref()));
+watch(
+    () => props.views,
+    () => (current.value = currentHref()),
+);
 
 // ----------[ Methods ]----------
 

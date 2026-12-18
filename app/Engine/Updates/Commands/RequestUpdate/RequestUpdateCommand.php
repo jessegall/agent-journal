@@ -7,7 +7,8 @@ namespace App\Engine\Updates\Commands\RequestUpdate;
 use App\Engine\Bus\Command;
 
 /**
- * Asks the host updater to install the newest version of the branch, and shows every open page that the update started.
+ * Requests that the host updater install the newest version of the branch, and shows every open page that the update
+ * started.
  *
  * @extends Command<null>
  */

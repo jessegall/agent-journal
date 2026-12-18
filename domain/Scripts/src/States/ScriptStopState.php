@@ -49,7 +49,7 @@ final class ScriptStopState extends ActorState
     }
 
     /**
-     * Runs the scripts that wait for a stop and refuses it with the lines they said that were not sent before.
+     * Runs the scripts that wait for a stop and refuses it with the lines they gave that were not sent before.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, mixed>

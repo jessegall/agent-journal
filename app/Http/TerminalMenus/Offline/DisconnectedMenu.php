@@ -16,8 +16,8 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * The journal command after the journal ended the chat's run, such as when its agent was deleted: reconnect, go on
- * without the journal, or quit.
+ * The journal command after the journal ended its run, such as when the agent was deleted: reconnect, go on without the
+ * journal, or quit.
  */
 #[Pregenerated('resources/terminal/offline/disconnected.json')]
 final class DisconnectedMenu extends TerminalMenu

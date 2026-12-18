@@ -20,8 +20,8 @@ use Generator;
 use Override;
 
 /**
- * Asks an agent to classify the shell commands the journal has no rule for, and refuses its tools once it used too many
- * without doing so; it leaves once every command is classified.
+ * Gives an agent the shell commands the journal has no rule for to classify, and refuses its tools once it used too
+ * many without doing so; it leaves once every command is classified.
  */
 #[State(Actor::class, 'agents.classify_commands', besideParent: true, uniqueBy: [])]
 final class ClassifyCommandsState extends ActorState implements ToolUseCounter
@@ -34,12 +34,12 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
     public array $unclassified = [];
 
     /**
-     * The tools the agent used since it was first asked.
+     * The tools the agent used since it was first given commands to classify.
      */
     public int $toolUses = 0;
 
     /**
-     * The commands the agent was not told about yet.
+     * The commands the agent was not given yet.
      *
      * @var list<string>
      */
@@ -117,7 +117,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
     // ----------[ Hooks ]----------
 
     /**
-     * Tells the agent, once, which new commands to classify.
+     * Gives the agent, once, the new commands to classify.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>

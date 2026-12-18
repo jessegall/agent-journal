@@ -103,7 +103,7 @@ final readonly class UpdateFolder
     }
 
     /**
-     * Requests that the updater remove the journal from the machine, and Docker too when asked while it holds nothing
+     * Requests that the updater remove the journal from the machine, and Docker too when chosen while it holds nothing
      * else; refused while an update runs.
      */
     public function requestUninstall(bool $removesDocker, CarbonImmutable $now): void
@@ -122,7 +122,7 @@ final readonly class UpdateFolder
     }
 
     /**
-     * Whether an uninstall was asked for that the updater has not taken yet.
+     * Whether an uninstall was requested that the updater has not taken yet.
      */
     public function isUninstalling(): bool
     {

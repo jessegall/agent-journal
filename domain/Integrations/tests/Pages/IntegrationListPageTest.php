@@ -49,7 +49,7 @@ final class IntegrationListPageTest extends EngineTestCase
         Http::assertNothingSent();
     }
 
-    public function test_another_persons_account_or_a_list_not_shown_on_pages_is_not_found(): void
+    public function test_another_users_account_or_a_list_not_shown_on_pages_is_not_found(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();

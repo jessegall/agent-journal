@@ -49,7 +49,7 @@ use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
  * Fixes what ApiModelReturnValidator finds: each public method of a domain API that gives back a model gives back its
  * resource, alone, in an Option or in a list, and each read of a column on a value the tree then types as a resource
  * reads the resource's camel case property, so $agent->actor_id becomes $agent->actorId. A call of a model's method on a
- * resource is left for a person. Takes no arguments.
+ * resource is left for a user. Takes no arguments.
  */
 final class ApiResourceWriter extends RefactorTool
 {

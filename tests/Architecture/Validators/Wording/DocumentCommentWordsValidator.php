@@ -74,7 +74,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'doc-comment-words:2';
+        return 'doc-comment-words:3';
     }
 
     /**
@@ -86,6 +86,11 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
 
         if (! array_any(self::JUDGED_FOLDERS, str_starts_with($relative, ?))) {
+            return [];
+        }
+
+        // What a tool writes keeps the words of the names it is made from.
+        if (str_contains($file->code, '#[Generated(')) {
             return [];
         }
 

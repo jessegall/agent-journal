@@ -158,7 +158,7 @@ final readonly class LibraryLookValidator extends CodeValidator
     }
 
     /**
-     * The element's colour tokens without their variants or opacity, such as bg-term for hover:bg-term/50.
+     * The element's colour tokens without their conditions or opacity, such as bg-term for hover:bg-term/50.
      *
      * @param  VueElement  $element
      * @return list<string>
@@ -171,7 +171,7 @@ final readonly class LibraryLookValidator extends CodeValidator
     }
 
     /**
-     * The class without its variants and opacity.
+     * The class without its conditions and opacity.
      */
     private static function tokenOf(string $class): string
     {

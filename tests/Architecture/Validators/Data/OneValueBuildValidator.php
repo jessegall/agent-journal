@@ -15,8 +15,8 @@ use Tools\Refactoring\PHP\Tools\Data\OneValueMakerWriter;
 use UnitEnum;
 
 /**
- * A value class built from an array of one enum case or new object outside its own class, where a magic maker named
- * after the value's class builds it from the value alone. Each fault is "line<TAB>Class::maker".
+ * A value class built from an array of one enum case or new object outside its own class, where a from<Type> maker
+ * named after the value's class builds it from the value alone. Each fault is "line<TAB>Class::maker".
  *
  * @extends CodeValidator<string>
  */

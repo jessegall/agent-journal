@@ -71,7 +71,8 @@ class RecordActionsData extends JournalData
     }
 
     /**
-     * The actions with the record's delete, kept apart so whatever draws them draws it last; it asks for confirmation first.
+     * The actions with the record's delete, kept apart so whatever draws them draws it last; it needs a confirmation
+     * first.
      *
      * @param  class-string<Command>  $command
      * @param  string  $recordId

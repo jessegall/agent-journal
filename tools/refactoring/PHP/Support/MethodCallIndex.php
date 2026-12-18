@@ -22,9 +22,9 @@ use Tests\Architecture\Support\CallTargetReader;
 
 /**
  * Every call of some methods that the tool ties to them: a new, a static call on a named class, a call on $this in a
- * class and a call on an object whose class the tree tells. For each method it also keeps why it has a call or a
+ * class and a call on an object whose class the tree gives. For each method it also keeps why it has a call or a
  * callable the tool cannot follow. The calls of a word are read from the files that write it, once, when a method of
- * that word is first asked about.
+ * that word is first read.
  */
 final class MethodCallIndex
 {
@@ -320,8 +320,8 @@ final class MethodCallIndex
     }
 
     /**
-     * The method a call on an object reaches: on $this the class it is written in, which a trait does not know; on
-     * another object the class the tree tells, or the nearest class above it that declares the method.
+     * The method a call on an object reaches: on $this the class it is written in, which a trait does not hold; on
+     * another object the class the tree gives, or the nearest class above it that declares the method.
      */
     private function methodCallTargetOf(MethodCall $site, ClassLike $class, string $className): string|null
     {

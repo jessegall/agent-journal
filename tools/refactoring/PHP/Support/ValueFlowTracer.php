@@ -28,8 +28,11 @@ use Tools\Refactoring\PHP\Support\Exceptions\ValueFlowStopped;
 
 /**
  * Follows a value from where it starts to every place it is handed on: the parameter a call's argument fills, the
- * property of the key a value class is made or cloned with (from(), its magic from<Type> makers and clone()), the
- * property a get hook gives, and the reads of a promoted property on objects of its class across the code.
+ * property of the key a value class is made or cloned with (from(), its from<Type> makers and clone()), the property a
+ * get hook gives, and the reads of a promoted property on objects of its class across the code. A caller starts a chain
+ * at the parameters a value starts in and visits each parameter the chain reaches; while it reads a parameter's uses it
+ * calls follow() for each place that hands the value on, and the tracer adds the parameter that place fills to the
+ * chain.
  *
  * A caller starts a chain at the parameters a value starts in and visits each parameter the chain reaches; while it
  * reads a parameter's uses it asks follow() of each place that hands the value on, and the tracer adds the parameter
@@ -38,8 +41,8 @@ use Tools\Refactoring\PHP\Support\Exceptions\ValueFlowStopped;
 final class ValueFlowTracer
 {
     /**
-     * The maker the data library gives every value class, which takes the values of its properties by name or one
-     * value its magic from<Type> maker takes.
+     * The maker the data library gives every value class, which takes the values of its properties by name or the one
+     * value its from<Type> maker takes.
      */
     private const string VALUE_MAKER = 'from';
 
@@ -81,12 +84,12 @@ final class ValueFlowTracer
     private readonly array $propertyReads;
 
     /**
-     * The types of values the whole tree tells.
+     * The types of values the whole tree gives.
      */
     private readonly TreeValueTypeReader $valueTypes;
 
     /**
-     * Every from() call that reaches a magic maker, by the maker as a call names it; read once, when first asked.
+     * Every from() call that reaches a from<Type> maker, by the maker as a call names it; read once, when first needed.
      *
      * @var array<string, list<array{TreeFile, StaticCall}>>|null
      */
@@ -235,7 +238,7 @@ final class ValueFlowTracer
     }
 
     /**
-     * The calls of the method: the ones the call index ties to it, and the from() calls a magic maker takes.
+     * The calls of the method: the ones the call index ties to it, and the from() calls a from<Type> maker takes.
      *
      * @param  TreeMethod  $method
      * @return list<array{TreeFile, New_|StaticCall|MethodCall}>
@@ -368,8 +371,8 @@ final class ValueFlowTracer
     }
 
     /**
-     * The followed method the call reaches: the one the call index ties it to, or the magic maker a from() call with
-     * one value reaches.
+     * The followed method the call reaches: the one the call index ties it to, or the from<Type> maker a from() call
+     * with one value reaches.
      */
     public function methodCalledBy(New_|StaticCall|MethodCall $call): TreeMethod|null
     {
@@ -387,8 +390,8 @@ final class ValueFlowTracer
     }
 
     /**
-     * The magic from<Type> maker a from() call with one value that is no array reaches: the static method of the value
-     * class, or of a class above it, whose one parameter takes the value's type.
+     * The from<Type> maker a from() call with one value that is no array reaches: the static method of the value class,
+     * or of a class above it, whose one parameter takes the value's type.
      */
     private function magicMakerOf(StaticCall $call): TreeMethod|null
     {
@@ -440,7 +443,7 @@ final class ValueFlowTracer
     }
 
     /**
-     * Every from() call that reaches a magic maker of the followed methods, by the maker as a call names it.
+     * Every from() call that reaches a from<Type> maker of the followed methods, by the maker as a call names it.
      *
      * @return array<string, list<array{TreeFile, StaticCall}>>
      */

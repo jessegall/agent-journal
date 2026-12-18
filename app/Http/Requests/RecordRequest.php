@@ -15,7 +15,7 @@ use Illuminate\Foundation\Http\FormRequest;
 abstract class RecordRequest extends FormRequest
 {
     /**
-     * The record the address names, as its resource when another domain owns it; not found when it does not exist.
+     * The record the address names, as its resource when it is another domain's; not found when it does not exist.
      */
     abstract public function record(): Model|JournalResource;
 

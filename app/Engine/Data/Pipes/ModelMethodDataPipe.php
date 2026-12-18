@@ -16,7 +16,7 @@ use Spatie\LaravelData\Support\DataProperty;
 
 /**
  * Fills each property a resource is given no value for from its model's public method of the same name that takes no
- * arguments and returns what the property holds, so a model's question such as isOnline() reaches its resource.
+ * arguments and returns what the property holds, so what a model answers, such as isOnline(), reaches its resource.
  */
 final class ModelMethodDataPipe implements DataPipe
 {

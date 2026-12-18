@@ -238,7 +238,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
     /**
      * Whether a separate copy can be made: refused only for a folder on the user's machine that reported no repository,
-     * as the journal knows Git of no other source before it copies one.
+     * as Git is read from no other source before it is copied.
      *
      * @param  Option<ProjectLink>  $link
      * @param  Option<string>  $remote
@@ -271,7 +271,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * The repository as a person writes it: owner/repository on the familiar host, the host and the path elsewhere.
+     * The repository as a user writes it: owner/repository on the familiar host, the host and the path elsewhere.
      */
     private static function repositoryOf(string $remote): string
     {

@@ -36,7 +36,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     use Queueable;
 
     /**
-     * The length of the one-time token a push container asks for its login with.
+     * The length of the one-time token a push container requests its login with.
      */
     private const int TOKEN_LENGTH = 48;
 

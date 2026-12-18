@@ -1,5 +1,5 @@
 #!/bin/sh
-# Links the folder it runs in to a journal project once the person says yes in the terminal: reports the machine and folder,
+# Links the folder it runs in to a journal project once the user says yes in the terminal: reports the machine and folder,
 # keeps the key the journal answers with, installs the journal's client from its release when this machine has none, and
 # adds the journal command that starts a chat here; fetched from the start address, it then starts that chat.
 set -eu
@@ -40,7 +40,7 @@ main() {
     [ -z "$STARTS_CHAT" ] || start_chat
 }
 
-# Whether a person sits at a terminal this script can ask, also when the script came through a pipe.
+# Whether a user sits at a terminal this script can ask, also when the script came through a pipe.
 has_terminal() {
     (: < /dev/tty) 2> /dev/null
 }
@@ -52,7 +52,7 @@ hold_for_chat() {
     [ -z "$STARTS_CHAT" ] || menu_hold
 }
 
-# Prints a line for the person only while no menu holds the screen: a link that starts a chat keeps its screen until
+# Prints a line for the user only while no menu holds the screen: a link that starts a chat keeps its screen until
 # the journal's first screen draws over it.
 say() {
     is_screen_held || printf '%s\n' "$1"

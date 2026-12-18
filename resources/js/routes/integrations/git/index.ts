@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController::__invoke
-* @route '/integrations/git/credentials'
+* @route '/git/credentials'
 */
 export const credentials = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: credentials.url(options),
@@ -10,12 +10,12 @@ export const credentials = (options?: RouteQueryOptions): RouteDefinition<'post'
 
 credentials.definition = {
     methods: ["post"],
-    url: '/integrations/git/credentials',
+    url: '/git/credentials',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController::__invoke
-* @route '/integrations/git/credentials'
+* @route '/git/credentials'
 */
 credentials.url = (options?: RouteQueryOptions) => {
     return credentials.definition.url + queryParams(options)
@@ -23,7 +23,7 @@ credentials.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController::__invoke
-* @route '/integrations/git/credentials'
+* @route '/git/credentials'
 */
 credentials.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: credentials.url(options),

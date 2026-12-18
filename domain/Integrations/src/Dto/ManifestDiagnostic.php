@@ -36,7 +36,7 @@ final class ManifestDiagnostic extends JournalDto
     }
 
     /**
-     * The diagnostic as a person reads it.
+     * The diagnostic as a user reads it.
      */
     public function line(): string
     {

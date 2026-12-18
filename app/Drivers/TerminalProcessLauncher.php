@@ -12,8 +12,8 @@ use App\Engine\Shell\ProcessStartOptions;
 use Override;
 
 /**
- * Runs the background processes of an agent in a terminal on its user's machine: the waiter beside its chat takes each
- * start and stop at its next poll, runs the command in the chat's folder and reports with the process's own key.
+ * Runs the background processes of an agent in a terminal on its user's machine: the waiter beside it takes each
+ * start and stop at its next poll, runs the command in the terminal's folder and reports with the process's own key.
  */
 final readonly class TerminalProcessLauncher implements ProcessLauncher
 {

@@ -17,7 +17,7 @@ enum RepositoryVisibility: string
     case Public = 'public';
 
     /**
-     * What a person calls it.
+     * What a user calls it.
      */
     public function label(): string
     {
@@ -28,7 +28,7 @@ enum RepositoryVisibility: string
     }
 
     /**
-     * Whether only people given access can see the repository.
+     * Whether only users given access can see the repository.
      */
     public function isPrivate(): bool
     {

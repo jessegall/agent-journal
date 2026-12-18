@@ -171,7 +171,7 @@ show_start_screen() {
     [ "$status" = 0 ] || end_start_screen "$status"
 }
 
-# Sends Start with the values of the screen the person saw, not of one read since.
+# Sends Start with the values of the screen the user saw, not of one read since.
 post_start() {
     local folder=$3 saw=$3/values.json.seen made=$3/start.json
     [ -f "$saw" ] || printf '{}\n' > "$saw"

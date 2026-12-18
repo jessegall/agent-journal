@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use Domain\Integrations\Support\IntegrationClient;
 
 /**
- * A read the journal asks of a service: the path, its query and the most bytes its answer may have.
+ * A read the journal requests from a service: the path, its query and the most bytes its answer may have.
  */
 final class ServiceRequest extends JournalDto
 {

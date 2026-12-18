@@ -31,8 +31,8 @@ use Domain\Core\Actors\Models\Actor;
 use Generator;
 
 /**
- * Has each shell line an agent wants to run go through the segment wrapper, so every segment's start and stop reach
- * the journal, and pushes the classification state for the segments no rule knows.
+ * Has each shell line an agent wants to run go through the segment wrapper, so every segment's start and stop reach the
+ * journal, and pushes the classification state for the segments without a rule.
  */
 #[State(Actor::class, 'agents.shell_line')]
 final class ShellLineState extends ActorState
@@ -56,7 +56,7 @@ final class ShellLineState extends ActorState
 
     /**
      * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
-     * segments, and asks the agent to classify each segment no rule knows.
+     * segments, and gives the agent each segment without a rule to classify.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand|StartWithHook>
@@ -131,7 +131,7 @@ final class ShellLineState extends ActorState
     }
 
     /**
-     * The classification state for the segments of the line no rule knows; none when every segment is known.
+     * The classification state for the segments of the line without a rule; none when every segment has one.
      *
      * @param  ShellLine  $line
      * @return Generator<mixed, StartWithHook>
@@ -164,7 +164,7 @@ final class ShellLineState extends ActorState
     }
 
     /**
-     * Whether no rule knows the command, so the agent is asked to classify it.
+     * Whether no rule covers the command, so the agent has to classify it.
      */
     private function isUnknownToRules(SegmentClassification $classified): bool
     {

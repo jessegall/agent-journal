@@ -27,7 +27,7 @@ final readonly class WakeTerminalProgramController
     public const string DELIVERY_METHOD_HEADER = 'Journal-Wake-Way';
 
     /**
-     * The way that tells the waiter to interrupt the program's turn with Escape, in place of a line.
+     * The way that makes the waiter interrupt the program's turn with Escape, in place of a line.
      */
     public const string INTERRUPT_WAY = 'interrupt';
 

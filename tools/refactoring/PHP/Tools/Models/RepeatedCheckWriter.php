@@ -22,7 +22,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 /**
  * Fixes what RepeatedCheckValidator finds: a scope that writes out the whole condition of another scope of its model
  * calls that scope instead, first in its chain, with the values it tested the same columns against. A scope that tests
- * exactly what another does is left for a person, who chooses which one stays. Takes no arguments.
+ * exactly what another does is left for a user, who chooses which one stays. Takes no arguments.
  */
 final class RepeatedCheckWriter extends RefactorTool
 {

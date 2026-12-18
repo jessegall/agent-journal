@@ -34,7 +34,7 @@ final class InstallLocationMenuTest extends EngineTestCase
         $sections = app(InstallLocationMenu::class)->toMenuResponse()->sections;
 
         $this->assertSame(['header', 'text', 'field', 'field', 'field', 'keys'], $this->typesOf($sections));
-        $this->assertSame('{state.name}', $sections[4]->field->value);
+        $this->assertSame('{state.name}', $sections[4]->field->value->get());
         $this->assertEquals([new Next()->hint(), new GoOn()->hint(), new GoBack()->hint()], $sections[5]->keys);
     }
 

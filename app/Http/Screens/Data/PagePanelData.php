@@ -15,9 +15,9 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The panel beside a page that shows its child pages as tabs: the open one with the component that draws it, and the
- * address of the page without the panel when it can close. A panel without tabs is headed by the open one's name. The key
- * names the sort of page, whose panel keeps one width.
+ * The panel beside a page that shows its child pages as tabs, headed by the open one's name when it has none: the open
+ * page with the component that draws it, and the address of the page without the panel when it can close. The key names
+ * the sort of page, whose panel keeps one width.
  */
 #[TypeScript]
 final class PagePanelData extends JournalData

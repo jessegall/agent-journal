@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use SensitiveParameter;
 
 /**
- * One push of a project's volume to its new repository, with the one-time token its container asks for the login with.
+ * One push of a project's volume to its new repository, with the one-time token its container requests the login with.
  */
 final class PushAttempt extends JournalDto
 {

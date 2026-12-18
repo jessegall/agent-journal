@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * A run knows the turn it is in, and each hook call the turn it belongs to: a headless run is one turn, a terminal one
-     * from a prompt until a stop it was let through.
+     * A run holds the turn it is in, and each hook call the turn it belongs to: a headless run is one turn, a terminal
+     * one from a prompt until a stop it was let through.
      */
     public function up(): void
     {

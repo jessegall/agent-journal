@@ -51,7 +51,7 @@ final class UpdateRepositoryImportData extends JournalData
     }
 
     /**
-     * The end of an import whose volume could not be made, with why when its work said.
+     * The end of an import whose volume could not be made, with the reason its work gave, if any.
      */
     public static function fromImportDestination(ImportDestination $destination): self
     {

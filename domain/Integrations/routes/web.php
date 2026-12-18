@@ -37,7 +37,7 @@ Route::post('/integrations/publications/credentials', ShowPushCredentialsControl
     ->name('integrations.publications.credentials');
 
 // Git in an agent's container asks with the token of its run; the run's actor decides whose account it may use.
-Route::post('/integrations/git/credentials', ShowAgentGitCredentialsController::class)
+Route::post('/git/credentials', ShowAgentGitCredentialsController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware([ActAsDriverRun::class, 'throttle:120,1'])
     ->defaults(SensitiveRoute::DEFAULT, true)

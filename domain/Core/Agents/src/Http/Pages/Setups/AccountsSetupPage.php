@@ -64,7 +64,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
     public LiveProp|array $accountLogins;
 
     /**
-     * The account the sign-in this tab started connected, which the dialog lets the person name; none before.
+     * The account the sign-in this tab started connected, which the dialog lets the user name; none before.
      *
      * @var list<ConnectedAccountData>
      */

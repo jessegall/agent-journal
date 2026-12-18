@@ -9,8 +9,8 @@ use App\Http\TerminalMenus\Contracts\PregeneratedFile;
 use Override;
 
 /**
- * The flags that skip a program's permission questions, one to a line, as each provider names its own; the launcher
- * reads a typed flag of any program as the switch to skip them.
+ * The flags that skip a program's permission prompts, one to a line, as each provider names its own; the launcher reads
+ * a typed flag of any program as the switch to skip them.
  */
 final readonly class SkipFlagsFile implements PregeneratedFile
 {

@@ -449,7 +449,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     // ----------[ Getters ]----------
 
     /**
-     * The name people see: a subagent's name with its number, as subagents of one type share a name.
+     * The name users see: a subagent's name with its number, as subagents of one type share a name.
      */
     public function familyLabel(): string
     {

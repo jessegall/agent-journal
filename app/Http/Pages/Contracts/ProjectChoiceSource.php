@@ -26,7 +26,7 @@ interface ProjectChoiceSource
     public function choicesFor(Actor $actor): array;
 
     /**
-     * The item that starts a chat for a folder on the user's machine that is no project yet, with the command of the
+     * The item that starts the work in a folder on the user's machine that is no project yet, with the command of the
      * project the session made for it.
      */
     public function localStart(Session $session): LocalProjectStartData;

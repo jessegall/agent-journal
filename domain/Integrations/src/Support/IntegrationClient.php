@@ -112,9 +112,9 @@ final readonly class IntegrationClient
         IntegrationManifestData $service,
         #[SensitiveParameter] string $token,
     ): IntegrationIdentity {
-        $person = $this->identityRecordOf($service, $token);
-        $remoteId = $this->idOf($service, $person[$service->signIn->subject] ?? null, $token);
-        $login = $this->textOf($service, $person[$service->signIn->login] ?? null, self::LOGIN_CHARACTER_LIMIT, $token);
+        $user = $this->identityRecordOf($service, $token);
+        $remoteId = $this->idOf($service, $user[$service->signIn->subject] ?? null, $token);
+        $login = $this->textOf($service, $user[$service->signIn->login] ?? null, self::LOGIN_CHARACTER_LIMIT, $token);
 
         return IntegrationIdentity::from(['remoteId' => $remoteId, 'login' => $login]);
     }
@@ -173,7 +173,7 @@ final readonly class IntegrationClient
     }
 
     /**
-     * The service's answer to a record it is asked to create with the token, its values sent as JSON; refused as a read
+     * The service's answer to a request to create a record with the token, its values sent as JSON; refused as a read
      * is.
      *
      * @param  IntegrationManifestData  $service
@@ -259,8 +259,8 @@ final readonly class IntegrationClient
     }
 
     /**
-     * The rows of a list as the service answers them: the answer to the read's path, or the nodes of a GraphQL
-     * connection asked for its first items with only the title and detail fields.
+     * The rows of a list as the service answers them: the answer to the read's path, or the first nodes of a GraphQL
+     * connection with only the title and detail fields.
      *
      * @param  IntegrationManifestData  $service
      * @param  IntegrationToolData  $tool
@@ -507,7 +507,7 @@ final readonly class IntegrationClient
     }
 
     /**
-     * Whether the service asks the journal to wait: too many requests, no quota left, or a limit on bursts that
+     * Whether the service requires the journal to wait: too many requests, no quota left, or a limit on bursts that
      * answers 403 while quota is left.
      */
     private function isThrottled(Response $response): bool

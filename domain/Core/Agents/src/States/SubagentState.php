@@ -57,7 +57,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
     public int $owedMessageNumber = 0;
 
     /**
-     * Whether the assignment is answered or withdrawn.
+     * Whether the assignment is answered or cancelled.
      */
     public bool $isDone = false;
 

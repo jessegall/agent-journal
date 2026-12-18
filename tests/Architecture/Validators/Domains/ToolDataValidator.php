@@ -488,7 +488,7 @@ final readonly class ToolDataValidator extends CodeValidator
             private const string TOOL = 'tests/Fixtures/ToolData/Mcp/Tools/TagNoteTool.php';
 
             /**
-             * The helper tool.
+             * The name of the fixture's tool that shares its work with another.
              */
             private const string HELPER_TOOL = 'tests/Fixtures/ToolData/Mcp/Tools/DraftNoteTool.php';
 

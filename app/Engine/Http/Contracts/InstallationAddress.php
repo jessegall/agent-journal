@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Http\Contracts;
 
 /**
- * The journal's own public address, for links that leave the journal, such as one an agent hands to a person.
+ * The journal's own public address, for links that leave the journal, such as one an agent hands to a user.
  */
 interface InstallationAddress
 {

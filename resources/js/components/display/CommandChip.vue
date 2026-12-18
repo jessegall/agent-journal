@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * One command as agents type it, in a small grey chip; a command left out is struck through, and one another toolkit
- * gives too shows red.
+ * One command as agents type it, in a small grey chip; a command left out is struck through, and one that is given
+ * twice shows red.
  */
 
 // ----------[ Setup ]----------

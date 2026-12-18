@@ -18,7 +18,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Connecting a service with a token: a new account, or the account an agent asked for, over the integrations.
+ * Connecting a service with a token: a new account, or the account an agent requested, over the integrations.
  */
 #[TypeScript]
 #[Route('/integrations/connect/{provider}/{integration?}', 'integrations.token')]

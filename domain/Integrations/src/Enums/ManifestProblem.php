@@ -28,7 +28,7 @@ enum ManifestProblem: string
     case Unreadable = 'unreadable';
 
     /**
-     * The problem as a person reads it.
+     * The problem as a user reads it.
      */
     public function label(): string
     {

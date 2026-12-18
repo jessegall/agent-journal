@@ -94,8 +94,8 @@ final readonly class DangerSectionDataResolver implements PageResolver
     }
 
     /**
-     * Uninstall journal: opens the dialog that asks for the journal's name; while the updater has not taken the request,
-     * its line says the journal is being removed.
+     * Uninstall journal: opens the dialog in which the journal's name is typed; while the updater has not taken the
+     * request, its line says the journal is being removed.
      */
     private function uninstall(): DangerActionData
     {

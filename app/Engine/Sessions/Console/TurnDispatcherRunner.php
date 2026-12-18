@@ -26,7 +26,7 @@ final class TurnDispatcherRunner extends Command
     protected $name = 'journal:dispatch-turns';
 
     /**
-     * Whether a stop was asked for, after which no new turn starts.
+     * Whether a stop was requested, after which no new turn starts.
      */
     private bool $isStopping = false;
 

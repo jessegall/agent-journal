@@ -28,7 +28,7 @@ final class UpdateIntegrationAccountData extends JournalData
     ) {}
 
     /**
-     * The fingerprint of the reads the person approved on the page they connected from; none from the command line.
+     * The fingerprint of the reads the user approved on the page they connected from; none from the command line.
      *
      * @return Option<string>
      */

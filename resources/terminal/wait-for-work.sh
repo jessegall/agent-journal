@@ -161,7 +161,7 @@ leave_line_for_display() {
     mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
 }
 
-# The display presses Escape in the program, which stops its turn as a person's Escape would.
+# The display presses Escape in the program, which stops its turn as a user's Escape would.
 leave_interrupt_for_display() {
     : > "$JOURNAL_DISPLAY_FOLDER/interrupt"
 }

@@ -38,16 +38,16 @@ final readonly class SetupOptionReader
     }
 
     /**
-     * The items New chat's project list ends with to connect a project, from each way it does not offer already.
+     * The items a list of projects to start in ends with to connect a project, from each way it does not offer already.
      *
      * @return list<ProjectChoiceData>
      */
-    public function newChatChoices(): array
+    public function projectListChoices(): array
     {
         $choices = [];
 
         foreach ($this->setupOptions() as $option) {
-            foreach ($option->newChatChoice() as $choice) {
+            foreach ($option->projectListChoice() as $choice) {
                 $choices[] = $choice;
             }
         }

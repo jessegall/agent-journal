@@ -43,7 +43,7 @@ final class CreateIntegrationAccountTool extends CommandTool implements Sensitiv
     }
 
     /**
-     * The account's number and the link a person opens to sign in for it, never the code that signs in.
+     * The account's number and the link a user opens to sign in for it, never the code that signs in.
      */
     #[Override]
     protected function outputOf(mixed $result): mixed

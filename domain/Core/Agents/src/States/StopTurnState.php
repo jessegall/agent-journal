@@ -15,13 +15,13 @@ use Domain\Core\Agents\Scripting\AgentRecipient;
 use Override;
 
 /**
- * Stops a turn the user asked to stop at the agent's next tool, once; a new turn or the end of the run lets it go.
+ * Stops a turn at the agent's next tool, once, when the user requested it; a new turn or the end of the run lets it go.
  */
 #[State(AgentRecipient::class, 'agents.stop_turn', besideParent: true, uniqueBy: ['runId'])]
 final class StopTurnState extends ActorState
 {
     /**
-     * The run the user asked to stop.
+     * The run the user wants stopped.
      */
     public string $runId;
 
@@ -70,7 +70,7 @@ final class StopTurnState extends ActorState
     }
 
     /**
-     * Interrupts the turn of a program in a terminal at the waiter's next question, as a person pressing Escape would.
+     * Interrupts the turn of a program in a terminal at the waiter's next question, as a user pressing Escape would.
      *
      * @param  HookCall  $call
      * @return list<StateResponse>

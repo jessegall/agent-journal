@@ -18,8 +18,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 /**
  * Moves Vue and TypeScript files, each with its test beside it, and rewrites every import that names them, in the
  * project's frontend: through an alias of vite.config.ts where the new folder has one, else as a relative path. Given
- * as `old/path.vue:new/path.vue` pairs from the project's root. An import of a domain's file that goes through the shell
- * or climbs out of its domain goes through the alias of what it names, also when nothing moves.
+ * as `old/path.vue:new/path.vue` pairs from the project's root. An import of a domain's file that goes through the
+ * shell or leaves its domain goes through the alias of what it names, also when nothing moves.
  */
 final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 {

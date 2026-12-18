@@ -16,7 +16,7 @@ final readonly class UpdateIntegrationAccountHandler extends CommandHandler
     public function __construct(private IntegrationTokenSealer $sealer) {}
 
     /**
-     * Asks the account's service who the token belongs to, seals the token and connects the account with both.
+     * Reads from the account's service who the token belongs to, seals the token and connects the account with both.
      */
     public function handle(IntegrationAccount $account, UpdateIntegrationAccountData $data): IntegrationAccount
     {

@@ -29,10 +29,10 @@ interface SetupOption
     public function dialogOption(): SetupOptionData;
 
     /**
-     * The item New chat's project list ends with to connect a project this way; none when the list offers the way
-     * already.
+     * The item a list of projects to start in ends with to connect a project this way; none when the list offers the
+     * way already.
      *
      * @return Option<ProjectChoiceData>
      */
-    public function newChatChoice(): Option;
+    public function projectListChoice(): Option;
 }

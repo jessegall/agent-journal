@@ -8,7 +8,7 @@ use App\Drivers\JsonLine;
 use App\Engine\Options\Option;
 
 /**
- * One JSON-RPC message the Codex app server wrote, read by the questions the run puts to it.
+ * One JSON-RPC message the Codex app server wrote, read through its own methods.
  */
 final readonly class AppServerMessage
 {

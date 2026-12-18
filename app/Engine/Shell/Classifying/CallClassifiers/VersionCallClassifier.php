@@ -11,13 +11,12 @@ use App\Engine\Shell\Classifying\ProgramCall;
 use Override;
 
 /**
- * Reads a program on the PATH asked only for its version, such as python3 --version, which prints it and changes
- * nothing.
+ * Reads a program on the PATH that only prints its version, such as python3 --version, which changes nothing.
  */
 final readonly class VersionCallClassifier implements CallClassifier
 {
     /**
-     * The option that asks a program for its version.
+     * The option that makes a program print its version.
      */
     private const string VERSION_OPTION = '--version';
 

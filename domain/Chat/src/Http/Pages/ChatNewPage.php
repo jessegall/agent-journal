@@ -139,7 +139,7 @@ final class ChatNewPage extends PageObject implements Screen
 
         return [
             ...$this->projectChoices->choicesFor($actor),
-            ...$this->setupOptions->newChatChoices(),
+            ...$this->setupOptions->projectListChoices(),
         ];
     }
 

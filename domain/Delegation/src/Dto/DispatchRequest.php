@@ -11,7 +11,7 @@ use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Exceptions\DelegationRefused;
 
 /**
- * What recognises a dispatch when a parent asks for it again: the same key, or the same values without one, in the same
+ * What recognises a dispatch when a parent sends it again: the same key, or the same values without one, in the same
  * subject.
  */
 final class DispatchRequest extends JournalDto
@@ -49,7 +49,7 @@ final class DispatchRequest extends JournalDto
     }
 
     /**
-     * What names the request in its subject: the key the parent gave, or the values it asked with.
+     * What names the request in its subject: the key the parent gave, or the values of the request.
      *
      * @param  Option<string>  $key
      * @param  string  $inputDigest

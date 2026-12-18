@@ -104,7 +104,7 @@ final readonly class ScriptCommentValidator extends CodeValidator
         $faults = [];
 
         foreach (self::commentsOf($file) as [$line, $prose]) {
-            foreach (CommentProse::faultsOf($prose, $rules) as $fault) {
+            foreach (CommentProse::faultsOf($path, $prose, $rules) as $fault) {
                 $faults[] = "{$path}:{$line}\t{$fault}";
             }
         }

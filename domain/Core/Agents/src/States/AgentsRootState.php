@@ -91,8 +91,8 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Tells the agent at its next hook call that its answer given with the reply command was dropped, as it had already
-     * replied to that message.
+     * Adds a notice to the agent's next hook call that its answer given with the reply command was dropped, as it had
+     * already replied to that message.
      *
      * @param  TaggedReplyDropped  $event
      * @return Generator<mixed, ActorState>
@@ -113,7 +113,7 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Pushes a stop of the agent's turn when the user asked to stop it.
+     * Pushes a stop of the agent's turn when the user requested one.
      *
      * @param  DriverRunStopRequested  $event
      * @return Generator<mixed, ActorState>

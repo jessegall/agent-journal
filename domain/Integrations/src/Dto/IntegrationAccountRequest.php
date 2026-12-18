@@ -7,8 +7,8 @@ namespace Domain\Integrations\Dto;
 use App\Engine\Data\JournalDto;
 
 /**
- * What an agent is told when it asks for an account of a service: the account's number, the link it hands to a person
- * who signs in, who the account is for, and what to tell them.
+ * The answer to an agent that requests an account of a service: the account's number, the link it hands to a user who
+ * signs in, who the account is for, and what to say to them.
  */
 final class IntegrationAccountRequest extends JournalDto
 {

@@ -197,7 +197,7 @@ final readonly class ScopeConditionReader
 
     /**
      * The value an argument gives, written as code; a value read from one of the scope's parameters is written as one
-     * mark, so two scopes that test a column against their own parameter test the same thing.
+     * mark, so two scopes that test a column against their own parameter read the same.
      *
      * @param  Arg  $argument
      * @param  list<string>  $parameters

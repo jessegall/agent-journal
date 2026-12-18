@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
- * The processes the waiter beside a terminal chat starts and stops for its agent.
+ * The processes the waiter beside a terminal starts and stops for its agent.
  */
 final class TerminalProcessWorkData extends JournalData
 {

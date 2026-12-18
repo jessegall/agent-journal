@@ -40,7 +40,7 @@ use Tools\Refactoring\PHP\Support\Bridges\EloquentTypeBridge;
 use Tools\Refactoring\PHP\Support\Bridges\TypeBridge;
 
 /**
- * The type a value has, told from the whole tree: what the class around it tells, and else the declared return type of
+ * The type a value has, read from the whole tree: what the class around it gives, and else the declared return type of
  * a method of another class, called statically or on an object whose type is known, the declared type of a property of
  * such an object, and the type of the one value a local is given.
  */
@@ -121,7 +121,7 @@ final class TreeValueTypeReader
     private readonly array $bridges;
 
     /**
-     * The type worked out for each value, by its object id; none for a value whose type the tree cannot tell.
+     * The type worked out for each value, by its object id; none for a value whose type the tree does not give.
      *
      * @var array<int, string|null>
      */
@@ -167,7 +167,7 @@ final class TreeValueTypeReader
     }
 
     /**
-     * The full class name or PHP type of the value; none when the tree cannot tell it.
+     * The full class name or PHP type of the value; none when the tree does not give it.
      */
     public function typeOf(Expr $value): string|null
     {

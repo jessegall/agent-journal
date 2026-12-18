@@ -124,7 +124,7 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * Starts a turn on a reaction to one of the agent's messages, given by someone whose message would wake the agent.
+     * Starts a turn on a reaction to one of the agent's messages, given by someone whose message would start one too.
      *
      * @param  MessageReactionAdded  $event
      * @return Generator<mixed, ReplyToNotice>
@@ -147,7 +147,8 @@ final class MessagesState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The agent's own message the reaction is on, when someone who wakes the agent gave it; none for any other.
+     * The agent's own message the reaction is on, when it was given by someone whose messages start a turn; none for
+     * any other.
      *
      * @param  MessageReactionAdded  $event
      * @return Option<MessageResource>

@@ -147,7 +147,7 @@ final class RepositoryPublication extends RootModel
     }
 
     /**
-     * Starts one more push, whose container asks for its login with the token of the digest.
+     * Starts one more push, whose container requests its login with the token of the digest.
      */
     public function startAttempt(StartPushAttemptData $data): void
     {
@@ -280,7 +280,7 @@ final class RepositoryPublication extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the publication whose push asks with the token of the digest.
+     * Keeps the publication whose push requests its login with the token of the digest.
      *
      * @param  Builder<self>  $query
      * @param  string  $tokenDigest

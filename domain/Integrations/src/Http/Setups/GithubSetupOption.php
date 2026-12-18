@@ -43,7 +43,7 @@ final readonly class GithubSetupOption extends RoutedSetupOption
      * {@inheritDoc}
      */
     #[Override]
-    public function newChatChoice(): Option
+    public function projectListChoice(): Option
     {
         $label = __('integrations.setups.github_option.new_chat_label');
         $line = __('integrations.setups.github_option.option.line');

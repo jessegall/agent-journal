@@ -43,7 +43,7 @@ final class StepRecipe extends JournalDto
                 'member' => $file['member'],
                 'memberSha256' => $file['sha256'],
                 'target' => "programs/{$file['command']}",
-                'isFromPerson' => true,
+                'isFromUser' => true,
             ]);
         }
 

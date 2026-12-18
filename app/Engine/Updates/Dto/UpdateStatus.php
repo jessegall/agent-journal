@@ -15,7 +15,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * What the host updater last wrote about the journal's version: the commit that runs, the newest commit of its branch,
- * whether an update runs now and when the updater last said so, the step it is in, when it started and finished, the
+ * whether an update runs now and when the updater last wrote that, the step it is in, when it started and finished, the
  * commit it goes to and how the last one went, and when an update was requested that the updater has not taken yet.
  */
 final class UpdateStatus extends JournalDto

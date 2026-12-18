@@ -106,7 +106,7 @@ final class EnumArgumentWriter extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * The tool on a test that hands a helper of its trait the stored values of an enum.
+     * The tool on a test that hands a method of its trait the stored values of an enum.
      */
     #[Override]
     public static function tests(): RefactorToolTestCase

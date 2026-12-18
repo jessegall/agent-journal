@@ -18,7 +18,7 @@ use Domain\Memory\Models\Memory;
 use Generator;
 
 /**
- * Asks an agent to weigh its memories when its context passes a mark, once per mark until the next compaction.
+ * Has an agent weigh its memories when its context passes a mark, once per mark until the next compaction.
  */
 #[State(AgentRecipient::class, 'memory.marks', besideParent: true, uniqueBy: [])]
 final class MemoryMarksState extends ActorState
@@ -52,7 +52,7 @@ final class MemoryMarksState extends ActorState
     }
 
     /**
-     * Asks for a weighing when the prompt passes a new mark.
+     * Requests a weighing when the prompt passes a new mark.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StartWithHook>
@@ -64,7 +64,7 @@ final class MemoryMarksState extends ActorState
     }
 
     /**
-     * Asks for a weighing when the tool passes a new mark.
+     * Requests a weighing when the tool passes a new mark.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StartWithHook>

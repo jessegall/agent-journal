@@ -31,7 +31,7 @@ final class IndexIntegrationsTool extends JournalTool implements SensitiveTool
     ) {}
 
     /**
-     * Each service the journal offers with how far the agent's own account is, where a person opens it, and its reads.
+     * Each service the journal offers with how far the agent's own account is, where a user opens it, and its reads.
      */
     public function handle(Request $request, CurrentActor $current): Response
     {

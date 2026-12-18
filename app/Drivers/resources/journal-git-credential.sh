@@ -26,7 +26,7 @@ read_origin() {
 request_login() {
     printf 'header = "Authorization: Bearer %s"\n' "$JOURNAL_TOKEN" | curl -q --config - --silent --fail \
         --max-time 20 --connect-timeout 10 --max-redirs 0 --request POST --data-binary "$2" \
-        "$1/integrations/git/credentials" || true
+        "$1/git/credentials" || true
 }
 
 main "$@"

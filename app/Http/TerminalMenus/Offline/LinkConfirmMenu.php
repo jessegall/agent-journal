@@ -53,7 +53,7 @@ final class LinkConfirmMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), '{state.journal}'),
-            Menu::text([$this->text('question')]),
+            Menu::text([$this->text('prompt')]),
             Menu::strong('{state.folder}'),
             Menu::note([$this->text('after')]),
             Menu::keys([new GoOn(), new Cancel()]),

@@ -28,7 +28,7 @@ final readonly class RecordVerbValidator extends CodeValidator
     // ----------[ Rule ]----------
 
     /**
-     * The record verb.
+     * A command that creates, updates or deletes, with what it does that to.
      */
     private const string RECORD_VERB = '/^(?:Create|Update|Delete)(\w+)Command$/';
 

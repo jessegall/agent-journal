@@ -23,8 +23,8 @@ final readonly class RenewIntegrationAccountHandler extends CommandHandler
     ) {}
 
     /**
-     * Asks the service who the token belongs to, seals it only when that is the account's own identity, approves the
-     * account's reads with it and erases the token it held before.
+     * Reads from the service who the token belongs to, seals it only when that is the account's own identity, approves
+     * the account's reads with it and erases the token it held before.
      *
      * @param  IntegrationAccount  $account
      * @param  RenewIntegrationAccountData  $data

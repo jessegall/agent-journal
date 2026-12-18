@@ -35,7 +35,7 @@ final readonly class NewProjectSetupOption extends RoutedSetupOption
      * {@inheritDoc}
      */
     #[Override]
-    public function newChatChoice(): Option
+    public function projectListChoice(): Option
     {
         $label = __('projects.setups.new_option.new_chat_label');
         $line = __('projects.setups.new_option.option.line');

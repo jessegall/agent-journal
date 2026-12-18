@@ -51,7 +51,7 @@ final class UninstallJournalRequest extends FormRequest
     }
 
     /**
-     * Whether Docker is asked to go too.
+     * Whether Docker goes too.
      */
     public function removesDocker(): bool
     {

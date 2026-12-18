@@ -21,7 +21,7 @@ enum IntegrationReadiness: string
     case Ready = 'ready';
 
     /**
-     * How far the account is, as a person reads it.
+     * How far the account is, as a user reads it.
      */
     public function label(): string
     {

@@ -36,7 +36,7 @@ use Tools\Refactoring\PHP\Tools\CodeGenerator;
  * Fixes what ResourceShapeValidator finds: writes every model's Resource, marked #[Generated], from the model: the id and
  * every other id first, then each other column the model does not hide, then each relation marked #[RelatedResourceOf],
  * a to-many one a collection of the related Resources and a single one an Option of the related Resource. A relation the
- * model no longer has goes; any other property that is no column or relation is kept last, for a person to look at. Takes
+ * model no longer has goes; any other property that is no column or relation is kept last, for a user to look at. Takes
  * no arguments.
  */
 final class ResourceShapeWriter extends CodeGenerator
@@ -329,7 +329,7 @@ final class ResourceShapeWriter extends CodeGenerator
     }
 
     /**
-     * Whether an attribute group of a parameter is one a person gave it, not an attribute the tool writes.
+     * Whether an attribute group of a parameter is one a user gave it, not an attribute the tool writes.
      */
     private static function isOwnAttribute(AttributeGroup $group): bool
     {
@@ -337,7 +337,7 @@ final class ResourceShapeWriter extends CodeGenerator
     }
 
     /**
-     * Whether a parameter the model gives no property for stays: one a person declared, never a relation the tool wrote.
+     * Whether a parameter the model gives no property for stays: one a user declared, never a relation the tool wrote.
      */
     private static function isKept(Param $parameter): bool
     {
@@ -475,7 +475,7 @@ final class ResourceShapeWriter extends CodeGenerator
     }
 
     /**
-     * The parameters as code, to tell whether they changed.
+     * The parameters as code, to compare them with what they were.
      *
      * @param  list<Param>  $parameters
      * @return string

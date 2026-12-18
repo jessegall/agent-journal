@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Contracts;
 
 /**
- * The domains that run, as a domain asks them for what they offer it.
+ * The domains that run, for a domain that reads what they offer it.
  */
 interface DomainRegistry
 {

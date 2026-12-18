@@ -8,8 +8,8 @@ use App\Engine\Data\JournalDto;
 use Spatie\LaravelData\Optional;
 
 /**
- * A service the journal offers, as an agent sees it: how far its own account is, where a person opens that account,
- * and the reads it may ask for.
+ * A service the journal offers, as an agent sees it: how far its own account is, where a user opens that account, and
+ * the reads it may request.
  */
 final class IntegrationOffer extends JournalDto
 {
@@ -18,7 +18,7 @@ final class IntegrationOffer extends JournalDto
      * @param  string  $name
      * @param  string  $state
      * @param  int|Optional  $account  the number of the agent's own account
-     * @param  string|Optional  $accountHref  where a person opens that account
+     * @param  string|Optional  $accountHref  where a user opens that account
      * @param  list<string>  $reads  each read as service.list
      */
     public function __construct(

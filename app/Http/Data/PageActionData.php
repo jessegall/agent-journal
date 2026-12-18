@@ -204,7 +204,7 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * The action with the confirmation it asks for before it runs.
+     * The action with the confirmation it shows before it runs.
      */
     public function withConfirm(string $confirm): self
     {

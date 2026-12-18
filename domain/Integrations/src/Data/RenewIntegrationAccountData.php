@@ -9,7 +9,7 @@ use SensitiveParameter;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
- * A fresh token of the account's own identity, with the fingerprint of the reads the person approved and of the reads
+ * A fresh token of the account's own identity, with the fingerprint of the reads the user approved and of the reads
  * the account held when the page was shown.
  */
 final class RenewIntegrationAccountData extends JournalData

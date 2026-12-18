@@ -11,7 +11,7 @@ return new class extends Migration
 {
     /**
      * Links each native child's run to the child's agent in place of its actor; the link empties when the agent is
-     * deleted, and the row stays to tell a late report of that child from a new one.
+     * deleted, and the row stays so a late report of that child is not taken for a new one.
      */
     public function up(): void
     {

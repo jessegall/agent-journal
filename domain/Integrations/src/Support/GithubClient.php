@@ -15,8 +15,8 @@ use Domain\Integrations\IntegrationRegistry;
 use SensitiveParameter;
 
 /**
- * Asks GitHub's API, through the checked client, which repositories a token reads and what a repository's newest commit
- * is. It keeps nothing.
+ * Reads from GitHub's API, through the checked client, which repositories a token reads and what a repository's newest
+ * commit is. It keeps nothing.
  */
 final readonly class GithubClient
 {
@@ -223,7 +223,7 @@ final readonly class GithubClient
     }
 
     /**
-     * GitHub as its checked file offers it; refused when it is withdrawn.
+     * GitHub as its checked file offers it; refused when it is no longer offered.
      */
     private function github(): IntegrationManifestData
     {

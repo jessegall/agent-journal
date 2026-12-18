@@ -163,7 +163,7 @@ final class ProjectLink extends ChildModel implements Resettable
     }
 
     /**
-     * Links the folder the script reported, once the code it came with holds: the person who got the code chose the folder
+     * Links the folder the script reported, once the code it came with holds: the user who got the code chose the folder
      * in their terminal. Gives the folder its key and raises the event for it.
      */
     public function updateWith(Project $project, LinkProjectFolderData $data): void

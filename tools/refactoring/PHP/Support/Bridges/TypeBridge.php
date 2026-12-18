@@ -8,7 +8,7 @@ use PhpParser\Node\Expr;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
- * What a vendor's calls give back, which the tree cannot tell as their code lies outside it: one class per vendor.
+ * What a vendor's calls give back, which the tree does not hold as their code lies outside it: one class per vendor.
  */
 interface TypeBridge
 {

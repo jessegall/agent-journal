@@ -44,7 +44,7 @@ final class LazyPageValueWriter extends RefactorTool
     }
 
     /**
-     * Gives each eager value with a one-line get hook the lazy type and the closure; any other value is left for a person.
+     * Gives each eager value with a one-line get hook the lazy type and the closure; any other value is left for a user.
      */
     private function writeLazyValues(CodebaseTree $tree): void
     {

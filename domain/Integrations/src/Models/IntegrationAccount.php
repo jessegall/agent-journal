@@ -177,7 +177,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     // ----------[ Accessors ]----------
 
     /**
-     * The service's name as a person reads it; its key when no checked file offers it now.
+     * The service's name as a user reads it; its key when no checked file offers it now.
      *
      * @return Attribute<string, never>
      */
@@ -340,7 +340,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the account waits for a token a person pastes on its service's token page, as the service has no command
+     * Whether the account waits for a token a user pastes on its service's token page, as the service has no command
      * line way.
      */
     public function takesTokenOnPage(): bool
@@ -349,7 +349,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
-     * Whether the account's service lets a person connect it with the line that runs the service's command line tool.
+     * Whether the account's service lets a user connect it with the line that runs the service's command line tool.
      */
     public function allowsCommandLine(): bool
     {
@@ -377,7 +377,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
-     * The service whose reads the person approves; refused unless the account still waits for the approval the page
+     * The service whose reads the user approves; refused unless the account still waits for the approval the page
      * showed.
      */
     public function awaitingApproval(RenewIntegrationAccountData $data): IntegrationManifestData
@@ -448,7 +448,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
-     * The account as a person names it: its number, its service and its login once connected.
+     * The account as a user names it: its number, its service and its login once connected.
      */
     public function title(): string
     {

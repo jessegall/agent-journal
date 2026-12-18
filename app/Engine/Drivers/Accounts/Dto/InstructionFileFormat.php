@@ -19,7 +19,7 @@ final class InstructionFileFormat extends JournalDto
      * @param  Option<string>  $importPrefix
      * @param  int  $importDepth
      * @param  Option<int>  $maxBytes
-     * @param  list<string>  $privateFiles  the names of the program's files of one person, which no import may reach
+     * @param  list<string>  $privateFiles  the names of the program's files of one user, which no import may reach
      */
     public function __construct(
         public readonly array $files,

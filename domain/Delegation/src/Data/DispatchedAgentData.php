@@ -47,7 +47,7 @@ final class DispatchedAgentData extends JournalData
     }
 
     /**
-     * The receipt of an earlier dispatch, whose mode its checkout tells: a share to read or a copy of its own.
+     * The receipt of an earlier dispatch, with the mode of its checkout: a share to read or a copy of its own.
      */
     public static function ofEarlier(AgentResource $child, AgentResource $parent, ProjectCheckoutResource $checkout, string $inboxId): self
     {

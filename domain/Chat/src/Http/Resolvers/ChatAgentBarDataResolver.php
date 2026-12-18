@@ -102,8 +102,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * How the agent is while it runs no turn: starting once it owes the chat a reply it has not begun, which an agent
-     * away in a place of its own never does.
+     * How the agent is while it runs no turn: starting while it owes the chat a reply it does not work on yet, which an
+     * agent away in a place of its own never does.
      */
     private function restingStatusOf(AgentResource $agent, InboxResource $inbox): RestingStatus
     {
@@ -144,7 +144,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * Whether the agent owes the chat a reply it has not begun.
+     * Whether the agent owes the chat a reply it does not work on yet.
      */
     private function owesReplyIn(InboxResource $inbox, AgentResource $agent): bool
     {

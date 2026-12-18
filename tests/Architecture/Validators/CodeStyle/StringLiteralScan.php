@@ -91,7 +91,7 @@ final readonly class StringLiteralScan extends CodeValidator
             }
 
             /**
-             * The computer.
+             * The word for a machine.
              */
             private const string COMPUTER = '/\bcomputers?\b/i';
 

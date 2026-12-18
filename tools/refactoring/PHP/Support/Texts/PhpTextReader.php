@@ -335,7 +335,7 @@ final readonly class PhpTextReader
     }
 
     /**
-     * Whether the attribute is one whose texts a person reads.
+     * Whether the attribute is one whose texts a user reads.
      */
     private static function isTextAttribute(Attribute $attribute): bool
     {

@@ -30,7 +30,7 @@ final class FamilyLink extends JournalDto
     ) {}
 
     /**
-     * The link of a journal subagent, kept in the subject the parent asked in.
+     * The link of a journal subagent, kept in the subject the parent made the request in.
      */
     public static function journal(AssignmentReceiptData $receipt): self
     {

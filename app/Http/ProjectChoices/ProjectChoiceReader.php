@@ -54,7 +54,7 @@ final readonly class ProjectChoiceReader
     }
 
     /**
-     * The items that start a chat for a folder on the user's machine, one from each domain that offers projects.
+     * The items that start the work in a folder on the user's machine, one from each domain that offers projects.
      *
      * @param  Session  $session
      * @return list<LocalProjectStartData>
@@ -111,7 +111,8 @@ final readonly class ProjectChoiceReader
     }
 
     /**
-     * The project the agent of the actor works in now, from the first domain that knows one; none while it works in none.
+     * The project the agent of the actor works in now, from the first domain that gives one; none while it works in
+     * none.
      *
      * @param  string  $actorId
      * @return Option<ProjectPlaceData>

@@ -65,7 +65,7 @@ final readonly class RecloneMenuExtension implements MenuExtension
     }
 
     /**
-     * Whether the import failed and its account can still clone, so a withdrawn service offers no retry.
+     * Whether the import failed and its account can still clone, so a service no longer offered shows no retry.
      */
     private static function hasFailed(RepositoryImport $import): bool
     {

@@ -39,7 +39,7 @@ abstract class TransferConfirmMenu extends TerminalMenu
         return [
             Menu::text(['{state.folder}']),
             Menu::confirm($this->title(), $this->text('consequence'), $keep, $move),
-            Menu::questionKeys(),
+            Menu::confirmKeys(),
         ];
     }
 }

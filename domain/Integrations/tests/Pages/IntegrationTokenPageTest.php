@@ -18,7 +18,7 @@ final class IntegrationTokenPageTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    public function test_a_person_connects_a_new_linear_account_with_a_key_and_its_reads_are_ready(): void
+    public function test_a_user_connects_a_new_linear_account_with_a_key_and_its_reads_are_ready(): void
     {
         $this->fakeSecrets();
         $this->fakeLinear();
@@ -45,7 +45,7 @@ final class IntegrationTokenPageTest extends EngineTestCase
         $this->assertSame(IntegrationReadiness::Ready, $integrationAccount->readiness());
     }
 
-    public function test_the_account_an_agent_asked_for_is_connected_by_a_person_on_its_page(): void
+    public function test_the_account_an_agent_asked_for_is_connected_by_a_user_on_its_page(): void
     {
         $this->fakeSecrets();
         $this->fakeLinear();

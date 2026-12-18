@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LeaveQuestion from "@components/dialog/LeaveQuestion.vue";
+import LeaveConfirmation from "@components/dialog/LeaveConfirmation.vue";
 import { useUnsavedImages } from "./useImageStack";
 import { translate } from "@shared/translate";
 
@@ -22,5 +22,5 @@ const { hasUnsaved, forget } = useUnsavedImages();
 </script>
 
 <template>
-    <LeaveQuestion :prompt="QUESTION" :is-unsaved="hasUnsaved" :within="TOOLKITS" @leave="forget" />
+    <LeaveConfirmation :prompt="QUESTION" :is-unsaved="hasUnsaved" :within="TOOLKITS" @leave="forget" />
 </template>

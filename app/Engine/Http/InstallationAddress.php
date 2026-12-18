@@ -10,7 +10,7 @@ use Illuminate\Container\Attributes\Config;
 use Override;
 
 /**
- * The address people reach the journal at, as its owner set it, for a link that leaves the journal, such as a
+ * The address users reach the journal at, as its owner set it, for a link that leaves the journal, such as a
  * sign-in handoff opened on another machine.
  */
 final readonly class InstallationAddress implements Contracts\InstallationAddress

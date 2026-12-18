@@ -21,7 +21,7 @@ use Inertia\Testing\AssertableInertia;
 final class AccountSignInPageTest extends EngineTestCase
 {
     /**
-     * The page a device sign-in sends the person to.
+     * The page a device sign-in sends the user to.
      */
     private const string SIGN_IN_PAGE = 'https://auth.openai.com/codex/device';
 

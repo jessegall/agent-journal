@@ -31,7 +31,7 @@ final readonly class IntegrationListResolver implements PageResolver
 
     /**
      * The list's items under a line back to the account, or what keeps it from being read; not found for another
-     * person's account or a list its service's pages do not show.
+     * user's account or a list its service's pages do not show.
      */
     #[Override]
     public function resolve(): RecordReaderData

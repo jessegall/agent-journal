@@ -40,7 +40,7 @@ abstract class InstallDeletionMenu extends InstallChoiceMenu
         return [
             Menu::text([$folder]),
             Menu::confirm($this->title(), $deleted, $keep, $delete),
-            Menu::questionKeys(),
+            Menu::confirmKeys(),
         ];
     }
 }

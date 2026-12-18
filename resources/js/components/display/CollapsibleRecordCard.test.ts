@@ -15,7 +15,7 @@ const card: RecordCardData = {
     icon: "command",
     badge: { label: "Running", tone: "busy" },
     status: "open",
-    href: "/chats/1/terminal",
+    href: "/notes/1/terminal",
     contextMenu: null,
     mark: "busy",
 };

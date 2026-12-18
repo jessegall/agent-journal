@@ -120,7 +120,7 @@ final class CommandReturnWriter extends RefactorTool
     }
 
     /**
-     * The type of the value a Generator handler returns after it yields, as the tree tells it; null for one that
+     * The type of the value a Generator handler returns after it yields, as the tree gives it; null for one that
      * returns nothing or a value the tree cannot type.
      */
     private static function generatorResultOf(ClassMethod $handle, TreeValueTypeReader $values): TypeNode
@@ -268,7 +268,7 @@ final class CommandReturnWriter extends RefactorTool
 
     /**
      * A command without a template gets its handler's, a model as its resource; one that names the model gets the
-     * resource in an Option; a void and a number that say so keep theirs.
+     * resource in an Option; one that says void or a number stays as it is.
      */
     #[Override]
     public static function tests(): RefactorToolTestCase

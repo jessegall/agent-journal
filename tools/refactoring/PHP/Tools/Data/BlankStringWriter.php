@@ -128,7 +128,7 @@ final class BlankStringWriter extends RefactorTool
     private const string OPTION_TYPE = 'Option<string>';
 
     /**
-     * The functions that replace a text, each with whether it tells small letters from capitals.
+     * The functions that replace a text, each with whether small letters and capitals differ to it.
      */
     private const array REPLACE_FUNCTIONS = [
         'str_replace' => true,
@@ -146,7 +146,7 @@ final class BlankStringWriter extends RefactorTool
     private const string OPTION_NAME = 'Option';
 
     /**
-     * What a person does with a blank string the tool leaves, by the place it stands in.
+     * What a user does with a blank string the tool leaves, by the place it stands in.
      */
     private const array REASONS = [
         'parameter default' => 'a parameter that is no plain string of a method of a named class: make it an Option by hand',
@@ -1353,7 +1353,7 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * Whether the node tells identical or not identical with getOrElse('') of an Option on one side.
+     * Whether the node compares getOrElse('') of an Option for being identical or not.
      */
     private static function isOrElseValueComparison(BinaryOp $comparison): bool
     {
@@ -1675,7 +1675,7 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * Prints every blank string left in the code the rule judges, with what a person does about it.
+     * Prints every blank string left in the code the rule judges, with what a user does about it.
      */
     private function listHandFixes(CodebaseTree $tree): void
     {
@@ -1712,7 +1712,7 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * What a person does with a blank string the tool did not look at as a default: a text built up from it, or what its
+     * What a user does with a blank string the tool did not look at as a default: a text built up from it, or what its
      * place asks for.
      */
     private static function reasonOf(BlankString $blank): string

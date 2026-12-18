@@ -13,9 +13,9 @@ use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * A page that is a dialog: it shows over the page it was opened from, which stays as it was behind it, and closing it
- * goes back to that page. Opened on its own it shows over the journal's frame. Its body is the component it names,
- * given the page's other values.
+ * A page that is a dialog over the page it was opened from, which stays as it was and is there again once the dialog
+ * closes; opened on its own, it shows over the journal's frame. Its body is the component it names, given the page's
+ * other values.
  */
 abstract class DialogPageLayout extends PageObject
 {

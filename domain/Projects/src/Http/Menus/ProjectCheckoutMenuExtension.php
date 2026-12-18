@@ -62,7 +62,7 @@ final readonly class ProjectCheckoutMenuExtension implements MenuExtension
     }
 
     /**
-     * Whether the checkout's mode is one a person or an agent chose, which a switch may change.
+     * Whether the checkout's mode is one a user or an agent chose, which a switch may change.
      */
     private static function isOfChosenMode(ProjectCheckout $checkout): bool
     {

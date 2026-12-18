@@ -10,9 +10,8 @@ use App\Engine\Options\Option;
 use App\Http\Data\Builders\LocalProjectStartDataBuilder;
 
 /**
- * An item in New chat's list of projects that starts a chat for a folder on the user's machine: Start makes the
- * project that waits on its folder, and the page then shows the command that links the folder and starts the chat,
- * until the chat has started.
+ * An item in the list of projects to start in, for a folder on the user's machine: Start makes the project that waits
+ * on its folder, and the page then shows the command that links the folder and starts the work, until it has started.
  */
 #[Buildable]
 final class LocalProjectStartData extends JournalData
@@ -23,7 +22,7 @@ final class LocalProjectStartData extends JournalData
      * @param  CreationOptionData  $option  the item in the list of projects
      * @param  string  $startLabel  the button that makes the project and shows its command
      * @param  string  $createHref  where Start posts, to make the project that waits on its folder
-     * @param  Option<string>  $command  the command that links the folder and starts the chat; none before Start or
+     * @param  Option<string>  $command  the command that links the folder and starts the work; none before Start or
      *                                   once its code ended
      * @param  Option<string>  $expiresAt  when the command stops working, as an ISO 8601 time; none without a command
      * @param  string  $connectingTitle  what the page says while it waits on the command

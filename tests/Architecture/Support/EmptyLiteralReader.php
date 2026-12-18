@@ -8,7 +8,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar;
 
 /**
- * Tells a literal that holds nothing: a blank text, zero, an empty list, true or false, or a new object made with no
+ * Finds a literal that holds nothing: a blank text, zero, an empty list, true or false, or a new object made with no
  * values.
  */
 final class EmptyLiteralReader

@@ -16,7 +16,7 @@ final class InstallDomainMenuTest extends EngineTestCase
         $field = $this->app->make(InstallDomainMenu::class)->toMenuResponse()->sections[1];
 
         $this->assertSame('domain', $field->field->name);
-        $this->assertSame('{state.domain}', $field->field->value);
+        $this->assertSame('{state.domain}', $field->field->value->get());
         $this->assertSame('{state.domain_error}', $field->error->get());
     }
 }

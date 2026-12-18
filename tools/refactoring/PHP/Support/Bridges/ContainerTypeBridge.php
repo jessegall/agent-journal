@@ -30,7 +30,7 @@ final readonly class ContainerTypeBridge implements TypeBridge
     ];
 
     /**
-     * The helpers that give the object of the class they are named.
+     * The functions that give the object of the class they are named.
      */
     private const array MAKE_FUNCTIONS = [
         'app',

@@ -37,11 +37,11 @@ beforeEach(() => {
 });
 
 it("closes back to the page it was opened from, with the values the dialog gives it", () => {
-    dialogBackdrop.value = { component: defineComponent({ template: "<div />" }), props: {}, url: "/chats/new" };
+    dialogBackdrop.value = { component: defineComponent({ template: "<div />" }), props: {}, url: "/notes/new" };
 
     layout().getComponent({ name: "Dialog" }).vm.$emit("close");
 
-    expect(visits).toEqual([{ url: "/chats/new", options: { data: { project: "01p" } } }]);
+    expect(visits).toEqual([{ url: "/notes/new", options: { data: { project: "01p" } } }]);
 });
 
 it("closes to its own address when it was opened on its own", () => {

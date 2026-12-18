@@ -7,7 +7,8 @@ namespace App\Engine\Updates\Commands\RequestUninstall;
 use App\Engine\Bus\Command;
 
 /**
- * Asks the host updater to remove the journal from the machine, and Docker too when asked while it holds nothing else.
+ * Requests that the host updater remove the journal from the machine, and Docker too when chosen while it holds nothing
+ * else.
  *
  * @extends Command<null>
  */

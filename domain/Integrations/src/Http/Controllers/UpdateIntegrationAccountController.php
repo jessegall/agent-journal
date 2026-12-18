@@ -37,7 +37,7 @@ final readonly class UpdateIntegrationAccountController
     }
 
     /**
-     * Whether the account's service lets a person connect it from the command line.
+     * Whether the account's service lets a user connect it from the command line.
      */
     private static function allowsCommandLine(IntegrationAccount $account): bool
     {

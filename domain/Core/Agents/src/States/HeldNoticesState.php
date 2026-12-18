@@ -24,13 +24,13 @@ use Generator;
 use Override;
 
 /**
- * Keeps the notices held for an agent until its next turn or tool, and wakes its program once for them.
+ * Keeps the notices held for an agent until its next turn or tool, and signals its program once for them.
  */
 #[State(AgentRecipient::class, 'agents.held_notices', besideParent: true, uniqueBy: [])]
 final class HeldNoticesState extends ActorState
 {
     /**
-     * How long a wake the program has not answered is waited for before it is sent again.
+     * How long the program may take to respond to a signal before it is sent again.
      */
     private const int WAKE_RETRY_SECONDS = 60;
 
@@ -52,7 +52,7 @@ final class HeldNoticesState extends ActorState
     public array $heldInboxIds = [];
 
     /**
-     * When the program was last woken for the held notices; none while it was not.
+     * When the program was last signalled for the held notices; none while it was not.
      *
      * @var Option<string>
      */
@@ -127,8 +127,8 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Wakes the program for the held notices, and again when a wake went unanswered for a while, as a wake the program
-     * never took leaves the notices held.
+     * Starts the program for the held notices, and again when it did not respond for a while, as the notices stay held
+     * until it does.
      *
      * @param  HookCall  $call
      * @return list<ContextLine>
@@ -213,7 +213,7 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Whether a wake was sent recently enough that the program may still take it.
+     * Whether the program was signalled recently enough that it may still respond.
      */
     private function isWakeAwaited(): bool
     {
@@ -221,7 +221,7 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Whether a wake sent at this time may still be taken by the program.
+     * Whether the program may still respond to a signal sent at this time.
      */
     private static function isWakeRecent(string $sentAt): bool
     {

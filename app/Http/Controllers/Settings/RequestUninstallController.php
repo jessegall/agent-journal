@@ -18,7 +18,7 @@ final readonly class RequestUninstallController
     ) {}
 
     /**
-     * Asks the host updater to remove the journal once its name was typed, and goes back to the page.
+     * Requests that the host updater remove the journal once its name was typed, and goes back to the page.
      */
     public function __invoke(UninstallJournalRequest $request): RedirectResponse
     {

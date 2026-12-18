@@ -19,7 +19,7 @@ enum FolderMode: string
     case Worktree = 'worktree';
 
     /**
-     * The modes a person or an agent chooses for a folder; a worktree is only made for a dispatched writer.
+     * The modes a user or an agent chooses for a folder; a worktree is only made for a dispatched writer.
      *
      * @return list<self>
      */
@@ -32,7 +32,7 @@ enum FolderMode: string
     }
 
     /**
-     * Whether a person or an agent chooses this mode for a folder.
+     * Whether a user or an agent chooses this mode for a folder.
      */
     public function isChosen(): bool
     {

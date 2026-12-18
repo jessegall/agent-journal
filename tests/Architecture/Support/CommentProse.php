@@ -17,6 +17,16 @@ final class CommentProse
     private const int MOST_LINES = 3;
 
     /**
+     * The most lines of a rule's or a tool's comment, which says all it finds or changes and which arguments it takes.
+     */
+    private const int MOST_TOOL_LINES = 12;
+
+    /**
+     * The folders of the rules and the tools.
+     */
+    private const string TOOL_FOLDERS = '#^(tests/Architecture|tools/refactoring)/#';
+
+    /**
      * The samples the check's own test judges, which a scan of the project leaves out.
      */
     public const string SAMPLES = 'tests/Fixtures/Comments';
@@ -72,15 +82,17 @@ final class CommentProse
     }
 
     /**
-     * The faults of one comment's prose lines; a word in quotes or backticks is named, not used, and is left alone.
+     * The faults of one comment's prose lines; a word in quotes, backticks or a placeholder such as <Model> is named, not
+     * used, and is left alone.
      *
+     * @param  string  $path
      * @param  list<string>  $prose
      * @param  list<array{string, string, string}>  $rules
      * @return list<string>
      */
-    public static function faultsOf(array $prose, array $rules): array
+    public static function faultsOf(string $path, array $prose, array $rules): array
     {
-        $text = (string) preg_replace('/`[^`]*`|"[^"]*"|\'[^\'\s][^\']*\'/', '', implode(' ', $prose));
+        $text = (string) preg_replace('/`[^`]*`|"[^"]*"|\'[^\'\s][^\']*\'|<\w+>/', '', implode(' ', $prose));
         $faults = [];
 
         foreach ($rules as [$type, $pattern, $why]) {
@@ -89,8 +101,10 @@ final class CommentProse
             }
         }
 
-        if (count($prose) > self::MOST_LINES) {
-            $faults[] = 'long: '.count($prose).' lines of prose, at most '.self::MOST_LINES
+        $mostLines = preg_match(self::TOOL_FOLDERS, $path) === 1 ? self::MOST_TOOL_LINES : self::MOST_LINES;
+
+        if (count($prose) > $mostLines) {
+            $faults[] = 'long: '.count($prose).' lines of prose, at most '.$mostLines
                 .': say less, or move it to a document';
         }
 

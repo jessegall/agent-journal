@@ -106,7 +106,7 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
-     * Refuses for now when the service asks the journal to wait before it asks again.
+     * Refuses for now when the service requires the journal to wait before its next request.
      */
     public static function throttled(string $provider): self
     {

@@ -155,7 +155,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     }
 
     /**
-     * The diagnostic as a person reads it.
+     * The diagnostic as a user reads it.
      */
     private static function lineOf(ManifestDiagnostic $diagnostic): string
     {

@@ -13,7 +13,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 
 /**
- * Adds to an integration account's reader who the account is for, so a person signing in knows whose access they give.
+ * Adds to an integration account's reader who the account is for, so a user signing in sees whose access they give.
  */
 final readonly class AccountRecipientReaderExtension implements ReaderExtension
 {

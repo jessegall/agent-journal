@@ -7,7 +7,7 @@ namespace Domain\Integrations\Data;
 use App\Engine\Data\JournalData;
 
 /**
- * The digest of the one-time token a push container asks for its login with.
+ * The digest of the one-time token a push container requests its login with.
  */
 final class StartPushAttemptData extends JournalData
 {
