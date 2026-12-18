@@ -70,7 +70,10 @@ final class MessageReaction extends ChildModel
         $given->fillFromData($data);
 
         $given->message_id = $message->id;
-        $given->assignActor($actor);
+
+        $given->setActor($actor);
+
+        $given->save();
 
         return $given;
     }
@@ -106,7 +109,7 @@ final class MessageReaction extends ChildModel
      * @param  list<string>  $messageIds
      */
     #[Scope]
-    protected function ofMessages(Builder $query, array $messageIds): void
+    protected function forMessages(Builder $query, array $messageIds): void
     {
         $query->whereIn($this->qualifyColumn('message_id'), $messageIds);
     }
@@ -119,7 +122,7 @@ final class MessageReaction extends ChildModel
      * @param  Reaction  $reaction
      */
     #[Scope]
-    protected function ofActorAndReaction(Builder $query, Actor $actor, Reaction $reaction): void
+    protected function forActorAndReaction(Builder $query, Actor $actor, Reaction $reaction): void
     {
         $query->where('actor_id', $actor->getKey())->where('reaction', $reaction->value);
     }

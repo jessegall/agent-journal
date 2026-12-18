@@ -29,6 +29,6 @@ final class EndQuietTerminalRunTest extends EngineTestCase
         $this->app->call([new EndQuietTerminalRun(), 'handle']);
 
         $this->assertTrue(DriverRun::query()->findOrFail($run->id)->is_ended);
-        $this->assertFalse(TerminalChat::query()->ofRun($run->id)->firstOrFail()->is_connected);
+        $this->assertFalse(TerminalChat::query()->forRun($run->id)->firstOrFail()->is_connected);
     }
 }

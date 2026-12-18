@@ -94,7 +94,7 @@ final readonly class ProjectChoiceReader
     /**
      * Whether any domain that offers projects lets the actor choose the project.
      */
-    public function offers(Actor $actor, string $projectId): bool
+    public function offers(string $projectId): bool
     {
         foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
             /**
@@ -102,7 +102,7 @@ final readonly class ProjectChoiceReader
              */
             $source = $this->container->make($domain->projectChoiceSource());
 
-            if ($source->offers($actor, $projectId)) {
+            if ($source->offers($projectId)) {
                 return true;
             }
         }

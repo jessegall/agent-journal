@@ -28,7 +28,7 @@ final class ShowRecordTest extends EngineTestCase
 
         $this->dispatch(new ShowRecordCommand($chat->id, new DockableQuestion($question->id)));
 
-        $this->assertSame(1, ChatMark::query()->ofRecord($record)->count());
+        $this->assertSame(1, ChatMark::query()->forRecord($record)->count());
         $this->assertTrue(DockItem::query()->openIn($chat->id)->option()->isDefined());
     }
 }

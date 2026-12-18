@@ -22,11 +22,11 @@ final readonly class AssignSubagentHandler extends CommandHandler
      */
     public function handle(AssignSubagentCommand $command, Actor $parentActor, Actor $childActor): AgentAssignment
     {
-        $parent = Agent::query()->ofActor($parentActor)->lockForUpdate()->firstOrFail();
+        $parent = Agent::query()->forActor($parentActor)->lockForUpdate()->firstOrFail();
         $receipt = $command->data->receipt;
 
         $earlier = AgentAssignment::query()
-            ->ofParent($parent)
+            ->forParent($parent)
             ->forRequest($receipt->requestDigest)
             ->lockForUpdate()
             ->option();
@@ -35,7 +35,7 @@ final readonly class AssignSubagentHandler extends CommandHandler
             return $assignment->recall($receipt);
         }
 
-        $child = Agent::query()->ofActor($childActor)->lockForUpdate()->firstOrFail();
+        $child = Agent::query()->forActor($childActor)->lockForUpdate()->firstOrFail();
         $inbox = $this->inboxes->findOrFail($command->inboxId);
         $message = $this->inboxes->messageOf($command->inboxId, $command->messageId);
 

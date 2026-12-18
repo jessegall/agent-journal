@@ -34,7 +34,7 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
             return $reader;
         }
 
-        foreach (RepositoryImport::query()->ofProject($record->id)->newestNumberFirst()->option() as $newest) {
+        foreach (RepositoryImport::query()->forProject($record->id)->newestNumberFirst()->option() as $newest) {
             return self::withImport($reader, $newest);
         }
 

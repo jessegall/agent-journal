@@ -57,7 +57,10 @@ final class SkillReader extends ChildModel
         $reader = new self();
 
         $reader->skill_id = $skill->id;
-        $reader->assignActor($actor);
+
+        $reader->setActor($actor);
+
+        $reader->save();
 
         return $reader;
     }
@@ -93,7 +96,7 @@ final class SkillReader extends ChildModel
      * @param  Actor  $actor
      */
     #[Scope]
-    protected function ofActor(Builder $query, Actor $actor): void
+    protected function forActor(Builder $query, Actor $actor): void
     {
         $query->where('actor_id', $actor->getKey());
     }

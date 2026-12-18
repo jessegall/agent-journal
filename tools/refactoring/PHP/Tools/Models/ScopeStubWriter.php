@@ -14,6 +14,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Support\ScopeMethodReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Tools\CodeGenerator;
@@ -77,7 +78,7 @@ final class ScopeStubWriter extends CodeGenerator
                 }
 
                 foreach ($class->getMethods() as $method) {
-                    if (self::isScope($method)) {
+                    if (ScopeMethodReader::isMarkedScope($method)) {
                         $scopes[$method->name->toString()] ??= self::methodLine($method);
                     }
                 }
@@ -108,22 +109,6 @@ final class ScopeStubWriter extends CodeGenerator
             }
 
             $current = $tree->classDeclaration($parent);
-        }
-
-        return false;
-    }
-
-    /**
-     * Whether the method carries Eloquent's #[Scope].
-     */
-    private static function isScope(ClassMethod $method): bool
-    {
-        foreach ($method->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                if (CodebaseTree::resolvedNameOf($attribute->name) === self::SCOPE) {
-                    return true;
-                }
-            }
         }
 
         return false;

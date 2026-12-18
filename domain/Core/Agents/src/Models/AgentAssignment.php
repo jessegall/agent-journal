@@ -76,8 +76,11 @@ final class AgentAssignment extends RootModel
         $assignment->parent_actor_id = $parent->actor_id;
         $assignment->child_id = $child->id;
         $assignment->child_actor_id = $child->actor_id;
+
         $assignment->setInbox($inbox);
-        $assignment->assignMessage($message);
+        $assignment->setMessage($message);
+
+        $assignment->save();
 
         $assignment->raise(new SubagentAssigned(
             $child->id,
@@ -186,7 +189,7 @@ final class AgentAssignment extends RootModel
      * @param  Agent  $parent
      */
     #[Scope]
-    protected function ofParent(Builder $query, Agent $parent): void
+    protected function forParent(Builder $query, Agent $parent): void
     {
         $query->where('parent_id', $parent->id);
     }
@@ -210,7 +213,7 @@ final class AgentAssignment extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofChildActor(Builder $query, string $actorId): void
+    protected function forChildActor(Builder $query, string $actorId): void
     {
         $query->where('child_actor_id', $actorId);
     }
@@ -222,7 +225,7 @@ final class AgentAssignment extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofParentActor(Builder $query, string $actorId): void
+    protected function forParentActor(Builder $query, string $actorId): void
     {
         $query->where('parent_actor_id', $actorId);
     }
@@ -234,7 +237,7 @@ final class AgentAssignment extends RootModel
      * @param  string  $inboxId
      */
     #[Scope]
-    protected function ofInbox(Builder $query, string $inboxId): void
+    protected function forInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
     }

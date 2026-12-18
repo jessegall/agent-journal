@@ -16,6 +16,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
+use Tests\Architecture\Support\ScopeMethodReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -252,7 +253,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, Trait_::class) as $trait) {
             foreach ($trait->getMethods() as $method) {
-                if (self::isScope($method) && $trait->namespacedName !== null) {
+                if (ScopeMethodReader::isMarkedScope($method) && $trait->namespacedName !== null) {
                     $name = $trait->namespacedName->toString();
 
                     $facts[] = [
@@ -282,7 +283,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
             $scopes = [];
 
             foreach ($class->getMethods() as $method) {
-                if (self::isScope($method)) {
+                if (ScopeMethodReader::isMarkedScope($method)) {
                     $scopes[$method->name->toString()] = self::useOf($method);
                 }
             }
@@ -731,22 +732,6 @@ final readonly class ScopeIndexValidator extends CodeValidator
         }
 
         return $traits;
-    }
-
-    /**
-     * Whether a method is a query scope.
-     */
-    private static function isScope(ClassMethod $method): bool
-    {
-        foreach ($method->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                if ($attribute->name->getLast() === 'Scope') {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /**

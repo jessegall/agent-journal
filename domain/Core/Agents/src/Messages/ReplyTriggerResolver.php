@@ -31,12 +31,12 @@ final readonly class ReplyTriggerResolver
     public function isTriggeredBy(string $writerId, string $inboxId, string $readerId): bool
     {
         $isFromParent = AgentAssignment::query()
-            ->ofChildActor($readerId)
-            ->ofInbox($inboxId)
-            ->ofParentActor($writerId)
+            ->forChildActor($readerId)
+            ->forInbox($inboxId)
+            ->forParentActor($writerId)
             ->exists();
 
-        return $isFromParent || Agent::query()->ofActorIds([$writerId])->doesntExist();
+        return $isFromParent || Agent::query()->forActorIds([$writerId])->doesntExist();
     }
 
     /**
@@ -74,7 +74,7 @@ final readonly class ReplyTriggerResolver
     private function triggersOn(array $page, string $readerId): array
     {
         $agentIds = $this->agentWriterIdsOf($page);
-        $assignment = AgentAssignment::query()->ofChildActor($readerId)->option();
+        $assignment = AgentAssignment::query()->forChildActor($readerId)->option();
         $triggers = [];
 
         foreach ($page as $message) {
@@ -100,7 +100,7 @@ final readonly class ReplyTriggerResolver
         $unique = array_unique($writers);
         $writerIds = array_values($unique);
 
-        return Agent::query()->ofActorIds($writerIds)->pluck('actor_id')->map(strval(...))->values()->all();
+        return Agent::query()->forActorIds($writerIds)->pluck('actor_id')->map(strval(...))->values()->all();
     }
 
     /**

@@ -144,7 +144,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => IntegrationAccountStatus::Waiting->value,
+        'status' => IntegrationAccountStatus::Waiting,
     ];
 
     /**
@@ -208,7 +208,9 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $account = new self();
 
         $account->id = $account->newUniqueId();
+
         $account->setActor($actor);
+
         $account->number = NumberAllocator::of(self::class)->next();
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();
@@ -350,9 +352,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function canClone(): bool
     {
-        $isConnected = $this->status->is(IntegrationAccountStatus::Connected) && $this->secret_ref->isDefined();
-
-        return $isConnected && $this->approvedService()->filter(self::offersProjects(...))->isDefined();
+        return $this->isConnected() && $this->approvedService()->filter(self::offersProjects(...))->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -588,11 +588,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function assertAwaitsApproval(RenewIntegrationAccountData $data): void
     {
-        $isAwaiting = $this->readiness()->is(IntegrationReadiness::ApprovalNeeded)
-            && $this->reads_hash->getOrElse(self::NO_READS) === $data->previous
-            && $this->service()->readsHash() === $data->approval;
-
-        if (! $isAwaiting) {
+        if (! $this->isAwaiting($data)) {
             throw IntegrationAccountRefused::approvalChanged();
         }
     }
@@ -618,6 +614,24 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether it is connected.
+     */
+    private function isConnected(): bool
+    {
+        return $this->status->is(IntegrationAccountStatus::Connected) && $this->secret_ref->isDefined();
+    }
+
+    /**
+     * Whether it is awaiting.
+     */
+    private function isAwaiting(RenewIntegrationAccountData $data): bool
+    {
+        return $this->readiness()->is(IntegrationReadiness::ApprovalNeeded)
+            && $this->reads_hash->getOrElse(self::NO_READS) === $data->previous
+            && $this->service()->readsHash() === $data->approval;
+    }
 
     /**
      * Saves the new account, refused when the actor already has one of the service; the database's unique key decides,
@@ -790,7 +804,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofActor(Builder $query, string $actorId): void
+    protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }
@@ -802,7 +816,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * @param  list<string>  $actorIds
      */
     #[Scope]
-    protected function ofAnyActor(Builder $query, array $actorIds): void
+    protected function forAnyActor(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
     }
@@ -829,7 +843,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * @param  string  $provider
      */
     #[Scope]
-    protected function ofProvider(Builder $query, string $provider): void
+    protected function forProvider(Builder $query, string $provider): void
     {
         $query->where('provider', $provider);
     }

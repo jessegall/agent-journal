@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,7 +18,7 @@ final class ImageSaveData extends JournalData
     /**
      * @param  int  $number
      * @param  string  $title
-     * @param  string  $savedAt
+     * @param  CarbonInterface  $savedAt
      * @param  string  $savedBy
      * @param  bool  $isInUse
      * @param  list<ImageBlockData>  $blocks  the toolkits it held, to put them back
@@ -25,7 +26,7 @@ final class ImageSaveData extends JournalData
     public function __construct(
         public readonly int $number,
         public readonly string $title,
-        public readonly string $savedAt,
+        public readonly CarbonInterface $savedAt,
         public readonly string $savedBy,
         public readonly bool $isInUse,
         #[DataCollectionOf(ImageBlockData::class)]

@@ -80,7 +80,9 @@ final class MemoryRootState extends ActorState
 
         $limit = $this->settings->numberOf(self::SESSION_START_MEMORY_LIMIT);
 
-        foreach (Memory::query()->ofActor($this->actorId)->active()->heaviestFirst()->limit($limit)->get() as $memory) {
+        foreach (Memory::query()->forActor(
+            $this->actorId,
+        )->active()->heaviestFirst()->limit($limit)->get() as $memory) {
             if ($this->isShown($isAfterCompaction, $memory)) {
                 yield new ContextLine($this->lineOf($memory));
             }

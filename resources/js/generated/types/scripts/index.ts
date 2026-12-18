@@ -8,9 +8,9 @@ readonly type: string,
 };
 export type ActorStoreNode = {
 readonly name: string,
-readonly alias: string | null,
 readonly start: OperandNode,
 readonly line: number,
+readonly alias: string | null,
 type: string,
 };
 export type AgentStorePage = {
@@ -124,19 +124,19 @@ type: string,
 };
 export type GlobalStoreNode = {
 readonly name: string,
-readonly alias: string | null,
 readonly start: OperandNode,
 readonly line: number,
+readonly alias: string | null,
 type: string,
 };
 export type HandlerNode = {
 readonly triggerName: string,
 readonly valuesName: string,
-readonly trigger: undefined | null,
 readonly statements: ScriptNode[],
 readonly position: SourcePositionData,
 readonly endLine: number,
 readonly line: number,
+readonly trigger: undefined | null,
 type: string,
 };
 export type IfNode = {
@@ -164,9 +164,9 @@ type: string,
 };
 export type LocalStoreNode = {
 readonly name: string,
-readonly alias: string | null,
 readonly start: OperandNode,
 readonly line: number,
+readonly alias: string | null,
 type: string,
 };
 export type MissingConditionNode = {
@@ -654,9 +654,9 @@ type: string,
 };
 export type StoreNode = {
 readonly name: string,
-readonly alias: string | null,
 readonly start: OperandNode,
 readonly line: number,
+readonly alias: string | null,
 type: string,
 };
 export type StoreValueData = {

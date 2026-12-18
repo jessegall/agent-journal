@@ -220,6 +220,6 @@ final class CheckChangesState extends ActorState
      */
     private function profile(): Option
     {
-        return Profile::query()->ofAgent($this->actorId)->option();
+        return Profile::query()->forAgent($this->actorId)->option();
     }
 }

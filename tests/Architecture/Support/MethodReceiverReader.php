@@ -287,13 +287,19 @@ final readonly class MethodReceiverReader
      */
     private function receiverAfterAssignment(Receiver $receiver, Expr $value): Receiver
     {
-        $isRecordOfSameClass = $receiver->origin->is(ReceiverOrigin::SelfQuery) && ! $this->isBuiltOnQuery($value);
-
         return match (true) {
             $receiver->origin->is(ReceiverOrigin::Relation) => Receiver::unknown(),
-            $isRecordOfSameClass => $this->selfReceiver(ReceiverOrigin::SameClass),
+            $this->isRecordOfSameClass($receiver, $value) => $this->selfReceiver(ReceiverOrigin::SameClass),
             default => $receiver,
         };
+    }
+
+    /**
+     * Whether it is record of same class.
+     */
+    private function isRecordOfSameClass(Receiver $receiver, Expr $value): bool
+    {
+        return $receiver->origin->is(ReceiverOrigin::SelfQuery) && ! $this->isBuiltOnQuery($value);
     }
 
     /**

@@ -67,6 +67,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // A refusal is an answer to whoever asked, not a failure of the journal.
         $exceptions->dontReport(DomainRefusal::class);
+
         $exceptions->render(static fn (DomainRefusal $refusal, Request $request) => app(RefusalResponder::class)->responseTo($refusal, $request));
 
         // A form is told what is wrong with a field by the label the field has there.

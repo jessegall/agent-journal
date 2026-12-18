@@ -24,7 +24,7 @@ final readonly class ProfileScriptBinding implements ScriptBinding
     #[Override]
     public function recordsOf(Actor $actor): array
     {
-        $profiles = Profile::query()->ofAgent($actor->getKey())->get()->values()->all();
+        $profiles = Profile::query()->forAgent($actor->getKey())->get()->values()->all();
 
         /** @var list<Profile> $profiles */
 

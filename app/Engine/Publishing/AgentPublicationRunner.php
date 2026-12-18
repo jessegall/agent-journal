@@ -25,7 +25,7 @@ final readonly class AgentPublicationRunner
      */
     public function publishedStartOf(Actor $agent, DriverStartOptions $start): DriverStartOptions
     {
-        $publication = AgentPublication::query()->ofActor($agent->getKey())->option();
+        $publication = AgentPublication::query()->forActor($agent->getKey())->option();
 
         $inUse = $publication->filter(static fn (AgentPublication $found): bool => $found->hasVersionInUse());
 

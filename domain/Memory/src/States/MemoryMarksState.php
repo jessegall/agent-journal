@@ -120,6 +120,6 @@ final class MemoryMarksState extends ActorState
      */
     private function isNewMark(int $mark): bool
     {
-        return $mark > $this->highestPercentPassed && Memory::query()->ofActor($this->actorId)->active()->exists();
+        return $mark > $this->highestPercentPassed && Memory::query()->forActor($this->actorId)->active()->exists();
     }
 }

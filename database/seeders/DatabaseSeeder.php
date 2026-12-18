@@ -31,12 +31,18 @@ final class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $isSeeded = User::query()->exists() || $this->email === '';
-
-        if ($isSeeded) {
+        if ($this->isSeeded()) {
             return;
         }
 
         $this->commands->dispatch(new CreateFirstUserCommand($this->name, '', $this->email, $this->password));
+    }
+
+    /**
+     * Whether it is seeded.
+     */
+    private function isSeeded(): bool
+    {
+        return User::query()->exists() || $this->email === '';
     }
 }

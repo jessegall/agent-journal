@@ -108,7 +108,7 @@ final class ProgramImageUse extends ChildModel
      * @param  string  $reservationKey
      */
     #[Scope]
-    protected function ofKey(Builder $query, string $reservationKey): void
+    protected function forKey(Builder $query, string $reservationKey): void
     {
         $query->where('reservation_key', $reservationKey);
     }

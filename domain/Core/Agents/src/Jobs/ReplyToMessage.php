@@ -141,7 +141,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     private function deliverableIdsOf(array $waitingIds): array
     {
         $uncertain = TurnDelivery::query()
-            ->ofActorId($this->actorId)
+            ->forActorId($this->actorId)
             ->inInbox($this->inboxId)
             ->sending()
             ->containingAny($waitingIds)
@@ -175,15 +175,21 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             $runner->refuse($this->inboxId, $refusal);
         }
 
-        $isTriedAgain = $isPassing && $this->secondsWaited() < $refusal->retryAfterSeconds();
-
-        if ($isTriedAgain) {
+        if ($this->isTriedAgain($refusal)) {
             $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());
 
             return;
         }
 
         $runner->keepWaiting($this->actorId, $this->inboxId, $waitingIds, $refusal);
+    }
+
+    /**
+     * Whether the turn is tried again: the refusal lifts by itself and its wait has not run out.
+     */
+    private function isTriedAgain(DomainRefusal $refusal): bool
+    {
+        return $refusal instanceof PassingRefusal && $this->secondsWaited() < $refusal->retryAfterSeconds();
     }
 
     /**

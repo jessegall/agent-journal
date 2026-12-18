@@ -31,11 +31,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
- * Puts each method's Option parameters after its other ones, before a Data it takes last, and gives the Options at the
- * end a default of new None(), with the same defaults on every override. Arguments move with their parameters at
- * every call, so a method is reordered only where all its calls are found: a constructor or static method of a final
- * class, and a private method. A method passed on as a callable, or called with spread arguments, is left for a hand
- * fix.
+ * Puts each method's Option parameters last, before a Data it takes last, defaulting to new None() on every override,
+ * and moves the arguments at every call. A method whose calls cannot all be found, passed as a callable or called with
+ * spread arguments, is left for a hand fix.
  */
 final class OptionDefaultWriter extends RefactorTool
 {
@@ -149,6 +147,7 @@ final class OptionDefaultWriter extends RefactorTool
         foreach ($tree->files(['None']) as $file) {
             foreach (NoneArgumentValidator::defaultsIn($file->statements) as $target => $positions) {
                 [$parent, $name] = explode('::', $target);
+
                 $defaultedByName[$name][] = [$parent, $positions];
             }
         }
@@ -223,6 +222,7 @@ final class OptionDefaultWriter extends RefactorTool
                 $parameter->default = new New_(new Name('None', ['resolvedName' => new FullyQualified(None::class)]));
 
                 $file->import(None::class);
+
                 $file->markChanged();
             }
         }

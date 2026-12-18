@@ -23,7 +23,7 @@ final readonly class PublishAgentFilesHandler extends CommandHandler
      */
     public function handle(PublishAgentFilesCommand $command, array $actors): Generator
     {
-        $existing = AgentPublication::query()->ofActors($command->actorIds)->get()->keyBy('actor_id');
+        $existing = AgentPublication::query()->forActors($command->actorIds)->get()->keyBy('actor_id');
         $publications = [];
 
         foreach ($actors as $actor) {

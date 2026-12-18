@@ -9,6 +9,7 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -18,18 +19,21 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Interface_;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Support\CallableMethodReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
- * Removes each method parameter its body never reads, with its argument at every call tied to the method by the
- * receiver's type; inherited signatures, abstract classes, listener handles and state hooks keep their parameters.
- * Takes no arguments.
+ * Removes each parameter UnusedParameterValidator finds, from its method or its whole family, with its argument at
+ * every call tied to the method by the receiver's type. Takes no arguments.
  */
 final class UnusedParameterRemover extends RefactorTool
 {
@@ -37,11 +41,13 @@ final class UnusedParameterRemover extends RefactorTool
     // ----------[ Steps ]----------
 
     /**
-     * The methods whose argument names the receiver's class: $this->domain(X::class) and $this->makeApi(X::class).
+     * The methods whose argument names the receiver's class: $this->domain(X::class), $this->makeApi(X::class) and
+     * a container's make(X::class).
      */
     private const array CLASS_ARGUMENT_CALLS = [
         'domain',
         'makeApi',
+        'make',
     ];
 
     /**
@@ -52,6 +58,7 @@ final class UnusedParameterRemover extends RefactorTool
     {
         return [
             $this->removeUnusedParameters(...),
+            $this->removeFamilyParameters(...),
         ];
     }
 
@@ -70,15 +77,26 @@ final class UnusedParameterRemover extends RefactorTool
                 }
 
                 $className = $class->namespacedName?->toString() ?? '';
+                $passed = CallableMethodReader::passedMethodsOf($file->nodesOf(CallLike::class));
 
                 foreach ($class->getMethods() as $method) {
-                    $isKept = $method->stmts === null || self::isRoutedByItsParameters($method) || self::isDeclaredAbove($tree, $class, $method->name->toString());
+                    $isKept = $method->stmts === null || self::isRoutedByItsParameters($method) || in_array($method->name->toString(), $passed, true)
+                        || self::isDeclaredAbove($tree, $class, $method->name->toString());
 
                     if ($isKept) {
                         continue;
                     }
 
+                    $hasUnread = array_any($method->params, static fn (Param $parameter): bool => ! self::isRead($method, $parameter));
+                    $untied = $hasUnread ? self::untiedCallsOf($tree, [$method->name->toString()]) : [];
+
                     foreach (array_reverse($method->params, true) as $index => $parameter) {
+                        if (! self::isRead($method, $parameter) && $untied !== []) {
+                            fwrite(STDERR, "by hand: {$className}::{$method->name} \$".self::nameOf($parameter).': '.reset($untied)." calls the method on a receiver the tool cannot tie to a class\n");
+
+                            continue;
+                        }
+
                         if (! self::isRead($method, $parameter)) {
                             $removed[$className][$method->name->toString()][] = [
                                 $index,
@@ -99,6 +117,131 @@ final class UnusedParameterRemover extends RefactorTool
         }
     }
 
+    /**
+     * Removes each parameter of an abstract or interface method of the project that none of its implementations
+     * reads, from the declaration and every implementation, then its argument from every call.
+     */
+    #[ReadsEveryFile('any type of the project may declare an abstract method, and any class may implement it')]
+    private function removeFamilyParameters(CodebaseTree $tree): void
+    {
+        $types = new TypeFamilyIndex($tree);
+        $declarations = [];
+        $implementations = [];
+
+        foreach ($tree->files() as $file) {
+            foreach ($file->nodesOf(ClassLike::class) as $type) {
+                $name = $type->namespacedName?->toString() ?? '';
+                $isContract = $type instanceof Interface_ || ($type instanceof Class_ && $type->isAbstract());
+
+                foreach ($type->getMethods() as $method) {
+                    $methodName = $method->name->toString();
+
+                    if ($method->stmts === null && $isContract && ! self::isDeclaredAbove($tree, $type, $methodName)) {
+                        $declarations[$name][$methodName] = [$file, $method];
+                    }
+
+                    if ($method->stmts !== null && $type instanceof Class_) {
+                        foreach ($types->ancestorsOfDeclaration($type) as $ancestor) {
+                            $implementations[$ancestor][$methodName][] = [$file, $method, $name];
+                        }
+                    }
+                }
+            }
+        }
+
+        $removed = [];
+        $untied = self::untiedCallsOf($tree, array_merge(...array_map(array_keys(...), array_values($declarations))));
+
+        foreach ($declarations as $type => $methods) {
+            foreach ($methods as $methodName => [$file, $method]) {
+                $family = $implementations[$type][$methodName] ?? [];
+                $unread = self::unreadPlacesOf($method, $family);
+
+                if ($unread === []) {
+                    continue;
+                }
+
+                if (isset($untied[$methodName])) {
+                    fwrite(STDERR, "by hand: {$type}::{$methodName}: no implementation reads a parameter, but {$untied[$methodName]} calls it on a receiver the tool cannot tie to a class\n");
+
+                    continue;
+                }
+
+                foreach ([[$file, $method, $type], ...$family] as [$memberFile, $member, $owner]) {
+                    foreach ($unread as $index) {
+                        $removed[$owner][$methodName][] = [$index, self::nameOf($member->params[$index])];
+
+                        array_splice($member->params, $index, 1);
+                    }
+
+                    $memberFile->markChanged();
+                }
+            }
+        }
+
+        if ($removed !== []) {
+            $this->dropArguments($tree, $removed);
+        }
+    }
+
+    /**
+     * Where each method of the names is called on a receiver whose class the tool cannot find, by the method name.
+     *
+     * @param  CodebaseTree  $tree
+     * @param  list<string>  $methods
+     * @return array<string, string>
+     */
+    private static function untiedCallsOf(CodebaseTree $tree, array $methods): array
+    {
+        $wanted = array_fill_keys($methods, true);
+        $untied = [];
+
+        foreach ($methods === [] ? [] : $tree->files($methods) as $file) {
+            foreach ($file->find(static fn (Node $node): bool => $node instanceof MethodCall) as $call) {
+                $name = $call instanceof MethodCall && $call->name instanceof Identifier ? $call->name->toString() : '';
+
+                if (isset($wanted[$name]) && ! isset($untied[$name]) && self::receiverOf($call) === '') {
+                    $untied[$name] = "{$file->path}:{$call->getStartLine()}";
+                }
+            }
+        }
+
+        return $untied;
+    }
+
+    /**
+     * The places of the declaration's parameters that no implementation reads, the last place first; none when it
+     * has no implementation or one of them is reached by its parameters' types.
+     *
+     * @param  ClassMethod  $declaration
+     * @param  list<array{mixed, ClassMethod, string}>  $family
+     * @return list<int>
+     */
+    private static function unreadPlacesOf(ClassMethod $declaration, array $family): array
+    {
+        $isKept = $family === [] || array_any($family, static fn (array $member): bool => self::isRoutedByItsParameters($member[1]));
+
+        if ($isKept) {
+            return [];
+        }
+
+        $unread = [];
+
+        foreach (array_keys($declaration->params) as $index) {
+            $isUnread = array_all($family, static fn (array $member): bool => isset($member[1]->params[$index])
+                && ! self::isRead($member[1], $member[1]->params[$index]));
+
+            if ($isUnread) {
+                $unread[] = $index;
+            }
+        }
+
+        return array_reverse($unread);
+    }
+
+    /**
+     * Whether a type above the class or interface declares the method; a type outside the tree may, so it counts.
+     */
     /**
      * Drops each removed parameter's argument from every call of its method the tool can tie to the class.
      *
@@ -286,20 +429,25 @@ final class UnusedParameterRemover extends RefactorTool
     }
 
     /**
-     * Whether a parent class or an interface the tree holds declares the method; a parent or interface outside the
-     * tree may declare it, so it counts.
+     * Whether a type above the class or interface declares the method, at any depth; a type outside the tree may
+     * declare it, so it counts.
      */
-    private static function isDeclaredAbove(CodebaseTree $tree, Class_ $class, string $method): bool
+    private static function isDeclaredAbove(CodebaseTree $tree, ClassLike $class, string $method): bool
     {
-        $above = [
-            ...($class->extends === null ? [] : [$class->extends]),
-            ...$class->implements,
-        ];
+        $above = match (true) {
+            $class instanceof Class_ => [...($class->extends === null ? [] : [$class->extends]), ...$class->implements],
+            $class instanceof Interface_ => $class->extends,
+            default => [],
+        };
 
         foreach ($above as $name) {
             $declaration = $tree->classDeclaration(self::fullNameOf($name));
 
             if ($declaration === null || $declaration->getMethod($method) !== null) {
+                return true;
+            }
+
+            if (self::isDeclaredAbove($tree, $declaration, $method)) {
                 return true;
             }
         }
@@ -377,6 +525,13 @@ final class UnusedParameterRemover extends RefactorTool
                         new UnusedParameterRemover(),
                         [
                             'tests/Fixtures/RefactorTools/RemoveUnusedParameters/Shelves.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'A parameter no implementation of an abstract method reads goes from the whole family and its calls.',
+                        new UnusedParameterRemover(),
+                        [
+                            'tests/Fixtures/RefactorTools/RemoveUnusedParameters/ShelfLabels.php',
                         ],
                     ),
                 ];

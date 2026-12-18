@@ -93,6 +93,7 @@ final class OptionComparisonWriter extends RefactorTool
         $question = self::isNoneCall($compared->value);
 
         $file->import(Option::class);
+
         $file->replace($comparison, new MethodCall($comparison->var, $assertion, [new Arg($question)]));
     }
 
@@ -116,6 +117,7 @@ final class OptionComparisonWriter extends RefactorTool
         $rewritten = $isDiffering ? new BooleanNot($question) : $question;
 
         $file->import(Option::class);
+
         $file->replace($operation, $rewritten);
     }
 

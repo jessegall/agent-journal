@@ -106,7 +106,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => DocumentStatus::Open->value,
+        'status' => DocumentStatus::Open,
     ];
 
     /**
@@ -132,6 +132,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
         $document->fillFromData($data);
 
         $document->setActor($actor);
+
         $document->number = NumberAllocator::of(self::class)->next();
 
         $document->save();

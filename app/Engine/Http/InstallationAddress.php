@@ -37,13 +37,26 @@ final readonly class InstallationAddress implements Contracts\InstallationAddres
     private function checkedOrigin(): string
     {
         $parts = parse_url($this->origin);
-        $isOriginOnly = is_array($parts) && isset($parts['scheme'], $parts['host']) && $this->hasNothingElse($parts);
 
-        if (! $isOriginOnly || ! $this->isSafeScheme($parts['scheme'], $parts['host'])) {
+        if (! $this->isOriginOnly($parts) || ! $this->isSafeScheme($parts['scheme'], $parts['host'])) {
             throw InstallationAddressRefused::notAnOrigin($this->origin);
         }
 
         return $this->origin;
+    }
+
+    /**
+     * Whether the parsed address has a scheme and a host and nothing else.
+     *
+     * @param  array<string, int|string>|false  $parts
+     *
+     * @phpstan-assert-if-true array{scheme: string, host: string} $parts
+     *
+     * @return bool
+     */
+    private function isOriginOnly(array|false $parts): bool
+    {
+        return is_array($parts) && isset($parts['scheme'], $parts['host']) && $this->hasNothingElse($parts);
     }
 
     /**

@@ -37,6 +37,8 @@
   another domain only through that domain's API, whose methods dispatch that domain's own commands and give back their
   result, never the command (`ApiCommandValidator`); it never builds another domain's command or event itself
   (`ForeignMessageValidator`). The one exception is a state: it may yield a command of a domain its own domain requires.
+  It throws only its own refusals, never another domain's exception: a refusal says what is wrong in its own domain's
+  words (`ForeignMessageValidator`).
   It learns what happened in another domain only by listening to that domain's events.
 - A command that makes one thing of records of several domains is marked `#[Atomic]`: every command dispatched while its
   handler runs, also inside another domain's API, runs at once in the same transaction and gives back its result, so the

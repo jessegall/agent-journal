@@ -382,13 +382,19 @@ final class ToolkitSelection extends RootModel
      */
     private function buildRequestFor(ProfileTarget $profileTarget): Option
     {
-        $needsBuild = $this->applied_keys !== [] && ! $profileTarget->isBuilt;
-
-        if (! $needsBuild) {
+        if (! $this->needsBuild($profileTarget)) {
             return None::create();
         }
 
         return $profileTarget->target->map($this->buildRequestOn(...));
+    }
+
+    /**
+     * Whether it needs build.
+     */
+    private function needsBuild(ProfileTarget $profileTarget): bool
+    {
+        return $this->applied_keys !== [] && ! $profileTarget->isBuilt;
     }
 
     /**
@@ -417,13 +423,19 @@ final class ToolkitSelection extends RootModel
      */
     private function observationFor(ProfileTarget $profileTarget): Option
     {
-        $isWaiting = $this->applied_keys !== [] && $profileTarget->target->isEmpty();
-
-        if (! $isWaiting) {
+        if (! $this->isWaiting($profileTarget)) {
             return None::create();
         }
 
         return new Some(new ObserveToolkitTarget($this->profile_id, $profileTarget->provider->get()));
+    }
+
+    /**
+     * Whether it is waiting.
+     */
+    private function isWaiting(ProfileTarget $profileTarget): bool
+    {
+        return $this->applied_keys !== [] && $profileTarget->target->isEmpty();
     }
 
     // ----------[ Scopes ]----------

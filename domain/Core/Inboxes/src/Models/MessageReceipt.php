@@ -73,7 +73,9 @@ final class MessageReceipt extends ChildModel
         $receipt = new self();
 
         $receipt->message_id = $message->id;
+
         $receipt->setActor($actor);
+
         $receipt->first_read_at = Date::now();
 
         $receipt->save();

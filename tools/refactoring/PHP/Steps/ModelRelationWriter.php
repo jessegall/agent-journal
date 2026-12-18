@@ -119,6 +119,7 @@ final readonly class ModelRelationWriter implements RefactorStep
         $uses = [];
 
         preg_match('/\G(?:    use [A-Za-z\\\\]+;\n)+/', $code, $found, 0, $classStart);
+
         $block = $found[0] ?? '';
 
         foreach (explode("\n", trim($block)) as $line) {
@@ -153,6 +154,7 @@ final readonly class ModelRelationWriter implements RefactorStep
         }
 
         preg_match_all('/^use ([^;]+);$/m', $code, $imports, PREG_OFFSET_CAPTURE);
+
         $at = (int) strpos($code, ";\n", (int) strpos($code, 'namespace ')) + 2;
 
         foreach ($imports[0] as $index => [$import, $offset]) {

@@ -75,7 +75,7 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
     final protected function dialogs(): array
     {
         $agent = $this->request->record();
-        $scratch = ScratchVolume::query()->ofActorId($agent->actor_id)->option();
+        $scratch = ScratchVolume::query()->forActorId($agent->actor_id)->option();
 
         $dialogs = parent::dialogs();
 

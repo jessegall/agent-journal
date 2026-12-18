@@ -26,7 +26,7 @@ final class ListenHookTest extends TestDomainTestCase
         $response = $this->listen($actorId, 'SessionStart');
 
         $this->assertSame(HookDecision::Neutral, $response->decision);
-        $this->assertSame(['boxes.root'], ActorFrame::query()->ofActor($actorId)->get()->pluck('type')->all());
+        $this->assertSame(['boxes.root'], ActorFrame::query()->forActor($actorId)->get()->pluck('type')->all());
     }
 
     public function test_the_response_of_the_stack_is_given_back(): void

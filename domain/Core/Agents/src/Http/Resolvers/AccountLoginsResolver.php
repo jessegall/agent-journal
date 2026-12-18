@@ -40,7 +40,7 @@ final readonly class AccountLoginsResolver implements PageResolver
      */
     private function loginsWith(string $id): array
     {
-        $logins = AccountLogin::query()->ofActorNewestFirst($this->current->actor())->whereKey($id)->get();
+        $logins = AccountLogin::query()->forActorNewestFirst($this->current->actor())->whereKey($id)->get();
 
         return $logins->map->asResource()->values()->all();
     }

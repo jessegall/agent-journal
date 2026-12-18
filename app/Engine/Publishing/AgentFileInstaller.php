@@ -64,7 +64,7 @@ final readonly class AgentFileInstaller
      */
     private function selectChosenVersion(string $actorId): Option
     {
-        $publication = AgentPublication::query()->ofActor($actorId)->option();
+        $publication = AgentPublication::query()->forActor($actorId)->option();
         $chosen = $publication->flatMap(static fn (AgentPublication $found): Option => $found->selectedDigest());
 
         foreach ($chosen as $digest) {

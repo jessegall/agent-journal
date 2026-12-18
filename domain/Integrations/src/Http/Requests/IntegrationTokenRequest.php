@@ -43,7 +43,7 @@ final class IntegrationTokenRequest extends FormRequest
             return None::create();
         }
 
-        $account = IntegrationAccount::query()->ofProvider((string) $this->route('provider'))->findOrFail((string) $accountId);
+        $account = IntegrationAccount::query()->forProvider((string) $this->route('provider'))->findOrFail((string) $accountId);
 
         return new Some($account);
     }

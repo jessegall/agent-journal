@@ -165,7 +165,7 @@ final class ProfileRootStateTest extends EngineTestCase
         $this->changeFile();
         $this->recordChange();
 
-        $checks = ActorFrame::query()->ofActor($this->agent->getKey())->ofTypes(['profiles.check_changes'])->get();
+        $checks = ActorFrame::query()->forActor($this->agent->getKey())->forTypes(['profiles.check_changes'])->get();
 
         $this->assertCount(1, $checks);
     }

@@ -23,7 +23,7 @@ final readonly class LearnShellClassificationHandler extends CommandHandler
     public function handle(Actor $actor, LearnShellClassificationData $data): LearnedClassification
     {
         $shape = $this->shapes->ofCommand($data->segment);
-        $learned = LearnedClassification::query()->ofShape($shape)->option();
+        $learned = LearnedClassification::query()->forShape($shape)->option();
 
         if ($learned->isEmpty()) {
             $program = explode(' ', $shape, 2)[0];

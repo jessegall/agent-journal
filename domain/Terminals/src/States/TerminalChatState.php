@@ -68,7 +68,7 @@ final class TerminalChatState extends ActorState
             return;
         }
 
-        foreach (TerminalChat::query()->ofAgent($this->actorId)->option() as $chat) {
+        foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             yield new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, CreateMessageData::from(['body' => $prompt]), [$this->actorId]);
         }
     }

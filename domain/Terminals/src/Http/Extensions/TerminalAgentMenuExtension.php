@@ -88,7 +88,7 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
      */
     private static function chatOf(Agent $agent): Option
     {
-        return TerminalChat::query()->ofAgent($agent->actor_id)->option();
+        return TerminalChat::query()->forAgent($agent->actor_id)->option();
     }
 
     /**

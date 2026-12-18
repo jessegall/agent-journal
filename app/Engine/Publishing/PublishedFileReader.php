@@ -43,7 +43,7 @@ final readonly class PublishedFileReader
      */
     public function filesInUse(string $actorId): array
     {
-        $publication = AgentPublication::query()->ofActor($actorId)->option();
+        $publication = AgentPublication::query()->forActor($actorId)->option();
 
         return $publication->map(self::filesInUseOf(...))->getOrElse([]);
     }
@@ -56,7 +56,7 @@ final readonly class PublishedFileReader
      */
     public function snapshotInUse(string $actorId): Option
     {
-        return AgentPublication::query()->ofActor($actorId)->option()->flatMap(self::snapshotOf(...));
+        return AgentPublication::query()->forActor($actorId)->option()->flatMap(self::snapshotOf(...));
     }
 
     /**
@@ -83,7 +83,7 @@ final readonly class PublishedFileReader
      */
     private function digestInUse(string $actorId): Option
     {
-        return AgentPublication::query()->ofActor($actorId)->option()->flatMap(self::selectedDigestOf(...));
+        return AgentPublication::query()->forActor($actorId)->option()->flatMap(self::selectedDigestOf(...));
     }
 
     /**

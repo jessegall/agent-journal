@@ -42,7 +42,7 @@ final class ImportToolkitCatalogueTest extends EngineTestCase
         $this->assertInstanceOf(ToolDefinitionData::class, $python->definition->typed());
         $this->assertSame(['pip@1', 'python@1'], $this->sortedPins('python-toolkit'));
         $this->assertSame(['javascript@1', 'web-basics@1'], $this->sortedPins('web-development'));
-        $this->assertSame(5, ToolkitEntry::query()->shipped()->ofType(EntryType::Toolkit)->count());
+        $this->assertSame(5, ToolkitEntry::query()->shipped()->forType(EntryType::Toolkit)->count());
         $this->assertRaisedTimes(ToolkitEntryCreated::class, 18);
     }
 

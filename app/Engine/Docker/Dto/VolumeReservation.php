@@ -65,10 +65,16 @@ final class VolumeReservation extends JournalDto
      */
     public function assertMade(VolumeInspection $volume): void
     {
-        $isMade = $volume->name === $this->name() && $volume->hasLabels($this->labels());
-
-        if (! $isMade) {
+        if (! $this->isMade($volume)) {
             throw VolumeRefused::notMadeBy($volume->name);
         }
+    }
+
+    /**
+     * Whether it is made.
+     */
+    private function isMade(VolumeInspection $volume): bool
+    {
+        return $volume->name === $this->name() && $volume->hasLabels($this->labels());
     }
 }

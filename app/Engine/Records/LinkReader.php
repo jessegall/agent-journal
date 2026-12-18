@@ -20,6 +20,6 @@ final readonly class LinkReader
      */
     public function of(RecordReference $record): Collection
     {
-        return Link::query()->ofRecord($record)->get();
+        return Link::query()->forRecord($record)->get();
     }
 }

@@ -40,7 +40,7 @@ final class IndexIntegrationsTool extends JournalTool implements SensitiveTool
         }
 
         $actorId = $current->actor()->getKey();
-        $accounts = IntegrationAccount::query()->ofActor($actorId)->get()->keyBy('provider');
+        $accounts = IntegrationAccount::query()->forActor($actorId)->get()->keyBy('provider');
         $offers = [];
 
         foreach ($this->services->all() as $service) {

@@ -234,9 +234,7 @@ final class StoreCallInliner extends RefactorTool
                     return new NodeTraverser(new CloningVisitor())->traverse([$this->arguments[$node->name]])[0];
                 }
 
-                $isStoreBus = $node instanceof PropertyFetch && $node->name instanceof Identifier && $node->name->toString() === $this->storeBus;
-
-                if ($isStoreBus) {
+                if ($this->isStoreBus($node)) {
                     return new PropertyFetch(new Variable('this'), $this->busProperty);
                 }
 
@@ -247,6 +245,14 @@ final class StoreCallInliner extends RefactorTool
                 }
 
                 return null;
+            }
+
+            /**
+             * Whether it is store bus.
+             */
+            private function isStoreBus(Node $node): bool
+            {
+                return $node instanceof PropertyFetch && $node->name instanceof Identifier && $node->name->toString() === $this->storeBus;
             }
         };
 

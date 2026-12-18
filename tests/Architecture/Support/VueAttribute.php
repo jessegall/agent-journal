@@ -38,9 +38,15 @@ final readonly class VueAttribute
      */
     public function isDirective(): bool
     {
-        $isLongForm = str_starts_with($this->name, 'v-bind:') || str_starts_with($this->name, 'v-on:');
+        return ! $this->isLongForm() && preg_match('/^(?:v-|#)/', $this->name) === 1;
+    }
 
-        return ! $isLongForm && preg_match('/^(?:v-|#)/', $this->name) === 1;
+    /**
+     * Whether it is long form.
+     */
+    private function isLongForm(): bool
+    {
+        return str_starts_with($this->name, 'v-bind:') || str_starts_with($this->name, 'v-on:');
     }
 
     /**

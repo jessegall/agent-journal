@@ -38,11 +38,17 @@ final readonly class UpdatePlanDock implements DisplayOnly, Job
             return;
         }
 
-        $hasStarted = $this->status->is(PlanStatus::Started) && $this->previousStatus->isNot(PlanStatus::Started);
-
-        if ($hasStarted) {
+        if ($this->hasStarted()) {
             $this->dockIn($chat, $currentInbox);
         }
+    }
+
+    /**
+     * Whether it has started.
+     */
+    private function hasStarted(): bool
+    {
+        return $this->status->is(PlanStatus::Started) && $this->previousStatus->isNot(PlanStatus::Started);
     }
 
     /**

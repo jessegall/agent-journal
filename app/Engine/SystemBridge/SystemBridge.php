@@ -199,11 +199,17 @@ final readonly class SystemBridge
      */
     private function assertReachable(): void
     {
-        $isReachable = $this->isOn() && $this->files->isDirectory($this->mount);
-
-        if (! $isReachable) {
+        if (! $this->isReachable()) {
             throw SystemBridgeUnreachable::create();
         }
+    }
+
+    /**
+     * Whether it is reachable.
+     */
+    private function isReachable(): bool
+    {
+        return $this->isOn() && $this->files->isDirectory($this->mount);
     }
 
     /**

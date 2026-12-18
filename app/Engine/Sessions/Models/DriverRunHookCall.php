@@ -215,7 +215,7 @@ final class DriverRunHookCall extends ChildModel
      * @param  list<ToolType>  $types
      */
     #[Scope]
-    protected function ofToolTypes(Builder $query, array $types): void
+    protected function forToolTypes(Builder $query, array $types): void
     {
         $query->whereIn('tool_type', $types);
     }
@@ -307,7 +307,7 @@ final class DriverRunHookCall extends ChildModel
      * @param  string  $toolName
      */
     #[Scope]
-    protected function ofJournalTool(Builder $query, string $toolName): void
+    protected function forJournalTool(Builder $query, string $toolName): void
     {
         $query->where(static fn (Builder $named): Builder => $named
             ->where('tool_name', $toolName)

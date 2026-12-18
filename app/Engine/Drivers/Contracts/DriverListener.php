@@ -6,7 +6,6 @@ namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
-use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 
 /**
@@ -27,7 +26,7 @@ interface DriverListener
     /**
      * Answers a hook call of the program.
      */
-    public function hook(HookCall $call): HookResponse;
+    public function hook(): HookResponse;
 
     /**
      * Receives the end of the program.

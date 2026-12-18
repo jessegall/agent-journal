@@ -78,7 +78,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => ReminderStatus::Waiting->value,
+        'status' => ReminderStatus::Waiting,
     ];
 
     /**
@@ -105,6 +105,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         $reminder->fillFromData($data);
 
         $reminder->setActor($actor);
+
         $reminder->number = NumberAllocator::of(self::class)->next();
 
         $reminder->save();

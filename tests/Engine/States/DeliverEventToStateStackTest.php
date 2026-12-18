@@ -55,6 +55,6 @@ final class DeliverEventToStateStackTest extends TestDomainTestCase
      */
     private function stackTypes(string $actorId): array
     {
-        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::query()->ofActor($actorId)->topFirst()->get()->all());
+        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::query()->forActor($actorId)->topFirst()->get()->all());
     }
 }

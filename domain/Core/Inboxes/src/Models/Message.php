@@ -136,7 +136,9 @@ final class Message extends ChildModel
         $message->fillFromData($data);
 
         $message->inbox_id = $inbox->id;
+
         $message->setActor($actor);
+
         $message->number = NumberAllocator::nextAmong($inbox->messages());
         $message->replies_to_message_id = $repliesTo->map(self::idOf(...));
         $message->turn_id = $turn->map(self::turnIdOf(...));
@@ -153,13 +155,15 @@ final class Message extends ChildModel
         foreach ($deliberateTarget as $target) {
             $target->receiptOf($actor)->answerWith($message);
         }
+        $writerId = $actor->getKey();
+        $deliberateTargetId = $deliberateTarget->map(self::idOf(...));
 
         $message->raise(new MessageCreated(
             $inbox->id,
             $message->id,
             $message->number,
-            $actor->getKey(),
-            $deliberateTarget->map(self::idOf(...)),
+            $writerId,
+            $deliberateTargetId,
             $message->turn_id,
         ));
 
@@ -187,7 +191,7 @@ final class Message extends ChildModel
      */
     public function reactionsFrom(Actor $actor, Reaction $reaction): HasMany
     {
-        return $this->reactions()->ofActorAndReaction($actor, $reaction);
+        return $this->reactions()->forActorAndReaction($actor, $reaction);
     }
 
     /**
@@ -217,7 +221,7 @@ final class Message extends ChildModel
      */
     public function readingsBy(Actor $actor): HasMany
     {
-        return $this->readers()->ofActor($actor);
+        return $this->readers()->forActor($actor);
     }
 
     /**
@@ -236,7 +240,7 @@ final class Message extends ChildModel
      */
     public function repliesBy(Actor $actor): HasMany
     {
-        return $this->hasMany(self::class, 'replies_to_message_id')->ofActor($actor);
+        return $this->hasMany(self::class, 'replies_to_message_id')->forActor($actor);
     }
 
     /**
@@ -245,7 +249,7 @@ final class Message extends ChildModel
      */
     public function receiptsOf(Actor $actor): HasMany
     {
-        return $this->receipts()->ofActor($actor);
+        return $this->receipts()->forActor($actor);
     }
 
     /**
@@ -555,7 +559,7 @@ final class Message extends ChildModel
      * @param  string  $turnId
      */
     #[Scope]
-    protected function ofTurn(Builder $query, string $turnId): void
+    protected function forTurn(Builder $query, string $turnId): void
     {
         $query->where('turn_id', $turnId);
     }
@@ -570,7 +574,7 @@ final class Message extends ChildModel
     #[Scope]
     protected function unansweredShownIn(Builder $query, Actor $actor, TurnPresentation $presentation): void
     {
-        $query->whereHas('receipts', static fn (Builder $receipts) => $receipts->ofActor($actor)->unansweredShownIn($presentation));
+        $query->whereHas('receipts', static fn (Builder $receipts) => $receipts->forActor($actor)->unansweredShownIn($presentation));
     }
 
     /**

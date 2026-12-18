@@ -186,9 +186,8 @@ final class WalkResult
     private function decideFrame(StateResponse $response): void
     {
         $isOutranked = $response->decision->rank() < $this->frameDecision->rank();
-        $isRefusedAlready = $response->decision === $this->frameDecision && $this->frameDecision->isRefusal();
 
-        $keepsFrameDecision = $isOutranked || $isRefusedAlready;
+        $keepsFrameDecision = $isOutranked || $this->isRefusedAlready($response);
 
         if ($keepsFrameDecision) {
             return;
@@ -197,6 +196,14 @@ final class WalkResult
         $this->frameDecision = $response->decision;
         $this->frameReason = $response->reason;
         $this->frameWinner = $response;
+    }
+
+    /**
+     * Whether it is refused already.
+     */
+    private function isRefusedAlready(StateResponse $response): bool
+    {
+        return $response->decision === $this->frameDecision && $this->frameDecision->isRefusal();
     }
 
     /**

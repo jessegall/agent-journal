@@ -58,7 +58,8 @@ final class LearnedClassification extends RootModel
         $classification = new self();
 
         $classification->fillFromData($data, self::storedValueOf(...));
-        $classification->assignActor($actor);
+        $classification->setActor($actor);
+        $classification->save();
 
         $classification->raise(new ShellClassificationCreated($classification->actor_id, $classification->shape));
 
@@ -78,7 +79,9 @@ final class LearnedClassification extends RootModel
         $values = array_map(self::valueOf(...), $actions);
 
         $this->actions = implode(',', $values);
-        $this->assignActor($actor);
+
+        $this->setActor($actor);
+        $this->save();
 
         $this->raise(new ShellClassificationUpdated($this->actor_id, $this->shape));
     }
@@ -150,7 +153,7 @@ final class LearnedClassification extends RootModel
      * @param  string  $shape
      */
     #[Scope]
-    protected function ofShape(Builder $query, string $shape): void
+    protected function forShape(Builder $query, string $shape): void
     {
         $query->where('shape', $shape);
     }

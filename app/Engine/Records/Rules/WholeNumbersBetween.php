@@ -22,9 +22,7 @@ final readonly class WholeNumbersBetween implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         foreach ((array) $value as $each) {
-            $isInRange = is_int($each) && $each >= $this->lowest && $each <= $this->highest;
-
-            if (! $isInRange) {
+            if (! $this->isInRange($each)) {
                 $fail(__('core.engine.records.rules.whole_numbers_between.validate', [
                     'lowest' => $this->lowest,
                     'highest' => $this->highest,
@@ -33,5 +31,13 @@ final readonly class WholeNumbersBetween implements ValidationRule
                 return;
             }
         }
+    }
+
+    /**
+     * Whether the value is a whole number from the lowest to the highest.
+     */
+    private function isInRange(mixed $each): bool
+    {
+        return is_int($each) && $each >= $this->lowest && $each <= $this->highest;
     }
 }

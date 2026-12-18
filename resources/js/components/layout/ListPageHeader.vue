@@ -3,7 +3,7 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import SearchField from "@components/form/SearchField.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
-import PageViews from "@components/list/PageViews.vue";
+import PageViews from "@components/layout/PageViews.vue";
 import type { ListFrameData, ListResultsData, ListSearchData, PageActionData } from "@/generated/types/core";
 
 /**

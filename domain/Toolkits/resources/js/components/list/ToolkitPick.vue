@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import Checkbox from "@components/form/Checkbox.vue";
+import BaseButton from "@components/button/BaseButton.vue";
+import Icon from "@components/icon/Icon.vue";
+import { translate } from "@shared/translate";
 import type { ToolkitPickData } from "@/generated/types/toolkits";
 
 /**
- * One toolkit or tool that can be ticked, with the commands it gives.
+ * A tool or toolkit that can go in the toolkit, with where it comes from; choosing it puts it in.
  */
 
 // ----------[ Setup ]----------
@@ -12,18 +14,24 @@ defineProps<{
     pick: ToolkitPickData;
 }>();
 
-const chosen = defineModel<string[]>({ required: true });
+const emit = defineEmits<{
+    add: [];
+}>();
 </script>
 
 <template>
-    <label
-        class="flex min-h-11 cursor-pointer items-center gap-2.5 border-b border-line px-4 py-1.5 hover:bg-hover has-focus-visible:bg-hover"
+    <BaseButton
+        class="group/pick flex min-h-10 w-full items-center gap-2.5 py-1.5 pr-3 pl-4 text-left hover:bg-hover focus-visible:bg-hover focus-visible:outline-none"
+        :aria-label="translate('toolkits.frontend.editor.add_named', { name: pick.name })"
+        :data-pick="pick.pin"
+        @click="emit('add')"
     >
-        <Checkbox v-model="chosen" :value="pick.pin" :data-pick="pick.pin" />
-        <span class="min-w-0 flex-1">
-            <span class="block truncate text-field text-text">{{ pick.name }}</span>
-            <span class="block truncate font-mono text-badge text-text-3">{{ pick.commands.join(", ") }}</span>
+        <span class="flex min-w-0 flex-1 items-baseline gap-2.5">
+            <span class="font-medium text-text">{{ pick.name }}</span>
+            <span class="truncate font-mono text-small text-text-3">{{ pick.source }}</span>
         </span>
-        <span class="text-small text-text-3">{{ pick.type }}</span>
-    </label>
+        <span class="grid size-6.5 place-items-center rounded-button text-text-3 group-hover/pick:bg-hover group-hover/pick:text-text">
+            <Icon name="plus" :size="14" />
+        </span>
+    </BaseButton>
 </template>

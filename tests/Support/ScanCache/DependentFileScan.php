@@ -20,5 +20,5 @@ interface DependentFileScan extends FileScan
      * @param  string  $path
      * @return list<string>
      */
-    public function dependenciesOf(string $path): array;
+    public function dependenciesOf(): array;
 }

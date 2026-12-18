@@ -102,7 +102,7 @@ final class WeighMemoriesState extends ActorState
 
             $this->weighedIds = array_values($weighed);
 
-            $unweighed = Memory::query()->ofActor($this->actorId)->active()->outsideIds($this->weighedIds);
+            $unweighed = Memory::query()->forActor($this->actorId)->active()->outsideIds($this->weighedIds);
 
             $this->isDone = $unweighed->doesntExist();
         }

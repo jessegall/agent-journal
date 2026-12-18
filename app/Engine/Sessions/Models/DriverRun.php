@@ -178,7 +178,8 @@ final class DriverRun extends RootModel
         $run = new self();
 
         $run->fillFromData($data);
-        $run->assignActor($actor);
+        $run->setActor($actor);
+        $run->save();
 
         $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type, $run->working_folder));
 
@@ -268,7 +269,7 @@ final class DriverRun extends RootModel
      */
     public function newestToolRequests(array $types, int $limit): HasMany
     {
-        return $this->hookCalls()->toolRequestsNewestFirst()->ofToolTypes($types)->limit($limit);
+        return $this->hookCalls()->toolRequestsNewestFirst()->forToolTypes($types)->limit($limit);
     }
 
     /**
@@ -279,7 +280,7 @@ final class DriverRun extends RootModel
      */
     public function unrefusedRequestsOfJournalTool(string $toolName): HasMany
     {
-        return $this->hookCalls()->toolRequestsNewestFirst()->ofJournalTool($toolName)->unrefused();
+        return $this->hookCalls()->toolRequestsNewestFirst()->forJournalTool($toolName)->unrefused();
     }
 
     /**
@@ -367,10 +368,9 @@ final class DriverRun extends RootModel
         $nativeSubagentKey = $sighting->map($this->nativeSubagentKeyOf(...));
         $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($observed, $turnId, $nativeSubagentKey));
         $isTurnEnd = $call->isOf(HookType::StopRequested) && $response->refusal()->isEmpty();
-        $isNewTerminalTurn = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::PromptSubmitted);
 
         $this->current_turn_id = Some::create($turnId)->filterNot(static fn (): bool => $isTurnEnd);
-        $this->is_stop_requested = $this->is_stop_requested && ! $isNewTerminalTurn;
+        $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
         $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
 
         $this->save();
@@ -408,9 +408,7 @@ final class DriverRun extends RootModel
             $this->raise(new HookCallRefused($this->id, $this->actor_id, $this->subject, $reason, $requestId));
         }
 
-        $isTerminalEnd = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
-
-        if ($isTerminalEnd) {
+        if ($this->isTerminalEnd($call)) {
             $this->end();
         }
 
@@ -503,9 +501,7 @@ final class DriverRun extends RootModel
      */
     public function imageForSession(Actor $actor, string $driver): Option
     {
-        $isActorsOpenRun = ! $this->is_ended && $this->actor_id === $actor->getKey() && $this->driver === $driver;
-
-        return $this->program_image->filter(static fn (): bool => $isActorsOpenRun);
+        return $this->program_image->filter(fn (): bool => $this->isActorsOpenRun($actor, $driver));
     }
 
     /**
@@ -665,6 +661,30 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the call is a prompt to a terminal's program, which starts a new turn.
+     */
+    private function isNewTerminalTurn(HookCall $call): bool
+    {
+        return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::PromptSubmitted);
+    }
+
+    /**
+     * Whether the call is a terminal's program ending its session.
+     */
+    private function isTerminalEnd(HookCall $call): bool
+    {
+        return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
+    }
+
+    /**
+     * Whether it is actors open run.
+     */
+    private function isActorsOpenRun(Actor $actor, string $driver): bool
+    {
+        return ! $this->is_ended && $this->actor_id === $actor->getKey() && $this->driver === $driver;
+    }
 
     /**
      * The folder with one slash at its end.
@@ -960,7 +980,7 @@ final class DriverRun extends RootModel
      * @return void
      */
     #[Scope]
-    protected function ofActors(Builder $query, array $actorIds): void
+    protected function forActors(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
     }

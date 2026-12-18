@@ -28,12 +28,25 @@ final readonly class DeleteStorageLockOfIdleActor
      */
     public function handle(DriverRunEnded|ProcessFinished $ended): void
     {
-        $holdsLocks = StorageLock::query()->ofActor($ended->actorId)->exists();
-        $isDoneWriting = $holdsLocks && ! $this->isWorking($ended->actorId);
-
-        if ($isDoneWriting) {
+        if ($this->isDoneWriting($ended->actorId)) {
             $this->commands->dispatch(new DeleteStorageLocksCommand($ended->actorId));
         }
+    }
+
+    /**
+     * Whether the actor holds locks and is no longer working.
+     */
+    private function isDoneWriting(string $actorId): bool
+    {
+        return $this->holdsLocks($actorId) && ! $this->isWorking($actorId);
+    }
+
+    /**
+     * Whether the actor holds a lock on any folder.
+     */
+    private function holdsLocks(string $actorId): bool
+    {
+        return StorageLock::query()->forActor($actorId)->exists();
     }
 
     /**

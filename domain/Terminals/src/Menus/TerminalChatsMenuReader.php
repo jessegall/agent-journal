@@ -40,8 +40,8 @@ final readonly class TerminalChatsMenuReader
     public function chatsMenuOf(Project $project, string $timeZone, Option $program = new None()): TerminalChatsMenu
     {
         $chats = TerminalChat::query()
-            ->ofProject($project->id)
-            ->ofOwner($project->actor_id)
+            ->forProject($project->id)
+            ->forOwner($project->actor_id)
             ->latestUsed(self::SHOWN_CHATS)
             ->get()
             ->values()

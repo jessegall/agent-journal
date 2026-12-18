@@ -205,6 +205,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $project->fillFromData($data);
 
         $project->setActor($actor);
+
         $project->number = NumberAllocator::of(self::class)->next();
 
         $project->save();

@@ -142,7 +142,9 @@ final class Upload extends ChildModel implements PreviewableFile
         $upload = new self();
 
         $upload->inbox_id = $inbox->id;
+
         $upload->setActor($actor);
+
         $upload->name = $file->getClientOriginalName();
         $upload->mime_type = (string) $file->getMimeType();
         $upload->size = (int) $file->getSize();
@@ -186,7 +188,8 @@ final class Upload extends ChildModel implements PreviewableFile
      */
     public function attachTo(Message $message): void
     {
-        $this->assignMessage($message);
+        $this->setMessage($message);
+        $this->save();
         $this->raise(new UploadAttached($this->inbox_id, $this->id, $message->id));
     }
 
@@ -260,10 +263,7 @@ final class Upload extends ChildModel implements PreviewableFile
     #[Override]
     public function readableText(): Option
     {
-        $isSmall = $this->size <= self::READABLE_SIZE_LIMIT;
-        $isReadable = $this->isText() && $isSmall && $this->isStored();
-
-        if (! $isReadable) {
+        if (! $this->isReadableWhole()) {
             return None::create();
         }
 
@@ -278,11 +278,8 @@ final class Upload extends ChildModel implements PreviewableFile
     public function mediaContent(): Option
     {
         $isSmall = $this->size <= self::MEDIA_SIZE_LIMIT;
-        $isMedia = Str::startsWith($this->mime_type, self::MEDIA_MIME_PREFIXES);
 
-        $isGiven = $isSmall && $isMedia && $this->isStored();
-
-        if (! $isGiven) {
+        if (! $this->isGiven($isSmall)) {
             return None::create();
         }
 
@@ -295,9 +292,7 @@ final class Upload extends ChildModel implements PreviewableFile
     #[Override]
     public function textStart(int $bytes): Option
     {
-        $isReadable = $this->isText() && $this->isStored();
-
-        if (! $isReadable) {
+        if (! $this->isReadable()) {
             return None::create();
         }
 
@@ -318,10 +313,7 @@ final class Upload extends ChildModel implements PreviewableFile
      */
     public function show(): StreamedResponse
     {
-        $isImage = FilePreviewType::isImage($this->mime_type);
-        $isShownInline = $isImage || FilePreviewType::isPdf($this->mime_type);
-
-        if (! $isShownInline) {
+        if (! $this->isShownInline()) {
             return $this->download();
         }
 
@@ -392,6 +384,62 @@ final class Upload extends ChildModel implements PreviewableFile
     // ----------[ Internals ]----------
 
     /**
+     * Whether it is small.
+     */
+    private function isSmall(): bool
+    {
+        return $this->size <= self::READABLE_SIZE_LIMIT;
+    }
+
+    /**
+     * Whether it is given.
+     */
+    private function isGiven(bool $isSmall): bool
+    {
+        return $isSmall && $this->isMedia() && $this->isStored();
+    }
+
+    /**
+     * Whether it is media.
+     */
+    private function isMedia(): bool
+    {
+        return Str::startsWith($this->mime_type, self::MEDIA_MIME_PREFIXES);
+    }
+
+    /**
+     * Whether it is readable.
+     */
+    private function isReadable(): bool
+    {
+        return $this->isText() && $this->isStored();
+    }
+
+    /**
+     * Whether it is a stored text file small enough to read whole.
+     */
+    private function isReadableWhole(): bool
+    {
+        return $this->isReadable() && $this->isSmall();
+    }
+
+    /**
+     * Whether it is shown inline.
+     */
+    private function isShownInline(): bool
+    {
+        return $this->isImage() || FilePreviewType::isPdf($this->mime_type);
+    }
+
+    /**
+     * Whether it is image.
+     */
+    private function isImage(): bool
+    {
+        return FilePreviewType::isImage($this->mime_type);
+    }
+
+    /**
      * The first bytes of the stored file as text, or none when it cannot be read.
      *
      * @param  positive-int  $bytes
@@ -425,7 +473,7 @@ final class Upload extends ChildModel implements PreviewableFile
      * @param  list<string>  $messageIds
      */
     #[Scope]
-    protected function ofMessages(Builder $query, array $messageIds): void
+    protected function forMessages(Builder $query, array $messageIds): void
     {
         $query->whereIn($this->qualifyColumn('message_id'), $messageIds);
     }

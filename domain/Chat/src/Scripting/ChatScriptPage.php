@@ -42,7 +42,7 @@ final readonly class ChatScriptPage implements ScriptPage
      * @param  ChatPageInput  $values
      */
     #[Override]
-    public function addressFor(object $values, string $actorId): Option
+    public function addressFor(object $values): Option
     {
         return $this->inboxes->find($values->inboxId)->map(static fn (Inbox $inbox): string => route('chats.show', $inbox->id));
     }

@@ -57,7 +57,7 @@ final class SetupRun extends RootModel
      */
     protected $attributes = [
         'stage' => 1,
-        'status' => SetupRunStatus::InProgress->value,
+        'status' => SetupRunStatus::InProgress,
         'completed_at' => null,
     ];
 
@@ -89,6 +89,7 @@ final class SetupRun extends RootModel
         $run->fillFromData($data);
 
         $run->setActor($actor);
+
         $run->status_changed_at = Carbon::now()->toImmutable();
 
         $run->save();
@@ -181,9 +182,7 @@ final class SetupRun extends RootModel
      */
     private function moveTo(SetupRunStatus $status, int $stage): void
     {
-        $isStatusChanged = $status !== $this->status || ! $this->exists;
-
-        if ($isStatusChanged) {
+        if ($this->isStatusChanged($status)) {
             $this->status_changed_at = Carbon::now()->toImmutable();
         }
 
@@ -193,6 +192,14 @@ final class SetupRun extends RootModel
         $this->save();
 
         $this->raise(new SetupRunUpdated($this->id, $status));
+    }
+
+    /**
+     * Whether it is status changed.
+     */
+    private function isStatusChanged(SetupRunStatus $status): bool
+    {
+        return $status !== $this->status || ! $this->exists;
     }
 
     // ----------[ Scopes ]----------
@@ -205,7 +212,7 @@ final class SetupRun extends RootModel
      * @param  string  $setup
      */
     #[Scope]
-    protected function ofActorAndSetup(Builder $query, string $actorId, string $setup): void
+    protected function forActorAndSetup(Builder $query, string $actorId, string $setup): void
     {
         $query->where('actor_id', $actorId)->where('setup', $setup);
     }
@@ -217,7 +224,7 @@ final class SetupRun extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofActor(Builder $query, string $actorId): void
+    protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }

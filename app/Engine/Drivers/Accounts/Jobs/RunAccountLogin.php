@@ -11,7 +11,6 @@ use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Throwable;
 
 /**
  * Starts a provider login's program, and has it watched until it exits or its time runs out.
@@ -55,7 +54,7 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     /**
      * Fails the login with the reason, so its page shows it instead of waiting.
      */
-    public function failed(Throwable $exception): void
+    public function failed(): void
     {
         $failure = __('core.engine.drivers.accounts.jobs.run_login.failed');
 

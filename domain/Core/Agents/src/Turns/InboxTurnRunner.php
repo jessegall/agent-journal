@@ -49,7 +49,7 @@ final readonly class InboxTurnRunner
     public function settingsOf(string $actorId, string $inboxId): SessionSettings
     {
         $actor = $this->actors->actorOf($actorId);
-        $agent = Agent::query()->ofActorIds([$actorId])->firstOrFail();
+        $agent = Agent::query()->forActorIds([$actorId])->firstOrFail();
 
         return $this->startableSettingsOf($actor, $agent, $inboxId);
     }

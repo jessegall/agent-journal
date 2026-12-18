@@ -16,7 +16,7 @@ final readonly class ProfileDockerAccess implements DockerAccess
     #[Override]
     public function allowsDocker(string $actorId): bool
     {
-        return Profile::query()->ofAgent($actorId)->option()
+        return Profile::query()->forAgent($actorId)->option()
             ->filter(static fn (Profile $profile): bool => $profile->access->allowsDocker())
             ->isDefined();
     }

@@ -63,7 +63,7 @@ final class AddGithubAccountsPage extends AddProjectStepPageLayout
     {
         $actorId = $this->current->actor()->getKey();
 
-        $accounts = IntegrationAccount::query()->ofActor($actorId)->ofProvider(IntegrationManifestData::GITHUB)
+        $accounts = IntegrationAccount::query()->forActor($actorId)->forProvider(IntegrationManifestData::GITHUB)
             ->withStatus(IntegrationAccountStatus::Connected)->get()->all();
 
         $connectHref = route('projects.add.github');

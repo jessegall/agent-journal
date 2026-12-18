@@ -81,15 +81,34 @@ final readonly class ImportPath
             throw InstructionRefused::importRefused($chain, __('core.instructions.import_reason.outside'));
         }
 
-        $isPrivateFile = in_array(basename($this->value), $privateFiles, true);
-        $isPrivate = $isPrivateFile || str_starts_with($this->value, self::JOURNAL_FOLDER.'/');
-
-        if ($isPrivate) {
+        if ($this->isPrivate($privateFiles)) {
             throw InstructionRefused::importRefused($chain, __('core.instructions.import_reason.private'));
         }
 
         if (in_array($this->value, $imported, true)) {
             throw InstructionRefused::importRefused($chain, __('core.instructions.import_reason.cycle'));
         }
+    }
+
+    /**
+     * Whether it is private.
+     *
+     * @param  list<string>  $privateFiles
+     * @return bool
+     */
+    private function isPrivate(array $privateFiles): bool
+    {
+        return $this->isPrivateFile($privateFiles) || str_starts_with($this->value, self::JOURNAL_FOLDER.'/');
+    }
+
+    /**
+     * Whether it is private file.
+     *
+     * @param  list<string>  $privateFiles
+     * @return bool
+     */
+    private function isPrivateFile(array $privateFiles): bool
+    {
+        return in_array(basename($this->value), $privateFiles, true);
     }
 }

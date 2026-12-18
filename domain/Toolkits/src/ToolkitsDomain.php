@@ -43,6 +43,8 @@ use Domain\Toolkits\Http\Pages\NewImagePage;
 use Domain\Toolkits\Http\Pages\ToolkitCataloguePage;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
+use Domain\Toolkits\Http\Pages\ToolShowPage;
+use Domain\Toolkits\Http\Pages\ToolsPage;
 use Domain\Toolkits\Images\ProfileImageSource;
 use Domain\Toolkits\Images\RunningToolkitWork;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
@@ -195,6 +197,8 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
             NewImagePage::class,
             ImageShowPage::class,
             ToolkitCataloguePage::class,
+            ToolsPage::class,
+            ToolShowPage::class,
             ToolkitEntryShowPage::class,
         ];
     }

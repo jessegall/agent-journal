@@ -194,7 +194,7 @@ final class AgentSession extends RootModel
      * @param  list<string>  $actorIds
      */
     #[Scope]
-    protected function ofActorIds(Builder $query, array $actorIds): void
+    protected function forActorIds(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
     }

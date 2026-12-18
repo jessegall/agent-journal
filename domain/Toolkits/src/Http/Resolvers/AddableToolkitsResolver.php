@@ -25,7 +25,7 @@ final readonly class AddableToolkitsResolver implements PageResolver
     #[Override]
     public function resolve(): AddableToolkitsData
     {
-        $toolkits = ToolkitEntry::query()->available()->ofType(EntryType::Toolkit)->orderedByName()->get();
+        $toolkits = ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->orderedByName()->get();
 
         return AddableToolkitsData::from([
             'title' => __('toolkits.chooser.title'),

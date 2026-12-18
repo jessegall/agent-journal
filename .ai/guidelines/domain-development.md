@@ -68,7 +68,9 @@ code. Read it before writing or changing a domain.
   object that says what it is and answers what the model asks of it, never a bare string named like an id.
 - A model sets an id column through its generated relation API, never by hand: `set<Link>($record)` fills the column
   without saving, for a `create` that saves once at its end, and `assign<Link>($record)` fills it and saves, for a change
-  that only links. An `Option` link takes an `Option` of the record. The generator writes them, with `get<Link>` and
+  that only links. An `Option` link takes an `Option` of the record. Inside its own methods a model calls only
+  `set<Link>`, never `assign<Link>`, and saves once itself, so no change saves twice behind its back
+  (`ModelAssignCallValidator`, `php tools/refactor model-set-calls --apply`). The generator writes them, with `get<Link>` and
   `find<Link>`, for every belongsTo but a child's root, and `BelongsToOneActor` gives `setActor` and `assignActor`
   (`LinkSetterValidator`, `php tools/refactor link-setters --apply`).
 - Only a handler of the model's own domain, or the model itself (a parent making its child), calls a model's `create`
@@ -107,7 +109,9 @@ code. Read it before writing or changing a domain.
   `actorId`, `memberId`, `memberIds`, `readerId`, the column `actor_id`. Never `actorKey` or `memberKey`.
 - A condition on a model's rows is a scope the model declares; outside the model a query only chains scopes and ends
   in a read or an aggregate. No `where`, `orderBy`, `join`, `with` or raw clause anywhere else; a relation a read needs
-  is loaded on the records read (`->get()->load('members')`).
+  is loaded on the records read (`->get()->load('members')`). A scope or an API read is named for what it selects by,
+  `forActor`, `forRecord`, never `ofActor` (`ForScopeNameValidator`, `php tools/refactor rename-member --list=<file>
+  --apply`, then `php tools/refactor scope-stubs --apply`).
 - A query that may find no record ends in `->option()` (the engine's `ModelQuery`), never `->first()` wrapped in
   `Option::fromValue` (`FirstWrappedInOptionValidator`, `php tools/refactor query-option-calls --apply`).
 - No scope repeats a builder method: use `find`, `findOrFail`, `findMany`, `whereKey`, `latest` or `oldest`
@@ -127,6 +131,9 @@ code. Read it before writing or changing a domain.
   `isNot`, `isOneOf(...)` and `isNotOneOf(...)`, never `===`, `!==` or `in_array` over its cases. A value that may be
   missing goes to the case: `TaskStatus::Open->is($status)` (`EnumComparisonValidator`,
   `php tools/refactor compare-enums --apply`).
+- A column cast to an enum is given the case, never its value or a literal: `'status' => BuildStatus::Queued` in
+  `$attributes`, `$this->status = TaskStatus::Open` (`EnumColumnValueValidator`,
+  `php tools/refactor enum-column-values --apply`).
 - A column with a constant default declares it in the model's `$attributes`, never in a migration alone, and `create`
   never sets a column to a fixed value such as `0`, `''` or `false` (`ModelCreateDefaultValidator`,
   `php tools/refactor model-attribute-defaults --apply`).

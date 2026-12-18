@@ -92,7 +92,10 @@ final class AgentPublication extends RootModel
     public static function create(Actor $actor): self
     {
         $publication = new self();
-        $publication->assignActor($actor);
+
+        $publication->setActor($actor);
+
+        $publication->save();
 
         return $publication;
     }
@@ -353,7 +356,7 @@ final class AgentPublication extends RootModel
      * @return void
      */
     #[Scope]
-    protected function ofActor(Builder $query, string $actorId): void
+    protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }
@@ -394,7 +397,7 @@ final class AgentPublication extends RootModel
      * @return void
      */
     #[Scope]
-    protected function ofActors(Builder $query, array $actorIds): void
+    protected function forActors(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
     }

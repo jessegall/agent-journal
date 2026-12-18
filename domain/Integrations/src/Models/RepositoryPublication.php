@@ -75,7 +75,7 @@ final class RepositoryPublication extends RootModel
     protected $attributes = [
         'attempt' => 0,
         'note' => '',
-        'status' => RepositoryPublicationStatus::Creating->value,
+        'status' => RepositoryPublicationStatus::Creating,
     ];
 
     /**
@@ -113,9 +113,12 @@ final class RepositoryPublication extends RootModel
         $publication = new self();
 
         $publication->fillFromData($data);
+
         $publication->setActor($actor);
         $publication->setAccount($account);
-        $publication->assignProject($project);
+        $publication->setProject($project);
+
+        $publication->save();
 
         $publication->raise(new RepositoryPublicationCreated($publication->id, $publication->project_id));
 

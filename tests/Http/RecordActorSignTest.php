@@ -84,6 +84,6 @@ final class RecordActorSignTest extends EngineTestCase
      */
     private function lastSignOf(string $actorId): int
     {
-        return ActorPresence::query()->ofActor($actorId)->firstOrFail()->last_sign_at->getTimestamp();
+        return ActorPresence::query()->forActor($actorId)->firstOrFail()->last_sign_at->getTimestamp();
     }
 }

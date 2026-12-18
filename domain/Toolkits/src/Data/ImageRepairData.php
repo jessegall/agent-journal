@@ -32,7 +32,7 @@ final class ImageRepairData extends JournalData
     /**
      * What can be done about the build that ended without the whole image.
      */
-    public static function ofBuild(ToolkitBuild $build): self
+    public static function fromToolkitBuild(ToolkitBuild $build): self
     {
         $values = [
             'version' => $build->version,

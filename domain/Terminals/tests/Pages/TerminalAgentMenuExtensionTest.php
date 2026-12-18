@@ -71,7 +71,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
     {
         $run = $this->startedChat();
 
-        return TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        return TerminalChat::query()->forRun($run->id)->firstOrFail();
     }
 
     /**
@@ -82,7 +82,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
      */
     private function runWithoutItem(TerminalChat $chat): array
     {
-        $agent = Agent::query()->ofActorIds([$chat->agent_actor_id])->firstOrFail();
+        $agent = Agent::query()->forActorIds([$chat->agent_actor_id])->firstOrFail();
         $request = MenuRequest::of(RecordMenu::KEY, "agent:{$agent->id}", $this->current()->actor());
         $menu = $this->app->make(ContextMenuRegistry::class)->open($request)->get();
         $items = array_merge(...array_column($menu->toArray()['groups'], 'items'));

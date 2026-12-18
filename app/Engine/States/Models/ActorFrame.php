@@ -104,6 +104,7 @@ final class ActorFrame extends RootModel
         $frame = new self();
 
         $frame->setActor($actor);
+
         $frame->depth = $depth;
         $frame->type = $type;
         $frame->data = $data;
@@ -159,7 +160,7 @@ final class ActorFrame extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofActor(Builder $query, string $actorId): void
+    protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }
@@ -171,7 +172,7 @@ final class ActorFrame extends RootModel
      * @param  list<string>  $types
      */
     #[Scope]
-    protected function ofTypes(Builder $query, array $types): void
+    protected function forTypes(Builder $query, array $types): void
     {
         $query->whereIn('type', $types);
     }

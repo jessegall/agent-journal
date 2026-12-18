@@ -17,6 +17,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
+use Tests\Architecture\Support\ScopeMethodReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -162,7 +163,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
             ];
 
             foreach ($trait->getMethods() as $method) {
-                if (self::isScopeMethod($method)) {
+                if (ScopeMethodReader::isMarkedScope($method)) {
                     $facts[] = [
                         'traitScope',
                         $name,
@@ -192,7 +193,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
             ];
 
             foreach ($class->getMethods() as $method) {
-                if (self::isScopeMethod($method)) {
+                if (ScopeMethodReader::isMarkedScope($method)) {
                     $facts[] = [
                         'scope',
                         $model,
@@ -427,22 +428,6 @@ final readonly class OutsideQueryValidator extends CodeValidator
     private static function isDomainTest(string $file): bool
     {
         return self::regexMatch('#(^|/)domain/(?:Core/)?[^/]+/tests/#', $file) === 1;
-    }
-
-    /**
-     * Whether a method is a query scope: marked #[Scope].
-     */
-    private static function isScopeMethod(ClassMethod $method): bool
-    {
-        foreach ($method->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                if ($attribute->name->getLast() === 'Scope') {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /**

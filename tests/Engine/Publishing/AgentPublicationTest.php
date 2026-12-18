@@ -22,7 +22,7 @@ final class AgentPublicationTest extends EngineTestCase
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')));
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('bbbb')));
 
-        $publication = AgentPublication::query()->ofActor($actorId)->firstOrFail();
+        $publication = AgentPublication::query()->forActor($actorId)->firstOrFail();
 
         DB::enableQueryLog();
 

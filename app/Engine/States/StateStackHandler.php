@@ -254,10 +254,8 @@ abstract readonly class StateStackHandler extends CommandHandler
 
         foreach ($this->knownFrames->framesOf($actor) as $frame) {
             $twin = $this->stateOf($frame);
-            $isSameParent = $frame->parent_id->getOrElse('') === $parentId->getOrElse('');
-            $isActiveTwin = $isSameParent && $this->keyOf($twin) === $key && ! $twin->isFinished();
 
-            if ($isActiveTwin) {
+            if ($this->isActiveTwin($frame, $twin, $key, $parentId)) {
                 $twin->combine($state);
 
                 $frame->saveData($this->builder->valuesOf($twin));
@@ -267,6 +265,32 @@ abstract readonly class StateStackHandler extends CommandHandler
         }
 
         return false;
+    }
+
+    /**
+     * Whether the frame's state is an unfinished child of the same key under the same parent.
+     *
+     * @param  ActorFrame  $frame
+     * @param  ActorState  $twin
+     * @param  list<string>  $key
+     * @param  Option<string>  $parentId
+     * @return bool
+     */
+    private function isActiveTwin(ActorFrame $frame, ActorState $twin, array $key, Option $parentId): bool
+    {
+        return $this->isSameParent($frame, $parentId) && $this->keyOf($twin) === $key && ! $twin->isFinished();
+    }
+
+    /**
+     * Whether the frame stands under the given parent, or under none when none is given.
+     *
+     * @param  ActorFrame  $frame
+     * @param  Option<string>  $parentId
+     * @return bool
+     */
+    private function isSameParent(ActorFrame $frame, Option $parentId): bool
+    {
+        return $frame->parent_id->getOrElse('') === $parentId->getOrElse('');
     }
 
     /**

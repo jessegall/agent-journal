@@ -9,7 +9,6 @@ use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use Override;
 
@@ -61,7 +60,7 @@ final class EventRecorder implements DriverListener
     }
 
     #[Override]
-    public function hook(HookCall $call): HookResponse
+    public function hook(): HookResponse
     {
         return HookResponse::neutral();
     }

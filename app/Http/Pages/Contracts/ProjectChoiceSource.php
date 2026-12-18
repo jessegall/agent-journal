@@ -40,7 +40,7 @@ interface ProjectChoiceSource
     /**
      * Whether the actor can choose the project, checked for the one project alone.
      */
-    public function offers(Actor $actor, string $projectId): bool;
+    public function offers(string $projectId): bool;
 
     /**
      * The project the agent of the actor works in now; none while it works in none.

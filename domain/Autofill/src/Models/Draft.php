@@ -110,6 +110,7 @@ final class Draft extends RootModel
 
         $draft->setActor($actor);
         $draft->setInbox($chat);
+
         $draft->status = $chat->isDefined() ? DialogDraftStatus::Waiting : DialogDraftStatus::Refused;
         $draft->refusal = self::refusalWithout($chat);
 

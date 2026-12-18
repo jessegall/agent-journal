@@ -105,7 +105,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
      */
     private function owedCountOf(Actor $agent): int
     {
-        return ActorFrame::query()->ofActor($agent->getKey())->ofTypes(['agents.reply_to_message'])->count();
+        return ActorFrame::query()->forActor($agent->getKey())->forTypes(['agents.reply_to_message'])->count();
     }
 
     /**

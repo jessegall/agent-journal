@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import images from './images'
+import toolsD59410 from './tools'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/toolkits'
@@ -82,6 +83,46 @@ catalogue.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/tools'
+*/
+export const tools = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: tools.url(options),
+    method: 'get',
+})
+
+tools.definition = {
+    methods: ["get","head"],
+    url: '/toolkits/tools',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/tools'
+*/
+tools.url = (options?: RouteQueryOptions) => {
+    return tools.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/tools'
+*/
+tools.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: tools.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/tools'
+*/
+tools.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: tools.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/toolkits/{entry}'
 */
 export const show = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -142,6 +183,7 @@ const toolkits = {
     index: Object.assign(index, index),
     images: Object.assign(images, images),
     catalogue: Object.assign(catalogue, catalogue),
+    tools: Object.assign(tools, toolsD59410),
     show: Object.assign(show, show),
 }
 

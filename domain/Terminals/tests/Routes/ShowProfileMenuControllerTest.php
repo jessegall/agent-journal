@@ -57,7 +57,7 @@ final class ShowProfileMenuControllerTest extends EngineTestCase
 
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
 
-        $this->assertTrue(Profile::query()->ofAgent($run->actor_id)->whereKey($profile->id)->exists());
+        $this->assertTrue(Profile::query()->forAgent($run->actor_id)->whereKey($profile->id)->exists());
     }
 
     public function test_a_chat_started_with_a_profile_that_is_gone_starts_without_one(): void
@@ -68,7 +68,7 @@ final class ShowProfileMenuControllerTest extends EngineTestCase
 
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
 
-        $this->assertFalse(Profile::query()->ofAgent($run->actor_id)->exists());
+        $this->assertFalse(Profile::query()->forAgent($run->actor_id)->exists());
     }
 
     public function test_a_key_no_folder_holds_is_refused(): void

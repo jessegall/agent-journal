@@ -68,7 +68,7 @@ final class TerminalChatStateTest extends EngineTestCase
     public function test_notices_and_claudes_own_feedback_are_not_written(): void
     {
         $run = $this->startedClaudeChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '[journal] A message is waiting.']);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TASK_NOTIFICATION]);
@@ -95,7 +95,7 @@ final class TerminalChatStateTest extends EngineTestCase
         Event::fake([TurnReplyWritten::class]);
 
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TYPED]);
 
@@ -109,7 +109,7 @@ final class TerminalChatStateTest extends EngineTestCase
     {
         $run = $this->startedChat();
 
-        return TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        return TerminalChat::query()->forRun($run->id)->firstOrFail();
     }
 
     /**

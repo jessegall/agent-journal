@@ -138,7 +138,7 @@ final class CreateChatTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
 
-        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->get()->id);
+        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
     }
 
     public function test_a_profile_the_journal_uses_itself_is_refused_and_creates_nothing(): void
@@ -206,7 +206,7 @@ final class CreateChatTest extends EngineTestCase
         $read = $this->app->make(MessageTextWriter::class)->textOf($message, $this->actor());
 
         $agentActorIds = $this->domain(AgentsApi::class)->actorIds();
-        $profileIds = array_unique(array_map(fn (string $actorId): string => $this->domain(ProfilesApi::class)->ofAgent($actorId)->get()->id, $agentActorIds));
+        $profileIds = array_unique(array_map(fn (string $actorId): string => $this->domain(ProfilesApi::class)->forAgent($actorId)->get()->id, $agentActorIds));
 
         $this->assertCount(2, $agentActorIds);
         $this->assertCount(1, $profileIds);

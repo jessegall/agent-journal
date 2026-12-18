@@ -93,7 +93,9 @@ final class StorageLock extends RootModel
 
         $lock->project_id = $storage->project_id;
         $lock->storage_id = $storage->id;
+
         $lock->setActor($actor);
+
         $lock->location = $storage->location;
         $lock->identity = $storage->identity;
 
@@ -198,7 +200,7 @@ final class StorageLock extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofActor(Builder $query, string $actorId): void
+    protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }
@@ -222,7 +224,7 @@ final class StorageLock extends RootModel
      * @param  string  $projectId
      */
     #[Scope]
-    protected function ofProject(Builder $query, string $projectId): void
+    protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
     }

@@ -104,8 +104,11 @@ final class ProjectLeftover extends RootModel
         $deleted = new self();
 
         $deleted->fillFromData($project->leftovers($contents));
+
         $deleted->setProject($project);
-        $deleted->assignActor($actor);
+        $deleted->setActor($actor);
+
+        $deleted->save();
 
         $deleted->raise(new ProjectLeftoverCreated($deleted->id, $project->id));
 

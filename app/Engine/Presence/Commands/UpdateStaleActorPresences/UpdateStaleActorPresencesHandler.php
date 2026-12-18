@@ -30,13 +30,34 @@ final readonly class UpdateStaleActorPresencesHandler extends CommandHandler
         $containerActorIds = self::containerActorIdsAmong($staleActorIds);
 
         foreach ($stale as $presence) {
-            $isInContainer = in_array($presence->actor_id, $containerActorIds, true);
-            $isWorking = $isInContainer && $this->isRunningCommand($presence->actor_id);
-
-            if (! $isWorking) {
+            if (! $this->isWorking($presence->actor_id, $containerActorIds)) {
                 $presence->markOffline();
             }
         }
+    }
+
+    /**
+     * Whether the actor works in its container and still runs a command there.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $containerActorIds
+     * @return bool
+     */
+    private function isWorking(string $actorId, array $containerActorIds): bool
+    {
+        return $this->isInContainer($actorId, $containerActorIds) && $this->isRunningCommand($actorId);
+    }
+
+    /**
+     * Whether the actor is among those whose newest run works in the agent's container.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $containerActorIds
+     * @return bool
+     */
+    private function isInContainer(string $actorId, array $containerActorIds): bool
+    {
+        return in_array($actorId, $containerActorIds, true);
     }
 
     /**
@@ -48,7 +69,7 @@ final readonly class UpdateStaleActorPresencesHandler extends CommandHandler
      */
     private static function containerActorIdsAmong(array $actorIds): array
     {
-        $runs = DriverRun::query()->ofActors($actorIds)->newestFirst()->get()->unique('actor_id');
+        $runs = DriverRun::query()->forActors($actorIds)->newestFirst()->get()->unique('actor_id');
         $inContainer = $runs->filter(static fn (DriverRun $run): bool => $run->driver::worksInAgentContainer());
 
         return array_values(array_unique($inContainer->pluck('actor_id')->all()));

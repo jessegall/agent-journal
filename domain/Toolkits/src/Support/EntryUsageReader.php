@@ -8,16 +8,19 @@ use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ToolkitEntryListItemData;
 use Domain\Toolkits\Dto\EntryTree;
+use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
 
 /**
- * Says of toolkits and tools which commands they give and in how many images they are.
+ * Says of toolkits and tools which commands they give, in how many images a toolkit is and in how many toolkits a tool
+ * is.
  */
 final readonly class EntryUsageReader
 {
     /**
-     * The entries as the items of the list, in their order.
+     * The toolkits as the items of the list, in their order.
      *
      * @param  list<ToolkitEntry>  $entries
      * @return list<ToolkitEntryListItemData>
@@ -38,18 +41,44 @@ final readonly class EntryUsageReader
     }
 
     /**
-     * One entry as an item; a toolkit that changes something on an image carries its block to put on one.
+     * The tools as the items of the Tools tab, in their order: each with the install step it comes from and in how many
+     * toolkits it is.
+     *
+     * @param  list<ToolkitEntry>  $tools
+     * @return list<ToolkitEntryListItemData>
+     */
+    public function toolItemsOf(array $tools): array
+    {
+        $toolkits = ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->get()->values()->all();
+        $tree = new CatalogueEntrySource()->treeOf([...$tools, ...$toolkits]);
+        $counts = self::toolkitCountsOf($tools, $toolkits, $tree);
+        $items = [];
+
+        foreach ($tools as $tool) {
+            $items[] = self::toolItemOf($tool, $tree, $counts[$tool->key]);
+        }
+
+        return $items;
+    }
+
+    /**
+     * One toolkit as an item; a toolkit that changes something on an image carries its block to put on one.
      */
     private static function itemOf(ToolkitEntry $entry, EntryTree $tree, int $count): ToolkitEntryListItemData
     {
         $frozen = $entry->frozen();
         $isInBase = $tree->isInBase($frozen);
-        $commands = implode(', ', $tree->commandsUnder($frozen));
-        $address = route('toolkits.show', $entry->id);
+        $commands = $tree->commandsUnder($frozen);
+        $address = ToolkitListFilter::addressOf($entry);
+        $isCustom = $entry->origin->is(EntryOrigin::Local);
+        $line = self::lineOf($commands, $isCustom, $isInBase);
+        $summary = self::summaryOf(count($commands), $isCustom);
 
         $item = ToolkitEntryListItemData::of($entry->id, $entry->name, $entry->type->icon(), $address)
-            ->withLine($commands)
-            ->withUsage(self::usageOf($isInBase, $count));
+            ->withLine($line)
+            ->withUsage(trans_choice('toolkits.usage.images', $count))
+            ->withCommands($commands)
+            ->withSummary($summary);
 
         if ($isInBase || $entry->type->isNot(EntryType::Toolkit)) {
             return $item;
@@ -59,14 +88,80 @@ final readonly class EntryUsageReader
     }
 
     /**
-     * The words for an entry the agent image already holds, or one in that many images.
+     * One tool as an item: the install step it comes from with its commands, and in how many toolkits it is.
      */
-    private static function usageOf(bool $isInBase, int $count): string
+    private static function toolItemOf(ToolkitEntry $tool, EntryTree $tree, int $count): ToolkitEntryListItemData
     {
-        if ($isInBase) {
-            return __('toolkits.usage.base');
+        $frozen = $tool->frozen();
+        $commands = $frozen->availablePrograms();
+        $address = ToolkitListFilter::addressOf($tool);
+        $stepName = $tree->stepNameOf($frozen);
+        $joined = implode(', ', $commands);
+
+        return ToolkitEntryListItemData::of($tool->id, $tool->name, $tool->type->icon(), $address)
+            ->withLine(__('toolkits.list.tool_line', ['step' => $stepName, 'commands' => $joined]))
+            ->withUsage(trans_choice('toolkits.usage.toolkits', $count))
+            ->withCommands($commands);
+    }
+
+    /**
+     * How many of the toolkits hold each tool, itself or through a toolkit in them, by the tool's key.
+     *
+     * @param  list<ToolkitEntry>  $tools
+     * @param  list<ToolkitEntry>  $toolkits
+     * @param  EntryTree  $tree
+     * @return array<string, int>
+     */
+    private static function toolkitCountsOf(array $tools, array $toolkits, EntryTree $tree): array
+    {
+        $keys = array_map(static fn (ToolkitEntry $tool): string => $tool->key, $tools);
+        $counts = array_fill_keys($keys, 0);
+
+        foreach ($toolkits as $toolkit) {
+            foreach ($tree->toolsUnder($toolkit->frozen()) as $held) {
+                $key = $held->reference->key;
+
+                if (array_key_exists($key, $counts)) {
+                    $counts[$key]++;
+                }
+            }
         }
 
-        return trans_choice('toolkits.usage.images', $count);
+        return $counts;
+    }
+
+    /**
+     * The line of a toolkit's row: its commands, after Custom for one made here or the base image for one it already has.
+     *
+     * @param  list<string>  $commands
+     * @param  bool  $isCustom
+     * @param  bool  $isInBase
+     * @return string
+     */
+    private static function lineOf(array $commands, bool $isCustom, bool $isInBase): string
+    {
+        $joined = implode(', ', $commands);
+
+        if ($isCustom) {
+            return __('toolkits.list.custom_line', ['commands' => $joined]);
+        }
+
+        if ($isInBase) {
+            return __('toolkits.list.base_line', ['commands' => $joined]);
+        }
+
+        return $joined;
+    }
+
+    /**
+     * What a toolkit is in a few words: how many commands it gives, after Custom for one made here.
+     */
+    private static function summaryOf(int $count, bool $isCustom): string
+    {
+        if ($isCustom) {
+            return trans_choice('toolkits.list.custom_summary', $count);
+        }
+
+        return trans_choice('toolkits.list.summary', $count);
     }
 }

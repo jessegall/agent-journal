@@ -69,7 +69,7 @@ final readonly class RecloneMenuExtension implements MenuExtension
      */
     private static function failedImportOf(RecordReference $project): Option
     {
-        $newest = RepositoryImport::query()->ofProject($project->id)->newestNumberFirst()->option();
+        $newest = RepositoryImport::query()->forProject($project->id)->newestNumberFirst()->option();
 
         return $newest->filter(self::hasFailed(...));
     }

@@ -74,7 +74,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         Event::fake([TurnReplyWritten::class]);
 
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
@@ -85,9 +85,9 @@ final class ClosingWordsStateTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        ActorFrame::query()->ofActor($chat->agent_actor_id)->ofTypes(['terminals.closing_words'])->delete();
+        ActorFrame::query()->forActor($chat->agent_actor_id)->forTypes(['terminals.closing_words'])->delete();
 
-        ActorFrame::query()->ofActor($chat->agent_actor_id)->ofTypes(['terminals.root'])->update(['data' => json_encode([
+        ActorFrame::query()->forActor($chat->agent_actor_id)->forTypes(['terminals.root'])->update(['data' => json_encode([
             'lastWrittenWords' => self::SAMPLE_CLOSING_WORDS,
         ])]);
 
@@ -107,7 +107,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     {
         $run = $this->startedChat();
 
-        return TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        return TerminalChat::query()->forRun($run->id)->firstOrFail();
     }
 
     /**

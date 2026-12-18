@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Enums\Icon;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
@@ -55,7 +56,17 @@ final class ToolkitsIndexPageTest extends EngineTestCase
             ->where('results.items.0.href', route('toolkits.images.show', $profile->id))
             ->where('landing.sections.0.lines', fn ($lines): bool => collect($lines)->pluck('text')->contains('Reviewer'))
             ->where('frame.views.0.isCurrent', true)
-            ->where('frame.views.1.href', route('toolkits.catalogue')));
+            ->where('frame.views.0.count', 1)
+            ->where('frame.views.0.icon', Icon::Layers->value)
+            ->where('frame.views.1.href', route('toolkits.catalogue'))
+            ->where('frame.views.2.href', route('toolkits.tools'))
+            ->where('frame.actions.primary.label', __('toolkits.images.new_image'))
+            ->where('landing.line', __('toolkits.images.tab_line'))
+            ->where('landing.ways', fn ($ways): bool => collect($ways)->pluck('title')->all() === [
+                __('toolkits.images.new_image'),
+                __('toolkits.actions.create'),
+                __('toolkits.actions.new_tool'),
+            ]));
     }
 
     public function test_a_search_finds_an_image_by_its_profile_or_a_toolkit(): void

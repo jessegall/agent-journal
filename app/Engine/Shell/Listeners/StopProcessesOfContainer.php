@@ -22,7 +22,7 @@ final readonly class StopProcessesOfContainer
      */
     public function handle(AgentContainerStopped $stopped): void
     {
-        $running = Process::query()->runningInBackground()->ofActor($stopped->actorId)->get();
+        $running = Process::query()->runningInBackground()->forActor($stopped->actorId)->get();
         $inContainer = $running->filter(self::endsWithContainer(...));
 
         foreach ($inContainer as $process) {

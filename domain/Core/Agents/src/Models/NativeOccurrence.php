@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * One run of a native child in a run of its host: where it stands, and the order of the report that said so.
+ * One run of a native child in a run of its host: where it stands, and the order of the report that sent it.
  *
  * @property string $id
  * @property string $child_actor_id
@@ -73,7 +73,9 @@ final class NativeOccurrence extends RootModel
 
         $entry->child_actor_id = $child->actor_id;
         $entry->host_actor_id = $host->actor_id;
-        $entry->assignDriverRun($run);
+
+        $entry->setDriverRun($run);
+        $entry->save();
 
         $entry->raise(self::changeOf($child, $entry));
 
@@ -125,7 +127,8 @@ final class NativeOccurrence extends RootModel
         }
 
         $this->fillFromData($change);
-        $this->assignDriverRun($run);
+        $this->setDriverRun($run);
+        $this->save();
 
         $this->raise(self::changeOf($child, $this));
     }
@@ -162,9 +165,8 @@ final class NativeOccurrence extends RootModel
     private function isAccepted(DriverRun $run, OccurrenceChange $change): bool
     {
         $isSameRun = $this->driver_run_id === $run->id;
-        $isNewer = ! $isSameRun || $change->sequence > $this->sequence;
 
-        if (! $isNewer) {
+        if (! $this->isNewer($change, $isSameRun)) {
             return false;
         }
 
@@ -173,6 +175,14 @@ final class NativeOccurrence extends RootModel
         }
 
         return $this->status->isNot(NativeStatus::Running) && $this->session_digest === $change->sessionDigest;
+    }
+
+    /**
+     * Whether it is newer.
+     */
+    private function isNewer(OccurrenceChange $change, bool $isSameRun): bool
+    {
+        return ! $isSameRun || $change->sequence > $this->sequence;
     }
 
     /**
@@ -201,7 +211,7 @@ final class NativeOccurrence extends RootModel
      * @param  string  $occurrence
      */
     #[Scope]
-    protected function ofChild(Builder $query, Agent $child, string $occurrence): void
+    protected function forChild(Builder $query, Agent $child, string $occurrence): void
     {
         $query->where('child_actor_id', $child->actor_id)->where('occurrence', $occurrence);
     }

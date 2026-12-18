@@ -112,13 +112,20 @@ final readonly class SealedFileStorage implements SecretStorage
 
         $written = $this->files->put($path, $bytes);
         $isWhole = $written === strlen($bytes);
-        $isPrivate = $isWhole && $this->files->chmod($path, self::FILE_MODE);
 
-        if (! $isPrivate || $this->files->chmod($path) !== self::FILE_MODE_TEXT) {
+        if (! $this->isPrivate($isWhole, $path) || $this->files->chmod($path) !== self::FILE_MODE_TEXT) {
             $this->files->delete($path);
 
             throw SecretServiceUnreachable::failedWith('seal', 500);
         }
+    }
+
+    /**
+     * Whether it is private.
+     */
+    private function isPrivate(bool $isWhole, string $path): bool
+    {
+        return $isWhole && $this->files->chmod($path, self::FILE_MODE);
     }
 
     /**
@@ -145,11 +152,18 @@ final readonly class SealedFileStorage implements SecretStorage
     public function erase(string $reference): void
     {
         $path = $this->pathOf($reference);
-        $isLeft = $this->files->exists($path) && ! $this->files->delete($path);
 
-        if ($isLeft) {
+        if ($this->isLeft($path)) {
             throw SecretServiceUnreachable::failedWith('erase', 500);
         }
+    }
+
+    /**
+     * Whether it is left.
+     */
+    private function isLeft(string $path): bool
+    {
+        return $this->files->exists($path) && ! $this->files->delete($path);
     }
 
     /**

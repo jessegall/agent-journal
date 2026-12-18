@@ -91,7 +91,7 @@ final class MarkToolUseTest extends EngineTestCase
     {
         $hookId = $this->requestIn('mcp__journal__tasks_create', HookDecision::Neutral);
 
-        $mark = ChatMark::query()->ofToolCall($hookId)->firstOrFail();
+        $mark = ChatMark::query()->forToolCall($hookId)->firstOrFail();
 
         $this->assertSame([
             ChatMarkType::Using,
@@ -127,7 +127,7 @@ final class MarkToolUseTest extends EngineTestCase
     {
         $hookId = $this->requestIn('mcp__journal__tasks_create', HookDecision::Deny);
 
-        $mark = ChatMark::query()->ofToolCall($hookId)->firstOrFail();
+        $mark = ChatMark::query()->forToolCall($hookId)->firstOrFail();
 
         $this->assertSame(ChatMarkType::Refused, $mark->type);
         $this->assertSame(__('chat.mark_summary.request_refused'), $mark->details->toArray()[0]['value']);
@@ -153,7 +153,7 @@ final class MarkToolUseTest extends EngineTestCase
             'tool_response' => self::SEARCH_RESULT,
         ], self::FINISH_ID);
 
-        $details = ChatMark::query()->ofToolCall(self::REQUEST_ID)->firstOrFail()->details->toArray();
+        $details = ChatMark::query()->forToolCall(self::REQUEST_ID)->firstOrFail()->details->toArray();
 
         $this->assertStringStartsWith('2', $details[0]['value']);
     }
@@ -170,7 +170,7 @@ final class MarkToolUseTest extends EngineTestCase
             'tool_response' => self::SEARCH_RESULT,
         ], self::FINISH_ID);
 
-        $details = ChatMark::query()->ofToolCall(self::REQUEST_ID)->firstOrFail()->details->toArray();
+        $details = ChatMark::query()->forToolCall(self::REQUEST_ID)->firstOrFail()->details->toArray();
 
         $this->assertNotContains(__('chat.listeners.mark_tool_use.result_label'), array_column($details, 'label'));
     }

@@ -22,10 +22,9 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Chat\ChatApi;
 use Domain\Chat\Data\CreateChatData;
-use Domain\Core\Actors\Models;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
@@ -36,12 +35,8 @@ use Generator;
 #[Handles(StartTerminalSessionCommand::class)]
 final readonly class StartTerminalSessionHandler extends CommandHandler
 {
-    /**
-     * The run type.
-     */
-    private const string RUN_TYPE = 'driver_run';
-
     public function __construct(
+        private ActorsApi $actors,
         private AgentsApi $agents,
         private ChatApi $chats,
         private InboxesApi $inboxes,
@@ -100,7 +95,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
         $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
 
-        $project = RecordReference::to(Project::class, $command->projectId);
+        $subject = RecordReference::to(Project::class, $command->projectId);
 
         $chatData = CreateChatData::from([
             'label' => $command->data->name,
@@ -109,10 +104,10 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             'driver' => $command->data->driver,
         ]);
 
-        $inboxId = $this->chats->createChat($accountId, $chatData, None::create(), None::create(), new Some($project));
+        $inboxId = $this->chats->createChat($accountId, $chatData, None::create(), None::create(), new Some($subject));
         $agentActorId = $this->agentOf($inboxId);
 
-        $run = $this->commands->dispatch(new CreateDriverRunCommand(
+        $createdRun = $this->commands->dispatch(new CreateDriverRunCommand(
             $agentActorId,
             $inboxId,
             $command->tokenHash,
@@ -121,16 +116,17 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             workingFolder: $workingFolder,
         ));
 
-        $agent = RecordReference::to(Models\Actor::class, $agentActorId);
-        $inboxReference = RecordReference::to(Inbox::class, $inboxId);
-        $runReference = new RecordReference(self::RUN_TYPE, $run->id);
+        $project = $this->projects->findOrFail($command->projectId);
+        $agent = $this->actors->findOrFail($agentActorId);
+        $inbox = $this->inboxes->findOrFail($inboxId);
+        $run = DriverRun::query()->whereKey($createdRun->id)->firstOrFail();
 
-        TerminalChat::create($actor, $project, $agent, $inboxReference, $runReference, $command->chat);
+        TerminalChat::create($actor, $project, $agent, $inbox, $run, $command->chat);
 
         yield new AddAgentToChosenProfile($agentActorId, $command->chat->tabChoices);
         yield new PublishAgentFilesCommand([$agentActorId]);
 
-        return $run;
+        return $createdRun;
     }
 
     /**

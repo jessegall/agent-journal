@@ -97,7 +97,7 @@ final class SkillsRootStateTest extends EngineTestCase
     {
         $agent = $this->agent();
 
-        ActorFrame::query()->ofActor($agent->getKey())->ofTypes(['skills.root'])->update(['data' => json_encode([
+        ActorFrame::query()->forActor($agent->getKey())->forTypes(['skills.root'])->update(['data' => json_encode([
             'requiredSkillIds' => [
                 '01JSKILLAAAAAAAAAAAAAAAAAA',
             ],

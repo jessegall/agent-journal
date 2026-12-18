@@ -101,7 +101,7 @@ final class ProgramImage extends RootModel
      */
     public function useOfKey(string $useKey): HasMany
     {
-        return $this->uses()->ofKey($useKey);
+        return $this->uses()->forKey($useKey);
     }
 
     // ----------[ Mutations ]----------

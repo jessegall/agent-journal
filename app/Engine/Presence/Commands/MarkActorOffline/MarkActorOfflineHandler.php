@@ -20,7 +20,7 @@ final readonly class MarkActorOfflineHandler extends CommandHandler
      */
     public function handle(MarkActorOfflineCommand $command): Option
     {
-        $presence = ActorPresence::query()->ofActor($command->actorId)->option();
+        $presence = ActorPresence::query()->forActor($command->actorId)->option();
 
         foreach ($presence as $found) {
             $found->markOffline();

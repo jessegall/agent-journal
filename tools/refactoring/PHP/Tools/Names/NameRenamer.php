@@ -269,10 +269,23 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
                 : self::holdsPhrase($words, explode(' ', $word)));
         }
 
-        $isType = $this->types === [] || in_array($declared->declarationType, $this->types, true);
-        $isInNamespace = $this->namespace === '' || str_starts_with($declared->owner, $this->namespace.'\\');
+        return $holdsWord && $this->isType($declared) && $this->isInNamespace($declared);
+    }
 
-        return $holdsWord && $isType && $isInNamespace;
+    /**
+     * Whether it is in namespace.
+     */
+    private function isInNamespace(DeclaredName $declared): bool
+    {
+        return $this->namespace === '' || str_starts_with($declared->owner, $this->namespace.'\\');
+    }
+
+    /**
+     * Whether it is type.
+     */
+    private function isType(DeclaredName $declared): bool
+    {
+        return $this->types === [] || in_array($declared->declarationType, $this->types, true);
     }
 
     /**

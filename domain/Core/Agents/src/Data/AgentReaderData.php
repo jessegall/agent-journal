@@ -62,19 +62,19 @@ final class AgentReaderData extends RecordReaderData
             $reader = $reader->withSection(__('agents.reader.family'), $family);
         }
 
-        $deliveries = TurnDelivery::query()->ofActorId($agent->actor_id)->unsettled()->get();
+        $deliveries = TurnDelivery::query()->forActorId($agent->actor_id)->unsettled()->get();
 
         if ($deliveries->isNotEmpty()) {
             $reader = $reader->withSection(__('agents.reader.waiting'), $deliveries->map(self::deliveryLineOf(...))->values()->all());
         }
 
-        $sessions = AgentSession::query()->ofActorId($agent->actor_id)->lastUsedFirst()->get();
+        $sessions = AgentSession::query()->forActorId($agent->actor_id)->lastUsedFirst()->get();
 
         if ($sessions->isNotEmpty()) {
             $reader = $reader->withSection(__('agents.reader.sessions'), $sessions->map(self::sessionLineOf(...))->values()->all());
         }
 
-        foreach (ScratchVolume::query()->ofActorId($agent->actor_id)->option() as $scratch) {
+        foreach (ScratchVolume::query()->forActorId($agent->actor_id)->option() as $scratch) {
             return $reader->withSection(__('agents.reader.files'), [self::scratchFolderLineOf($scratch)]);
         }
 

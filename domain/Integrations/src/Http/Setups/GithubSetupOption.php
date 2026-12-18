@@ -115,7 +115,7 @@ final readonly class GithubSetupOption extends RoutedSetupOption
      */
     private static function ownsConnectedAccount(Actor $actor): bool
     {
-        return IntegrationAccount::query()->ofActor($actor->getKey())->ofProvider(IntegrationManifestData::GITHUB)
+        return IntegrationAccount::query()->forActor($actor->getKey())->forProvider(IntegrationManifestData::GITHUB)
             ->withStatus(IntegrationAccountStatus::Connected)->exists();
     }
 }

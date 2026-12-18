@@ -58,7 +58,7 @@ final class FolderDocker extends ChildModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'state' => 'off',
+        'state' => ProjectDockerStatus::Off,
         'grant_version' => 0,
         'writer_id' => null,
         'actor_id' => null,

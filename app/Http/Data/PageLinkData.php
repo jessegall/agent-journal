@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Enums\Icon;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A link a page offers, such as one of its views or filters: its label, where it goes, whether it is the one shown and,
- * for a filter of a list that counts them, how many records it holds.
+ * A link a page offers, such as one of its views or filters: its label, where it goes, whether it is the one shown,
+ * how many records it holds for a list that counts them, and the icon a view shows with.
  */
 #[TypeScript]
 final class PageLinkData extends JournalData
@@ -20,6 +21,7 @@ final class PageLinkData extends JournalData
         public readonly string $href,
         public readonly bool $isCurrent,
         public readonly int|Optional $count = new Optional(),
+        public readonly Icon|Optional $icon = new Optional(),
     ) {}
 
     /**
@@ -36,6 +38,14 @@ final class PageLinkData extends JournalData
     public function withCount(int $count): self
     {
         return clone ($this, ['count' => $count]);
+    }
+
+    /**
+     * The link with the icon it shows with.
+     */
+    public function withIcon(Icon $icon): self
+    {
+        return clone ($this, ['icon' => $icon]);
     }
 
     /**

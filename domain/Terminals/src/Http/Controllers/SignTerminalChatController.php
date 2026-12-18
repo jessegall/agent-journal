@@ -25,7 +25,7 @@ final readonly class SignTerminalChatController
     {
         $run = ActAsDriverRun::runOf($request);
 
-        foreach (TerminalChat::query()->ofRun($run->id)->option() as $chat) {
+        foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
             $this->commands->dispatch(new RenewTerminalChatConnectionCommand($chat->id));
         }
 

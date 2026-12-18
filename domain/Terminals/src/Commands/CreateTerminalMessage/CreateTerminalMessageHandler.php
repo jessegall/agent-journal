@@ -26,11 +26,9 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
      */
     public function handle(CreateTerminalMessageCommand $command): MessageResource
     {
-        $isTurnEnd = $command->isClosingWords && $this->run->isStopAccepted();
-
         $turn = $this->run->origin()
             ->filter(fn (RunOrigin $origin): bool => $this->isTurnInChat($command, $origin))
-            ->filter(static fn (): bool => $isTurnEnd);
+            ->filter(fn (): bool => $this->isTurnEnd($command));
 
         $message = $this->current->actingAs(
             $command->writerId,
@@ -45,6 +43,14 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
         }
 
         return $message;
+    }
+
+    /**
+     * Whether it is turn end.
+     */
+    private function isTurnEnd(CreateTerminalMessageCommand $command): bool
+    {
+        return $command->isClosingWords && $this->run->isStopAccepted();
     }
 
     /**

@@ -24,20 +24,17 @@ enum ToolkitListFilter: string implements ListFilter
     case Local = 'local';
 
     /**
-     * The address of an entry, with the list beside it showing entries of its type; an
-     * install step stands beside the toolkits, as it is in no list.
+     * The address of an entry, beside the tab of its type: a tool beside the tools, and a toolkit or an install step
+     * beside the toolkits, as a step is in no tab.
      */
     public static function addressOf(ToolkitEntry $entry): string
     {
-        $filter = match ($entry->type) {
-            EntryType::Toolkit => self::Toolkits,
-            EntryType::Tool => self::Tools,
-            EntryType::Step => self::Toolkits,
+        $route = match ($entry->type) {
+            EntryType::Tool => 'toolkits.tools.show',
+            EntryType::Toolkit, EntryType::Step => 'toolkits.show',
         };
 
-        $values = array_filter(['entry' => $entry->id, 'filter' => $filter->value]);
-
-        return route('toolkits.show', $values);
+        return route($route, $entry->id);
     }
 
     /**

@@ -44,7 +44,7 @@ final class RecordRunStartSignTest extends EngineTestCase
         $this->travel(5)->minutes();
         $this->startRun($actorId, StreamJsonDriver::class, 'second');
 
-        $presence = ActorPresence::query()->ofActor($actorId)->firstOrFail();
+        $presence = ActorPresence::query()->forActor($actorId)->firstOrFail();
 
         $this->assertSame(now()->getTimestamp(), $presence->last_sign_at->getTimestamp());
     }

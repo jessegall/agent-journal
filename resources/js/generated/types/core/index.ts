@@ -1302,6 +1302,7 @@ readonly label: string,
 readonly href: string,
 readonly isCurrent: boolean,
 readonly count?: number,
+readonly icon?: Icon,
 };
 export type PageMenuActionData = {
 readonly page: PageActionData,

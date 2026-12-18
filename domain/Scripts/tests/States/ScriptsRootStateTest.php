@@ -695,14 +695,14 @@ final class ScriptsRootStateTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        ActorFrame::query()->ofActor($actorId)->ofTypes(['scripts.hooks', 'scripts.stop'])->delete();
-        ActorFrame::query()->ofActor($actorId)->ofTypes(['scripts.root'])->update(['data' => json_encode(['sentAtStop' => []])]);
+        ActorFrame::query()->forActor($actorId)->forTypes(['scripts.hooks', 'scripts.stop'])->delete();
+        ActorFrame::query()->forActor($actorId)->forTypes(['scripts.root'])->update(['data' => json_encode(['sentAtStop' => []])]);
 
         $migration = require base_path('domain/Scripts/database/migrations/2026_12_24_130000_split_scripts_frames.php');
 
         $migration->up();
 
-        $states = ActorFrame::query()->ofActor($actorId)->ofTypes(['scripts.hooks', 'scripts.stop'])->count();
+        $states = ActorFrame::query()->forActor($actorId)->forTypes(['scripts.hooks', 'scripts.stop'])->count();
 
         $this->assertSame(2, $states);
     }

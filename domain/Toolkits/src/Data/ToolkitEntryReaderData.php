@@ -131,7 +131,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
     {
         $programs = $tool->availablePrograms();
         $arguments = array_map(self::quotedArgument(...), $tool->definition->value['arguments']);
-        $holders = ToolkitEntry::query()->available()->reachingKey($tool->key)->ofType(EntryType::Toolkit);
+        $holders = ToolkitEntry::query()->available()->reachingKey($tool->key)->forType(EntryType::Toolkit);
 
         $described = $reader
             ->withField(__('toolkits.reader.check'), implode(' ', [$programs[0], ...$arguments]))

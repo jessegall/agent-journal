@@ -144,6 +144,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $script->fillFromData($data);
 
         $script->setActor($actor);
+
         $script->binding_type = $binding->map(static fn (RecordReference $record): string => $record->type)->getOrElse('');
         $script->binding_id = $binding->map(static fn (RecordReference $record): string => $record->id)->getOrElse('');
 

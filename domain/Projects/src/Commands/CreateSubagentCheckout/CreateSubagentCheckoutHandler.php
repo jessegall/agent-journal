@@ -57,6 +57,7 @@ final readonly class CreateSubagentCheckoutHandler extends CommandHandler
 
         $copyData = CreateProjectCheckoutData::from(['mode' => FolderMode::Worktree]);
         $installation = Installation::of($this->installation);
+
         $copy = $owner->project->startCheckoutFor(
             $childActor,
             $copyData,
@@ -77,7 +78,7 @@ final readonly class CreateSubagentCheckoutHandler extends CommandHandler
      */
     private function mountedCheckoutOf(string $runId): ProjectCheckout
     {
-        $mounted = ProjectRunCheckout::query()->ofRun($runId)->option();
+        $mounted = ProjectRunCheckout::query()->forRun($runId)->option();
         $owner = $mounted->map(self::checkoutOf(...))->filter(self::isActive(...));
 
         return $owner->getOrThrow(ProjectRefused::dispatch('no_checkout'));

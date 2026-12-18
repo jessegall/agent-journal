@@ -7,7 +7,6 @@ namespace Domain\Toolkits\Http\Layouts;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
-use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\ReaderLineData;
@@ -15,7 +14,6 @@ use App\Http\Data\ReaderSectionData;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Toolkits\Data\ImageListItemData;
 use Domain\Toolkits\Data\ToolkitArchiveFormData;
-use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Dto\NamedImage;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitSelectionEvent;
@@ -28,7 +26,7 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * The Images view: one row for each profile whose image holds a toolkit, found by its profile and its toolkits.
+ * The Images tab: one row for each profile whose image holds a toolkit, found by its profile and its toolkits.
  *
  * @extends ToolkitsPageLayout<ToolkitSelection>
  */
@@ -155,11 +153,9 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     #[Override]
     protected function actions(): PageActionSetData
     {
-        $newImage = PageActionData::visit(__('toolkits.images.new_image'), route('toolkits.images.create'))
-            ->withIcon(Icon::Layers);
-
-        return PageActionSetData::withOptions($newImage, [
-            ToolkitEditorData::action(ToolkitEditorData::CREATE),
+        return PageActionSetData::withOptions(self::newImageAction(), [
+            self::newToolkitAction(),
+            self::newToolAction(),
             ToolkitArchiveFormData::action(),
         ]);
     }
@@ -168,9 +164,9 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function wayLine(): string
+    protected function tabLine(): string
     {
-        return __('toolkits.images.way_line');
+        return __('toolkits.images.tab_line');
     }
 
     /**

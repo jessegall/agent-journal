@@ -136,6 +136,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     /**
      * The place of the words argument when the call is one of the tree's reads on a tree, or null for any other call.
      *
+     * @param  MethodCall  $call
      * @param  list<string>  $trees  the variables and properties that hold the tree
      */
     private static function wordsPlaceOf(MethodCall $call, array $trees): int|null
@@ -210,6 +211,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     /**
      * The method's parameters that take the tree.
      *
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private static function treeParametersOf(ClassMethod $method): array
@@ -228,6 +230,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     /**
      * The class's properties, promoted ones included, that hold the tree.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function treePropertiesOf(Class_ $class): array

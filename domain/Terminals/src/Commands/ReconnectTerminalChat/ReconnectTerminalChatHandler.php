@@ -7,7 +7,6 @@ namespace Domain\Terminals\Commands\ReconnectTerminalChat;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
@@ -17,11 +16,6 @@ use Domain\Terminals\Models\TerminalChat;
 #[Handles(ReconnectTerminalChatCommand::class)]
 final readonly class ReconnectTerminalChatHandler extends CommandHandler
 {
-    /**
-     * The record type of a driver run.
-     */
-    private const string RUN_TYPE = 'driver_run';
-
     public function __construct(private CommandBus $commands, private ProjectsApi $projects) {}
 
     /**
@@ -29,7 +23,7 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
      */
     public function handle(ReconnectTerminalChatCommand $command, TerminalChat $terminalChat): DriverRun
     {
-        $run = $this->commands->dispatch(new CreateDriverRunCommand(
+        $createdRun = $this->commands->dispatch(new CreateDriverRunCommand(
             $terminalChat->agent_actor_id,
             $terminalChat->inbox_id,
             $command->tokenHash,
@@ -38,10 +32,10 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
             workingFolder: $this->projects->workingFolderOf($command->projectId),
         ));
 
-        $runReference = new RecordReference(self::RUN_TYPE, $run->id);
+        $run = DriverRun::query()->whereKey($createdRun->id)->firstOrFail();
 
-        $terminalChat->reconnect($runReference, $command->proof);
+        $terminalChat->reconnect($run, $command->proof);
 
-        return DriverRun::query()->whereKey($run->id)->sole();
+        return $run;
     }
 }

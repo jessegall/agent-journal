@@ -56,7 +56,7 @@ final class ToolkitArchive extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => ArchiveStatus::Checking->value,
+        'status' => ArchiveStatus::Checking,
     ];
 
     /**
@@ -93,7 +93,8 @@ final class ToolkitArchive extends RootModel
         $archive = new self();
 
         $archive->fillFromData($data);
-        $archive->assignActor($actor);
+        $archive->setActor($actor);
+        $archive->save();
 
         $archive->raise(new ToolkitArchiveChanged($archive->id, $archive->status));
 
@@ -242,7 +243,7 @@ final class ToolkitArchive extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofActor(Builder $query, string $actorId): void
+    protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }

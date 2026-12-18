@@ -16,7 +16,6 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
@@ -95,7 +94,7 @@ final class TerminalDriverTest extends EngineTestCase
             }
 
             #[Override]
-            public function hook(HookCall $call): HookResponse
+            public function hook(): HookResponse
             {
                 return HookResponse::neutral();
             }

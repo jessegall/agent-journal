@@ -59,6 +59,7 @@ final class Link extends RootModel
         $link = new self();
 
         $link->setActor($actor);
+
         $link->source_type = $source->type;
         $link->source_id = $source->id;
         $link->target_type = $target->type;
@@ -164,7 +165,7 @@ final class Link extends RootModel
      * @param  RecordReference  $record
      */
     #[Scope]
-    protected function ofRecord(Builder $query, RecordReference $record): void
+    protected function forRecord(Builder $query, RecordReference $record): void
     {
         $query->where(self::endIs('source', $record))->orWhere(self::endIs('target', $record));
     }
@@ -179,6 +180,6 @@ final class Link extends RootModel
     #[Scope]
     protected function between(Builder $query, RecordReference $one, RecordReference $different): void
     {
-        $query->ofRecord($one)->ofRecord($different);
+        $query->forRecord($one)->forRecord($different);
     }
 }

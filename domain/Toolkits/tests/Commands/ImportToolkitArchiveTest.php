@@ -35,11 +35,11 @@ final class ImportToolkitArchiveTest extends EngineTestCase
 
         $this->assertTrue($archive->refresh()->status->is(ArchiveStatus::Saved));
 
-        $tool = ToolkitEntry::query()->available()->ofType(EntryType::Tool)->withKeys(['duckdb'])->sole();
+        $tool = ToolkitEntry::query()->available()->forType(EntryType::Tool)->withKeys(['duckdb'])->sole();
 
         $this->assertSame(['duckdb'], $tool->availablePrograms());
         $this->assertSame(['duckdb-files@1'], array_keys($tool->frozen()->linkedPins()));
-        $this->assertTrue(ToolkitEntry::query()->ofType(EntryType::Step)->withKeys(['duckdb-files'])->exists());
+        $this->assertTrue(ToolkitEntry::query()->forType(EntryType::Step)->withKeys(['duckdb-files'])->exists());
     }
 
     public function test_two_programs_of_one_archive_become_two_tools_on_the_same_step(): void
@@ -66,7 +66,7 @@ final class ImportToolkitArchiveTest extends EngineTestCase
 
         $this->dispatch(new ImportToolkitArchiveCommand($archive->id));
 
-        $steps = ToolkitEntry::query()->ofType(EntryType::Tool)
+        $steps = ToolkitEntry::query()->forType(EntryType::Tool)
             ->withKeys(['duck', 'quack'])
             ->get()
             ->map(static fn (ToolkitEntry $tool): string => array_key_first($tool->frozen()->linkedPins()))

@@ -80,7 +80,7 @@ final class AllowTerminalChatContinuationTest extends EngineTestCase
     private function requestedChat(): TerminalChat
     {
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 

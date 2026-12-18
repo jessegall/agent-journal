@@ -1,0 +1,502 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Tools\CodeStyle;
+
+use Illuminate\Support\Str;
+use Override;
+use PhpParser\Comment\Doc;
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Enum_;
+use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Return_;
+use PhpParser\Node\Stmt\Trait_;
+use PhpParser\NodeFinder;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Support\StateQuestionReader;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\DocumentationComment;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Support\TreeTypeReader;
+
+/**
+ * Fixes what StateQuestionValidator finds: each yes-or-no local becomes a private method named after it, taking what
+ * the condition reads, with the answers it reads moved first. What it cannot type or name is listed. Run as
+ * php tools/refactor state-questions [--apply].
+ */
+final class StateQuestionWriter extends RefactorTool
+{
+    /**
+     * The words of the files that can hold such a local.
+     */
+    private const array MENTIONS = [
+        '$this',
+    ];
+
+    /**
+     * The start of a local's name that holds a yes or no.
+     */
+    private const string ANSWER_NAME = '/^(is|has|can|should|was|does|needs)[A-Z]/';
+
+    // ----------[ Steps ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function steps(): array
+    {
+        return [
+            $this->writeQuestions(...),
+        ];
+    }
+
+    /**
+     * Moves every answer of every class into its own method.
+     */
+    private function writeQuestions(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(self::MENTIONS) as $file) {
+            foreach ($file->nodesOf(ClassLike::class) as $class) {
+                foreach ($class->getMethods() as $method) {
+                    foreach (StateQuestionReader::questionsIn($method) as [$statement, $assign, $name]) {
+                        self::moveQuestion($file, $class, $method, $statement, $assign, $name);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Moves one answer into a private method of the class, or lists why it stays.
+     */
+    private static function moveQuestion(
+        TreeFile $file,
+        ClassLike $class,
+        ClassMethod $method,
+        Expression $statement,
+        Assign $assign,
+        string $name,
+    ): void {
+        self::moveAnswersRead($file, $class, $method, $assign);
+
+        $parameters = self::parametersOf($class, $method, $assign);
+        $refusal = self::refusalOf($class, $method, $assign, $name, $parameters);
+
+        if ($refusal !== null) {
+            fwrite(STDERR, "by hand: {$file->path}:{$statement->getStartLine()}: \${$name} {$refusal}\n");
+
+            return;
+        }
+
+        $arguments = array_map(static fn (Param $parameter): Arg => new Arg(new Variable($parameter->var->name)), $parameters);
+
+        foreach (self::readsOf($method, $name) as $read) {
+            self::letReachThis($read, $method);
+
+            $file->replace($read, new MethodCall(new Variable('this'), $name, $arguments));
+        }
+
+        $parent = $statement->getAttribute('parent');
+
+        $parent->stmts = array_values(array_filter($parent->stmts, static fn (Node $kept): bool => $kept !== $statement));
+
+        $question = new ClassMethod(new Identifier($name), [
+            'flags' => Class_::MODIFIER_PRIVATE,
+            'params' => array_map(self::copyOf(...), $parameters),
+            'returnType' => new Identifier('bool'),
+            'stmts' => [
+                new Return_($assign->expr),
+            ],
+        ]);
+
+        $question->setDocComment(new Doc(self::docOf($name, $class, $method, $parameters, $assign)));
+
+        $position = array_search($method, $class->stmts, true);
+
+        array_splice($class->stmts, $position + 1, 0, [$question]);
+
+        $file->markChanged();
+    }
+
+    /**
+     * Makes every static closure around the read, up to the method, an ordinary one, as the call in its place reads
+     * $this.
+     */
+    private static function letReachThis(Node $read, ClassMethod $method): void
+    {
+        for ($node = $read->getAttribute('parent'); $node instanceof Node && $node !== $method; $node = $node->getAttribute('parent')) {
+            if ($node instanceof Closure || $node instanceof ArrowFunction) {
+                $node->static = false;
+            }
+        }
+    }
+
+    /**
+     * Moves first each other yes-or-no local the condition reads, so the new method calls the method of that answer
+     * instead of taking it as a value.
+     */
+    private static function moveAnswersRead(TreeFile $file, ClassLike $class, ClassMethod $method, Assign $assign): void
+    {
+        foreach (new NodeFinder()->findInstanceOf($assign->expr, Variable::class) as $variable) {
+            $local = is_string($variable->name) ? $variable->name : '';
+            $isAnswer = preg_match(self::ANSWER_NAME, $local) === 1 && $class->getMethod($local) === null;
+            $statement = $isAnswer ? self::onlyAssignmentOf($method, $local) : null;
+
+            if ($statement === null || ! $statement->expr instanceof Assign) {
+                continue;
+            }
+
+            if (self::isOwnCall($statement->expr->expr)) {
+                self::inlineCall($file, $method, $statement, $statement->expr, $local);
+
+                continue;
+            }
+
+            self::moveQuestion($file, $class, $method, $statement, $statement->expr, $local);
+        }
+    }
+
+    /**
+     * Whether the value is one call of a method of the object itself, which needs no method around it.
+     */
+    private static function isOwnCall(Node $value): bool
+    {
+        $isThisCall = $value instanceof MethodCall && $value->var instanceof Variable && $value->var->name === 'this';
+        $isSelfCall = $value instanceof Node\Expr\StaticCall && $value->class instanceof Node\Name
+            && in_array($value->class->toLowerString(), ['self', 'static'], true);
+
+        return $isThisCall || $isSelfCall;
+    }
+
+    /**
+     * Puts the call the local holds in place of each read of the local, and takes the assignment out.
+     */
+    private static function inlineCall(TreeFile $file, ClassMethod $method, Expression $statement, Assign $assign, string $name): void
+    {
+        foreach (self::readsOf($method, $name) as $read) {
+            self::letReachThis($read, $method);
+
+            $file->replace($read, clone $assign->expr);
+        }
+
+        $parent = $statement->getAttribute('parent');
+        $parent->stmts = array_values(array_filter($parent->stmts, static fn (Node $kept): bool => $kept !== $statement));
+
+        $file->markChanged();
+    }
+
+    /**
+     * The statement that assigns the local, when the method assigns it once and as a statement of its own.
+     */
+    private static function onlyAssignmentOf(ClassMethod $method, string $name): Expression|null
+    {
+        $statements = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Expression
+            && $node->expr instanceof Assign && $node->expr->var instanceof Variable && $node->expr->var->name === $name);
+
+        $assigned = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Assign
+            && $node->var instanceof Variable && $node->var->name === $name);
+
+        return count($statements) === 1 && count($assigned) === 1 && $statements[0] instanceof Expression ? $statements[0] : null;
+    }
+
+    /**
+     * Why the answer stays where it is, or none when it can move.
+     *
+     * @param  ClassLike  $class
+     * @param  ClassMethod  $method
+     * @param  Assign  $assign
+     * @param  string  $name
+     * @param  list<Param>|null  $parameters
+     * @return string|null
+     */
+    private static function refusalOf(ClassLike $class, ClassMethod $method, Assign $assign, string $name, array|null $parameters): string|null
+    {
+        $assigned = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Assign
+            && $node->var instanceof Variable && $node->var->name === $name);
+
+        $holdsClosure = new NodeFinder()->findFirst($assign->expr, static fn (Node $node): bool => $node instanceof Closure
+            || $node instanceof ArrowFunction) !== null;
+
+        return match (true) {
+            count($assigned) > 1 => 'is assigned more than once',
+            $holdsClosure => 'holds a closure',
+            $parameters === null => 'reads a local whose type the method does not declare',
+            $class->getMethod($name) !== null => 'names a method the class has',
+            default => null,
+        };
+    }
+
+    /**
+     * The method's parameters the condition reads, in their order, then the locals it reads whose one assignment
+     * gives their type; none when it reads a local of no known type or a parameter the method changes.
+     *
+     * @param  ClassLike  $class
+     * @param  ClassMethod  $method
+     * @param  Assign  $assign
+     * @return list<Param>|null
+     */
+    private static function parametersOf(ClassLike $class, ClassMethod $method, Assign $assign): array|null
+    {
+        $read = [];
+
+        foreach (new NodeFinder()->findInstanceOf($assign->expr, Variable::class) as $variable) {
+            if (is_string($variable->name) && $variable->name !== 'this') {
+                $read[$variable->name] = true;
+            }
+        }
+
+        $parameters = [];
+
+        foreach ($method->params as $parameter) {
+            $parameterName = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+
+            if (isset($read[$parameterName]) && $parameter->type !== null && ! self::isChanged($method, $parameterName)) {
+                $parameters[] = $parameter;
+
+                unset($read[$parameterName]);
+            }
+        }
+
+        foreach (array_keys($read) as $local) {
+            $type = $class instanceof Class_ || $class instanceof Trait_ || $class instanceof Enum_
+                ? TreeTypeReader::assignedTypeOf((string) $local, $method, $assign, $class)
+                : null;
+
+            if ($type === null || str_contains($type, '|') || $type === 'array') {
+                return null;
+            }
+
+            $parameters[] = new Param(new Variable((string) $local), null, self::typeNodeOf($type));
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * The type of a parameter for the type's name: a built-in type as it is, a class by its full name.
+     */
+    private static function typeNodeOf(string $type): Identifier|FullyQualified
+    {
+        if (in_array($type, ['int', 'float', 'string', 'bool'], true)) {
+            return new Identifier($type);
+        }
+
+        return new FullyQualified($type);
+    }
+
+    /**
+     * Whether the method assigns the variable anywhere.
+     */
+    private static function isChanged(ClassMethod $method, string $name): bool
+    {
+        return new NodeFinder()->findFirst($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Assign
+            && $node->var instanceof Variable && $node->var->name === $name) !== null;
+    }
+
+    /**
+     * Every read of the local in the method, the assignment left out.
+     *
+     * @param  ClassMethod  $method
+     * @param  string  $name
+     * @return list<Variable>
+     */
+    private static function readsOf(ClassMethod $method, string $name): array
+    {
+        $reads = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable
+            && $node->name === $name && ! $node->getAttribute('parent') instanceof Assign);
+
+        return array_values(array_filter($reads, static fn (Node $read): bool => $read instanceof Variable));
+    }
+
+    /**
+     * A copy of the parameter without its default or promotion.
+     */
+    /**
+     * The doc comment of the new method: its sentence, and its tags when a parameter's type is told only by the doc
+     * comment of the method it comes from, or the condition proves a type with instanceof, which the tags keep.
+     *
+     * @param  string  $name
+     * @param  ClassLike  $class
+     * @param  ClassMethod  $method
+     * @param  list<Param>  $parameters
+     * @param  Assign  $assign
+     * @return string
+     */
+    private static function docOf(string $name, ClassLike $class, ClassMethod $method, array $parameters, Assign $assign): string
+    {
+        $sentence = "/**\n     * ".self::sentenceOf($name);
+        $sourceTags = DocumentationComment::parameterTypesOf($method->getDocComment()?->getText() ?? '/** */');
+        $asserts = self::assertsOf($class, $assign);
+        $hasDocType = array_any($parameters, static fn (Param $parameter): bool => isset($sourceTags[$parameter->var->name]));
+
+        if ($asserts === [] && ! $hasDocType) {
+            return $sentence."\n     */";
+        }
+
+        $lines = [];
+
+        foreach ($parameters as $parameter) {
+            $variable = $parameter->var->name;
+            $type = $sourceTags[$variable] ?? self::nativeTypeOf($parameter);
+            $lines[] = "     * @param  {$type}  \${$variable}";
+        }
+
+        foreach ($asserts as $assert) {
+            $lines[] = "     * @phpstan-assert-if-true {$assert}";
+        }
+
+        $lines[] = '     * @return bool';
+
+        return $sentence."\n     *\n".implode("\n", $lines)."\n     */";
+    }
+
+    /**
+     * The type of a parameter as written in its signature, by the name it is written with.
+     *
+     * @param  Param  $parameter
+     * @return string
+     */
+    private static function nativeTypeOf(Param $parameter): string
+    {
+        $type = $parameter->type;
+
+        return $type instanceof Node\Name ? $type->getLast() : (string) ($type?->toString() ?? 'mixed');
+    }
+
+    /**
+     * What each instanceof the condition holds on its top level proves when it answers yes, such as
+     * LiteralNode $this->right, for a property of the object or a variable, with what the object's own answers it
+     * calls prove about its properties.
+     *
+     * @param  ClassLike  $class
+     * @param  Assign  $assign
+     * @return list<string>
+     */
+    private static function assertsOf(ClassLike $class, Assign $assign): array
+    {
+        $asserts = [];
+        $parts = [$assign->expr];
+
+        while ($parts !== []) {
+            $part = array_pop($parts);
+
+            if ($part instanceof Node\Expr\BinaryOp\BooleanAnd) {
+                $parts[] = $part->left;
+                $parts[] = $part->right;
+
+                continue;
+            }
+
+            if ($part instanceof MethodCall && $part->var instanceof Variable && $part->var->name === 'this') {
+                array_push($asserts, ...self::ownAssertsOf($class, $part));
+
+                continue;
+            }
+
+            $subject = $part instanceof Node\Expr\Instanceof_ && $part->class instanceof Node\Name ? self::subjectOf($part->expr) : null;
+
+            if ($subject !== null) {
+                $asserts[] = $part->class->getLast().' '.$subject;
+            }
+        }
+
+        return $asserts;
+    }
+
+    /**
+     * What the object's own answer the call reaches proves about the object's properties when it answers yes.
+     *
+     * @param  ClassLike  $class
+     * @param  MethodCall  $call
+     * @return list<string>
+     */
+    private static function ownAssertsOf(ClassLike $class, MethodCall $call): array
+    {
+        $called = $call->name instanceof Identifier ? $class->getMethod($call->name->toString()) : null;
+        $comment = $called?->getDocComment()?->getText() ?? '';
+        $asserts = [];
+
+        foreach (explode("\n", $comment) as $line) {
+            $tag = trim(ltrim(trim($line), '*'));
+
+            if (str_starts_with($tag, '@phpstan-assert-if-true ') && str_contains($tag, '$this->')) {
+                $asserts[] = substr($tag, strlen('@phpstan-assert-if-true '));
+            }
+        }
+
+        return $asserts;
+    }
+
+    /**
+     * How a tag names the value an instanceof tests: $this->property or $variable; none for anything else.
+     */
+    private static function subjectOf(Node\Expr $value): string|null
+    {
+        $isOwnProperty = $value instanceof Node\Expr\PropertyFetch && $value->var instanceof Variable
+            && $value->var->name === 'this' && $value->name instanceof Identifier;
+
+        if ($isOwnProperty) {
+            return '$this->'.$value->name->toString();
+        }
+
+        return $value instanceof Variable && is_string($value->name) ? '$'.$value->name : null;
+    }
+
+    private static function copyOf(Param $parameter): Param
+    {
+        return new Param(new Variable($parameter->var->name), null, $parameter->type);
+    }
+
+    /**
+     * The doc comment's sentence, from the name: isSameSource gives "Whether it is same source.".
+     */
+    private static function sentenceOf(string $name): string
+    {
+        return 'Whether it '.Str::lower(Str::snake($name, ' ')).'.';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool on a class whose methods work out answers from its own state.
+     */
+    #[Override]
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            #[Override]
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'an answer on the object becomes a private method taking the parameters it reads',
+                        new StateQuestionWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/StateQuestions/Lamp.php',
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

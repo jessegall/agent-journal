@@ -32,7 +32,7 @@ final readonly class AgentFilesDeletionResolver implements PageResolver
     public function resolve(): DeletionData
     {
         $agent = $this->request->record();
-        $scratch = ScratchVolume::query()->ofActorId($agent->actor_id)->findOrFail($this->dialog->recordId());
+        $scratch = ScratchVolume::query()->forActorId($agent->actor_id)->findOrFail($this->dialog->recordId());
 
         return $this->files->deletionOf($scratch);
     }

@@ -366,10 +366,6 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
         $text = substr($code, $value->getStartFilePos(), $value->getEndFilePos() - $value->getStartFilePos() + 1);
 
-        if ($value instanceof ClassConstFetch) {
-            return "{$text}->value";
-        }
-
         return $text;
     }
 

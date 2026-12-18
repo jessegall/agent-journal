@@ -92,7 +92,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => QuestionStatus::Open->value,
+        'status' => QuestionStatus::Open,
     ];
 
     /**
@@ -120,6 +120,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $question->fillFromData($data);
 
         $question->setActor($actor);
+
         $question->inbox_id = $origin->runSubject->flatMap(InboxSubject::inboxIdOf(...));
         $question->number = NumberAllocator::of(self::class)->next();
 

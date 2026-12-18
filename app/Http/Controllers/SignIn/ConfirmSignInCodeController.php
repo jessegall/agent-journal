@@ -74,10 +74,17 @@ final readonly class ConfirmSignInCodeController
         }
 
         $secret = Fortify::currentEncrypter()->decrypt($user->two_factor_secret);
-        $isAppCode = $request->code() !== '' && $this->provider->verify($secret, $request->code());
 
-        if (! $isAppCode) {
+        if (! $this->isAppCode($secret, $request)) {
             throw ValidationException::withMessages(['code' => __('core.controllers.sign_in.confirm_code.wrong_code')]);
         }
+    }
+
+    /**
+     * Whether the request carries a code the user's authenticator app gives for the secret.
+     */
+    private function isAppCode(string $secret, ConfirmSignInCodeRequest $request): bool
+    {
+        return $request->code() !== '' && $this->provider->verify($secret, $request->code());
     }
 }

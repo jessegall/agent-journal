@@ -40,7 +40,7 @@ final class PageReadOwnershipScan implements DependentFileScan
      * {@inheritDoc}
      */
     #[Override]
-    public function dependenciesOf(string $path): array
+    public function dependenciesOf(): array
     {
         return [
             base_path(self::SCANNER),

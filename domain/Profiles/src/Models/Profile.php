@@ -159,6 +159,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $profile->fillFromData($data);
 
         $profile->setActor($actor);
+
         $profile->number = NumberAllocator::of(self::class)->next();
 
         $profile->setMissingEffort();
@@ -279,7 +280,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     {
         $this->assertAgentsCanLeave();
 
-        $this->agents()->ofActor($agent)->delete();
+        $this->agents()->forActor($agent)->delete();
     }
 
     // ----------[ Predicates ]----------
@@ -527,7 +528,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofAgent(Builder $query, string $actorId): void
+    protected function forAgent(Builder $query, string $actorId): void
     {
         $query->whereHas('agents', static fn (Builder $agents) => $agents->where('actor_id', $actorId));
     }

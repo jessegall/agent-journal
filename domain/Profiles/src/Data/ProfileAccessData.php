@@ -152,9 +152,7 @@ final class ProfileAccessData extends JournalData
             return None::create();
         }
 
-        $isOutsideList = $this->journalTools !== [] && ! in_array($name, $this->journalTools, true);
-
-        if ($isOutsideList) {
+        if ($this->isOutsideList($name)) {
             $allowed = implode(', ', $this->journalTools);
 
             return new Some(__('profiles.access.refusal_of_journal_tool', ['name' => $name, 'allowed' => $allowed]));
@@ -168,6 +166,14 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
+     * Whether it is outside list.
+     */
+    private function isOutsideList(string $name): bool
+    {
+        return $this->journalTools !== [] && ! in_array($name, $this->journalTools, true);
+    }
+
+    /**
      * Why a tool of the type is refused; none when the profile allows it.
      *
      * @param  ToolType  $type
@@ -175,9 +181,7 @@ final class ProfileAccessData extends JournalData
      */
     private function refusalOfTool(ToolType $type): Option
     {
-        $isAllowed = $this->tools === [] || in_array($type, $this->tools, true);
-
-        if ($isAllowed) {
+        if ($this->isAllowed($type)) {
             return None::create();
         }
 
@@ -185,6 +189,14 @@ final class ProfileAccessData extends JournalData
         $allowed = Arr::join($labels, ', ', ' and ');
 
         return new Some(__('profiles.access.refusal_of_tool', ['label' => $type->label(), 'allowed' => $allowed]));
+    }
+
+    /**
+     * Whether it is allowed.
+     */
+    private function isAllowed(ToolType $type): bool
+    {
+        return $this->tools === [] || in_array($type, $this->tools, true);
     }
 
     /**

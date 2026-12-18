@@ -80,7 +80,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         'attempt' => 0,
         'note' => '',
         'folder' => '',
-        'status' => RepositoryImportStatus::Waiting->value,
+        'status' => RepositoryImportStatus::Waiting,
     ];
 
     use MatchesNumber;
@@ -117,8 +117,11 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         $import->fillFromData($data);
 
         $import->setActor($actor);
+
         $import->number = NumberAllocator::of(self::class)->next();
+
         $import->setAccount($account);
+
         $import->project_id = $fill->projectId;
         $import->fill_operation_id = $fill->id;
 
@@ -259,9 +262,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      */
     private function assertCanChangeTo(UpdateRepositoryImportData $data): void
     {
-        $isFromWaiting = $this->isWaiting() && $data->status->isNot(RepositoryImportStatus::Waiting);
-
-        if (! $isFromWaiting) {
+        if (! $this->isFromWaiting($data)) {
             throw RepositoryImportRefused::notAllowed($this->number, $data->status->value);
         }
     }
@@ -271,9 +272,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      */
     private function assertRetryable(RepositoryImport $newest): void
     {
-        $isCurrentFailure = $this->hasFailed() && $newest->is($this);
-
-        if (! $isCurrentFailure) {
+        if (! $this->isCurrentFailure($newest)) {
             throw RepositoryImportRefused::notAllowed($this->number, RepositoryImportStatus::Waiting->value);
         }
     }
@@ -289,6 +288,22 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether it is from waiting.
+     */
+    private function isFromWaiting(UpdateRepositoryImportData $data): bool
+    {
+        return $this->isWaiting() && $data->status->isNot(RepositoryImportStatus::Waiting);
+    }
+
+    /**
+     * Whether it is current failure.
+     */
+    private function isCurrentFailure(RepositoryImport $newest): bool
+    {
+        return $this->hasFailed() && $newest->is($this);
+    }
 
     /**
      * The event of a change, carrying what a project made from the clone is made with.
@@ -359,7 +374,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      * @return void
      */
     #[Scope]
-    protected function ofProject(Builder $query, string $projectId): void
+    protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
     }

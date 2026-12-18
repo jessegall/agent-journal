@@ -110,7 +110,10 @@ final readonly class ChatApi implements DomainApi
      */
     public function chatIdShowing(RecordReference $record): Option
     {
-        return ChatMark::query()->ofRecord($record)->option()->map(static fn (ChatMark $mark): string => $mark->inbox_id);
+        return ChatMark::query()
+            ->forRecord($record)
+            ->option()
+            ->map(static fn (ChatMark $mark): string => $mark->inbox_id);
     }
 
     /**
@@ -119,7 +122,7 @@ final readonly class ChatApi implements DomainApi
      */
     public function writeReply(RecordReference $record, CreateMarkReplyData $message): void
     {
-        foreach (ChatMark::query()->ofRecord($record)->option() as $mark) {
+        foreach (ChatMark::query()->forRecord($record)->option() as $mark) {
             $this->commands->dispatch(new CreateMarkReplyCommand($mark->id, $message));
         }
     }

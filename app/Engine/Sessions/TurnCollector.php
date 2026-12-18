@@ -8,7 +8,6 @@ use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -77,7 +76,7 @@ final class TurnCollector implements DriverListener
      * {@inheritDoc}
      */
     #[Override]
-    public function hook(HookCall $call): HookResponse
+    public function hook(): HookResponse
     {
         return HookResponse::neutral();
     }
@@ -97,13 +96,23 @@ final class TurnCollector implements DriverListener
     public function reply(): Option
     {
         $written = $this->writtenTexts();
-        $hasReply = $this->isCompleted && $written !== [];
 
-        if (! $hasReply) {
+        if (! $this->hasReply($written)) {
             return None::create();
         }
 
         return new Some(implode("\n\n", $written));
+    }
+
+    /**
+     * Whether the turn completed with something written.
+     *
+     * @param  list<string>  $written
+     * @return bool
+     */
+    private function hasReply(array $written): bool
+    {
+        return $this->isCompleted && $written !== [];
     }
 
     /**

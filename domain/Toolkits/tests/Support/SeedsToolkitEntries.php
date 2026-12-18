@@ -108,7 +108,7 @@ trait SeedsToolkitEntries
 
         $this->asActor($this->newActor(), fn () => $this->importArchive($data));
 
-        return ToolkitEntry::query()->available()->ofType(EntryType::Tool)->withKeys([$commands[0]])->sole();
+        return ToolkitEntry::query()->available()->forType(EntryType::Tool)->withKeys([$commands[0]])->sole();
     }
 
     /**

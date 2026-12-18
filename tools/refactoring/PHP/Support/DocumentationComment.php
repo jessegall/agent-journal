@@ -53,6 +53,27 @@ final class DocumentationComment
     }
 
     /**
+     * The type each @param tag of the comment gives its parameter, by the parameter's name without its $.
+     *
+     * @param  string  $comment
+     * @return array<string, string>
+     */
+    public static function parameterTypesOf(string $comment): array
+    {
+        $config = new ParserConfig([]);
+        $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
+        $constants = new ConstExprParser($config);
+        $node = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
+        $types = [];
+
+        foreach ($node->getParamTagValues() as $tag) {
+            $types[ltrim($tag->parameterName, '$')] = (string) $tag->type;
+        }
+
+        return $types;
+    }
+
+    /**
      * The comment without its @return lines, or none when nothing else is left in it.
      */
     public static function withoutReturn(string $comment): string|null

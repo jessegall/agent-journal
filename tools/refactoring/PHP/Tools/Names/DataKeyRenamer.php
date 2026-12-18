@@ -28,10 +28,9 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
- * Renames the array keys that fill a Data class through Class::from([...]), collect or validateAndCreate, or a state
- * through ->build(Class::class, $values), after its properties were renamed: the tree says which array feeds which
- * class, so a key of another class stays. Given as lines `property Full\Class\Name old new`, from a --list file or as
- * arguments.
+ * Renames the array keys that fill a Data class (from, collect, validateAndCreate) or a state (->build) after its
+ * properties were renamed; a key of another class stays. Given as lines `property Full\Class\Name old new`, from a
+ * --list file or as arguments.
  */
 final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
 {
@@ -150,6 +149,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
     private static function builtClass(MethodCall $call): string|null
     {
         $first = $call->getArgs()[0]->value;
+
         $isClass = $first instanceof ClassConstFetch && $first->class instanceof Node\Name
             && $first->name instanceof Identifier && $first->name->toString() === 'class';
 

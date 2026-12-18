@@ -9,7 +9,7 @@ use Domain\Toolkits\Http\Layouts\ImagesPageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Images view with no image open, and the profiles without an image beside it.
+ * The Images tab with no image open, and the profiles without an image beside it.
  */
 #[TypeScript]
 #[Route('/toolkits', 'toolkits.index')]

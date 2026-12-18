@@ -338,11 +338,17 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         $this->files->copy($file->source, $target);
         $this->files->chmod($target, (int) octdec($file->mode));
 
-        $isIntact = $this->files->hash($target, 'sha256') === $file->digest && $this->files->chmod($target) === $file->mode;
-
-        if (! $isIntact) {
+        if (! $this->isIntact($file, $target)) {
             throw ImageContextRefused::changed($file->destination);
         }
+    }
+
+    /**
+     * Whether it is intact.
+     */
+    private function isIntact(StagedFile $file, string $target): bool
+    {
+        return $this->files->hash($target, 'sha256') === $file->digest && $this->files->chmod($target) === $file->mode;
     }
 
     /**

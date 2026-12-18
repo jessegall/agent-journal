@@ -6,8 +6,8 @@ namespace Tests\Fixtures\ScriptWords;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
-use PhpOption\None;
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * A trigger whose values hold one without its Help and one of a type a script cannot read.

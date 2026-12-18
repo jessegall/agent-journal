@@ -19,7 +19,6 @@ use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionComm
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ImageData;
-use Domain\Toolkits\Data\ImageRepairData;
 use Domain\Toolkits\Data\ImageSaveData;
 use Domain\Toolkits\Data\ImageStepsData;
 use Domain\Toolkits\Dto\ProfileImage;
@@ -71,9 +70,10 @@ final readonly class ImageResolver implements PageResolver
             'profileId' => $profile->id,
             'name' => $profile->name,
             'state' => $image->state(),
+            'statusLine' => $image->statusLine(),
             'runningLine' => trans_choice('toolkits.image.keeping', $keeping),
             'steps' => self::stepsOf($image)->getOrElse(Optional::create()),
-            'repair' => $image->incompleteBuild()->map(ImageRepairData::ofBuild(...))->getOrElse(Optional::create()),
+            'repair' => $image->incompleteBuild()->getOrElse(Optional::create()),
             'blocks' => $blocks,
             'baseLine' => __('toolkits.image.base'),
             'baseCommands' => new CatalogueEntrySource()->baseCommands(),
@@ -131,7 +131,7 @@ final readonly class ImageResolver implements PageResolver
                     'number' => $choice->number,
                     'toolkits' => $choice->manifest->chosenLine(),
                 ]),
-                'savedAt' => $choice->created_at?->toIso8601String(),
+                'savedAt' => $choice->created_at,
                 'savedBy' => $names[$choice->actor_id],
                 'isInUse' => $choice->number === $selection->applied_version,
                 'blocks' => self::blocksOf($choice),

@@ -12,12 +12,14 @@ function block(key: string): ImageBlockData {
     return { key, version: 1, name: key, href: "", commands: [], note: "", isClashing: false, isBusy: false };
 }
 
-function item(key: string, label: string, line: string): ToolkitEntryListItemData {
+function item(key: string, label: string, commands: string[]): ToolkitEntryListItemData {
     return {
         key,
         label,
-        line,
+        line: commands.join(", "),
         usage: "",
+        commands,
+        summary: "",
         block: block(key),
         href: "",
         icon: "layers",
@@ -31,7 +33,7 @@ function item(key: string, label: string, line: string): ToolkitEntryListItemDat
 const addable: AddableToolkitsData = {
     title: "Toolkits",
     newToolkit: { label: "New toolkit", dialog: "toolkits.create" } as AddableToolkitsData["newToolkit"],
-    items: [item("search", "Search", "rg, fd"), item("data", "Data work", "duckdb, qsv")],
+    items: [item("search", "Search", ["rg", "fd"]), item("data", "Data work", ["duckdb", "qsv"])],
 };
 
 function draw() {
@@ -46,15 +48,25 @@ describe("ToolkitChooser", () => {
         stack.open("researcher", [block("search")]);
     });
 
-    it("adds a toolkit to the open image when its row is clicked, and not one the image already has", async () => {
+    it("adds a toolkit to the open image with its Add, and offers none on a toolkit the image already has", async () => {
         const view = draw();
-        const rows = view.findAll("[data-toolkit-choice]");
+        const data = view.get('[data-toolkit-card="data"]');
 
-        await rows[0].trigger("click");
-        await rows[1].trigger("click");
+        expect(view.get('[data-toolkit-card="search"]').find("[data-toolkit-add]").exists()).toBe(false);
+
+        await data.get("[data-toolkit-add]").trigger("click");
 
         expect(stack.pins.value).toEqual(["data@1", "search@1"]);
         expect(stack.isAdded("data")).toBe(true);
+    });
+
+    it("shows only the toolkits not added yet when asked", async () => {
+        const view = draw();
+
+        await view.findAll('[role="radio"]')[1].trigger("click");
+        await nextTick();
+
+        expect(view.findAll("[data-toolkit-card]").map((card) => card.attributes("data-toolkit-card"))).toEqual(["data"]);
     });
 
     it("finds a toolkit by a command it gives", async () => {

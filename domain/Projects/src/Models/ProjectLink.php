@@ -69,7 +69,7 @@ final class ProjectLink extends ChildModel
     protected $attributes = [
         'keeps_files' => false,
         'starts_chat' => false,
-        'status' => 'waiting',
+        'status' => ProjectLinkStatus::Waiting,
     ];
 
     /**
@@ -300,9 +300,7 @@ final class ProjectLink extends ChildModel
      */
     public function assertAcceptsCode(string $code): void
     {
-        $isRefused = ! $this->isWaitingOnCode() || ! $this->hasDigestOf($code);
-
-        if ($isRefused) {
+        if ($this->isRefused($code)) {
             throw ProjectRefused::linkCodeRefused();
         }
     }
@@ -318,6 +316,14 @@ final class ProjectLink extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether it is refused.
+     */
+    private function isRefused(string $code): bool
+    {
+        return ! $this->isWaitingOnCode() || ! $this->hasDigestOf($code);
+    }
 
     /**
      * The time the next code runs out, always later than the last one so no two codes or keys of a link are alike.

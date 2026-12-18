@@ -58,7 +58,7 @@ final class ProjectBackup extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'disk' => 'unknown',
+        'disk' => BackupDisk::Unknown,
         'is_restore_tested' => false,
     ];
 
@@ -89,6 +89,7 @@ final class ProjectBackup extends RootModel
         $backup = new self();
 
         $backup->setProject($project);
+
         $backup->storage_id = $storage->id;
         $backup->operation_id = $operation->id;
         $backup->generation = $storage->generation;
@@ -171,14 +172,22 @@ final class ProjectBackup extends RootModel
      */
     public function assertRestorable(): void
     {
-        $isWritten = $this->location->isDefined() && $this->key_reference->isDefined();
-
-        if (! $isWritten) {
+        if (! $this->isWritten()) {
             throw ProjectRefused::backupUnsaved();
         }
 
         if ($this->restore_fault->isDefined()) {
             throw ProjectRefused::backupDamaged();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether it is written.
+     */
+    private function isWritten(): bool
+    {
+        return $this->location->isDefined() && $this->key_reference->isDefined();
     }
 }

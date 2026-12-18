@@ -39,7 +39,7 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
         $domain = $this->domains->listedOf($command->domain)->getOrThrow($unknown);
         $switched = $this->switchedDomainOf($domain);
         $created = CreateDomainSwitch::from(['domain' => $domain::class]);
-        $existing = DomainSwitch::query()->ofDomain($domain::class)->option();
+        $existing = DomainSwitch::query()->forDomain($domain::class)->option();
         $switch = $existing->getOrCall(static fn (): DomainSwitch => DomainSwitch::create($created));
 
         $switch->updateWith($switched, $data);

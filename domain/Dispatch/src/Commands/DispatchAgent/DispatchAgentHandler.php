@@ -21,7 +21,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Dispatch\Data\DispatchAgentData;
 use Domain\Dispatch\Data\DispatchedAgentData;
 use Domain\Dispatch\Exceptions\DispatchRefused;
-use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Projects\ProjectsApi;
@@ -55,7 +54,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             return $this->receiptOf($earlier, $parent);
         }
 
-        $profile = $this->profiles->lockedOffered($command->profileId)->getOrThrow(ProfileRefused::unavailable());
+        $profile = $this->profiles->lockedOffered($command->profileId)->getOrThrow(DispatchRefused::noProfile());
         $mode = $data->modeFor($profile->access->writesFiles());
 
         $account = Account::query()
@@ -80,6 +79,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $conversation->inboxId,
             $mode,
         );
+
         $childActor = $this->actors->findOrFail($childActorId);
         $child = $this->agents->forActor($childActor)->get();
 

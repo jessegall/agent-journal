@@ -152,11 +152,18 @@ final class LexingCursor extends SourceCursor
     public function skipToClosing(string $closing, bool $hasEscapes, int $start, string $reason): void
     {
         while ($this->peek() !== $closing) {
-            $isEscape = $hasEscapes && $this->peek() === '\\';
-            $count = $isEscape ? 2 : 1;
+            $count = $this->isEscape($hasEscapes) ? 2 : 1;
 
             $this->advanceOrRefuse($count, $start, $reason);
         }
+    }
+
+    /**
+     * Whether it is escape.
+     */
+    private function isEscape(bool $hasEscapes): bool
+    {
+        return $hasEscapes && $this->peek() === '\\';
     }
 
     /**

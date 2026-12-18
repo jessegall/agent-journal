@@ -19,7 +19,7 @@ final class DisconnectChatOfEndedRunTest extends EngineTestCase
     public function test_a_chat_goes_offline_when_its_run_ends(): void
     {
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->assertTrue($chat->is_connected);
 
@@ -35,7 +35,7 @@ final class DisconnectChatOfEndedRunTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($first->id));
 
-        $this->assertFalse(TerminalChat::query()->ofRun($first->id)->firstOrFail()->is_connected);
-        $this->assertTrue(TerminalChat::query()->ofRun($second->id)->firstOrFail()->is_connected);
+        $this->assertFalse(TerminalChat::query()->forRun($first->id)->firstOrFail()->is_connected);
+        $this->assertTrue(TerminalChat::query()->forRun($second->id)->firstOrFail()->is_connected);
     }
 }

@@ -260,6 +260,7 @@ final readonly class LinkSetterValidator extends CodeValidator
 
             if ($isMade && $assign->expr->class instanceof Name) {
                 $named = $assign->expr->class->toString();
+
                 $made[$assign->var->name] = in_array(strtolower($named), ['self', 'static'], true) ? $class : $named;
             }
         }
@@ -298,6 +299,7 @@ final readonly class LinkSetterValidator extends CodeValidator
     {
         $isIdProperty = $value instanceof PropertyFetch && $value->var instanceof Variable && $value->name instanceof Identifier
             && $value->name->toString() === 'id';
+
         $isKeyCall = $value instanceof MethodCall && $value->var instanceof Variable && $value->name instanceof Identifier
             && $value->name->toString() === self::KEY_METHOD && $value->getArgs() === [];
 
@@ -313,6 +315,7 @@ final readonly class LinkSetterValidator extends CodeValidator
         $isEmptyFallback = $value instanceof MethodCall && self::isNamed($value, 'getOrElse')
             && ($value->getArgs()[0]->value ?? null) instanceof ConstFetch
             && $value->getArgs()[0]->value->name->toLowerString() === 'null';
+
         $map = $isEmptyFallback ? $value->var : null;
         $reader = $map instanceof MethodCall && self::isNamed($map, 'map') ? ($map->getArgs()[0]->value ?? null) : null;
         $isMethodReference = $reader instanceof CallLike && $reader->isFirstClassCallable();

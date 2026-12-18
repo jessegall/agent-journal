@@ -80,7 +80,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => NotificationStatus::Unread->value,
+        'status' => NotificationStatus::Unread,
     ];
 
     /**
@@ -106,6 +106,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
         $notification->fillFromData($data);
 
         $notification->setActor($actor);
+
         $notification->number = NumberAllocator::of(self::class)->next();
 
         $notification->save();

@@ -225,7 +225,7 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function subagentCheckout(string $inboxId): Option
     {
-        return ProjectCheckout::query()->ofAssignment($inboxId)->option();
+        return ProjectCheckout::query()->forAssignment($inboxId)->option();
     }
 
     /**

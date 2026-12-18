@@ -27,8 +27,7 @@ interface ScriptPage
      * The address of the page for the values, when the actor may see it; none when it may not.
      *
      * @param  object  $values
-     * @param  string  $actorId
      * @return Option<string>
      */
-    public function addressFor(object $values, string $actorId): Option;
+    public function addressFor(object $values): Option;
 }

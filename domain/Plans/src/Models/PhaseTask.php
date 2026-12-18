@@ -7,7 +7,6 @@ namespace Domain\Plans\Models;
 use App\Engine\Domains\ChildModel;
 use Domain\Plans\Models\Concerns\Api\PhaseTaskRelationApi;
 use Domain\Plans\Resources\PhaseTaskResource;
-use Domain\Tasks\Dto\TaskSummary;
 use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -48,14 +47,16 @@ final class PhaseTask extends ChildModel
     /**
      * Places the task at the end of the phase.
      */
-    public static function create(Phase $phase, TaskSummary $task): self
+    public static function create(Phase $phase, Task $task): self
     {
         $last = $phase->firstPhaseTasksFromLast()->map(self::positionOf(...));
         $location = new self();
 
         $location->plan_id = $phase->plan_id;
+
         $location->setPhase($phase);
-        $location->task_id = $task->id;
+        $location->setTask($task);
+
         $location->position = $last->getOrElse(0) + 1;
 
         $location->save();
@@ -124,7 +125,7 @@ final class PhaseTask extends ChildModel
      * @param  string  $taskId
      */
     #[Scope]
-    protected function ofTask(Builder $query, string $taskId): void
+    protected function forTask(Builder $query, string $taskId): void
     {
         $query->where('task_id', $taskId);
     }

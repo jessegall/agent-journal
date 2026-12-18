@@ -49,48 +49,42 @@ final class ToolkitCataloguePageTest extends EngineTestCase
             ->where('navigation.current.0', 'toolkits.index'));
     }
 
-    public function test_the_shipped_kits_show_by_name_with_what_each_holds_and_how_many_entries_a_filter_has(): void
+    public function test_the_shipped_kits_show_by_name_with_what_each_holds_and_the_tabs_count_what_they_hold(): void
     {
         $this->get(route('toolkits.catalogue'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', __('toolkits.title'))
             ->where('results.items', $this->hasLines([
-                'JavaScript' => 'node, npm, npx',
+                'JavaScript' => __('toolkits.list.base_line', ['commands' => 'node, npm, npx']),
                 'Python' => 'python, python3, pip, pip3',
                 'Search' => 'rg, fd',
-                'Web basics' => 'curl, jq, git',
-                'Web development' => 'curl, jq, git, node, npm, npx',
+                'Web basics' => __('toolkits.list.base_line', ['commands' => 'curl, jq, git']),
+                'Web development' => __('toolkits.list.base_line', ['commands' => 'curl, jq, git, node, npm, npx']),
             ]))
             ->where('results.items.0.icon', Icon::Toolbox->value)
-            ->where('filters.choices.0.count', 5)
-            ->where('filters.choices.1.count', 10)
-            ->where('filters.choices.2.count', 0)
-            ->where('results.items', fn ($items): bool => collect($items)->pluck('usage', 'label')->all() === [
-                'JavaScript' => __('toolkits.usage.base'),
-                'Python' => trans_choice('toolkits.usage.images', 0),
-                'Search' => trans_choice('toolkits.usage.images', 0),
-                'Web basics' => __('toolkits.usage.base'),
-                'Web development' => __('toolkits.usage.base'),
+            ->where('results.items.2.summary', trans_choice('toolkits.list.summary', 2))
+            ->where('results.items.2.commands', ['rg', 'fd'])
+            ->where('frame.views.1.isCurrent', true)
+            ->where('frame.views.1.count', 5)
+            ->where('frame.views.2.count', 10)
+            ->where('frame.views.2.href', route('toolkits.tools'))
+            ->where('frame.actions.primary.label', __('toolkits.actions.create'))
+            ->has('landing.ways', 3)
+            ->has('filters.choices', 0)
+            ->where('results.items', fn ($items): bool => collect($items)->pluck('usage')->unique()->all() === [
+                trans_choice('toolkits.usage.images', 0),
             ]));
     }
 
-    public function test_a_search_finds_an_entry_by_its_name_or_key_in_any_case_and_keeps_the_filter(): void
+    public function test_a_search_finds_a_toolkit_by_its_name_or_key_in_any_case(): void
     {
         $this->get(route('toolkits.catalogue', ['search' => 'PYTHON']))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
-            ->where('results.items.0.label', 'Python'));
+            ->where('results.items.0.label', 'Python')
+            ->where('results.items.0.href', route('toolkits.show', [$this->entryWithKey('python-toolkit')->id, 'search' => 'PYTHON'])));
 
         $this->get(route('toolkits.catalogue', ['search' => 'python-toolkit']))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1));
-
-        $this->get(route('toolkits.catalogue', [
-            'filter' => 'tools',
-            'search' => 'python',
-        ]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('results.items', 1)
-            ->where('results.items.0.line', 'python, python3')
-            ->where('results.items.0.href', fn (string $href): bool => str_ends_with($href, '?filter=tools&search=python'))
-            ->where('filters.listHref', route('toolkits.catalogue').'?filter=tools&search=python'));
     }
 
     public function test_a_search_finds_a_toolkit_by_a_command_it_gives(): void
@@ -167,16 +161,15 @@ final class ToolkitCataloguePageTest extends EngineTestCase
         ])['key']);
     }
 
-    public function test_the_local_filter_shows_every_type_made_here_and_hides_what_shipped(): void
+    public function test_a_toolkit_made_here_says_custom_in_its_line_and_summary(): void
     {
         $this->seedSearchCopy();
 
-        $items = collect($this->get(route('toolkits.catalogue', ['filter' => 'local']))->inertiaProps('results.items'));
+        $items = collect($this->get(route('toolkits.catalogue', ['search' => 'my-kit']))->inertiaProps('results.items'));
 
-        $this->assertEqualsCanonicalizing(['yq', 'My tool', 'My-kit'], $items->pluck('label')->all());
-        $this->assertSame('yq, rg, fd', $items->firstWhere('label', 'My-kit')['line']);
-        $this->assertSame('yq', $items->firstWhere('label', 'yq')['line']);
-        $this->assertSame(Icon::Terminal->value, $items->firstWhere('label', 'yq')['icon']);
+        $this->assertSame(['My-kit'], $items->pluck('label')->all());
+        $this->assertSame(__('toolkits.list.custom_line', ['commands' => 'yq, rg, fd']), $items->first()['line']);
+        $this->assertSame(trans_choice('toolkits.list.custom_summary', 3), $items->first()['summary']);
     }
 
     /**
@@ -242,10 +235,7 @@ final class ToolkitCataloguePageTest extends EngineTestCase
         $this->post(ReaderActionAddress::of(ImportToolkitArchiveCommand::class, $archive->id))
             ->assertInertiaFlash('notice', trans_choice('toolkits.archive.saved', 1));
 
-        $this->get(route('toolkits.catalogue', [
-            'filter' => 'tools',
-            'search' => 'duckdb',
-        ]))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('toolkits.tools', ['search' => 'duckdb']))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->missing('archive.verification'));
     }

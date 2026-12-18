@@ -16,7 +16,7 @@ final readonly class PresenceReader
      */
     public function isOnline(string $actorId): bool
     {
-        $presence = ActorPresence::query()->ofActor($actorId)->option();
+        $presence = ActorPresence::query()->forActor($actorId)->option();
 
         return $presence->map(static fn (ActorPresence $found): bool => $found->is_online)->getOrElse(false);
     }

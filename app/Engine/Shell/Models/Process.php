@@ -74,7 +74,7 @@ final class Process extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => ProcessStatus::Running->value,
+        'status' => ProcessStatus::Running,
     ];
 
     /**
@@ -134,7 +134,9 @@ final class Process extends RootModel
         $process->fillFromData($data);
 
         $process->id = $process->newUniqueId();
+
         $process->setActor($actor);
+
         $process->run_id = $run->id;
         $process->driver = $run->driver;
         $process->working_folder = $run->working_folder;
@@ -339,7 +341,7 @@ final class Process extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofActor(Builder $query, string $actorId): void
+    protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }
@@ -352,7 +354,7 @@ final class Process extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofRun(Builder $query, string $runId, string $actorId): void
+    protected function forRun(Builder $query, string $runId, string $actorId): void
     {
         $query->where('run_id', $runId)->where('actor_id', $actorId);
     }

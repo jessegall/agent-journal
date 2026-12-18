@@ -24,7 +24,7 @@ final readonly class AgentSessionReader
      */
     public function isBackFromAnother(Actor $agent, string $driver): bool
     {
-        $last = AgentSession::query()->ofActor($agent)->lastUsedFirst()->option();
+        $last = AgentSession::query()->forActor($agent)->lastUsedFirst()->option();
 
         return $last->filter(static fn (AgentSession $session): bool => $session->driver !== $driver)->isDefined();
     }
@@ -38,7 +38,7 @@ final readonly class AgentSessionReader
      */
     public function lastTurnOn(Actor $agent, string $driver): Option
     {
-        $session = AgentSession::query()->ofActor($agent)->onDriver($driver)->option();
+        $session = AgentSession::query()->forActor($agent)->onDriver($driver)->option();
 
         return $session->flatMap(static fn (AgentSession $kept): Option => Option::fromValue($kept->updated_at));
     }
@@ -51,6 +51,6 @@ final readonly class AgentSessionReader
      */
     public function countOnImages(array $actorIds): int
     {
-        return AgentSession::query()->ofActorIds($actorIds)->onChosenPrograms()->count();
+        return AgentSession::query()->forActorIds($actorIds)->onChosenPrograms()->count();
     }
 }

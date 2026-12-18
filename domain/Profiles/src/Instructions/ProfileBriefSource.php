@@ -26,7 +26,7 @@ final readonly class ProfileBriefSource implements InstructionSource
     #[Override]
     public function instructionsFor(Actor $actor): array
     {
-        $briefs = Profile::query()->ofAgent($actor->getKey())->option()->flatMap(self::briefOf(...));
+        $briefs = Profile::query()->forAgent($actor->getKey())->option()->flatMap(self::briefOf(...));
 
         foreach ($briefs as $brief) {
             return [

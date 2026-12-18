@@ -19,7 +19,7 @@ final readonly class DeleteStorageLocksHandler extends CommandHandler
      */
     public function handle(DeleteStorageLocksCommand $command): array
     {
-        $locks = StorageLock::query()->ofActor($command->actorId)->get()->all();
+        $locks = StorageLock::query()->forActor($command->actorId)->get()->all();
 
         foreach ($locks as $lock) {
             $lock->delete();

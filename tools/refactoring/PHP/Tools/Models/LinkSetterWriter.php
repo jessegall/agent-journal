@@ -35,9 +35,9 @@ use Tools\Refactoring\PHP\Support\TreeTypeReader;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
- * Rewrites each record id written by hand into a linked id column to the setter its relation gives: set<Link>, or
- * assign<Link> where a save of the same model follows, which the setter then does. An id read out of an Option of the
- * record hands the setter the Option itself.
+ * Rewrites each record id written by hand into a linked id column to the setter its relation gives, set<Link>; the
+ * model saves itself as before, as a model never calls assign<Link>. An id read out of an Option of the record hands
+ * the setter the Option itself.
  */
 final class LinkSetterWriter extends RefactorTool
 {
@@ -58,11 +58,6 @@ final class LinkSetterWriter extends RefactorTool
      */
     private TypeFamilyIndex $types;
 
-    /**
-     * The start of a setter that links and saves.
-     */
-    private const string SAVING_SETTER = 'assign';
-
     // ----------[ Steps ]----------
 
     /**
@@ -82,6 +77,7 @@ final class LinkSetterWriter extends RefactorTool
     private function writeSetters(CodebaseTree $tree): void
     {
         $this->types = new TypeFamilyIndex($tree);
+
         $facts = [];
 
         foreach ($tree->files(self::MENTIONS) as $file) {
@@ -157,14 +153,7 @@ final class LinkSetterWriter extends RefactorTool
             return;
         }
 
-        $column = LinkSetterValidator::columnOf($assign);
-        $save = self::saveAfter($statement, $owner);
-        $name = $save === null ? $setter : self::SAVING_SETTER.substr($setter, strlen(self::SETTER));
-        $file->replace($statement, new Expression(new MethodCall($owner, $name, [new Arg($record)])));
-
-        if ($save !== null) {
-            self::drop($file, $save);
-        }
+        $file->replace($statement, new Expression(new MethodCall($owner, $setter, [new Arg($record)])));
 
         if ($optionMap !== null) {
             self::dropUnusedReader($file, $class, $optionMap);
@@ -180,8 +169,10 @@ final class LinkSetterWriter extends RefactorTool
         $reader = self::readerOf($class, $map);
         $type = $reader?->params[0]->type ?? null;
         $recordType = $type instanceof Name ? CodebaseTree::resolvedNameOf($type) : null;
+
         $related = $this->setterTypeOf($tree, $target, $setter)
             ?? $this->relatedClassOf($tree, $target, lcfirst(substr($setter, strlen(self::SETTER))));
+
         $column = substr(Str::snake(substr($setter, strlen(self::SETTER))), 0).'_id';
 
         return $recordType !== null && $related !== null && $this->mayBeEmpty($tree, $target, $column)
@@ -211,6 +202,7 @@ final class LinkSetterWriter extends RefactorTool
         }
 
         $name = $reader->name->toString();
+
         $isNamed = TreeFile::findIn($class->stmts, static fn (Node $node): bool => ($node instanceof StaticCall || $node instanceof MethodCall)
             && $node->name instanceof Identifier && $node->name->toString() === $name) !== [];
 
@@ -234,6 +226,7 @@ final class LinkSetterWriter extends RefactorTool
             $record instanceof PropertyFetch => TreeTypeReader::propertyTypeOf($record, $class),
             default => null,
         };
+
         $related = $this->setterTypeOf($tree, $target, $setter)
             ?? self::actorTypeOf($class, $setter)
             ?? $this->relatedClassOf($tree, $target, lcfirst(substr($setter, strlen(self::SETTER))));
@@ -302,42 +295,6 @@ final class LinkSetterWriter extends RefactorTool
         return $column !== IdRelationValidator::ACTOR_COLUMN
             && $declaration instanceof Class_
             && RelationApiWriter::mayBeEmpty($declaration, $column);
-    }
-
-    /**
-     * The statement right after the write when it saves the same model and does nothing else.
-     */
-    private static function saveAfter(Expression $statement, Expr $owner): Expression|null
-    {
-        $parent = $statement->getAttribute('parent');
-        $statements = is_object($parent) && property_exists($parent, 'stmts') && is_array($parent->stmts) ? $parent->stmts : [];
-        $position = array_search($statement, $statements, true);
-        $next = is_int($position) ? ($statements[$position + 1] ?? null) : null;
-        $call = $next instanceof Expression ? $next->expr : null;
-        $isSave = $call instanceof MethodCall && $call->name instanceof Identifier && $call->name->toString() === 'save'
-            && $call->getArgs() === [] && self::isSameVariable($call->var, $owner);
-
-        return $isSave ? $next : null;
-    }
-
-    /**
-     * Whether both are the same variable, such as $this.
-     */
-    private static function isSameVariable(Expr $one, Expr $other): bool
-    {
-        return $one instanceof Variable && $other instanceof Variable && $one->name === $other->name;
-    }
-
-    /**
-     * Takes the statement out of its parent.
-     */
-    private static function drop(TreeFile $file, Expression $statement): void
-    {
-        $parent = $statement->getAttribute('parent');
-
-        $parent->stmts = array_values(array_filter($parent->stmts, static fn (object $kept): bool => $kept !== $statement));
-
-        $file->markChanged();
     }
 
     // ----------[ Tests ]----------

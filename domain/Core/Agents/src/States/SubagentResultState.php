@@ -174,7 +174,7 @@ final class SubagentResultState extends ActorState
      */
     private function quoteOf(Message $message): string
     {
-        $child = Agent::query()->ofActorId($message->actor_id)->option();
+        $child = Agent::query()->forActorId($message->actor_id)->option();
         $name = $child->map(static fn (Agent $agent): string => $agent->familyLabel())->getOrElse('');
 
         return __('agents.states.subagent_results.answer', [

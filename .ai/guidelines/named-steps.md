@@ -25,7 +25,9 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
   along or returns the next one.
 - A yes or no built from two or more conditions on the object's own state (`$this`), alone or with values the method has,
   is a private method named after it, taking those values: `$isSameSource = ...` becomes
-  `isSameSource(MarkWrite $write, Actor $actor, Inbox $inbox): bool`.
+  `isSameSource(MarkWrite $write, Actor $actor, Inbox $inbox): bool`. The whole chain goes: a yes or no it reads that
+  is worked out too gets its own method, which it calls, and a local that only holds a call of the object's own method
+  is that call in place (`StateQuestionValidator`, `php tools/refactor state-questions --apply`).
 - A ! never stands before a comparison, an && or an ||: a comparison takes its opposite operator, and an && or || is
   written out with each side turned around (`is` and `isNot`, `isOneOf` and `isNotOneOf`, `===` and `!==`, a ! taken off
   or put on) and the operator swapped (`NegatedConditionScan`, `php tools/refactor negated-conditions --apply`).

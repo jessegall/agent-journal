@@ -30,6 +30,9 @@ final readonly class ProfileNamePlaceholder implements InstructionPlaceholder
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        return Profile::query()->ofAgent($actor->getKey())->option()->map(static fn (Profile $profile): string => $profile->name);
+        return Profile::query()
+            ->forAgent($actor->getKey())
+            ->option()
+            ->map(static fn (Profile $profile): string => $profile->name);
     }
 }

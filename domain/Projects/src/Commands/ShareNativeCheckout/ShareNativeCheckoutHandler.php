@@ -28,7 +28,7 @@ final readonly class ShareNativeCheckoutHandler extends CommandHandler
     public function handle(ShareNativeCheckoutCommand $command, Actor $childActor): Option
     {
         $shared = ProjectCheckout::query()->sharedForOccurrence($command->childActorId, $command->occurrence)->exists();
-        $runCheckout = ProjectRunCheckout::query()->ofRun($command->runId)->option();
+        $runCheckout = ProjectRunCheckout::query()->forRun($command->runId)->option();
 
         if ($shared) {
             return None::create();

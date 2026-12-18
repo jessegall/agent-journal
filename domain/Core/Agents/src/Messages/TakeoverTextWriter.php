@@ -39,7 +39,7 @@ final readonly class TakeoverTextWriter
      */
     public function textFor(Actor $actor, string $inboxId): Option
     {
-        $agent = Agent::query()->ofActor($actor)->option();
+        $agent = Agent::query()->forActor($actor)->option();
 
         return $agent
             ->filter(fn (Agent $found): bool => $this->sessions->isBackFromAnother($actor, $found->driver))

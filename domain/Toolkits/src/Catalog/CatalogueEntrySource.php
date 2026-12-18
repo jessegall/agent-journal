@@ -157,7 +157,7 @@ final readonly class CatalogueEntrySource
     {
         $commands = [];
 
-        foreach (ToolkitEntry::query()->available()->ofType(EntryType::Step)->get() as $step) {
+        foreach (ToolkitEntry::query()->available()->forType(EntryType::Step)->get() as $step) {
             if (! $step->frozen()->installsFiles()) {
                 $commands = [
                     ...$commands,
@@ -197,6 +197,10 @@ final readonly class CatalogueEntrySource
      */
     public function programOwners(array $programs): array
     {
+        if ($programs === []) {
+            return [];
+        }
+
         $owners = [];
 
         foreach (ToolkitEntry::query()->available()->offeringAnyProgram($programs)->get() as $tool) {

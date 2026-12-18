@@ -268,8 +268,8 @@ final class ChatMark extends RootModel
      */
     public function recordReply(Message $message): void
     {
-        $this->assignAnswerMessage($message);
-
+        $this->setAnswerMessage($message);
+        $this->save();
         $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
     }
 
@@ -396,12 +396,7 @@ final class ChatMark extends RootModel
      */
     public function binding(): Option
     {
-        $isKeyed = $this->mark_key->isDefined()
-            && $this->owner->isDefined()
-            && $this->occurrence->isDefined()
-            && $this->run_id->isDefined();
-
-        if (! $isKeyed) {
+        if (! $this->isKeyed()) {
             return None::create();
         }
 
@@ -470,11 +465,7 @@ final class ChatMark extends RootModel
      */
     private function assertSameSource(Actor $actor, Inbox $inbox, MarkWrite $write): void
     {
-        $isSameSource = $this->isOfAction($write->owner, $write->key)
-            && $this->actor_id === $actor->getKey()
-            && $this->inbox_id === $inbox->id;
-
-        if (! $isSameSource) {
+        if (! $this->isSameSource($actor, $inbox, $write)) {
             throw ChatMarkRefused::occurrenceTaken();
         }
     }
@@ -510,6 +501,27 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether it is keyed.
+     */
+    private function isKeyed(): bool
+    {
+        return $this->mark_key->isDefined()
+            && $this->owner->isDefined()
+            && $this->occurrence->isDefined()
+            && $this->run_id->isDefined();
+    }
+
+    /**
+     * Whether it is same source.
+     */
+    private function isSameSource(Actor $actor, Inbox $inbox, MarkWrite $write): bool
+    {
+        return $this->isOfAction($write->owner, $write->key)
+            && $this->actor_id === $actor->getKey()
+            && $this->inbox_id === $inbox->id;
+    }
 
     /**
      * Links the mark to the actor and the inbox, and to the tool call it shows when one is given, without saving.
@@ -559,7 +571,7 @@ final class ChatMark extends RootModel
      * @param  RecordReference  $record
      */
     #[Scope]
-    protected function ofRecord(Builder $query, RecordReference $record): void
+    protected function forRecord(Builder $query, RecordReference $record): void
     {
         $query->where('type', ChatMarkType::Record)->where('subject', $record->toText());
     }
@@ -571,7 +583,7 @@ final class ChatMark extends RootModel
      * @param  string  $toolCallId
      */
     #[Scope]
-    protected function ofToolCall(Builder $query, string $toolCallId): void
+    protected function forToolCall(Builder $query, string $toolCallId): void
     {
         $query->where('tool_call_id', $toolCallId);
     }

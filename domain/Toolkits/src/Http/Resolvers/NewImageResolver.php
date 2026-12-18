@@ -38,6 +38,8 @@ final readonly class NewImageResolver implements PageResolver
             'title' => __('toolkits.images.new_image'),
             'profileLabel' => __('toolkits.images.new.profile_label'),
             'profilePlaceholder' => __('toolkits.images.new.profile_placeholder'),
+            'profileHint' => __('toolkits.images.new.profile_hint'),
+            'listHref' => route('toolkits.index'),
             'profiles' => $profiles,
             'newProfile' => PageLinkData::of(__('toolkits.images.new.new_profile'), route('profiles.index'), false),
             'baseLine' => __('toolkits.image.base'),

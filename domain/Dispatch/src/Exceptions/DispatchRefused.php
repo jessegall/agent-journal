@@ -20,6 +20,14 @@ final class DispatchRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start on a profile that does not exist or is not offered.
+     */
+    public static function noProfile(): self
+    {
+        return new self('dispatch.profile', __('dispatch.refused.profile'));
+    }
+
+    /**
      * Refuses a start for a profile whose driver has no account.
      */
     public static function noAccount(): self

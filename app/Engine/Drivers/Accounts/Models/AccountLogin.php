@@ -52,7 +52,7 @@ final class AccountLogin extends RootModel
     use BelongsToOneActor;
 
     protected $attributes = [
-        'status' => AccountLoginStatus::Starting->value,
+        'status' => AccountLoginStatus::Starting,
         'challenge_url' => null,
         'challenge_code' => null,
         'failure' => null,
@@ -83,7 +83,8 @@ final class AccountLogin extends RootModel
         $login = new self();
 
         $login->fillFromData($data);
-        $login->assignActor($actor);
+        $login->setActor($actor);
+        $login->save();
 
         $login->raise(new AccountLoginChanged($login->id, $login->actor_id));
 
@@ -167,9 +168,7 @@ final class AccountLogin extends RootModel
      */
     private function assertTakesCode(): void
     {
-        $isWaitingForCode = $this->status->is(AccountLoginStatus::Waiting) && $this->provider->takesLoginCode();
-
-        if (! $isWaitingForCode) {
+        if (! $this->isWaitingForCode()) {
             throw AccountRefused::loginTakesNoCode();
         }
     }
@@ -185,6 +184,14 @@ final class AccountLogin extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether it is waiting for code.
+     */
+    private function isWaitingForCode(): bool
+    {
+        return $this->status->is(AccountLoginStatus::Waiting) && $this->provider->takesLoginCode();
+    }
 
     /**
      * Ends the live login with the status, and says so.
@@ -209,7 +216,7 @@ final class AccountLogin extends RootModel
      * @param  Actor  $actor
      */
     #[Scope]
-    protected function ofActorNewestFirst(Builder $query, Actor $actor): void
+    protected function forActorNewestFirst(Builder $query, Actor $actor): void
     {
         $query->where('actor_id', $actor->getKey())->orderByDesc('created_at')->orderByDesc('id');
     }

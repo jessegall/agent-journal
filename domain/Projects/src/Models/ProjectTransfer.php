@@ -67,7 +67,7 @@ final class ProjectTransfer extends ChildModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => 'previewing',
+        'status' => ProjectTransferStatus::Previewing,
         'includes_history' => false,
         'is_separate_copy' => false,
         'left_paths' => '[]',
@@ -427,12 +427,18 @@ final class ProjectTransfer extends ChildModel
      */
     private function statusAfterPlacing(): ProjectTransferStatus
     {
-        $isLeftBehind = $this->status->is(ProjectTransferStatus::Completed) && $this->left_paths !== [];
-
-        if ($isLeftBehind) {
+        if ($this->isLeftBehind()) {
             return ProjectTransferStatus::Incomplete;
         }
 
         return $this->status;
+    }
+
+    /**
+     * Whether it is left behind.
+     */
+    private function isLeftBehind(): bool
+    {
+        return $this->status->is(ProjectTransferStatus::Completed) && $this->left_paths !== [];
     }
 }

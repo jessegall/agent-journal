@@ -99,7 +99,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => TaskStatus::Open->value,
+        'status' => TaskStatus::Open,
     ];
 
     /**
@@ -126,6 +126,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $task->fillFromData($data);
 
         $task->setActor($actor);
+
         $task->number = NumberAllocator::of(self::class)->next();
 
         $task->save();
@@ -286,13 +287,19 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             }
         }
 
-        $isOutcomeTooEarly = $property === 'outcome' && ! $this->status->isEnded();
-
-        if ($isOutcomeTooEarly) {
+        if ($this->isOutcomeTooEarly($property)) {
             return $this->outcome;
         }
 
         return $value;
+    }
+
+    /**
+     * Whether it is outcome too early.
+     */
+    private function isOutcomeTooEarly(string $property): bool
+    {
+        return $property === 'outcome' && ! $this->status->isEnded();
     }
 
     /**

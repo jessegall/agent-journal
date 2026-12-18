@@ -39,7 +39,7 @@ final class RequestTerminalChatContinuationTest extends EngineTestCase
     public function test_a_chat_open_in_another_terminal_cannot_be_requested_for(): void
     {
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $data = RequestTerminalChatContinuationData::from([
             'continueCode' => 'ABC123',
@@ -58,7 +58,7 @@ final class RequestTerminalChatContinuationTest extends EngineTestCase
     private function requestedChat(): TerminalChat
     {
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 

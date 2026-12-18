@@ -42,7 +42,12 @@ final readonly class ProfileToolsPlaceholder implements InstructionPlaceholder
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        $names = Profile::query()->ofAgent($actor->getKey())->option()->map(self::toolsOf(...))->filter(self::namesAny(...))->getOrCall(JournalServer::toolNames(...));
+        $names = Profile::query()
+            ->forAgent($actor->getKey())
+            ->option()
+            ->map(self::toolsOf(...))
+            ->filter(self::namesAny(...))
+            ->getOrCall(JournalServer::toolNames(...));
         $lines = array_map(static fn (string $name): string => "- {$name}", $names);
 
         return new Some(implode("\n", $lines));

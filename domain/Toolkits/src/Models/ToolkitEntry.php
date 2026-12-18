@@ -14,6 +14,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Data\EntryDefinitionData;
+use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitEntryActionsData;
 use Domain\Toolkits\Data\ToolkitEntryReaderData;
@@ -325,6 +326,14 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     }
 
     /**
+     * How a manifest names the entry's newest revision.
+     */
+    public function reference(): EntryReferenceData
+    {
+        return $this->frozen()->reference;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -601,7 +610,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * @param  list<EntryType>  $types
      */
     #[Scope]
-    protected function ofTypes(Builder $query, array $types): void
+    protected function forTypes(Builder $query, array $types): void
     {
         $query->whereIn('type', $types);
     }
@@ -613,7 +622,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * @param  EntryType  $type
      */
     #[Scope]
-    protected function ofType(Builder $query, EntryType $type): void
+    protected function forType(Builder $query, EntryType $type): void
     {
         $query->where('type', $type);
     }
@@ -637,7 +646,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * @param  EntryOrigin  $origin
      */
     #[Scope]
-    protected function ofOrigin(Builder $query, EntryOrigin $origin): void
+    protected function forOrigin(Builder $query, EntryOrigin $origin): void
     {
         $query->where('origin', $origin);
     }

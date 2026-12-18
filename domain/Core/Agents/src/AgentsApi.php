@@ -112,7 +112,7 @@ final readonly class AgentsApi implements DomainApi
      */
     public function forActor(Actor $actor): Option
     {
-        return Agent::query()->ofActor($actor)->option();
+        return Agent::query()->forActor($actor)->option();
     }
 
     /**
@@ -123,7 +123,7 @@ final readonly class AgentsApi implements DomainApi
      */
     public function newestOfActorIds(array $actorIds): Option
     {
-        return Agent::query()->ofActorIds($actorIds)->newestNumberFirst()->option();
+        return Agent::query()->forActorIds($actorIds)->newestNumberFirst()->option();
     }
 
     /**
@@ -134,7 +134,7 @@ final readonly class AgentsApi implements DomainApi
      */
     public function forActorIds(array $actorIds): Collection
     {
-        return Agent::query()->ofActorIds($actorIds)->get()->load('account');
+        return Agent::query()->forActorIds($actorIds)->get()->load('account');
     }
 
     /**
@@ -155,7 +155,7 @@ final readonly class AgentsApi implements DomainApi
      */
     public function isAgent(string $actorId): bool
     {
-        return Agent::query()->ofActorIds([$actorId])->exists();
+        return Agent::query()->forActorIds([$actorId])->exists();
     }
 
     // ----------[ Writes ]----------
@@ -256,11 +256,11 @@ final readonly class AgentsApi implements DomainApi
      */
     public function previousAssignment(string $parentActorId, AssignmentData $request): Option
     {
-        $parent = Agent::query()->ofActorId($parentActorId)->option();
+        $parent = Agent::query()->forActorId($parentActorId)->option();
         $receipt = $request->receipt;
 
         $earlier = $parent->flatMap(static fn (Agent $agent): Option => AgentAssignment::query()
-            ->ofParent($agent)
+            ->forParent($agent)
             ->forRequest($receipt->requestDigest)
             ->option());
 

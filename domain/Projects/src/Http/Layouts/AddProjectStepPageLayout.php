@@ -49,6 +49,7 @@ abstract class AddProjectStepPageLayout extends DialogPageLayout implements Redi
     public function redirection(): Option
     {
         $isBackVisit = $this->stepRequest->isBackVisit();
+
         $redirection = new SingleWayRedirection(
             $this->stepOptions(),
             $isBackVisit,

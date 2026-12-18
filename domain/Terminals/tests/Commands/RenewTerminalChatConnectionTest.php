@@ -18,7 +18,7 @@ final class RenewTerminalChatConnectionTest extends EngineTestCase
     public function test_a_sign_keeps_the_chat_connected_for_the_quiet_minutes_from_now(): void
     {
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->travel(1)->minutes();
 

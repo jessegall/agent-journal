@@ -113,10 +113,17 @@ final class CreateChatRequest extends FormRequest
     private function offeredProject(string $attribute, mixed $value, Closure $fail): void
     {
         $actor = $this->container->make(CurrentActor::class)->actor();
-        $isOffered = is_string($value) && $this->container->make(ProjectChoiceReader::class)->offers($actor, $value);
 
-        if (! $isOffered) {
+        if (! $this->isOffered($value)) {
             $fail(__('validation.in', ['attribute' => $attribute]));
         }
+    }
+
+    /**
+     * Whether it is offered.
+     */
+    private function isOffered(mixed $value): bool
+    {
+        return is_string($value) && $this->container->make(ProjectChoiceReader::class)->offers($value);
     }
 }

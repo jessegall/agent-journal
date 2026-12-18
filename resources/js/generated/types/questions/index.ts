@@ -15,8 +15,8 @@ readonly delete: PageActionData | null,
 };
 export type QuestionCardData = {
 readonly context: string,
-readonly answer: string | null,
 readonly answerUrl: string,
+readonly answer: string | null,
 readonly label: string,
 readonly title: string,
 readonly icon: Icon,

@@ -87,6 +87,7 @@ use Tests\Architecture\Validators\CodeStyle\SourceShapedValueScan;
 use Tests\Architecture\Validators\CodeStyle\StandaloneAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\StandaloneTernaryValidator;
 use Tests\Architecture\Validators\CodeStyle\StatementSpacingValidator;
+use Tests\Architecture\Validators\CodeStyle\StateQuestionValidator;
 use Tests\Architecture\Validators\CodeStyle\StringLiteralScan;
 use Tests\Architecture\Validators\CodeStyle\SwallowedFailureScan;
 use Tests\Architecture\Validators\CodeStyle\TernaryReturnValidator;
@@ -212,6 +213,7 @@ use Tests\Architecture\Validators\Models\ArrayCastValidator;
 use Tests\Architecture\Validators\Models\CheckedRecordsValidator;
 use Tests\Architecture\Validators\Models\ChildCreationValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
+use Tests\Architecture\Validators\Models\EnumColumnValueValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
 use Tests\Architecture\Validators\Models\GivenDataValidator;
 use Tests\Architecture\Validators\Models\HandedPieceValidator;
@@ -219,6 +221,7 @@ use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\IdRelationValidator;
 use Tests\Architecture\Validators\Models\LinkSetterValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
+use Tests\Architecture\Validators\Models\ModelAssignCallValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
 use Tests\Architecture\Validators\Models\ModelCommandBoundaryValidator;
 use Tests\Architecture\Validators\Models\ModelConstructorArgumentValidator;
@@ -295,6 +298,7 @@ use Tests\Architecture\Validators\Wording\CoreDomainNameValidator;
 use Tests\Architecture\Validators\Wording\CoreDomainWordValidator;
 use Tests\Architecture\Validators\Wording\CoreTextValidator;
 use Tests\Architecture\Validators\Wording\DocumentCommentWordsValidator;
+use Tests\Architecture\Validators\Wording\ForScopeNameValidator;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\ImportedNameScan;
 use Tests\Architecture\Validators\Wording\JournalReferenceValidator;
@@ -429,6 +433,10 @@ final class CodeValidatorRegistry
         RecordCommandCopyValidator::class,
         QueueOnlyCommandValidator::class,
         ModelCreateDefaultValidator::class,
+        EnumColumnValueValidator::class,
+        ModelAssignCallValidator::class,
+        ForScopeNameValidator::class,
+        StateQuestionValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
         CheckedRecordsValidator::class,

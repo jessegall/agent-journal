@@ -87,9 +87,9 @@ final readonly class ProfilesApi implements DomainApi
      * @param  string  $actorId
      * @return Option<Profile>
      */
-    public function ofAgent(string $actorId): Option
+    public function forAgent(string $actorId): Option
     {
-        return Profile::query()->ofAgent($actorId)->option();
+        return Profile::query()->forAgent($actorId)->option();
     }
 
     /**
@@ -100,7 +100,7 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function offeredForAgent(string $actorId): Option
     {
-        return Profile::query()->offered()->ofAgent($actorId)->option();
+        return Profile::query()->offered()->forAgent($actorId)->option();
     }
 
     /**
@@ -108,7 +108,7 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function allowsJournalDispatch(string $actorId): bool
     {
-        return Profile::query()->ofAgent($actorId)->option()->flatMap(self::dispatchRefusalOf(...))->isEmpty();
+        return Profile::query()->forAgent($actorId)->option()->flatMap(self::dispatchRefusalOf(...))->isEmpty();
     }
 
     /**
@@ -116,7 +116,7 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function requireJournalDispatch(string $actorId): void
     {
-        $refusal = Profile::query()->ofAgent($actorId)->option()->flatMap(self::dispatchRefusalOf(...));
+        $refusal = Profile::query()->forAgent($actorId)->option()->flatMap(self::dispatchRefusalOf(...));
 
         foreach ($refusal as $reason) {
             throw ProfileRefused::dispatch($reason);

@@ -105,7 +105,7 @@ final readonly class SettingsMenuReader
      */
     public function deliveryMethodOf(string $runId): Option
     {
-        return TerminalChat::query()->ofRun($runId)->option()->map($this->deliveryMethodOfChat(...));
+        return TerminalChat::query()->forRun($runId)->option()->map($this->deliveryMethodOfChat(...));
     }
 
     /**
@@ -146,7 +146,7 @@ final readonly class SettingsMenuReader
      */
     private static function chatOfRun(DriverRun $run): TerminalChat
     {
-        return TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        return TerminalChat::query()->forRun($run->id)->firstOrFail();
     }
 
     /**

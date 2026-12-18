@@ -47,6 +47,7 @@ final class TypeFamilyIndex
         }
 
         $this->ancestors[$type] = [];
+
         $declaration = $this->tree->classDeclaration($type);
         $found = [];
 
@@ -60,6 +61,7 @@ final class TypeFamilyIndex
     /**
      * Every type above the declaration, anonymous classes included, all the way up.
      *
+     * @param  ClassLike  $type
      * @return list<string>
      */
     public function ancestorsOfDeclaration(ClassLike $type): array

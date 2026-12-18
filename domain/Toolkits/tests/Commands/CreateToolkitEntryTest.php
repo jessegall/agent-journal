@@ -88,6 +88,52 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->assertSame(0, DB::table('toolkit_entries')->where('key', 'web')->count());
     }
 
+    public function test_an_author_creates_a_tool_from_an_install_step_with_its_commands_and_its_check(): void
+    {
+        $this->seedSearch();
+
+        $data = CreateToolkitEntryData::from([
+            'name' => 'ripgrep',
+            'contents' => [],
+            'tool' => [
+                'step' => 'rg-files',
+                'commands' => [
+                    'ripgrep' => 'rg',
+                ],
+                'arguments' => [
+                    '--version',
+                ],
+            ],
+        ]);
+
+        $tool = $this->entryOf($this->dispatch(new CreateToolkitEntryCommand($data)));
+
+        $this->assertTrue($tool->type->is(EntryType::Tool));
+        $this->assertTrue($tool->origin->is(EntryOrigin::Local));
+        $this->assertSame(['ripgrep'], $tool->availablePrograms());
+        $this->assertContains('rg-files', $tool->firstRevision()->get()->reachable_keys);
+    }
+
+    public function test_a_tool_whose_command_another_tool_gives_is_refused(): void
+    {
+        $this->seedSearch();
+
+        $data = CreateToolkitEntryData::from([
+            'name' => 'Second rg',
+            'contents' => [],
+            'tool' => [
+                'step' => 'rg-files',
+                'commands' => [
+                    'rg' => 'rg',
+                ],
+                'arguments' => [],
+            ],
+        ]);
+
+        $this->assertRefused(ToolkitRefused::programTaken('rg', 'rg'), $data);
+        $this->assertSame(0, DB::table('toolkit_entries')->where('key', 'second-rg')->count());
+    }
+
     /**
      * Asserts that creating the entry is refused as the refusal says.
      */

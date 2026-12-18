@@ -109,7 +109,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * {@inheritDoc}
      */
     #[Override]
-    public function offers(Actor $actor, string $projectId): bool
+    public function offers(string $projectId): bool
     {
         return Project::query()->withReadySource()->whereKey($projectId)->exists();
     }

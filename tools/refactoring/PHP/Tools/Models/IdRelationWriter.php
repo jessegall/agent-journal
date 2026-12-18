@@ -81,6 +81,7 @@ final class IdRelationWriter extends RefactorTool
                 $import = $isNameTaken ? ClassNameText::namespaceOf($missing['record']) : $missing['record'];
 
                 $methods[$path][] = self::relationText($missing['column'], $name, $missing['class']);
+
                 $imports[$path][] = BelongsTo::class;
                 $imports[$path][] = $import;
             }

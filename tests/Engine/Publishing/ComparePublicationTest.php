@@ -97,6 +97,6 @@ final class ComparePublicationTest extends EngineTestCase
      */
     private function isBehind(string $actorId): bool
     {
-        return AgentPublication::query()->ofActor($actorId)->behind()->exists();
+        return AgentPublication::query()->forActor($actorId)->behind()->exists();
     }
 }

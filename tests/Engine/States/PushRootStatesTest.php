@@ -39,6 +39,6 @@ final class PushRootStatesTest extends TestDomainTestCase
      */
     private function stackTypesOf(string $actorId): array
     {
-        return ActorFrame::query()->ofActor($actorId)->topFirst()->get()->pluck('type')->all();
+        return ActorFrame::query()->forActor($actorId)->topFirst()->get()->pluck('type')->all();
     }
 }

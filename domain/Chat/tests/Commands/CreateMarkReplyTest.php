@@ -24,7 +24,7 @@ final class CreateMarkReplyTest extends EngineTestCase
     {
         $chat = $this->chatOf($this->actor());
         $question = $this->question();
-        $mark = ChatMark::query()->ofRecord(RecordReference::to(Question::class, $question->id))->option()->get();
+        $mark = ChatMark::query()->forRecord(RecordReference::to(Question::class, $question->id))->option()->get();
         $data = CreateMarkReplyData::from(['body' => 'Postgres']);
 
         $this->dispatch(new CreateMarkReplyCommand($mark->id, $data));

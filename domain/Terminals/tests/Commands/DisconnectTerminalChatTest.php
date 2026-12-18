@@ -21,7 +21,7 @@ final class DisconnectTerminalChatTest extends EngineTestCase
     public function test_a_disconnected_chat_shows_offline_and_names_its_agent(): void
     {
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->dispatch(new RecordActorPresenceCommand($chat->agent_actor_id));
         $this->recordEvents();

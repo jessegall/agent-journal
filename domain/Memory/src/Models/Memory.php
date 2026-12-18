@@ -89,7 +89,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => MemoryStatus::Active->value,
+        'status' => MemoryStatus::Active,
     ];
 
     /**
@@ -115,6 +115,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         $memory->fillFromData($data);
 
         $memory->setActor($actor);
+
         $memory->number = NumberAllocator::of(self::class)->next();
 
         $memory->save();
@@ -281,7 +282,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     public static function fadeMemoriesOf(Actor $actor): void
     {
         $actorId = $actor->getKey();
-        $memories = self::query()->ofActor($actorId)->active()->lockForUpdate()->get()->values()->all();
+        $memories = self::query()->forActor($actorId)->active()->lockForUpdate()->get()->values()->all();
         $memoryIds = array_map(static fn (self $memory): string => $memory->id, $memories);
         $fadedIds = [];
 
@@ -314,7 +315,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofActor(Builder $query, string $actorId): void
+    protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }

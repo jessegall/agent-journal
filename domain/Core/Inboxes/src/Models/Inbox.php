@@ -145,7 +145,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function reactionsOfMessages(array $messageIds): HasManyThrough
     {
-        return $this->reactions()->ofMessages($messageIds);
+        return $this->reactions()->forMessages($messageIds);
     }
 
     /**
@@ -166,7 +166,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function membershipsOf(Actor $actor): HasMany
     {
-        return $this->members()->ofActor($actor);
+        return $this->members()->forActor($actor);
     }
 
     /**
@@ -199,7 +199,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function messagesOfTurn(Actor $actor, string $turnId): HasMany
     {
-        return $this->messages()->ofActor($actor)->ofTurn($turnId);
+        return $this->messages()->forActor($actor)->forTurn($turnId);
     }
 
     /**
@@ -360,7 +360,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function uploadsOfMessages(array $messageIds): HasMany
     {
-        return $this->uploads()->ofMessages($messageIds);
+        return $this->uploads()->forMessages($messageIds);
     }
 
     // ----------[ Mutations ]----------
@@ -423,7 +423,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function removeMember(Actor $actor): void
     {
         $this->assertMember($actor);
-        $this->members()->ofActor($actor)->delete();
+        $this->members()->forActor($actor)->delete();
         $this->raise(new InboxMemberRemoved($this->id, $actor->getKey()));
     }
 
@@ -597,9 +597,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function messageShownTo(Actor $actor, string $messageId): Option
     {
-        $isShown = $this->hasMember($actor) && $this->hasMessage($messageId);
-
-        if (! $isShown) {
+        if (! $this->isShown($actor, $messageId)) {
             return None::create();
         }
 
@@ -697,6 +695,14 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     // ----------[ Internals ]----------
 
     /**
+     * Whether it is shown.
+     */
+    private function isShown(Actor $actor, string $messageId): bool
+    {
+        return $this->hasMember($actor) && $this->hasMessage($messageId);
+    }
+
+    /**
      * Writes the turn's reply to the questions it was shown and records it as their answer; none when it must answer a
      * question and was shown none.
      *
@@ -721,12 +727,13 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         foreach ($covered as $question) {
             $question->receiptOf($actor)->answerWith($message);
         }
+        $coveredIds = array_values(array_map(strval(...), $covered->modelKeys()));
 
         $this->raise(new TurnReplyWritten(
             $this->id,
             $reply->origin,
             $message->id,
-            array_values(array_map(strval(...), $covered->modelKeys())),
+            $coveredIds,
             Some::create($reply->turnId),
         ));
 
@@ -742,7 +749,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     private static function membershipOfActor(Builder $members, Actor $actor): Builder
     {
-        return $members->ofActor($actor);
+        return $members->forActor($actor);
     }
 
     /**

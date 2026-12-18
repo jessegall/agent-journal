@@ -67,7 +67,7 @@ final readonly class ShowAgentGitCredentialsController
         $memberIds = $this->inboxes->fellowMemberIdsOf($agent);
 
         foreach ($this->services->find(IntegrationManifestData::GITHUB) as $github) {
-            return IntegrationAccount::query()->ofAnyActor($memberIds)->approvedFor($github)->option();
+            return IntegrationAccount::query()->forAnyActor($memberIds)->approvedFor($github)->option();
         }
 
         return None::create();

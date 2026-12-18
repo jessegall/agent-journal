@@ -21,7 +21,7 @@ final readonly class DisconnectChatOfEndedRun
      */
     public function handle(DriverRunEnded $event): void
     {
-        foreach (TerminalChat::query()->ofRun($event->runId)->connected()->option() as $chat) {
+        foreach (TerminalChat::query()->forRun($event->runId)->connected()->option() as $chat) {
             $this->commands->dispatch(new DisconnectTerminalChatCommand($chat->id));
         }
     }

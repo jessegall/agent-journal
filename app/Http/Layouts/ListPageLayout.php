@@ -575,10 +575,28 @@ abstract class ListPageLayout extends PageObject implements Screen
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 
-        $isNarrowed = $this->searchWords() !== '' || $this->filterValue() !== '';
-        $isBlank = $total === 0 && ! $isNarrowed;
+        return ListResultsData::from([
+            'items' => $items,
+            'pager' => $pager,
+            'total' => $total,
+            'isBlank' => $this->isBlank($total),
+        ]);
+    }
 
-        return ListResultsData::from(['items' => $items, 'pager' => $pager, 'total' => $total, 'isBlank' => $isBlank]);
+    /**
+     * Whether the list holds no records at all, with no search or filter narrowing it.
+     */
+    private function isBlank(int $total): bool
+    {
+        return $total === 0 && ! $this->isNarrowed();
+    }
+
+    /**
+     * Whether it is narrowed.
+     */
+    private function isNarrowed(): bool
+    {
+        return $this->searchWords() !== '' || $this->filterValue() !== '';
     }
 
     /**
@@ -895,11 +913,18 @@ abstract class ListPageLayout extends PageObject implements Screen
     private function applySearch(Builder $query): void
     {
         $words = $this->searchWords();
-        $isSearched = $this->isSearchable() && $words !== '';
 
-        if ($isSearched) {
+        if ($this->isSearched($words)) {
             $query->scopes(['containingWords' => [$words]]);
         }
+    }
+
+    /**
+     * Whether it is searched.
+     */
+    private function isSearched(string $words): bool
+    {
+        return $this->isSearchable() && $words !== '';
     }
 
     /**

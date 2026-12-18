@@ -18,23 +18,45 @@ return [
     'image.delete_confirm' => 'Delete this image? New agents on :name start with the base image. Running agents keep what they started with.',
     'image.deleted' => 'The image of :name is deleted.',
     'image.menu' => 'More for :name',
+    'image.building' => 'Building the image. New agents wait until it is done.',
+    'image.installing' => 'Installing :name. New agents wait until it is done.',
+    'image.failed' => 'New agents can\'t start. The image couldn\'t be built.',
+    'image.not_installed' => 'New agents can\'t start. :name couldn\'t be installed.',
 
     // ----------[ Frontend ]----------
 
     'frontend.image.earlier' => 'Go back to save :number',
     'frontend.image.details' => 'Details',
-    'frontend.image.drop' => 'Drop it here',
+    'frontend.image.drop' => 'Drop to add :name',
+    'frontend.image.drop_line' => 'It goes on top of the others.',
     'frontend.image.drop_out' => 'Drop here to take it out',
     'frontend.image.leave_title' => 'Leave without saving?',
     'frontend.image.leave_line' => 'An image has changes that are not saved. They are lost when you leave.',
-    'frontend.image.empty' => 'Only the base image so far. Drag a toolkit here to give these agents more commands.',
+    'frontend.image.empty' => 'Drag toolkits here',
+    'frontend.image.empty_line' => 'Or press Add on a toolkit beside this.',
     'frontend.image.add_toolkit' => 'Add toolkit',
     'frontend.image.waiting' => 'Reading the toolkits',
     'frontend.image.search' => 'Search toolkits',
-    'frontend.image.slot' => 'Drag a toolkit here',
+    'frontend.image.slot' => 'Drag another toolkit here',
     'frontend.image.order' => 'Arrange them as you like. The order changes nothing for agents.',
     'frontend.image.added' => 'Added',
-    'frontend.image.held' => 'In image',
+    'frontend.image.held' => 'On the image',
+    'frontend.image.in_base' => 'In the base image',
+    'frontend.image.drag_hint' => 'Drag to the image',
+    'frontend.image.drag_add' => '+ Add to the image',
+    'frontend.image.drag_out' => 'Take out',
+    'frontend.image.all' => 'All',
+    'frontend.image.not_added' => 'Not added',
+    'frontend.image.show' => 'Show',
+    'frontend.image.eyebrow' => 'Image',
+    'frontend.image.on_image' => 'On this image',
+    'frontend.image.base_only' => 'Base image only',
+    'frontend.image.one_toolkit' => '1 toolkit',
+    'frontend.image.toolkits' => ':count toolkits',
+    'frontend.image.one_command' => '1 command',
+    'frontend.image.commands' => ':count commands',
+    'frontend.image.stack_count' => ':toolkits · :commands',
+    'frontend.image.cancel' => 'Cancel',
     'frontend.image.add' => 'Add',
     'frontend.image.add_named' => 'Add :name',
     'frontend.image.renew' => 'Update',
@@ -68,12 +90,49 @@ return [
     'frontend.editor.cancel' => 'Cancel',
     'frontend.editor.waiting' => 'Reading the toolkits',
     'frontend.editor.name' => 'Name',
-    'frontend.editor.search' => 'Search toolkits and tools',
     'frontend.editor.held' => 'In this toolkit',
-    'frontend.editor.others' => 'Add',
+    'frontend.editor.others' => 'Add a tool',
+    'frontend.editor.empty' => 'Add a tool below, or make a new one.',
+    'frontend.editor.new_tool' => 'New tool',
+    'frontend.editor.new_mark' => 'New',
+    'frontend.editor.add_named' => 'Add :name',
+    'frontend.editor.take_out' => 'Take out :name',
+    'frontend.editor.search_tools' => 'Search tools',
+    'frontend.editor.no_tool' => 'No tool has “:words”',
     'frontend.editor.none' => 'Nothing has “:words”',
     'frontend.editor.gives' => 'Gives :commands',
     'frontend.editor.choose' => 'Choose what goes in it',
+    'frontend.tool.title' => 'New tool',
+    'frontend.tool.for' => 'For :name',
+    'frontend.tool.for_new' => 'For the new toolkit',
+    'frontend.tool.back' => 'Back',
+    'frontend.tool.back_label' => 'Back to the toolkit',
+    'frontend.tool.cancel' => 'Cancel',
+    'frontend.tool.create' => 'Create',
+    'frontend.tool.add' => 'Add to toolkit',
+    'frontend.tool.waiting' => 'Reading the install steps',
+    'frontend.tool.name' => 'Name',
+    'frontend.tool.name_placeholder' => 'ffmpeg',
+    'frontend.tool.step' => 'Installed by',
+    'frontend.tool.step_placeholder' => 'Choose an install step',
+    'frontend.tool.step_hint' => 'The install step puts the programs on the image. Steps come with the journal or from an archive you imported.',
+    'frontend.tool.commands' => 'Commands',
+    'frontend.tool.commands_hint' => 'What agents type, and the program of the step it runs.',
+    'frontend.tool.command' => 'Command',
+    'frontend.tool.runs' => 'runs',
+    'frontend.tool.add_command' => 'Add command',
+    'frontend.tool.remove_command' => 'Take out :name',
+    'frontend.tool.check' => 'Check',
+    'frontend.tool.check_hint' => 'Run once after the install, to prove each command works.',
+    'frontend.tool.name_taken' => 'A tool named :name exists. Choose another name.',
+    'frontend.tool.in_base' => ':name is in the base image already. Name the command differently.',
+    'frontend.tool.taken' => ':name comes from another tool. Name the command differently.',
+    'frontend.tool.twice' => ':name stands twice. Name the command differently.',
+    'frontend.tool.choose_step' => 'Choose how it is installed.',
+    'frontend.tool.name_needed' => 'Name the tool.',
+    'frontend.tool.command_needed' => 'Give it at least one command.',
+    'frontend.tool.fix' => 'Fix the marked fields.',
+    'frontend.tool.gives' => 'Gives :commands',
     'frontend.archive.title' => 'New tool from an archive',
     'frontend.archive.line' => 'One download of ready-made programs. It is checked before anything is unpacked, and nothing in it is run.',
     'frontend.archive.name' => 'Name',
@@ -127,8 +186,16 @@ return [
 
     // ----------[ Usage ]----------
 
-    'usage.base' => 'In the base image',
     'usage.images' => '{0} Not used|{1} 1 use|[2,*] :count uses',
+    'usage.toolkits' => '{0} Not used|{1} 1 toolkit|[2,*] :count toolkits',
+
+    // ----------[ List ]----------
+
+    'list.custom_line' => 'Custom · :commands',
+    'list.base_line' => 'In the base image · :commands',
+    'list.tool_line' => ':step · :commands',
+    'list.summary' => '{0} No commands|{1} 1 command|[2,*] :count commands',
+    'list.custom_summary' => '{0} Custom|{1} Custom · 1 command|[2,*] Custom · :count commands',
 
     // ----------[ Images ]----------
 
@@ -138,9 +205,11 @@ return [
     'images.not_installed' => ':name couldn\'t be installed',
     'images.bare_profiles.title' => 'Profiles without an image',
     'images.new_image' => 'New image',
-    'images.way_line' => 'Choose a profile and the toolkits its agents start with.',
+    'images.way_line' => 'Choose a profile and the toolkits its agents get.',
+    'images.tab_line' => 'An image is what the agents on a profile start with.',
     'images.new.profile_label' => 'Profile',
     'images.new.profile_placeholder' => 'Choose a profile',
+    'images.new.profile_hint' => 'New agents on this profile start with the image.',
     'images.new.new_profile' => 'New profile',
 
     // ----------[ Domain ]----------
@@ -211,7 +280,21 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Put tools together that you can drag onto an image.',
+    'landing.way_line' => 'Put tools together under one name.',
+    'landing.tab_line' => 'A toolkit is a set of commands you can add to an image.',
+
+    // ----------[ Tools ]----------
+
+    'tools.way_line' => 'Give agents a command from an install step.',
+    'tools.tab_line' => 'A tool is one command, and the install step that puts it on an image.',
+    'tools.empty_notice.title' => 'No tools yet',
+    'tools.empty_notice.text' => 'Make a tool from an install step, or import an archive.',
+
+    // ----------[ Tool Editor ]----------
+
+    'tool_editor.created' => 'Tool created.',
+    'tool_editor.from_journal' => 'Journal',
+    'tool_editor.from_archive' => 'Imported',
 
     // ----------[ Reader ]----------
 
@@ -246,6 +329,7 @@ return [
     'actions.copy' => 'Copy',
     'actions.edit' => 'Edit',
     'actions.create' => 'New toolkit',
+    'actions.new_tool' => 'New tool',
 
     // ----------[ Editor ]----------
 
@@ -313,6 +397,7 @@ return [
 
     'views.images' => 'Images',
     'views.toolkits' => 'Toolkits',
+    'views.tools' => 'Tools',
 
     // ----------[ Chooser ]----------
 

@@ -60,7 +60,7 @@ final class ToolkitAttempt extends ChildModel
     private const int LEASE_SECONDS = 1860;
 
     /**
-     * @var array<string, int|string>
+     * @var array<string, int|string|BuildStatus>
      */
     protected $attributes = [
         'stage' => '',
@@ -69,7 +69,7 @@ final class ToolkitAttempt extends ChildModel
         'tail' => '',
         'dropped_bytes' => 0,
         'dropped_lines' => 0,
-        'status' => BuildStatus::Building->value,
+        'status' => BuildStatus::Building,
     ];
 
     /**
@@ -192,10 +192,9 @@ final class ToolkitAttempt extends ChildModel
     {
         $isOpen = $this->ended_at->isEmpty();
         $isLeased = $this->lease_until->filter(static fn (string $until): bool => now()->lt($until))->isDefined();
-        $isSameRelease = $this->release === $release && $observation->release === $release;
         $isHolder = hash_equals($this->lease_hash->getOrElse(''), $observation->secretHash());
 
-        return $isOpen && $isLeased && $isSameRelease && $isHolder;
+        return $isOpen && $isLeased && $this->isSameRelease($observation, $release) && $isHolder;
     }
 
     /**
@@ -216,5 +215,15 @@ final class ToolkitAttempt extends ChildModel
     public function asResource(): ToolkitAttemptResource
     {
         return ToolkitAttemptResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether it is same release.
+     */
+    private function isSameRelease(AttemptObservation $observation, string $release): bool
+    {
+        return $this->release === $release && $observation->release === $release;
     }
 }

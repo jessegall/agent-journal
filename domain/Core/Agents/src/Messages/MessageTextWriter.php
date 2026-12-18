@@ -126,7 +126,7 @@ final readonly class MessageTextWriter
      */
     private static function readsUploadsInContainer(Actor $reader): bool
     {
-        $agent = Agent::query()->ofActor($reader)->option();
+        $agent = Agent::query()->forActor($reader)->option();
 
         return $agent->map(static fn (Agent $found): bool => $found->driver::worksInAgentContainer())->getOrElse(true);
     }

@@ -10,7 +10,7 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { translate } from "@shared/translate";
 
 /**
- * A dialog that reads the page value it shows when it opens, when its values change and when its revision moves on: a
+ * A dialog that reads the page values it shows when it opens, when its values change and when its revision moves on: a
  * wait while the first read runs, Try again when a read fails, then its content. A transient dialog keeps the address
  * as it is and leaves nothing of what it read on the page once it closes.
  */
@@ -25,7 +25,7 @@ const props = withDefaults(
     defineProps<{
         title: string;
         size?: "sm" | "md" | "lg";
-        only: string;
+        only: string | readonly string[];
         waitingText: string;
         closeLabel?: string;
         values?: Record<string, string>;
@@ -91,7 +91,7 @@ function read(): void {
     isReading.value = true;
 
     router.reload({
-        only: [props.only],
+        only: readNames(),
         data: props.values,
         preserveErrors: true,
         preserveUrl: props.transient,
@@ -102,6 +102,10 @@ function read(): void {
         onNetworkError: () => failUnlessSuperseded(requested),
         onFinish: () => finishRead(requested),
     });
+}
+
+function readNames(): string[] {
+    return [props.only].flat();
 }
 
 function isNewest(requested: number): boolean {
@@ -132,7 +136,9 @@ function forget(): void {
     cancelRead = null;
     isReadPending = false;
 
-    if (props.transient) router.replaceProp(props.only, forgetRecordReply);
+    if (!props.transient) return;
+
+    for (const name of readNames()) router.replaceProp(name, forgetRecordReply);
 }
 
 function forgetRecordReply(value: unknown): unknown {
@@ -184,8 +190,10 @@ function fail(): void {
             </template>
         </SwitchCase>
         <template v-if="$slots.summary && state === 'read'" #secondary><slot name="summary" /></template>
-        <template v-if="closeLabel" #footer>
-            <GhostButton @click="emit('close')">{{ closeLabel }}</GhostButton>
+        <template v-if="closeLabel || $slots.actions" #footer>
+            <template v-if="closeLabel">
+                <GhostButton @click="emit('close')">{{ closeLabel }}</GhostButton>
+            </template>
             <template v-if="state === 'read'"><slot name="actions" /></template>
         </template>
     </Dialog>

@@ -35,7 +35,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
      */
     public function handle(ObserveNativeSubagentCommand $command, DriverRun $run): Generator
     {
-        $hosts = Agent::query()->ofActorId($run->actor_id)->lockForUpdate()->get();
+        $hosts = Agent::query()->forActorId($run->actor_id)->lockForUpdate()->get();
 
         foreach ($hosts as $host) {
             foreach ($command->report as $report) {
@@ -87,7 +87,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
         string $occurrence,
         OccurrenceChange $change,
     ): void {
-        $entry = NativeOccurrence::query()->ofChild($child, $occurrence)->lockForUpdate()->firstOrFail();
+        $entry = NativeOccurrence::query()->forChild($child, $occurrence)->lockForUpdate()->firstOrFail();
 
         $entry->recordReport($child, $run, $change);
     }
@@ -99,7 +99,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     {
         $entries = NativeOccurrence::query()->runningIn($run->id)->lockForUpdate()->get();
         $childActorIds = array_values($entries->map(self::childActorIdOf(...))->all());
-        $children = Agent::query()->ofActorIds($childActorIds)->get();
+        $children = Agent::query()->forActorIds($childActorIds)->get();
 
         foreach ($entries as $entry) {
             $entry->interrupt($children->firstOrFail('actor_id', $entry->child_actor_id));

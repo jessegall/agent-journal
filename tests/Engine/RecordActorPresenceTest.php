@@ -35,7 +35,7 @@ final class RecordActorPresenceTest extends EngineTestCase
 
         $this->dispatch(new RecordActorPresenceCommand($actorId));
 
-        $presence = ActorPresence::query()->ofActor($actorId)->firstOrFail();
+        $presence = ActorPresence::query()->forActor($actorId)->firstOrFail();
 
         $this->assertSame(now()->getTimestamp(), $presence->last_sign_at->getTimestamp());
         $this->assertNotRaised(ActorPresenceUpdated::class);

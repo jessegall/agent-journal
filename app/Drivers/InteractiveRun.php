@@ -187,10 +187,7 @@ abstract class InteractiveRun implements RunningDriver
 
                 $this->learnSessionFrom($call);
 
-                $isStop = $call->event === HookType::StopRequested->value;
-                $isTurnOver = $isStop && ! $this->wasRefused($call, $terminal, $token);
-
-                if ($isTurnOver) {
+                if ($this->isTurnOver($call, $terminal, $token)) {
                     $this->completeTurn($call);
 
                     return;
@@ -199,6 +196,22 @@ abstract class InteractiveRun implements RunningDriver
         } while ($screen->isDefined());
 
         $this->failTurn();
+    }
+
+    /**
+     * Whether the call is a Stop hook the journal let through, which ends the turn.
+     */
+    private function isTurnOver(DriverRunHookCallResource $call, TerminalConnection $terminal, string $token): bool
+    {
+        return $this->isStop($call) && ! $this->wasRefused($call, $terminal, $token);
+    }
+
+    /**
+     * Whether the call is a Stop hook.
+     */
+    private function isStop(DriverRunHookCallResource $call): bool
+    {
+        return $call->event === HookType::StopRequested->value;
     }
 
     /**

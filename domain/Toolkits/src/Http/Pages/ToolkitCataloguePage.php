@@ -9,7 +9,7 @@ use Domain\Toolkits\Http\Layouts\ToolkitCataloguePageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Toolkits view on its own: every toolkit and tool, with no toolkit chosen.
+ * The Toolkits tab on its own: every toolkit, with no toolkit chosen.
  */
 #[TypeScript]
 #[Route('/toolkits/catalogue', 'toolkits.catalogue')]

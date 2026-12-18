@@ -84,9 +84,9 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $this->remember($agent, 'Keep the diff small.', 5);
 
-        ActorFrame::query()->ofActor($agent->getKey())->ofTypes(['memory.work', 'memory.marks'])->delete();
+        ActorFrame::query()->forActor($agent->getKey())->forTypes(['memory.work', 'memory.marks'])->delete();
 
-        ActorFrame::query()->ofActor($agent->getKey())->ofTypes(['memory.root'])->update(['data' => json_encode([
+        ActorFrame::query()->forActor($agent->getKey())->forTypes(['memory.root'])->update(['data' => json_encode([
             'toolUses' => 0,
             'wasStopRefused' => false,
             'highestPercentPassed' => 55,

@@ -23,7 +23,7 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One toolkit, tool or install step beside the list.
+ * One toolkit or install step beside the list of toolkits.
  */
 #[TypeScript]
 #[Route('/toolkits/{entry}', 'toolkits.show')]

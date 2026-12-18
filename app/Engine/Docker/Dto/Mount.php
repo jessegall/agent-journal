@@ -102,13 +102,22 @@ final class Mount extends JournalDto
      */
     public function isReportedAs(array $reported): bool
     {
-        $isSameMount = ($reported['Type'] ?? null) === $this->type->value
-            && ($reported['Destination'] ?? null) === $this->target
-            && ($reported['RW'] ?? null) === ! $this->isReadOnly;
-
         $isSameSubpath = ($reported['Subpath'] ?? '') === $this->subpath->getOrElse('');
 
-        return $isSameMount && $isSameSubpath && $this->type->sourceIn($reported) === $this->source;
+        return $this->isSameMount($reported) && $isSameSubpath && $this->type->sourceIn($reported) === $this->source;
+    }
+
+    /**
+     * Whether it is same mount.
+     *
+     * @param  array<string, mixed>  $reported
+     * @return bool
+     */
+    private function isSameMount(array $reported): bool
+    {
+        return ($reported['Type'] ?? null) === $this->type->value
+            && ($reported['Destination'] ?? null) === $this->target
+            && ($reported['RW'] ?? null) === ! $this->isReadOnly;
     }
 
     /**

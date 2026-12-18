@@ -22,7 +22,7 @@ final class CreateTerminalMessageTest extends EngineTestCase
 
     public function test_the_message_is_written_as_its_writer_and_the_readers_have_read_it(): void
     {
-        $chat = TerminalChat::query()->ofRun($this->startedChat()->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($this->startedChat()->id)->firstOrFail();
         $data = CreateMessageData::from(['body' => self::SAMPLE_TEXT]);
 
         $message = $this->dispatch(new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, $data, [$chat->agent_actor_id]));

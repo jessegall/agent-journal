@@ -38,7 +38,7 @@ trait ResolvesDock
      */
     private function existingItemIn(string $inboxId, RecordReference $record): Option
     {
-        return DockItem::query()->ofRecordIn($inboxId, $record)->option();
+        return DockItem::query()->forRecordIn($inboxId, $record)->option();
     }
 
     /**
@@ -60,7 +60,7 @@ trait ResolvesDock
             return DockRestriction::unlimited();
         }
 
-        $marks = ChatMark::query()->ofRecord($record)->get();
+        $marks = ChatMark::query()->forRecord($record)->get();
 
         return DockRestriction::ofMarks(true, $marks);
     }

@@ -49,7 +49,7 @@ final readonly class ProcessReader
      */
     public function observation(string $processId, string $runId, string $actorId): Option
     {
-        return Process::query()->withOutputEnd()->ofRun($runId, $actorId)->whereKey($processId)->option()
+        return Process::query()->withOutputEnd()->forRun($runId, $actorId)->whereKey($processId)->option()
             ->map($this->observationOf(...));
     }
 
@@ -123,7 +123,7 @@ final readonly class ProcessReader
      */
     public function runningInBackgroundOf(string $actorId): array
     {
-        return Process::query()->ofActor($actorId)->runningInBackground()->get()->map->asResource()->values()->all();
+        return Process::query()->forActor($actorId)->runningInBackground()->get()->map->asResource()->values()->all();
     }
 
     /**

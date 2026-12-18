@@ -39,7 +39,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
             'command' => self::COMMAND,
         ])->assertHasNoErrors();
 
-        $process = Process::query()->runningInBackground()->ofActor($actorId)->firstOrFail();
+        $process = Process::query()->runningInBackground()->forActor($actorId)->firstOrFail();
         $segments = $this->app->make(ShellSegmentCache::class);
 
         $this->assertSame(ProcessStatus::Running, $process->status);
@@ -79,7 +79,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
             $this->assertSame(ProcessRefused::notReady($reason)->refusal, $refused->refusal);
         }
 
-        $this->assertSame(0, Process::query()->ofActor($actorId)->count());
+        $this->assertSame(0, Process::query()->forActor($actorId)->count());
     }
 
     public function test_a_process_whose_container_is_gone_when_it_starts_ends_with_the_shells_not_started_code(): void
@@ -92,7 +92,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
 
         $this->startProcess();
 
-        $process = Process::query()->ofActor($actorId)->firstOrFail();
+        $process = Process::query()->forActor($actorId)->firstOrFail();
 
         $this->assertSame(ProcessStatus::Finished, $process->status);
         $this->assertSame(127, $process->exit_code->get());
@@ -109,7 +109,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
 
         JournalServer::tool(StartProcessTool::class, ['name' => 'tests', 'command' => self::COMMAND])->assertHasNoErrors();
 
-        $process = Process::query()->runningInBackground()->ofActor($actorId)->firstOrFail();
+        $process = Process::query()->runningInBackground()->forActor($actorId)->firstOrFail();
         $work = $this->withToken($token)->post(route('terminals.processes'))->assertOk();
         $key = $work->json('starts.0.key');
 

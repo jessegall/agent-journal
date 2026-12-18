@@ -8,7 +8,6 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Domain\Core\Actors\Models;
@@ -137,10 +136,10 @@ final class TerminalChat extends RootModel
      */
     public static function create(
         Actor $owner,
-        RecordReference $project,
-        RecordReference $agent,
-        RecordReference $inbox,
-        RecordReference $run,
+        Project $project,
+        Models\Actor $agent,
+        Inbox $inbox,
+        DriverRun $run,
         CreateTerminalChatData $data,
     ): self {
         $chat = new self();
@@ -148,10 +147,12 @@ final class TerminalChat extends RootModel
         $chat->fillFromData($data);
 
         $chat->owner_id = $owner->getKey();
-        $chat->project_id = $project->id;
-        $chat->agent_actor_id = $agent->id;
-        $chat->inbox_id = $inbox->id;
-        $chat->driver_run_id = $run->id;
+
+        $chat->setProject($project);
+        $chat->setAgentActor($agent);
+        $chat->setInbox($inbox);
+        $chat->setDriverRun($run);
+
         $chat->connected_until = now()->addMinutes(self::QUIET_MINUTES);
 
         $chat->save();
@@ -266,13 +267,14 @@ final class TerminalChat extends RootModel
      * Binds the chat to the new run of the terminal that was allowed, the same agent and inbox, and counts a new version.
      * Raises the event for it.
      */
-    public function reconnect(RecordReference $run, ContinuationProofData $proof): void
+    public function reconnect(DriverRun $run, ContinuationProofData $proof): void
     {
         $this->assertOffline();
         $this->assertRequested();
         $this->assertAllowedFor($proof);
 
-        $this->driver_run_id = $run->id;
+        $this->setDriverRun($run);
+
         $this->is_connected = true;
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
@@ -381,9 +383,8 @@ final class TerminalChat extends RootModel
     private function assertAllowedFor(ContinuationProofData $proof): void
     {
         $isSameSecret = $this->continue_secret_digest->get() === $proof->secretDigest;
-        $isAllowedTerminal = $this->is_continue_allowed && $isSameSecret;
 
-        if (! $isAllowedTerminal) {
+        if (! $this->isAllowedTerminal($isSameSecret)) {
             throw TerminalChatContinuationRefused::notAllowed();
         }
 
@@ -395,6 +396,14 @@ final class TerminalChat extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether it is allowed terminal.
+     */
+    private function isAllowedTerminal(bool $isSameSecret): bool
+    {
+        return $this->is_continue_allowed && $isSameSecret;
+    }
 
     /**
      * Whether a terminal requested to take up the chat and its request has not run out.
@@ -416,7 +425,7 @@ final class TerminalChat extends RootModel
      * @return void
      */
     #[Scope]
-    protected function ofRun(Builder $query, string $runId): void
+    protected function forRun(Builder $query, string $runId): void
     {
         $query->where('driver_run_id', $runId);
     }
@@ -454,7 +463,7 @@ final class TerminalChat extends RootModel
      * @return void
      */
     #[Scope]
-    protected function ofAgent(Builder $query, string $actorId): void
+    protected function forAgent(Builder $query, string $actorId): void
     {
         $query->where('agent_actor_id', $actorId);
     }
@@ -478,7 +487,7 @@ final class TerminalChat extends RootModel
      * @param  string  $ownerId
      */
     #[Scope]
-    protected function ofOwner(Builder $query, string $ownerId): void
+    protected function forOwner(Builder $query, string $ownerId): void
     {
         $query->where('owner_id', $ownerId);
     }
@@ -490,7 +499,7 @@ final class TerminalChat extends RootModel
      * @param  string  $projectId
      */
     #[Scope]
-    protected function ofProject(Builder $query, string $projectId): void
+    protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
     }

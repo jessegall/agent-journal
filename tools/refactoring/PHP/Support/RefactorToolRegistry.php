@@ -44,6 +44,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\StandaloneAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\StatementSpacer;
+use Tools\Refactoring\PHP\Tools\CodeStyle\StateQuestionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryLocalWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryNamer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryReturnWriter;
@@ -91,6 +92,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\DerivedPropertyMover;
 use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
 use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
+use Tools\Refactoring\PHP\Tools\Models\EnumColumnValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\IdRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
@@ -98,6 +100,7 @@ use Tools\Refactoring\PHP\Tools\Models\LinkSetterWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
+use Tools\Refactoring\PHP\Tools\Models\ModelSetCallWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\PrivateStepInliner;
 use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
@@ -238,6 +241,9 @@ final class RefactorToolRegistry
         'relation-api' => RelationApi::class,
         'model-sections' => ModelSectionSorter::class,
         'model-attribute-defaults' => ModelAttributeDefaultWriter::class,
+        'enum-column-values' => EnumColumnValueWriter::class,
+        'model-set-calls' => ModelSetCallWriter::class,
+        'state-questions' => StateQuestionWriter::class,
         'resources-from-models' => ModelResourceWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
         'id-relations' => IdRelationWriter::class,

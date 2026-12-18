@@ -64,7 +64,7 @@ final readonly class SessionRunner
     public function assertStartable(Actor $agent, SessionSettings $settings): void
     {
         $provider = $this->providers->ofDriver($settings->driver);
-        $session = AgentSession::query()->ofActor($agent)->onDriver($settings->driver)->option();
+        $session = AgentSession::query()->forActor($agent)->onDriver($settings->driver)->option();
         $start = $this->driverStartFor($agent, $settings);
 
         foreach ($this->resolver->sourceImageFor($agent, $provider, $session) as $receipt) {
@@ -109,7 +109,7 @@ final readonly class SessionRunner
     private function imagedStartOf(Actor $agent, SessionSettings $settings): DriverStartOptions
     {
         $start = $this->driverStartFor($agent, $settings);
-        $session = AgentSession::query()->ofActor($agent)->onDriver($settings->driver)->option();
+        $session = AgentSession::query()->forActor($agent)->onDriver($settings->driver)->option();
 
         $provider = $this->providers->ofDriver($settings->driver);
 
@@ -299,7 +299,7 @@ final readonly class SessionRunner
      */
     private function providerSessionIdOf(Actor $agent, string $driver): Option
     {
-        $session = AgentSession::query()->ofActor($agent)->onDriver($driver)->option();
+        $session = AgentSession::query()->forActor($agent)->onDriver($driver)->option();
 
         return $session->map(static fn (AgentSession $kept): string => $kept->provider_session_id);
     }

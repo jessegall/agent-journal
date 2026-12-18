@@ -66,9 +66,9 @@ final class ProjectStorage extends ChildModel
      * {@inheritDoc}
      */
     protected $attributes = [
-        'purpose' => 'repository',
+        'purpose' => VolumePurpose::Repository,
         'format' => StorageFormat::CURRENT,
-        'status' => ProjectStorageStatus::NotChecked->value,
+        'status' => ProjectStorageStatus::NotChecked,
         'free_bytes' => null,
         'total_bytes' => null,
         'checked_at' => null,
@@ -249,19 +249,15 @@ final class ProjectStorage extends ChildModel
     public function recordInspection(Project $project, StorageInspectionData $data): void
     {
         $isOfAnotherGeneration = $data->generation !== $this->generation;
-        $isIgnored = $this->status->is(ProjectStorageStatus::Unlinking) || $isOfAnotherGeneration;
 
-        if ($isIgnored) {
+        if ($this->isIgnored($isOfAnotherGeneration)) {
             return;
         }
 
-        $isReplaced = $data->identity !== ''
-            && $this->identity->filter(static fn (string $known): bool => $known !== $data->identity)->isDefined();
-
-        $this->status = $isReplaced ? ProjectStorageStatus::Changed : $data->status;
+        $this->status = $this->isReplaced($data) ? ProjectStorageStatus::Changed : $data->status;
         $this->free_bytes = $data->freeBytes;
         $this->total_bytes = $data->totalBytes;
-        $this->note = $isReplaced ? __('projects.folder_check.replaced') : $data->note;
+        $this->note = $this->isReplaced($data) ? __('projects.folder_check.replaced') : $data->note;
 
         $this->identity = $this->identity
             ->orElse(Option::fromValue($data->identity)->filter(static fn (string $given): bool => $given !== ''));
@@ -456,6 +452,22 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether it is ignored.
+     */
+    private function isIgnored(bool $isOfAnotherGeneration): bool
+    {
+        return $this->status->is(ProjectStorageStatus::Unlinking) || $isOfAnotherGeneration;
+    }
+
+    /**
+     * Whether the inspection found other files in the folder than the ones it held before.
+     */
+    private function isReplaced(StorageInspectionData $data): bool
+    {
+        return $data->identity !== '' && $this->identity->reject($data->identity)->isDefined();
+    }
 
     /**
      * The label of an agent's own copy, with its branch when it has one.

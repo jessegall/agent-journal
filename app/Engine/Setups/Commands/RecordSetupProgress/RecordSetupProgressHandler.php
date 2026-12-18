@@ -19,7 +19,7 @@ final readonly class RecordSetupProgressHandler extends CommandHandler
      */
     public function handle(RecordSetupProgressCommand $command, Actor $actor, RecordSetupProgressData $data): SetupRun
     {
-        $run = SetupRun::query()->ofActorAndSetup($command->authenticatedActorId, $command->setup)->option();
+        $run = SetupRun::query()->forActorAndSetup($command->authenticatedActorId, $command->setup)->option();
 
         $created = CreateSetupRun::from(['setup' => $command->setup]);
         $setupRun = $run->getOrCall(static fn (): SetupRun => SetupRun::create($actor, $created));

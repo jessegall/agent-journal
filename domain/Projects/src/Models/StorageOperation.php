@@ -57,7 +57,7 @@ final class StorageOperation extends ChildModel
     protected $attributes = [
         'progress' => 0,
         'outcome' => '',
-        'status' => StorageOperationStatus::Running->value,
+        'status' => StorageOperationStatus::Running,
     ];
 
     /**
@@ -138,9 +138,7 @@ final class StorageOperation extends ChildModel
      */
     public function updateWith(Project $project, UpdateStorageOperationData $data): bool
     {
-        $isSameEnd = $this->status->is($data->state->status) && ! $this->isRunning();
-
-        if ($isSameEnd) {
+        if ($this->isSameEnd($data)) {
             return false;
         }
 
@@ -213,5 +211,15 @@ final class StorageOperation extends ChildModel
         if (! $this->isRunning()) {
             throw ProjectRefused::operationEnded();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether it is same end.
+     */
+    private function isSameEnd(UpdateStorageOperationData $data): bool
+    {
+        return $this->status->is($data->state->status) && ! $this->isRunning();
     }
 }

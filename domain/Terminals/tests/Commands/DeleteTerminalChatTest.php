@@ -33,7 +33,7 @@ final class DeleteTerminalChatTest extends EngineTestCase
 
         $this->dispatch(new DeleteTerminalChatCommand($chat->id));
 
-        $agent = Agent::query()->ofActorIds([$chat->agent_actor_id])->firstOrFail();
+        $agent = Agent::query()->forActorIds([$chat->agent_actor_id])->firstOrFail();
         $account = Account::query()->findOrFail($accountId);
 
         $this->assertDatabaseMissing('terminal_chats', ['id' => $chat->id]);
@@ -53,7 +53,7 @@ final class DeleteTerminalChatTest extends EngineTestCase
     public function test_a_chat_that_is_open_in_its_terminal_is_refused(): void
     {
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->codexAccount('Work');
 
@@ -66,7 +66,7 @@ final class DeleteTerminalChatTest extends EngineTestCase
     private function closedChat(): TerminalChat
     {
         $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 

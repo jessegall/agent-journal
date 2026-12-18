@@ -32,7 +32,7 @@ final readonly class ChatDockDataResolver implements PageResolver
     {
         $openItems = DockItem::query()
             ->openIn($this->request->recordId())
-            ->ofCardedTypes($this->recordCards->cardedTypes())
+            ->forCardedTypes($this->recordCards->cardedTypes())
             ->inShownOrder()
             ->get()
             ->values()

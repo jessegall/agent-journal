@@ -339,13 +339,22 @@ final class ScriptValidator implements ScriptValidation
     #[Override]
     public function itemType(array $path): Option
     {
-        $isTriggerValue = $path[0] === $this->valuesName && count($path) === 2;
-
-        if (! $isTriggerValue) {
+        if (! $this->isTriggerValue($path)) {
             return None::create();
         }
 
         return Option::fromValue($this->valueItemTypes[$path[1]] ?? null)->flatMap(ScriptType::ofDeclared(...));
+    }
+
+    /**
+     * Whether it is trigger value.
+     *
+     * @param  non-empty-list<string>  $path
+     * @return bool
+     */
+    private function isTriggerValue(array $path): bool
+    {
+        return $path[0] === $this->valuesName && count($path) === 2;
     }
 
     /**
@@ -524,6 +533,7 @@ final class ScriptValidator implements ScriptValidation
             ->constructor()
             ->map(static fn ($constructor): array => $constructor->parameters())
             ->getOrElse([]);
+
         $names = array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $parameters);
 
         return array_combine($names, $parameters);

@@ -24,7 +24,7 @@ final readonly class CreateStorageLockHandler extends CommandHandler
         CreateStorageLockData $data,
     ): StorageLock {
         $storage = $project->getStorage($command->storageId);
-        $held = StorageLock::query()->onStorage($command->storageId)->ofActor($command->actorId)->option();
+        $held = StorageLock::query()->onStorage($command->storageId)->forActor($command->actorId)->option();
 
         if ($held->isDefined()) {
             return $held->get();

@@ -116,6 +116,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $comment->fillFromData($data);
 
         $comment->setActor($actor);
+
         $comment->number = NumberAllocator::of(self::class)->next();
         $comment->replies_to_comment_id = $repliesTo->map(self::idOf(...));
         $comment->record = $repliesTo->map(self::recordOf(...))->getOrElse($data->record);
@@ -256,14 +257,20 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     private function assertReplyStaysOnRecord(string $record): void
     {
-        $isReplyMoved = $record !== $this->record && $this->replies_to_comment_id->isDefined();
-
-        if ($isReplyMoved) {
+        if ($this->isReplyMoved($record)) {
             throw CommentRefused::replyMoved($this->number);
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether it is reply moved.
+     */
+    private function isReplyMoved(string $record): bool
+    {
+        return $record !== $this->record && $this->replies_to_comment_id->isDefined();
+    }
 
     /**
      * The given value as it is, once a reply is refused a move to another record.

@@ -122,14 +122,27 @@ final class ComparisonNode extends ConditionNode
     #[Override]
     public function testedActorScope(): Option
     {
-        $isActorType = $this->left instanceof FieldNode && $this->left->path === self::ACTOR_TYPE;
-        $isTypeTest = $isActorType && $this->comparisonWords === self::IS;
-
-        if (! $isTypeTest) {
+        if (! $this->isTypeTest()) {
             return None::create();
         }
 
         return $this->writtenName();
+    }
+
+    /**
+     * Whether it is type test.
+     */
+    private function isTypeTest(): bool
+    {
+        return $this->isActorType() && $this->comparisonWords === self::IS;
+    }
+
+    /**
+     * Whether it is actor type.
+     */
+    private function isActorType(): bool
+    {
+        return $this->left instanceof FieldNode && $this->left->path === self::ACTOR_TYPE;
     }
 
     /**
@@ -149,18 +162,38 @@ final class ComparisonNode extends ConditionNode
      */
     private function writtenName(): Option
     {
-        $isQuotedName = $this->right instanceof LiteralNode && is_string($this->right->value);
-
-        if ($isQuotedName) {
+        if ($this->isQuotedName()) {
             return new Some($this->right->value);
         }
 
-        $isFullName = $this->right instanceof FieldNode && $this->right->path[0] === 'Journal';
-
-        if ($isFullName) {
+        if ($this->isFullName()) {
             return new Some(implode('.', $this->right->path));
         }
 
         return None::create();
+    }
+
+    /**
+     * Whether it is full name.
+     *
+     * @phpstan-assert-if-true FieldNode $this->right
+     *
+     * @return bool
+     */
+    private function isFullName(): bool
+    {
+        return $this->right instanceof FieldNode && $this->right->path[0] === 'Journal';
+    }
+
+    /**
+     * Whether it is quoted name.
+     *
+     * @phpstan-assert-if-true LiteralNode $this->right
+     *
+     * @return bool
+     */
+    private function isQuotedName(): bool
+    {
+        return $this->right instanceof LiteralNode && is_string($this->right->value);
     }
 }

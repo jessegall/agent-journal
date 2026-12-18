@@ -34,7 +34,7 @@ final readonly class AgentRecipient implements ScriptRecipient
     #[Override]
     public function includes(Actor $actor): bool
     {
-        return Agent::query()->ofActorIds([$actor->getKey()])->exists();
+        return Agent::query()->forActorIds([$actor->getKey()])->exists();
     }
 
     /**

@@ -58,7 +58,7 @@ final class ScratchVolume extends RootModel
      */
     public static function of(string $actorId): self
     {
-        $volume = self::query()->ofActorId($actorId)->firstOrNew();
+        $volume = self::query()->forActorId($actorId)->firstOrNew();
 
         if (! $volume->exists) {
             $volume->actor_id = $actorId;

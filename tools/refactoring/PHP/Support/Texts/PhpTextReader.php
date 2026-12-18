@@ -261,9 +261,15 @@ final readonly class PhpTextReader
             return ! $isOfText && ! $call instanceof Expr\FuncCall;
         }
 
-        $isLabelLocal = $holder instanceof Expr\Assign && $this->namesText(TextPhrase::nameOf($holder->var));
+        return $this->isLabelLocal($holder) || $holder instanceof Stmt\Return_ || $holder instanceof ArrayItem || $holder instanceof Expr\ArrowFunction;
+    }
 
-        return $isLabelLocal || $holder instanceof Stmt\Return_ || $holder instanceof ArrayItem || $holder instanceof Expr\ArrowFunction;
+    /**
+     * Whether it is label local.
+     */
+    private function isLabelLocal(Node $holder): bool
+    {
+        return $holder instanceof Expr\Assign && $this->namesText(TextPhrase::nameOf($holder->var));
     }
 
     /**

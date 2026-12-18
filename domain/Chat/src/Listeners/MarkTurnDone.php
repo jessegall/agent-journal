@@ -32,10 +32,7 @@ final readonly class MarkTurnDone implements DisplayOnly
      */
     public function handle(TurnReplyWritten $written): void
     {
-        $isDone = $written->origin->subject === InboxSubject::of($written->inboxId)
-            && $this->runs->isUnstoppedRun($written->origin);
-
-        if (! $isDone) {
+        if (! $this->isDone($written)) {
             return;
         }
 
@@ -50,5 +47,14 @@ final readonly class MarkTurnDone implements DisplayOnly
         foreach ($this->marks->commandOf($source, MarkRegistry::DONE, new MarkContent()) as $command) {
             $this->commands->dispatch($command);
         }
+    }
+
+    /**
+     * Whether it is done.
+     */
+    private function isDone(TurnReplyWritten $written): bool
+    {
+        return $written->origin->subject === InboxSubject::of($written->inboxId)
+            && $this->runs->isUnstoppedRun($written->origin);
     }
 }

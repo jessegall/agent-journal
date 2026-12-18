@@ -15,7 +15,7 @@ final class Bin extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'state' => BinState::Closed->value,
+        'state' => BinState::Closed,
         'opened_at' => null,
     ];
 

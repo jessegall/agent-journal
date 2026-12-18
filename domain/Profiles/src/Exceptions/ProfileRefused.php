@@ -48,14 +48,6 @@ final class ProfileRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a profile that is not offered: hidden, deleted or never there.
-     */
-    public static function unavailable(): self
-    {
-        return new self('profile.unavailable', __('profiles.refused.unavailable'), 'profile');
-    }
-
-    /**
      * Refuses native subagents on a profile that does not allow journal subagents.
      */
     public static function journalRequired(): self

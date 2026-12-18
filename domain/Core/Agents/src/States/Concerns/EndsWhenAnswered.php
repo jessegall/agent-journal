@@ -28,15 +28,21 @@ trait EndsWhenAnswered
      */
     public function onTurnReplyWritten(TurnReplyWritten $event): array
     {
-        $isCovered = $event->origin->actorId === $this->actorId
-            && $event->inboxId === $this->inboxId
-            && in_array($this->owedMessageId(), $event->coveredIds, true);
-
-        if ($isCovered) {
+        if ($this->isCovered($event)) {
             $this->isDone = true;
         }
 
         return [];
+    }
+
+    /**
+     * Whether it is covered.
+     */
+    private function isCovered(TurnReplyWritten $event): bool
+    {
+        return $event->origin->actorId === $this->actorId
+            && $event->inboxId === $this->inboxId
+            && in_array($this->owedMessageId(), $event->coveredIds, true);
     }
 
     /**

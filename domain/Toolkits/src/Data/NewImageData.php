@@ -19,6 +19,8 @@ final class NewImageData extends JournalData
      * @param  string  $title
      * @param  string  $profileLabel
      * @param  string  $profilePlaceholder
+     * @param  string  $profileHint
+     * @param  string  $listHref  where Cancel goes
      * @param  list<PageLinkData>  $profiles  the profiles without an image
      * @param  PageLinkData  $newProfile  where a profile is made when every profile has an image
      * @param  string  $baseLine
@@ -28,6 +30,8 @@ final class NewImageData extends JournalData
         public readonly string $title,
         public readonly string $profileLabel,
         public readonly string $profilePlaceholder,
+        public readonly string $profileHint,
+        public readonly string $listHref,
         #[DataCollectionOf(PageLinkData::class)]
         public readonly array $profiles,
         public readonly PageLinkData $newProfile,

@@ -477,6 +477,8 @@ final class ModelSectionReader
      * The methods of the class that write a record or raise an event, themselves or through another method of the class
      * that does, by name.
      *
+     * @param  string  $source
+     * @param  Class_  $class
      * @return array<string, true>
      */
     public static function writersOf(string $source, Class_ $class): array
@@ -485,6 +487,7 @@ final class ModelSectionReader
 
         foreach ($class->getMethods() as $method) {
             $start = self::startOf($method);
+
             $bodies[$method->name->toString()] = substr($source, $start, $method->getEndFilePos() + 1 - $start);
         }
 
@@ -509,6 +512,8 @@ final class ModelSectionReader
      * The names of the public instance methods of the class that write a record or raise an event, the ones another
      * model's mutation can call.
      *
+     * @param  string  $source
+     * @param  Class_  $class
      * @return list<string>
      */
     public static function publicWritersOf(string $source, Class_ $class): array
@@ -531,6 +536,8 @@ final class ModelSectionReader
      * Each method standing in Mutations that writes nothing itself, with the names of the methods it calls, so a call of
      * another model's writer can still count.
      *
+     * @param  string  $source
+     * @param  Class_  $class
      * @return list<array{int, string, list<string>}>
      */
     public static function mutationsWritingNothingOf(string $source, Class_ $class): array
@@ -555,6 +562,9 @@ final class ModelSectionReader
     /**
      * The names of the methods a method calls, also through the methods of its own class it calls.
      *
+     * @param  string  $source
+     * @param  Class_  $class
+     * @param  string  $name
      * @return list<string>
      */
     private static function reachedCallsOf(string $source, Class_ $class, string $name): array
@@ -563,6 +573,7 @@ final class ModelSectionReader
 
         foreach ($class->getMethods() as $method) {
             $start = self::startOf($method);
+
             $own[$method->name->toString()] = substr($source, $start, $method->getEndFilePos() + 1 - $start);
         }
 
@@ -616,6 +627,7 @@ final class ModelSectionReader
     public static function faultsOf(string $source, Class_ $class): array
     {
         $marked = self::markedSections($source);
+
         $validation = function (ClassMethod $method, string|null $section = null) use ($source, $marked): string|null {
             $name = $method->name->toString();
 

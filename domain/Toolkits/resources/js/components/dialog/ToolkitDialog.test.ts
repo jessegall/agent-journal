@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ToolkitEditorData, ToolkitEditorReviewData } from "@/generated/types/toolkits";
+import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from "@/generated/types/toolkits";
 
 type ReloadOptions = { only: string[]; data: Record<string, unknown>; onSuccess?: () => void };
 
@@ -22,6 +22,10 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { errors: {} } }),
 }));
 
+vi.mock("@/composables/usePageActions", () => ({
+    useHostedActions: () => ({ linkOf: () => undefined, choose: () => undefined }),
+}));
+
 const { default: ToolkitDialog } = await import("./ToolkitDialog.vue");
 
 const editor: ToolkitEditorData = {
@@ -29,12 +33,24 @@ const editor: ToolkitEditorData = {
     note: "",
     held: ["python@1"],
     picks: [
-        { pin: "python@1", name: "Python", type: "Tool", commands: ["python", "python3"] },
-        { pin: "search@1", name: "Search", type: "Toolkit", commands: ["rg", "fd"] },
-        { pin: "jq@1", name: "jq", type: "Tool", commands: ["jq"] },
+        { pin: "python@1", name: "Python", type: "Tool", source: "Python runtime", commands: ["python"], isTool: true },
+        { pin: "search@1", name: "Search", type: "Toolkit", source: "Toolkit", commands: ["rg", "fd"], isTool: false },
+        { pin: "jq@1", name: "jq", type: "Tool", source: "Agent image", commands: ["jq"], isTool: true },
     ],
     saveHref: "/actions/create",
     version: 0,
+};
+
+const toolEditor: ToolEditorData = {
+    steps: [{ key: "media-tools", name: "Media tools", programs: ["ffmpeg", "ffprobe"], source: "Imported" }],
+    stepPrograms: { "media-tools": ["ffmpeg", "ffprobe"] },
+    takenNames: { python: "Python", jq: "jq" },
+    commandOwners: { python: "Python", jq: "jq" },
+    baseCommands: ["git"],
+    check: "--version",
+    saveHref: "/actions/tool",
+    toolsHref: "/toolkits/tools",
+    archive: { label: "New tool from an archive", dialog: "toolkits.archive" } as ToolEditorData["archive"],
 };
 
 function reviewOf(requested: string, values: Partial<ToolkitEditorReviewData> = {}): ToolkitEditorReviewData {
@@ -69,7 +85,7 @@ describe("ToolkitDialog", () => {
     const save = () => find("[data-toolkit-save]") as HTMLButtonElement;
 
     it("asks once for the review of what is filled in, and saves only what was reviewed", async () => {
-        (find('[data-pick="search@1"]') as HTMLInputElement).click();
+        (find('[data-pick="search@1"]') as HTMLButtonElement).click();
         await dialog.vm.$nextTick();
         vi.runAllTimers();
 
@@ -107,7 +123,7 @@ describe("ToolkitDialog", () => {
         expect(save().disabled).toBe(true);
     });
 
-    it("searches by name and command, and keeps what the toolkit held in sight", async () => {
+    it("searches by name and command, and keeps what the toolkit holds in sight", async () => {
         const search = find("[data-pick-search] input") ?? find("input[data-pick-search]");
 
         (search as HTMLInputElement).value = "fd";
@@ -115,7 +131,23 @@ describe("ToolkitDialog", () => {
         await dialog.vm.$nextTick();
 
         expect(find('[data-pick="search@1"]')).not.toBeNull();
-        expect(find('[data-pick="python@1"]')).not.toBeNull();
+        expect(find('[data-held-pick="python@1"]')).not.toBeNull();
         expect(find('[data-pick="jq@1"]')).toBeNull();
+    });
+
+    it("makes a new tool in the dialog's place and goes back to the toolkit", async () => {
+        await dialog.setProps({ toolEditor });
+
+        find("[data-new-tool]")?.click();
+        await dialog.vm.$nextTick();
+
+        expect(find("[data-tool-form]")).not.toBeNull();
+        expect(find("[data-toolkit-name]")).toBeNull();
+
+        find("[data-tool-back]")?.click();
+        await dialog.vm.$nextTick();
+
+        expect(find("[data-tool-form]")).toBeNull();
+        expect(find('[data-held-pick="python@1"]')).not.toBeNull();
     });
 });

@@ -150,6 +150,6 @@ final readonly class MarkToolUse implements DisplayOnly
      */
     private static function markOfToolCall(string $toolCallId): Option
     {
-        return ChatMark::query()->ofToolCall($toolCallId)->option();
+        return ChatMark::query()->forToolCall($toolCallId)->option();
     }
 }

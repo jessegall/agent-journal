@@ -40,7 +40,7 @@ trait BelongsToOneActor
      * @return void
      */
     #[Scope]
-    protected function ofActor(Builder $query, Actor $actor): void
+    protected function forActor(Builder $query, Actor $actor): void
     {
         $query->where('actor_id', $actor->getKey());
     }
@@ -53,7 +53,7 @@ trait BelongsToOneActor
      * @return void
      */
     #[Scope]
-    protected function ofActorId(Builder $query, string $actorId): void
+    protected function forActorId(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }

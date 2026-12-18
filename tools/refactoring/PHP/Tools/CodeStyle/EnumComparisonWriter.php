@@ -109,17 +109,23 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
             return;
         }
 
-        $isNullable = $this->isNullableAt($file, $expression) || self::readsNullsafe($expression);
-
         if ($expression instanceof Identical || $expression instanceof NotIdentical) {
-            $file->replace($expression, self::callOfComparison($expression, $cases[0], $isNullable));
+            $file->replace($expression, self::callOfComparison($expression, $cases[0], $this->isNullable($file, $expression)));
 
             return;
         }
 
         if ($expression instanceof FuncCall) {
-            $this->replaceInArray($file, $expression, $cases, $isNullable);
+            $this->replaceInArray($file, $expression, $cases, $this->isNullable($file, $expression));
         }
+    }
+
+    /**
+     * Whether it is nullable.
+     */
+    private function isNullable(TreeFile $file, Expr $expression): bool
+    {
+        return $this->isNullableAt($file, $expression) || self::readsNullsafe($expression);
     }
 
     /**

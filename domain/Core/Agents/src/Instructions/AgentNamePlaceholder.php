@@ -30,6 +30,6 @@ final readonly class AgentNamePlaceholder implements InstructionPlaceholder
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        return Agent::query()->ofActor($actor)->option()->map(static fn (Agent $agent): string => $agent->name);
+        return Agent::query()->forActor($actor)->option()->map(static fn (Agent $agent): string => $agent->name);
     }
 }

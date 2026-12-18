@@ -59,7 +59,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), $localAccountId, $chatData);
 
         $run = $this->dispatch($command);
-        $chat = TerminalChat::query()->ofAgent($run->actorId)->firstOrFail();
+        $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
         $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->createMessage($chat->inbox_id, CreateMessageData::from(['body' => 'Hello']));
 
@@ -100,7 +100,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), $localAccountId, $chatData);
 
         $run = $this->dispatch($command);
-        $chat = TerminalChat::query()->ofAgent($run->actorId)->firstOrFail();
+        $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
         $message = $this->domain(InboxesApi::class)->createMessage($chat->inbox_id, CreateMessageData::from(['body' => 'Hello']));
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
@@ -133,7 +133,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), $localAccountId, $chatData);
 
         $run = $this->dispatch($command);
-        $chat = TerminalChat::query()->ofAgent($run->actorId)->firstOrFail();
+        $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
         $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->createMessage($chat->inbox_id, CreateMessageData::from(['body' => 'Hello']));
 
@@ -172,7 +172,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), $localAccountId, $chatData);
 
         $run = $this->dispatch($command);
-        $chat = TerminalChat::query()->ofAgent($run->actorId)->firstOrFail();
+        $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
         $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->createMessage($chat->inbox_id, CreateMessageData::from(['body' => 'Hello']));
 

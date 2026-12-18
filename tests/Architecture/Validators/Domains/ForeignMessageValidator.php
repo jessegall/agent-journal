@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Reflection\Reflector;
 use Override;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
@@ -16,11 +17,11 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Throwable;
 
 /**
- * A domain that builds another domain's command or event: a domain dispatches only its own commands and raises only its
- * own events, and reaches another domain through its API. Only a state may yield a command of another domain. Each fault
- * is "line<TAB>Domain builds Other's Class".
+ * A domain that builds another domain's command, event or refusal, which only a state may do for a command; catching
+ * another domain's refusal is fine. Each fault is "line<TAB>Domain builds Other's Class".
  *
  * @extends CodeValidator<string>
  */
@@ -45,7 +46,7 @@ final readonly class ForeignMessageValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'foreign-message:2';
+        return 'foreign-message:3';
     }
 
     /**
@@ -73,7 +74,9 @@ final readonly class ForeignMessageValidator extends CodeValidator
 
                 $isForeign = $builtDomain !== '' && $builtDomain !== $domain;
 
-                if ($isForeign && self::isMessage($built) && ! self::isYieldedByState($class, $built)) {
+                $isBuiltMessage = self::isMessage($built) || self::isRefusal($file, $built);
+
+                if ($isForeign && $isBuiltMessage && ! self::isYieldedByState($class, $built)) {
                     $faults[] = "{$creation->getStartLine()}\t{$domain} builds {$builtDomain}'s ".class_basename($built);
                 }
             }
@@ -88,8 +91,9 @@ final readonly class ForeignMessageValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'A domain builds only its own commands and events: call the method of the other domain\'s API that does the '
-            .'work, or let that domain listen to your event. Only a state may yield another domain\'s command.';
+        return 'A domain builds only its own commands, events and refusals: call the method of the other domain\'s API that '
+            .'does the work, let that domain listen to your event, or throw a refusal of your own domain with its own text. '
+            .'Only a state may yield another domain\'s command.';
     }
 
     /**
@@ -125,6 +129,16 @@ final readonly class ForeignMessageValidator extends CodeValidator
     }
 
     /**
+     * Whether the class is a refusal or any other exception.
+     */
+    private static function isRefusal(ParsedFile $file, string $className): bool
+    {
+        return $file->reflectorOf($className)
+            ->map(static fn (Reflector $reflector): bool => $reflector->isSubclassOf(Throwable::class))
+            ->getOrElse(false);
+    }
+
+    /**
      * The domain of a full class name, empty outside every domain.
      */
     private static function domainOf(string $className): string
@@ -154,7 +168,7 @@ final readonly class ForeignMessageValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a command and an event of another domain are found, also built through a static method, in a trait or kept in a variable; a write of its API, a command of its own and one a state yields are not',
+                        'a command, an event and a refusal of another domain are found, also built through a static method, in a trait or kept in a variable; a write of its API, a command of its own and one a state yields are not',
                         [
                             'tests/Fixtures/ForeignMessages',
                         ],
@@ -163,6 +177,7 @@ final readonly class ForeignMessageValidator extends CodeValidator
                             "26\tShades builds Lamps's LampLit",
                             "24\tShades builds Lamps's LightLampCommand",
                             "13\tShades builds Lamps's LightLampCommand",
+                            "18\tShades builds Lamps's LampRefused",
                         ],
                     ),
                 ];

@@ -31,10 +31,7 @@ final readonly class ReplyAfterCommandsEnded
      */
     public function handle(ProcessFinished $finished): void
     {
-        $isIdleAgent = Agent::query()->ofActorIds([$finished->actorId])->exists()
-            && $this->processes->runningInBackgroundOf($finished->actorId) === [];
-
-        if (! $isIdleAgent) {
+        if (! $this->isIdleAgent($finished)) {
             return;
         }
 
@@ -43,5 +40,14 @@ final readonly class ReplyAfterCommandsEnded
         foreach ($this->triggers->triggersFor($actor) as $trigger) {
             $this->jobs->dispatch(new ReplyToMessage($actor->getKey(), $trigger->inboxId, $trigger->messageId));
         }
+    }
+
+    /**
+     * Whether it is idle agent.
+     */
+    private function isIdleAgent(ProcessFinished $finished): bool
+    {
+        return Agent::query()->forActorIds([$finished->actorId])->exists()
+            && $this->processes->runningInBackgroundOf($finished->actorId) === [];
     }
 }

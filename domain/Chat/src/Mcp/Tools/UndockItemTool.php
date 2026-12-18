@@ -25,13 +25,18 @@ final class UndockItemTool extends CommandTool
 
     protected string $command = UndockItemCommand::class;
 
-    public function __construct(private readonly RecordTypeRegistry $types, private readonly CurrentInbox $currentInbox) {}
+    public function __construct(
+        private readonly RecordTypeRegistry $types,
+        private readonly CurrentInbox $currentInbox,
+    ) {}
 
     #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [
-            'record' => $schema->string()->description(__('chat.mcp.tools.close_dock_item.record.description'))->required(),
+            'record' => $schema->string()
+                ->description(__('chat.mcp.tools.close_dock_item.record.description'))
+                ->required(),
         ];
     }
 
@@ -40,7 +45,11 @@ final class UndockItemTool extends CommandTool
     {
         $inboxId = $this->currentInbox->id()->getOrThrow(DockItemRefused::noChat());
         $record = $this->types->referenceOf($request->string('record')->toString());
-        $item = DockItem::query()->openIn($inboxId)->ofRecordIn($inboxId, $record)->option()->getOrThrow(DockItemRefused::notDocked());
+        $item = DockItem::query()
+            ->openIn($inboxId)
+            ->forRecordIn($inboxId, $record)
+            ->option()
+            ->getOrThrow(DockItemRefused::notDocked());
         $data = UndockItemData::from(['version' => $item->version, 'closer' => DockItemCloser::Agent]);
 
         return new UndockItemCommand($inboxId, $item->id, $data);

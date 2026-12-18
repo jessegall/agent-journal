@@ -225,7 +225,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function waitCountOf(string $actorId): int
     {
-        return ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.waiting'])->count();
+        return ActorFrame::query()->forActor($actorId)->forTypes(['agents.waiting'])->count();
     }
 
     /**

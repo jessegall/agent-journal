@@ -60,9 +60,13 @@ final class ProjectRunCheckout extends RootModel
         $entry = new self();
 
         $entry->project_id = $checkout->project_id;
+
         $entry->setDriverRun($run);
+
         $entry->actor_id = $run->actor_id;
+
         $entry->setCheckout($checkout);
+
         $entry->storage_id = $checkout->storage_id;
         $entry->storage_generation = $checkout->generation;
         $entry->source_id = $checkout->source_id;
@@ -125,7 +129,7 @@ final class ProjectRunCheckout extends RootModel
      * @param  string  $runId
      */
     #[Scope]
-    protected function ofRun(Builder $query, string $runId): void
+    protected function forRun(Builder $query, string $runId): void
     {
         $query->where('driver_run_id', $runId);
     }

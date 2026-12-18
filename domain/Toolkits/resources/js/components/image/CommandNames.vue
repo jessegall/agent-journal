@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import CommandChip from "@components/display/CommandChip.vue";
 import type { ImageCommandData } from "@/generated/types/toolkits";
 
 /**
- * Command names after each other as they are typed: one that was left out is struck through, and one another toolkit gives
- * too stands out.
+ * The commands of a toolkit as chips: one that was left out is struck through, and one another toolkit gives too stands
+ * out.
  */
 
 // ----------[ Setup ]----------
@@ -14,11 +15,9 @@ defineProps<{
 </script>
 
 <template>
-    <p class="mt-px flex flex-wrap gap-x-2.5 font-mono text-small text-text-2" data-command-names>
+    <p class="mt-1.5 flex flex-wrap gap-1" data-command-names>
         <template v-for="command in commands" :key="command.name">
-            <span :class="{ 'text-tone-warn line-through': command.isLeftOut, 'text-danger': command.isClashing }">
-                {{ command.name }}
-            </span>
+            <CommandChip :name="command.name" :is-left-out="command.isLeftOut" :is-clashing="command.isClashing" />
         </template>
     </p>
 </template>

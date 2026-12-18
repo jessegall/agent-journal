@@ -34,9 +34,7 @@ final readonly class SingleWayRedirection
      */
     public function address(): Option
     {
-        $isOnlyWay = count($this->options) === 1 && $this->primary->isEmpty();
-
-        if ($isOnlyWay === false) {
+        if ($this->isOnlyWay() === false) {
             return None::create();
         }
 
@@ -45,6 +43,14 @@ final readonly class SingleWayRedirection
         }
 
         return Option::fromValue($this->options[0]->href);
+    }
+
+    /**
+     * Whether it is only way.
+     */
+    private function isOnlyWay(): bool
+    {
+        return count($this->options) === 1 && $this->primary->isEmpty();
     }
 
     /**

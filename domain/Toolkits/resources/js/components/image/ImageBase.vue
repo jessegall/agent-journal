@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import CommandChips from "@components/display/CommandChips.vue";
 import Icon from "@components/icon/Icon.vue";
-import CommandNames from "./CommandNames.vue";
 import { translate } from "@shared/translate";
 
 /**
@@ -10,18 +9,14 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     line: string;
     commands: readonly string[];
 }>();
-
-// ----------[ Computed ]----------
-
-const named = computed(() => props.commands.map((name) => ({ name, isLeftOut: false, isClashing: false })));
 </script>
 
 <template>
-    <div class="flex items-start gap-1 bg-chip pt-2.5 pr-4 pb-3 pl-3" data-image-base>
+    <div class="flex items-start gap-1.5 bg-chip pt-3 pr-4 pb-3.5 pl-3" data-image-base>
         <span class="grid h-5.5 w-6.5 flex-none place-items-center text-text-3"><Icon name="lock" :size="15" /></span>
         <div class="min-w-0 flex-1">
             <p class="text-body">
@@ -29,7 +24,7 @@ const named = computed(() => props.commands.map((name) => ({ name, isLeftOut: fa
                 {{ " " }}
                 <span class="text-small text-text-3">{{ line }}</span>
             </p>
-            <CommandNames :commands="named" />
+            <CommandChips class="mt-1.5" :commands="commands" />
         </div>
     </div>
 </template>

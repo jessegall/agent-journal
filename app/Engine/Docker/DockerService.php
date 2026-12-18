@@ -86,13 +86,19 @@ final readonly class DockerService implements Contracts\DockerService
             $isComplete = $isComplete || $step->isCompletion();
         }
 
-        $isBuilt = $isComplete && $this->client->inspectImage($image->name())->isDefined();
-
-        if (! $isBuilt) {
+        if (! $this->isBuilt($image, $isComplete)) {
             throw ImageBuildFailed::unfinished($image->name());
         }
 
         $this->client->pruneBuildCache(self::BUILD_CACHE_BYTES_LIMIT);
+    }
+
+    /**
+     * Whether it is built.
+     */
+    private function isBuilt(DockerImage $image, bool $isComplete): bool
+    {
+        return $isComplete && $this->client->inspectImage($image->name())->isDefined();
     }
 
     /**

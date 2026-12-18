@@ -73,6 +73,7 @@ final class ActorPresence extends RootModel
         $presence = new self();
 
         $presence->setActor($actor);
+
         $presence->last_sign_at = CarbonImmutable::now();
 
         $presence->save();
@@ -145,7 +146,7 @@ final class ActorPresence extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofActor(Builder $query, string $actorId): void
+    protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
     }

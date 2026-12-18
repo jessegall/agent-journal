@@ -57,7 +57,7 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
      */
     private function withContinuationsOf(RecordReaderData $reader, string $projectId): RecordReaderData
     {
-        $chats = TerminalChat::query()->ofProject($projectId)->waitingToContinue()->get()->values()->all();
+        $chats = TerminalChat::query()->forProject($projectId)->waitingToContinue()->get()->values()->all();
 
         if ($chats === []) {
             return $reader;

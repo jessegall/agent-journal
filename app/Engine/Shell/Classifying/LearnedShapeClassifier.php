@@ -49,7 +49,7 @@ final readonly class LearnedShapeClassifier implements Contracts\CommandClassifi
         $name = basename($program->get());
         $shape = $this->shapes->of($segment, $name);
 
-        foreach (LearnedClassification::query()->ofShape($shape)->option() as $given) {
+        foreach (LearnedClassification::query()->forShape($shape)->option() as $given) {
             return SegmentClassification::known($name, $given->givenActions());
         }
 

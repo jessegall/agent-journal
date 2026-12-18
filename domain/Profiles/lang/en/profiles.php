@@ -185,7 +185,6 @@ return [
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.hidden' => 'There is no such profile.',
     'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
-    'refused.unavailable' => 'There is no profile with this number to start a subagent on. Use profiles_index to see the profiles.',
 
     // ----------[ Resource ]----------
 

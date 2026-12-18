@@ -181,7 +181,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
      */
     public function readingsBy(Actor $actor): HasMany
     {
-        return $this->readers()->ofActor($actor);
+        return $this->readers()->forActor($actor);
     }
 
     // ----------[ Mutations ]----------

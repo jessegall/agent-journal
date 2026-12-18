@@ -111,14 +111,20 @@ final readonly class HookPayload
      */
     public function callEvent(): string
     {
-        $isResume = $this->eventName() === HookType::SessionStarted->value
-            && $this->line->text(self::SESSION_SOURCE) === self::RESUME_SOURCE;
-
-        if ($isResume) {
+        if ($this->isResume()) {
             return HookType::SessionResumed->value;
         }
 
         return $this->eventName();
+    }
+
+    /**
+     * Whether it is resume.
+     */
+    private function isResume(): bool
+    {
+        return $this->eventName() === HookType::SessionStarted->value
+            && $this->line->text(self::SESSION_SOURCE) === self::RESUME_SOURCE;
     }
 
     /**

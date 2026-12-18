@@ -20,12 +20,16 @@ final readonly class RecordTurnDeliveryHandler extends CommandHandler
     public function handle(RecordTurnDeliveryCommand $command, Actor $actor): TurnDelivery
     {
         $observation = $command->observation;
-        $previous = TurnDelivery::query()->ofActor($actor)->forCause($observation->causeKey)->lockForUpdate()->option();
+        $previous = TurnDelivery::query()
+            ->forActor($actor)
+            ->forCause($observation->causeKey)
+            ->lockForUpdate()
+            ->option();
         $delivery = TurnDelivery::record($actor, $command->inboxId, $previous, $observation);
 
         if ($observation->status->is(TurnDeliveryStatus::Accepted)) {
             $waitingDeliveries = TurnDelivery::query()
-                ->ofActor($actor)
+                ->forActor($actor)
                 ->inInbox($command->inboxId)
                 ->waiting()
                 ->containingAny($observation->messageIds)

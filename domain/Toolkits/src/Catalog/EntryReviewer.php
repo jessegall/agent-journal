@@ -29,7 +29,8 @@ final readonly class EntryReviewer
     ) {}
 
     /**
-     * The review of a new local toolkit; one without the fingerprint its author saw, as an agent's, stands as its own.
+     * The review of a new local toolkit or tool, whose commands no other tool may give; one without the fingerprint its
+     * author saw, as an agent's, stands as its own.
      *
      * @param  EntryCreation  $creation
      * @return EntryReview
@@ -39,6 +40,9 @@ final readonly class EntryReviewer
     public function creation(EntryCreation $creation): EntryReview
     {
         $definition = $creation->definition;
+
+        $this->assertProgramsFree($definition->typed()->availablePrograms());
+
         $candidate = FrozenEntryData::at($creation->key, 1, $creation->name, EntryOrigin::Local, $definition);
         $review = $this->review('create', $candidate);
 

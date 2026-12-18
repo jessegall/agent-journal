@@ -80,7 +80,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $created = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))->get();
 
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->assertSame(InboxSubject::of($chat->inbox_id), $run->subject);
 
@@ -136,7 +136,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         $command = new StartTerminalSessionCommand($project->id, $data, DriverRun::hashOf(self::TOKEN), new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat());
 
         $run = $this->dispatch($command);
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id));
 
@@ -264,7 +264,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $run = $this->dispatch($this->startCommand($chat));
 
-        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($run->actorId)->get()->id);
+        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($run->actorId)->get()->id);
     }
 
     public function test_without_profiles_the_terminal_starts_on_no_profile(): void
@@ -290,7 +290,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         $run = $this->dispatch($this->startCommand($chat));
 
         $this->assertDatabaseHas('driver_runs', ['id' => $run->id]);
-        $this->assertTrue($this->domain(ProfilesApi::class)->ofAgent($run->actorId)->isEmpty());
+        $this->assertTrue($this->domain(ProfilesApi::class)->forAgent($run->actorId)->isEmpty());
     }
 
     /**

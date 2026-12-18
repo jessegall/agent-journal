@@ -6,21 +6,25 @@ namespace Tests\Architecture\Validators\CodeStyle;
 
 use App\Engine\Reflection\Reflector;
 use Override;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\CallableMethodReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A method parameter its body never reads goes, with its arguments; a signature a parent, an interface or a
- * listener's event sets keeps it, as do an abstract class's defaults. Each fault is "line<TAB>Class::method $parameter".
+ * A parameter its method never reads, or that no implementation of an abstract or interface method reads; a signature
+ * a parent, an interface or a listener's event sets keeps it. Each fault is "line<TAB>Class::method $parameter".
  *
- * @extends CodeValidator<string>
+ * @extends CodeValidator<list<mixed>>
  */
 final readonly class UnusedParameterValidator extends CodeValidator
 {
@@ -44,6 +48,10 @@ final readonly class UnusedParameterValidator extends CodeValidator
     {
         $faults = [];
 
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $type) {
+            array_push($faults, ...self::familyFactsOf($file, $type));
+        }
+
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $className = $class->namespacedName?->toString() ?? '';
 
@@ -52,21 +60,133 @@ final readonly class UnusedParameterValidator extends CodeValidator
             }
 
             foreach ($class->getMethods() as $method) {
-                if ($method->stmts === null || self::isListenerHandle($method) || self::fillsAnInheritedSignature($file, $className, $method)) {
+                $isPassed = in_array($method->name->toString(), CallableMethodReader::passedMethodsOf(NodeIndex::findInstanceOf($file->statements, CallLike::class)), true);
+
+                if ($isPassed || $method->stmts === null || self::isListenerHandle($method) || self::fillsAnInheritedSignature($file, $className, $method)) {
                     continue;
                 }
 
                 foreach ($method->params as $parameter) {
                     if (! self::isRead($method, $parameter)) {
-                        $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
-
-                        $faults[] = "{$parameter->getStartLine()}\t{$class->name}::{$method->name} \${$name}";
+                        $faults[] = [
+                            'fault',
+                            "{$parameter->getStartLine()}\t{$class->name}::{$method->name} \$".self::nameOf($parameter),
+                        ];
                     }
                 }
             }
         }
 
         return $faults;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function validate(array $facts): array
+    {
+        $declarations = [];
+        $implementations = [];
+        $faults = [];
+
+        foreach (array_merge([], ...array_values($facts)) as $fact) {
+            match ($fact[0]) {
+                'fault' => $faults[] = $fact[1],
+                'declaration' => $declarations[] = $fact,
+                default => $implementations[] = $fact,
+            };
+        }
+
+        foreach ($declarations as [, $line, $type, $method, $names]) {
+            array_push($faults, ...self::familyFaultsOf($line, $type, $method, $names, $implementations));
+        }
+
+        return $faults;
+    }
+
+    /**
+     * The facts of one type for the family check: each abstract or interface method it declares with its parameters,
+     * and each method with a body it declares, with the types it stands below and which parameters it reads.
+     *
+     * @param  ParsedFile  $file
+     * @param  ClassLike  $type
+     * @return list<list<mixed>>
+     */
+    private static function familyFactsOf(ParsedFile $file, ClassLike $type): array
+    {
+        $name = $type->namespacedName?->toString() ?? '';
+        $isContract = $type instanceof Interface_ || ($type instanceof Class_ && $type->isAbstract());
+        $facts = [];
+
+        foreach ($type->getMethods() as $method) {
+            $methodName = $method->name->toString();
+
+            if ($method->stmts === null && $isContract && ! self::fillsAnInheritedSignature($file, $name, $method)) {
+                $facts[] = [
+                    'declaration',
+                    $method->getStartLine(),
+                    $name,
+                    $methodName,
+                    array_map(self::nameOf(...), $method->params),
+                ];
+            }
+
+            if ($method->stmts !== null && $type instanceof Class_) {
+                $above = $file->reflectorOf($name)->map(static fn (Reflector $class): array => $class->typeNames())->getOrElse([]);
+
+                $facts[] = [
+                    'implementation',
+                    $above,
+                    $methodName,
+                    array_map(static fn (Param $parameter): bool => self::isRead($method, $parameter), $method->params),
+                ];
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * The parameters of an abstract or interface method that none of its implementations reads, when it has any.
+     *
+     * @param  int  $line
+     * @param  string  $type
+     * @param  string  $method
+     * @param  list<string>  $names
+     * @param  list<list<mixed>>  $implementations
+     * @return list<string>
+     */
+    private static function familyFaultsOf(int $line, string $type, string $method, array $names, array $implementations): array
+    {
+        $reads = [];
+
+        foreach ($implementations as [, $above, $implemented, $read]) {
+            if ($implemented === $method && in_array($type, $above, true)) {
+                $reads[] = $read;
+            }
+        }
+
+        $faults = [];
+        $short = substr((string) strrchr('\\'.$type, '\\'), 1);
+
+        foreach ($reads === [] ? [] : $names as $index => $name) {
+            $isUnread = array_all($reads, static fn (array $read): bool => ! ($read[$index] ?? true));
+
+            if ($isUnread) {
+                $faults[] = "{$line}\t{$short}::{$method} \${$name}";
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * The name of the parameter's variable.
+     */
+    private static function nameOf(Param $parameter): string
+    {
+        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
     }
 
     /**
@@ -159,6 +279,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
                         ],
                         [
                             "18\tShelfCounter::labelOf \$width",
+                            "12\tShelfLabel::labelOf \$width",
                         ],
                     ),
                 ];

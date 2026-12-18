@@ -11,6 +11,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\ScopeMethodReader;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -82,24 +83,7 @@ final readonly class RelationScopeNameScan extends CodeValidator
         $name = $method->name->toString();
         $relation = lcfirst(substr($name, 4));
 
-        return self::isScope($method) && str_starts_with($name, 'with') && $relation !== '' && $class->getMethod($relation) !== null;
-    }
-
-    /**
-     * @param  ClassMethod  $method
-     * @return bool
-     */
-    private static function isScope(ClassMethod $method): bool
-    {
-        foreach ($method->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                if ($attribute->name->getLast() === 'Scope') {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return ScopeMethodReader::isMarkedScope($method) && str_starts_with($name, 'with') && $relation !== '' && $class->getMethod($relation) !== null;
     }
 
     // ----------[ Tests ]----------

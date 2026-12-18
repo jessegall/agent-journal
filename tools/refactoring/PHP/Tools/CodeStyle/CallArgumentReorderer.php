@@ -89,9 +89,15 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
      */
     private function isCallOfMethod(MethodCall $call): bool
     {
-        $isNamed = $call->name instanceof Identifier && $call->name->toString() === $this->method;
+        return $this->isNamed($call) && ! $call->isFirstClassCallable() && count($call->getArgs()) === count($this->order);
+    }
 
-        return $isNamed && ! $call->isFirstClassCallable() && count($call->getArgs()) === count($this->order);
+    /**
+     * Whether it is named.
+     */
+    private function isNamed(MethodCall $call): bool
+    {
+        return $call->name instanceof Identifier && $call->name->toString() === $this->method;
     }
 
     // ----------[ Tests ]----------

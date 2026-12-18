@@ -17,7 +17,7 @@ final readonly class ComparePublicationHandler extends CommandHandler
      */
     public function handle(ComparePublicationCommand $command): AgentPublication
     {
-        $publication = AgentPublication::query()->ofActor($command->actorId)->firstOrFail();
+        $publication = AgentPublication::query()->forActor($command->actorId)->firstOrFail();
 
         $publication->compareWith(ComparePublicationData::from(['currentDigest' => $command->currentDigest]));
 

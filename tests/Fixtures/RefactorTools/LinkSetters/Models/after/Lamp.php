@@ -59,7 +59,8 @@ final class Lamp extends RootModel
      */
     public function moveTo(Room $room): void
     {
-        $this->assignRoom($room);
+        $this->setRoom($room);
+        $this->save();
     }
 
     /**

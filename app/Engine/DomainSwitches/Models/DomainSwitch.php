@@ -91,7 +91,7 @@ final class DomainSwitch extends RootModel
         $this->raise(new DomainSwitchUpdated($this->id, $this->is_on));
 
         if ($this->is_on) {
-            self::query()->ofDomains($domain->required)->switchedOff()->update(['is_on' => true]);
+            self::query()->forDomains($domain->required)->switchedOff()->update(['is_on' => true]);
         }
     }
 
@@ -130,7 +130,7 @@ final class DomainSwitch extends RootModel
      * @param  string  $domain
      */
     #[Scope]
-    protected function ofDomain(Builder $query, string $domain): void
+    protected function forDomain(Builder $query, string $domain): void
     {
         $query->where('domain', $domain);
     }
@@ -142,7 +142,7 @@ final class DomainSwitch extends RootModel
      * @param  list<string>  $domains
      */
     #[Scope]
-    protected function ofDomains(Builder $query, array $domains): void
+    protected function forDomains(Builder $query, array $domains): void
     {
         $query->whereIn('domain', $domains);
     }

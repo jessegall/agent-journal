@@ -57,7 +57,7 @@ final readonly class ResumeUnfinishedSetup
     private function stoppedPageOf(Actor $actor): Option
     {
         foreach ($this->setups->inOrder() as $setup) {
-            $run = SetupRun::query()->ofActorAndSetup($actor->getKey(), $setup->key)->option();
+            $run = SetupRun::query()->forActorAndSetup($actor->getKey(), $setup->key)->option();
 
             foreach ($run as $found) {
                 if ($this->hasStoppedHalfway($found, $setup)) {

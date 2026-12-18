@@ -105,14 +105,14 @@ final class ToolkitBuild extends RootModel
     private const int QUEUE_MINUTES = 35;
 
     /**
-     * @var array<string, int|string>
+     * @var array<string, int|string|BuildStatus>
      */
     protected $attributes = [
         'version' => 1,
         'recoveries' => 0,
         'availability' => 'absent',
         'last_line' => '',
-        'status' => BuildStatus::Queued->value,
+        'status' => BuildStatus::Queued,
     ];
 
     /**
@@ -487,9 +487,7 @@ final class ToolkitBuild extends RootModel
      */
     private function claimIfQueued(AttemptObservation $claim, string $release): void
     {
-        $isQueued = $this->status->is(BuildStatus::Queued) && $claim->queuedVersion === $this->version;
-
-        if (! $isQueued || $claim->release !== $release) {
+        if (! $this->isQueued($claim) || $claim->release !== $release) {
             return;
         }
 
@@ -498,6 +496,14 @@ final class ToolkitBuild extends RootModel
         $this->active_attempt = $attempt->number;
 
         $this->changeStatus(BuildStatus::Building);
+    }
+
+    /**
+     * Whether it is queued.
+     */
+    private function isQueued(AttemptObservation $claim): bool
+    {
+        return $this->status->is(BuildStatus::Queued) && $claim->queuedVersion === $this->version;
     }
 
     /**

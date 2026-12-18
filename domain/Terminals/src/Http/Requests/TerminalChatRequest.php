@@ -27,8 +27,8 @@ class TerminalChatRequest extends TerminalRequest
         $chatId = (string) $this->route(self::PARAMETER);
 
         return TerminalChat::query()
-            ->ofProject($project->id)
-            ->ofOwner($project->actor_id)
+            ->forProject($project->id)
+            ->forOwner($project->actor_id)
             ->whereKey($chatId)
             ->option()
             ->getOrThrow(new NotFoundHttpException());

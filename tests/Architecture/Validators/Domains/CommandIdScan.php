@@ -12,10 +12,10 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\ScopeMethodReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -97,7 +97,7 @@ final readonly class CommandIdScan extends CodeValidator
         foreach ($class->getMethods() as $method) {
             $ids = array_values(array_filter(array_map(self::nameOf(...), $method->params), self::isIdName(...)));
 
-            if (self::isScope($method) && $ids !== []) {
+            if (ScopeMethodReader::isMarkedScope($method) && $ids !== []) {
                 $scopes[] = [
                     'fact' => 'scope',
                     'class' => "{$name}::{$method->name}",
@@ -108,23 +108,6 @@ final readonly class CommandIdScan extends CodeValidator
         }
 
         return $scopes;
-    }
-
-    /**
-     * @param  ClassMethod  $method
-     * @return bool
-     */
-    private static function isScope(ClassMethod $method): bool
-    {
-        foreach ($method->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                if ($attribute->name->toString() === Scope::class) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /**

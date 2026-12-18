@@ -269,13 +269,19 @@ final class ParseCursor extends TokenCursor
     {
         $line = $this->here()->line;
 
-        $isClosed = $this->accept(ScriptGrammarWord::End->value) && $this->isAtLineEnd();
-
-        if (! $isClosed) {
+        if (! $this->isClosed()) {
             throw ScriptSyntaxError::at($opening->line, __('scripts.language.grammar.parse_cursor.close.reason', ['keyword' => $keyword]));
         }
 
         return $line;
+    }
+
+    /**
+     * Whether it is closed.
+     */
+    private function isClosed(): bool
+    {
+        return $this->accept(ScriptGrammarWord::End->value) && $this->isAtLineEnd();
     }
 
     /**

@@ -29,7 +29,7 @@ final class IndexMemoriesTool extends IndexTool
     {
         $actorId = $this->current->actor()->getKey();
 
-        return Memory::query()->ofActor($actorId)->heaviestFirst();
+        return Memory::query()->forActor($actorId)->heaviestFirst();
     }
 
     #[Override]

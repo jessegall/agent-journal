@@ -80,7 +80,7 @@ final class PublishedTextState extends ActorState
      */
     private function runsInItsOwnPlace(): bool
     {
-        $agent = Agent::query()->ofActorIds([$this->actorId])->option();
+        $agent = Agent::query()->forActorIds([$this->actorId])->option();
 
         return $agent->filter(self::worksOutsideAgentContainer(...))->isDefined();
     }

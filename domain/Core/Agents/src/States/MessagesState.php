@@ -188,9 +188,9 @@ final class MessagesState extends ActorState
     private function assignmentAnsweredBy(MessageCreated $event): Option
     {
         return AgentAssignment::query()
-            ->ofInbox($event->inboxId)
-            ->ofParentActor($this->actorId)
-            ->ofChildActor($event->writerId)
+            ->forInbox($event->inboxId)
+            ->forParentActor($this->actorId)
+            ->forChildActor($event->writerId)
             ->option();
     }
 
@@ -203,9 +203,9 @@ final class MessagesState extends ActorState
     private function assignmentBriefedBy(MessageCreated $event): Option
     {
         return AgentAssignment::query()
-            ->ofInbox($event->inboxId)
-            ->ofChildActor($this->actorId)
-            ->ofParentActor($event->writerId)
+            ->forInbox($event->inboxId)
+            ->forChildActor($this->actorId)
+            ->forParentActor($event->writerId)
             ->option();
     }
 

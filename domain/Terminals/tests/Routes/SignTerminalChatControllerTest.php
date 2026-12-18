@@ -25,7 +25,7 @@ final class SignTerminalChatControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.sign'))->assertNoContent();
 
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->assertTrue($chat->connected_until->isFuture());
     }

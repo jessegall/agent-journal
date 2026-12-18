@@ -72,7 +72,7 @@ final class RecordShellCallTest extends TestDomainTestCase
 
         $this->finish($runId, ['tool_use_id' => ' ']);
 
-        $this->assertSame(2, Process::query()->ofActor($actor->getKey())->count());
+        $this->assertSame(2, Process::query()->forActor($actor->getKey())->count());
         $this->assertSame(ProcessStatus::Running, $this->processOf($runId, $first)->status);
         $this->assertSame(ProcessStatus::Running, $this->processOf($runId, $second)->status);
     }

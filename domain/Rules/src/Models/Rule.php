@@ -80,7 +80,7 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => RuleStatus::Proposed->value,
+        'status' => RuleStatus::Proposed,
     ];
 
     /**
@@ -106,6 +106,7 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
         $rule->fillFromData($data);
 
         $rule->setActor($actor);
+
         $rule->number = NumberAllocator::of(self::class)->next();
 
         $rule->save();

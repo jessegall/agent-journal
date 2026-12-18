@@ -17,7 +17,7 @@ final readonly class UpdateAgentPublicationHandler extends CommandHandler
      */
     public function handle(UpdateAgentPublicationCommand $command, UpdateAgentPublicationData $data): AgentPublication
     {
-        $publication = AgentPublication::query()->ofActor($command->actorId)->firstOrFail();
+        $publication = AgentPublication::query()->forActor($command->actorId)->firstOrFail();
 
         $publication->updateWith($data);
 

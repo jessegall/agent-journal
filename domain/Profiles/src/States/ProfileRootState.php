@@ -38,7 +38,7 @@ final class ProfileRootState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
-        $refusal = Profile::query()->ofAgent($this->actorId)->option()
+        $refusal = Profile::query()->forAgent($this->actorId)->option()
             ->flatMap(static fn (Profile $profile): Option => $profile->access->refusalOf($call));
 
         foreach ($refusal as $reason) {

@@ -94,7 +94,7 @@ final readonly class ToolkitEditorResolver implements PageResolver
 
         $others = ToolkitEntry::query()
             ->available()
-            ->ofTypes([EntryType::Toolkit, EntryType::Tool])
+            ->forTypes([EntryType::Toolkit, EntryType::Tool])
             ->withoutKeys([...$heldKeys, $toolkitKey])
             ->orderedByName()
             ->get();
@@ -130,7 +130,21 @@ final readonly class ToolkitEditorResolver implements PageResolver
             'pin' => $entry->reference->pin(),
             'name' => $entry->name,
             'type' => $entry->entryType()->label(),
+            'source' => self::sourceOf($entry, $tree),
             'commands' => $tree->commandsUnder($entry),
+            'isTool' => $entry->hasType(EntryType::Tool),
         ]);
+    }
+
+    /**
+     * Where the entry comes from: the install step of a tool, or what a toolkit is.
+     */
+    private static function sourceOf(FrozenEntryData $entry, EntryTree $tree): string
+    {
+        if ($entry->hasType(EntryType::Tool)) {
+            return $tree->stepNameOf($entry);
+        }
+
+        return $entry->entryType()->label();
     }
 }

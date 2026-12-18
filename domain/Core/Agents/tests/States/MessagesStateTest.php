@@ -163,7 +163,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->assertSame([], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
 
-        $owed = ActorFrame::query()->ofActor($agentActor->getKey())->ofTypes(['agents.reply_to_message'])->count();
+        $owed = ActorFrame::query()->forActor($agentActor->getKey())->forTypes(['agents.reply_to_message'])->count();
 
         $this->assertSame(0, $owed);
     }

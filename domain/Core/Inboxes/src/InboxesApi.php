@@ -613,6 +613,7 @@ final readonly class InboxesApi implements DomainApi
         CreateMessageData $data,
     ): MessageResource {
         $none = None::create();
+
         $command = new CreateTurnReplyCommand(
             $inboxId,
             $origin->runId,

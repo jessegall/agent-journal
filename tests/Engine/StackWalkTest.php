@@ -102,7 +102,7 @@ final class StackWalkTest extends TestDomainTestCase
     {
         $this->pushCollectionValidate();
 
-        ActorFrame::query()->ofTypes(['boxes.root'])->delete();
+        ActorFrame::query()->forTypes(['boxes.root'])->delete();
 
         $this->dispatch(new PushRootStatesCommand($this->someone->getKey()));
 
@@ -126,14 +126,14 @@ final class StackWalkTest extends TestDomainTestCase
 
         $stack = $this->stackTypes();
 
-        ActorFrame::query()->ofTypes(['boxes.packing'])->update(['type' => 'gone.packing']);
+        ActorFrame::query()->forTypes(['boxes.packing'])->update(['type' => 'gone.packing']);
 
         $without = $this->listen('PreToolUse', 'Rm');
 
         $this->assertSame(HookDecision::Neutral, $without->decision);
         $this->assertSame(['boxes.check', 'boxes.note', 'gone.packing', 'boxes.root'], $this->stackTypes());
 
-        ActorFrame::query()->ofTypes(['gone.packing'])->update(['type' => 'boxes.packing']);
+        ActorFrame::query()->forTypes(['gone.packing'])->update(['type' => 'boxes.packing']);
 
         $this->assertSame(HookDecision::Deny, $this->listen('PreToolUse', 'Rm')->decision);
         $this->assertSame($stack, $this->stackTypes());
@@ -148,7 +148,7 @@ final class StackWalkTest extends TestDomainTestCase
         $this->dispatch(new StockBoxCommand('tag:blue'));
         $this->dispatch(new StockBoxCommand(BoxPackingState::LABEL));
 
-        $tags = ActorFrame::query()->ofTypes(['boxes.tag'])->get()->mapWithKeys(self::stockedOf(...))->sortKeys()->all();
+        $tags = ActorFrame::query()->forTypes(['boxes.tag'])->get()->mapWithKeys(self::stockedOf(...))->sortKeys()->all();
 
         $this->assertSame(['tag:blue' => 1, 'tag:red' => 2], $tags);
 
@@ -179,7 +179,7 @@ final class StackWalkTest extends TestDomainTestCase
         $this->listen('PreToolUse', BoxTagState::REFUSED_SHIP_TOOL);
         $this->listen('PreToolUse', BoxTagState::SHIP_TOOL);
 
-        $tag = ActorFrame::query()->ofTypes(['boxes.tag'])->get()->first();
+        $tag = ActorFrame::query()->forTypes(['boxes.tag'])->get()->first();
 
         $this->assertSame(1, $tag->data['shipped']);
     }
@@ -233,6 +233,6 @@ final class StackWalkTest extends TestDomainTestCase
      */
     private function stackTypes(): array
     {
-        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::query()->ofActor($this->someone->getKey())->topFirst()->get()->all());
+        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::query()->forActor($this->someone->getKey())->topFirst()->get()->all());
     }
 }

@@ -46,7 +46,7 @@ final readonly class ConnectedAccountsResolver implements PageResolver
      */
     private function accountOf(string $id): Option
     {
-        $login = AccountLogin::query()->ofActorNewestFirst($this->current->actor())->whereKey($id)->option();
+        $login = AccountLogin::query()->forActorNewestFirst($this->current->actor())->whereKey($id)->option();
 
         return $login->filter(self::isConnected(...))->flatMap(self::madeAccountOf(...));
     }

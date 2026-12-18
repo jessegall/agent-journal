@@ -40,7 +40,7 @@ final readonly class DeliverEventToStateStack
             return;
         }
 
-        $actorIds = ActorFrame::query()->ofTypes($listeners)->distinct()->pluck('actor_id');
+        $actorIds = ActorFrame::query()->forTypes($listeners)->distinct()->pluck('actor_id');
 
         foreach ($actorIds as $actorId) {
             $command = new ListenEventCommand($actorId, $event);

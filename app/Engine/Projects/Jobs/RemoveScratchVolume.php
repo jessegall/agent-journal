@@ -26,14 +26,20 @@ final class RemoveScratchVolume implements BusMessage, ShouldQueue
      */
     public function handle(DockerService $docker, FolderSnapshotReader $snapshots): void
     {
-        $isKept = $docker->inspectVolume($this->volume->name)->isEmpty() || $docker->isVolumeInUse($this->volume->name);
-
-        if ($isKept) {
+        if ($this->isKept($docker)) {
             return;
         }
 
         $snapshots->snapshotOf($this->volume->name)->assertAgreed($this->agreedDigest);
 
         $docker->removeVolume(VolumeRemoval::from(['volume' => $this->volume]));
+    }
+
+    /**
+     * Whether it is kept.
+     */
+    private function isKept(DockerService $docker): bool
+    {
+        return $docker->inspectVolume($this->volume->name)->isEmpty() || $docker->isVolumeInUse($this->volume->name);
     }
 }

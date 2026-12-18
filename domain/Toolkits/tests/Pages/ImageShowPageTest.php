@@ -52,6 +52,7 @@ final class ImageShowPageTest extends EngineTestCase
             ->where('image.state.label', __('toolkits.states.ready'))
             ->has('image.blocks', 0)
             ->has('image.saves', 0)
+            ->where('image.statusLine', '')
             ->missing('image.steps'));
     }
 
@@ -93,6 +94,7 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->openImage(fn (AssertableInertia $page) => $page
             ->where('image.state.label', __('toolkits.states.queued'))
+            ->where('image.statusLine', __('toolkits.image.installing', ['name' => 'Both-Kit']))
             ->where('image.steps.count', 3)
             ->where('image.steps.done', 0)
             ->where('image.steps.line', __('toolkits.image.step', ['step' => 1, 'count' => 3])));
@@ -124,6 +126,7 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->openImage(fn (AssertableInertia $page) => $page
             ->where('image.state.label', __('toolkits.states.failed'))
+            ->where('image.statusLine', __('toolkits.image.not_installed', ['name' => 'Both-Kit']))
             ->where('image.blocks.0.mark.label', __('toolkits.blocks.not_installed'))
             ->missing('image.steps')
             ->where('image.repair.output', ReleaseFileRefused::digest('extra')->getMessage()));

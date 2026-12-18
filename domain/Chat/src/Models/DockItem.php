@@ -110,7 +110,7 @@ final class DockItem extends RootModel
     ): self {
         self::assertDockableIn($inbox->id, $dockRestriction);
 
-        $openItems = self::query()->openIn($inbox->id)->ofCardedTypes($cardedTypes->types)->get()->all();
+        $openItems = self::query()->openIn($inbox->id)->forCardedTypes($cardedTypes->types)->get()->all();
 
         self::closeOldestWhenFull($openItems);
 
@@ -120,6 +120,7 @@ final class DockItem extends RootModel
         $item->fillFromData($data->state);
 
         $item->setInbox($inbox);
+
         $item->shown_at = now();
 
         $item->save();
@@ -182,7 +183,7 @@ final class DockItem extends RootModel
             return;
         }
 
-        $openItems = self::query()->openIn($inbox->id)->ofCardedTypes($cardedTypes->types)->get()->all();
+        $openItems = self::query()->openIn($inbox->id)->forCardedTypes($cardedTypes->types)->get()->all();
 
         self::closeOldestWhenFull($openItems);
 
@@ -384,8 +385,8 @@ final class DockItem extends RootModel
         CardedRecordTypes $cardedTypes,
         DockRestriction $dockRestriction,
     ): bool {
-        $isDocked = self::query()->ofRecordIn($inboxId, $record)->exists();
-        $openItems = self::query()->openIn($inboxId)->ofCardedTypes($cardedTypes->types)->get()->all();
+        $isDocked = self::query()->forRecordIn($inboxId, $record)->exists();
+        $openItems = self::query()->openIn($inboxId)->forCardedTypes($cardedTypes->types)->get()->all();
 
         return ! $isDocked && $dockRestriction->allows($inboxId) && self::hasSpaceAmong($openItems);
     }
@@ -400,7 +401,7 @@ final class DockItem extends RootModel
      * @param  RecordReference  $record
      */
     #[Scope]
-    protected function ofRecordIn(Builder $query, string $inboxId, RecordReference $record): void
+    protected function forRecordIn(Builder $query, string $inboxId, RecordReference $record): void
     {
         $query->where('inbox_id', $inboxId)->where('record', $record->toText());
     }
@@ -446,7 +447,7 @@ final class DockItem extends RootModel
      * @param  list<string>  $types
      */
     #[Scope]
-    protected function ofCardedTypes(Builder $query, array $types): void
+    protected function forCardedTypes(Builder $query, array $types): void
     {
         $query->where(static function (Builder $carded) use ($types): void {
             foreach ($types as $type) {

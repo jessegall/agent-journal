@@ -61,6 +61,6 @@ final class InstallAgentPublicationTest extends EngineTestCase
      */
     private function publicationOf(string $actorId): AgentPublication
     {
-        return AgentPublication::query()->ofActor($actorId)->firstOrFail();
+        return AgentPublication::query()->forActor($actorId)->firstOrFail();
     }
 }

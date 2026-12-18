@@ -6,7 +6,7 @@ namespace Tests\Fixtures\RefactorTools\RemoveUnusedParameters;
 
 final readonly class ShelvesStore
 {
-    public function create(string $label): string
+    public function create(string $actorId, string $label): string
     {
         return $label;
     }
@@ -20,11 +20,11 @@ final readonly class ShelfPage
     {
         $store = $this->shelves;
 
-        return $this->shelves->create('Fiction').$store->create(label: 'Poetry');
+        return $this->shelves->create('actor', 'Fiction').$store->create(actorId: 'actor', label: 'Poetry');
     }
 
     public function stockWith(ShelvesStore $shelves, object $unknown): string
     {
-        return $shelves->create('Plays').$unknown->create('actor', 'kept');
+        return $shelves->create('actor', 'Plays').$unknown->create('actor', 'kept');
     }
 }

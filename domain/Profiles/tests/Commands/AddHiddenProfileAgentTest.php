@@ -39,7 +39,7 @@ final class AddHiddenProfileAgentTest extends EngineTestCase
 
         $this->dispatch(new AddHiddenProfileAgentCommand(self::KEY, $agent->getKey()));
 
-        $this->assertSame($hidden->id, $this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->get()->id);
+        $this->assertSame($hidden->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
         $this->assertRaised(ProfileAgentAdded::class, static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey());
     }
 

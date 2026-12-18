@@ -93,13 +93,19 @@ final readonly class DockerFilePublisher implements FilePublisher
      */
     private function moveLink(string $next, string $current, string $target, string $digest): void
     {
-        $isMoved = $this->files->move($next, $current) && $this->isLinkTo($current, $target);
-
-        if (! $isMoved) {
+        if (! $this->isMoved($next, $current, $target)) {
             $this->files->delete($next);
 
             throw PublicationRefused::notSelected($digest);
         }
+    }
+
+    /**
+     * Whether it is moved.
+     */
+    private function isMoved(string $next, string $current, string $target): bool
+    {
+        return $this->files->move($next, $current) && $this->isLinkTo($current, $target);
     }
 
     /**
@@ -109,9 +115,8 @@ final readonly class DockerFilePublisher implements FilePublisher
     {
         $path = "{$versionFolder}/{$file->destination()->relative}";
         $contents = $file->contents();
-        $isWritten = $this->files->exists($path) && $this->files->hash($path, 'sha256') === hash('sha256', $contents);
 
-        if ($isWritten) {
+        if ($this->isWritten($path, $contents)) {
             return;
         }
 
@@ -124,6 +129,14 @@ final readonly class DockerFilePublisher implements FilePublisher
         if (! $isIntact) {
             throw PublicationRefused::path($file->destination()->relative);
         }
+    }
+
+    /**
+     * Whether the path already holds a file with these contents.
+     */
+    private function isWritten(string $path, string $contents): bool
+    {
+        return $this->files->exists($path) && $this->files->hash($path, 'sha256') === hash('sha256', $contents);
     }
 
     /**

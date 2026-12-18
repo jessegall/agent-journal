@@ -123,6 +123,26 @@ final class ProfileImage extends JournalDto
     }
 
     /**
+     * The sentence its page shows above the image while it builds or after a toolkit could not be installed; empty for
+     * an image that is ready.
+     */
+    public function statusLine(): string
+    {
+        $status = $this->status();
+        $toolkitName = $this->stepAtHand()->flatMap($this->toolkitOfStep(...))->map(self::nameOf(...));
+
+        if ($status->isOneOf(BuildStatus::Queued, BuildStatus::Building, BuildStatus::Checking)) {
+            return $toolkitName->map(self::installingLineOf(...))->getOrElse(__('toolkits.image.building'));
+        }
+
+        if ($status->isOneOf(BuildStatus::Failed, BuildStatus::Interrupted)) {
+            return $toolkitName->map(self::failedLineOf(...))->getOrElse(__('toolkits.image.failed'));
+        }
+
+        return '';
+    }
+
+    /**
      * Whether the toolkit is on the image itself, not only in another one on it.
      */
     public function holds(string $toolkitKey): bool
@@ -278,5 +298,29 @@ final class ProfileImage extends JournalDto
     public function leftOutCommands(): array
     {
         return $this->build->map(static fn (ToolkitBuild $build): array => $build->leftOutCommands())->getOrElse([]);
+    }
+
+    /**
+     * The name of the toolkit.
+     */
+    private static function nameOf(FrozenEntryData $toolkit): string
+    {
+        return $toolkit->name;
+    }
+
+    /**
+     * That the toolkit of the name is being installed.
+     */
+    private static function installingLineOf(string $name): string
+    {
+        return __('toolkits.image.installing', ['name' => $name]);
+    }
+
+    /**
+     * That the toolkit of the name could not be installed.
+     */
+    private static function failedLineOf(string $name): string
+    {
+        return __('toolkits.image.not_installed', ['name' => $name]);
     }
 }

@@ -159,6 +159,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
 
         $agent->setActor($actor);
         $agent->setAccount($account);
+
         $agent->number = NumberAllocator::of(self::class)->next();
 
         if (! $agent->hasAttribute('name')) {
@@ -248,6 +249,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         $this->assertLinkable($parent);
 
         $this->setParent($parent);
+
         $this->subagent_type = $link->type;
         $this->origin_subject = $link->originSubject;
         $this->native_key = $link->nativeKey;
@@ -280,6 +282,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     public function switchTo(Account $account, SwitchAgentAccountData $data): void
     {
         $this->setAccount($account);
+
         $this->driver = $this->driverOn($account, $data);
         $this->model = $account->provider->modelOf($data->model);
         $this->effort = $account->provider->effortOf($data->effort);
@@ -294,7 +297,8 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      */
     public function moveTo(Account $account): void
     {
-        $this->assignAccount($account);
+        $this->setAccount($account);
+        $this->save();
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
     }
 
@@ -524,7 +528,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      */
     private static function assertActorFree(Actor $actor): void
     {
-        if (self::query()->ofActor($actor)->exists()) {
+        if (self::query()->forActor($actor)->exists()) {
             throw AgentRefused::actorAlreadyUsed($actor->getKey());
         }
     }
@@ -639,7 +643,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      * @param  list<string>  $actorIds
      */
     #[Scope]
-    protected function ofActorIds(Builder $query, array $actorIds): void
+    protected function forActorIds(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
     }

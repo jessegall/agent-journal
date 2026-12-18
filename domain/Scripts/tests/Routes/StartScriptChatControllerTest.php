@@ -51,7 +51,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
 
         $agentIds = array_values(array_diff($this->domain(InboxesApi::class)->memberIdsOf($chat->id), [$actor->getKey()]));
 
-        $profile = $this->domain(ProfilesApi::class)->ofAgent($agentIds[0])->get();
+        $profile = $this->domain(ProfilesApi::class)->forAgent($agentIds[0])->get();
         $provider = $this->app->make(AccountProviderRegistry::class)->all()[0];
 
         $this->assertSame('scripts.script-editor', $profile->key->get());

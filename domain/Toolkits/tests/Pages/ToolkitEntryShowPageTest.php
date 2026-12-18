@@ -100,18 +100,6 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ])));
     }
 
-    public function test_a_tool_shows_its_probe_and_links_to_its_step_and_toolkits(): void
-    {
-        $this->get($this->addressOf('python'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.subtitle', __('toolkits.reader.gives', ['commands' => 'python and python3']))
-            ->where('reader.fields.2.value', "python -c 'import ssl, pip, sys; print(sys.version)'")
-            ->where('reader.sections.0.lines.0.href', $this->addressOf('python-toolkit'))
-            ->where('reader.factSections.0.lines.0.href', $this->addressOf('python-runtime'))
-            ->where('filters.choices.1.isCurrent', true)
-            ->where('selectedKey', $this->entryWithKey('python')->id)
-            ->missing('position.block'));
-    }
-
     public function test_a_step_shows_its_platforms_its_recipe_and_the_tools_it_brings(): void
     {
         $this->get($this->addressOf('python-runtime'))->assertInertia(fn (AssertableInertia $page) => $page

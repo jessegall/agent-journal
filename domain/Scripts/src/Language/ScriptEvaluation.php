@@ -182,7 +182,7 @@ final class ScriptEvaluation implements ScriptRun
         $input = $valuesClass::from(self::namedValues($valuesClass, $values));
         $actorId = (string) $this->valueAt(['actor', 'id']);
 
-        return $page->addressFor($input, $actorId);
+        return $page->addressFor($input);
     }
 
     /**

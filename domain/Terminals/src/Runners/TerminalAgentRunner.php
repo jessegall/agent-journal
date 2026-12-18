@@ -24,7 +24,7 @@ final readonly class TerminalAgentRunner implements AgentRunner
     #[Override]
     public function claims(string $actorId): bool
     {
-        return TerminalChat::query()->ofAgent($actorId)->exists();
+        return TerminalChat::query()->forAgent($actorId)->exists();
     }
 
     /**

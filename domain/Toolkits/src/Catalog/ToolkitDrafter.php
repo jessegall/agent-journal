@@ -12,6 +12,7 @@ use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\NewToolData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Dto\EntryChange;
@@ -45,7 +46,8 @@ final readonly class ToolkitDrafter
     public function __construct(private CatalogueEntrySource $catalogue) {}
 
     /**
-     * A new toolkit as it is reviewed: a free key made of its name, and the definition its contents make.
+     * A new toolkit or tool as it is reviewed: a free key made of its name, and the definition its contents or its tool
+     * part make.
      *
      * @param  CreateToolkitEntryData  $data
      * @return EntryCreation
@@ -54,14 +56,56 @@ final readonly class ToolkitDrafter
      */
     public function creationOf(CreateToolkitEntryData $data): EntryCreation
     {
-        $contents = $this->referencesOf($data->contents);
+        $definition = $this->creationDefinitionOf($data);
 
         return EntryCreation::from([
             'key' => $this->freeKeyFor($data->name),
             'name' => $data->name,
-            'definition' => $this->definitionOf($contents),
+            'definition' => $definition,
             'preview' => self::previewOf($data->preview),
         ]);
+    }
+
+    /**
+     * The definition of a new entry: a tool when the data holds a tool part, else a toolkit of its contents.
+     *
+     * @param  CreateToolkitEntryData  $data
+     * @return EntryDefinitionData
+     *
+     * @throws ToolkitRefused
+     */
+    private function creationDefinitionOf(CreateToolkitEntryData $data): EntryDefinitionData
+    {
+        if ($data->tool instanceof NewToolData) {
+            return $this->toolDefinitionOf($data->tool);
+        }
+
+        $contents = $this->referencesOf($data->contents);
+
+        return $this->definitionOf($contents);
+    }
+
+    /**
+     * The definition of a new tool: its install step at the version it has now, its commands, its check, and the step's
+     * name as its group.
+     *
+     * @param  NewToolData  $tool
+     * @return EntryDefinitionData
+     *
+     * @throws ToolkitRefused
+     */
+    private function toolDefinitionOf(NewToolData $tool): EntryDefinitionData
+    {
+        $step = $this->entryNamed($tool->step);
+
+        $definition = ToolDefinitionData::from([
+            'step' => $step->reference(),
+            'programs' => $tool->commands,
+            'arguments' => $tool->arguments,
+            'group' => $step->name,
+        ]);
+
+        return EntryDefinitionData::of($definition);
     }
 
     /**
@@ -175,7 +219,7 @@ final readonly class ToolkitDrafter
 
             $entry = $entries->get($name) ?? throw ToolkitRefused::missing([], $name);
 
-            $references[] = $entry->frozen()->reference;
+            $references[] = $entry->reference();
         }
 
         return $references;

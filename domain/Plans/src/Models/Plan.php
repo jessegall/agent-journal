@@ -100,7 +100,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => PlanStatus::Draft->value,
+        'status' => PlanStatus::Draft,
     ];
 
     /**
@@ -128,6 +128,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         $plan->fillFromData($data);
 
         $plan->setActor($actor);
+
         $plan->number = NumberAllocator::of(self::class)->next();
 
         $plan->save();
@@ -167,7 +168,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function phaseTasksOf(string $taskId): HasMany
     {
-        return $this->phaseTasks()->ofTask($taskId);
+        return $this->phaseTasks()->forTask($taskId);
     }
 
     // ----------[ Mutations ]----------
@@ -183,9 +184,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         $this->save();
         $this->raise(new PlanUpdated($this->id, $this->status, $previousStatus));
 
-        $isCompletedNow = $this->status->is(PlanStatus::Completed) && $previousStatus->isNot(PlanStatus::Completed);
-
-        if ($isCompletedNow) {
+        if ($this->isCompletedNow($previousStatus)) {
             $this->raise(new PlanCompleted($this->id, $this->number));
         }
     }
@@ -361,6 +360,14 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the plan is completed now and was not before the change.
+     */
+    private function isCompletedNow(PlanStatus $previousStatus): bool
+    {
+        return $this->status->is(PlanStatus::Completed) && $previousStatus->isNot(PlanStatus::Completed);
+    }
 
     /**
      * The model's refusal of a move to the status after it ended.

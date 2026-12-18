@@ -25,10 +25,8 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A model that holds the id of a record declares its relation to that record, so the generated relation API reads
- * and sets it; an actor_id is declared by using BelongsToOneActor. The record an id column holds is the table a
- * migration constrains it to, or else the model its last words name. Each fault is "path:line<TAB>Model holds column,
- * the id of Record, without its relation".
+ * A model that holds the id of a record without declaring its relation to it (BelongsToOneActor for an actor_id).
+ * Each fault is "path:line<TAB>Model holds column, the id of Record, without its relation".
  *
  * @phpstan-type Fact array{
  *     type: 'model'|'constraint',
@@ -135,6 +133,7 @@ final readonly class IdRelationValidator extends CodeValidator
 
         foreach (self::missingRelationsOf(array_merge([], ...array_values($facts))) as $missing) {
             $record = class_basename($missing['record']);
+
             $faults[] = "{$missing['location']}\t{$missing['class']} holds {$missing['column']}, the id of {$record}, without its relation";
         }
 

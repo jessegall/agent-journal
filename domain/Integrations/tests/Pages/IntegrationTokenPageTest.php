@@ -38,7 +38,7 @@ final class IntegrationTokenPageTest extends EngineTestCase
 
         $this->post($form['storeHref'], ['token' => 'fake-linear-key'])->assertRedirect();
 
-        $account = IntegrationAccount::query()->ofActor($actor->getKey())->ofProvider('linear')->firstOrFail();
+        $account = IntegrationAccount::query()->forActor($actor->getKey())->forProvider('linear')->firstOrFail();
 
         $this->assertSame(self::LINEAR_LOGIN, $account->login->get());
         $this->assertSame(IntegrationReadiness::Ready, $account->readiness());

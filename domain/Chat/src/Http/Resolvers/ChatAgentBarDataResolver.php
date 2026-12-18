@@ -28,7 +28,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
 /**
- * The status in the foot of the chat's message box: what its agent is doing, and the agent as its menu shows it.
+ * The status at the bottom of the chat's message box: what its agent is doing, and the agent as its menu shows it.
  *
  * @implements PageResolver<ChatAgentBarData>
  */
@@ -92,16 +92,15 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
-        $hasUnread = $this->hasUnreadFor($inbox, $foundAgent);
-        $waitingFor = $foundAgent->flatMap(fn (Agent $found): Option => $this->waitingForOf($found, $hasUnread));
-        $isAway = $foundAgent->filter($this->chatAgents->isAway(...))->isDefined();
-        $isStarting = $hasUnread && ! $isAway;
-
-        $isOffline = ! $isStarting && $foundAgent->filterNot($this->isOnline(...))->isDefined();
+        $waitingFor = $foundAgent->flatMap(
+            fn (Agent $found): Option => $this->waitingForOf($found, $this->hasUnreadFor($inbox, $foundAgent)),
+        );
+        $isWorking = $stop->isDefined();
+        $restingLabel = self::restingLabelOf($this->isStarting($inbox, $foundAgent), $this->isOffline($inbox, $foundAgent));
 
         return new ChatAgentBarData(
-            $stop->isDefined(),
-            self::restingLabelOf($isStarting, $isOffline),
+            $isWorking,
+            $restingLabel,
             $agent,
             __('chat.agent_bar.working_label'),
             __('chat.agent_bar.thinking_label'),
@@ -109,8 +108,43 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             __('chat.agent_bar.waiting_label'),
             $waitingFor,
             __('chat.agent_bar.stopping_label'),
-            $isOffline,
+            $this->isOffline($inbox, $foundAgent),
         );
+    }
+
+    /**
+     * Whether it is offline.
+     *
+     * @param  Inbox  $inbox
+     * @param  Option<Agent>  $foundAgent
+     * @return bool
+     */
+    private function isOffline(Inbox $inbox, Option $foundAgent): bool
+    {
+        return ! $this->isStarting($inbox, $foundAgent) && $foundAgent->filterNot($this->isOnline(...))->isDefined();
+    }
+
+    /**
+     * Whether it is starting.
+     *
+     * @param  Inbox  $inbox
+     * @param  Option<Agent>  $foundAgent
+     * @return bool
+     */
+    private function isStarting(Inbox $inbox, Option $foundAgent): bool
+    {
+        return $this->hasUnreadFor($inbox, $foundAgent) && ! $this->isAway($foundAgent);
+    }
+
+    /**
+     * Whether it is away.
+     *
+     * @param  Option<Agent>  $foundAgent
+     * @return bool
+     */
+    private function isAway(Option $foundAgent): bool
+    {
+        return $foundAgent->filter($this->chatAgents->isAway(...))->isDefined();
     }
 
     /**
@@ -144,9 +178,17 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             return new Some($title);
         }
 
-        $isAwaited = $this->chatAgents->isAway($agent) && $hasUnread;
+        return Option::fromValue(__('chat.agent_bar.until_back'))->filter(
+            fn (): bool => $this->isAwaited($agent, $hasUnread),
+        );
+    }
 
-        return Option::fromValue(__('chat.agent_bar.until_back'))->filter(static fn (): bool => $isAwaited);
+    /**
+     * Whether it is awaited.
+     */
+    private function isAwaited(Agent $agent, bool $hasUnread): bool
+    {
+        return $this->chatAgents->isAway($agent) && $hasUnread;
     }
 
     /**

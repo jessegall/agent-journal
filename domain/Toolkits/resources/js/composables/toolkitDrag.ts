@@ -1,4 +1,5 @@
 import { createDragSession } from "@/composables/dragSession";
+import type { DeepReadonly } from "vue";
 import type { ImageBlockData } from "@/generated/types/toolkits";
 
 /** A toolkit that is dragged, from the list or off an image. */
@@ -18,3 +19,10 @@ export const toolkitDrag = createDragSession<ToolkitDrag, "image" | "chooser">({
     items: "[data-toolkit-block]",
     handle: "[data-toolkit-grip]",
 });
+
+/** The toolkit dragged from the list beside an image, on its way onto the image; null while none is. */
+export function draggedOn(): DeepReadonly<ImageBlockData> | null {
+    const item = toolkitDrag.drag.value?.item;
+
+    return item?.isFromImage === false ? item.block : null;
+}

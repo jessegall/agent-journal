@@ -192,7 +192,7 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function contextPercentOf(array $actorIds): Option
     {
-        $run = DriverRun::query()->ofActors($actorIds)->notEnded()->reportingContext()->newestFirst()->option();
+        $run = DriverRun::query()->forActors($actorIds)->notEnded()->reportingContext()->newestFirst()->option();
 
         return $run->flatMap(static fn (DriverRun $found): Option => $found->context_percent);
     }
@@ -205,7 +205,7 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function newestRunOf(string $actorId): Option
     {
-        return DriverRun::query()->ofActors([$actorId])->newestFirst()->option();
+        return DriverRun::query()->forActors([$actorId])->newestFirst()->option();
     }
 
     /**
@@ -280,14 +280,22 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function requestFor(HookCalled $call): Option
     {
-        return $this->database->transaction(fn (): Option => $this->requestIn(
-            $call,
-            DriverRun::query()
-                ->whereKey($call->runId)
-                ->withOrigin($call->actorId, $call->subject)
-                ->lockForUpdate()
-                ->option(),
-        ));
+        return $this->database->transaction(fn (): Option => $this->requestIn($call, $this->lockedRunOf($call)));
+    }
+
+    /**
+     * The run the hook call came from, locked for the rest of the transaction; none when it is gone.
+     *
+     * @param  HookCalled  $call
+     * @return Option<DriverRun>
+     */
+    private function lockedRunOf(HookCalled $call): Option
+    {
+        return DriverRun::query()
+            ->whereKey($call->runId)
+            ->withOrigin($call->actorId, $call->subject)
+            ->lockForUpdate()
+            ->option();
     }
 
     /**

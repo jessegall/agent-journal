@@ -34,7 +34,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
 
-        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->get()->id);
+        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
         $this->assertRaised(ProfileAgentAdded::class, static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey());
     }
 
@@ -50,7 +50,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $this->dispatch(new AddProfileAgentCommand($reviewer->id, $agent->getKey()));
 
-        $this->assertSame($reviewer->id, $this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->get()->id);
+        $this->assertSame($reviewer->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
         $this->assertDatabaseCount('agent_profiles', 1);
     }
 
@@ -106,7 +106,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $this->dispatch(new DeleteProfileCommand($profile->id));
 
-        $this->assertTrue($this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->isEmpty());
+        $this->assertTrue($this->domain(ProfilesApi::class)->forAgent($agent->getKey())->isEmpty());
     }
 
     public function test_an_unknown_profile_is_refused(): void

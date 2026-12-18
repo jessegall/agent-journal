@@ -16,6 +16,7 @@ use PhpParser\Node\Stmt\Expression;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\ScopeMethodReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -138,7 +139,7 @@ final readonly class RedundantScopeValidator extends CodeValidator
      */
     private static function onlyQueryCallOf(ClassMethod $method): MethodCall|null
     {
-        $isScope = $method->getAttrGroups() !== [] && str_contains(self::attributeNames($method), 'Scope');
+        $isScope = ScopeMethodReader::isMarkedScope($method);
         $statements = (array) $method->getStmts();
         $only = count($statements) === 1 && $statements[0] instanceof Expression ? $statements[0]->expr : null;
         $isOnQuery = $only instanceof MethodCall && $only->var instanceof Variable && $only->var->name === 'query';
@@ -148,22 +149,6 @@ final readonly class RedundantScopeValidator extends CodeValidator
         }
 
         return null;
-    }
-
-    /**
-     * The names of the method's attributes, joined.
-     */
-    private static function attributeNames(ClassMethod $method): string
-    {
-        $names = [];
-
-        foreach ($method->getAttrGroups() as $group) {
-            foreach ($group->attrs as $attribute) {
-                $names[] = $attribute->name->getLast();
-            }
-        }
-
-        return implode(' ', $names);
     }
 
     /**

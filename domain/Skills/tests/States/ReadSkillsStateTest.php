@@ -99,7 +99,7 @@ final class ReadSkillsStateTest extends EngineTestCase
         $this->asActor($agent, fn () => $skills->read($first->id));
         $this->beginSession($agent);
 
-        $readings = ActorFrame::query()->ofActor($agent->getKey())->ofTypes(['skills.read'])->get();
+        $readings = ActorFrame::query()->forActor($agent->getKey())->forTypes(['skills.read'])->get();
 
         $this->assertCount(1, $readings);
         $this->assertSame([$first->id], $readings->first()->data['unreadIds']);

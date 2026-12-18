@@ -80,8 +80,8 @@ final class ProjectCheckout extends RootModel
     protected $attributes = [
         'start_commit' => '',
         'branch' => '',
-        'status' => ProjectCheckoutStatus::Preparing->value,
-        'role' => 'ordinary',
+        'status' => ProjectCheckoutStatus::Preparing,
+        'role' => CheckoutRole::Ordinary,
     ];
 
     /**
@@ -120,6 +120,7 @@ final class ProjectCheckout extends RootModel
 
         $checkout->setProject($project);
         $checkout->setActor($actor);
+
         $checkout->storage_id = $storage->id;
         $checkout->source_id = $source->id;
         $checkout->operation_id = $operation->id;
@@ -143,8 +144,9 @@ final class ProjectCheckout extends RootModel
         $project = $owner->project;
         $checkout = new self();
 
-        $checkout->project_id = $project->id;
+        $checkout->setProject($project);
         $checkout->setActor($child);
+
         $checkout->role = $placement->role;
         $checkout->shared_from_id = $owner->id;
         $checkout->occurrence = $placement->occurrence;
@@ -238,7 +240,9 @@ final class ProjectCheckout extends RootModel
      */
     public function linkAssignment(Inbox $inbox): void
     {
-        $this->assignAssignmentInbox($inbox);
+        $this->setAssignmentInbox($inbox);
+
+        $this->save();
     }
 
     // ----------[ Predicates ]----------
@@ -357,7 +361,7 @@ final class ProjectCheckout extends RootModel
      * @param  string  $inboxId
      */
     #[Scope]
-    protected function ofAssignment(Builder $query, string $inboxId): void
+    protected function forAssignment(Builder $query, string $inboxId): void
     {
         $query->where('assignment_inbox_id', $inboxId);
     }

@@ -47,6 +47,7 @@ final class OptionImportSwitcher extends RefactorTool
         foreach ($tree->files(self::MENTIONS) as $file) {
             foreach (OptionImportValidator::libraryImportsIn($file->statements) as $item) {
                 $engineClass = OptionImportValidator::ENGINE_CLASSES[$item->name->toString()];
+
                 $item->name = new Name($engineClass, $item->name->getAttributes());
 
                 $file->markChanged();
@@ -54,6 +55,7 @@ final class OptionImportSwitcher extends RefactorTool
 
             foreach (OptionImportValidator::documentedLibraryNamesIn($file->statements) as $statement) {
                 $doc = $statement->getDocComment();
+
                 $statement->setDocComment(new Doc(OptionImportValidator::switchedDocOf($doc->getText()), $doc->getStartLine()));
 
                 $file->markChanged();
