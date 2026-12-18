@@ -63,17 +63,6 @@ final class PhaseTask extends ChildModel
         return $location;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): PhaseTaskResource
-    {
-        return PhaseTaskResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -103,6 +92,27 @@ final class PhaseTask extends ChildModel
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): PhaseTaskResource
+    {
+        return PhaseTaskResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Where the task stands in its phase.
+     */
+    private static function positionOf(self $location): int
+    {
+        return $location->position;
     }
 
     // ----------[ Scopes ]----------
@@ -139,13 +149,5 @@ final class PhaseTask extends ChildModel
     protected function lastFirst(Builder $query): void
     {
         $query->orderByDesc('position');
-    }
-
-    /**
-     * Where the task stands in its phase.
-     */
-    private static function positionOf(self $location): int
-    {
-        return $location->position;
     }
 }

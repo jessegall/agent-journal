@@ -494,7 +494,7 @@ final class RelationApiWriter
 
     /**
      * The methods of a record the model holds the id of: its reads, and set and assign, which link another record
-     * without and with saving; a column that may be empty is set from an Option.
+     * without and with saving; a column that may be empty is set from the record or an Option of it.
      *
      * @param  Class_  $model
      * @param  ClassMethod  $method
@@ -509,9 +509,9 @@ final class RelationApiWriter
         $variable = Str::camel($related);
         $query = "\$this->{$relation}()";
         $mayBeEmpty = self::mayBeEmpty($model, $this->foreignKeyOf($method));
-        $type = $mayBeEmpty ? 'Option' : $related;
-        $tag = $mayBeEmpty ? "@param  Option<{$related}>  \${$variable}" : "@param  {$related}  \${$variable}";
-        $value = $mayBeEmpty ? "\${$variable}->getOrElse(null)" : "\${$variable}";
+        $type = $mayBeEmpty ? "{$related}|Option" : $related;
+        $tag = $mayBeEmpty ? "@param  {$related}|Option<{$related}>  \${$variable}" : "@param  {$related}  \${$variable}";
+        $value = $mayBeEmpty ? "Option::ensure(\${$variable})->getOrElse(null)" : "\${$variable}";
 
         return [
             "get{$record}" => $this->method(
@@ -583,7 +583,7 @@ final class RelationApiWriter
         $doc = $model->getDocComment()?->getText() ?? '';
         $quoted = preg_quote($column, '/');
 
-        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+)\s+\$'.$quoted.'\b/', $doc) === 1;
+        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+|Option<\S+>)\s+\$'.$quoted.'\b/', $doc) === 1;
     }
 
     /**

@@ -52,7 +52,7 @@ final readonly class IdRelationValidator extends CodeValidator
     /**
      * The relation BelongsToOneActor gives a model for its actor_id.
      */
-    private const string ACTOR_RELATION = 'actor';
+    public const string ACTOR_RELATION = 'actor';
 
     /**
      * The model of an actor, the record an actor_id holds.

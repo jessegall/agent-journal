@@ -185,321 +185,6 @@ final class DriverRun extends RootModel
         return $run;
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * The receipt of the image the run ran on, for the session of the actor on the driver; none when the run has
-     * ended, is another actor's or ran on another driver.
-     *
-     * @param  Actor  $actor
-     * @param  class-string<Driver>  $driver
-     * @return Option<ProgramImageData>
-     */
-    public function imageForSession(Actor $actor, string $driver): Option
-    {
-        $isActorsOpenRun = ! $this->is_ended && $this->actor_id === $actor->getKey() && $this->driver === $driver;
-
-        return $this->program_image->filter(static fn (): bool => $isActorsOpenRun);
-    }
-
-    /**
-     * Records the files the run's file watcher found changed.
-     *
-     * @param  RecordFileChangesData  $data
-     */
-    public function recordFileChanges(RecordFileChangesData $data): void
-    {
-        if ($data->changes === []) {
-            return;
-        }
-
-        foreach ($data->changes as $change) {
-            $this->createFileChange($change);
-        }
-
-        $this->raise(new FileChangesRecorded($this->id, $this->actor_id, $this->subject));
-    }
-
-    /**
-     * Records one hook call of the run, after the ones it has, keeps the context fill it reports, and raises the event for
-     * it; a terminal's program that ends its session ends the run, and its next prompt lets go of a stop of the turn before.
-     */
-    public function listen(ObservedHookCall $observed): DriverRunHookCall
-    {
-        $call = $observed->call;
-        $response = $observed->response;
-
-        $turnId = $this->turnIdFor($call);
-        $sighting = $this->nativeSubagentOf($call->payload);
-        $nativeSubagentKey = $sighting->map($this->nativeSubagentKeyOf(...));
-        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($observed, $turnId, $nativeSubagentKey));
-        $isTurnEnd = $call->isOf(HookType::StopRequested) && $response->refusal()->isEmpty();
-        $isNewTerminalTurn = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::PromptSubmitted);
-
-        $this->current_turn_id = Some::create($turnId)->filterNot(static fn (): bool => $isTurnEnd);
-        $this->is_stop_requested = $this->is_stop_requested && ! $isNewTerminalTurn;
-        $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
-
-        $this->save();
-
-        $this->raise(new HookCalled(
-            $this->id,
-            $this->actor_id,
-            $this->subject,
-            $call->event,
-            $call->toolName,
-            shell: $call->shellCall,
-            detail: $call->toolSummary,
-            toolUseId: $call->toolUseId(),
-            response: $call->responseText(),
-            workingFolder: $this->working_folder,
-            hookId: $hookCall->id,
-            decision: $response->decision,
-            wasStopped: $this->is_stop_requested,
-            isAfterCompaction: $call->isAfterCompaction(),
-            turnId: $turnId,
-        ));
-
-        foreach ($sighting as $seen) {
-            $this->raise(new NativeSubagentReported($this->id, $this->actor_id, $this->reportOf($seen, $hookCall)));
-        }
-
-        if ($isTurnEnd) {
-            $this->raise(new TurnEnded($this->id, $this->actor_id, $this->subject, $turnId));
-        }
-
-        foreach ($response->refusal() as $reason) {
-            $isRequest = $call->isOf(HookType::ToolRequested);
-            $requestId = Option::fromValue($hookCall->id)->filter(static fn (): bool => $isRequest);
-
-            $this->raise(new HookCallRefused($this->id, $this->actor_id, $this->subject, $reason, $requestId));
-        }
-
-        $isTerminalEnd = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
-
-        if ($isTerminalEnd) {
-            $this->end();
-        }
-
-        return $hookCall;
-    }
-
-    /**
-     * The turn the hook call belongs to: the run itself for a headless run, a new turn for a session start that follows
-     * no compaction, a resumed session or a call between turns, and the turn in hand for every other call.
-     */
-    public function turnIdFor(HookCall $call): string
-    {
-        if ($this->type->is(DriverRunType::Turn)) {
-            return $this->id;
-        }
-
-        $isFreshSession = $call->isOf(HookType::SessionStarted) && ! $call->isAfterCompaction();
-        $isNewTurn = $isFreshSession || $call->isOf(HookType::SessionResumed);
-
-        if ($isNewTurn) {
-            return (string) Str::ulid();
-        }
-
-        return $this->current_turn_id->getOrCall(static fn (): string => (string) Str::ulid());
-    }
-
-    /**
-     * Ends the run: its token stops working, and its hook calls stay for what the agent did to be read.
-     */
-    public function end(): void
-    {
-        $this->is_ended = true;
-
-        $this->save();
-
-        $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
-    }
-
-    /**
-     * Requests that the run's program stop its turn; a run that has ended has no turn to stop. A terminal run keeps its
-     * program and its chat: its turn ends here, and its next prompt starts the next one.
-     */
-    public function requestStop(): void
-    {
-        $this->assertOpen();
-
-        $endedTurnId = $this->current_turn_id->filter(fn (): bool => $this->type->is(DriverRunType::Terminal));
-
-        $this->is_stop_requested = true;
-        $this->current_turn_id = $this->current_turn_id->filter(static fn (): bool => $endedTurnId->isEmpty());
-
-        $this->save();
-
-        $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
-
-        foreach ($endedTurnId as $turnId) {
-            $this->raise(new TurnEnded($this->id, $this->actor_id, $this->subject, $turnId));
-        }
-    }
-
-    /**
-     * Writes the journal tool's refusal on the run's newest request of that tool that has none yet; nothing when the
-     * run holds no such request.
-     */
-    public function recordToolRefusal(ToolRefusalData $data): void
-    {
-        foreach ($this->firstUnrefusedRequestsOfJournalTool($data->toolName) as $request) {
-            $request->refuse($data->reason);
-        }
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the run has not ended and nobody requested it to stop.
-     */
-    public function isActive(): bool
-    {
-        return ! $this->is_ended && ! $this->is_stop_requested;
-    }
-
-    /**
-     * Whether a turn of the program runs now: nobody stopped it, and its newest prompt or stop is a prompt or a stop the
-     * journal refused, so a
-     * call after an ended turn, such as a subagent that finishes late, opens none; a run with neither yet, as one that
-     * joined a turn already running, is in a turn while its newest hook call belongs to one.
-     */
-    public function isTurnOpen(): bool
-    {
-        if ($this->is_stop_requested) {
-            return false;
-        }
-
-        foreach ($this->firstNewestTurnBound() as $bound) {
-            return self::opensTurn($bound);
-        }
-
-        return $this->firstNewestHookCall()->map(self::isTurnCall(...))->getOrElse(false);
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
-     * Why the run keeps its agent busy, as its driver says; none when it does not.
-     *
-     * @return Option<string>
-     */
-    public function busyNotice(): Option
-    {
-        return $this->driver::busyNotice($this);
-    }
-
-    /**
-     * The tools of the types the run used, such as the commands it ran, the newest first, at most the limit, each with
-     * the hook call made when it finished.
-     *
-     * @param  list<ToolType>  $types
-     * @param  int  $limit
-     * @return list<DriverRunToolCall>
-     */
-    public function toolCallsOfTypes(array $types, int $limit): array
-    {
-        $requests = $this->getNewestToolRequests($types, $limit);
-        $callIds = $requests->flatMap(self::driverCallIdsOf(...))->unique()->values()->all();
-        $matcher = new ToolCallMatcher($this->getToolCallsWithDriverIds($callIds)->values()->all());
-        $calls = [];
-
-        foreach ($requests as $request) {
-            $calls[] = $this->toolCallOf($request, $matcher);
-        }
-
-        return $calls;
-    }
-
-    /**
-     * The id of the request a finish of the tool with the driver's id answers: the one request of the run with that id,
-     * let through, and finished once; none for a missing, reused or older id.
-     *
-     * @param  string  $toolName
-     * @param  string  $callId
-     * @return Option<string>
-     */
-    public function requestIdOf(string $toolName, string $callId): Option
-    {
-        $requests = $this->getRequestsOfDriverCall($toolName, $callId)->all();
-        $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
-
-        return new ToolCallMatcher([...$requests, ...$finishes])->requestOf($toolName, $callId)->map(self::idOf(...));
-    }
-
-    /**
-     * What the agent wrote each time it wanted to stop and the journal kept it working, in order.
-     *
-     * @return list<string>
-     */
-    public function textsOfRefusedStops(): array
-    {
-        return $this->allRefusedStops()
-            ->map(static fn (DriverRunHookCall $stop): string => $stop->asResource()->closingWords()->getOrElse(''))
-            ->values()
-            ->all();
-    }
-
-    /**
-     * The paths of the files the run changed, each once in the order it was first changed: relative to the run's
-     * working folder, and whole for a file outside it.
-     *
-     * @return list<string>
-     */
-    public function changedFilePaths(): array
-    {
-        $folder = $this->working_folder->map(self::folderPrefixOf(...))->getOrElse('');
-        $paths = $this->allFileChangesInOrder()->pluck('path')->unique()->values()->all();
-
-        return array_map(static fn (string $path): string => self::pathWithin($folder, $path), $paths);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): DriverRunResource
-    {
-        return DriverRunResource::from($this);
-    }
-
-    /**
-     * The key of the account provider whose program the run is on.
-     */
-    public function providerKey(): string
-    {
-        $provider = $this->driver::provider();
-
-        return new $provider()->key();
-    }
-
-    /**
-     * What a hook payload of the run says about a tool, read by the program the run is on.
-     *
-     * @param  array<string, mixed>  $payload
-     * @return HookToolUse
-     */
-    public function toolUseOf(array $payload): HookToolUse
-    {
-        $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
-
-        return $hooks->toolUseOf($payload);
-    }
-
-    /**
-     * The native child a hook payload of the run reports, read by the program the run is on; none for any other payload.
-     *
-     * @param  array<string, mixed>  $payload
-     * @return Option<NativeSubagentSighting>
-     */
-    public function nativeSubagentOf(array $payload): Option
-    {
-        $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
-
-        return $hooks->nativeSubagentOf($payload);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -648,6 +333,325 @@ final class DriverRun extends RootModel
         return $this->hookCalls()->refusedStops();
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Records the files the run's file watcher found changed.
+     *
+     * @param  RecordFileChangesData  $data
+     */
+    public function recordFileChanges(RecordFileChangesData $data): void
+    {
+        if ($data->changes === []) {
+            return;
+        }
+
+        foreach ($data->changes as $change) {
+            $this->createFileChange($change);
+        }
+
+        $this->raise(new FileChangesRecorded($this->id, $this->actor_id, $this->subject));
+    }
+
+    /**
+     * Records one hook call of the run, after the ones it has, keeps the context fill it reports, and raises the event for
+     * it; a terminal's program that ends its session ends the run, and its next prompt lets go of a stop of the turn before.
+     */
+    public function listen(ObservedHookCall $observed): DriverRunHookCall
+    {
+        $call = $observed->call;
+        $response = $observed->response;
+
+        $turnId = $this->turnIdFor($call);
+        $sighting = $this->nativeSubagentOf($call->payload);
+        $nativeSubagentKey = $sighting->map($this->nativeSubagentKeyOf(...));
+        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($observed, $turnId, $nativeSubagentKey));
+        $isTurnEnd = $call->isOf(HookType::StopRequested) && $response->refusal()->isEmpty();
+        $isNewTerminalTurn = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::PromptSubmitted);
+
+        $this->current_turn_id = Some::create($turnId)->filterNot(static fn (): bool => $isTurnEnd);
+        $this->is_stop_requested = $this->is_stop_requested && ! $isNewTerminalTurn;
+        $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
+
+        $this->save();
+
+        $this->raise(new HookCalled(
+            $this->id,
+            $this->actor_id,
+            $this->subject,
+            $call->event,
+            $call->toolName,
+            shell: $call->shellCall,
+            detail: $call->toolSummary,
+            toolUseId: $call->toolUseId(),
+            response: $call->responseText(),
+            workingFolder: $this->working_folder,
+            hookId: $hookCall->id,
+            decision: $response->decision,
+            wasStopped: $this->is_stop_requested,
+            isAfterCompaction: $call->isAfterCompaction(),
+            turnId: $turnId,
+        ));
+
+        foreach ($sighting as $seen) {
+            $this->raise(new NativeSubagentReported($this->id, $this->actor_id, $this->reportOf($seen, $hookCall)));
+        }
+
+        if ($isTurnEnd) {
+            $this->raise(new TurnEnded($this->id, $this->actor_id, $this->subject, $turnId));
+        }
+
+        foreach ($response->refusal() as $reason) {
+            $isRequest = $call->isOf(HookType::ToolRequested);
+            $requestId = Option::fromValue($hookCall->id)->filter(static fn (): bool => $isRequest);
+
+            $this->raise(new HookCallRefused($this->id, $this->actor_id, $this->subject, $reason, $requestId));
+        }
+
+        $isTerminalEnd = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
+
+        if ($isTerminalEnd) {
+            $this->end();
+        }
+
+        return $hookCall;
+    }
+
+    /**
+     * Ends the run: its token stops working, and its hook calls stay for what the agent did to be read.
+     */
+    public function end(): void
+    {
+        $this->is_ended = true;
+
+        $this->save();
+
+        $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
+    }
+
+    /**
+     * Requests that the run's program stop its turn; a run that has ended has no turn to stop. A terminal run keeps its
+     * program and its chat: its turn ends here, and its next prompt starts the next one.
+     */
+    public function requestStop(): void
+    {
+        $this->assertOpen();
+
+        $endedTurnId = $this->current_turn_id->filter(fn (): bool => $this->type->is(DriverRunType::Terminal));
+
+        $this->is_stop_requested = true;
+        $this->current_turn_id = $this->current_turn_id->filter(static fn (): bool => $endedTurnId->isEmpty());
+
+        $this->save();
+
+        $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
+
+        foreach ($endedTurnId as $turnId) {
+            $this->raise(new TurnEnded($this->id, $this->actor_id, $this->subject, $turnId));
+        }
+    }
+
+    /**
+     * Writes the journal tool's refusal on the run's newest request of that tool that has none yet; nothing when the
+     * run holds no such request.
+     */
+    public function recordToolRefusal(ToolRefusalData $data): void
+    {
+        foreach ($this->firstUnrefusedRequestsOfJournalTool($data->toolName) as $request) {
+            $request->refuse($data->reason);
+        }
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the run has not ended and nobody requested it to stop.
+     */
+    public function isActive(): bool
+    {
+        return ! $this->is_ended && ! $this->is_stop_requested;
+    }
+
+    /**
+     * Whether a turn of the program runs now: nobody stopped it, and its newest prompt or stop is a prompt or a stop the
+     * journal refused, so a
+     * call after an ended turn, such as a subagent that finishes late, opens none; a run with neither yet, as one that
+     * joined a turn already running, is in a turn while its newest hook call belongs to one.
+     */
+    public function isTurnOpen(): bool
+    {
+        if ($this->is_stop_requested) {
+            return false;
+        }
+
+        foreach ($this->firstNewestTurnBound() as $bound) {
+            return self::opensTurn($bound);
+        }
+
+        return $this->firstNewestHookCall()->map(self::isTurnCall(...))->getOrElse(false);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The receipt of the image the run ran on, for the session of the actor on the driver; none when the run has
+     * ended, is another actor's or ran on another driver.
+     *
+     * @param  Actor  $actor
+     * @param  class-string<Driver>  $driver
+     * @return Option<ProgramImageData>
+     */
+    public function imageForSession(Actor $actor, string $driver): Option
+    {
+        $isActorsOpenRun = ! $this->is_ended && $this->actor_id === $actor->getKey() && $this->driver === $driver;
+
+        return $this->program_image->filter(static fn (): bool => $isActorsOpenRun);
+    }
+
+    /**
+     * The turn the hook call belongs to: the run itself for a headless run, a new turn for a session start that follows
+     * no compaction, a resumed session or a call between turns, and the turn in hand for every other call.
+     */
+    public function turnIdFor(HookCall $call): string
+    {
+        if ($this->type->is(DriverRunType::Turn)) {
+            return $this->id;
+        }
+
+        $isFreshSession = $call->isOf(HookType::SessionStarted) && ! $call->isAfterCompaction();
+        $isNewTurn = $isFreshSession || $call->isOf(HookType::SessionResumed);
+
+        if ($isNewTurn) {
+            return (string) Str::ulid();
+        }
+
+        return $this->current_turn_id->getOrCall(static fn (): string => (string) Str::ulid());
+    }
+
+    /**
+     * Why the run keeps its agent busy, as its driver says; none when it does not.
+     *
+     * @return Option<string>
+     */
+    public function busyNotice(): Option
+    {
+        return $this->driver::busyNotice($this);
+    }
+
+    /**
+     * The tools of the types the run used, such as the commands it ran, the newest first, at most the limit, each with
+     * the hook call made when it finished.
+     *
+     * @param  list<ToolType>  $types
+     * @param  int  $limit
+     * @return list<DriverRunToolCall>
+     */
+    public function toolCallsOfTypes(array $types, int $limit): array
+    {
+        $requests = $this->getNewestToolRequests($types, $limit);
+        $callIds = $requests->flatMap(self::driverCallIdsOf(...))->unique()->values()->all();
+        $matcher = new ToolCallMatcher($this->getToolCallsWithDriverIds($callIds)->values()->all());
+        $calls = [];
+
+        foreach ($requests as $request) {
+            $calls[] = $this->toolCallOf($request, $matcher);
+        }
+
+        return $calls;
+    }
+
+    /**
+     * The id of the request a finish of the tool with the driver's id answers: the one request of the run with that id,
+     * let through, and finished once; none for a missing, reused or older id.
+     *
+     * @param  string  $toolName
+     * @param  string  $callId
+     * @return Option<string>
+     */
+    public function requestIdOf(string $toolName, string $callId): Option
+    {
+        $requests = $this->getRequestsOfDriverCall($toolName, $callId)->all();
+        $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
+
+        return new ToolCallMatcher([...$requests, ...$finishes])->requestOf($toolName, $callId)->map(self::idOf(...));
+    }
+
+    /**
+     * What the agent wrote each time it wanted to stop and the journal kept it working, in order.
+     *
+     * @return list<string>
+     */
+    public function textsOfRefusedStops(): array
+    {
+        return $this->allRefusedStops()
+            ->map(static fn (DriverRunHookCall $stop): string => $stop->asResource()->closingWords()->getOrElse(''))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The paths of the files the run changed, each once in the order it was first changed: relative to the run's
+     * working folder, and whole for a file outside it.
+     *
+     * @return list<string>
+     */
+    public function changedFilePaths(): array
+    {
+        $folder = $this->working_folder->map(self::folderPrefixOf(...))->getOrElse('');
+
+        return $this->allFileChangesInOrder()
+            ->pluck('path')
+            ->unique()
+            ->map(static fn (string $path): string => self::pathWithin($folder, $path))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): DriverRunResource
+    {
+        return DriverRunResource::from($this);
+    }
+
+    /**
+     * The key of the account provider whose program the run is on.
+     */
+    public function providerKey(): string
+    {
+        $provider = $this->driver::provider();
+
+        return new $provider()->key();
+    }
+
+    /**
+     * What a hook payload of the run says about a tool, read by the program the run is on.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return HookToolUse
+     */
+    public function toolUseOf(array $payload): HookToolUse
+    {
+        $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
+
+        return $hooks->toolUseOf($payload);
+    }
+
+    /**
+     * The native child a hook payload of the run reports, read by the program the run is on; none for any other payload.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentSighting>
+     */
+    public function nativeSubagentOf(array $payload): Option
+    {
+        $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
+
+        return $hooks->nativeSubagentOf($payload);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -726,6 +730,104 @@ final class DriverRun extends RootModel
     private static function idOf(DriverRunHookCall $call): string
     {
         return $call->id;
+    }
+
+    /**
+     * Limits the runs to terminal runs in a turn: nobody stopped it, and their newest prompt or stop is a prompt or a stop
+     * it refused; a run with neither yet is in a turn while its newest hook call belongs to one. isTurnOpen reads the same.
+     *
+     * @param  Builder<self>  $run
+     */
+    private static function terminalRunInTurn(Builder $run): void
+    {
+        $turnEvents = array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS);
+        $placeholders = implode(', ', array_fill(0, count($turnEvents), '?'));
+
+        $newestBoundOpensTurn = 'select h.event = ? or h.refusal is not null from driver_run_hook_calls h'
+            .' where h.driver_run_id = driver_runs.id and h.event in (?, ?) order by h.number desc limit 1';
+
+        $lastCallKeepsTurnOpen = "select h.event in ({$placeholders}) or (h.event = ? and h.refusal is not null)"
+            .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
+
+        $events = [
+            HookType::PromptSubmitted->value,
+            HookType::PromptSubmitted->value,
+            HookType::StopRequested->value,
+            ...$turnEvents,
+            HookType::StopRequested->value,
+        ];
+
+        $isInTurn = "coalesce(({$newestBoundOpensTurn}), ({$lastCallKeepsTurnOpen}), false) = true";
+
+        $run->where('type', DriverRunType::Terminal)->where('is_stop_requested', false)->whereRaw($isInTurn, $events);
+    }
+
+    /**
+     * Limits the runs to headless turns whose agent gives signs.
+     *
+     * @param  Builder<self>  $run
+     */
+    private static function headlessTurnOfOnlineActor(Builder $run): void
+    {
+        $run->where('type', DriverRunType::Turn)->whereExists(self::onlineActorOf(...));
+    }
+
+    /**
+     * Limits the presences to the run's actor while it is online.
+     */
+    private static function onlineActorOf(Query\Builder $presence): void
+    {
+        $presence->from('actor_presences')
+            ->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')
+            ->where('is_online', true);
+    }
+
+    /**
+     * The key of a native child: the same for its start and its stop, and distinct for every driver, session and child.
+     */
+    private function nativeSubagentKeyOf(NativeSubagentSighting $seen): string
+    {
+        $driverKey = $this->driver::key();
+
+        return hash('sha256', "{$driverKey}|{$seen->session}|{$seen->occurrence}");
+    }
+
+    /**
+     * The report of the native child the hook call saw, in the order of the run's hook calls.
+     */
+    private function reportOf(NativeSubagentSighting $seen, DriverRunHookCall $hookCall): NativeSubagentData
+    {
+        $values = [
+            'key' => $this->nativeSubagentKeyOf($seen),
+            'name' => $seen->name,
+            'sessionDigest' => hash('sha256', $seen->session),
+            'occurrence' => $seen->occurrence,
+            'sequence' => $hookCall->number,
+            'started' => $seen->started,
+        ];
+
+        return NativeSubagentData::from($values);
+    }
+
+    /**
+     * Whether the prompt or stop leaves a turn open: a prompt, or a stop the journal refused.
+     */
+    private static function opensTurn(DriverRunHookCall $bound): bool
+    {
+        return $bound->event === HookType::PromptSubmitted->value || $bound->refusal->isDefined();
+    }
+
+    /**
+     * Whether the hook call leaves a turn open.
+     */
+    private static function isTurnCall(DriverRunHookCall $call): bool
+    {
+        $event = HookType::from($call->event);
+        $isRefusedStop = $event->is(HookType::StopRequested) && $call->refusal->isDefined();
+
+        $isTurnEvent = $event->isOneOf(...self::TURN_EVENTS);
+
+        return $isRefusedStop || $isTurnEvent;
     }
 
     // ----------[ Queries ]----------
@@ -879,56 +981,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to terminal runs in a turn: nobody stopped it, and their newest prompt or stop is a prompt or a stop
-     * it refused; a run with neither yet is in a turn while its newest hook call belongs to one. isTurnOpen reads the same.
-     *
-     * @param  Builder<self>  $run
-     */
-    private static function terminalRunInTurn(Builder $run): void
-    {
-        $turnEvents = array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS);
-        $placeholders = implode(', ', array_fill(0, count($turnEvents), '?'));
-
-        $newestBoundOpensTurn = 'select h.event = ? or h.refusal is not null from driver_run_hook_calls h'
-            .' where h.driver_run_id = driver_runs.id and h.event in (?, ?) order by h.number desc limit 1';
-
-        $lastCallKeepsTurnOpen = "select h.event in ({$placeholders}) or (h.event = ? and h.refusal is not null)"
-            .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
-
-        $events = [
-            HookType::PromptSubmitted->value,
-            HookType::PromptSubmitted->value,
-            HookType::StopRequested->value,
-            ...$turnEvents,
-            HookType::StopRequested->value,
-        ];
-
-        $isInTurn = "coalesce(({$newestBoundOpensTurn}), ({$lastCallKeepsTurnOpen}), false) = true";
-
-        $run->where('type', DriverRunType::Terminal)->where('is_stop_requested', false)->whereRaw($isInTurn, $events);
-    }
-
-    /**
-     * Limits the runs to headless turns whose agent gives signs.
-     *
-     * @param  Builder<self>  $run
-     */
-    private static function headlessTurnOfOnlineActor(Builder $run): void
-    {
-        $run->where('type', DriverRunType::Turn)->whereExists(self::onlineActorOf(...));
-    }
-
-    /**
-     * Limits the presences to the run's actor while it is online.
-     */
-    private static function onlineActorOf(Query\Builder $presence): void
-    {
-        $presence->from('actor_presences')
-            ->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')
-            ->where('is_online', true);
-    }
-
-    /**
      * Limits the runs to those that have not ended.
      *
      * @param  Builder<self>  $query
@@ -996,54 +1048,6 @@ final class DriverRun extends RootModel
     protected function withToken(Builder $query, string $token): void
     {
         $query->where('token_hash', self::hashOf($token))->where('is_ended', false);
-    }
-
-    /**
-     * The key of a native child: the same for its start and its stop, and distinct for every driver, session and child.
-     */
-    private function nativeSubagentKeyOf(NativeSubagentSighting $seen): string
-    {
-        $driverKey = $this->driver::key();
-
-        return hash('sha256', "{$driverKey}|{$seen->session}|{$seen->occurrence}");
-    }
-
-    /**
-     * The report of the native child the hook call saw, in the order of the run's hook calls.
-     */
-    private function reportOf(NativeSubagentSighting $seen, DriverRunHookCall $hookCall): NativeSubagentData
-    {
-        $values = [
-            'key' => $this->nativeSubagentKeyOf($seen),
-            'name' => $seen->name,
-            'sessionDigest' => hash('sha256', $seen->session),
-            'occurrence' => $seen->occurrence,
-            'sequence' => $hookCall->number,
-            'started' => $seen->started,
-        ];
-
-        return NativeSubagentData::from($values);
-    }
-
-    /**
-     * Whether the prompt or stop leaves a turn open: a prompt, or a stop the journal refused.
-     */
-    private static function opensTurn(DriverRunHookCall $bound): bool
-    {
-        return $bound->event === HookType::PromptSubmitted->value || $bound->refusal->isDefined();
-    }
-
-    /**
-     * Whether the hook call leaves a turn open.
-     */
-    private static function isTurnCall(DriverRunHookCall $call): bool
-    {
-        $event = HookType::from($call->event);
-        $isRefusedStop = $event->is(HookType::StopRequested) && $call->refusal->isDefined();
-
-        $isTurnEvent = $event->isOneOf(...self::TURN_EVENTS);
-
-        return $isRefusedStop || $isTurnEvent;
     }
 
     /**

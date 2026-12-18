@@ -802,7 +802,7 @@ final readonly class RenameMembersStep implements RefactorStep
         return match (true) {
             $receiver instanceof Node\Expr\Variable && $receiver->name === 'this' => self::enclosingClass($receiver),
             $receiver instanceof Node\Expr\Variable && is_string($receiver->name) => self::variableType($receiver, $receiver->name, $index),
-            $receiver instanceof Node\Expr\New_ && $receiver->class instanceof Node\Name => self::fullName($receiver->class),
+            $receiver instanceof Node\Expr\New_ && $receiver->class instanceof Node\Name => self::staticClass($receiver->class),
             $receiver instanceof Node\Expr\FuncCall && $receiver->name instanceof Node\Name
                 && in_array($receiver->name->toLowerString(), ['app', 'resolve'], true) => self::madeClass($receiver),
             $receiver instanceof Node\Expr\MethodCall && $receiver->name instanceof Node\Identifier

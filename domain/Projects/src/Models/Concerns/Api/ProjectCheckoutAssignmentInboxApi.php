@@ -37,21 +37,21 @@ trait ProjectCheckoutAssignmentInboxApi
     /**
      * Links the record's assignment inbox, without saving.
      *
-     * @param  Inbox  $inbox
+     * @param  Inbox|Option<Inbox>  $inbox
      * @return void
      */
-    protected function setAssignmentInbox(Inbox $inbox): void
+    protected function setAssignmentInbox(Inbox|Option $inbox): void
     {
-        $this->assignmentInbox()->associate($inbox);
+        $this->assignmentInbox()->associate(Option::ensure($inbox)->getOrElse(null));
     }
 
     /**
      * Links the record's assignment inbox and saves the record.
      *
-     * @param  Inbox  $inbox
+     * @param  Inbox|Option<Inbox>  $inbox
      * @return void
      */
-    public function assignAssignmentInbox(Inbox $inbox): void
+    public function assignAssignmentInbox(Inbox|Option $inbox): void
     {
         $this->setAssignmentInbox($inbox);
 

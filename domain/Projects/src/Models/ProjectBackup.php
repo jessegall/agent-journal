@@ -100,6 +100,18 @@ final class ProjectBackup extends RootModel
         return $backup;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The project of the project backup.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -150,18 +162,6 @@ final class ProjectBackup extends RootModel
     public function asResource(): ProjectBackupResource
     {
         return ProjectBackupResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The project of the project backup.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Asserts ]----------

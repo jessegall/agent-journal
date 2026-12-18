@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -299,7 +301,31 @@ final readonly class LinkSetterValidator extends CodeValidator
         $isKeyCall = $value instanceof MethodCall && $value->var instanceof Variable && $value->name instanceof Identifier
             && $value->name->toString() === self::KEY_METHOD && $value->getArgs() === [];
 
-        return $isIdProperty || $isKeyCall;
+        return $isIdProperty || $isKeyCall || self::optionIdCallOf($value) !== null;
+    }
+
+    /**
+     * The id read out of an Option of a record, \$record->map(self::idOf(...))->getOrElse(null): the map call, whose
+     * variable is the Option and whose argument names the method that reads the id; none for any other value.
+     */
+    public static function optionIdCallOf(Node $value): MethodCall|null
+    {
+        $isEmptyFallback = $value instanceof MethodCall && self::isNamed($value, 'getOrElse')
+            && ($value->getArgs()[0]->value ?? null) instanceof ConstFetch
+            && $value->getArgs()[0]->value->name->toLowerString() === 'null';
+        $map = $isEmptyFallback ? $value->var : null;
+        $reader = $map instanceof MethodCall && self::isNamed($map, 'map') ? ($map->getArgs()[0]->value ?? null) : null;
+        $isMethodReference = $reader instanceof CallLike && $reader->isFirstClassCallable();
+
+        return $isMethodReference ? $map : null;
+    }
+
+    /**
+     * Whether the call is of the method of that name.
+     */
+    private static function isNamed(MethodCall $call, string $name): bool
+    {
+        return $call->name instanceof Identifier && $call->name->toString() === $name;
     }
 
     // ----------[ Tests ]----------

@@ -29,8 +29,6 @@ final readonly class WriteChatMarkHandler extends CommandHandler
             'isRunUnstopped' => $this->runs->isUnstoppedRun($command->write->origin),
         ]);
 
-        $written = ChatMark::query()->withOccurrence($command->write->occurrence)->option();
-
-        return ChatMark::recordOnce($actor, $inbox, $conditions, $command->write, $written);
+        return ChatMark::recordOnce($actor, $inbox, $conditions, $command->write);
     }
 }

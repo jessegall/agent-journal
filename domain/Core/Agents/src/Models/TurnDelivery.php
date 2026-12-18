@@ -85,6 +85,58 @@ final class TurnDelivery extends RootModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * The delivery of the batch after what the turn observed: made at its first observation, moved on at each later one,
+     * and refused when it would go back.
+     *
+     * @param  Option<self>  $previous  the delivery of the batch so far, locked
+     * @param  Actor  $actor
+     * @param  string  $inboxId
+     * @param  DeliveryObservation  $observation
+     * @return self
+     *
+     * @throws AgentRefused
+     */
+    public static function record(
+        Actor $actor,
+        string $inboxId,
+        Option $previous,
+        DeliveryObservation $observation,
+    ): self {
+        foreach ($previous as $delivery) {
+            $delivery->moveTo($observation);
+
+            return $delivery;
+        }
+
+        $delivery = new self();
+
+        $delivery->setActor($actor);
+        $delivery->inbox_id = $inboxId;
+        $delivery->cause_key = $observation->causeKey;
+        $delivery->message_ids = $observation->messageIds;
+        $delivery->status = $observation->status;
+        $delivery->reason = Option::fromValue($observation->reason)->filterNot(self::isEmpty(...));
+
+        $delivery->save();
+
+        return $delivery;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the turn delivery.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -161,18 +213,6 @@ final class TurnDelivery extends RootModel
         return TurnDeliveryResource::from($this);
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The inbox of the turn delivery.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -211,46 +251,6 @@ final class TurnDelivery extends RootModel
     private static function isEmpty(string $reason): bool
     {
         return $reason === '';
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The delivery of the batch after what the turn observed: made at its first observation, moved on at each later one,
-     * and refused when it would go back.
-     *
-     * @param  Option<self>  $previous  the delivery of the batch so far, locked
-     * @param  Actor  $actor
-     * @param  string  $inboxId
-     * @param  DeliveryObservation  $observation
-     * @return self
-     *
-     * @throws AgentRefused
-     */
-    public static function record(
-        Actor $actor,
-        string $inboxId,
-        Option $previous,
-        DeliveryObservation $observation,
-    ): self {
-        foreach ($previous as $delivery) {
-            $delivery->moveTo($observation);
-
-            return $delivery;
-        }
-
-        $delivery = new self();
-
-        $delivery->setActor($actor);
-        $delivery->inbox_id = $inboxId;
-        $delivery->cause_key = $observation->causeKey;
-        $delivery->message_ids = $observation->messageIds;
-        $delivery->status = $observation->status;
-        $delivery->reason = Option::fromValue($observation->reason)->filterNot(self::isEmpty(...));
-
-        $delivery->save();
-
-        return $delivery;
     }
 
     // ----------[ Scopes ]----------

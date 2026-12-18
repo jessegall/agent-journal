@@ -75,17 +75,6 @@ final class MessageReaction extends ChildModel
         return $given;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): MessageReactionResource
-    {
-        return MessageReactionResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -95,6 +84,17 @@ final class MessageReaction extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Message::class, 'message_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): MessageReactionResource
+    {
+        return MessageReactionResource::from($this);
     }
 
     // ----------[ Scopes ]----------

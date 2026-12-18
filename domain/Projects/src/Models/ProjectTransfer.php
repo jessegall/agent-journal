@@ -118,6 +118,17 @@ final class ProjectTransfer extends ChildModel
         return $transfer;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -288,72 +299,6 @@ final class ProjectTransfer extends ChildModel
         return ListedFolder::fromPrinted($this->machine_list);
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
-    }
-
-    /**
-     * The paths the preview would move in the transfer's direction.
-     *
-     * @param  TransferPreviewData  $preview
-     * @return list<string>
-     */
-    private function previewedPathsIn(TransferPreviewData $preview): array
-    {
-        return $preview->pathsToward($this->direction);
-    }
-
-    /**
-     * The changes of the preview in the transfer's direction that only one side made to a tracked file.
-     *
-     * @param  TransferPreviewData  $preview
-     * @return list<string>
-     */
-    private function defaultPathsIn(TransferPreviewData $preview): array
-    {
-        return $preview->defaultPathsToward($this->direction);
-    }
-
-    /**
-     * The changes of the preview in the transfer's direction.
-     *
-     * @param  TransferPreviewData  $preview
-     * @return list<TransferChangeData>
-     */
-    private function changesIn(TransferPreviewData $preview): array
-    {
-        return $preview->changesToward($this->direction);
-    }
-
-    /**
-     * The id of the storage work.
-     */
-    private static function idOf(StorageOperation $operation): string
-    {
-        return $operation->id;
-    }
-
-    /**
-     * The status, incomplete once the machine left a chosen file alone.
-     */
-    private function statusAfterPlacing(): ProjectTransferStatus
-    {
-        $isLeftBehind = $this->status->is(ProjectTransferStatus::Completed) && $this->left_paths !== [];
-
-        if ($isLeftBehind) {
-            return ProjectTransferStatus::Incomplete;
-        }
-
-        return $this->status;
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -432,5 +377,62 @@ final class ProjectTransfer extends ChildModel
         if ($unknown !== []) {
             throw ProjectRefused::transferPathUnknown(reset($unknown));
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The paths the preview would move in the transfer's direction.
+     *
+     * @param  TransferPreviewData  $preview
+     * @return list<string>
+     */
+    private function previewedPathsIn(TransferPreviewData $preview): array
+    {
+        return $preview->pathsToward($this->direction);
+    }
+
+    /**
+     * The changes of the preview in the transfer's direction that only one side made to a tracked file.
+     *
+     * @param  TransferPreviewData  $preview
+     * @return list<string>
+     */
+    private function defaultPathsIn(TransferPreviewData $preview): array
+    {
+        return $preview->defaultPathsToward($this->direction);
+    }
+
+    /**
+     * The changes of the preview in the transfer's direction.
+     *
+     * @param  TransferPreviewData  $preview
+     * @return list<TransferChangeData>
+     */
+    private function changesIn(TransferPreviewData $preview): array
+    {
+        return $preview->changesToward($this->direction);
+    }
+
+    /**
+     * The id of the storage work.
+     */
+    private static function idOf(StorageOperation $operation): string
+    {
+        return $operation->id;
+    }
+
+    /**
+     * The status, incomplete once the machine left a chosen file alone.
+     */
+    private function statusAfterPlacing(): ProjectTransferStatus
+    {
+        $isLeftBehind = $this->status->is(ProjectTransferStatus::Completed) && $this->left_paths !== [];
+
+        if ($isLeftBehind) {
+            return ProjectTransferStatus::Incomplete;
+        }
+
+        return $this->status;
     }
 }

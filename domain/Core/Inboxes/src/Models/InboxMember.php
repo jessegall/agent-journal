@@ -86,6 +86,17 @@ final class InboxMember extends ChildModel
         return $member;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Inbox, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -144,18 +155,4 @@ final class InboxMember extends ChildModel
     {
         return InboxMemberResource::from($this);
     }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Inbox, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class, 'inbox_id');
-    }
-
-    // ----------[ Scopes ]----------
-
 }

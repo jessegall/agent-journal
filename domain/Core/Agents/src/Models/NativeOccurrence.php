@@ -80,6 +80,38 @@ final class NativeOccurrence extends RootModel
         return $entry;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The child actor of the native occurrence.
+     *
+     * @return BelongsTo<Actor, $this>
+     */
+    public function childActor(): BelongsTo
+    {
+        return $this->belongsTo(Actor::class);
+    }
+
+    /**
+     * The host actor of the native occurrence.
+     *
+     * @return BelongsTo<Actor, $this>
+     */
+    public function hostActor(): BelongsTo
+    {
+        return $this->belongsTo(Actor::class);
+    }
+
+    /**
+     * The driver run of the native occurrence.
+     *
+     * @return BelongsTo<DriverRun, $this>
+     */
+    public function driverRun(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -119,38 +151,6 @@ final class NativeOccurrence extends RootModel
     public function asResource(): NativeOccurrenceResource
     {
         return NativeOccurrenceResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The child actor of the native occurrence.
-     *
-     * @return BelongsTo<Actor, $this>
-     */
-    public function childActor(): BelongsTo
-    {
-        return $this->belongsTo(Actor::class);
-    }
-
-    /**
-     * The host actor of the native occurrence.
-     *
-     * @return BelongsTo<Actor, $this>
-     */
-    public function hostActor(): BelongsTo
-    {
-        return $this->belongsTo(Actor::class);
-    }
-
-    /**
-     * The driver run of the native occurrence.
-     *
-     * @return BelongsTo<DriverRun, $this>
-     */
-    public function driverRun(): BelongsTo
-    {
-        return $this->belongsTo(DriverRun::class);
     }
 
     // ----------[ Internals ]----------

@@ -97,6 +97,18 @@ final class ScriptStoreValue extends RootModel
         return $storeValue;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The script of the script store value.
+     *
+     * @return BelongsTo<Script, $this>
+     */
+    public function script(): BelongsTo
+    {
+        return $this->belongsTo(Script::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -132,18 +144,6 @@ final class ScriptStoreValue extends RootModel
     public function asResource(): ScriptStoreValueResource
     {
         return ScriptStoreValueResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The script of the script store value.
-     *
-     * @return BelongsTo<Script, $this>
-     */
-    public function script(): BelongsTo
-    {
-        return $this->belongsTo(Script::class);
     }
 
     // ----------[ Scopes ]----------

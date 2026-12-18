@@ -127,6 +127,28 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         return $comment;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The replies to comment of the comment.
+     *
+     * @return BelongsTo<Comment, $this>
+     */
+    public function repliesToComment(): BelongsTo
+    {
+        return $this->belongsTo(Comment::class);
+    }
+
+    /**
+     * The comments that answer this one.
+     *
+     * @return HasMany<Comment, $this>
+     */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(Comment::class, 'replies_to_comment_id');
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -134,9 +156,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function updateWith(UpdateCommentData $data): void
     {
-        $this->fillFromData($data);
-
-        $this->assertReplyStaysOnRecord();
+        $this->fillFromData($data, $this->keptOnItsRecord(...));
 
         $this->save();
         $this->moveRepliesToRecord();
@@ -203,16 +223,13 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         ]);
     }
 
-    // ----------[ Relations ]----------
-
     /**
-     * The replies to comment of the comment.
-     *
-     * @return BelongsTo<Comment, $this>
+     * The comment's actions, the same in its list item's menu and on its reader.
      */
-    public function repliesToComment(): BelongsTo
+    #[Override]
+    public function recordActions(): RecordActionsData
     {
-        return $this->belongsTo(Comment::class);
+        return CommentActionsData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -237,9 +254,9 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * Refuses to move a reply away from the comment it answers; its thread moves with the comment that starts it.
      */
-    private function assertReplyStaysOnRecord(): void
+    private function assertReplyStaysOnRecord(string $record): void
     {
-        $isReplyMoved = $this->isDirty('record') && $this->replies_to_comment_id->isDefined();
+        $isReplyMoved = $record !== $this->record && $this->replies_to_comment_id->isDefined();
 
         if ($isReplyMoved) {
             throw CommentRefused::replyMoved($this->number);
@@ -247,6 +264,18 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The given value as it is, once a reply is refused a move to another record.
+     */
+    private function keptOnItsRecord(mixed $value, string $property): mixed
+    {
+        if ($property === 'record') {
+            $this->assertReplyStaysOnRecord($value);
+        }
+
+        return $value;
+    }
 
     /**
      * Gives every reply to the comment, and their replies, the record the comment is on now.
@@ -267,16 +296,6 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The comments that answer this one.
-     *
-     * @return HasMany<Comment, $this>
-     */
-    public function replies(): HasMany
-    {
-        return $this->hasMany(Comment::class, 'replies_to_comment_id');
-    }
-
-    /**
      * The record the comment is on.
      */
     private static function recordOf(self $comment): string
@@ -290,6 +309,14 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     private static function repliesNote(int $number): string
     {
         return __('comments.replies_note', ['number' => $number]);
+    }
+
+    /**
+     * The id of the comment.
+     */
+    private static function idOf(self $comment): string
+    {
+        return $comment->id;
     }
 
     // ----------[ Queries ]----------
@@ -362,22 +389,5 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     protected function lastNumbers(Builder $query, int $count): void
     {
         $query->orderByDesc('number')->limit($count);
-    }
-
-    /**
-     * The comment's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return CommentActionsData::from($this);
-    }
-
-    /**
-     * The id of the comment.
-     */
-    private static function idOf(self $comment): string
-    {
-        return $comment->id;
     }
 }

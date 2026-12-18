@@ -72,6 +72,34 @@ final class AgentSession extends RootModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * The actor's session on the driver with the provider session and image receipt the last run reported, its version
+     * one up from the one it replaces.
+     *
+     * @param  Actor  $actor
+     * @param  Option<self>  $existing  the session the actor had on the driver, locked
+     * @param  RecordAgentSession  $data
+     * @return self
+     */
+    public static function record(Actor $actor, Option $existing, RecordAgentSession $data): self
+    {
+        $session = $existing->getOrCall(static fn (): self => new self());
+        $version = $existing->map(static fn (self $kept): int => $kept->version + 1)->getOrElse(1);
+
+        $session->fillFromData($data);
+
+        $session->actor_id = $actor->getKey();
+        $session->version = $version;
+
+        $session->setUpdatedAt($session->freshTimestamp());
+
+        $session->save();
+
+        return $session;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -132,34 +160,6 @@ final class AgentSession extends RootModel
         if ($activity->isBusy()) {
             throw ProgramStartRefused::sessionBusy();
         }
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The actor's session on the driver with the provider session and image receipt the last run reported, its version
-     * one up from the one it replaces.
-     *
-     * @param  Actor  $actor
-     * @param  Option<self>  $existing  the session the actor had on the driver, locked
-     * @param  RecordAgentSession  $data
-     * @return self
-     */
-    public static function record(Actor $actor, Option $existing, RecordAgentSession $data): self
-    {
-        $session = $existing->getOrCall(static fn (): self => new self());
-        $version = $existing->map(static fn (self $kept): int => $kept->version + 1)->getOrElse(1);
-
-        $session->fillFromData($data);
-
-        $session->actor_id = $actor->getKey();
-        $session->version = $version;
-
-        $session->setUpdatedAt($session->freshTimestamp());
-
-        $session->save();
-
-        return $session;
     }
 
     // ----------[ Scopes ]----------

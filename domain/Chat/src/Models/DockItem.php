@@ -129,6 +129,18 @@ final class DockItem extends RootModel
         return $item;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the dock item.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -243,29 +255,6 @@ final class DockItem extends RootModel
         return DockItemResource::from($this);
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * Whether a later close leaves the card: it is pinned, or it changed since the version the close was requested at.
-     */
-    private function isKeptFrom(UndockItemsData $data): bool
-    {
-        $isLateClose = $data->versions !== [];
-        $isChangedSince = ($data->versions[$this->id] ?? null) !== $this->version;
-
-        return $isLateClose && ($this->is_pinned || $isChangedSince);
-    }
-
-    /**
-     * The inbox of the dock item.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -311,6 +300,17 @@ final class DockItem extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Whether a later close leaves the card: it is pinned, or it changed since the version the close was requested at.
+     */
+    private function isKeptFrom(UndockItemsData $data): bool
+    {
+        $isLateClose = $data->versions !== [];
+        $isChangedSince = ($data->versions[$this->id] ?? null) !== $this->version;
+
+        return $isLateClose && ($this->is_pinned || $isChangedSince);
+    }
+
+    /**
      * Closes the oldest open card that is neither pinned nor waiting when six are open; fails when none may go.
      *
      * @param  array<int, self>  $openItems
@@ -353,6 +353,19 @@ final class DockItem extends RootModel
         return $first->shown_at <=> $second->shown_at;
     }
 
+    /**
+     * Whether one more card fits among the open ones: fewer than six, or one that may leave.
+     *
+     * @param  array<int, self>  $openItems
+     * @return bool
+     */
+    private static function hasSpaceAmong(array $openItems): bool
+    {
+        $isFull = count($openItems) >= self::MAX_OPEN;
+
+        return ! $isFull || array_filter($openItems, self::isLeavable(...)) !== [];
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -375,19 +388,6 @@ final class DockItem extends RootModel
         $openItems = self::query()->openIn($inboxId)->ofCardedTypes($cardedTypes->types)->get()->all();
 
         return ! $isDocked && $dockRestriction->allows($inboxId) && self::hasSpaceAmong($openItems);
-    }
-
-    /**
-     * Whether one more card fits among the open ones: fewer than six, or one that may leave.
-     *
-     * @param  array<int, self>  $openItems
-     * @return bool
-     */
-    private static function hasSpaceAmong(array $openItems): bool
-    {
-        $isFull = count($openItems) >= self::MAX_OPEN;
-
-        return ! $isFull || array_filter($openItems, self::isLeavable(...)) !== [];
     }
 
     // ----------[ Scopes ]----------

@@ -92,39 +92,6 @@ final class AgentAssignment extends RootModel
         return $assignment;
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * The receipt again for a repeated request, refused when its key now names other work.
-     */
-    public function recall(AssignmentReceiptData $request): self
-    {
-        $this->assertSameRequest($request);
-
-        return $this;
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the message of the writer in the inbox comes from the parent in this assignment's inbox.
-     */
-    public function isBriefedIn(string $inboxId, string $writerId): bool
-    {
-        return $this->inbox_id === $inboxId && $this->parent_actor_id === $writerId;
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): AgentAssignmentResource
-    {
-        return AgentAssignmentResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -165,6 +132,37 @@ final class AgentAssignment extends RootModel
     public function message(): BelongsTo
     {
         return $this->belongsTo(Message::class);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the message of the writer in the inbox comes from the parent in this assignment's inbox.
+     */
+    public function isBriefedIn(string $inboxId, string $writerId): bool
+    {
+        return $this->inbox_id === $inboxId && $this->parent_actor_id === $writerId;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The receipt again for a repeated request, refused when its key now names other work.
+     */
+    public function recall(AssignmentReceiptData $request): self
+    {
+        $this->assertSameRequest($request);
+
+        return $this;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): AgentAssignmentResource
+    {
+        return AgentAssignmentResource::from($this);
     }
 
     // ----------[ Asserts ]----------

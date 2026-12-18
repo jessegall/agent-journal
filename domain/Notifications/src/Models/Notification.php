@@ -169,6 +169,15 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
         return NotificationListItemData::from($this);
     }
 
+    /**
+     * The notification's actions, the same in its list item's menu and on its reader.
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return NotificationActionsData::from($this);
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -177,18 +186,6 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     private function endedRefusalOf(NotificationStatus $next): NotificationRefused
     {
         return NotificationRefused::ended($this->number, $next->value);
-    }
-
-    /**
-     * Keeps the notifications addressed to the recipient.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $recipient
-     */
-    #[Scope]
-    protected function addressedTo(Builder $query, string $recipient): void
-    {
-        $query->where('recipient', $recipient);
     }
 
     // ----------[ Queries ]----------
@@ -205,6 +202,18 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the notifications addressed to the recipient.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $recipient
+     */
+    #[Scope]
+    protected function addressedTo(Builder $query, string $recipient): void
+    {
+        $query->where('recipient', $recipient);
+    }
 
     /**
      * Keeps the notifications not read yet.
@@ -227,14 +236,5 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     protected function unreadFor(Builder $query, string $recipient): void
     {
         $query->where('recipient', $recipient)->where('status', NotificationStatus::Unread);
-    }
-
-    /**
-     * The notification's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return NotificationActionsData::from($this);
     }
 }

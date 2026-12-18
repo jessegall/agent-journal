@@ -108,6 +108,17 @@ final class ToolkitProbe extends ChildModel
         return $record;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<ToolkitBuild, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(ToolkitBuild::class, 'toolkit_build_id');
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -145,16 +156,5 @@ final class ToolkitProbe extends ChildModel
     public function asResource(): ToolkitProbeResource
     {
         return ToolkitProbeResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<ToolkitBuild, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(ToolkitBuild::class, 'toolkit_build_id');
     }
 }

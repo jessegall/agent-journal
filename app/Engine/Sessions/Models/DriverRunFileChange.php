@@ -69,26 +69,15 @@ final class DriverRunFileChange extends ChildModel
 
         $fileChange->driver_run_id = $run->id;
         $fileChange->path = $change->path;
-        $fileChange->moved_from = $change->movedFromPath();
         $fileChange->type = $change->type;
         $fileChange->added = $change->added;
         $fileChange->removed = $change->removed;
+        $fileChange->moved_from = $change->movedFromPath();
         $fileChange->entries = FileChangeEntryData::collect($change->entries, DataCollection::class);
 
         $fileChange->save();
 
         return $fileChange;
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): DriverRunFileChangeResource
-    {
-        return DriverRunFileChangeResource::from($this);
     }
 
     // ----------[ Relations ]----------
@@ -100,6 +89,17 @@ final class DriverRunFileChange extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(DriverRun::class, 'driver_run_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): DriverRunFileChangeResource
+    {
+        return DriverRunFileChangeResource::from($this);
     }
 
     // ----------[ Scopes ]----------

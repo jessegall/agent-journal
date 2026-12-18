@@ -167,6 +167,28 @@ final class ProjectCheckout extends RootModel
         return $checkout;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The project the checkout is a folder of.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * The assignment inbox of the project checkout.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function assignmentInbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -276,28 +298,6 @@ final class ProjectCheckout extends RootModel
     public function asResource(): ProjectCheckoutResource
     {
         return ProjectCheckoutResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The project the checkout is a folder of.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
-    }
-
-    /**
-     * The assignment inbox of the project checkout.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function assignmentInbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Scopes ]----------

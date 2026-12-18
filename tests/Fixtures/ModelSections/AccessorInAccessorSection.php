@@ -12,6 +12,16 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class AccessorInAccessorSection extends Model
 {
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<int, never>
+     */
+    protected function progress(): Attribute
+    {
+        return Attribute::get(fn (): int => 3);
+    }
+
     // ----------[ Predicates ]----------
 
     public function isDone(): bool
@@ -32,15 +42,5 @@ final class AccessorInAccessorSection extends Model
     public function stepAt(int $index): int
     {
         return $index + 1;
-    }
-
-    // ----------[ Accessors ]----------
-
-    /**
-     * @return Attribute<int, never>
-     */
-    protected function progress(): Attribute
-    {
-        return Attribute::get(fn (): int => 3);
     }
 }

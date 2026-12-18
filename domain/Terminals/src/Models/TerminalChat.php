@@ -161,6 +161,48 @@ final class TerminalChat extends RootModel
         return $chat;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The agent actor of the terminal chat.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function agentActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
+    }
+
+    /**
+     * The inbox of the terminal chat.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * The project of the terminal chat.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * The driver run of the terminal chat.
+     *
+     * @return BelongsTo<DriverRun, $this>
+     */
+    public function driverRun(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -289,48 +331,6 @@ final class TerminalChat extends RootModel
         return TerminalChatResource::from($this);
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The agent actor of the terminal chat.
-     *
-     * @return BelongsTo<Models\Actor, $this>
-     */
-    public function agentActor(): BelongsTo
-    {
-        return $this->belongsTo(Models\Actor::class);
-    }
-
-    /**
-     * The inbox of the terminal chat.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
-    /**
-     * The project of the terminal chat.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
-    /**
-     * The driver run of the terminal chat.
-     *
-     * @return BelongsTo<DriverRun, $this>
-     */
-    public function driverRun(): BelongsTo
-    {
-        return $this->belongsTo(DriverRun::class);
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -392,6 +392,18 @@ final class TerminalChat extends RootModel
         if ($isWrongVersion) {
             throw TerminalChatContinuationRefused::changed();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether a terminal requested to take up the chat and its request has not run out.
+     */
+    private function isRequested(): bool
+    {
+        $until = $this->continue_until->map(static fn (string $time): Carbon => Carbon::parse($time));
+
+        return $until->filter(static fn (Carbon $time): bool => $time->isFuture())->isDefined();
     }
 
     // ----------[ Scopes ]----------
@@ -505,15 +517,5 @@ final class TerminalChat extends RootModel
     protected function withStartCode(Builder $query, string $startCode): void
     {
         $query->where('start_code', $startCode);
-    }
-
-    /**
-     * Whether a terminal requested to take up the chat and its request has not run out.
-     */
-    private function isRequested(): bool
-    {
-        $until = $this->continue_until->map(static fn (string $time): Carbon => Carbon::parse($time));
-
-        return $until->filter(static fn (Carbon $time): bool => $time->isFuture())->isDefined();
     }
 }

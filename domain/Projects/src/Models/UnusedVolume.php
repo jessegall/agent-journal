@@ -95,6 +95,38 @@ final class UnusedVolume extends RootModel implements ListedRecord
         return $volume;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The files of a project the volume holds.
+     *
+     * @return HasOne<ProjectStorage, $this>
+     */
+    public function storage(): HasOne
+    {
+        return $this->hasOne(ProjectStorage::class, 'location', 'name');
+    }
+
+    /**
+     * The record of the own folder of the deleted agent whose files the volume holds.
+     *
+     * @return BelongsTo<ScratchVolume, $this>
+     */
+    public function scratchVolume(): BelongsTo
+    {
+        return $this->belongsTo(ScratchVolume::class);
+    }
+
+    /**
+     * The project of the unused volume.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -126,38 +158,6 @@ final class UnusedVolume extends RootModel implements ListedRecord
     public function toListItem(): ListPageItemData
     {
         return UnusedVolumeListItemData::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The files of a project the volume holds.
-     *
-     * @return HasOne<ProjectStorage, $this>
-     */
-    public function storage(): HasOne
-    {
-        return $this->hasOne(ProjectStorage::class, 'location', 'name');
-    }
-
-    /**
-     * The record of the own folder of the deleted agent whose files the volume holds.
-     *
-     * @return BelongsTo<ScratchVolume, $this>
-     */
-    public function scratchVolume(): BelongsTo
-    {
-        return $this->belongsTo(ScratchVolume::class);
-    }
-
-    /**
-     * The project of the unused volume.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Internals ]----------

@@ -37,21 +37,21 @@ trait ChatMarkProcessApi
     /**
      * Links the record's process, without saving.
      *
-     * @param  Process  $process
+     * @param  Process|Option<Process>  $process
      * @return void
      */
-    protected function setProcess(Process $process): void
+    protected function setProcess(Process|Option $process): void
     {
-        $this->process()->associate($process);
+        $this->process()->associate(Option::ensure($process)->getOrElse(null));
     }
 
     /**
      * Links the record's process and saves the record.
      *
-     * @param  Process  $process
+     * @param  Process|Option<Process>  $process
      * @return void
      */
-    public function assignProcess(Process $process): void
+    public function assignProcess(Process|Option $process): void
     {
         $this->setProcess($process);
 

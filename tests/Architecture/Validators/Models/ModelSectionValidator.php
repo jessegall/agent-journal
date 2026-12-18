@@ -69,6 +69,24 @@ final readonly class ModelSectionValidator extends CodeValidator
 
             $name = $model->name?->toString() ?? '';
 
+            $writers = ModelSectionReader::publicWritersOf($file->code, $model);
+
+            if ($writers !== []) {
+                $facts[] = [
+                    'writers',
+                    $writers,
+                ];
+            }
+
+            foreach (ModelSectionReader::mutationsWritingNothingOf($file->code, $model) as [$line, $method, $calls]) {
+                $facts[] = [
+                    'mutation',
+                    $line,
+                    $method,
+                    $calls,
+                ];
+            }
+
             foreach (ModelSectionReader::builderCandidates($file->code, $model) as [$line, $builder, $constructor]) {
                 $facts[] = [
                     'builder',
@@ -122,12 +140,14 @@ final readonly class ModelSectionValidator extends CodeValidator
         }
 
         $faults = [];
+        $writers = self::writerNamesOf($factsByFile);
 
         foreach ($factsByFile as $file => $facts) {
             foreach ($facts as $fact) {
                 $fault = match ($fact[0]) {
                     'fault' => $fact[2],
                     'builder' => self::builderFault($fact, $counts),
+                    'mutation' => self::mutationFault($fact, $writers),
                     default => null,
                 };
 
@@ -138,6 +158,61 @@ final readonly class ModelSectionValidator extends CodeValidator
         }
 
         return $faults;
+    }
+
+    /**
+     * The names of every model method that writes a record or raises an event, across every model, so a mutation that
+     * calls one counts as writing.
+     *
+     * @param  array<string, list<list<mixed>>>  $factsByFile
+     * @return array<string, true>
+     */
+    private static function writerNamesOf(array $factsByFile): array
+    {
+        $writers = [];
+        $mutations = [];
+
+        foreach ($factsByFile as $facts) {
+            foreach ($facts as $fact) {
+                if ($fact[0] === 'writers') {
+                    $writers += array_fill_keys($fact[1], true);
+                }
+
+                if ($fact[0] === 'mutation') {
+                    $mutations[] = $fact;
+                }
+            }
+        }
+
+        do {
+            $found = count($writers);
+
+            foreach ($mutations as [, , $name, $calls]) {
+                if (array_any($calls, static fn (string $call): bool => isset($writers[$call]))) {
+                    $writers[$name] = true;
+                }
+            }
+        } while (count($writers) > $found);
+
+        return $writers;
+    }
+
+    /**
+     * The fault of a mutation that writes nothing and calls no method that writes, or none.
+     *
+     * @param  list<mixed>  $mutation
+     * @param  array<string, true>  $writers
+     * @return string|null
+     */
+    private static function mutationFault(array $mutation, array $writers): string|null
+    {
+        [, , $name, $calls] = $mutation;
+
+        if (isset($writers[$name]) || array_any($calls, static fn (string $call): bool => isset($writers[$call]))) {
+            return null;
+        }
+
+        return "method {$name} saves nothing and raises nothing: a mutation saves its record or raises its event";
     }
 
     /**
@@ -207,13 +282,13 @@ final readonly class ModelSectionValidator extends CodeValidator
                         ],
                         [
                             'fault',
-                            20,
-                            'accessor progress sits in Getters, not in Accessors',
+                            17,
+                            'method isDone is no accessor, so it does not belong in Accessors',
                         ],
                         [
                             'fault',
                             27,
-                            'method isDone is no accessor, so it does not belong in Accessors',
+                            'accessor progress sits in Getters, not in Accessors',
                         ],
                     ]),
                     new FixtureCase('misplaced predicates transformers and calculations are flagged', ['tests/Fixtures/ModelSections/RepliesInTheWrongSection.php'], [
@@ -226,6 +301,27 @@ final readonly class ModelSectionValidator extends CodeValidator
                             'fault',
                             24,
                             'method isOpen gives no value, so it does not belong in Getters',
+                        ],
+                    ]),
+                    new FixtureCase('a yes-or-no answer among the mutations belongs in Predicates', ['tests/Fixtures/ModelSections/PredicateAmongMutations.php'], [
+                        [
+                            'fault',
+                            16,
+                            'method isWaiting belongs in Predicates, not in Mutations',
+                        ],
+                        [
+                            'writers',
+                            [
+                                'close',
+                            ],
+                        ],
+                        [
+                            'mutation',
+                            16,
+                            'isWaiting',
+                            [
+                                'getAttribute',
+                            ],
                         ],
                     ]),
                     new FixtureCase('an assert outside asserts and a plain method inside it are flagged', ['tests/Fixtures/ModelSections/AssertOutsideAssertSection.php'], [
@@ -267,6 +363,23 @@ final readonly class ModelSectionValidator extends CodeValidator
                             'fault',
                             64,
                             'method ofId reads $record and then judges it for absence: read it with firstOr or findOr and the exception\'s throwing()',
+                        ],
+                        [
+                            'mutation',
+                            20,
+                            'close',
+                            [
+                                'assertOpen',
+                                'saveAndAssert',
+                            ],
+                        ],
+                        [
+                            'mutation',
+                            31,
+                            'reopen',
+                            [
+                                'assertOpen',
+                            ],
                         ],
                     ]),
                     new FixtureCase('an accessor in accessors is clean', ['tests/Fixtures/ModelSections/AccessorInAccessorSection.php'], [[

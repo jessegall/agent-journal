@@ -127,6 +127,17 @@ final class ToolkitAttempt extends ChildModel
         return $attempt;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<ToolkitBuild, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(ToolkitBuild::class, 'toolkit_build_id');
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -205,16 +216,5 @@ final class ToolkitAttempt extends ChildModel
     public function asResource(): ToolkitAttemptResource
     {
         return ToolkitAttemptResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<ToolkitBuild, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(ToolkitBuild::class, 'toolkit_build_id');
     }
 }

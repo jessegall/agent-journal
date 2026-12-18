@@ -115,6 +115,17 @@ final class ProjectStorage extends ChildModel
         return $storage;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -171,22 +182,6 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
-     * Whether the volume is made and waits for its files.
-     */
-    public function isWaitingForFiles(): bool
-    {
-        return $this->status->is(ProjectStorageStatus::WaitingForFiles);
-    }
-
-    /**
-     * Whether the folder can be unlinked: a folder, not a volume, whose unlink has not started.
-     */
-    public function isUnlinkable(): bool
-    {
-        return $this->type->is(StorageType::Folder) && $this->status->isNot(ProjectStorageStatus::Unlinking);
-    }
-
-    /**
      * Writes down that no new work uses the copy or volume while it is deleted.
      */
     public function startDeletion(Project $project): void
@@ -204,34 +199,6 @@ final class ProjectStorage extends ChildModel
         $this->status = ProjectStorageStatus::Ready;
 
         $this->saveChange($project);
-    }
-
-    /**
-     * Whether the copy or volume can be deleted: a ready volume that is not the project's current files, never a connected
-     * folder.
-     */
-    public function isDeletable(): bool
-    {
-        return $this->type->is(StorageType::Volume)
-            && $this->status->is(ProjectStorageStatus::Ready)
-            && $this->purpose->isNot(VolumePurpose::Repository);
-    }
-
-    /**
-     * The name of the storage's volume in the agents' Docker.
-     */
-    public function volumeName(Installation $installation): string
-    {
-        return $this->reservation($installation)->name();
-    }
-
-    /**
-     * Whether the project can switch to this storage: a ready volume its files were moved or restored into.
-     */
-    public function isSwitchable(): bool
-    {
-        return $this->purpose->isOneOf(VolumePurpose::Move, VolumePurpose::Restore, VolumePurpose::Previous)
-            && $this->status->is(ProjectStorageStatus::Ready);
     }
 
     /**
@@ -344,6 +311,42 @@ final class ProjectStorage extends ChildModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the volume is made and waits for its files.
+     */
+    public function isWaitingForFiles(): bool
+    {
+        return $this->status->is(ProjectStorageStatus::WaitingForFiles);
+    }
+
+    /**
+     * Whether the folder can be unlinked: a folder, not a volume, whose unlink has not started.
+     */
+    public function isUnlinkable(): bool
+    {
+        return $this->type->is(StorageType::Folder) && $this->status->isNot(ProjectStorageStatus::Unlinking);
+    }
+
+    /**
+     * Whether the copy or volume can be deleted: a ready volume that is not the project's current files, never a connected
+     * folder.
+     */
+    public function isDeletable(): bool
+    {
+        return $this->type->is(StorageType::Volume)
+            && $this->status->is(ProjectStorageStatus::Ready)
+            && $this->purpose->isNot(VolumePurpose::Repository);
+    }
+
+    /**
+     * Whether the project can switch to this storage: a ready volume its files were moved or restored into.
+     */
+    public function isSwitchable(): bool
+    {
+        return $this->purpose->isOneOf(VolumePurpose::Move, VolumePurpose::Restore, VolumePurpose::Previous)
+            && $this->status->is(ProjectStorageStatus::Ready);
+    }
+
+    /**
      * Whether the volume is the one this storage was made for, by its name and its labels.
      */
     public function isHeldBy(VolumeInspection $volume): bool
@@ -363,6 +366,14 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The name of the storage's volume in the agents' Docker.
+     */
+    public function volumeName(Installation $installation): string
+    {
+        return $this->reservation($installation)->name();
+    }
 
     /**
      * What the files are, in words: a connected folder by its path, and a volume by how it came to be.
@@ -398,17 +409,6 @@ final class ProjectStorage extends ChildModel
     public function asResource(): ProjectStorageResource
     {
         return ProjectStorageResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Asserts ]----------

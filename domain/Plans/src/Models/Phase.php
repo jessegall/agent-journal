@@ -75,6 +75,47 @@ final class Phase extends ChildModel
         return $phase;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Plan, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class, 'plan_id');
+    }
+
+    /**
+     * The phase's task places.
+     *
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasks(): HasMany
+    {
+        return $this->hasMany(PhaseTask::class);
+    }
+
+    /**
+     * The tasks of the phase in their order.
+     *
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasksInOrder(): HasMany
+    {
+        return $this->phaseTasks()->inOrder();
+    }
+
+    /**
+     * The tasks of the phase, the last first.
+     *
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasksFromLast(): HasMany
+    {
+        return $this->phaseTasks()->lastFirst();
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -124,47 +165,6 @@ final class Phase extends ChildModel
         ]);
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Plan, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Plan::class, 'plan_id');
-    }
-
-    /**
-     * The phase's task places.
-     *
-     * @return HasMany<PhaseTask, $this>
-     */
-    public function phaseTasks(): HasMany
-    {
-        return $this->hasMany(PhaseTask::class);
-    }
-
-    /**
-     * The tasks of the phase in their order.
-     *
-     * @return HasMany<PhaseTask, $this>
-     */
-    public function phaseTasksInOrder(): HasMany
-    {
-        return $this->phaseTasks()->inOrder();
-    }
-
-    /**
-     * The tasks of the phase, the last first.
-     *
-     * @return HasMany<PhaseTask, $this>
-     */
-    public function phaseTasksFromLast(): HasMany
-    {
-        return $this->phaseTasks()->lastFirst();
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -177,7 +177,7 @@ final class Phase extends ChildModel
         }
     }
 
-    // ----------[ Internals ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * Orders the phases by position.

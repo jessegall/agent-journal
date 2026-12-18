@@ -96,6 +96,17 @@ final class StorageOperation extends ChildModel
         return $operation;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -190,17 +201,6 @@ final class StorageOperation extends ChildModel
     public function asResource(): StorageOperationResource
     {
         return StorageOperationResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Asserts ]----------

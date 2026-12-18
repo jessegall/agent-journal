@@ -158,6 +158,27 @@ final class Upload extends ChildModel implements PreviewableFile
         return $upload;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Inbox, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
+    /**
+     * The message of the upload.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function message(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -356,27 +377,6 @@ final class Upload extends ChildModel implements PreviewableFile
         return UploadResource::from($this);
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Inbox, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class, 'inbox_id');
-    }
-
-    /**
-     * The message of the upload.
-     *
-     * @return BelongsTo<Message, $this>
-     */
-    public function message(): BelongsTo
-    {
-        return $this->belongsTo(Message::class);
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -416,6 +416,8 @@ final class Upload extends ChildModel implements PreviewableFile
         return new Some(mb_scrub($start));
     }
 
+    // ----------[ Scopes ]----------
+
     /**
      * Limits the query to those of these messages.
      *
@@ -427,8 +429,6 @@ final class Upload extends ChildModel implements PreviewableFile
     {
         $query->whereIn($this->qualifyColumn('message_id'), $messageIds);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Limits the query to the files whose MIME type starts with the text, such as image/.

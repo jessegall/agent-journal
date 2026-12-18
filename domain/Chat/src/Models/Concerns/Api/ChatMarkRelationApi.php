@@ -15,4 +15,5 @@ trait ChatMarkRelationApi
     use ChatMarkInboxApi;
     use ChatMarkAnswerMessageApi;
     use ChatMarkProcessApi;
+    use ChatMarkToolCallApi;
 }

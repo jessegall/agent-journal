@@ -184,27 +184,26 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         return $profile;
     }
 
+    // ----------[ Relations ]----------
+
     /**
-     * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
+     * The agents that work by the profile.
+     *
+     * @return HasMany<AgentProfile, $this>
      */
-    public function duplicate(Actor $actor): self
+    public function agents(): HasMany
     {
-        $this->assertOffered();
+        return $this->hasMany(AgentProfile::class);
+    }
 
-        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
-
-        $data = CreateProfileData::from([
-            'name' => Str::limit($copyName, self::NAME_MAXIMUM, ''),
-            'program' => $this->program->key(),
-            'model' => $this->model,
-            'brief' => $this->brief,
-            'effort' => $this->effort,
-            'access' => $this->access,
-            'requirements' => $this->requirements->all(),
-            'excludedInstructions' => $this->excluded_instructions,
-        ]);
-
-        return self::create($actor, $data);
+    /**
+     * The text actor of the profile.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function textActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
     }
 
     // ----------[ Mutations ]----------
@@ -283,7 +282,40 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $this->agents()->ofActor($agent)->delete();
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the profile's agents do not get the piece of instructions with the key.
+     */
+    public function excludes(string $key): bool
+    {
+        return in_array($key, $this->excluded_instructions, true);
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
+     */
+    public function duplicate(Actor $actor): self
+    {
+        $this->assertOffered();
+
+        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
+
+        $data = CreateProfileData::from([
+            'name' => Str::limit($copyName, self::NAME_MAXIMUM, ''),
+            'program' => $this->program->key(),
+            'model' => $this->model,
+            'brief' => $this->brief,
+            'effort' => $this->effort,
+            'access' => $this->access,
+            'requirements' => $this->requirements->all(),
+            'excludedInstructions' => $this->excluded_instructions,
+        ]);
+
+        return self::create($actor, $data);
+    }
 
     /**
      * {@inheritDoc}
@@ -322,26 +354,13 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         return $this->allAgents()->map(static fn (AgentProfile $agent): string => $agent->actor_id)->values()->all();
     }
 
-    // ----------[ Relations ]----------
-
     /**
-     * The agents that work by the profile.
-     *
-     * @return HasMany<AgentProfile, $this>
+     * The profile's actions, the same in its list item's menu and on its reader.
      */
-    public function agents(): HasMany
+    #[Override]
+    public function recordActions(): RecordActionsData
     {
-        return $this->hasMany(AgentProfile::class);
-    }
-
-    /**
-     * The text actor of the profile.
-     *
-     * @return BelongsTo<Models\Actor, $this>
-     */
-    public function textActor(): BelongsTo
-    {
-        return $this->belongsTo(Models\Actor::class);
+        return ProfileActionsData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -407,6 +426,15 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         if (! $this->hasAttribute('effort')) {
             $this->effort = $this->program->defaultEffort()->key();
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function trackedText(): string
+    {
+        return $this->brief;
     }
 
     // ----------[ Queries ]----------
@@ -502,31 +530,5 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     protected function ofAgent(Builder $query, string $actorId): void
     {
         $query->whereHas('agents', static fn (Builder $agents) => $agents->where('actor_id', $actorId));
-    }
-
-    /**
-     * The profile's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return ProfileActionsData::from($this);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function trackedText(): string
-    {
-        return $this->brief;
-    }
-
-    /**
-     * Whether the profile's agents do not get the piece of instructions with the key.
-     */
-    public function excludes(string $key): bool
-    {
-        return in_array($key, $this->excluded_instructions, true);
     }
 }

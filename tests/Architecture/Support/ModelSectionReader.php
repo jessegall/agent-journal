@@ -12,6 +12,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Nop;
 use PhpParser\Node\UnionType;
 use PhpParser\NodeFinder;
 use RuntimeException;
@@ -34,15 +35,27 @@ final class ModelSectionReader
      * The sections.
      */
     public const array SECTIONS = [
+        'Accessors',
         'Constructors',
+        'Relations',
         'Mutations',
         'Predicates',
         'Getters',
-        'Accessors',
-        'Relations',
         'Asserts',
         'Internals',
         'Queries',
+        'Scopes',
+    ];
+
+    /**
+     * The sections a method's kind decides wherever it stands: a method whose kind names one of them goes there.
+     */
+    private const array KIND_SECTIONS = [
+        'Mutations',
+        'Predicates',
+        'Getters',
+        'Relations',
+        'Internals',
         'Scopes',
     ];
 
@@ -69,9 +82,14 @@ final class ModelSectionReader
     public const string MARKER_ANYWHERE = '/^[ \t]*\/\/ -+\[ (\w+) \]-+[ \t]*$/m';
 
     /**
+     * A model raising its event, or writing through a setter or child maker its relation API generates.
+     */
+    public const string RAISES = '/->raise\(|->(assign|create)[A-Z]\w*\(/';
+
+    /**
      * The item writes.
      */
-    public const string ITEM_WRITES = '/->(save|update|delete|forceDelete|increment|decrement|forceFill|fill|touch|push|restore)\(/';
+    public const string ITEM_WRITES = '/(->|parent::)(save|update|delete|forceDelete|increment|decrement|forceFill|fill|touch|push|restore)\(/';
 
     /**
      * Whether a method is an accessor: it returns an Attribute, whatever its visibility.
@@ -147,7 +165,7 @@ final class ModelSectionReader
             ! $method->isPublic() => 'Internals',
             $method->isStatic() && preg_match(ModelClassReader::ITEM_MAKES, $body) === 1 => 'Constructors',
             $method->isStatic() => 'Queries',
-            in_array($returns, ['void', 'never'], true) || preg_match(self::ITEM_WRITES, $body) === 1 => 'Mutations',
+            in_array($returns, ['void', 'never'], true) || self::writesOrRaises($body) => 'Mutations',
             self::returnsBool($method) => 'Predicates',
             default => 'Getters',
         };
@@ -379,15 +397,25 @@ final class ModelSectionReader
                 $isBinding = $statement instanceof Node\Stmt\Expression && $statement->expr instanceof Node\Expr\Assign
                     && $statement->expr->var instanceof Node\Expr\Variable && $statement->expr->var->name !== 'this';
 
-                // A leave-early guard (if (...) { return ...; }) decides that nothing is to be done, which is no work.
+                // A leave-early guard (if (...) { return ...; }) decides that nothing is to be done, and one that only throws
+                // is a refusal like an assert: neither is work.
                 $isGuard = $statement instanceof Node\Stmt\If_ && $statement->else === null && $statement->elseifs === []
-                    && array_all($statement->stmts, fn (Node $node) => $node instanceof Node\Stmt\Return_);
+                    && array_all($statement->stmts, self::leavesEarly(...));
 
                 $hasWorked = $hasWorked || ! self::isModelAssertion($statement) && ! $isBinding && ! $isGuard || $validatesACall;
             }
         }
 
         return $faults;
+    }
+
+    /**
+     * Whether the statement leaves the method at once: a return, or a throw.
+     */
+    private static function leavesEarly(Node $statement): bool
+    {
+        return $statement instanceof Node\Stmt\Return_
+            || $statement instanceof Node\Stmt\Expression && $statement->expr instanceof Node\Expr\Throw_;
     }
 
     /**
@@ -438,6 +466,147 @@ final class ModelSectionReader
     }
 
     /**
+     * Whether the text saves, deletes or otherwise writes a record, or raises an event.
+     */
+    private static function writesOrRaises(string $body): bool
+    {
+        return preg_match(self::ITEM_WRITES, $body) === 1 || preg_match(self::RAISES, $body) === 1;
+    }
+
+    /**
+     * The methods of the class that write a record or raise an event, themselves or through another method of the class
+     * that does, by name.
+     *
+     * @return array<string, true>
+     */
+    public static function writersOf(string $source, Class_ $class): array
+    {
+        $bodies = [];
+
+        foreach ($class->getMethods() as $method) {
+            $start = self::startOf($method);
+            $bodies[$method->name->toString()] = substr($source, $start, $method->getEndFilePos() + 1 - $start);
+        }
+
+        $writers = array_fill_keys(array_keys(array_filter($bodies, self::writesOrRaises(...))), true);
+
+        do {
+            $found = count($writers);
+
+            foreach ($bodies as $name => $body) {
+                foreach (array_keys($writers) as $writer) {
+                    if (! isset($writers[$name]) && preg_match('/(->|::)'.preg_quote((string) $writer, '/').'\(/', $body) === 1) {
+                        $writers[$name] = true;
+                    }
+                }
+            }
+        } while (count($writers) > $found);
+
+        return $writers;
+    }
+
+    /**
+     * The names of the public instance methods of the class that write a record or raise an event, the ones another
+     * model's mutation can call.
+     *
+     * @return list<string>
+     */
+    public static function publicWritersOf(string $source, Class_ $class): array
+    {
+        $writers = self::writersOf($source, $class);
+        $names = [];
+
+        foreach ($class->getMethods() as $method) {
+            $name = $method->name->toString();
+
+            if ($method->isPublic() && ! $method->isStatic() && isset($writers[$name])) {
+                $names[] = $name;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Each method standing in Mutations that writes nothing itself, with the names of the methods it calls, so a call of
+     * another model's writer can still count.
+     *
+     * @return list<array{int, string, list<string>}>
+     */
+    public static function mutationsWritingNothingOf(string $source, Class_ $class): array
+    {
+        $writers = self::writersOf($source, $class);
+        $marked = self::markedSections($source);
+        $found = [];
+
+        foreach ($class->getMethods() as $method) {
+            $name = $method->name->toString();
+
+            if (isset($writers[$name]) || self::currentSectionOf($marked, $method) !== 'Mutations') {
+                continue;
+            }
+
+            $found[] = [$method->getStartLine(), $name, self::reachedCallsOf($source, $class, $name)];
+        }
+
+        return $found;
+    }
+
+    /**
+     * The names of the methods a method calls, also through the methods of its own class it calls.
+     *
+     * @return list<string>
+     */
+    private static function reachedCallsOf(string $source, Class_ $class, string $name): array
+    {
+        $own = [];
+
+        foreach ($class->getMethods() as $method) {
+            $start = self::startOf($method);
+            $own[$method->name->toString()] = substr($source, $start, $method->getEndFilePos() + 1 - $start);
+        }
+
+        $calls = [];
+        $pending = [$name];
+
+        while ($pending !== []) {
+            $next = array_pop($pending);
+
+            preg_match_all('/(?:->|::)(\w+)\(/', $own[$next] ?? '', $found);
+
+            foreach ($found[1] as $call) {
+                if (! isset($calls[$call]) && isset($own[$call])) {
+                    $pending[] = $call;
+                }
+
+                $calls[$call] = true;
+            }
+        }
+
+        return array_keys($calls);
+    }
+
+    /**
+     * Why a method stands in another section than the one its kind names, or none when it stands in its own.
+     *
+     * @param  string  $source
+     * @param  array<int, string>  $marked
+     * @param  ClassMethod  $method
+     * @param  string  $section
+     * @return string|null
+     */
+    private static function kindFaultOf(string $source, array $marked, ClassMethod $method, string $section): string|null
+    {
+        $start = self::startOf($method);
+        $body = substr($source, $start, $method->getEndFilePos() + 1 - $start);
+        $placed = self::placedSection($marked, $method, $body);
+
+        $isKindPlace = in_array($placed, self::KIND_SECTIONS, true);
+
+        return $placed === $section || ! $isKindPlace ? null : "method {$method->name} belongs in {$placed}, not in {$section}";
+    }
+
+    /**
      * The faults of a model's sections as "line<TAB>fault".
      *
      * @param  string  $source
@@ -446,7 +615,8 @@ final class ModelSectionReader
      */
     public static function faultsOf(string $source, Class_ $class): array
     {
-        $validation = function (ClassMethod $method, string|null $section = null): string|null {
+        $marked = self::markedSections($source);
+        $validation = function (ClassMethod $method, string|null $section = null) use ($source, $marked): string|null {
             $name = $method->name->toString();
 
             if (self::isPreamble($method)) {
@@ -484,7 +654,7 @@ final class ModelSectionReader
             }
 
             if (self::isAccessor($method) === ($section === 'Accessors')) {
-                return null;
+                return self::kindFaultOf($source, $marked, $method, $section);
             }
 
             if (self::isAccessor($method)) {
@@ -589,21 +759,35 @@ final class ModelSectionReader
 
         $current = self::currentSectionOf($marked, $method);
 
-        $isCreate = str_starts_with($method->name->toString(), 'create');
-
-        if ($current === 'Constructors' && $method->isStatic() && ! $isCreate) {
-            return 'Queries';
-        }
-
-        if ($current === 'Queries' && $method->isStatic() && $method->isPublic() && $isCreate) {
-            return 'Constructors';
-        }
-
-        if ($current === 'Queries' && ! $method->isStatic()) {
+        if ($method->isStatic()) {
             return self::sectionOf($method, $body);
         }
 
-        return $current ?? self::sectionOf($method, $body);
+        if ($current === 'Queries') {
+            return self::sectionOf($method, $body);
+        }
+
+        $looks = self::sectionOf($method, $body);
+
+        if ($current === null || in_array($looks, self::KIND_SECTIONS, true)) {
+            return $looks;
+        }
+
+        return $current;
+    }
+
+    /**
+     * Where the methods' text ends: after the last method, or after the dividers left below it with nothing under them,
+     * so the sorted text leaves no empty divider behind.
+     */
+    private static function endOfMethods(string $source, Class_ $class, ClassMethod $last): int
+    {
+        $end = $last->getEndFilePos() + 1;
+        $closing = strrpos(substr($source, 0, $class->getEndFilePos() + 1), "\n");
+        $tail = substr($source, $end, (int) $closing - $end);
+        $isOnlyDividers = trim(preg_replace('#//[^\n]*#', '', $tail) ?? '') === '';
+
+        return $isOnlyDividers && $closing !== false ? $closing : $end;
     }
 
     /**
@@ -619,7 +803,9 @@ final class ModelSectionReader
         }
 
         foreach ($class->stmts as $member) {
-            if (! $member instanceof ClassMethod && $member->getStartLine() > $methods[0]->getStartLine()) {
+            $isMember = ! $member instanceof ClassMethod && ! $member instanceof Nop;
+
+            if ($isMember && $member->getStartLine() > $methods[0]->getStartLine()) {
                 throw new RuntimeException(
                     "A member below the first method stays put; move it up: line {$member->getStartLine()}",
                 );
@@ -654,7 +840,7 @@ final class ModelSectionReader
 
         $first = self::startOf($methods[0]);
         $start = strrpos(substr($source, 0, $first), "\n") + 1;
-        $end = end($methods)->getEndFilePos() + 1;
+        $end = self::endOfMethods($source, $class, end($methods));
 
         return substr($source, 0, $start).implode("\n\n", $pieces).substr($source, $end);
     }

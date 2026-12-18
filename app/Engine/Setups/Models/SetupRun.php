@@ -96,6 +96,23 @@ final class SetupRun extends RootModel
         return $run;
     }
 
+    /**
+     * The run of a setup the actor never began, held in memory only.
+     */
+    public static function notStarted(string $actorId, string $setup): self
+    {
+        $run = new self();
+
+        $run->actor_id = $actorId;
+        $run->setup = $setup;
+        $run->status = SetupRunStatus::NotStarted;
+        $run->stage = 1;
+        $run->completed_at = null;
+        $run->status_changed_at = Carbon::now()->toImmutable();
+
+        return $run;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -176,25 +193,6 @@ final class SetupRun extends RootModel
         $this->save();
 
         $this->raise(new SetupRunUpdated($this->id, $status));
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The run of a setup the actor never began, held in memory only.
-     */
-    public static function notStarted(string $actorId, string $setup): self
-    {
-        $run = new self();
-
-        $run->actor_id = $actorId;
-        $run->setup = $setup;
-        $run->status = SetupRunStatus::NotStarted;
-        $run->stage = 1;
-        $run->completed_at = null;
-        $run->status_changed_at = Carbon::now()->toImmutable();
-
-        return $run;
     }
 
     // ----------[ Scopes ]----------

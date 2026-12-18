@@ -97,6 +97,17 @@ final class FolderDocker extends ChildModel
         return $store;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -163,17 +174,6 @@ final class FolderDocker extends ChildModel
     public function asResource(): FolderDockerResource
     {
         return FolderDockerResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Internals ]----------

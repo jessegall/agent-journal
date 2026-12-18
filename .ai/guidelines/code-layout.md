@@ -13,6 +13,10 @@
 - A method that overrides a method of a parent class, or fills in one of an interface, carries `#[Override]`, so PHP
   refuses the class once that method is gone or renamed. Constructors and private methods are left out
   (`OverrideAttributeValidator`, `php tools/refactor override-attributes --apply`).
+- A model's methods stand in sections, in this order: Accessors, Constructors, Relations, Mutations, Predicates,
+  Getters, Asserts, Internals, Queries, Scopes. Each method stands in the section its kind names: a public method
+  that answers yes or no is a predicate, one that changes the record a mutation, a private one an internal
+  (`ModelSectionValidator`, `php tools/refactor model-sections --apply`).
 - A blank line stands between two statements that do not belong together. They belong together when both set something on
   one object, both make a local, both yield, both call methods of one verb (`singleton` and `singleton`, `assertSame` and
   `assertTrue`), or stand in a run of three or more different calls on one object. A statement over several lines, a block

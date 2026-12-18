@@ -31,7 +31,30 @@ abstract class DomainModel extends Model implements EventRaiser
      */
     protected $guarded = ['*'];
 
-    // ----------[ Mutations ]----------
+    // ----------[ Getters ]----------
+
+    /**
+     * The model as the one value it is sent out as.
+     */
+    abstract public function asResource(): Resource;
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return ModelQuery<static>
+     */
+    #[Override]
+    public function newEloquentBuilder($query): ModelQuery
+    {
+        /**
+         * @var ModelQuery<static> $builder
+         */
+        $builder = new ModelQuery($query);
+
+        return $builder;
+    }
+
+    // ----------[ Internals ]----------
 
     /**
      * Sets each value the Data was given on the column of its name. The closure gets every given value with the name of its
@@ -55,28 +78,5 @@ abstract class DomainModel extends Model implements EventRaiser
     protected static function asGiven(mixed $value): mixed
     {
         return $value;
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
-     * The model as the one value it is sent out as.
-     */
-    abstract public function asResource(): Resource;
-
-    /**
-     * {@inheritDoc}
-     *
-     * @return ModelQuery<static>
-     */
-    #[Override]
-    public function newEloquentBuilder($query): ModelQuery
-    {
-        /**
-         * @var ModelQuery<static> $builder
-         */
-        $builder = new ModelQuery($query);
-
-        return $builder;
     }
 }

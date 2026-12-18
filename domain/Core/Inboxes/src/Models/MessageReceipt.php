@@ -81,6 +81,17 @@ final class MessageReceipt extends ChildModel
         return $receipt;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Message, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'message_id');
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -146,17 +157,6 @@ final class MessageReceipt extends ChildModel
     public function asResource(): MessageReceiptResource
     {
         return MessageReceiptResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Message, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Message::class, 'message_id');
     }
 
     // ----------[ Scopes ]----------

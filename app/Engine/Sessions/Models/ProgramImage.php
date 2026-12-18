@@ -81,6 +81,29 @@ final class ProgramImage extends RootModel
         ];
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The holds that keep the image from removal.
+     *
+     * @return HasMany<ProgramImageUse, $this>
+     */
+    public function uses(): HasMany
+    {
+        return $this->hasMany(ProgramImageUse::class);
+    }
+
+    /**
+     * The hold of one use.
+     *
+     * @param  string  $useKey
+     * @return HasMany<ProgramImageUse, $this>
+     */
+    public function useOfKey(string $useKey): HasMany
+    {
+        return $this->uses()->ofKey($useKey);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -190,29 +213,6 @@ final class ProgramImage extends RootModel
     public function asResource(): ProgramImageResource
     {
         return ProgramImageResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The holds that keep the image from removal.
-     *
-     * @return HasMany<ProgramImageUse, $this>
-     */
-    public function uses(): HasMany
-    {
-        return $this->hasMany(ProgramImageUse::class);
-    }
-
-    /**
-     * The hold of one use.
-     *
-     * @param  string  $useKey
-     * @return HasMany<ProgramImageUse, $this>
-     */
-    public function useOfKey(string $useKey): HasMany
-    {
-        return $this->uses()->ofKey($useKey);
     }
 
     // ----------[ Asserts ]----------

@@ -165,6 +165,38 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         ];
     }
 
+    // ----------[ Accessors ]----------
+
+    /**
+     * The service's name as a person reads it; its key when no checked file offers it now.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function serviceName(): Attribute
+    {
+        return Attribute::get($this->nameOfService(...));
+    }
+
+    /**
+     * The name of who the account is for: the actor whose access it gives.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function recipientName(): Attribute
+    {
+        return Attribute::get($this->nameOfRecipient(...));
+    }
+
+    /**
+     * The curl line that runs the connect script of the account's code.
+     *
+     * @return Attribute<Option<string>, never>
+     */
+    protected function connectCommand(): Attribute
+    {
+        return Attribute::get($this->connectLine(...));
+    }
+
     // ----------[ Constructors ]----------
 
     /**
@@ -183,24 +215,57 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
         $account->code_digest = self::digestOf($account->codeValue());
 
-        $account->assertSavedAsTheOnlyOne($service);
+        $account->saveAsTheOnlyOne($service);
 
         $account->raise(new IntegrationAccountCreated($account->id, $account->number, $account->actor_id));
 
         return $account;
     }
 
-    // ----------[ Mutations ]----------
+    // ----------[ Relations ]----------
 
     /**
-     * The account, to seal a token for; refused unless it waits for the code given.
+     * The repository imports made with this account.
+     *
+     * @return HasMany<RepositoryImport, $this>
      */
-    public function acceptingCode(UpdateIntegrationAccountData $data): self
+    public function imports(): HasMany
     {
-        $this->assertAcceptsCode($data->code);
-
-        return $this;
+        return $this->hasMany(RepositoryImport::class, 'account_id');
     }
+
+    /**
+     * The imports of the account, the newest first.
+     *
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function newestImports(): HasMany
+    {
+        return $this->imports()->newestNumberFirst();
+    }
+
+    /**
+     * The newest imports of the account, as many as the limit.
+     *
+     * @param  int  $limit
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function recentImports(int $limit): HasMany
+    {
+        return $this->newestImports()->limit($limit);
+    }
+
+    /**
+     * The imports of the account whose clone has not ended yet.
+     *
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function waitingImports(): HasMany
+    {
+        return $this->imports()->waiting();
+    }
+
+    // ----------[ Mutations ]----------
 
     /**
      * Connects the account with the identity of its token and the reference of the sealed token, and spends its code.
@@ -224,27 +289,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->save();
 
         $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
-    }
-
-    /**
-     * The service whose reads the person approves; refused unless the account still waits for the approval the page
-     * showed.
-     */
-    public function awaitingApproval(RenewIntegrationAccountData $data): IntegrationManifestData
-    {
-        $this->assertAwaitsApproval($data);
-
-        return $this->service();
-    }
-
-    /**
-     * The name a fresh token is sealed under; refused when the token belongs to another identity than the account's.
-     */
-    public function secretOwnerFor(IntegrationIdentity $identity): string
-    {
-        $this->assertOwnIdentity($identity);
-
-        return $this->secretOwner();
     }
 
     /**
@@ -312,6 +356,37 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The account, to seal a token for; refused unless it waits for the code given.
+     */
+    public function acceptingCode(UpdateIntegrationAccountData $data): self
+    {
+        $this->assertAcceptsCode($data->code);
+
+        return $this;
+    }
+
+    /**
+     * The service whose reads the person approves; refused unless the account still waits for the approval the page
+     * showed.
+     */
+    public function awaitingApproval(RenewIntegrationAccountData $data): IntegrationManifestData
+    {
+        $this->assertAwaitsApproval($data);
+
+        return $this->service();
+    }
+
+    /**
+     * The name a fresh token is sealed under; refused when the token belongs to another identity than the account's.
+     */
+    public function secretOwnerFor(IntegrationIdentity $identity): string
+    {
+        $this->assertOwnIdentity($identity);
+
+        return $this->secretOwner();
+    }
 
     /**
      * {@inheritDoc}
@@ -444,79 +519,23 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         return IntegrationAccountListItemData::from($this);
     }
 
-    // ----------[ Accessors ]----------
-
     /**
-     * The service's name as a person reads it; its key when no checked file offers it now.
+     * The account's imports as reader lines, newest first.
      *
-     * @return Attribute<string, never>
+     * @return list<ReaderLineData>
      */
-    protected function serviceName(): Attribute
+    public function importLines(): array
     {
-        return Attribute::get($this->nameOfService(...));
+        return $this->getRecentImports(self::RECENT_IMPORT_LIMIT)->map(self::lineOf(...))->values()->all();
     }
 
     /**
-     * The name of who the account is for: the actor whose access it gives.
-     *
-     * @return Attribute<string, never>
+     * The integration account's actions, the same in its list item's menu and on its reader.
      */
-    protected function recipientName(): Attribute
+    #[Override]
+    public function recordActions(): RecordActionsData
     {
-        return Attribute::get($this->nameOfRecipient(...));
-    }
-
-    /**
-     * The curl line that runs the connect script of the account's code.
-     *
-     * @return Attribute<Option<string>, never>
-     */
-    protected function connectCommand(): Attribute
-    {
-        return Attribute::get($this->connectLine(...));
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The repository imports made with this account.
-     *
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function imports(): HasMany
-    {
-        return $this->hasMany(RepositoryImport::class, 'account_id');
-    }
-
-    /**
-     * The imports of the account, the newest first.
-     *
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function newestImports(): HasMany
-    {
-        return $this->imports()->newestNumberFirst();
-    }
-
-    /**
-     * The newest imports of the account, as many as the limit.
-     *
-     * @param  int  $limit
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function recentImports(int $limit): HasMany
-    {
-        return $this->newestImports()->limit($limit);
-    }
-
-    /**
-     * The imports of the account whose clone has not ended yet.
-     *
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function waitingImports(): HasMany
-    {
-        return $this->imports()->waiting();
+        return IntegrationAccountActionsData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -598,11 +617,13 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         }
     }
 
+    // ----------[ Internals ]----------
+
     /**
      * Saves the new account, refused when the actor already has one of the service; the database's unique key decides,
      * so two requests at once still make one account.
      */
-    private function assertSavedAsTheOnlyOne(IntegrationManifestData $service): void
+    private function saveAsTheOnlyOne(IntegrationManifestData $service): void
     {
         try {
             $this->getConnection()->transaction(fn (): bool => $this->save());
@@ -614,8 +635,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
             throw $taken;
         }
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * How far the connected or waiting account is from being read under the service's file.
@@ -734,21 +753,19 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
-     * The account's imports as reader lines, newest first.
-     *
-     * @return list<ReaderLineData>
-     */
-    public function importLines(): array
-    {
-        return $this->getRecentImports(self::RECENT_IMPORT_LIMIT)->map(self::lineOf(...))->values()->all();
-    }
-
-    /**
      * One import as a reader line: its repository and its status.
      */
     private static function lineOf(RepositoryImport $import): ReaderLineData
     {
         return ReaderLineData::from(['text' => $import->repository, 'note' => $import->status->value]);
+    }
+
+    /**
+     * Whether the account waits on no code or the code does not match.
+     */
+    private function isNotAcceptingCode(string $code): bool
+    {
+        return ! $this->isWaitingOnCode() || ! $this->hasDigestOf($code);
     }
 
     // ----------[ Queries ]----------
@@ -841,22 +858,5 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $query->where('status', IntegrationAccountStatus::Waiting->value)
             ->where('code_digest', self::digestOf($code))
             ->where('code_expires_at', '>', now());
-    }
-
-    /**
-     * Whether the account waits on no code or the code does not match.
-     */
-    private function isNotAcceptingCode(string $code): bool
-    {
-        return ! $this->isWaitingOnCode() || ! $this->hasDigestOf($code);
-    }
-
-    /**
-     * The integration account's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return IntegrationAccountActionsData::from($this);
     }
 }

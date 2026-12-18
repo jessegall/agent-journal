@@ -51,6 +51,25 @@ final class ScratchVolume extends RootModel
         'format' => StorageFormat::CURRENT,
     ];
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * The actor's scratch volume, written down the first time it is first needed.
+     */
+    public static function of(string $actorId): self
+    {
+        $volume = self::query()->ofActorId($actorId)->firstOrNew();
+
+        if (! $volume->exists) {
+            $volume->actor_id = $actorId;
+            $volume->generation = Str::lower((string) Str::ulid());
+
+            $volume->save();
+        }
+
+        return $volume;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -89,24 +108,5 @@ final class ScratchVolume extends RootModel
     public function asResource(): ScratchVolumeResource
     {
         return ScratchVolumeResource::from($this);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The actor's scratch volume, written down the first time it is first needed.
-     */
-    public static function of(string $actorId): self
-    {
-        $volume = self::query()->ofActorId($actorId)->firstOrNew();
-
-        if (! $volume->exists) {
-            $volume->actor_id = $actorId;
-            $volume->generation = Str::lower((string) Str::ulid());
-
-            $volume->save();
-        }
-
-        return $volume;
     }
 }

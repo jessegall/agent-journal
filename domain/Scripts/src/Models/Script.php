@@ -139,6 +139,8 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $compiled = CompiledScriptData::ofSource($data->source);
         $script = new self();
 
+        $script->assertSharedStoresMatch($compiled);
+
         $script->fillFromData($data);
 
         $script->setActor($actor);
@@ -146,143 +148,10 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $script->binding_id = $binding->map(static fn (RecordReference $record): string => $record->id)->getOrElse('');
 
         $script->save();
-        $script->assertSharedStoresMatch($compiled);
         $script->createRevision($actor, $compiled);
         $script->raise(new ScriptCreated($script->id));
 
         return $script;
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Adds the results of a test of the source, run by the actor.
-     *
-     * @param  Actor  $actor
-     * @param  list<ScriptTestResultData>  $results
-     * @param  TestedSource  $source
-     * @return ScriptTestRun
-     */
-    public function addTestRun(Actor $actor, array $results, TestedSource $source): ScriptTestRun
-    {
-        return $this->createTestRun($actor, $results, $source);
-    }
-
-    /**
-     * Changes the script to the given values; a new source becomes its next revision and the text being edited.
-     * Refused when the new source gives a shared store another type than one of the saved scripts does.
-     */
-    public function updateWith(Actor $actor, ScriptAccess $access, UpdateScriptData $data): void
-    {
-        $this->assertNotChangedSince($access);
-
-        $this->fillFromData($data, $this->formatted(...));
-
-        $isSourceChanged = $this->isDirty('source');
-
-        $this->save();
-
-        if ($isSourceChanged) {
-            $compiled = CompiledScriptData::ofSource($this->source);
-
-            $this->assertSharedStoresMatch($compiled);
-
-            $this->createRevision($actor, $compiled);
-        }
-
-        $this->raise(new ScriptUpdated($this->id));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function delete(): bool
-    {
-        $deleted = (bool) parent::delete();
-
-        $this->raise(new ScriptDeleted($this->id));
-
-        return $deleted;
-    }
-
-    /**
-     * A value of the change as the script keeps it: its text in the order of a script.
-     */
-    private function formatted(mixed $value, string $property): mixed
-    {
-        if ($property === 'source') {
-            return ScriptFormatter::format($value);
-        }
-
-        return $value;
-    }
-
-    /**
-     * Compiles the newest version again when its text reads now, and keeps the words it uses that the journal does not
-     * hold; gives whether the script stopped running because of them.
-     */
-    public function compileAgain(ScriptVocabulary $vocabulary): bool
-    {
-        $wasRunning = $this->missing === [];
-        $revision = $this->firstNewestRevision()->get();
-
-        $revision->compileAgain();
-
-        $missing = $revision->compiled->map(
-            static fn (CompiledScriptData $compiled): array => $vocabulary->missingOf($compiled->uses),
-        );
-
-        $this->missing = $missing->getOrElse($this->missing);
-
-        $this->save();
-
-        $this->raise(new ScriptCompiled($this->id));
-
-        return $wasRunning && $this->missing !== [];
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): ScriptResource
-    {
-        return ScriptResource::from($this);
-    }
-
-    /**
-     * The script with its owner and its source.
-     */
-    #[Override]
-    public function toRecordReader(): RecordReaderData
-    {
-        return ScriptReaderData::from($this);
-    }
-
-    /**
-     * The script as an item of the scripts list.
-     */
-    #[Override]
-    public function toListItem(): ListPageItemData
-    {
-        return ScriptListItemData::from($this);
-    }
-
-    /**
-     * The record the script belongs to; none for a script of everybody.
-     *
-     * @return Option<RecordReference>
-     */
-    public function binding(): Option
-    {
-        if ($this->binding_type === '') {
-            return None::create();
-        }
-
-        return new Some(new RecordReference($this->binding_type, $this->binding_id));
     }
 
     // ----------[ Relations ]----------
@@ -347,6 +216,136 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $this->testRuns()->newestFirst();
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Changes the script to the given values; a new source becomes its next revision and the text being edited.
+     * Refused when the new source gives a shared store another type than one of the saved scripts does.
+     */
+    public function updateWith(Actor $actor, ScriptAccess $access, UpdateScriptData $data): void
+    {
+        $this->assertNotChangedSince($access);
+
+        $this->fillFromData($data, $this->formatted(...));
+
+        $isSourceChanged = $this->isDirty('source');
+
+        $this->save();
+
+        if ($isSourceChanged) {
+            $compiled = CompiledScriptData::ofSource($this->source);
+
+            $this->assertSharedStoresMatch($compiled);
+
+            $this->createRevision($actor, $compiled);
+        }
+
+        $this->raise(new ScriptUpdated($this->id));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new ScriptDeleted($this->id));
+
+        return $deleted;
+    }
+
+    /**
+     * Compiles the newest version again when its text reads now, and keeps the words it uses that the journal does not
+     * hold; gives whether the script stopped running because of them.
+     */
+    public function compileAgain(ScriptVocabulary $vocabulary): bool
+    {
+        $wasRunning = $this->missing === [];
+        $revision = $this->firstNewestRevision()->get();
+
+        $revision->compileAgain();
+
+        $missing = $revision->compiled->map(
+            static fn (CompiledScriptData $compiled): array => $vocabulary->missingOf($compiled->uses),
+        );
+
+        $this->missing = $missing->getOrElse($this->missing);
+
+        $this->save();
+
+        $this->raise(new ScriptCompiled($this->id));
+
+        return $wasRunning && $this->missing !== [];
+    }
+
+    /**
+     * Adds the results of a test of the source, run by the actor.
+     *
+     * @param  Actor  $actor
+     * @param  list<ScriptTestResultData>  $results
+     * @param  TestedSource  $source
+     * @return ScriptTestRun
+     */
+    public function addTestRun(Actor $actor, array $results, TestedSource $source): ScriptTestRun
+    {
+        return $this->createTestRun($actor, $results, $source);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the newest version of the script declares the shared store kept under the name.
+     */
+    public function hasSharedStore(string $storeName): bool
+    {
+        return array_any($this->sharedStores(), static fn (StoreNode $store): bool => $store->name === $storeName);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ScriptResource
+    {
+        return ScriptResource::from($this);
+    }
+
+    /**
+     * The script with its owner and its source.
+     */
+    #[Override]
+    public function toRecordReader(): RecordReaderData
+    {
+        return ScriptReaderData::from($this);
+    }
+
+    /**
+     * The script as an item of the scripts list.
+     */
+    #[Override]
+    public function toListItem(): ListPageItemData
+    {
+        return ScriptListItemData::from($this);
+    }
+
+    /**
+     * The record the script belongs to; none for a script of everybody.
+     *
+     * @return Option<RecordReference>
+     */
+    public function binding(): Option
+    {
+        if ($this->binding_type === '') {
+            return None::create();
+        }
+
+        return new Some(new RecordReference($this->binding_type, $this->binding_id));
+    }
+
     /**
      * The shared stores the newest version of the script declares.
      *
@@ -364,11 +363,12 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * Whether the newest version of the script declares the shared store kept under the name.
+     * The script's actions, the same in its list item's menu and on its reader.
      */
-    public function hasSharedStore(string $storeName): bool
+    #[Override]
+    public function recordActions(): RecordActionsData
     {
-        return array_any($this->sharedStores(), static fn (StoreNode $store): bool => $store->name === $storeName);
+        return ScriptActionsData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -383,7 +383,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
             return;
         }
 
-        $competingScripts = self::query()->whereKeyNot($this->id)->get()->load('newestRevision');
+        $competingScripts = $this->otherScripts()->load('newestRevision');
 
         foreach ($competingScripts as $saved) {
             $newest = Option::fromValue($saved->newestRevision);
@@ -414,6 +414,34 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         if ($access->isOlderThan($this->source)) {
             throw ScriptRefused::changedSince();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Every script but this one; every script while this one is not saved yet.
+     *
+     * @return Collection<int, self>
+     */
+    private function otherScripts(): Collection
+    {
+        if (! $this->exists) {
+            return self::query()->get();
+        }
+
+        return self::query()->whereKeyNot($this->id)->get();
+    }
+
+    /**
+     * A value of the change as the script keeps it: its text in the order of a script.
+     */
+    private function formatted(mixed $value, string $property): mixed
+    {
+        if ($property === 'source') {
+            return ScriptFormatter::format($value);
+        }
+
+        return $value;
     }
 
     // ----------[ Queries ]----------
@@ -463,14 +491,5 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
-    }
-
-    /**
-     * The script's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return ScriptActionsData::from($this);
     }
 }

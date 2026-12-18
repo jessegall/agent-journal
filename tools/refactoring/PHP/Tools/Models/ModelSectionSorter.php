@@ -53,8 +53,8 @@ final class ModelSectionSorter extends RefactorTool
 
             try {
                 $file->rewriteText(ModelSectionReader::sorted($file->code, $models[0]));
-            } catch (RuntimeException) {
-                continue;
+            } catch (RuntimeException $refusal) {
+                fwrite(STDERR, "by hand: {$file->path}: {$refusal->getMessage()}\n");
             }
         }
     }

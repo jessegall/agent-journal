@@ -37,21 +37,21 @@ trait ProjectJoinedProjectApi
     /**
      * Links the record's joined project, without saving.
      *
-     * @param  Option<Project>  $project
+     * @param  Project|Option<Project>  $project
      * @return void
      */
-    protected function setJoinedProject(Option $project): void
+    protected function setJoinedProject(Project|Option $project): void
     {
-        $this->joinedProject()->associate($project->getOrElse(null));
+        $this->joinedProject()->associate(Option::ensure($project)->getOrElse(null));
     }
 
     /**
      * Links the record's joined project and saves the record.
      *
-     * @param  Option<Project>  $project
+     * @param  Project|Option<Project>  $project
      * @return void
      */
-    public function assignJoinedProject(Option $project): void
+    public function assignJoinedProject(Project|Option $project): void
     {
         $this->setJoinedProject($project);
 

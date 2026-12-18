@@ -104,6 +104,18 @@ final class StorageLock extends RootModel
         return $lock;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The project of the storage lock.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -128,18 +140,6 @@ final class StorageLock extends RootModel
     public function asResource(): StorageLockResource
     {
         return StorageLockResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The project of the storage lock.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Asserts ]----------

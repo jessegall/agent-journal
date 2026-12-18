@@ -152,6 +152,28 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         return self::create($failed->account, $actor, $fill, $data);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The account the import clones with.
+     *
+     * @return BelongsTo<IntegrationAccount, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    /**
+     * The project of the repository import.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -228,28 +250,6 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     public function asResource(): RepositoryImportResource
     {
         return RepositoryImportResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The account the import clones with.
-     *
-     * @return BelongsTo<IntegrationAccount, $this>
-     */
-    public function account(): BelongsTo
-    {
-        return $this->belongsTo(IntegrationAccount::class, 'account_id');
-    }
-
-    /**
-     * The project of the repository import.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Asserts ]----------

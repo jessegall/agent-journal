@@ -75,6 +75,17 @@ final class ToolkitRevision extends ChildModel
         return $revision;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<ToolkitEntry, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(ToolkitEntry::class, 'toolkit_entry_id');
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -100,16 +111,5 @@ final class ToolkitRevision extends ChildModel
     public function asResource(): ToolkitRevisionResource
     {
         return ToolkitRevisionResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<ToolkitEntry, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(ToolkitEntry::class, 'toolkit_entry_id');
     }
 }

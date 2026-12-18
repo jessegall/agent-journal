@@ -51,17 +51,6 @@ final class AgentProfile extends ChildModel
         return $agentProfile;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): AgentProfileResource
-    {
-        return AgentProfileResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -71,5 +60,16 @@ final class AgentProfile extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Profile::class, 'profile_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): AgentProfileResource
+    {
+        return AgentProfileResource::from($this);
     }
 }

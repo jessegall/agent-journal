@@ -130,6 +130,18 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         return $question;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the question.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -200,16 +212,13 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         return QuestionListItemData::from($this);
     }
 
-    // ----------[ Relations ]----------
-
     /**
-     * The inbox of the question.
-     *
-     * @return BelongsTo<Inbox, $this>
+     * The question's actions: deleting it.
      */
-    public function inbox(): BelongsTo
+    #[Override]
+    public function recordActions(): RecordActionsData
     {
-        return $this->belongsTo(Inbox::class);
+        return QuestionActionsData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -253,17 +262,6 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         if ($lacksAnswer) {
             throw QuestionRefused::withoutAnswer($this->number);
         }
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * The question's actions: deleting it.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return QuestionActionsData::from($this);
     }
 
     // ----------[ Queries ]----------

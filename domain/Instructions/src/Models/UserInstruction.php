@@ -112,6 +112,18 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
         return $instruction;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The text actor of the user instruction.
+     *
+     * @return BelongsTo<Actor, $this>
+     */
+    public function textActor(): BelongsTo
+    {
+        return $this->belongsTo(Actor::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -224,18 +236,6 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     public function instructionKey(): string
     {
         return "user/{$this->id}";
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The text actor of the user instruction.
-     *
-     * @return BelongsTo<Actor, $this>
-     */
-    public function textActor(): BelongsTo
-    {
-        return $this->belongsTo(Actor::class);
     }
 
     // ----------[ Internals ]----------

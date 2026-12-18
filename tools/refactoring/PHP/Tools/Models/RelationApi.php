@@ -247,8 +247,8 @@ final class RelationApi extends CodeGenerator
                 $this->assertStringContainsString('$this->shelf()->associate($shelf);', $shelf);
                 $this->assertStringContainsString('public function assignShelf(Shelf $shelf): void', $shelf);
                 $this->assertStringContainsString('$this->save();', $shelf);
-                $this->assertStringContainsString('protected function setLentFrom(Option $library): void', $lentFrom);
-                $this->assertStringContainsString('$this->lentFrom()->associate($library->getOrElse(null));', $lentFrom);
+                $this->assertStringContainsString('protected function setLentFrom(Library|Option $library): void', $lentFrom);
+                $this->assertStringContainsString('$this->lentFrom()->associate(Option::ensure($library)->getOrElse(null));', $lentFrom);
             }
 
             public function test_a_relation_that_gives_a_part_of_the_children_creates_none(): void

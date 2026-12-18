@@ -68,16 +68,6 @@ final class RequestLogEntry extends RootModel
         return $entry;
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * Deletes every entry but the newest ones, as many as the limit.
-     */
-    public static function deleteBeyondNewest(int $limit): void
-    {
-        self::query()->beyondNewest($limit)->delete();
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -87,6 +77,16 @@ final class RequestLogEntry extends RootModel
     public function asResource(): RequestLogEntryResource
     {
         return RequestLogEntryResource::from($this);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * Deletes every entry but the newest ones, as many as the limit.
+     */
+    public static function deleteBeyondNewest(int $limit): void
+    {
+        self::query()->beyondNewest($limit)->delete();
     }
 
     // ----------[ Scopes ]----------

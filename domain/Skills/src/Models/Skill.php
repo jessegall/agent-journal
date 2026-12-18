@@ -151,6 +151,39 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
         return $skill;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The actors who read the skill.
+     *
+     * @return HasMany<SkillReader, $this>
+     */
+    public function readers(): HasMany
+    {
+        return $this->hasMany(SkillReader::class);
+    }
+
+    /**
+     * The text actor of the skill.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function textActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
+    }
+
+    /**
+     * The readings of the skill by the actor; nothing for an actor who has not read it.
+     *
+     * @param  Actor  $actor
+     * @return HasMany<SkillReader, $this>
+     */
+    public function readingsBy(Actor $actor): HasMany
+    {
+        return $this->readers()->ofActor($actor);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -238,26 +271,13 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
         return SkillListItemData::from($this);
     }
 
-    // ----------[ Relations ]----------
-
     /**
-     * The actors who read the skill.
-     *
-     * @return HasMany<SkillReader, $this>
+     * The skill's actions, the same in its list item's menu and on its reader.
      */
-    public function readers(): HasMany
+    #[Override]
+    public function recordActions(): RecordActionsData
     {
-        return $this->hasMany(SkillReader::class);
-    }
-
-    /**
-     * The text actor of the skill.
-     *
-     * @return BelongsTo<Models\Actor, $this>
-     */
-    public function textActor(): BelongsTo
-    {
-        return $this->belongsTo(Models\Actor::class);
+        return SkillActionsData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -279,14 +299,12 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     // ----------[ Internals ]----------
 
     /**
-     * The readings of the skill by the actor; nothing for an actor who has not read it.
-     *
-     * @param  Actor  $actor
-     * @return HasMany<SkillReader, $this>
+     * {@inheritDoc}
      */
-    public function readingsBy(Actor $actor): HasMany
+    #[Override]
+    protected function trackedText(): string
     {
-        return $this->readers()->ofActor($actor);
+        return implode("\n", [$this->name, $this->description, $this->body]);
     }
 
     // ----------[ Queries ]----------
@@ -349,23 +367,5 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     protected function withFolderOf(Builder $query, string $name): void
     {
         $query->where('folder_name', SkillFolderName::of($name));
-    }
-
-    /**
-     * The skill's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return SkillActionsData::from($this);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function trackedText(): string
-    {
-        return implode("\n", [$this->name, $this->description, $this->body]);
     }
 }

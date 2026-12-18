@@ -55,17 +55,6 @@ final class MessageReader extends ChildModel
         return $reader;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): MessageReaderResource
-    {
-        return MessageReaderResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -77,6 +66,14 @@ final class MessageReader extends ChildModel
         return $this->belongsTo(Message::class, 'message_id');
     }
 
-    // ----------[ Scopes ]----------
+    // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): MessageReaderResource
+    {
+        return MessageReaderResource::from($this);
+    }
 }

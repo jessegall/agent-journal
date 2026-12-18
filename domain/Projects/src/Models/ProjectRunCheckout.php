@@ -73,17 +73,6 @@ final class ProjectRunCheckout extends RootModel
         return $entry;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): ProjectRunCheckoutResource
-    {
-        return ProjectRunCheckoutResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -114,6 +103,17 @@ final class ProjectRunCheckout extends RootModel
     public function driverRun(): BelongsTo
     {
         return $this->belongsTo(DriverRun::class);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ProjectRunCheckoutResource
+    {
+        return ProjectRunCheckoutResource::from($this);
     }
 
     // ----------[ Scopes ]----------

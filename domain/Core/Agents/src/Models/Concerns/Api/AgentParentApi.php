@@ -27,21 +27,21 @@ trait AgentParentApi
     /**
      * Links the record's parent, without saving.
      *
-     * @param  Agent  $agent
+     * @param  Agent|Option<Agent>  $agent
      * @return void
      */
-    protected function setParent(Agent $agent): void
+    protected function setParent(Agent|Option $agent): void
     {
-        $this->parent()->associate($agent);
+        $this->parent()->associate(Option::ensure($agent)->getOrElse(null));
     }
 
     /**
      * Links the record's parent and saves the record.
      *
-     * @param  Agent  $agent
+     * @param  Agent|Option<Agent>  $agent
      * @return void
      */
-    public function assignParent(Agent $agent): void
+    public function assignParent(Agent|Option $agent): void
     {
         $this->setParent($agent);
 

@@ -37,21 +37,21 @@ trait UserInstructionTextActorApi
     /**
      * Links the record's text actor, without saving.
      *
-     * @param  Actor  $actor
+     * @param  Actor|Option<Actor>  $actor
      * @return void
      */
-    protected function setTextActor(Actor $actor): void
+    protected function setTextActor(Actor|Option $actor): void
     {
-        $this->textActor()->associate($actor);
+        $this->textActor()->associate(Option::ensure($actor)->getOrElse(null));
     }
 
     /**
      * Links the record's text actor and saves the record.
      *
-     * @param  Actor  $actor
+     * @param  Actor|Option<Actor>  $actor
      * @return void
      */
-    public function assignTextActor(Actor $actor): void
+    public function assignTextActor(Actor|Option $actor): void
     {
         $this->setTextActor($actor);
 

@@ -124,18 +124,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         return $memory;
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * Changes the memory by the given values and raises its update event.
-     */
-    public function updateWith(UpdateMemoryData $data): void
-    {
-        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
-        $this->save();
-        $this->raise(new MemoryUpdated($this->id, $this->number, $this->actor_id, $this->text));
-    }
-
     /**
      * Gives each of the actor's memories its weight from the data, raises one event for them all, and gives back the ids
      * of the memories it weighed, an unchanged weight included.
@@ -162,25 +150,16 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         return $memoryIds;
     }
 
+    // ----------[ Mutations ]----------
+
     /**
-     * Takes one weight from each of the actor's active memories and fades the ones already at weight 0.
-     *
-     * @param  Actor  $actor
+     * Changes the memory by the given values and raises its update event.
      */
-    public static function fadeMemoriesOf(Actor $actor): void
+    public function updateWith(UpdateMemoryData $data): void
     {
-        $actorId = $actor->getKey();
-        $memories = self::query()->ofActor($actorId)->active()->lockForUpdate()->get()->values()->all();
-        $memoryIds = array_map(static fn (self $memory): string => $memory->id, $memories);
-        $fadedIds = [];
-
-        foreach ($memories as $memory) {
-            if ($memory->fadeOnce()) {
-                $fadedIds[] = $memory->id;
-            }
-        }
-
-        self::announceFaded($actorId, $memoryIds, $fadedIds);
+        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
+        $this->save();
+        $this->raise(new MemoryUpdated($this->id, $this->number, $this->actor_id, $this->text));
     }
 
     /**
@@ -223,6 +202,15 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     public function toListItem(): ListPageItemData
     {
         return MemoryListItemData::from($this);
+    }
+
+    /**
+     * The memory's actions: deleting it.
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return MemoryActionsData::from($this);
     }
 
     // ----------[ Internals ]----------
@@ -284,6 +272,27 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Takes one weight from each of the actor's active memories and fades the ones already at weight 0.
+     *
+     * @param  Actor  $actor
+     */
+    public static function fadeMemoriesOf(Actor $actor): void
+    {
+        $actorId = $actor->getKey();
+        $memories = self::query()->ofActor($actorId)->active()->lockForUpdate()->get()->values()->all();
+        $memoryIds = array_map(static fn (self $memory): string => $memory->id, $memories);
+        $fadedIds = [];
+
+        foreach ($memories as $memory) {
+            if ($memory->fadeOnce()) {
+                $fadedIds[] = $memory->id;
+            }
+        }
+
+        self::announceFaded($actorId, $memoryIds, $fadedIds);
+    }
 
     /**
      * {@inheritDoc}
@@ -365,14 +374,5 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     protected function withNumbers(Builder $query, array $numbers): void
     {
         $query->whereIn('number', $numbers);
-    }
-
-    /**
-     * The memory's actions: deleting it.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return MemoryActionsData::from($this);
     }
 }

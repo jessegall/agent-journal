@@ -39,17 +39,6 @@ final class Book extends ChildModel
         return $book;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): BoxResource
-    {
-        return BoxResource::from(['id' => $this->id, 'label' => $this->title]);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -59,5 +48,16 @@ final class Book extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Box::class, 'box_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): BoxResource
+    {
+        return BoxResource::from(['id' => $this->id, 'label' => $this->title]);
     }
 }

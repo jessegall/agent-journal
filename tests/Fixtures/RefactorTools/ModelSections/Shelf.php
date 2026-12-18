@@ -7,8 +7,8 @@ namespace Tests\Fixtures\RefactorTools\ModelSections;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A model whose Predicates section holds an answer that is no yes or no, whose Transformers section holds one, and
- * whose Answers section holds an answer that gives an object.
+ * A model whose Predicates section holds an answer that is no yes or no, whose Getters section holds a yes or no,
+ * and whose Mutations section holds a yes or no beside a change.
  */
 final class Shelf extends Model
 {
@@ -32,5 +32,17 @@ final class Shelf extends Model
     public function words(string $text): array
     {
         return explode(' ', $text);
+    }
+
+    // ----------[ Mutations ]----------
+
+    public function isFull(): bool
+    {
+        return false;
+    }
+
+    public function empty(): void
+    {
+        $this->save();
     }
 }

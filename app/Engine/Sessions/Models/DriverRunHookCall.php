@@ -106,20 +106,18 @@ final class DriverRunHookCall extends ChildModel
         return $hookCall;
     }
 
-    // ----------[ Mutations ]----------
+    // ----------[ Relations ]----------
 
     /**
-     * The shell command the call starts: one the agent requested to run and the states let through; none for any other.
-     *
-     * @param  HookCall  $call
-     * @return Option<ShellCall>
+     * @return BelongsTo<DriverRun, $this>
      */
-    public function startedShell(HookCall $call): Option
+    #[Override]
+    public function root(): BelongsTo
     {
-        $isAllowedRequest = $this->isAllowedRequest();
-
-        return $call->shellCall->filter(static fn (): bool => $isAllowedRequest);
+        return $this->belongsTo(DriverRun::class, 'driver_run_id');
     }
+
+    // ----------[ Mutations ]----------
 
     /**
      * Writes why the journal refused the call.
@@ -165,23 +163,25 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * The shell command the call starts: one the agent requested to run and the states let through; none for any other.
+     *
+     * @param  HookCall  $call
+     * @return Option<ShellCall>
+     */
+    public function startedShell(HookCall $call): Option
+    {
+        $isAllowedRequest = $this->isAllowedRequest();
+
+        return $call->shellCall->filter(static fn (): bool => $isAllowedRequest);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     public function asResource(): DriverRunHookCallResource
     {
         return DriverRunHookCallResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<DriverRun, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(DriverRun::class, 'driver_run_id');
     }
 
     // ----------[ Internals ]----------

@@ -137,15 +137,40 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         return $plan;
     }
 
-    // ----------[ Mutations ]----------
+    // ----------[ Relations ]----------
 
     /**
-     * Adds a phase after the plan's last one.
+     * The plan's phases.
+     *
+     * @return HasMany<Phase, $this>
      */
-    public function addPhase(CreatePhaseData $data): Phase
+    public function phases(): HasMany
     {
-        return $this->createPhase($data);
+        return $this->hasMany(Phase::class);
     }
+
+    /**
+     * The plan's task places across all its phases.
+     *
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasks(): HasMany
+    {
+        return $this->hasMany(PhaseTask::class);
+    }
+
+    /**
+     * The place of the task in the plan; nothing for a task the plan does not hold.
+     *
+     * @param  string  $taskId
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasksOf(string $taskId): HasMany
+    {
+        return $this->phaseTasks()->ofTask($taskId);
+    }
+
+    // ----------[ Mutations ]----------
 
     /**
      * Changes the plan to the given values.
@@ -188,6 +213,14 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         $this->raise(new PlanTaskRemoved($this->id, $task->id));
     }
 
+    /**
+     * Adds a phase after the plan's last one.
+     */
+    public function addPhase(CreatePhaseData $data): Phase
+    {
+        return $this->createPhase($data);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -198,7 +231,33 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         return $this->hasPhaseTasksOf($taskId);
     }
 
+    /**
+     * Whether the plan was given the counts of its tasks.
+     */
+    public function hasTaskProgress(): bool
+    {
+        return array_key_exists('task_count', $this->getAttributes());
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The plan with the counts of its tasks and of those that have ended, from the tasks as they are now; a task that is
+     * gone is not counted.
+     *
+     * @param  array<string, TaskSummary>  $tasks  the tasks by their id
+     * @return self
+     */
+    public function withTaskProgress(array $tasks): self
+    {
+        $held = array_intersect_key($tasks, array_flip($this->taskIds()));
+        $ended = array_filter($held, self::hasEnded(...));
+
+        $this->setAttribute('task_count', count($held));
+        $this->setAttribute('finished_task_count', count($ended));
+
+        return $this;
+    }
 
     /**
      * {@inheritDoc}
@@ -263,37 +322,30 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         return $this->phaseTasks->map(self::taskIdOf(...))->values()->all();
     }
 
-    // ----------[ Relations ]----------
-
     /**
-     * The plan's phases.
-     *
-     * @return HasMany<Phase, $this>
+     * How far the plan has come, as its row shows it, from its tasks as they are now.
      */
-    public function phases(): HasMany
+    public function progressLine(): string
     {
-        return $this->hasMany(Phase::class);
+        Container::getInstance()->make(PlanProgressReader::class)->count([$this]);
+
+        return match (true) {
+            $this->status->is(PlanStatus::Cancelled) => __('plans.progress_line.cancelled'),
+            $this->task_count === 0 => __('plans.progress_line.no_tasks'),
+            default => __('plans.progress_line.of_tasks_done', [
+                'finished_task_count' => $this->finished_task_count,
+                'task_count' => $this->task_count,
+            ]),
+        };
     }
 
     /**
-     * The plan's task places across all its phases.
-     *
-     * @return HasMany<PhaseTask, $this>
+     * The plan's actions, the same in its list item's menu and on its reader.
      */
-    public function phaseTasks(): HasMany
+    #[Override]
+    public function recordActions(): RecordActionsData
     {
-        return $this->hasMany(PhaseTask::class);
-    }
-
-    /**
-     * The place of the task in the plan; nothing for a task the plan does not hold.
-     *
-     * @param  string  $taskId
-     * @return HasMany<PhaseTask, $this>
-     */
-    public function phaseTasksOf(string $taskId): HasMany
-    {
-        return $this->phaseTasks()->ofTask($taskId);
+        return PlanActionsData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -324,46 +376,6 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     private static function taskIdOf(PhaseTask $phaseTask): string
     {
         return $phaseTask->task_id;
-    }
-
-    /**
-     * How far the plan has come, as its row shows it, from its tasks as they are now.
-     */
-    public function progressLine(): string
-    {
-        Container::getInstance()->make(PlanProgressReader::class)->count([$this]);
-
-        return match (true) {
-            $this->status->is(PlanStatus::Cancelled) => __('plans.progress_line.cancelled'),
-            $this->task_count === 0 => __('plans.progress_line.no_tasks'),
-            default => __('plans.progress_line.of_tasks_done', [
-                'finished_task_count' => $this->finished_task_count,
-                'task_count' => $this->task_count,
-            ]),
-        };
-    }
-
-    /**
-     * Gives the plan the counts of its tasks and of those that have ended, from the tasks as they are now; a task that
-     * is gone is not counted.
-     *
-     * @param  array<string, TaskSummary>  $tasks  the tasks by their id
-     */
-    public function countTaskProgress(array $tasks): void
-    {
-        $held = array_intersect_key($tasks, array_flip($this->taskIds()));
-        $ended = array_filter($held, self::hasEnded(...));
-
-        $this->setAttribute('task_count', count($held));
-        $this->setAttribute('finished_task_count', count($ended));
-    }
-
-    /**
-     * Whether the plan was given the counts of its tasks.
-     */
-    public function hasTaskProgress(): bool
-    {
-        return array_key_exists('task_count', $this->getAttributes());
     }
 
     /**
@@ -424,14 +436,5 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     protected function lastChangedFirst(Builder $query, int $count): void
     {
         $query->latest('updated_at')->limit($count);
-    }
-
-    /**
-     * The plan's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return PlanActionsData::from($this);
     }
 }

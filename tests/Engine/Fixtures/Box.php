@@ -39,6 +39,16 @@ final class Box extends RootModel
         return $box;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<Book, $this>
+     */
+    public function books(): HasMany
+    {
+        return $this->hasMany(Book::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -69,15 +79,5 @@ final class Box extends RootModel
     public function asResource(): BoxResource
     {
         return BoxResource::from(['id' => $this->id, 'label' => $this->label]);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return HasMany<Book, $this>
-     */
-    public function books(): HasMany
-    {
-        return $this->hasMany(Book::class);
     }
 }

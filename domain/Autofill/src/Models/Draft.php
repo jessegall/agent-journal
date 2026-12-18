@@ -109,7 +109,7 @@ final class Draft extends RootModel
         $draft->fillFromData($data);
 
         $draft->setActor($actor);
-        $draft->inbox_id = $chat->map(self::inboxIdOf(...))->getOrElse(null);
+        $draft->setInbox($chat);
         $draft->status = $chat->isDefined() ? DialogDraftStatus::Waiting : DialogDraftStatus::Refused;
         $draft->refusal = self::refusalWithout($chat);
 
@@ -118,6 +118,18 @@ final class Draft extends RootModel
         $draft->raise(new DraftCreated($draft->id));
 
         return $draft;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the draft.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Mutations ]----------
@@ -192,18 +204,6 @@ final class Draft extends RootModel
         return __('autofill.draft.prompt', ['id' => $this->id, 'fields' => $fields, 'sentence' => $this->sentence]);
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The inbox of the draft.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -254,14 +254,6 @@ final class Draft extends RootModel
         }
 
         return new Some(__('autofill.draft.unfilled'));
-    }
-
-    /**
-     * The id of the drafter's chat.
-     */
-    private static function inboxIdOf(Inbox $inbox): string
-    {
-        return $inbox->id;
     }
 
     /**

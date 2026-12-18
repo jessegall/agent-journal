@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
-use App\Engine\Options\Some;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -12,13 +14,15 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Models\IdRelationValidator;
@@ -32,8 +36,8 @@ use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
  * Rewrites each record id written by hand into a linked id column to the setter its relation gives: set<Link>, or
- * assign<Link> where a save of the same model follows, which the setter then does. A column that may be empty gets
- * its record in an Option.
+ * assign<Link> where a save of the same model follows, which the setter then does. An id read out of an Option of the
+ * record hands the setter the Option itself.
  */
 final class LinkSetterWriter extends RefactorTool
 {
@@ -135,13 +139,19 @@ final class LinkSetterWriter extends RefactorTool
         string $target,
     ): void {
         $owner = $assign->var instanceof PropertyFetch ? $assign->var->var : null;
+        $optionMap = LinkSetterValidator::optionIdCallOf($assign->expr);
         $record = $assign->expr instanceof PropertyFetch || $assign->expr instanceof MethodCall ? $assign->expr->var : null;
+        $record = $optionMap === null ? $record : $optionMap->var;
 
         if ($owner === null || $record === null) {
             return;
         }
 
-        if (! $this->isLinkedRecord($tree, $class, $record, $target, $setter)) {
+        $isLinked = $optionMap === null
+            ? $this->isLinkedRecord($tree, $class, $record, $target, $setter)
+            : $this->isLinkedOption($tree, $class, $optionMap, $target, $setter);
+
+        if (! $isLinked) {
             fwrite(STDERR, "by hand: {$file->path}:{$assign->getStartLine()}: the id is not read from a {$setter} record\n");
 
             return;
@@ -150,19 +160,67 @@ final class LinkSetterWriter extends RefactorTool
         $column = LinkSetterValidator::columnOf($assign);
         $save = self::saveAfter($statement, $owner);
         $name = $save === null ? $setter : self::SAVING_SETTER.substr($setter, strlen(self::SETTER));
-        $value = $record;
-
-        if ($this->mayBeEmpty($tree, $target, $column)) {
-            $value = new New_(new Name('Some'), [new Arg($record)]);
-
-            $file->import(Some::class);
-        }
-
-        $file->replace($statement, new Expression(new MethodCall($owner, $name, [new Arg($value)])));
+        $file->replace($statement, new Expression(new MethodCall($owner, $name, [new Arg($record)])));
 
         if ($save !== null) {
             self::drop($file, $save);
         }
+
+        if ($optionMap !== null) {
+            self::dropUnusedReader($file, $class, $optionMap);
+        }
+    }
+
+    /**
+     * Whether the Option the id is read from holds the record the setter links: the method that reads the id takes
+     * that record, and the column may be empty.
+     */
+    private function isLinkedOption(CodebaseTree $tree, Class_ $class, MethodCall $map, string $target, string $setter): bool
+    {
+        $reader = self::readerOf($class, $map);
+        $type = $reader?->params[0]->type ?? null;
+        $recordType = $type instanceof Name ? CodebaseTree::resolvedNameOf($type) : null;
+        $related = $this->setterTypeOf($tree, $target, $setter)
+            ?? $this->relatedClassOf($tree, $target, lcfirst(substr($setter, strlen(self::SETTER))));
+        $column = substr(Str::snake(substr($setter, strlen(self::SETTER))), 0).'_id';
+
+        return $recordType !== null && $related !== null && $this->mayBeEmpty($tree, $target, $column)
+            && ($recordType === $related || $this->types->isBelow($recordType, $related));
+    }
+
+    /**
+     * The method of the class the map call names to read the id, or none.
+     */
+    private static function readerOf(Class_ $class, MethodCall $map): ClassMethod|null
+    {
+        $reference = $map->getArgs()[0]->value;
+        $name = $reference instanceof StaticCall || $reference instanceof MethodCall ? $reference->name : null;
+
+        return $name instanceof Identifier ? $class->getMethod($name->toString()) : null;
+    }
+
+    /**
+     * Deletes the method that read the id when nothing in the class names it any longer.
+     */
+    private static function dropUnusedReader(TreeFile $file, Class_ $class, MethodCall $map): void
+    {
+        $reader = self::readerOf($class, $map);
+
+        if ($reader === null || ! $reader->isPrivate()) {
+            return;
+        }
+
+        $name = $reader->name->toString();
+        $isNamed = TreeFile::findIn($class->stmts, static fn (Node $node): bool => ($node instanceof StaticCall || $node instanceof MethodCall)
+            && $node->name instanceof Identifier && $node->name->toString() === $name) !== [];
+
+        if ($isNamed) {
+            return;
+        }
+
+        $class->stmts = array_values(array_filter($class->stmts, static fn (Node $kept): bool => $kept !== $reader));
+
+        $file->markChanged();
     }
 
     /**
@@ -177,6 +235,7 @@ final class LinkSetterWriter extends RefactorTool
             default => null,
         };
         $related = $this->setterTypeOf($tree, $target, $setter)
+            ?? self::actorTypeOf($class, $setter)
             ?? $this->relatedClassOf($tree, $target, lcfirst(substr($setter, strlen(self::SETTER))));
 
         return $recordType !== null && $related !== null
@@ -189,8 +248,20 @@ final class LinkSetterWriter extends RefactorTool
     private function setterTypeOf(CodebaseTree $tree, string $target, string $setter): string|null
     {
         $type = $tree->methodOf($target, $setter)?->params[0]->type ?? null;
+        $type = $type instanceof UnionType ? $type->types[0] : $type;
+        $class = $type instanceof Name ? CodebaseTree::resolvedNameOf($type) : null;
 
-        return $type instanceof Name ? CodebaseTree::resolvedNameOf($type) : null;
+        return $class === Option::class ? null : $class;
+    }
+
+    /**
+     * The actor a model that uses BelongsToOneActor links through setActor, also when the trait is outside the tree.
+     */
+    private static function actorTypeOf(Class_ $class, string $setter): string|null
+    {
+        $isActorSetter = $setter === self::SETTER.ucfirst(IdRelationValidator::ACTOR_RELATION);
+
+        return $isActorSetter && IdRelationValidator::usesActorTrait($class) ? Actor::class : null;
     }
 
     /**

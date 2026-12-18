@@ -7,11 +7,12 @@ namespace Tests\Fixtures\RefactorTools\LinkSetters\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\LaravelData\Resource;
 
 /**
- * A lamp that links its room, its actor and the room it was lent from, if any.
+ * A lamp that links its room, its actor and the room it was lent from, if any, also from an Option of the room.
  *
  * @property string $id
  * @property string $room_id
@@ -62,8 +63,26 @@ final class Lamp extends RootModel
         $this->save();
     }
 
+    /**
+     * Lends the lamp from the room, if one is given.
+     *
+     * @param  Option<Room>  $lender
+     */
+    public function lendFrom(Option $lender): void
+    {
+        $this->lent_from_id = $lender->map(self::roomIdOf(...))->getOrElse(null);
+    }
+
     public function asResource(): Resource
     {
         return LampResource::from($this);
+    }
+
+    /**
+     * The id of the room.
+     */
+    private static function roomIdOf(Room $room): string
+    {
+        return $room->id;
     }
 }

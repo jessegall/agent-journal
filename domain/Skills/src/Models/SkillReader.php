@@ -62,17 +62,6 @@ final class SkillReader extends ChildModel
         return $reader;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): SkillReaderResource
-    {
-        return SkillReaderResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -82,6 +71,17 @@ final class SkillReader extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Skill::class, 'skill_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): SkillReaderResource
+    {
+        return SkillReaderResource::from($this);
     }
 
     // ----------[ Scopes ]----------

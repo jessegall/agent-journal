@@ -111,6 +111,17 @@ final class ProjectLink extends ChildModel
         return $link;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -162,52 +173,6 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * Whether the choice was made on a page that showed this link, the one whose code ends at the time the page showed.
-     */
-    public function isShownAs(UpdateProjectLinkData $data): bool
-    {
-        return $data->codeExpiresAt === self::codeEndOf($this);
-    }
-
-    /**
-     * When the link's code ends, in seconds since the epoch.
-     */
-    public static function codeEndOf(self $link): int
-    {
-        return $link->code_expires_at->getTimestamp();
-    }
-
-    /**
-     * Whether the link is to the folder the storage lies in.
-     */
-    public function holdsFolderOf(ProjectStorage $storage): bool
-    {
-        return $this->folder->filter(static fn (string $folder): bool => $folder === $storage->location)->isDefined();
-    }
-
-    /**
-     * Whether the link only waits on a code that never brought a folder.
-     */
-    public function isUnused(): bool
-    {
-        return $this->status->is(ProjectLinkStatus::Waiting) && $this->folder->isEmpty();
-    }
-
-    /**
-     * When the link's code stops working, as text; none once it waits on no code.
-     *
-     * @return Option<string>
-     */
-    public function codeExpiry(): Option
-    {
-        if (! $this->isWaitingOnCode()) {
-            return None::create();
-        }
-
-        return new Some($this->code_expires_at->toIso8601String());
-    }
-
-    /**
      * Ends the link to its folder and its key, so the link script no longer reaches the journal; the folder and its files stay.
      * Raises the event for it.
      */
@@ -251,7 +216,63 @@ final class ProjectLink extends ChildModel
         $this->raise(new ProjectLinkUpdated($project->id, $project->number));
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the choice was made on a page that showed this link, the one whose code ends at the time the page showed.
+     */
+    public function isShownAs(UpdateProjectLinkData $data): bool
+    {
+        return $data->codeExpiresAt === $this->codeEnd();
+    }
+
+    /**
+     * Whether the link is to the folder the storage lies in.
+     */
+    public function holdsFolderOf(ProjectStorage $storage): bool
+    {
+        return $this->folder->filter(static fn (string $folder): bool => $folder === $storage->location)->isDefined();
+    }
+
+    /**
+     * Whether the link only waits on a code that never brought a folder.
+     */
+    public function isUnused(): bool
+    {
+        return $this->status->is(ProjectLinkStatus::Waiting) && $this->folder->isEmpty();
+    }
+
+    /**
+     * Whether the link still waits for its script and its code has not run out.
+     */
+    public function isWaitingOnCode(): bool
+    {
+        return $this->status->is(ProjectLinkStatus::Waiting) && $this->pendingCode()->isOpen();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * When the link's code ends, in seconds since the epoch.
+     */
+    public function codeEnd(): int
+    {
+        return $this->code_expires_at->getTimestamp();
+    }
+
+    /**
+     * When the link's code stops working, as text; none once it waits on no code.
+     *
+     * @return Option<string>
+     */
+    public function codeExpiry(): Option
+    {
+        if (! $this->isWaitingOnCode()) {
+            return None::create();
+        }
+
+        return new Some($this->code_expires_at->toIso8601String());
+    }
 
     /**
      * {@inheritDoc}
@@ -270,17 +291,6 @@ final class ProjectLink extends ChildModel
     public function key(): Option
     {
         return $this->key_issued_at->map($this->keyIssuedAt(...));
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Asserts ]----------
@@ -332,13 +342,5 @@ final class ProjectLink extends ChildModel
         $source = "{$this->id}|{$timestamp}|".self::KEY_PURPOSE;
 
         return hash_hmac('sha256', $source, (string) config('app.key'));
-    }
-
-    /**
-     * Whether the link still waits for its script and its code has not run out.
-     */
-    public function isWaitingOnCode(): bool
-    {
-        return $this->status->is(ProjectLinkStatus::Waiting) && $this->pendingCode()->isOpen();
     }
 }

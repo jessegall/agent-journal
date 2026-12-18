@@ -215,6 +215,8 @@ final class Account extends RootModel
         $this->raise(new AccountUpdated($this->id, $this->provider));
     }
 
+    // ----------[ Predicates ]----------
+
     /**
      * Whether the account is a local one: the login on its owner's own machine, which the journal does not hold.
      */

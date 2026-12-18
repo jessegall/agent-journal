@@ -78,17 +78,6 @@ final class TaskLog extends ChildModel
         return $log;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): TaskLogResource
-    {
-        return TaskLogResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -98,6 +87,17 @@ final class TaskLog extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Task::class, 'task_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): TaskLogResource
+    {
+        return TaskLogResource::from($this);
     }
 
     // ----------[ Scopes ]----------

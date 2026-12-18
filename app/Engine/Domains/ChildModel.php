@@ -18,16 +18,7 @@ use Override;
 abstract class ChildModel extends DomainModel
 {
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The record this one belongs to.
-     *
-     * @return BelongsTo<covariant DomainModel, covariant $this>
-     */
-    abstract public function root(): BelongsTo;
-
-    // ----------[ Queries ]----------
+    // ----------[ Constructors ]----------
 
     /**
      * The child with this id under the root, locked for the running command; refused when the root has none.
@@ -57,6 +48,17 @@ abstract class ChildModel extends DomainModel
 
         return $child->newQuery()->whereIn($foreignKey, $roots->select('id'));
     }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The record this one belongs to.
+     *
+     * @return BelongsTo<covariant DomainModel, covariant $this>
+     */
+    abstract public function root(): BelongsTo;
+
+    // ----------[ Queries ]----------
 
     /**
      * @return mixed

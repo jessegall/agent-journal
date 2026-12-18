@@ -175,6 +175,69 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         return $agent;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The runs of the agent's actor that have not ended.
+     *
+     * @return HasMany<DriverRun, $this>
+     */
+    public function openRuns(): HasMany
+    {
+        return $this->hasMany(DriverRun::class, 'actor_id', 'actor_id')->notEnded();
+    }
+
+    /**
+     * The files the journal gives the agent, with the version it has in use.
+     *
+     * @return HasOne<AgentPublication, $this>
+     */
+    public function publication(): HasOne
+    {
+        return $this->hasOne(AgentPublication::class, 'actor_id', 'actor_id');
+    }
+
+    /**
+     * The account the agent runs on.
+     *
+     * @return BelongsTo<Account, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class);
+    }
+
+    /**
+     * The newest subagents of the agent, at most the limit.
+     *
+     * @param  int  $limit
+     * @return HasMany<Agent, $this>
+     */
+    public function newestChildren(int $limit): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->newestNumberFirst()->limit($limit);
+    }
+
+    /**
+     * Every subagent of the agent.
+     *
+     * @return HasMany<Agent, $this>
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /**
+     * The parent of the agent.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -401,85 +464,33 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         );
     }
 
-    // ----------[ Relations ]----------
-
     /**
-     * The runs of the agent's actor that have not ended.
+     * The models the agent's program offers, in the order it offers them.
      *
-     * @return HasMany<DriverRun, $this>
+     * @return list<DriverModel>
      */
-    public function openRuns(): HasMany
+    public function offeredModels(): array
     {
-        return $this->hasMany(DriverRun::class, 'actor_id', 'actor_id')->notEnded();
+        return $this->provider()->models();
     }
 
     /**
-     * The files the journal gives the agent, with the version it has in use.
+     * The efforts the agent's program offers, in the order it offers them.
      *
-     * @return HasOne<AgentPublication, $this>
+     * @return list<DriverEffort>
      */
-    public function publication(): HasOne
+    public function offeredEfforts(): array
     {
-        return $this->hasOne(AgentPublication::class, 'actor_id', 'actor_id');
+        return $this->provider()->efforts();
     }
 
     /**
-     * The account the agent runs on.
-     *
-     * @return BelongsTo<Account, $this>
+     * The agent's actions, the same in its list item's menu and on its reader.
      */
-    public function account(): BelongsTo
+    #[Override]
+    public function recordActions(): RecordActionsData
     {
-        return $this->belongsTo(Account::class);
-    }
-
-    /**
-     * The newest subagents of the agent, at most the limit.
-     *
-     * @param  int  $limit
-     * @return HasMany<Agent, $this>
-     */
-    public function newestChildren(int $limit): HasMany
-    {
-        return $this->hasMany(self::class, 'parent_id')->newestNumberFirst()->limit($limit);
-    }
-
-    /**
-     * Every subagent of the agent.
-     *
-     * @return HasMany<Agent, $this>
-     */
-    public function children(): HasMany
-    {
-        return $this->hasMany(self::class, 'parent_id');
-    }
-
-    /**
-     * The driver the agent works on once it moves to the account: the journal's own on a handover, else the one its
-     * driver keeps there; refused when its driver cannot work on that account.
-     *
-     * @param  Account  $account
-     * @param  SwitchAgentAccountData  $data
-     * @return class-string<Driver>
-     */
-    private function driverOn(Account $account, SwitchAgentAccountData $data): string
-    {
-        if ($data->isHandover) {
-            return $account->provider->agentDriver();
-        }
-
-        return $this->driver::driverOn($account)
-            ->getOrThrow(AgentRefused::accountUnusable($this->name, $account->label));
-    }
-
-    /**
-     * The parent of the agent.
-     *
-     * @return BelongsTo<Agent, $this>
-     */
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(Agent::class);
+        return AgentActionsData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -521,6 +532,24 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     // ----------[ Internals ]----------
 
     /**
+     * The driver the agent works on once it moves to the account: the journal's own on a handover, else the one its
+     * driver keeps there; refused when its driver cannot work on that account.
+     *
+     * @param  Account  $account
+     * @param  SwitchAgentAccountData  $data
+     * @return class-string<Driver>
+     */
+    private function driverOn(Account $account, SwitchAgentAccountData $data): string
+    {
+        if ($data->isHandover) {
+            return $account->provider->agentDriver();
+        }
+
+        return $this->driver::driverOn($account)
+            ->getOrThrow(AgentRefused::accountUnusable($this->name, $account->label));
+    }
+
+    /**
      * The agent with the id, while it is there.
      *
      * @param  string  $agentId
@@ -537,26 +566,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     private static function isNativeType(SubagentType $type): bool
     {
         return $type->is(SubagentType::Native);
-    }
-
-    /**
-     * The models the agent's program offers, in the order it offers them.
-     *
-     * @return list<DriverModel>
-     */
-    public function offeredModels(): array
-    {
-        return $this->provider()->models();
-    }
-
-    /**
-     * The efforts the agent's program offers, in the order it offers them.
-     *
-     * @return list<DriverEffort>
-     */
-    public function offeredEfforts(): array
-    {
-        return $this->provider()->efforts();
     }
 
     /**
@@ -657,14 +666,5 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     protected function onAccount(Builder $query, string $accountId): void
     {
         $query->where('account_id', $accountId);
-    }
-
-    /**
-     * The agent's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return AgentActionsData::from($this);
     }
 }

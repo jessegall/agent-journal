@@ -122,6 +122,28 @@ final class RepositoryPublication extends RootModel
         return $publication;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The account the repository is published with.
+     *
+     * @return BelongsTo<IntegrationAccount, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    /**
+     * The project of the repository publication.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -194,28 +216,6 @@ final class RepositoryPublication extends RootModel
         return $this->repository->map(static fn (string $repository): string => self::GITHUB_ADDRESS."{$repository}.git");
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The account the repository is published with.
-     *
-     * @return BelongsTo<IntegrationAccount, $this>
-     */
-    public function account(): BelongsTo
-    {
-        return $this->belongsTo(IntegrationAccount::class, 'account_id');
-    }
-
-    /**
-     * The project of the repository publication.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -229,6 +229,7 @@ final class RepositoryPublication extends RootModel
     }
 
     // ----------[ Internals ]----------
+
     /**
      * The repository as the column keeps it.
      *

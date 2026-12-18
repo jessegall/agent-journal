@@ -35,7 +35,7 @@ final readonly class PlanProgressReader
         $tasks = $this->tasks->summariesOf($taskIds);
 
         foreach ($uncounted as $plan) {
-            $plan->countTaskProgress($tasks);
+            $plan->withTaskProgress($tasks);
         }
     }
 

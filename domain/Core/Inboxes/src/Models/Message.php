@@ -166,172 +166,6 @@ final class Message extends ChildModel
         return $message;
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * Changes the message body.
-     */
-    public function updateWith(UpdateMessageData $data): void
-    {
-        $this->fillFromData($data);
-        $this->save();
-        $this->raise(new MessageUpdated($this->inbox_id, $this->id));
-    }
-
-    /**
-     * Removes the message; its readers and uploads go with it through their cascading keys.
-     */
-    #[Override]
-    public function delete(): bool
-    {
-        $inboxId = $this->inbox_id;
-        $messageId = $this->id;
-        $deleted = (bool) parent::delete();
-
-        $this->raise(new MessageDeleted($inboxId, $messageId));
-
-        return $deleted;
-    }
-
-    /**
-     * Records that the actor opened the message; nothing for an actor who read it already.
-     */
-    public function read(Actor $actor): void
-    {
-        $this->receiptOf($actor);
-
-        if ($this->isReadBy($actor)) {
-            return;
-        }
-
-        $this->createReader($actor);
-
-        $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->getKey()));
-    }
-
-    /**
-     * The actor's receipt of the message, made when the actor first reads it.
-     */
-    public function receiptOf(Actor $actor): MessageReceipt
-    {
-        return $this->firstReceiptsOf($actor)->getOrCall(fn (): MessageReceipt => $this->createReceipt($actor));
-    }
-
-    /**
-     * Makes the message unread again for the actor, when the actor read it.
-     */
-    public function removeReader(Actor $actor): void
-    {
-        if (! $this->isReadBy($actor)) {
-            return;
-        }
-
-        $this->readingsBy($actor)->delete();
-
-        $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->getKey()));
-    }
-
-    /**
-     * Adds the actor's reaction, or removes it when the actor gave it before.
-     */
-    public function toggleReaction(Actor $actor, MessageReactionData $data): void
-    {
-        if ($this->hasReactionFrom($actor, $data->reaction)) {
-            $this->removeReaction($actor, $data);
-
-            return;
-        }
-
-        $this->addReaction($actor, $data);
-    }
-
-    /**
-     * Gives the message the actor's reaction; a reaction the actor already gave stays as it is.
-     */
-    public function addReaction(Actor $actor, MessageReactionData $data): void
-    {
-        if ($this->hasReactionFrom($actor, $data->reaction)) {
-            return;
-        }
-
-        $this->createReaction($actor, $data);
-
-        if (! $this->isWrittenBy($actor)) {
-            $this->receiptOf($actor)->acknowledge();
-        }
-
-        $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $data->reaction));
-    }
-
-    /**
-     * Takes the actor's reaction from the message; a reaction the actor never gave changes nothing.
-     */
-    public function removeReaction(Actor $actor, MessageReactionData $data): void
-    {
-        $removed = $this->reactionsFrom($actor, $data->reaction)->delete();
-
-        if ($removed > 0) {
-            $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->getKey(), $data->reaction));
-        }
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the actor gave the message the reaction.
-     */
-    public function hasReactionFrom(Actor $actor, Reaction $reaction): bool
-    {
-        return $this->hasReactionsFrom($actor, $reaction);
-    }
-
-    /**
-     * Whether the actor wrote the message.
-     */
-    public function isWrittenBy(Actor $actor): bool
-    {
-        return $this->actor_id === $actor->getKey();
-    }
-
-    /**
-     * Whether the actor has read the message.
-     */
-    public function isReadBy(Actor $actor): bool
-    {
-        return $this->hasReadingsBy($actor);
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
-     * The id of the message this one replies to, as a list of none or one.
-     *
-     * @return list<string>
-     */
-    public function repliedMessageIds(): array
-    {
-        return array_values([...$this->replies_to_message_id]);
-    }
-
-    /**
-     * The message this one replies to; none when it replies to none.
-     *
-     * @return Option<self>
-     */
-    public function repliedMessage(): Option
-    {
-        return $this->replies_to_message_id->map($this->root->getMessage(...));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): MessageResource
-    {
-        return MessageResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -432,6 +266,201 @@ final class Message extends ChildModel
     public function repliesToMessage(): BelongsTo
     {
         return $this->belongsTo(Message::class);
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Changes the message body.
+     */
+    public function updateWith(UpdateMessageData $data): void
+    {
+        $this->fillFromData($data);
+        $this->save();
+        $this->raise(new MessageUpdated($this->inbox_id, $this->id));
+    }
+
+    /**
+     * Removes the message; its readers and uploads go with it through their cascading keys.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $inboxId = $this->inbox_id;
+        $messageId = $this->id;
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new MessageDeleted($inboxId, $messageId));
+
+        return $deleted;
+    }
+
+    /**
+     * Records that the actor opened the message; nothing for an actor who read it already.
+     */
+    public function read(Actor $actor): void
+    {
+        $this->receiptOf($actor);
+
+        if ($this->isReadBy($actor)) {
+            return;
+        }
+
+        $this->createReader($actor);
+
+        $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->getKey()));
+    }
+
+    /**
+     * Makes the message unread again for the actor, when the actor read it.
+     */
+    public function removeReader(Actor $actor): void
+    {
+        if (! $this->isReadBy($actor)) {
+            return;
+        }
+
+        $this->readingsBy($actor)->delete();
+
+        $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->getKey()));
+    }
+
+    /**
+     * Adds the actor's reaction, or removes it when the actor gave it before.
+     */
+    public function toggleReaction(Actor $actor, MessageReactionData $data): void
+    {
+        if ($this->hasReactionFrom($actor, $data->reaction)) {
+            $this->removeReaction($actor, $data);
+
+            return;
+        }
+
+        $this->addReaction($actor, $data);
+    }
+
+    /**
+     * Gives the message the actor's reaction; a reaction the actor already gave stays as it is.
+     */
+    public function addReaction(Actor $actor, MessageReactionData $data): void
+    {
+        if ($this->hasReactionFrom($actor, $data->reaction)) {
+            return;
+        }
+
+        $this->createReaction($actor, $data);
+
+        if (! $this->isWrittenBy($actor)) {
+            $this->receiptOf($actor)->acknowledge();
+        }
+
+        $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $data->reaction));
+    }
+
+    /**
+     * Takes the actor's reaction from the message; a reaction the actor never gave changes nothing.
+     */
+    public function removeReaction(Actor $actor, MessageReactionData $data): void
+    {
+        $removed = $this->reactionsFrom($actor, $data->reaction)->delete();
+
+        if ($removed > 0) {
+            $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->getKey(), $data->reaction));
+        }
+    }
+
+    /**
+     * The actor's receipt of the message, made when the actor first reads it.
+     */
+    public function receiptOf(Actor $actor): MessageReceipt
+    {
+        return $this->firstReceiptsOf($actor)->getOrCall(fn (): MessageReceipt => $this->createReceipt($actor));
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor gave the message the reaction.
+     */
+    public function hasReactionFrom(Actor $actor, Reaction $reaction): bool
+    {
+        return $this->hasReactionsFrom($actor, $reaction);
+    }
+
+    /**
+     * Whether the actor wrote the message.
+     */
+    public function isWrittenBy(Actor $actor): bool
+    {
+        return $this->actor_id === $actor->getKey();
+    }
+
+    /**
+     * Whether the actor has read the message.
+     */
+    public function isReadBy(Actor $actor): bool
+    {
+        return $this->hasReadingsBy($actor);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The id of the message this one replies to, as a list of none or one.
+     *
+     * @return list<string>
+     */
+    public function repliedMessageIds(): array
+    {
+        return array_values([...$this->replies_to_message_id]);
+    }
+
+    /**
+     * The message this one replies to; none when it replies to none.
+     *
+     * @return Option<self>
+     */
+    public function repliedMessage(): Option
+    {
+        return $this->replies_to_message_id->map($this->root->getMessage(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): MessageResource
+    {
+        return MessageResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The turn the reply ends.
+     */
+    private static function turnIdOf(TurnReply $turn): string
+    {
+        return $turn->turnId;
+    }
+
+    /**
+     * The hook call that closed the turn, when one did.
+     *
+     * @param  TurnReply  $turn
+     * @return Option<string>
+     */
+    private static function closingHookIdOf(TurnReply $turn): Option
+    {
+        return $turn->closingHookId;
+    }
+
+    /**
+     * The id of the message.
+     */
+    private static function idOf(self $message): string
+    {
+        return $message->id;
     }
 
     // ----------[ Scopes ]----------
@@ -656,32 +685,5 @@ final class Message extends ChildModel
 
         $query->where('actor_id', '!=', $actorId)
             ->whereDoesntHave('readers', static fn (Builder $readers) => $readers->where('actor_id', $actorId));
-    }
-
-    /**
-     * The turn the reply ends.
-     */
-    private static function turnIdOf(TurnReply $turn): string
-    {
-        return $turn->turnId;
-    }
-
-    /**
-     * The hook call that closed the turn, when one did.
-     *
-     * @param  TurnReply  $turn
-     * @return Option<string>
-     */
-    private static function closingHookIdOf(TurnReply $turn): Option
-    {
-        return $turn->closingHookId;
-    }
-
-    /**
-     * The id of the message.
-     */
-    private static function idOf(self $message): string
-    {
-        return $message->id;
     }
 }

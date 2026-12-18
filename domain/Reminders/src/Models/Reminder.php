@@ -168,6 +168,15 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         return ReminderListItemData::from($this);
     }
 
+    /**
+     * The reminder's actions: deleting it.
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return ReminderActionsData::from($this);
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -176,15 +185,6 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     private function endedRefusalOf(ReminderStatus $next): ReminderRefused
     {
         return ReminderRefused::ended($this->number, $next->value);
-    }
-
-    /**
-     * The reminder's actions: deleting it.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return ReminderActionsData::from($this);
     }
 
     // ----------[ Queries ]----------

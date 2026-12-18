@@ -97,6 +97,29 @@ final class AgentPublication extends RootModel
         return $publication;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The versions, the newest first.
+     *
+     * @return HasMany<PublicationVersion, $this>
+     */
+    public function newestVersion(): HasMany
+    {
+        return $this->hasMany(PublicationVersion::class, 'publication_id')->orderByDesc('number');
+    }
+
+    /**
+     * The version that holds the files of the digest; none before such a version was made.
+     *
+     * @param  string  $digest
+     * @return HasMany<PublicationVersion, $this>
+     */
+    public function versionOfDigest(string $digest): HasMany
+    {
+        return $this->hasMany(PublicationVersion::class, 'publication_id')->where('digest', $digest);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -261,29 +284,6 @@ final class AgentPublication extends RootModel
     public function asResource(): AgentPublicationResource
     {
         return AgentPublicationResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The versions, the newest first.
-     *
-     * @return HasMany<PublicationVersion, $this>
-     */
-    public function newestVersion(): HasMany
-    {
-        return $this->hasMany(PublicationVersion::class, 'publication_id')->orderByDesc('number');
-    }
-
-    /**
-     * The version that holds the files of the digest; none before such a version was made.
-     *
-     * @param  string  $digest
-     * @return HasMany<PublicationVersion, $this>
-     */
-    public function versionOfDigest(string $digest): HasMany
-    {
-        return $this->hasMany(PublicationVersion::class, 'publication_id')->where('digest', $digest);
     }
 
     // ----------[ Internals ]----------

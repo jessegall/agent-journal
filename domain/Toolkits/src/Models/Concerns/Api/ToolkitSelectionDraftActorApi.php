@@ -37,21 +37,21 @@ trait ToolkitSelectionDraftActorApi
     /**
      * Links the record's draft actor, without saving.
      *
-     * @param  Actor  $actor
+     * @param  Actor|Option<Actor>  $actor
      * @return void
      */
-    protected function setDraftActor(Actor $actor): void
+    protected function setDraftActor(Actor|Option $actor): void
     {
-        $this->draftActor()->associate($actor);
+        $this->draftActor()->associate(Option::ensure($actor)->getOrElse(null));
     }
 
     /**
      * Links the record's draft actor and saves the record.
      *
-     * @param  Actor  $actor
+     * @param  Actor|Option<Actor>  $actor
      * @return void
      */
-    public function assignDraftActor(Actor $actor): void
+    public function assignDraftActor(Actor|Option $actor): void
     {
         $this->setDraftActor($actor);
 

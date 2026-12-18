@@ -135,15 +135,29 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         return $task;
     }
 
-    // ----------[ Mutations ]----------
+    // ----------[ Relations ]----------
 
     /**
-     * Adds a line to the task's log, written by the actor.
+     * The task's log lines.
+     *
+     * @return HasMany<TaskLog, $this>
      */
-    public function addLog(Actor $actor, CreateTaskLogData $data): TaskLog
+    public function logs(): HasMany
     {
-        return $this->createLog($actor, $data);
+        return $this->hasMany(TaskLog::class);
     }
+
+    /**
+     * The task's newest log line.
+     *
+     * @return HasOne<TaskLog, $this>
+     */
+    public function lastLog(): HasOne
+    {
+        return $this->hasOne(TaskLog::class)->latestOfMany('number');
+    }
+
+    // ----------[ Mutations ]----------
 
     /**
      * Changes the task by the given values and raises its update event.
@@ -166,6 +180,14 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->raise(new TaskDeleted($this->id, $this->number));
 
         return $deleted;
+    }
+
+    /**
+     * Adds a line to the task's log, written by the actor.
+     */
+    public function addLog(Actor $actor, CreateTaskLogData $data): TaskLog
+    {
+        return $this->createLog($actor, $data);
     }
 
     // ----------[ Predicates ]----------
@@ -225,26 +247,13 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         return TaskListItemData::from($this);
     }
 
-    // ----------[ Relations ]----------
-
     /**
-     * The task's log lines.
-     *
-     * @return HasMany<TaskLog, $this>
+     * The task's actions, the same in its list item's menu and on its reader.
      */
-    public function logs(): HasMany
+    #[Override]
+    public function recordActions(): RecordActionsData
     {
-        return $this->hasMany(TaskLog::class);
-    }
-
-    /**
-     * The task's newest log line.
-     *
-     * @return HasOne<TaskLog, $this>
-     */
-    public function lastLog(): HasOne
-    {
-        return $this->hasOne(TaskLog::class)->latestOfMany('number');
+        return TaskActionsData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -284,6 +293,14 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         }
 
         return $value;
+    }
+
+    /**
+     * Whether the task has ended and moves to another status than open.
+     */
+    private function isChangedAfterEnd(TaskStatus $status): bool
+    {
+        return $this->status->isEnded() && $status->isNot(TaskStatus::Open);
     }
 
     // ----------[ Queries ]----------
@@ -392,22 +409,5 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function startedLowestNumberFirst(Builder $query): void
     {
         $query->where('status', TaskStatus::Started)->orderBy('number');
-    }
-
-    /**
-     * Whether the task has ended and moves to another status than open.
-     */
-    private function isChangedAfterEnd(TaskStatus $status): bool
-    {
-        return $this->status->isEnded() && $status->isNot(TaskStatus::Open);
-    }
-
-    /**
-     * The task's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return TaskActionsData::from($this);
     }
 }

@@ -37,21 +37,21 @@ trait MessageRepliesToMessageApi
     /**
      * Links the record's replies to message, without saving.
      *
-     * @param  Message  $message
+     * @param  Message|Option<Message>  $message
      * @return void
      */
-    protected function setRepliesToMessage(Message $message): void
+    protected function setRepliesToMessage(Message|Option $message): void
     {
-        $this->repliesToMessage()->associate($message);
+        $this->repliesToMessage()->associate(Option::ensure($message)->getOrElse(null));
     }
 
     /**
      * Links the record's replies to message and saves the record.
      *
-     * @param  Message  $message
+     * @param  Message|Option<Message>  $message
      * @return void
      */
-    public function assignRepliesToMessage(Message $message): void
+    public function assignRepliesToMessage(Message|Option $message): void
     {
         $this->setRepliesToMessage($message);
 

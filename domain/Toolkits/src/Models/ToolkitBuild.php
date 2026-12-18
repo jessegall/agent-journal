@@ -163,7 +163,89 @@ final class ToolkitBuild extends RootModel
         return $build;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The attempt of the number, when the build had it.
+     *
+     * @param  int  $number
+     * @return HasMany<ToolkitAttempt, $this>
+     */
+    public function attemptsNumbered(int $number): HasMany
+    {
+        return $this->attempts()->where('number', $number);
+    }
+
+    /**
+     * The checks of the attempt of the number, in the order they ended.
+     *
+     * @param  int  $attemptNumber
+     * @return HasMany<ToolkitProbe, $this>
+     */
+    public function probesOfAttempt(int $attemptNumber): HasMany
+    {
+        return $this->probes()->where('attempt_number', $attemptNumber)->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
+     * The selection of the profile the build is for, also once it is retired.
+     *
+     * @return BelongsTo<ToolkitSelection, $this>
+     */
+    public function selection(): BelongsTo
+    {
+        return $this->belongsTo(ToolkitSelection::class, 'profile_id', 'profile_id');
+    }
+
+    /**
+     * Every attempt of the build.
+     *
+     * @return HasMany<ToolkitAttempt, $this>
+     */
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(ToolkitAttempt::class);
+    }
+
+    /**
+     * Every program check of every attempt of the build.
+     *
+     * @return HasMany<ToolkitProbe, $this>
+     */
+    public function probes(): HasMany
+    {
+        return $this->hasMany(ToolkitProbe::class);
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Takes in what a worker reports: a claim of the queued build starts its next attempt, and the holder of the active
+     * attempt moves it on or ends it; anything from another worker, an older attempt or another release changes nothing.
+     */
+    public function record(AttemptObservation $observed, string $release): void
+    {
+        if ($observed->claims()) {
+            $this->claimIfQueued($observed, $release);
+
+            return;
+        }
+
+        $attempt = $this->firstAttemptsNumbered($observed->number)
+            ->filter(fn (ToolkitAttempt $found): bool => $this->isActive($found) && $found->owns($observed, $release));
+
+        foreach ($attempt as $owned) {
+            if ($observed->continues()) {
+                $this->checkpoint($owned, $observed);
+
+                return;
+            }
+
+            $this->finish($owned, $observed);
+        }
+    }
+
+    // ----------[ Predicates ]----------
 
     /**
      * Queues the build again after it ended, unless it is already queued or running, which the retry then joins; new
@@ -234,34 +316,6 @@ final class ToolkitBuild extends RootModel
 
         return $this->status->is(BuildStatus::Queued);
     }
-
-    /**
-     * Takes in what a worker reports: a claim of the queued build starts its next attempt, and the holder of the active
-     * attempt moves it on or ends it; anything from another worker, an older attempt or another release changes nothing.
-     */
-    public function record(AttemptObservation $observed, string $release): void
-    {
-        if ($observed->claims()) {
-            $this->claimIfQueued($observed, $release);
-
-            return;
-        }
-
-        $attempt = $this->firstAttemptsNumbered($observed->number)
-            ->filter(fn (ToolkitAttempt $found): bool => $this->isActive($found) && $found->owns($observed, $release));
-
-        foreach ($attempt as $owned) {
-            if ($observed->continues()) {
-                $this->checkpoint($owned, $observed);
-
-                return;
-            }
-
-            $this->finish($owned, $observed);
-        }
-    }
-
-    // ----------[ Predicates ]----------
 
     /**
      * Whether the build ended without the whole image, so a user may want to do something about it.
@@ -370,60 +424,6 @@ final class ToolkitBuild extends RootModel
     public function asResource(): ToolkitBuildResource
     {
         return ToolkitBuildResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The attempt of the number, when the build had it.
-     *
-     * @param  int  $number
-     * @return HasMany<ToolkitAttempt, $this>
-     */
-    public function attemptsNumbered(int $number): HasMany
-    {
-        return $this->attempts()->where('number', $number);
-    }
-
-    /**
-     * The checks of the attempt of the number, in the order they ended.
-     *
-     * @param  int  $attemptNumber
-     * @return HasMany<ToolkitProbe, $this>
-     */
-    public function probesOfAttempt(int $attemptNumber): HasMany
-    {
-        return $this->probes()->where('attempt_number', $attemptNumber)->orderBy('created_at')->orderBy('id');
-    }
-
-    /**
-     * The selection of the profile the build is for, also once it is retired.
-     *
-     * @return BelongsTo<ToolkitSelection, $this>
-     */
-    public function selection(): BelongsTo
-    {
-        return $this->belongsTo(ToolkitSelection::class, 'profile_id', 'profile_id');
-    }
-
-    /**
-     * Every attempt of the build.
-     *
-     * @return HasMany<ToolkitAttempt, $this>
-     */
-    public function attempts(): HasMany
-    {
-        return $this->hasMany(ToolkitAttempt::class);
-    }
-
-    /**
-     * Every program check of every attempt of the build.
-     *
-     * @return HasMany<ToolkitProbe, $this>
-     */
-    public function probes(): HasMany
-    {
-        return $this->hasMany(ToolkitProbe::class);
     }
 
     // ----------[ Asserts ]----------

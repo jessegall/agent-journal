@@ -49,6 +49,29 @@ final class SettingValue extends RootModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * Gives the declared setting this value, in place of its default or an earlier value.
+     */
+    public static function store(SettingDeclaration $declaration, string|int|bool $value): self
+    {
+        $typed = $declaration->type->valueFrom($value);
+
+        self::assertTypeOf($declaration, $typed);
+
+        $stored = self::query()->withKey($declaration->key)->firstOrNew();
+
+        $stored->key = $declaration->key;
+        $stored->value = $typed;
+
+        $stored->save();
+
+        $stored->raise(new SettingUpdated($declaration->key));
+
+        return $stored;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -89,27 +112,6 @@ final class SettingValue extends RootModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * Gives the declared setting this value, in place of its default or an earlier value.
-     */
-    public static function store(SettingDeclaration $declaration, string|int|bool $value): self
-    {
-        $typed = $declaration->type->valueFrom($value);
-
-        self::assertTypeOf($declaration, $typed);
-
-        $stored = self::query()->withKey($declaration->key)->firstOrNew();
-
-        $stored->key = $declaration->key;
-        $stored->value = $typed;
-
-        $stored->save();
-
-        $stored->raise(new SettingUpdated($declaration->key));
-
-        return $stored;
-    }
 
     /**
      * Removes the setting's stored value, so its default answers again.

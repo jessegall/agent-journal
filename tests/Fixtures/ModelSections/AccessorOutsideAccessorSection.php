@@ -12,6 +12,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class AccessorOutsideAccessorSection extends Model
 {
+    // ----------[ Accessors ]----------
+
+    public function isDone(): bool
+    {
+        return true;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -20,12 +27,5 @@ final class AccessorOutsideAccessorSection extends Model
     protected function progress(): Attribute
     {
         return Attribute::get(fn (): int => 3);
-    }
-
-    // ----------[ Accessors ]----------
-
-    public function isDone(): bool
-    {
-        return true;
     }
 }

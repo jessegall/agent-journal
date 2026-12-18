@@ -89,6 +89,17 @@ final class ScriptTestRun extends ChildModel
         return $run;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Script, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Script::class, 'script_id');
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -114,17 +125,6 @@ final class ScriptTestRun extends ChildModel
     public function asResource(): ScriptTestRunResource
     {
         return ScriptTestRunResource::from($this);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Script, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Script::class, 'script_id');
     }
 
     // ----------[ Scopes ]----------

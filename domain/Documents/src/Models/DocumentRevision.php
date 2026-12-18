@@ -71,6 +71,17 @@ final class DocumentRevision extends ChildModel
         return $revision;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Document, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Document::class, 'document_id');
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -94,18 +105,4 @@ final class DocumentRevision extends ChildModel
 
         return ReaderLineData::linkingTo($text, $note, $href);
     }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Document, $this>
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Document::class, 'document_id');
-    }
-
-    // ----------[ Scopes ]----------
-
 }

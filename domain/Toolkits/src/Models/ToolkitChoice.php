@@ -84,17 +84,6 @@ final class ToolkitChoice extends ChildModel
         return $choice;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): ToolkitChoiceResource
-    {
-        return ToolkitChoiceResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -104,5 +93,16 @@ final class ToolkitChoice extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(ToolkitSelection::class, 'toolkit_selection_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ToolkitChoiceResource
+    {
+        return ToolkitChoiceResource::from($this);
     }
 }

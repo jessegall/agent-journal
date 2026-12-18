@@ -68,17 +68,6 @@ final class PublicationVersion extends ChildModel
         return $version;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): PublicationVersionResource
-    {
-        return PublicationVersionResource::from($this);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -88,5 +77,16 @@ final class PublicationVersion extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(AgentPublication::class, 'publication_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): PublicationVersionResource
+    {
+        return PublicationVersionResource::from($this);
     }
 }

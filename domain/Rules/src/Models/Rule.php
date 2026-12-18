@@ -195,6 +195,15 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
         return RuleListItemData::from($this);
     }
 
+    /**
+     * The rule's actions, the same in its list item's menu and on its reader.
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return RuleActionsData::from($this);
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -203,17 +212,6 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     private function endedRefusalOf(RuleStatus $next): RuleRefused
     {
         return RuleRefused::ended($this->number, $next->value);
-    }
-
-    /**
-     * Keeps the rules that hold, oldest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function activeOldestFirst(Builder $query): void
-    {
-        $query->where('status', RuleStatus::Active)->orderBy('number');
     }
 
     // ----------[ Queries ]----------
@@ -232,6 +230,17 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the rules that hold, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function activeOldestFirst(Builder $query): void
+    {
+        $query->where('status', RuleStatus::Active)->orderBy('number');
+    }
+
+    /**
      * Limits the rules to those of the statuses.
      *
      * @param  Builder<self>  $query
@@ -241,14 +250,5 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     protected function withStatuses(Builder $query, RuleStatus ...$statuses): void
     {
         $query->whereIn('status', $statuses);
-    }
-
-    /**
-     * The rule's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return RuleActionsData::from($this);
     }
 }

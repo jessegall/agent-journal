@@ -127,20 +127,6 @@ final class LearnedClassification extends RootModel
         return $action->value;
     }
 
-    // ----------[ Scopes ]----------
-
-    /**
-     * Narrows the query to the classification of one shape.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $shape
-     */
-    #[Scope]
-    protected function ofShape(Builder $query, string $shape): void
-    {
-        $query->where('shape', $shape);
-    }
-
     /**
      * The value stored for a given value: the actions as one text of their names, any other value as given.
      */
@@ -153,5 +139,19 @@ final class LearnedClassification extends RootModel
         $values = array_map(self::valueOf(...), $value);
 
         return implode(',', $values);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Narrows the query to the classification of one shape.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $shape
+     */
+    #[Scope]
+    protected function ofShape(Builder $query, string $shape): void
+    {
+        $query->where('shape', $shape);
     }
 }

@@ -141,6 +141,44 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
         return $document;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The document's saved texts.
+     *
+     * @return HasMany<DocumentRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(DocumentRevision::class);
+    }
+
+    /**
+     * The revision of the document with the number.
+     *
+     * @param  int  $number
+     * @return HasMany<DocumentRevision, $this>
+     */
+    public function numberedRevisions(int $number): HasMany
+    {
+        return $this->revisions()->withNumber($number);
+    }
+
+    /**
+     * The newest revisions of the document, the newest first, with only what its history line shows.
+     *
+     * @return HasMany<DocumentRevision, $this>
+     */
+    public function newestRevisions(): HasMany
+    {
+        return $this->revisions()->newestNumberFirst()->select([
+            'id',
+            'document_id',
+            'number',
+            'created_at',
+        ])->limit(self::HISTORY_LINE_MAXIMUM);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -241,6 +279,15 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
         return DocumentListItemData::from($this);
     }
 
+    /**
+     * The document's actions, the same in its list item's menu and on its reader.
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return DocumentActionsData::from($this);
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -249,51 +296,6 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     private function endedRefusalOf(DocumentStatus $next): DocumentRefused
     {
         return DocumentRefused::ended($this->number, $next->value);
-    }
-
-    /**
-     * The document's saved texts.
-     *
-     * @return HasMany<DocumentRevision, $this>
-     */
-    public function revisions(): HasMany
-    {
-        return $this->hasMany(DocumentRevision::class);
-    }
-
-    /**
-     * The revision of the document with the number.
-     *
-     * @param  int  $number
-     * @return HasMany<DocumentRevision, $this>
-     */
-    public function numberedRevisions(int $number): HasMany
-    {
-        return $this->revisions()->withNumber($number);
-    }
-
-    /**
-     * The newest revisions of the document, the newest first, with only what its history line shows.
-     *
-     * @return HasMany<DocumentRevision, $this>
-     */
-    public function newestRevisions(): HasMany
-    {
-        return $this->revisions()->newestNumberFirst()->select([
-            'id',
-            'document_id',
-            'number',
-            'created_at',
-        ])->limit(self::HISTORY_LINE_MAXIMUM);
-    }
-
-    /**
-     * The document's actions, the same in its list item's menu and on its reader.
-     */
-    #[Override]
-    public function recordActions(): RecordActionsData
-    {
-        return DocumentActionsData::from($this);
     }
 
     // ----------[ Queries ]----------

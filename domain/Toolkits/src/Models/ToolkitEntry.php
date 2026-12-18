@@ -137,6 +137,50 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         return $entry;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The newest revisions of the entry, the last one first.
+     *
+     * @param  int  $limit
+     * @return HasMany<ToolkitRevision, $this>
+     */
+    public function newestRevisions(int $limit): HasMany
+    {
+        return $this->revisions()->latest('number')->limit($limit);
+    }
+
+    /**
+     * Every revision of the entry, its first one included.
+     *
+     * @return HasMany<ToolkitRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(ToolkitRevision::class);
+    }
+
+    /**
+     * The entry's newest revision.
+     *
+     * @return HasOne<ToolkitRevision, $this>
+     */
+    public function latestRevision(): HasOne
+    {
+        return $this->hasOne(ToolkitRevision::class)->ofMany('number', 'max');
+    }
+
+    /**
+     * The revision of the number, when the entry had it.
+     *
+     * @param  int  $number
+     * @return HasMany<ToolkitRevision, $this>
+     */
+    public function revisionsNumbered(int $number): HasMany
+    {
+        return $this->revisions()->where('number', $number);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -325,50 +369,6 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     public function availablePrograms(): array
     {
         return $this->definition->typed()->availablePrograms();
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The newest revisions of the entry, the last one first.
-     *
-     * @param  int  $limit
-     * @return HasMany<ToolkitRevision, $this>
-     */
-    public function newestRevisions(int $limit): HasMany
-    {
-        return $this->revisions()->latest('number')->limit($limit);
-    }
-
-    /**
-     * Every revision of the entry, its first one included.
-     *
-     * @return HasMany<ToolkitRevision, $this>
-     */
-    public function revisions(): HasMany
-    {
-        return $this->hasMany(ToolkitRevision::class);
-    }
-
-    /**
-     * The entry's newest revision.
-     *
-     * @return HasOne<ToolkitRevision, $this>
-     */
-    public function latestRevision(): HasOne
-    {
-        return $this->hasOne(ToolkitRevision::class)->ofMany('number', 'max');
-    }
-
-    /**
-     * The revision of the number, when the entry had it.
-     *
-     * @param  int  $number
-     * @return HasMany<ToolkitRevision, $this>
-     */
-    public function revisionsNumbered(int $number): HasMany
-    {
-        return $this->revisions()->where('number', $number);
     }
 
     // ----------[ Asserts ]----------

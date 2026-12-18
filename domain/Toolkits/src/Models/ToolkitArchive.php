@@ -177,6 +177,8 @@ final class ToolkitArchive extends RootModel
      */
     private static function assertCommandsFree(VerifyToolkitArchiveData $data): void
     {
+        $data->assertCommandsDiffer();
+
         $commands = array_map(self::commandOf(...), $data->programs);
 
         foreach (ToolkitEntry::query()->available()->offeringAnyProgram($commands)->get() as $tool) {
@@ -184,8 +186,6 @@ final class ToolkitArchive extends RootModel
 
             throw ToolkitRefused::programTaken($taken[0], $tool->key);
         }
-
-        $data->assertCommandsDiffer();
     }
 
     /**
