@@ -9,9 +9,11 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Toolkits\Contracts\ToolkitsTab;
 use Domain\Toolkits\Data\ToolEditorData;
 use Domain\Toolkits\Data\ToolkitArchiveFormData;
 use Domain\Toolkits\Data\ToolkitEditorData;
@@ -23,11 +25,14 @@ use Domain\Toolkits\Http\Resolvers\ToolkitArchiveFormResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitEditorResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitEditorReviewResolver;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Models\ToolkitSelection;
+use Domain\Toolkits\Support\EntryUsageReader;
+use Domain\Toolkits\Support\ToolkitsTabReader;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * The Toolkits section: its three tabs, Images, Toolkits and Tools, the ways to make each, and the dialogs that make a
@@ -63,6 +68,12 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     #[DataResolver(ToolkitArchiveFormResolver::class, reloadSignals: [ToolkitArchiveEvent::class])]
     public LiveProp|ToolkitArchiveFormData $archive;
 
+    #[Hidden, FromContainer(ToolkitsTabReader::class)]
+    public ToolkitsTabReader $addedTabs;
+
+    #[Hidden, FromContainer(EntryUsageReader::class)]
+    public EntryUsageReader $usage;
+
     /**
      * {@inheritDoc}
      */
@@ -86,7 +97,20 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     }
 
     /**
-     * The section's three tabs, Images first, each with its icon and how many it holds.
+     * The question that keeps an image's unsaved changes from being left by accident, on every tab of the toolkits.
+     *
+     * @return Option<PageComponentData>
+     */
+    #[Override]
+    final protected function topComponent(): Option
+    {
+        $component = PageComponentData::ofPage(self::class, 'exports/UnsavedImages');
+
+        return Some::create($component);
+    }
+
+    /**
+     * The section's tabs, those other domains add first, each with its icon and how many it holds.
      *
      * @return list<PageLinkData>
      */
@@ -95,17 +119,16 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     {
         $toolkitCount = ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->count();
         $toolCount = ToolkitEntry::query()->available()->forType(EntryType::Tool)->count();
-        $imageCount = ToolkitSelection::query()->active()->count();
 
         return [
-            $this->tabOf(__('toolkits.views.images'), 'toolkits.index', Icon::Layers, $imageCount),
-            $this->tabOf(__('toolkits.views.toolkits'), 'toolkits.catalogue', EntryType::Toolkit->icon(), $toolkitCount),
+            ...array_map($this->addedTabOf(...), $this->addedTabs->tabs()),
+            $this->tabOf(__('toolkits.views.toolkits'), 'toolkits.index', EntryType::Toolkit->icon(), $toolkitCount),
             $this->tabOf(__('toolkits.views.tools'), 'toolkits.tools', EntryType::Tool->icon(), $toolCount),
         ];
     }
 
     /**
-     * The quick actions beside the list on every tab: a new image, a new toolkit and a new tool.
+     * The quick actions beside the list on every tab: those of the added tabs, a new toolkit and a new tool.
      *
      * @return list<WayData>
      */
@@ -113,7 +136,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final protected function ways(): array
     {
         return [
-            WayData::of(Icon::Layers, self::newImageAction(), __('toolkits.images.way_line')),
+            ...array_map(self::addedWayOf(...), $this->addedTabs->tabs()),
             WayData::of(EntryType::Toolkit->icon(), self::newToolkitAction(), __('toolkits.landing.way_line')),
             WayData::of(EntryType::Tool->icon(), self::newToolAction(), __('toolkits.tools.way_line')),
         ];
@@ -126,15 +149,6 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final protected function landingLine(): Option
     {
         return new Some($this->tabLine());
-    }
-
-    /**
-     * The action that opens the page of a new image.
-     */
-    final protected static function newImageAction(): PageActionData
-    {
-        return PageActionData::visit(__('toolkits.images.new_image'), route('toolkits.images.create'))
-            ->withIcon(Icon::Add);
     }
 
     /**
@@ -151,6 +165,22 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final protected static function newToolAction(): PageActionData
     {
         return ToolEditorData::action()->withIcon(Icon::Add);
+    }
+
+    /**
+     * The added tab, current while one of its pages is shown.
+     */
+    private function addedTabOf(ToolkitsTab $tab): PageLinkData
+    {
+        return $tab->tab($this->viewRoute());
+    }
+
+    /**
+     * The quick action of the added tab.
+     */
+    private static function addedWayOf(ToolkitsTab $tab): WayData
+    {
+        return $tab->way();
     }
 
     /**

@@ -229,7 +229,6 @@ return [
     'refused.platforms' => 'The install steps of this choice share no platform.',
     'refused.not_shipped' => 'Only the journal changes the entries it ships.',
     'refused.preview_changed' => 'The catalogue changed since you reviewed this. Review it again, then save.',
-    'refused.profile_unavailable' => 'This profile is not available. Choose another profile.',
     'refused.program_missing' => ':step cannot offer :program as :name. Pick a program it installs, or keep the name of one the agent already has.',
     'refused.program_name' => ':name cannot be a program name. Use small letters, digits, dots, dashes or plus signs.',
     'refused.program_taken' => ':owner already offers the program :name. Choose another name.',
@@ -242,9 +241,6 @@ return [
     'refused.exports' => 'Give every program of the tool a new name, and only those.',
     'refused.in_use' => '{1} :names still uses this entry. Remove it there first.|[2,*] :count kits and tools still use this entry, such as :names. Remove it there first.',
     'refused.key_taken' => 'The key :key is taken. Choose another key.',
-    'refused.no_build' => 'This profile has no toolkits, so there is nothing to build.',
-    'refused.no_choice' => 'This profile has no saved choice :number. Pick one from its history.',
-    'refused.no_draft' => 'There is no draft to discard. Reload to see the profile as it is.',
     'refused.not_relocatable' => 'This install step ships with the journal and cannot be copied. Copy the tool that uses it instead.',
     'refused.release_file_digest' => 'The release file :member does not match the one its install step was reviewed with. Install the release again.',
     'refused.build_pending' => 'The programs of this agent are being installed. The message is sent once they are ready.',
@@ -365,8 +361,9 @@ return [
     'mcp.tools.save.profile' => 'The number of the profile.',
     'mcp.tools.save.version' => 'The version of the image you read in toolkit_images_index; 0 for one that was never saved.',
     'mcp.tools.save.toolkits' => 'Every toolkit on the image after the save, each by its key, or as key@version to keep an older one.',
-    'mcp.tools.retry.description' => 'Builds the image of a profile again after its build failed or stopped.',
-    'mcp.tools.retry.profile' => 'The number of the profile.',
+    'mcp.tools.retry.build' => 'The id of the build, as the list of images gives it.',
+    'mcp.tools.retry.description' => 'Builds an image again after its build failed or stopped.',
+    'mcp.tools.retry.version' => 'The version of the build you saw; leave it out to retry the build as it is now.',
 
     // ----------[ Resource ]----------
 

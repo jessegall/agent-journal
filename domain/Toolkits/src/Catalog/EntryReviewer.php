@@ -15,7 +15,9 @@ use Domain\Toolkits\Dto\EntryReview;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
+use Domain\Toolkits\Support\ToolkitChoiceReader;
 
 /**
  * Reviews a change to the catalogue against the catalogue as it is now: what the entry reaches, its digest and the
@@ -26,6 +28,7 @@ final readonly class EntryReviewer
     public function __construct(
         private ToolkitResolver $resolver,
         private CatalogueEntrySource $catalogue,
+        private ToolkitChoiceReader $uses,
     ) {}
 
     /**
@@ -132,18 +135,18 @@ final readonly class EntryReviewer
     }
 
     /**
-     * How many kits, tools and profile choices still use the entry of the key.
+     * How many kits, tools and records of other domains still use the entry of the key.
      */
     private function blockerCountOf(string $key): int
     {
         $parentCount = $this->catalogue->countParentsOf($key);
-        $choiceCount = $this->catalogue->countChoicesUsing($key);
+        $useCount = $this->uses->countsOf([$key])[$key];
 
-        return $parentCount + $choiceCount;
+        return $parentCount + $useCount;
     }
 
     /**
-     * The first kits and tools, then the first profiles, that still use the entry of the key.
+     * The first kits and tools, then the first records of other domains, that still use the entry of the key.
      *
      * @param  string  $key
      * @return list<string>
@@ -152,7 +155,7 @@ final readonly class EntryReviewer
     {
         return [
             ...$this->catalogue->firstParentsOf($key),
-            ...$this->catalogue->firstChoicesUsing($key),
+            ...$this->uses->usersOf($key, CatalogueEntrySource::BLOCKER_PAGE),
         ];
     }
 
@@ -169,12 +172,13 @@ final readonly class EntryReviewer
     private function review(string $operation, FrozenEntryData $candidate): EntryReview
     {
         $closure = $this->resolver->closureOf($candidate, $this->catalogue->entries(...));
+        $heads = ToolkitEntry::query()->available()->withKeys($closure->keys())->pluck('version', 'key')->all();
 
         $fingerprint = ToolkitDigest::of([
             'operation' => $operation,
             'candidate' => $candidate->toArray(),
             'closure' => $closure->digest,
-            'heads' => $this->catalogue->headsOf($closure->keys()),
+            'heads' => $heads,
         ]);
 
         $isKeyTaken = $this->catalogue->isKeyTaken($candidate->reference->key);

@@ -20,8 +20,6 @@ use Override;
  */
 final readonly class ToolEditorResolver implements PageResolver
 {
-    public function __construct(private CatalogueEntrySource $catalogue) {}
-
     /**
      * The install steps that put programs on an image, and the tool names and commands that are taken.
      */
@@ -58,7 +56,7 @@ final readonly class ToolEditorResolver implements PageResolver
             'stepPrograms' => $stepPrograms,
             'takenNames' => $takenNames,
             'commandOwners' => $owners,
-            'baseCommands' => $this->catalogue->baseCommands(),
+            'baseCommands' => CatalogueEntrySource::commandsOfBase($steps->values()->all()),
             'check' => ToolEditorData::CHECK,
             'saveHref' => ToolEditorData::saveAddress(),
             'toolsHref' => route('toolkits.tools'),

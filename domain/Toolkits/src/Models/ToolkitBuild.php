@@ -66,7 +66,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forSelection(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> forSelections(list<string> $selectionDigests)
  * @method static \App\Engine\Domains\ModelQuery<static> forTarget(string $targetDigest)
- * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> inWork()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -769,17 +768,6 @@ final class ToolkitBuild extends RootModel
     protected function notEnded(Builder $query): void
     {
         $query->whereIn('status', [BuildStatus::Queued, BuildStatus::Building, BuildStatus::Checking]);
-    }
-
-    /**
-     * Limits the builds to those of the choices profiles have applied now.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inUse(Builder $query): void
-    {
-        $query->whereIn('selection_digest', ToolkitSelection::query()->active()->select('applied_digest'));
     }
 
     /**

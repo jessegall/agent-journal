@@ -13,7 +13,7 @@ use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ImageCommandData;
 use Domain\Toolkits\Dto\EntryTree;
-use Domain\Toolkits\Dto\ProfileImage;
+use Domain\Toolkits\Dto\ToolkitImage;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
@@ -28,10 +28,10 @@ final readonly class ImageBlockReader
     /**
      * A block for each toolkit, from the top down.
      *
-     * @param  ProfileImage  $image
+     * @param  ToolkitImage  $image
      * @return list<ImageBlockData>
      */
-    public function blocksOf(ProfileImage $image): array
+    public function blocksOf(ToolkitImage $image): array
     {
         $keys = array_map(static fn (FrozenEntryData $toolkit): string => $toolkit->reference->key, $image->stack);
         $entries = ToolkitEntry::query()->withKeys($keys)->get();
@@ -85,11 +85,11 @@ final readonly class ImageBlockReader
      * The toolkit's commands, each with whether the image left it out or it clashes.
      *
      * @param  FrozenEntryData  $toolkit
-     * @param  ProfileImage  $image
+     * @param  ToolkitImage  $image
      * @param  list<string>  $clashing
      * @return list<ImageCommandData>
      */
-    private static function commandsOf(FrozenEntryData $toolkit, ProfileImage $image, array $clashing): array
+    private static function commandsOf(FrozenEntryData $toolkit, ToolkitImage $image, array $clashing): array
     {
         $leftOut = $image->leftOutCommands();
         $names = $image->tree->commandsUnder($toolkit);
@@ -166,10 +166,10 @@ final readonly class ImageBlockReader
      * Where the toolkit's installing is while the image is built, or what went wrong with it; none once all is well.
      *
      * @param  FrozenEntryData  $toolkit
-     * @param  ProfileImage  $image
+     * @param  ToolkitImage  $image
      * @return Option<ReaderStateData>
      */
-    private static function markOf(FrozenEntryData $toolkit, ProfileImage $image): Option
+    private static function markOf(FrozenEntryData $toolkit, ToolkitImage $image): Option
     {
         $steps = $image->tree->stepKeysUnder($toolkit);
         $names = $image->tree->commandsUnder($toolkit);
@@ -217,7 +217,7 @@ final readonly class ImageBlockReader
     /**
      * Whether a worker installs the toolkit now.
      */
-    private static function isBusy(FrozenEntryData $toolkit, ProfileImage $image): bool
+    private static function isBusy(FrozenEntryData $toolkit, ToolkitImage $image): bool
     {
         return $image->status()->is(BuildStatus::Building) && self::isAtHand($toolkit, $image);
     }
@@ -225,7 +225,7 @@ final readonly class ImageBlockReader
     /**
      * Whether the step the build is at, or stopped at, is one of the toolkit's.
      */
-    private static function isAtHand(FrozenEntryData $toolkit, ProfileImage $image): bool
+    private static function isAtHand(FrozenEntryData $toolkit, ToolkitImage $image): bool
     {
         return $image->stepAtHand()
             ->flatMap($image->toolkitOfStep(...))

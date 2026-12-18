@@ -25,6 +25,7 @@ use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
 use Generator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Optional;
 
@@ -207,7 +208,23 @@ final readonly class ToolkitDrafter
      */
     public function referencesOf(array $named): array
     {
-        $entries = ToolkitEntry::query()->available()->withKeys($named)->get()->keyBy('key');
+        $entries = ToolkitEntry::query()->available()->withKeys($named)->get();
+
+        return $this->referencesAmong($named, $entries);
+    }
+
+    /**
+     * The toolkits and tools named, each by its key for the version of the given entry or as key@version.
+     *
+     * @param  list<string>  $named
+     * @param  Collection<int, ToolkitEntry>  $found
+     * @return list<EntryReferenceData>
+     *
+     * @throws ToolkitRefused
+     */
+    public function referencesAmong(array $named, Collection $found): array
+    {
+        $entries = $found->keyBy('key');
         $references = [];
 
         foreach (array_unique($named) as $name) {

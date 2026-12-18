@@ -13,9 +13,9 @@ use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
-use Domain\Toolkits\Images\ProfileImageReader;
 use Domain\Toolkits\Images\StepRecipeReader;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Domain\Toolkits\Support\WordJoiner;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
@@ -89,7 +89,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
     private static function withToolkit(self $reader, ToolkitEntry $toolkit, EntryTree $tree): self
     {
         $frozen = $toolkit->frozen();
-        $images = Container::getInstance()->make(ProfileImageReader::class)->linesHolding($toolkit->key);
+        $images = Container::getInstance()->make(ToolkitChoiceReader::class)->linesOf($toolkit->key);
         $tools = self::linesOf(self::entriesNamed($toolkit->linkedKeys(EntryType::Tool)));
         $included = self::linesOf(self::entriesNamed($toolkit->linkedKeys(EntryType::Toolkit)));
 

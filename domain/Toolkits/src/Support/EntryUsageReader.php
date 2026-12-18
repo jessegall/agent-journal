@@ -19,6 +19,8 @@ use Domain\Toolkits\Models\ToolkitEntry;
  */
 final readonly class EntryUsageReader
 {
+    public function __construct(private ToolkitChoiceReader $uses) {}
+
     /**
      * The toolkits as the items of the list, in their order.
      *
@@ -30,7 +32,7 @@ final readonly class EntryUsageReader
         $source = new CatalogueEntrySource();
         $tree = $source->treeOf($entries);
         $keys = array_map(static fn (ToolkitEntry $entry): string => $entry->key, $entries);
-        $counts = $source->profileCounts($keys);
+        $counts = $this->uses->countsOf($keys);
         $items = [];
 
         foreach ($entries as $entry) {

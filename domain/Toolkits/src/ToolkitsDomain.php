@@ -21,48 +21,38 @@ use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Profiles\Events\ProfileEvent;
-use Domain\Profiles\ProfilesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
-use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
-use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
 use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RepairToolkitBuild\RepairToolkitBuildCommand;
+use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
-use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
-use Domain\Toolkits\Http\Pages\ImageShowPage;
-use Domain\Toolkits\Http\Pages\NewImagePage;
-use Domain\Toolkits\Http\Pages\ToolkitCataloguePage;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Http\Pages\ToolShowPage;
 use Domain\Toolkits\Http\Pages\ToolsPage;
-use Domain\Toolkits\Images\ProfileImageSource;
 use Domain\Toolkits\Images\RunningToolkitWork;
+use Domain\Toolkits\Images\ToolkitImageSource;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
-use Domain\Toolkits\Listeners\ReconcileProfileSelection;
 use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
 use Domain\Toolkits\Mcp\Tools\CopyToolkitTool;
 use Domain\Toolkits\Mcp\Tools\CreateToolkitTool;
-use Domain\Toolkits\Mcp\Tools\IndexToolkitImagesTool;
 use Domain\Toolkits\Mcp\Tools\IndexToolkitsTool;
 use Domain\Toolkits\Mcp\Tools\RetryToolkitBuildTool;
-use Domain\Toolkits\Mcp\Tools\SaveToolkitSelectionTool;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitTool;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
 
 /**
- * Toolkits: the command-line programs each profile chooses for its agents, from a catalogue of kits and tools.
+ * Toolkits: the command-line programs agents run, from a catalogue of kits and tools, and the images built with them.
  */
 final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSourceProvider, Domain, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
 {
@@ -83,7 +73,6 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     {
         return new DependencyDeclaration(
             required: [
-                ProfilesDomain::class,
                 ActorsDomain::class,
             ],
         );
@@ -105,14 +94,12 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
             CopyToolkitEntryCommand::class,
             ArchiveToolkitEntryCommand::class,
             ImportToolkitCatalogueCommand::class,
-            SaveToolkitSelectionCommand::class,
-            ArrangeToolkitSelectionCommand::class,
-            ReconcileToolkitSelectionCommand::class,
             ImportToolkitArchiveCommand::class,
             RecordArchiveFindingsCommand::class,
             RepairToolkitBuildCommand::class,
             ResumeToolkitBuildCommand::class,
             RetryToolkitBuildCommand::class,
+            RequestToolkitBuildCommand::class,
             RecordToolkitAttemptCommand::class,
         ];
     }
@@ -130,7 +117,7 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     public function agentImageSources(): array
     {
         return [
-            ProfileImageSource::class,
+            ToolkitImageSource::class,
         ];
     }
 
@@ -157,12 +144,10 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     {
         return [
             IndexToolkitsTool::class,
-            IndexToolkitImagesTool::class,
             CreateToolkitTool::class,
             UpdateToolkitTool::class,
             CopyToolkitTool::class,
             ArchiveToolkitTool::class,
-            SaveToolkitSelectionTool::class,
             RetryToolkitBuildTool::class,
         ];
     }
@@ -170,11 +155,7 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     #[Override]
     public function listeners(): array
     {
-        return [
-            ProfileEvent::class => [
-                ReconcileProfileSelection::class,
-            ],
-        ];
+        return [];
     }
 
     #[Override]
@@ -194,9 +175,6 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     {
         return [
             ToolkitsIndexPage::class,
-            NewImagePage::class,
-            ImageShowPage::class,
-            ToolkitCataloguePage::class,
             ToolsPage::class,
             ToolShowPage::class,
             ToolkitEntryShowPage::class,

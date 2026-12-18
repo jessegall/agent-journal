@@ -28,7 +28,6 @@ use Domain\Toolkits\Events\ToolkitEntryCreated;
 use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Events\ToolkitEntryRevisionReleased;
 use Domain\Toolkits\Events\ToolkitEntryUpdated;
-use Domain\Toolkits\Events\ToolkitSelectionEvent;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitEntryRelationApi;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
@@ -82,7 +81,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('toolkit_entries')]
-#[ReloadSignal(ToolkitEntryEvent::class, ToolkitSelectionEvent::class)]
+#[ReloadSignal(ToolkitEntryEvent::class)]
 final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord
 {
     use MatchesWords;

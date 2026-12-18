@@ -11,7 +11,7 @@ use Domain\Toolkits\Data\ImageChoiceData;
 use Domain\Toolkits\Data\ToolkitPositionData;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Http\Requests\ToolkitEntryRequest;
-use Domain\Toolkits\Images\ProfileImageReader;
+use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -22,7 +22,7 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class ToolkitPositionResolver implements PageResolver
 {
-    public function __construct(private ToolkitEntryRequest $request, private ProfileImageReader $images) {}
+    public function __construct(private ToolkitEntryRequest $request, private ToolkitChoiceReader $choices) {}
 
     /**
      * Every image with whether it has the toolkit, and the block to put on one.
@@ -39,8 +39,8 @@ final readonly class ToolkitPositionResolver implements PageResolver
             return ToolkitPositionData::from(['block' => Optional::create(), 'images' => $images]);
         }
 
-        foreach ($this->images->all() as $named) {
-            $images[] = ImageChoiceData::of($named, $entry->key);
+        foreach ($this->choices->holders() as $holder) {
+            $images[] = ImageChoiceData::of($holder, $entry->key);
         }
 
         return ToolkitPositionData::from(['block' => ImageBlockData::ofEntry($entry, $tree), 'images' => $images]);

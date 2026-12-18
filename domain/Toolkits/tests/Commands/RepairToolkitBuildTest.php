@@ -6,20 +6,18 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\RepairToolkitBuild\RepairToolkitBuildCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
+use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(RepairToolkitBuildCommand::class)]
 final class RepairToolkitBuildTest extends EngineTestCase
 {
-    use SavesToolkitChoices;
-    use SeedsProfiles;
+    use RequestsToolkitBuilds;
     use UsesTestCatalogs;
 
     private ToolkitBuild $build;
@@ -33,11 +31,9 @@ final class RepairToolkitBuildTest extends EngineTestCase
         $this->importCatalogue('two-steps');
         $this->observeTarget('claude');
 
-        $profile = $this->profile();
+        $this->requestBuild(['demo-kit@1']);
 
-        $this->saveKits($profile, 0, ['demo-kit@1']);
-
-        $this->build = $this->buildsOf($profile)->sole();
+        $this->build = $this->buildsOf(['demo-kit@1'])->sole();
     }
 
     public function test_a_ready_build_whose_image_is_gone_is_queued_once(): void

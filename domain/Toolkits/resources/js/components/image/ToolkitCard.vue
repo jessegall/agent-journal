@@ -3,8 +3,8 @@ import { computed } from "vue";
 import CommandChips from "@components/display/CommandChips.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import { toolkitDrag } from "../../composables/toolkitDrag";
-import { useImageStack } from "../../composables/useImageStack";
+import { toolkitDrag } from "../../exports/toolkitDrag";
+import { useImageStack } from "../../exports/useImageStack";
 import { translate } from "@shared/translate";
 import type { ToolkitEntryListItemData } from "@/generated/types/toolkits";
 

@@ -17,6 +17,7 @@ use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Http\Requests\ToolkitEditorRequest;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Override;
 
 /**
@@ -26,7 +27,11 @@ use Override;
  */
 final readonly class ToolkitEditorResolver implements PageResolver
 {
-    public function __construct(private ToolkitEditorRequest $request, private CatalogueEntrySource $catalogue) {}
+    public function __construct(
+        private ToolkitEditorRequest $request,
+        private CatalogueEntrySource $catalogue,
+        private ToolkitChoiceReader $uses,
+    ) {}
 
     /**
      * The name and the contents of the toolkit it is about, and everything that can go in one.
@@ -86,7 +91,7 @@ final readonly class ToolkitEditorResolver implements PageResolver
      */
     private function changeNoteOf(ToolkitEntry $toolkit): Option
     {
-        if ($this->catalogue->profileCounts([$toolkit->key]) === []) {
+        if (! $this->uses->isInUse($toolkit->key)) {
             return new None();
         }
 

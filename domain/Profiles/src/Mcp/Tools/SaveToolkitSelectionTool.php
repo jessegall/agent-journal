@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Mcp\Tools;
+
+use App\Engine\Bus\Command;
+use App\Mcp\CommandTool;
+use Domain\Profiles\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
+use Domain\Profiles\Data\SaveToolkitSelectionData;
+use Domain\Profiles\Models\Profile;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Server\Attributes\Description;
+use Override;
+
+#[Description('toolkits.mcp.tools.save.description')]
+final class SaveToolkitSelectionTool extends CommandTool
+{
+    protected string $name = 'toolkits_save';
+
+    protected string $command = SaveToolkitSelectionCommand::class;
+
+    /**
+     * The arguments of the tool.
+     */
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'profile' => $schema->string()->description(__('toolkits.mcp.tools.save.profile'))->required(),
+            'version' => $schema->integer()->description(__('toolkits.mcp.tools.save.version'))->required(),
+            'toolkits' => $schema->array()->items($schema->string())->description(__('toolkits.mcp.tools.save.toolkits'))->required(),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function commandFor(Request $request): Command
+    {
+        $profileId = $this->recordIdIn($request, 'profile', Profile::class);
+
+        return new SaveToolkitSelectionCommand($profileId, SaveToolkitSelectionData::from($request));
+    }
+}

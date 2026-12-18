@@ -6,19 +6,21 @@ namespace Domain\Toolkits\Images;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\ProgramImageStore;
+use Domain\Toolkits\Catalog\ToolkitManifestReader;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Jobs\RepairBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Domain\Toolkits\Models\ToolkitSelection;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Reads the image a new session of a profile starts on: only one whose programs were proven, built on the agent image
+ * Reads the image a new session with chosen toolkits starts on: only one whose programs were proven, built on the agent image
  * the driver has now.
  */
 final readonly class VerifiedProgramReader
@@ -27,38 +29,42 @@ final readonly class VerifiedProgramReader
         private BuildTargetResolver $targets,
         private ProgramImageStore $images,
         private Dispatcher $jobs,
+        private ToolkitManifestReader $manifests,
     ) {}
 
     /**
-     * The checked image of the profile on the provider; none for a profile without toolkits.
+     * The checked image of the chosen toolkits on the provider; none for toolkits without programs.
      *
-     * @param  string  $profileId
+     * @param  list<string>  $pins
      * @param  AccountProvider  $provider
      * @return Option<ProgramImageData>
      *
      * @throws ToolkitBuildPending
      * @throws ToolkitRefused
      */
-    public function imageOf(string $profileId, AccountProvider $provider): Option
+    public function imageOf(array $pins, AccountProvider $provider): Option
     {
-        return ToolkitSelection::query()
-            ->forProfile($profileId)
-            ->active()
-            ->withPrograms()
-            ->option()
-            ->map($this->imageFor(?, $provider));
+        $manifest = $this->manifests->manifestOf($pins);
+
+        if ($manifest->keys() === []) {
+            return new None();
+        }
+
+        return new Some($this->imageFor($pins, $manifest->digest, $provider));
     }
 
     /**
-     * The image of the selection's applied choice. A choice without a build for the driver's image of now needs one
-     * first, and one whose image Docker lost has it built again.
+     * The image of the toolkits with the digest. Toolkits without a build for the driver's image of now need one first,
+     * and a build whose image Docker lost is made again.
+     *
+     * @param  list<string>  $pins
      */
-    private function imageFor(ToolkitSelection $selection, AccountProvider $provider): ProgramImageData
+    private function imageFor(array $pins, string $selectionDigest, AccountProvider $provider): ProgramImageData
     {
-        $build = $this->targets->currentTarget($provider)->flatMap(self::buildFor($selection, ?));
+        $build = $this->targets->currentTarget($provider)->flatMap(self::buildOn($selectionDigest, ?));
 
         if ($build->isEmpty()) {
-            $this->jobs->dispatch(new ObserveToolkitTarget($selection->profile_id, $provider->key()));
+            $this->jobs->dispatch(new ObserveToolkitTarget($pins, $provider->key()));
 
             throw ToolkitBuildPending::forStart();
         }
@@ -81,24 +87,12 @@ final readonly class VerifiedProgramReader
     }
 
     /**
-     * The build of the selection's applied choice on the target; none before it is made.
-     *
-     * @return Option<ToolkitBuild>
-     */
-    private static function buildFor(ToolkitSelection $selection, BuildTargetData $target): Option
-    {
-        $targetDigest = $target->digest();
-
-        return $selection->applied_digest->flatMap(self::buildOn(?, $targetDigest));
-    }
-
-    /**
      * The build of the toolkits with the digest for the target.
      *
      * @return Option<ToolkitBuild>
      */
-    private static function buildOn(string $selectionDigest, string $targetDigest): Option
+    private static function buildOn(string $selectionDigest, BuildTargetData $target): Option
     {
-        return ToolkitBuild::query()->forSelection($selectionDigest)->forTarget($targetDigest)->option();
+        return ToolkitBuild::query()->forSelection($selectionDigest)->forTarget($target->digest())->option();
     }
 }

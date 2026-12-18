@@ -97,7 +97,7 @@ final class UpdateDomainSwitchTest extends EngineTestCase
     /**
      * Switches the domain the key names on or off.
      */
-    public function test_a_domain_that_runs_work_or_whose_dependant_does_is_not_switched_off_until_it_is_done(): void
+    public function test_a_domain_that_runs_work_is_not_switched_off_until_it_is_done(): void
     {
         $this->app->instance(RunningToolkitWork::class, new class implements RunningWorkSource
         {
@@ -111,7 +111,6 @@ final class UpdateDomainSwitchTest extends EngineTestCase
         });
 
         $this->assertThrows(fn () => $this->switch('toolkits', false), DomainSwitchRefused::class);
-        $this->assertThrows(fn () => $this->switch('profiles', false), DomainSwitchRefused::class);
         $this->assertSame([], $this->switchedOff());
 
         $this->app->forgetInstance(RunningToolkitWork::class);

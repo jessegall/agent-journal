@@ -8,19 +8,17 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Mcp\Tools\RetryToolkitBuildTool;
-use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
+use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 
 #[ToolTest(RetryToolkitBuildTool::class)]
 final class RetryToolkitBuildToolTest extends EngineTestCase
 {
-    use SavesToolkitChoices;
-    use SeedsProfiles;
+    use RequestsToolkitBuilds;
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
@@ -37,24 +35,28 @@ final class RetryToolkitBuildToolTest extends EngineTestCase
     public function test_an_agent_builds_a_failed_image_again(): void
     {
         $docker = $this->app->make(DockerService::class);
-        $profile = $this->profile();
 
         $docker->exitCode = 1;
 
-        $this->saveKits($profile, 0, ['demo-kit@1']);
+        $this->requestBuild(['demo-kit@1']);
 
-        $this->assertTrue($this->buildsOf($profile)->sole()->status->is(BuildStatus::Failed));
+        $this->assertTrue($this->buildsOf(['demo-kit@1'])->sole()->status->is(BuildStatus::Failed));
 
         $docker->exitCode = 0;
 
-        JournalServer::tool(RetryToolkitBuildTool::class, ['profile' => $profile->number])->assertHasNoErrors();
+        $build = $this->buildsOf(['demo-kit@1'])->sole();
 
-        $this->assertTrue($this->buildsOf($profile)->sole()->status->is(BuildStatus::Ready));
+        JournalServer::tool(RetryToolkitBuildTool::class, ['build' => $build->id])->assertHasNoErrors();
+
+        $this->assertTrue($this->buildsOf(['demo-kit@1'])->sole()->status->is(BuildStatus::Ready));
     }
 
-    public function test_a_profile_with_only_the_base_has_nothing_to_build(): void
+    public function test_a_build_that_is_ready_is_refused(): void
     {
-        JournalServer::tool(RetryToolkitBuildTool::class, ['profile' => $this->profile()->number])
-            ->assertHasErrors([ToolkitRefused::noBuild()->getMessage()]);
+        $this->requestBuild(['demo-kit@1']);
+
+        $build = $this->buildsOf(['demo-kit@1'])->sole();
+
+        JournalServer::tool(RetryToolkitBuildTool::class, ['build' => $build->id])->assertHasErrors([ToolkitRefused::buildReady()->getMessage()]);
     }
 }

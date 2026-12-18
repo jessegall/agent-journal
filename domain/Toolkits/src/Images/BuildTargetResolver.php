@@ -12,11 +12,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\SourceImage;
 use App\Engine\Sessions\ProgramImageStore;
-use Domain\Profiles\ProfilesApi;
 use Domain\Toolkits\Catalog\InstalledCatalogueReader;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Dto\TargetObservation;
-use Domain\Toolkits\Models\ToolkitSelection;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
@@ -35,7 +33,6 @@ final readonly class BuildTargetResolver
         private DockerService $docker,
         private AccountProviderRegistry $providers,
         private InstalledCatalogueReader $catalogue,
-        private ProfilesApi $profiles,
         private Repository $cache,
     ) {}
 
@@ -79,20 +76,6 @@ final readonly class BuildTargetResolver
 
         return $this->keptTarget($provider->key())
             ->filter(static fn (BuildTargetData $target): bool => $digest->select($target->providerImage)->isDefined());
-    }
-
-    /**
-     * Whether a profile event needs the profile's selection reconciled: it has one in use, and the profile is gone or
-     * now runs on another driver than the one it was built for.
-     */
-    public function needsReconcile(string $profileId): bool
-    {
-        $selection = ToolkitSelection::query()->forProfile($profileId)->active()->option();
-        $driver = $this->profiles->find($profileId)->map(static fn ($profile): string => $profile->program->key());
-        $lastProvider = $selection->flatMap(static fn (ToolkitSelection $found): Option => $found->last_provider);
-        $isOnBuiltDriver = $driver->isDefined() && $driver->isSameAs($lastProvider);
-
-        return $selection->isDefined() && ! $isOnBuiltDriver;
     }
 
     /**

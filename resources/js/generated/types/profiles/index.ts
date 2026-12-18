@@ -1,4 +1,5 @@
-import { ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, UsageData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ReaderStateData, PageActionSetData, Icon, PageActionData, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageLinkData, ToolType, CreationFormData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ImageRepairData, ImageBlockData, AddableToolkitsData, ToolkitEditorData, ToolkitEditorReviewData, ToolEditorData, ToolkitArchiveFormData, ToolkitImage, ToolkitManifestData } from '../toolkits';
 import { AddAccountDialogData } from '../agents';
 import { ActorResource } from '../actors';
 export type AgentProfileResource = {
@@ -8,6 +9,9 @@ readonly actorId: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: ProfileResource | null,
+};
+export type ArrangeToolkitSelectionData = {
+readonly arrangement: string[],
 };
 export type CreateHiddenProfile = {
 readonly key: string,
@@ -23,6 +27,148 @@ readonly isMainAgent: boolean,
 readonly access?: ProfileAccessData,
 readonly requirements?: ProfileRequirementData[],
 readonly excludedInstructions?: string[],
+};
+export type ImageData = {
+readonly profileId: string,
+readonly name: string,
+readonly state: ReaderStateData,
+readonly runningLine: string,
+readonly steps?: ImageStepsData,
+readonly repair?: ImageRepairData,
+readonly blocks: ImageBlockData[],
+readonly baseLine: string,
+readonly baseCommands: string[],
+readonly saves: ImageSaveData[],
+readonly version: number,
+readonly saveHref: string,
+readonly arrangeHref: string,
+readonly actions: PageActionSetData,
+readonly statusLine: string | null,
+};
+export type ImageDraftData = {
+readonly chosen: string[],
+readonly blocks: ImageBlockData[],
+readonly added: string[],
+readonly removed: string[],
+readonly problem: string | null,
+readonly preview: string | null,
+};
+export type ImageListItemData = {
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+readonly contextMenu: string | null,
+readonly actions: PageActionData[],
+readonly usageBar?: UsageData,
+readonly href: string | null,
+};
+export type ImageSaveData = {
+readonly number: number,
+readonly title: string,
+readonly savedAt: string,
+readonly savedBy: string,
+readonly isInUse: boolean,
+readonly blocks: ImageBlockData[],
+};
+export type ImageShowPage = {
+image?: ImageData,
+draft?: ImageDraftData,
+addable?: AddableToolkitsData,
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
+toolEditor?: ToolEditorData,
+archive?: ToolkitArchiveFormData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
+};
+export type ImageStepsData = {
+readonly count: number,
+readonly done: number,
+readonly line: string,
+};
+export type ImagesPage = {
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
+toolEditor?: ToolEditorData,
+archive?: ToolkitArchiveFormData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
+};
+export type ImagesPageLayout = {
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
+toolEditor?: ToolEditorData,
+archive?: ToolkitArchiveFormData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
+};
+export type NamedImage = {
+readonly profileId: string,
+readonly profileNumber: number,
+readonly name: string,
+readonly href: string,
+readonly version: number,
+readonly image: ToolkitImage,
+};
+export type NewImageData = {
+readonly title: string,
+readonly profileLabel: string,
+readonly profilePlaceholder: string,
+readonly profileHint: string,
+readonly listHref: string,
+readonly profiles: PageLinkData[],
+readonly newProfile: PageLinkData,
+readonly baseLine: string,
+readonly baseCommands: string[],
+};
+export type NewImagePage = {
+newImage?: NewImageData,
+addable?: AddableToolkitsData,
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
+toolEditor?: ToolEditorData,
+archive?: ToolkitArchiveFormData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ProfileAccessData = {
 readonly tools: ToolType[],
@@ -185,6 +331,58 @@ pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
+};
+export type SaveToolkitSelectionData = {
+readonly version: number,
+readonly mode: SelectionMode,
+readonly chosen: string[],
+readonly preview?: string,
+readonly restoreVersion: number,
+};
+export type SelectionMode = 'save' | 'draft' | 'discard' | 'restore';
+export type SelectionReview = {
+readonly profileId: string,
+readonly profileName: string,
+readonly mode: SelectionMode,
+readonly expectedVersion: number,
+readonly manifest: ToolkitManifestData,
+readonly arrangement: string[],
+readonly restoreVersion: number,
+readonly fingerprint: string,
+readonly givenFingerprint: string,
+};
+export type ToolkitChoiceResource = {
+readonly id: string,
+readonly toolkitSelectionId: string,
+readonly actorId: string,
+readonly number: number,
+readonly profileName: string,
+readonly manifest: ToolkitManifestData,
+readonly digest: string,
+readonly restoredFrom: number | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: ToolkitSelectionResource | null,
+};
+export type ToolkitSelectionResource = {
+readonly id: string,
+readonly profileId: string,
+readonly draftActorId: string | null,
+readonly version: number,
+readonly appliedVersion: number,
+readonly appliedKeys: string[],
+readonly draft: ToolkitManifestData | null,
+readonly draftAt: string | null,
+readonly lastProvider: string | null,
+readonly retiredAt: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly arrangement: string[],
+readonly appliedDigest: string | null,
+readonly choices: ToolkitChoiceResource[],
+readonly draftActor: ActorResource | null,
+readonly latestChoice: ToolkitChoiceResource | null,
+readonly profile: ProfileResource | null,
 };
 export type UpdateProfileData = {
 readonly name?: string,

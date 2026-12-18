@@ -7,18 +7,16 @@ namespace Domain\Toolkits\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
+use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 
 #[ToolTest(ArchiveToolkitTool::class)]
 final class ArchiveToolkitToolTest extends EngineTestCase
 {
-    use SavesToolkitChoices;
-    use SeedsProfiles;
+    use RequestsToolkitBuilds;
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 

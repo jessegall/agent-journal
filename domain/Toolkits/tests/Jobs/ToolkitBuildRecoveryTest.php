@@ -8,21 +8,19 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\RunningWorkReader;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
+use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Facades\Queue;
 
 #[Tests(ToolkitBuildRecovery::class)]
 final class ToolkitBuildRecoveryTest extends EngineTestCase
 {
-    use SavesToolkitChoices;
-    use SeedsProfiles;
+    use RequestsToolkitBuilds;
     use WorksToolkitAttempts;
 
     private ToolkitBuild $build;
@@ -39,13 +37,11 @@ final class ToolkitBuildRecoveryTest extends EngineTestCase
         $this->holdBuilds();
         $this->dispatch(new ImportToolkitCatalogueCommand());
 
-        $profile = $this->profile();
-
         $this->observeTarget('claude');
 
-        $this->saveKits($profile, 0, ['search@1']);
+        $this->requestBuild(['search@1']);
 
-        $this->build = $this->buildsOf($profile)->sole();
+        $this->build = $this->buildsOf(['search@1'])->sole();
     }
 
     public function test_a_build_whose_job_got_lost_gets_a_new_one_and_a_fresh_one_does_not(): void

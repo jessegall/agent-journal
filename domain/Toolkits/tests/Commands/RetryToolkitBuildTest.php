@@ -6,21 +6,19 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
+use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 
 #[CommandTest(RetryToolkitBuildCommand::class)]
 final class RetryToolkitBuildTest extends EngineTestCase
 {
-    use SavesToolkitChoices;
-    use SeedsProfiles;
+    use RequestsToolkitBuilds;
     use WorksToolkitAttempts;
 
     private ToolkitBuild $build;
@@ -34,13 +32,11 @@ final class RetryToolkitBuildTest extends EngineTestCase
         $this->holdBuilds();
         $this->dispatch(new ImportToolkitCatalogueCommand());
 
-        $profile = $this->profile();
-
         $this->observeTarget('claude');
 
-        $this->saveKits($profile, 0, ['search@1']);
+        $this->requestBuild(['search@1']);
 
-        $this->build = $this->buildsOf($profile)->sole();
+        $this->build = $this->buildsOf(['search@1'])->sole();
     }
 
     public function test_two_retries_at_once_leave_one_queued_attempt(): void

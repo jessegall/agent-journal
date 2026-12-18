@@ -1,6 +1,4 @@
-import { PageActionData, ReaderStateData, PageActionSetData, Icon, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageLinkData, StagedFile, RecordReaderData, CreationFormData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
-import { ActorResource } from '../actors';
-import { ProfileResource } from '../profiles';
+import { PageActionData, ReaderStateData, StagedFile, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, CreationFormData, Icon, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 export type AddableToolkitsData = {
 readonly title: string,
 readonly newToolkit: PageActionData,
@@ -35,9 +33,6 @@ readonly url: string,
 readonly sha256: string,
 readonly platform: string,
 readonly programs: ArchiveFileData[],
-};
-export type ArrangeToolkitSelectionData = {
-readonly arrangement: string[],
 };
 export type AttemptObservation = {
 readonly operation: AttemptOperation,
@@ -184,7 +179,7 @@ readonly href: string | null,
 readonly note: string | null,
 };
 export type ImageChoiceData = {
-readonly profileId: string,
+readonly recordId: string,
 readonly name: string,
 readonly href: string,
 readonly hasToolkit: boolean,
@@ -194,97 +189,10 @@ readonly name: string,
 readonly isLeftOut: boolean,
 readonly isClashing: boolean,
 };
-export type ImageData = {
-readonly profileId: string,
-readonly name: string,
-readonly state: ReaderStateData,
-readonly runningLine: string,
-readonly steps?: ImageStepsData,
-readonly repair?: ImageRepairData,
-readonly blocks: ImageBlockData[],
-readonly baseLine: string,
-readonly baseCommands: string[],
-readonly saves: ImageSaveData[],
-readonly version: number,
-readonly saveHref: string,
-readonly arrangeHref: string,
-readonly actions: PageActionSetData,
-readonly statusLine: string | null,
-};
-export type ImageDraftData = {
-readonly chosen: string[],
-readonly blocks: ImageBlockData[],
-readonly added: string[],
-readonly removed: string[],
-readonly problem: string | null,
-readonly preview: string | null,
-};
-export type ImageListItemData = {
-readonly key: string,
-readonly label: string,
-readonly line: string | null,
-readonly icon: Icon,
-readonly mark: string | null,
-readonly markLabel: string | null,
-readonly contextMenu: string | null,
-readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
-readonly href: string | null,
-};
 export type ImageRepairData = {
 readonly retry: PageActionData,
 readonly previousSave?: number,
 readonly output: string,
-};
-export type ImageSaveData = {
-readonly number: number,
-readonly title: string,
-readonly savedAt: string,
-readonly savedBy: string,
-readonly isInUse: boolean,
-readonly blocks: ImageBlockData[],
-};
-export type ImageShowPage = {
-image?: ImageData,
-draft?: ImageDraftData,
-addable?: AddableToolkitsData,
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-openedDialog: string | null,
-selectedKey: string | null,
-hasTopBar: boolean,
-};
-export type ImageStepsData = {
-readonly count: number,
-readonly done: number,
-readonly line: string,
-};
-export type ImagesPageLayout = {
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-openedDialog: string | null,
-selectedKey: string | null,
-hasTopBar: boolean,
 };
 export type InstallStepChoiceData = {
 readonly key: string,
@@ -299,60 +207,12 @@ readonly source: StepSource,
 readonly recipeDigest: string,
 readonly inputs: Record<string, any>,
 };
-export type NamedImage = {
-readonly profileId: string,
-readonly profileNumber: number,
-readonly name: string,
-readonly href: string,
-readonly version: number,
-readonly image: ProfileImage,
-};
-export type NewImageData = {
-readonly title: string,
-readonly profileLabel: string,
-readonly profilePlaceholder: string,
-readonly profileHint: string,
-readonly listHref: string,
-readonly profiles: PageLinkData[],
-readonly newProfile: PageLinkData,
-readonly baseLine: string,
-readonly baseCommands: string[],
-};
-export type NewImagePage = {
-newImage?: NewImageData,
-addable?: AddableToolkitsData,
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-openedDialog: string | null,
-selectedKey: string | null,
-hasTopBar: boolean,
-};
 export type NewToolData = {
 readonly step: string,
 readonly commands: Record<string, string>,
 readonly arguments: string[],
 };
 export type ProbeStatus = 'passed' | 'failed' | 'interrupted' | 'not_run';
-export type ProfileImage = {
-readonly stack: FrozenEntryData[],
-readonly tree: EntryTree,
-readonly build: undefined | null,
-};
-export type ProfileTarget = {
-readonly provider: string | null,
-readonly target: BuildTargetData | null,
-readonly isBuilt: boolean,
-};
 export type ProgramProbeData = {
 readonly key: string,
 readonly isEssential: boolean,
@@ -388,25 +248,6 @@ readonly memberSha256: string | null,
 export type RetryToolkitBuildData = {
 readonly version?: number,
 };
-export type SaveToolkitSelectionData = {
-readonly version: number,
-readonly mode: SelectionMode,
-readonly chosen: string[],
-readonly preview?: string,
-readonly restoreVersion: number,
-};
-export type SelectionMode = 'save' | 'draft' | 'discard' | 'restore';
-export type SelectionReview = {
-readonly profileId: string,
-readonly profileName: string,
-readonly mode: SelectionMode,
-readonly expectedVersion: number,
-readonly manifest: ToolkitManifestData,
-readonly arrangement: string[],
-readonly restoreVersion: number,
-readonly fingerprint: string,
-readonly givenFingerprint: string,
-};
 export type ShippedEntryData = {
 readonly key: string,
 readonly name: string,
@@ -422,10 +263,6 @@ export type TarHeader = {
 readonly path: string,
 readonly bytes: number,
 readonly type: string | null,
-};
-export type TargetChange = {
-readonly request: BuildRequest | null,
-readonly observation: undefined | null,
 };
 export type TargetObservation = {
 readonly generation: string,
@@ -525,23 +362,6 @@ readonly manifest: ToolkitManifestData,
 readonly attempts: ToolkitAttemptResource[],
 readonly probes: ToolkitProbeResource[],
 };
-export type ToolkitCataloguePage = {
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-openedDialog: string | null,
-selectedKey: string | null,
-hasTopBar: boolean,
-};
 export type ToolkitCataloguePageLayout = {
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
@@ -558,19 +378,6 @@ pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
-};
-export type ToolkitChoiceResource = {
-readonly id: string,
-readonly toolkitSelectionId: string,
-readonly actorId: string,
-readonly number: number,
-readonly profileName: string,
-readonly manifest: ToolkitManifestData,
-readonly digest: string,
-readonly restoredFrom: number | null,
-readonly createdAt: string,
-readonly updatedAt: string,
-readonly root: ToolkitSelectionResource | null,
 };
 export type ToolkitClash = {
 readonly command: string,
@@ -671,6 +478,11 @@ openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
+export type ToolkitImage = {
+readonly stack: FrozenEntryData[],
+readonly tree: EntryTree,
+readonly build: undefined | null,
+};
 export type ToolkitListFilter = 'toolkits' | 'tools' | 'local';
 export type ToolkitManifestData = {
 readonly chosen: EntryReferenceData[],
@@ -721,27 +533,6 @@ readonly reachableKeys: string[],
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: ToolkitEntryResource | null,
-};
-export type ToolkitSelectionResource = {
-readonly id: string,
-readonly profileId: string,
-readonly draftActorId: string | null,
-readonly version: number,
-readonly appliedVersion: number,
-readonly appliedKeys: string[],
-readonly draft: ToolkitManifestData | null,
-readonly draftAt: string | null,
-readonly lastProvider: string | null,
-readonly retiredAt: string | null,
-readonly createdAt: string,
-readonly updatedAt: string,
-readonly arrangement: string[],
-readonly appliedDigest: string | null,
-readonly appliedBuilds: ToolkitBuildResource[],
-readonly choices: ToolkitChoiceResource[],
-readonly draftActor: ActorResource | null,
-readonly latestChoice: ToolkitChoiceResource | null,
-readonly profile: ProfileResource | null,
 };
 export type ToolkitVersionData = {
 readonly version: number,

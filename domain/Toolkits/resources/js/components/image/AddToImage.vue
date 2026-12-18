@@ -6,7 +6,7 @@ import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import { translate } from "@shared/translate";
-import { useImageStack, useLastImage } from "../../composables/useImageStack";
+import { useImageStack, useLastImage } from "../../exports/useImageStack";
 import type { ImageBlockData, ImageChoiceData } from "@/generated/types/toolkits";
 
 /**
@@ -28,17 +28,17 @@ const { lastId, holds } = useLastImage();
 
 // ----------[ Computed ]----------
 
-const lastImage = computed(() => props.images.find((image) => image.profileId === lastId.value));
+const lastImage = computed(() => props.images.find((image) => image.recordId === lastId.value));
 const canAddToLast = computed(() => lastImage.value !== undefined && !hasToolkit(lastImage.value));
 
 // ----------[ Methods ]----------
 
 function hasToolkit(image: ImageChoiceData): boolean {
-    return holds(image.profileId, props.block.key) ?? image.hasToolkit;
+    return holds(image.recordId, props.block.key) ?? image.hasToolkit;
 }
 
 function add(image: ImageChoiceData): void {
-    stack.addOnOpen(image.profileId, props.block);
+    stack.addOnOpen(image.recordId, props.block);
     router.visit(image.href);
 }
 </script>
@@ -62,8 +62,8 @@ function add(image: ImageChoiceData): void {
                 {{ translate("toolkits.frontend.placement.add") }}
                 <Icon name="caret" :size="12" />
             </template>
-            <template v-for="image in images" :key="image.profileId">
-                <MenuItem :disabled="hasToolkit(image)" :data-add-to="image.profileId" @click="add(image)">
+            <template v-for="image in images" :key="image.recordId">
+                <MenuItem :disabled="hasToolkit(image)" :data-add-to="image.recordId" @click="add(image)">
                     {{ image.name }}
                     <template v-if="hasToolkit(image)" #trailing>
                         {{ translate("toolkits.frontend.placement.has") }}

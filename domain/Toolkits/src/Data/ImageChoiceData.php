@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Toolkits\Dto\NamedImage;
+use Domain\Toolkits\Contracts\ToolkitHolder;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,7 +17,7 @@ final class ImageChoiceData extends JournalData
 {
     public function __construct(
         #[Ulid]
-        public readonly string $profileId,
+        public readonly string $recordId,
         public readonly string $name,
         public readonly string $href,
         public readonly bool $hasToolkit,
@@ -26,8 +26,10 @@ final class ImageChoiceData extends JournalData
     /**
      * The image as a choice for the toolkit of the key.
      */
-    public static function of(NamedImage $named, string $toolkitKey): self
+    public static function of(ToolkitHolder $holder, string $toolkitKey): self
     {
-        return new self($named->profileId, $named->name, $named->href, $named->image->holds($toolkitKey));
+        $image = $holder->image();
+
+        return new self($holder->recordId(), $holder->name(), $holder->href(), $image->holds($toolkitKey));
     }
 }

@@ -7,11 +7,9 @@ namespace Domain\Toolkits\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Closure;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
-use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Inertia\Testing\AssertableInertia;
@@ -24,8 +22,6 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
      */
     private const string WEB_DEVELOPMENT = 'Web development';
 
-    use SavesToolkitChoices;
-    use SeedsProfiles;
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
@@ -57,32 +53,14 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->missing('position.block'));
     }
 
-    public function test_a_toolkit_shows_its_tools_the_images_that_have_it_and_the_images_it_can_go_on(): void
+    public function test_a_toolkit_shows_its_tools_and_the_block_it_puts_on_an_image(): void
     {
-        $this->useDockerStandIn();
         $this->importCatalogue('two-steps');
-        $this->observeTarget('claude');
-
-        $reviewer = $this->profile(['name' => 'Reviewer']);
-        $writer = $this->profile(['name' => 'Writer']);
-
-        $this->saveKits($reviewer, 0, ['demo-kit@1']);
 
         $this->get($this->addressOf('demo-kit'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('toolkits.reader.tools'))
-            ->has('reader.sections.1.lines', 1)
-            ->where('reader.sections.1.lines.0.text', 'Reviewer')
-            ->where('reader.sections.1.lines.0.href', route('toolkits.images.show', $reviewer->id))
             ->has('reader.factSections.0.lines.0.href')
-            ->where('position.block.key', 'demo-kit')
-            ->where('position.images', static fn ($images): bool => collect($images)
-                ->whereIn('profileId', [$reviewer->id, $writer->id])
-                ->pluck('hasToolkit', 'name')
-                ->sortKeys()
-                ->all() === [
-                    'Reviewer' => true,
-                    'Writer' => false,
-                ]));
+            ->where('position.block.key', 'demo-kit'));
     }
 
     public function test_a_toolkit_is_copied_and_edited_only_when_it_was_made_here(): void

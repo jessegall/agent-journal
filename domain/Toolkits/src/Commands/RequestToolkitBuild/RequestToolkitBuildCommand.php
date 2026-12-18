@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Commands\RequestToolkitBuild;
+
+use App\Engine\Bus\Command;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Toolkits\Dto\TargetObservation;
+use Domain\Toolkits\Resources\ToolkitBuildResource;
+
+/**
+ * Makes or finds the build of the chosen toolkits for the provider's target and queues a new one; waits for the
+ * target first when it is not known yet.
+ *
+ * @extends Command<Option<ToolkitBuildResource>>
+ */
+final readonly class RequestToolkitBuildCommand extends Command
+{
+    /**
+     * @param  list<string>  $pins  the chosen toolkits, each as key@version
+     * @param  string  $providerKey
+     * @param  Option<TargetObservation>  $observation  what Docker showed of the target, when the request follows an observation
+     */
+    public function __construct(
+        public array $pins,
+        public string $providerKey,
+        public Option $observation = new None(),
+    ) {}
+}

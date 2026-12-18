@@ -3,7 +3,7 @@ import { computed } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
-import { useImageStack } from "../../composables/useImageStack";
+import { useImageStack } from "../../exports/useImageStack";
 import type { ToolkitEntryListItemData } from "@/generated/types/toolkits";
 
 /**

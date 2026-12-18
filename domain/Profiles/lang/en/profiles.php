@@ -184,6 +184,11 @@ return [
     'refused.added_to_hidden' => 'There is no such profile. Choose one from the list.',
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.hidden' => 'There is no such profile.',
+    'refused.no_toolkit_choice' => 'This profile has no saved choice :number. Pick one from its history.',
+    'refused.no_toolkit_draft' => 'There is no draft to discard. Reload to see the profile as it is.',
+    'refused.toolkit_preview_changed' => 'The catalogue changed since you reviewed this. Review it again, then save.',
+    'refused.toolkits_stale' => 'These toolkits changed since you opened them. Look again, then save.',
+    'refused.toolkits_unavailable' => 'This profile is not available. Choose another profile.',
     'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
 
     // ----------[ Resource ]----------

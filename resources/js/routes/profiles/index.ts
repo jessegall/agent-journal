@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import imagesEec1ac from './images'
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
 * @route '/profiles'
@@ -237,6 +238,46 @@ agents.head = (args: { profile: string | number } | [profile: string | number ] 
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/images'
+*/
+export const images = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: images.url(options),
+    method: 'get',
+})
+
+images.definition = {
+    methods: ["get","head"],
+    url: '/toolkits/images',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/images'
+*/
+images.url = (options?: RouteQueryOptions) => {
+    return images.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/images'
+*/
+images.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: images.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/images'
+*/
+images.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: images.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/profiles/{profile}/scripts'
 */
 export const scripts = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -299,6 +340,7 @@ const profiles = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     agents: Object.assign(agents, agents),
+    images: Object.assign(images, imagesEec1ac),
     scripts: Object.assign(scripts, scripts),
 }
 

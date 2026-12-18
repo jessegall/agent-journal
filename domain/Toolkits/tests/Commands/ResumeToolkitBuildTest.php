@@ -6,21 +6,19 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
+use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(ResumeToolkitBuildCommand::class)]
 final class ResumeToolkitBuildTest extends EngineTestCase
 {
-    use SavesToolkitChoices;
-    use SeedsProfiles;
+    use RequestsToolkitBuilds;
     use WorksToolkitAttempts;
 
     private ToolkitBuild $build;
@@ -37,13 +35,11 @@ final class ResumeToolkitBuildTest extends EngineTestCase
         $this->holdBuilds();
         $this->dispatch(new ImportToolkitCatalogueCommand());
 
-        $profile = $this->profile();
-
         $this->observeTarget('claude');
 
-        $this->saveKits($profile, 0, ['search@1']);
+        $this->requestBuild(['search@1']);
 
-        $this->build = $this->buildsOf($profile)->sole();
+        $this->build = $this->buildsOf(['search@1'])->sole();
     }
 
     public function test_a_build_left_halfway_is_interrupted_and_queued_once_more_with_its_probes_kept(): void

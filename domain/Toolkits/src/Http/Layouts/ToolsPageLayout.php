@@ -11,7 +11,6 @@ use App\Http\Data\PageNoticeData;
 use Domain\Toolkits\Data\ToolkitArchiveFormData;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Support\EntryUsageReader;
 use Override;
 
 /**
@@ -31,13 +30,7 @@ abstract class ToolsPageLayout extends ToolkitsPageLayout
     #[Override]
     protected function itemsOf(array $records): array
     {
-        return new EntryUsageReader()->toolItemsOf($records);
-    }
-
-    #[Override]
-    protected function topComponent(): Option
-    {
-        return self::relativeComponent('components/image/UnsavedImages');
+        return $this->usage->toolItemsOf($records);
     }
 
     #[Override]

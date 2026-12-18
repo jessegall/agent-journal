@@ -68,6 +68,16 @@ final class ToolkitManifestData extends JournalData
     }
 
     /**
+     * The chosen toolkits, each as key@version.
+     *
+     * @return list<string>
+     */
+    public function pins(): array
+    {
+        return array_map(static fn (EntryReferenceData $reference): string => $reference->pin(), $this->chosen);
+    }
+
+    /**
      * The chosen toolkits, sorted by key.
      *
      * @return list<FrozenEntryData>

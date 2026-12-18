@@ -7,14 +7,14 @@ namespace Domain\Toolkits\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
-use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
+use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Images\BuildTargetResolver;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Observes a driver's target from Docker for a profile whose selection waits for it, and reconciles the selection with
- * what was seen.
+ * Observes a driver's target from Docker for toolkits whose build waits for it, and requests the build on what was
+ * seen.
  */
 final class ObserveToolkitTarget implements BusMessage, ShouldBeUnique, ShouldQueue
 {
@@ -22,26 +22,32 @@ final class ObserveToolkitTarget implements BusMessage, ShouldBeUnique, ShouldQu
 
     public int $uniqueFor = 1860;
 
+    /**
+     * @param  list<string>  $pins
+     * @param  string  $providerKey
+     */
     public function __construct(
-        public readonly string $profileId,
+        public readonly array $pins,
         public readonly string $providerKey,
     ) {}
 
     /**
-     * The profile and the driver, so every start that waits for the same image requests it once.
+     * The toolkits and the driver, so every start that waits for the same image requests it once.
      */
     public function uniqueId(): string
     {
-        return "{$this->profileId}:{$this->providerKey}";
+        $pinsDigest = md5(implode(',', $this->pins));
+
+        return "{$pinsDigest}:{$this->providerKey}";
     }
 
     /**
-     * Observes the target outside any transaction, then reconciles the profile's selection with it.
+     * Observes the target outside any transaction, then requests the build of the toolkits on it.
      */
     public function handle(BuildTargetResolver $targets, CommandBus $commands): void
     {
         $observation = $targets->observe($this->providerKey);
 
-        $commands->dispatch(new ReconcileToolkitSelectionCommand($this->profileId, new Some($observation)));
+        $commands->dispatch(new RequestToolkitBuildCommand($this->pins, $this->providerKey, new Some($observation)));
     }
 }

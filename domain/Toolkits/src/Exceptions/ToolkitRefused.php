@@ -122,38 +122,6 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
-     * Refuses kits for a profile that is hidden or gone.
-     */
-    public static function profileUnavailable(): self
-    {
-        return new self('toolkit.profile_unavailable', __('toolkits.refused.profile_unavailable'));
-    }
-
-    /**
-     * Refuses to restore a choice the profile never saved.
-     */
-    public static function noChoice(int $number): self
-    {
-        return new self('toolkit.no_choice', __('toolkits.refused.no_choice', ['number' => $number]));
-    }
-
-    /**
-     * Refuses a retry for a profile whose image was never built.
-     */
-    public static function noBuild(): self
-    {
-        return new self('toolkits.no_build', __('toolkits.refused.no_build'));
-    }
-
-    /**
-     * Refuses to discard a draft that is not there.
-     */
-    public static function noDraft(): self
-    {
-        return new self('toolkit.no_draft', __('toolkits.refused.no_draft'));
-    }
-
-    /**
      * Refuses a new revision of a tool or an install step, which only a toolkit gets from what goes in it.
      */
     public static function notToolkit(): self

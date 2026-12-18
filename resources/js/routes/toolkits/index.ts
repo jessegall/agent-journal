@@ -1,5 +1,4 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
-import images from './images'
 import toolsD59410 from './tools'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -38,46 +37,6 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits/catalogue'
-*/
-export const catalogue = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: catalogue.url(options),
-    method: 'get',
-})
-
-catalogue.definition = {
-    methods: ["get","head"],
-    url: '/toolkits/catalogue',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits/catalogue'
-*/
-catalogue.url = (options?: RouteQueryOptions) => {
-    return catalogue.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits/catalogue'
-*/
-catalogue.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: catalogue.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits/catalogue'
-*/
-catalogue.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: catalogue.url(options),
     method: 'head',
 })
 
@@ -181,8 +140,6 @@ show.head = (args: { entry: string | number } | [entry: string | number ] | stri
 
 const toolkits = {
     index: Object.assign(index, index),
-    images: Object.assign(images, images),
-    catalogue: Object.assign(catalogue, catalogue),
     tools: Object.assign(tools, toolsD59410),
     show: Object.assign(show, show),
 }

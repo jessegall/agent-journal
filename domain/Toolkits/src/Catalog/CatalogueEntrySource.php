@@ -8,20 +8,18 @@ use App\Engine\Domains\ModelQuery;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\EntryTree;
-use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Models\ToolkitSelection;
 
 /**
  * Reads the catalogue for the resolver and the reviewer: pinned entries, all pins of one call in one query, current
- * versions, the program names tools offer, and the kits, tools and profile choices that still use an entry.
+ * versions, the program names tools offer, and the kits and tools that still use an entry.
  */
 final readonly class CatalogueEntrySource
 {
     /**
      * The blocker page.
      */
-    private const int BLOCKER_PAGE = 20;
+    public const int BLOCKER_PAGE = 20;
 
     /**
      * The entries of the pins that are in the catalogue and not archived, keyed by pin; a pin left out is missing.
@@ -149,15 +147,16 @@ final readonly class CatalogueEntrySource
     }
 
     /**
-     * The commands every agent image already holds, sorted.
+     * The commands the steps give every image: those of the steps that install no files.
      *
+     * @param  list<ToolkitEntry>  $steps
      * @return list<string>
      */
-    public function baseCommands(): array
+    public static function commandsOfBase(array $steps): array
     {
         $commands = [];
 
-        foreach (ToolkitEntry::query()->available()->forType(EntryType::Step)->get() as $step) {
+        foreach ($steps as $step) {
             if (! $step->frozen()->installsFiles()) {
                 $commands = [
                     ...$commands,
@@ -167,17 +166,6 @@ final readonly class CatalogueEntrySource
         }
 
         return collect($commands)->unique()->sort()->values()->all();
-    }
-
-    /**
-     * The current version of each available entry of the keys, keyed by key.
-     *
-     * @param  list<string>  $keys
-     * @return array<string, int>
-     */
-    public function headsOf(array $keys): array
-    {
-        return ToolkitEntry::query()->available()->withKeys($keys)->pluck('version', 'key')->all();
     }
 
     /**
@@ -238,54 +226,5 @@ final readonly class CatalogueEntrySource
             ->get();
 
         return $parents->map(static fn (ToolkitEntry $parent): string => $parent->key)->values()->all();
-    }
-
-    /**
-     * How many profiles that are not retired applied a choice that reaches the key.
-     */
-    public function countChoicesUsing(string $key): int
-    {
-        return ToolkitSelection::query()->active()->usingKey($key)->count();
-    }
-
-    /**
-     * The names of the first profiles that applied a choice reaching the key, as they were named at their last Save.
-     *
-     * @param  string  $key
-     * @return list<string>
-     */
-    public function firstChoicesUsing(string $key): array
-    {
-        $selections = ToolkitSelection::query()
-            ->active()
-            ->usingKey($key)
-            ->orderedByProfile()
-            ->take(self::BLOCKER_PAGE)
-            ->get()
-            ->load('latestChoice');
-
-        return $selections
-            ->map(static fn (ToolkitSelection $selection): string => $selection->latestChoice->profile_name)
-            ->values()
-            ->all();
-    }
-
-    /**
-     * How many profiles have each entry on, itself or through a kit, by key; an entry no profile has on is left out.
-     *
-     * @param  list<string>  $keys
-     * @return array<string, int>
-     */
-    public function profileCounts(array $keys): array
-    {
-        $counts = array_fill_keys($keys, 0);
-
-        foreach (ToolkitSelection::query()->active()->usingAnyKey($keys)->get() as $selection) {
-            foreach (array_intersect($keys, $selection->applied_keys) as $key) {
-                $counts[$key]++;
-            }
-        }
-
-        return $counts;
     }
 }

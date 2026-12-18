@@ -4391,41 +4391,41 @@ RenderPageController5d8574d1a577f0b22429c741a5f570d2.head = (args: { profile: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits'
+* @route '/toolkits/images'
 */
-const RenderPageControllerdc526de64a9fd232af73e6ce10cdd931 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.url(options),
+const RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657.url(options),
     method: 'get',
 })
 
-RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.definition = {
+RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657.definition = {
     methods: ["get","head"],
-    url: '/toolkits',
+    url: '/toolkits/images',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits'
+* @route '/toolkits/images'
 */
-RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.url = (options?: RouteQueryOptions) => {
-    return RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.definition.url + queryParams(options)
+RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657.url = (options?: RouteQueryOptions) => {
+    return RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657.definition.url + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits'
+* @route '/toolkits/images'
 */
-RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.url(options),
+RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits'
+* @route '/toolkits/images'
 */
-RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.url(options),
+RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657.url(options),
     method: 'head',
 })
 
@@ -4529,41 +4529,41 @@ RenderPageController23c166846b455e009f29e4f112706529.head = (args: { profile: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits/catalogue'
+* @route '/toolkits'
 */
-const RenderPageController504d9d273e007c359fc2e3f810f111fc = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController504d9d273e007c359fc2e3f810f111fc.url(options),
+const RenderPageControllerdc526de64a9fd232af73e6ce10cdd931 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.url(options),
     method: 'get',
 })
 
-RenderPageController504d9d273e007c359fc2e3f810f111fc.definition = {
+RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.definition = {
     methods: ["get","head"],
-    url: '/toolkits/catalogue',
+    url: '/toolkits',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits/catalogue'
+* @route '/toolkits'
 */
-RenderPageController504d9d273e007c359fc2e3f810f111fc.url = (options?: RouteQueryOptions) => {
-    return RenderPageController504d9d273e007c359fc2e3f810f111fc.definition.url + queryParams(options)
+RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.definition.url + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits/catalogue'
+* @route '/toolkits'
 */
-RenderPageController504d9d273e007c359fc2e3f810f111fc.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController504d9d273e007c359fc2e3f810f111fc.url(options),
+RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/toolkits/catalogue'
+* @route '/toolkits'
 */
-RenderPageController504d9d273e007c359fc2e3f810f111fc.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageController504d9d273e007c359fc2e3f810f111fc.url(options),
+RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.url(options),
     method: 'head',
 })
 
@@ -5967,10 +5967,10 @@ const RenderPageController = {
     '/profiles': RenderPageControllerd65df2d1a7654f6080c3201dacd92be8,
     '/profiles/{profile}': RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc,
     '/profiles/{profile}/agents': RenderPageController5d8574d1a577f0b22429c741a5f570d2,
-    '/toolkits': RenderPageControllerdc526de64a9fd232af73e6ce10cdd931,
+    '/toolkits/images': RenderPageController7c0c86bbe66b2f2f1b1fe75bbc1b4657,
     '/toolkits/images/new': RenderPageControllerfc36e48fa1862519fd5319b1c2be694d,
     '/toolkits/images/{profile}': RenderPageController23c166846b455e009f29e4f112706529,
-    '/toolkits/catalogue': RenderPageController504d9d273e007c359fc2e3f810f111fc,
+    '/toolkits': RenderPageControllerdc526de64a9fd232af73e6ce10cdd931,
     '/toolkits/tools': RenderPageController36ec0a655ab221e2912d25efad6f7fd4,
     '/toolkits/tools/{entry}': RenderPageControllerb35729ba0b1a330fcef595fdf2688266,
     '/toolkits/{entry}': RenderPageController82606e5b8577e158499f459414f0cf38,

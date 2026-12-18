@@ -10,9 +10,8 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
 use App\Http\Screens\Attributes\Route;
-use Domain\Profiles\Events\ProfileEvent;
 use Domain\Toolkits\Data\ToolkitPositionData;
-use Domain\Toolkits\Events\ToolkitSelectionEvent;
+use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Http\Layouts\ToolkitCataloguePageLayout;
 use Domain\Toolkits\Http\Requests\ToolkitEntryRequest;
 use Domain\Toolkits\Http\Resolvers\ToolkitPositionResolver;
@@ -43,7 +42,7 @@ final class ToolkitEntryShowPage extends ToolkitCataloguePageLayout
     /**
      * The images the toolkit can be put on.
      */
-    #[DataResolver(ToolkitPositionResolver::class, reloadSignals: [ToolkitSelectionEvent::class, ProfileEvent::class])]
+    #[DataResolver(ToolkitPositionResolver::class, reloadSignals: [ToolkitBuildEvent::class])]
     public LiveProp|ToolkitPositionData $position;
 
     #[Override]

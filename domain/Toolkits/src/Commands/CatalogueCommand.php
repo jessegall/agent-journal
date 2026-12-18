@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Commands;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\SerializedCommand;
+use Domain\Toolkits\ToolkitsApi;
 use Override;
 
 /**
@@ -20,6 +21,6 @@ abstract readonly class CatalogueCommand extends Command implements SerializedCo
     #[Override]
     public static function lockName(): string
     {
-        return 'toolkits:catalog';
+        return ToolkitsApi::CATALOGUE_LOCK;
     }
 }
