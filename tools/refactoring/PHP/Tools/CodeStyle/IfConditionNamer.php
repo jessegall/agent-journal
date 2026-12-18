@@ -158,7 +158,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
             return;
         }
 
-        $chosen = Option::fromArraysText($entry, 'name');
+        $chosen = Option::fromValue($entry['name']);
 
         if ($chosen->isEmpty()) {
             fwrite(STDERR, "{$file->path}: line {$line}: choose a question name in the plan\n");

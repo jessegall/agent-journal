@@ -36,7 +36,7 @@ final readonly class ScriptType
      */
     private static function isPresentMember(string $member): bool
     {
-        return ! in_array($member, ['null', 'undefined'], true) && Option::fromText($member)->isDefined();
+        return ! in_array($member, ['null', 'undefined'], true) && Option::fromValue($member)->isDefined();
     }
 
     /**

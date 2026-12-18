@@ -74,7 +74,7 @@ final readonly class ProfileStartFieldFactory
             $this->effort,
         );
 
-        $program = Option::fromText($this->program->key());
+        $program = Option::fromValue($this->program->key());
 
         return [
             CreationFieldData::choice(
@@ -87,14 +87,14 @@ final readonly class ProfileStartFieldFactory
                 'model',
                 __('profiles.start_field.fields.label.model'),
                 $models,
-                Option::fromText($this->model),
+                Option::fromValue($this->model),
                 self::PROGRAM,
             ),
             CreationFieldData::choice(
                 'effort',
                 __('profiles.start_field.fields.label.effort'),
                 $efforts,
-                Option::fromText($this->effort),
+                Option::fromValue($this->effort),
                 self::PROGRAM,
             ),
         ];

@@ -282,7 +282,7 @@ final class TreeFile
     {
         $namespace = ClassNameText::namespaceOf($class);
 
-        return $this->namespaceName()->isSameAs(Option::fromText($namespace));
+        return $this->namespaceName()->isSameAs(Option::fromValue($namespace));
     }
 
     /**

@@ -57,7 +57,7 @@ final class CheckoutStart extends JournalDto
             if (str_starts_with($line, $prefix)) {
                 $value = trim(substr($line, strlen($prefix)));
 
-                return Option::fromText($value);
+                return Option::fromValue($value);
             }
         }
 

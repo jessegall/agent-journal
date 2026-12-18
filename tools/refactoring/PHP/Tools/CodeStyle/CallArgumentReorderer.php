@@ -66,7 +66,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
      */
     private static function positionsIn(string $order): array
     {
-        $positions = array_filter(explode(',', $order), static fn (string $position) => Option::fromText($position)->isDefined());
+        $positions = array_filter(explode(',', $order), static fn (string $position) => Option::fromValue($position)->isDefined());
 
         return array_values(array_map(intval(...), $positions));
     }

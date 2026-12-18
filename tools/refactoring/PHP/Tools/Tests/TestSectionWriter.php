@@ -853,7 +853,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $indented = [];
 
         foreach ($lines as $line) {
-            $indented[] = Option::fromText($line)->isDefined() ? $indent.$line : $line;
+            $indented[] = Option::fromValue($line)->isDefined() ? $indent.$line : $line;
         }
 
         return implode("\n", $indented);
@@ -878,7 +878,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
         $method = ltrim(implode("\n", $kept), "\n");
 
-        return Option::fromText($method)->map(self::underDivider($divider, ?));
+        return Option::fromValue($method)->map(self::underDivider($divider, ?));
     }
 
     /**

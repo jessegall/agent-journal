@@ -81,7 +81,7 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
             throw IntegrationAccountRefused::unavailable();
         }
 
-        return $lists->read($current->actor(), $keys[1], $keys[2], Option::fromText($typed));
+        return $lists->read($current->actor(), $keys[1], $keys[2], Option::fromValue($typed));
     }
 
     /**

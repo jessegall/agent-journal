@@ -119,7 +119,7 @@ final readonly class BuildTrace
         $isCompleted = false;
 
         foreach (ProtobufReader::fieldsOf($bytes) as $field) {
-            $text = Option::fromText($field->text());
+            $text = Option::fromValue($field->text());
             $name = $field->is(self::VERTEX_NAME) ? $text : $name;
             $error = $field->is(self::VERTEX_ERROR) ? $text : $error;
             $isCached = $field->is(self::VERTEX_CACHED) ? $field->isTrue() : $isCached;

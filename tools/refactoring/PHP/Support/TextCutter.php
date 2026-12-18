@@ -54,7 +54,7 @@ final class TextCutter
         $before = substr($code, $lineStart, $start - $lineStart);
         $after = substr($code, $end + 1, $lineEnd - $end - 1);
 
-        if (Option::fromText(trim($before))->isEmpty() && Option::fromText(trim($after))->isEmpty()) {
+        if (Option::fromValue(trim($before))->isEmpty() && Option::fromValue(trim($after))->isEmpty()) {
             return [
                 $lineStart,
                 $lineEnd,

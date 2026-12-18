@@ -68,7 +68,7 @@ final readonly class CommandBuilder
         }
 
         if ($parameter->typeAssignableTo(Option::class)->isDefined()) {
-            return Option::fromValue($value)->filterNot(static fn (mixed $sent): bool => Option::fromText($sent)->isEmpty());
+            return Option::fromValue($value);
         }
 
         $isLeftOut = $value === null && $parameter->hasDefaultValue();

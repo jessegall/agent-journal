@@ -31,7 +31,7 @@ final readonly class EmptyValuePredicate implements ScriptPredicate
     #[Override]
     public function holds(mixed $value): bool
     {
-        return $value === null || Option::fromText($value)->isEmpty() || $value === [];
+        return $value === null || Option::fromValue($value)->isEmpty() || $value === [];
     }
 
     #[Override]

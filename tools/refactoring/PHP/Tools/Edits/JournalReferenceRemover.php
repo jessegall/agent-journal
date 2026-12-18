@@ -120,7 +120,7 @@ final class JournalReferenceRemover extends RefactorTool
             return new Some($bracket);
         }
 
-        if (Option::fromText($remaining)->isEmpty()) {
+        if (Option::fromValue($remaining)->isEmpty()) {
             return new None();
         }
 

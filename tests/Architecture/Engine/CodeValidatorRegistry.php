@@ -76,6 +76,7 @@ use Tests\Architecture\Validators\CodeStyle\OptionalInterfaceScan;
 use Tests\Architecture\Validators\CodeStyle\OptionComparisonValidator;
 use Tests\Architecture\Validators\CodeStyle\OptionImportValidator;
 use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
+use Tests\Architecture\Validators\CodeStyle\OptionTernaryValidator;
 use Tests\Architecture\Validators\CodeStyle\OverrideAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\ParameterTagValidator;
 use Tests\Architecture\Validators\CodeStyle\PositiveQuestionValidator;
@@ -268,6 +269,7 @@ use Tests\Architecture\Validators\Models\RawRecordAccess;
 use Tests\Architecture\Validators\Models\RecordDataValidator;
 use Tests\Architecture\Validators\Models\RedundantScopeValidator;
 use Tests\Architecture\Validators\Models\RelationConditionValidator;
+use Tests\Architecture\Validators\Models\RelationHasValidator;
 use Tests\Architecture\Validators\Models\RelationIdsValidator;
 use Tests\Architecture\Validators\Models\RelationQueryScan;
 use Tests\Architecture\Validators\Models\RepeatedConditionValidator;
@@ -598,6 +600,7 @@ final class CodeValidatorRegistry
         WrappedOptionValueValidator::class,
         OptionCastAttributeValidator::class,
         RelationIdsValidator::class,
+        RelationHasValidator::class,
         ScriptWordValidator::class,
         StoreQueryValidator::class,
         ApiModelReturnValidator::class,
@@ -649,6 +652,7 @@ final class CodeValidatorRegistry
         GeneratorReturnValidator::class,
         StandaloneAttributeValidator::class,
         TernaryReturnValidator::class,
+        OptionTernaryValidator::class,
         ArrayLineValidator::class,
         JournalBaseValidator::class,
         ValidationAttributeListValidator::class,

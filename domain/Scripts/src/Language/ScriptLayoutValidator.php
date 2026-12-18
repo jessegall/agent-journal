@@ -190,7 +190,7 @@ final readonly class ScriptLayoutValidator
         $start = $this->startLineOf($next);
 
         for ($line = self::endLineOf($item) + 1; $line < $start; $line++) {
-            $isBlank = Option::fromText(trim($this->textLines[$line - 1]))->isEmpty();
+            $isBlank = Option::fromValue(trim($this->textLines[$line - 1]))->isEmpty();
             $blanks += $isBlank ? 1 : 0;
         }
 

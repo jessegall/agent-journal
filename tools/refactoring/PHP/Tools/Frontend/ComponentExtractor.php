@@ -101,7 +101,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
 
             if ($isName) {
                 $names[$words[0]] = $words[count($words) - 1];
-            } elseif (Option::fromText($words[0])->isDefined() && ! str_starts_with($words[0], '#')) {
+            } elseif (Option::fromValue($words[0])->isDefined() && ! str_starts_with($words[0], '#')) {
                 $folders[] = rtrim($words[0], '/');
             }
         }
@@ -262,7 +262,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
 
         $written = $tree->textFile($project.$path)->writtenCode();
 
-        if ($written->flatMap(Option::fromText(...))->isDefined()) {
+        if ($written->flatMap(Option::fromValue(...))->isDefined()) {
             throw MarkupLeft::because("{$path} is there already: give it another name with --list");
         }
 

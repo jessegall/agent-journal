@@ -37,7 +37,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $named = array_values(array_filter($arguments, static fn (string $argument) => Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--')));
+        $named = array_values(array_filter($arguments, static fn (string $argument) => Option::fromValue(trim($argument))->isDefined() && ! str_starts_with($argument, '--')));
 
         $refusal = new InvalidArgumentException('Name the old path and the new one.');
         $old = Option::fromArraysValue($named, 0)->getOrThrow($refusal);
@@ -63,7 +63,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
      */
     private function replacePaths(CodebaseTree $tree): void
     {
-        if (Option::fromText($this->old)->isEmpty()) {
+        if (Option::fromValue($this->old)->isEmpty()) {
             return;
         }
 

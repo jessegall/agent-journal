@@ -47,7 +47,7 @@ return new class extends Migration
     {
         $values = [];
 
-        foreach (Option::fromArraysText($data, 'lastWrittenWords') as $words) {
+        foreach (Option::fromArraysValue($data, 'lastWrittenWords') as $words) {
             $values['writtenWords'] = $words;
         }
 

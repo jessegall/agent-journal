@@ -79,7 +79,7 @@ final readonly class SocketTerminal implements TerminalConnection
     private static function chunkOf($stream): ScreenRead
     {
         $bytes = fread($stream, self::CHUNK_BYTES);
-        $isClosed = $bytes === false || (Option::fromText($bytes)->isEmpty() && feof($stream));
+        $isClosed = $bytes === false || (Option::fromValue($bytes)->isEmpty() && feof($stream));
 
         if ($isClosed) {
             return ScreenRead::closed();

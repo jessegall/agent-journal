@@ -163,7 +163,7 @@ final class MethodExtraction
             return $text;
         }
 
-        $indents = array_map(fn (string $line) => strlen($line) - strlen(ltrim($line)), array_filter(array_slice($lines, 1), fn (string $line) => Option::fromText(trim($line))->isDefined()));
+        $indents = array_map(fn (string $line) => strlen($line) - strlen(ltrim($line)), array_filter(array_slice($lines, 1), fn (string $line) => Option::fromValue(trim($line))->isDefined()));
         $least = $indents === [] ? 0 : min($indents);
 
         return implode("\n", [

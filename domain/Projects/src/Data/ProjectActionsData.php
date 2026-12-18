@@ -331,7 +331,7 @@ final class ProjectActionsData extends RecordActionsData
             'folder',
             __('projects.actions.folder_label'),
             $storage->location,
-            Option::fromText($storage->location),
+            Option::fromValue($storage->location),
         );
 
         $dialog = self::RECONNECT_DIALOG.$storage->id;

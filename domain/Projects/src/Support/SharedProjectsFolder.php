@@ -29,7 +29,7 @@ final readonly class SharedProjectsFolder
     {
         $shared = rtrim((string) $this->folder, '/');
 
-        return Option::fromText($shared)->isDefined() && str_starts_with($folder, "{$shared}/");
+        return Option::fromValue($shared)->isDefined() && str_starts_with($folder, "{$shared}/");
     }
 
     /**

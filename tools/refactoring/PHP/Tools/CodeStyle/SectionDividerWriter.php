@@ -65,7 +65,7 @@ final class SectionDividerWriter extends RefactorTool
         foreach ($dividers as $line => $divider) {
             $name = SectionDividerSyntax::nameOf($divider);
 
-            if (! SectionDividerSyntax::hasForm($divider) && Option::fromText($name)->isDefined() && SectionDividerSyntax::isShortName($name)) {
+            if (! SectionDividerSyntax::hasForm($divider) && Option::fromValue($name)->isDefined() && SectionDividerSyntax::isShortName($name)) {
                 $rewrites[$line] = SectionDividerSyntax::dividerOf($name);
             }
         }

@@ -602,7 +602,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $narrowingFilter = $this->chosenFilter()->filterNot(self::isFirstCase(...));
 
-        return Option::fromText($this->searchWords())->isDefined() || $narrowingFilter->isDefined();
+        return Option::fromValue($this->searchWords())->isDefined() || $narrowingFilter->isDefined();
     }
 
     /**
@@ -949,7 +949,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function isSearched(string $words): bool
     {
-        return $this->isSearchable() && Option::fromText($words)->isDefined();
+        return $this->isSearchable() && Option::fromValue($words)->isDefined();
     }
 
     /**

@@ -70,7 +70,7 @@ final readonly class TerminalProcessQueue
      */
     public function outputOf(string $processId): Option
     {
-        return Option::fromText($this->cache->get($this->outputKey($processId)));
+        return Option::fromValue($this->cache->get($this->outputKey($processId)));
     }
 
     /**

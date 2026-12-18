@@ -24,7 +24,7 @@ final readonly class SocketConnection implements ProgramConnection
     {
         $bytes = $line."\n";
 
-        while (Option::fromText($bytes)->isDefined()) {
+        while (Option::fromValue($bytes)->isDefined()) {
             $written = fwrite($this->socket->stream(), $bytes);
 
             if ($written === false || $written === 0) {

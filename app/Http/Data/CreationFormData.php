@@ -97,7 +97,7 @@ final class CreationFormData extends JournalData
      */
     public static function rename(string $dialog, string $name, string $field, string $url): self
     {
-        return self::of($dialog, __('core.creation_form.rename.title', ['name' => $name]), [CreationFieldData::text($field, __('core.creation_form.name_label'), $name, Option::fromText($name))], __('core.creation_form.save'), $url);
+        return self::of($dialog, __('core.creation_form.rename.title', ['name' => $name]), [CreationFieldData::text($field, __('core.creation_form.name_label'), $name, Option::fromValue($name))], __('core.creation_form.save'), $url);
     }
 
     /**

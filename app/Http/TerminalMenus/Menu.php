@@ -55,7 +55,7 @@ final class Menu
      */
     public static function header(string $title, string $line): MenuHeaderData
     {
-        return MenuHeaderData::of($title, Option::fromText($line));
+        return MenuHeaderData::of($title, Option::fromValue($line));
     }
 
     /**

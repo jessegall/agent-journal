@@ -212,6 +212,6 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
      */
     private static function isBlank(string $name): bool
     {
-        return Option::fromText($name)->isEmpty();
+        return Option::fromValue($name)->isEmpty();
     }
 }

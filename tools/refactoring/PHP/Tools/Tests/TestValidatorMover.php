@@ -558,7 +558,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         $text = implode($textPieces);
 
-        if ($isDeclaredHere || Option::fromText(trim($text))->isEmpty()) {
+        if ($isDeclaredHere || Option::fromValue(trim($text))->isEmpty()) {
             return null;
         }
 
@@ -968,7 +968,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $text = self::literalOf($expected);
         $faults = [];
 
-        foreach (Option::fromText($text)->isEmpty() ? [] : explode("\n", $text) as $line) {
+        foreach (Option::fromValue($text)->isEmpty() ? [] : explode("\n", $text) as $line) {
             $colon = strpos($line, ':');
 
             if ($colon === false) {
@@ -1893,7 +1893,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     {
         $seen = 0;
 
-        while (Option::fromText($class)->isDefined() && $seen++ < 8) {
+        while (Option::fromValue($class)->isDefined() && $seen++ < 8) {
             if ($class === CodeValidator::class) {
                 return true;
             }
@@ -1975,7 +1975,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private function filesAt(CodebaseTree $tree, string $path, array $fileNames): array
     {
-        $isFile = Option::fromText(pathinfo($path, PATHINFO_EXTENSION))->isDefined();
+        $isFile = Option::fromValue(pathinfo($path, PATHINFO_EXTENSION))->isDefined();
 
         if ($isFile) {
             return [

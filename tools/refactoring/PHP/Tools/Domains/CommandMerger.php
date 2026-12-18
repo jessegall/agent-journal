@@ -57,13 +57,13 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $line) {
             $fields = array_map(trim(...), explode('|', $line));
-            $template = Option::fromArraysText($fields, 2);
+            $template = Option::fromArraysValue($fields, 2);
             $replacement = $fields[1] ?? throw new InvalidArgumentException("Line has no replacement: {$line}");
 
             $merges[ltrim($fields[0], '\\')] = [
                 'replacement' => ltrim($replacement, '\\'),
                 'template' => $template->isEmpty() ? [] : array_map(trim(...), explode(',', $template->get())),
-                'imports' => Option::fromArraysText($fields, 3)->map(self::importsIn(...))->getOrElse([]),
+                'imports' => Option::fromArraysValue($fields, 3)->map(self::importsIn(...))->getOrElse([]),
             ];
         }
 

@@ -93,6 +93,6 @@ final class ProgramRun extends JournalDto
     {
         $firstLine = Str::before($printed, "\n");
 
-        return Option::fromText($firstLine);
+        return Option::fromValue($firstLine);
     }
 }

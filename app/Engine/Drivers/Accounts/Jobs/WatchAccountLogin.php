@@ -108,7 +108,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
 
         $failure = __('core.engine.drivers.accounts.jobs.watch_login.code_refused');
 
-        $commands->dispatch(new FinishAccountLoginCommand($login->id, false, Option::fromText($failure)));
+        $commands->dispatch(new FinishAccountLoginCommand($login->id, false, Option::fromValue($failure)));
     }
 
     /**
@@ -123,10 +123,10 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     ): void {
         $nameSource = $launcher->accountNameSourceOf($login->id, $login->provider);
         $written = $launcher->finish($login->id, $login->provider, $this->containerId, $output);
-        $failure = $this->failureOf($output, $isRunning);
+        $failure = Option::fromValue($this->failureOf($output, $isRunning));
         $accountName = $nameSource->flatMap($login->provider->accountNameIn(...));
 
-        $commands->dispatch(new FinishAccountLoginCommand($login->id, $written->isDefined(), Option::fromText($failure), $accountName));
+        $commands->dispatch(new FinishAccountLoginCommand($login->id, $written->isDefined(), $failure, $accountName));
     }
 
     /**

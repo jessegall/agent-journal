@@ -25,7 +25,7 @@ final readonly class CreateScriptController
     public function __invoke(Request $request): RedirectResponse
     {
         $data = CreateScriptData::from($request->only(['name', 'source']));
-        $binding = Option::fromValue($request->string('binding')->toString())->filter(static fn (string $text): bool => Option::fromText($text)->isDefined());
+        $binding = Option::fromValue($request->string('binding')->toString());
         $script = $this->commands->dispatch(new CreateScriptCommand($binding, $data));
         $address = route('scripts.show', $script->id);
 

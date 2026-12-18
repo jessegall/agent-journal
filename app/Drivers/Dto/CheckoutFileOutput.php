@@ -89,7 +89,7 @@ final class CheckoutFileOutput extends JournalDto
         }
 
         $lines = explode("\n", $this->body);
-        $paths = array_filter($lines, static fn (string $line): bool => Option::fromText($line)->isDefined());
+        $paths = array_filter($lines, static fn (string $line): bool => Option::fromValue($line)->isDefined());
 
         return array_values($paths);
     }

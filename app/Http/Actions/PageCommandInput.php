@@ -52,7 +52,7 @@ final readonly class PageCommandInput implements CommandInput
     private function targetFor(ReflectedParameter $parameter, string $name): string|array
     {
         $chosen = $this->request->string($name)->toString();
-        $recordId = Option::fromText($chosen)->getOrCall($this->addressedId(...));
+        $recordId = Option::fromValue($chosen)->getOrCall($this->addressedId(...));
 
         if ($parameter->isArray()) {
             return [

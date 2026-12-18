@@ -113,7 +113,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
      */
     private static function linesOf(TreeFile $file): array
     {
-        return array_values(array_filter(explode("\n", $file->code), static fn (string $line) => Option::fromText($line)->isDefined()));
+        return array_values(array_filter(explode("\n", $file->code), static fn (string $line) => Option::fromValue($line)->isDefined()));
     }
 
     // ----------[ Tests ]----------

@@ -70,7 +70,7 @@ final readonly class MessageTextWriter
             ...$message->repliesToMessage->map(self::quoteOf(...)),
             $message->body,
             ...array_values(array_intersect_key($files, $uploadIds)),
-        ], static fn (string $text): bool => Option::fromText($text)->isDefined());
+        ], static fn (string $text): bool => Option::fromValue($text)->isDefined());
 
         return implode("\n\n", $texts);
     }

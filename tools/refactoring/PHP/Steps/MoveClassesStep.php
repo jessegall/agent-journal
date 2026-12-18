@@ -128,7 +128,7 @@ final readonly class MoveClassesStep implements RefactorStep
             $new = $moves[$declared->namespacedName->toString()] ?? null;
 
             if ($new !== null) {
-                return Option::fromText(ClassNameText::namespaceOf($new));
+                return Option::fromValue(ClassNameText::namespaceOf($new));
             }
         }
 
@@ -225,7 +225,7 @@ final readonly class MoveClassesStep implements RefactorStep
             return;
         }
 
-        $newNamespace = Option::fromText(ClassNameText::namespaceOf($new));
+        $newNamespace = Option::fromValue(ClassNameText::namespaceOf($new));
         $isNeighbour = $newNamespace->isSameAs($namespace);
 
         if (! $isNeighbour && NamespacePrefix::isShortNameTaken($file, $new)) {
@@ -397,7 +397,7 @@ final readonly class MoveClassesStep implements RefactorStep
     {
         foreach ($file->nodesOf(Name::class) as $name) {
             $resolved = CodebaseTree::resolvedNameOf($name);
-            $resolvedNamespace = Option::fromText(ClassNameText::namespaceOf($resolved));
+            $resolvedNamespace = Option::fromValue(ClassNameText::namespaceOf($resolved));
 
             $isNeighbour = ! $name->isQualified() && ! $name->isFullyQualified() && ! $name->isSpecialClassName()
                 && $resolvedNamespace->isSameAs($oldNamespace) && $this->staysBehind($resolved, $moved);
@@ -484,7 +484,7 @@ final readonly class MoveClassesStep implements RefactorStep
         foreach (explode('/', $path) as $segment) {
             if ($segment === '..') {
                 array_pop($segments);
-            } elseif ($segment !== '.' && Option::fromText($segment)->isDefined()) {
+            } elseif ($segment !== '.' && Option::fromValue($segment)->isDefined()) {
                 $segments[] = $segment;
             }
         }

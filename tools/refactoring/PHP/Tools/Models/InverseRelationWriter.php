@@ -168,7 +168,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     private static function domainOf(string $class): Option
     {
         if (str_starts_with($class, 'Domain\\')) {
-            return Option::fromText(DomainFolder::nameOf($class));
+            return Option::fromValue(DomainFolder::nameOf($class));
         }
 
         return new None();
@@ -241,7 +241,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         $keys = [];
 
         foreach ($positions as $position) {
-            foreach (Option::fromArraysText($arguments, $position) as $key) {
+            foreach (Option::fromArraysValue($arguments, $position) as $key) {
                 $keys[] = $key;
             }
         }
@@ -270,7 +270,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
             // A belongsTo that names no key reads its method's name with _id; its inverse names that key, as the other
             // model may name its foreign key differently.
             'belongsTo' => [
-                Option::fromArraysText($arguments, 0)->getOrElse(Str::snake($method).'_id'),
+                Option::fromArraysValue($arguments, 0)->getOrElse(Str::snake($method).'_id'),
                 ...self::keysAt($arguments, [1]),
             ],
             default => self::keysAt($arguments, [0, 1]),

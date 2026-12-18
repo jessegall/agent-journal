@@ -90,7 +90,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
         $accountOptions = array_map(self::accountOptionOf(...), $accounts);
         $visibilityOptions = array_map(self::visibilityOptionOf(...), RepositoryVisibility::cases());
         $name = Str::slug($project->name);
-        $firstAccount = Option::fromText($accounts[0]->id);
+        $firstAccount = Option::fromValue($accounts[0]->id);
 
         return CreationFormData::of(self::DIALOG, $label, [
             CreationFieldData::choice(
@@ -99,12 +99,12 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
                 $accountOptions,
                 $firstAccount,
             ),
-            CreationFieldData::text('name', __('integrations.publish_form.name_label'), $name, Option::fromText($name)),
+            CreationFieldData::text('name', __('integrations.publish_form.name_label'), $name, Option::fromValue($name)),
             CreationFieldData::choice(
                 'visibility',
                 __('integrations.publish_form.visibility_label'),
                 $visibilityOptions,
-                Option::fromText(RepositoryVisibility::Private->value),
+                Option::fromValue(RepositoryVisibility::Private->value),
             ),
         ], __('integrations.publish_form.submit_label'), $url);
     }

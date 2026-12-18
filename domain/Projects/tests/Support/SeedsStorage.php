@@ -55,7 +55,7 @@ trait SeedsStorage
     private function projectIn(string $folder): Project
     {
         $projects = $this->domain(ProjectsApi::class);
-        $given = Option::fromText($folder);
+        $given = Option::fromValue($folder);
         $created = $projects->create(name: 'Atlas', folder: $given);
 
         return Project::query()->findOrFail($created->id);

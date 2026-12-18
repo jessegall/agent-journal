@@ -42,7 +42,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
         foreach ($arguments as $argument) {
             $line = trim($argument);
 
-            if (Option::fromText($line)->isEmpty() || str_starts_with($line, '#')) {
+            if (Option::fromValue($line)->isEmpty() || str_starts_with($line, '#')) {
                 continue;
             }
 

@@ -145,6 +145,6 @@ final readonly class SegmentShape
      */
     private static function isBlank(string $name): bool
     {
-        return Option::fromText($name)->isEmpty();
+        return Option::fromValue($name)->isEmpty();
     }
 }

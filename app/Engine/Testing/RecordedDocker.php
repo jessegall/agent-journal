@@ -360,7 +360,7 @@ final class RecordedDocker
         foreach (self::TOOLS as $tool) {
             $path = $this->pathOf($tool);
 
-            if (Option::fromText($path)->isDefined()) {
+            if (Option::fromValue($path)->isDefined()) {
                 symlink($path, $this->bin.'/'.$tool);
             }
         }

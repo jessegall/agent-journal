@@ -97,6 +97,6 @@ enum SettingType: string
      */
     private static function isFilled(string $piece): bool
     {
-        return Option::fromText($piece)->isDefined();
+        return Option::fromValue($piece)->isDefined();
     }
 }

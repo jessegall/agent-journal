@@ -14,6 +14,7 @@ use App\Engine\Testing\EngineTestCase;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpOption;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[EngineTest(Option::class)]
 final class OptionTest extends EngineTestCase
@@ -55,23 +56,47 @@ final class OptionTest extends EngineTestCase
         $this->assertFalse(Option::isNone(null));
     }
 
-    public function test_a_text_without_characters_is_none_and_any_other_text_is_some(): void
+    #[TestWith([null])]
+    #[TestWith([''])]
+    #[TestWith([[]])]
+    public function test_null_a_text_without_characters_and_an_empty_list_are_none(mixed $value): void
     {
-        $this->assertTrue(Option::fromText(null)->isEmpty());
-        $this->assertTrue(Option::fromText('')->isEmpty());
-        $this->assertSame(' ', Option::fromText(' ')->get());
-        $this->assertTrue(Option::fromArraysText(['name' => ''], 'name')->isEmpty());
-        $this->assertTrue(Option::fromArraysText([], 'name')->isEmpty());
-        $this->assertSame('lamp', Option::fromArraysText(['name' => 'lamp'], 'name')->get());
+        $this->assertTrue(Option::fromValue($value)->isEmpty());
+        $this->assertTrue(Option::fromArraysValue(['name' => $value], 'name')->isEmpty());
+    }
+
+    #[TestWith([0])]
+    #[TestWith([false])]
+    #[TestWith(['0'])]
+    #[TestWith([' '])]
+    #[TestWith([[null]])]
+    public function test_every_other_value_is_some(mixed $value): void
+    {
+        $this->assertSame($value, Option::fromValue($value)->get());
+        $this->assertSame($value, Option::fromArraysValue(['name' => $value], 'name')->get());
+    }
+
+    public function test_a_value_is_none_when_it_is_the_none_value_given(): void
+    {
+        $this->assertTrue(Option::fromValue('.', '.')->isEmpty());
+        $this->assertTrue(Option::fromArraysValue([], 'name')->isEmpty());
+    }
+
+    public function test_a_value_under_a_condition_is_some_only_while_the_condition_holds(): void
+    {
+        $this->assertSame('lamp', Option::when(true, 'lamp')->get());
+        $this->assertTrue(Option::when(false, 'lamp')->isEmpty());
+        $this->assertSame('lamp', Option::when(true, static fn (): string => 'lamp')->get());
+        $this->assertTrue(Option::when(false, fn () => $this->fail())->isEmpty());
     }
 
     public function test_two_options_are_the_same_when_both_hold_one_value_or_both_are_empty(): void
     {
-        $this->assertTrue(Option::fromText('lamp')->isSameAs(new Some('lamp')));
-        $this->assertTrue(Option::fromText(null)->isSameAs(new None()));
-        $this->assertFalse(Option::fromText('lamp')->isSameAs(new None()));
-        $this->assertFalse(Option::fromText(null)->isSameAs(new Some('lamp')));
-        $this->assertFalse(Option::fromText('lamp')->isSameAs(new Some('desk')));
+        $this->assertTrue(Option::fromValue('lamp')->isSameAs(new Some('lamp')));
+        $this->assertTrue(Option::fromValue(null)->isSameAs(new None()));
+        $this->assertFalse(Option::fromValue('lamp')->isSameAs(new None()));
+        $this->assertFalse(Option::fromValue(null)->isSameAs(new Some('lamp')));
+        $this->assertFalse(Option::fromValue('lamp')->isSameAs(new Some('desk')));
     }
 
     public function test_an_option_read_from_a_column_empties_that_column(): void

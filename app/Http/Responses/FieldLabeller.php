@@ -75,6 +75,6 @@ final readonly class FieldLabeller
 
         return Option::fromValue($field)
             ->map(static fn (string $found): string => (string) $labels->get($found))
-            ->flatMap(Option::fromText(...));
+            ->flatMap(Option::fromValue(...));
     }
 }

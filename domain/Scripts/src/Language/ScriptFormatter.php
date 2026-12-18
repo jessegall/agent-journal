@@ -63,7 +63,7 @@ final readonly class ScriptFormatter
 
         foreach ($lines as $line) {
             $trimmed = trim($line);
-            $isBlank = Option::fromText($trimmed)->isEmpty();
+            $isBlank = Option::fromValue($trimmed)->isEmpty();
             $isComment = str_starts_with($trimmed, self::COMMENT_START);
 
             if ($depth > 0) {

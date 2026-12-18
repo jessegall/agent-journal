@@ -112,7 +112,7 @@ final class Mount extends JournalDto
             return false;
         }
 
-        $isSameSubpath = $this->subpath->isSameAs(Option::fromArraysText($reported, 'Subpath'));
+        $isSameSubpath = $this->subpath->isSameAs(Option::fromArraysValue($reported, 'Subpath'));
         $isSameSource = $this->source->isSameAs($this->type->sourceIn($reported));
 
         return $isSameSubpath && $isSameSource;

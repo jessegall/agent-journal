@@ -77,7 +77,7 @@ final class TerminalChatState extends ActorState
      */
     private function isNotTyped(string $prompt): bool
     {
-        if (Option::fromText($prompt)->isEmpty() || JournalPrompt::isGiven($prompt)) {
+        if (Option::fromValue($prompt)->isEmpty() || JournalPrompt::isGiven($prompt)) {
             return true;
         }
 

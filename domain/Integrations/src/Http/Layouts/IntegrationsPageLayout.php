@@ -105,7 +105,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     {
         $lines = array_map(self::lineOf(...), $this->services->diagnostics());
 
-        return Option::fromValue(implode(' ', $lines))->filterNot(self::isEmpty(...));
+        return Option::fromValue(implode(' ', $lines));
     }
 
     /**
@@ -160,14 +160,6 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     private static function lineOf(ManifestDiagnostic $diagnostic): string
     {
         return $diagnostic->line();
-    }
-
-    /**
-     * Whether the text is empty.
-     */
-    private static function isEmpty(string $text): bool
-    {
-        return Option::fromText($text)->isEmpty();
     }
 
     /**

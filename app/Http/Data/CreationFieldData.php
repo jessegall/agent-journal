@@ -65,8 +65,8 @@ final class CreationFieldData extends JournalData
             $label,
             CreationFieldType::Toggle,
             null,
-            Option::fromText($value),
-            hint: Option::fromText($hint),
+            Option::fromValue($value),
+            hint: Option::fromValue($hint),
             parentName: $parentName,
         );
     }
@@ -249,7 +249,7 @@ final class CreationFieldData extends JournalData
             hint: $hint,
             columns: $columns,
             entries: $entries,
-            addLabel: Option::fromText($addLabel),
+            addLabel: Option::fromValue($addLabel),
         );
     }
 }

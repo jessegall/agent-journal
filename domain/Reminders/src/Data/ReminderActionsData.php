@@ -40,7 +40,7 @@ final class ReminderActionsData extends RecordActionsData
         $due = $reminder->due_at->format('Y-m-d H:i');
 
         $fields = [
-            CreationFieldData::text('dueAt', __('reminders.creation_forms.label.due'), __('reminders.creation_forms.placeholder.due'), Option::fromText($due)),
+            CreationFieldData::text('dueAt', __('reminders.creation_forms.label.due'), __('reminders.creation_forms.placeholder.due'), Option::fromValue($due)),
         ];
 
         return CreationFormData::of('reminders.due', __('reminders.actions.edit_due'), $fields, __('reminders.actions.save_due'), $address);

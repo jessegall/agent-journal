@@ -10,8 +10,13 @@ use App\Engine\Options\Some;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayDimFetch;
+use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\BinaryOp\Coalesce;
+use PhpParser\Node\Expr\BinaryOp\NotIdentical;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Match_;
 use PhpParser\Node\Expr\MethodCall;
@@ -25,7 +30,10 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\MatchArm;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\Scalar;
 use Tests\Architecture\Support\BlankStringReader;
+use Tests\Architecture\Support\NodeComparer;
+use Tests\Architecture\Support\OptionTernaryReader;
 
 /**
  * Builds the nodes of an Option of a text: the Option a text with a blank fallback stands for, new Some(), new None()
@@ -108,7 +116,7 @@ final class OptionNodeBuilder
     }
 
     /**
-     * Option::fromValue() of the value, empty when it is null.
+     * Option::fromValue() of the value, empty when it is null or has no characters.
      */
     public static function fromValue(Expr $value): StaticCall
     {
@@ -116,11 +124,91 @@ final class OptionNodeBuilder
     }
 
     /**
-     * Option::fromText() of the text, empty when it is null or has no characters.
+     * The one maker a ternary between a Some and a None stands for: Option::fromValue() of a value its condition only
+     * tests for null, Option::when() for any other condition, turned around where the None stood first.
      */
-    public static function fromText(Expr $text): StaticCall
+    public static function optionOfTernary(Ternary $ternary): StaticCall
     {
-        return new StaticCall(self::nameOf(Option::class), 'fromText', [new Arg($text)]);
+        $value = OptionTernaryReader::heldValueOf($ternary)->get();
+        $condition = $ternary->cond;
+
+        if (OptionTernaryReader::isNoneFirst($ternary)) {
+            $condition = OppositeConditionBuilder::oppositeOf($condition);
+        }
+
+        if (self::isNotNullTest($condition, $value)) {
+            return self::fromValue($value);
+        }
+
+        return new StaticCall(self::nameOf(Option::class), 'when', [
+            new Arg($condition),
+            new Arg(self::lazyValueOf($value)),
+        ]);
+    }
+
+    /**
+     * Whether the condition only tests that the value is not null.
+     */
+    private static function isNotNullTest(Expr $condition, Expr $value): bool
+    {
+        if (! $condition instanceof NotIdentical) {
+            return false;
+        }
+
+        $sides = [
+            $condition->left,
+            $condition->right,
+        ];
+
+        return array_any($sides, self::isNull(...)) && array_any($sides, static fn (Expr $side): bool => NodeComparer::isSame($side, $value));
+    }
+
+    /**
+     * Whether the expression is null as the code writes it.
+     */
+    private static function isNull(Expr $side): bool
+    {
+        return $side instanceof ConstFetch && $side->name->toLowerString() === 'null';
+    }
+
+    /**
+     * The value itself when reading it does no work, otherwise a function that gives it, as it may only be read while
+     * its condition holds.
+     */
+    private static function lazyValueOf(Expr $value): Expr
+    {
+        $works = TreeFile::findIn($value, self::isWork(...));
+
+        if ($works === []) {
+            return $value;
+        }
+
+        $usesObject = TreeFile::findInstancesIn($value, Variable::class, self::isItself(...)) !== [];
+
+        return new ArrowFunction(['static' => ! $usesObject, 'expr' => $value]);
+    }
+
+    /**
+     * Whether the node does more than read a variable, a property of the object itself, a constant or a literal.
+     */
+    private static function isWork(Node $node): bool
+    {
+        if ($node instanceof PropertyFetch) {
+            return ! self::isItself($node->var);
+        }
+
+        $isRead = $node instanceof Variable || $node instanceof Scalar || $node instanceof Array_
+            || $node instanceof ConstFetch || $node instanceof ClassConstFetch;
+
+        return $node instanceof Expr && ! $isRead;
+    }
+
+    /**
+     * Whether the node is the object itself.
+     */
+    private static function isItself(Node $node): bool
+    {
+        return $node instanceof Variable && $node->name === 'this';
     }
 
     /**
@@ -191,10 +279,10 @@ final class OptionNodeBuilder
                 new Arg($value->dim),
             ];
 
-            return new StaticCall(self::nameOf(Option::class), 'fromArraysText', $arguments);
+            return new StaticCall(self::nameOf(Option::class), 'fromArraysValue', $arguments);
         }
 
-        return self::fromText($value);
+        return self::fromValue($value);
     }
 
     /**
@@ -282,14 +370,20 @@ final class OptionNodeBuilder
     }
 
     /**
-     * The ternary with the Option of each branch.
+     * The Option of each branch of the ternary, as one maker where one branch is empty.
      */
-    private static function ternaryOf(Ternary $ternary): Ternary
+    private static function ternaryOf(Ternary $ternary): Expr
     {
         /** @var Expr $if */
         $if = $ternary->if;
 
-        return new Ternary($ternary->cond, self::optionOf($if), self::optionOf($ternary->else), $ternary->getAttributes());
+        $options = new Ternary($ternary->cond, self::optionOf($if), self::optionOf($ternary->else), $ternary->getAttributes());
+
+        if (OptionTernaryReader::isOptionTernary($options) && ! self::leavesBlank($options)) {
+            return self::optionOfTernary($options);
+        }
+
+        return $options;
     }
 
     /**

@@ -259,7 +259,7 @@ final class LongCallBreaker extends RefactorTool
 
         $indent = substr($before, $lastBreak + 1);
 
-        return Option::fromText($indent);
+        return Option::fromValue($indent);
     }
 
     /**
@@ -370,7 +370,7 @@ final class LongCallBreaker extends RefactorTool
         $before = null;
 
         for ($index = $open - 1; $index >= 0; $index--) {
-            if (Option::fromText(trim($tokens[$index]->text))->isDefined()) {
+            if (Option::fromValue(trim($tokens[$index]->text))->isDefined()) {
                 $before = $tokens[$index];
 
                 break;
@@ -491,7 +491,7 @@ final class LongCallBreaker extends RefactorTool
     private static function isTrailingComma(array $tokens, int $close): bool
     {
         for ($index = $close - 1; $index >= 0; $index--) {
-            if (Option::fromText(trim($tokens[$index]->text))->isDefined()) {
+            if (Option::fromValue(trim($tokens[$index]->text))->isDefined()) {
                 return $tokens[$index]->text === ',';
             }
         }

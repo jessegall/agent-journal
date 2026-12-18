@@ -45,7 +45,7 @@ final readonly class ProfileBriefSource implements InstructionSource
      */
     public static function briefOf(Profile $profile): Option
     {
-        $isEmpty = Option::fromText(trim($profile->brief))->isEmpty();
+        $isEmpty = Option::fromValue(trim($profile->brief))->isEmpty();
 
         if ($isEmpty) {
             return None::create();

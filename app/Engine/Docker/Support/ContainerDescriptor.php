@@ -62,7 +62,7 @@ final readonly class ContainerDescriptor
     {
         $config = $inspection->config;
         $mounts = array_map(self::reportedMount(...), $inspection->reportedMounts());
-        $workingFolder = $config->workingFolder->flatMap(Option::fromText(...));
+        $workingFolder = $config->workingFolder->flatMap(Option::fromValue(...));
 
         return self::described($config->image, $config->command, $config->labels, $mounts, $workingFolder);
     }
@@ -150,7 +150,7 @@ final readonly class ContainerDescriptor
         $source = MountType::from($type)->sourceIn($reported);
         $access = ($reported['RW'] ?? throw MountReportInvalid::field('RW')) === true ? 'rw' : 'ro';
         $target = (string) ($reported['Destination'] ?? throw MountReportInvalid::field('Destination'));
-        $subpath = Option::fromArraysText($reported, 'Subpath');
+        $subpath = Option::fromArraysValue($reported, 'Subpath');
 
         return self::mountLine($type, $target, $access, $source, $subpath);
     }

@@ -46,8 +46,8 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
         foreach (Option::fromArraysValue($words, 1) as $list) {
             foreach (explode(',', $list) as $pair) {
                 $names = explode(':', $pair);
-                $old = Option::fromText($names[0]);
-                $new = Option::fromArraysText($names, 1);
+                $old = Option::fromValue($names[0]);
+                $new = Option::fromArraysValue($names, 1);
 
                 if ($old->isDefined() && $new->isDefined()) {
                     $cases[$old->get()] = $new->get();

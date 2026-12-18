@@ -239,7 +239,8 @@ final readonly class IntegrationClient
         int $characterLimit,
         #[SensitiveParameter] string $token,
     ): string {
-        $isPlain = is_string($value) && Option::fromText(trim($value))->isDefined() && mb_strlen($value) <= $characterLimit;
+        $isText = is_string($value) && Option::fromValue(trim($value))->isDefined();
+        $isPlain = $isText && mb_strlen($value) <= $characterLimit;
         $isClean = $isPlain && preg_match(self::HIDDEN_CHARACTERS, $value) === 0 && ! str_contains($value, $token);
 
         if (! $isClean) {
@@ -341,7 +342,7 @@ final readonly class IntegrationClient
 
         $data = $this->objectOf($service, $response);
 
-        foreach (Option::fromArraysValue($data, 'errors')->reject([]) as $errors) {
+        foreach (Option::fromArraysValue($data, 'errors') as $errors) {
             throw $this->refusalOf($service, $errors);
         }
 
@@ -524,7 +525,7 @@ final readonly class IntegrationClient
     private function isThrottled(Response $response): bool
     {
         $isForbidden = $response->status() === 403;
-        $hasWait = Option::fromText($response->header('Retry-After'))->isDefined();
+        $hasWait = Option::fromValue($response->header('Retry-After'))->isDefined();
         $hasNoQuota = $response->header('X-RateLimit-Remaining') === '0';
         $namesLimit = str_contains(mb_strtolower($response->body()), 'rate limit');
 

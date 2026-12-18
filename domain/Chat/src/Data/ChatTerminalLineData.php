@@ -64,7 +64,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         $text = FolderRemover::remove($process->command, $process->workingFolder);
 
         $output = $process->output->filterNot(
-            static fn (string $printed): bool => Option::fromText($printed)->isEmpty(),
+            static fn (string $printed): bool => Option::fromValue($printed)->isEmpty(),
         );
 
         return new self($process->id, ChatTerminalPrompt::Shell, $text, $output, None::create());

@@ -484,7 +484,7 @@ final class BlankStringWriter extends RefactorTool
 
     /**
      * Wraps every text a call hands to a parameter that is an Option: a text that always has something in it in
-     * new Some(), any other text through Option::fromText, a blank one left out or given as new None().
+     * new Some(), any other text through Option::fromValue, a blank one left out or given as new None().
      */
     private function writeHandedTexts(): void
     {
@@ -1016,7 +1016,7 @@ final class BlankStringWriter extends RefactorTool
 
             $file->import(Some::class);
         } else {
-            $argument->value = OptionNodeBuilder::fromText($argument->value);
+            $argument->value = OptionNodeBuilder::fromValue($argument->value);
 
             $file->import(Option::class);
         }
@@ -1224,7 +1224,7 @@ final class BlankStringWriter extends RefactorTool
 
     /**
      * Puts the question an Option of the text answers in place of each comparison of a plain text with a blank string:
-     * Option::fromText($text)->isEmpty() holds exactly when the text is null or has no characters.
+     * Option::fromValue($text)->isEmpty() holds exactly when the text is null or has no characters.
      */
     private function writeTextQuestions(CodebaseTree $tree): void
     {
@@ -1254,7 +1254,7 @@ final class BlankStringWriter extends RefactorTool
     {
         /** @var Expr $subject */
         $subject = BlankComparison::subjectOf($comparison);
-        $option = OptionNodeBuilder::fromText($subject);
+        $option = OptionNodeBuilder::fromValue($subject);
         $new = BlankComparison::questionOf($option, $comparison);
 
         self::replace($file, new NodeReplacement($comparison, $new));
@@ -1299,7 +1299,7 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * Makes every Option::fromValue() whose empty value is a blank string Option::fromText(), which is empty for it too.
+     * Drops a blank string given to Option::fromValue() as its empty value, as the Option is empty for it already.
      */
     private function writeTextOptions(CodebaseTree $tree): void
     {
@@ -1309,7 +1309,7 @@ final class BlankStringWriter extends RefactorTool
             }
 
             foreach ($file->findInstances(StaticCall::class, self::isBlankEmptyValue(...)) as $call) {
-                $new = OptionNodeBuilder::fromText($call->getArgs()[0]->value);
+                $new = OptionNodeBuilder::fromValue($call->getArgs()[0]->value);
 
                 self::replace($file, new NodeReplacement($call, $new));
 
@@ -1388,7 +1388,7 @@ final class BlankStringWriter extends RefactorTool
         $other = $isLeft ? $comparison->right : $comparison->left;
 
         /** @var MethodCall $option */
-        $secondOption = self::isBlankOrElse($other) ? $other->var : OptionNodeBuilder::fromText($other);
+        $secondOption = self::isBlankOrElse($other) ? $other->var : OptionNodeBuilder::fromValue($other);
         $question = new MethodCall($option->var, new Identifier('isSameAs'), [new Arg($secondOption)]);
         $new = $comparison instanceof BinaryOp\NotIdentical ? new BooleanNot($question) : $question;
 

@@ -40,7 +40,7 @@ final readonly class LineComparer
      */
     private static function linesOf(Option $text = new None()): array
     {
-        return $text->flatMap(Option::fromText(...))
+        return $text->flatMap(Option::fromValue(...))
             ->map(explode("\n", ?))
             ->getOrElse([]);
     }

@@ -6,7 +6,6 @@ namespace Tools\Refactoring\PHP\Support\Vue;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\VueAttribute;
 use Tests\Architecture\Support\VueElement;
@@ -472,7 +471,7 @@ final class PieceDrafter
 
         $event = $match[1];
         $types = $this->script->eventOf($event) ?? throw MarkupLeft::because("the event {$event} is not declared");
-        $given = Option::fromArraysText($match, 2);
+        $given = Option::fromArraysValue($match, 2);
 
         throw_if(count($types) > 1, MarkupLeft::because("the event {$event} hands on more than one value"));
 
@@ -510,8 +509,8 @@ final class PieceDrafter
         }
 
         $name = $match[1];
-        $eventArgument = $value->parameters === [] ? new None() : new Some('$event');
-        $given = Option::fromArraysValue($match, 2)->orElse($eventArgument)->flatMap(Option::fromText(...));
+        $eventArgument = Option::when($value->parameters !== [], '$event');
+        $given = Option::fromArraysValue($match, 2)->orElse($eventArgument)->flatMap(Option::fromValue(...));
 
         foreach ($given as $code) {
             $this->readCode($code);

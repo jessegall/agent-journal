@@ -137,7 +137,7 @@ final class ReflectedParameter
      */
     public function isArray(): bool
     {
-        return $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->isSameAs(Option::fromText('array'));
+        return $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->isSameAs(Option::fromValue('array'));
     }
 
     /**

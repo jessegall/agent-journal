@@ -108,7 +108,7 @@ final readonly class TarReader implements ArchiveReader
         while (! gzeof($archive)) {
             $block = (string) gzread($archive, TarHeader::BLOCK_BYTES);
 
-            if (Option::fromText(trim($block, "\0"))->isEmpty()) {
+            if (Option::fromValue(trim($block, "\0"))->isEmpty()) {
                 return;
             }
 

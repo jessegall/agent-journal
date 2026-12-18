@@ -351,7 +351,7 @@ final class CodebaseTree
             return $known;
         }
 
-        $readCode = is_file($path) ? new Some(ParsedFile::fromPath($path)->code) : new None();
+        $readCode = Option::when(is_file($path), static fn () => ParsedFile::fromPath($path)->code);
         $file = new TreeFile($path, [], [], $readCode);
 
         $this->lookedUp[$path] = $file;

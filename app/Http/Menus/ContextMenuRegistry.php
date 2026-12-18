@@ -150,7 +150,7 @@ final readonly class ContextMenuRegistry
      */
     private function menuFor(MenuRequest $request): Option
     {
-        $isIncomplete = Option::fromText($request->key)->isEmpty() || Option::fromText($request->subject)->isEmpty();
+        $isIncomplete = Option::fromValue($request->key)->isEmpty() || Option::fromValue($request->subject)->isEmpty();
 
         if ($isIncomplete) {
             return None::create();

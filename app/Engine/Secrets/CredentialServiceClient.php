@@ -88,7 +88,7 @@ final readonly class CredentialServiceClient implements SecretStorage
 
         $secret = $response->json('secret');
 
-        if (! is_string($secret) || Option::fromText($secret)->isEmpty()) {
+        if (! is_string($secret) || Option::fromValue($secret)->isEmpty()) {
             throw SecretServiceUnreachable::failedWith('open', 502);
         }
 
@@ -123,7 +123,7 @@ final readonly class CredentialServiceClient implements SecretStorage
             throw SecretServiceUnreachable::during($operation, $failure);
         }
 
-        $isRefusal = Option::fromText($response->header(self::REFUSAL_HEADER))->isDefined();
+        $isRefusal = Option::fromValue($response->header(self::REFUSAL_HEADER))->isDefined();
 
         if ($this->isUnexpectedFailure($response, $isRefusal)) {
             throw SecretServiceUnreachable::failedWith($operation, $response->status());

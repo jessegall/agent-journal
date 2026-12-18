@@ -74,7 +74,7 @@ final readonly class SystemBridge
      */
     public function isOn(): bool
     {
-        return $this->isEnabled && Option::fromText($this->hostFolder)->isDefined() && $this->isOffered();
+        return $this->isEnabled && Option::fromValue($this->hostFolder)->isDefined() && $this->isOffered();
     }
 
     /**

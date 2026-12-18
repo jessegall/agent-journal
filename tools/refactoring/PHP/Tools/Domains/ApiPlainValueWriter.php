@@ -149,7 +149,7 @@ final class ApiPlainValueWriter extends RefactorTool
         $className = (string) $class->namespacedName;
         $domain = ForeignCreationValidator::domainOf($className);
 
-        if (Option::fromText($domain)->isEmpty() || ! str_ends_with($className, 'Api')) {
+        if (Option::fromValue($domain)->isEmpty() || ! str_ends_with($className, 'Api')) {
             return [];
         }
 

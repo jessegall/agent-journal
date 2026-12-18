@@ -188,7 +188,7 @@ final readonly class ExtractedComponent
             $isDefault = $name === 'default';
             $depth = $isDefault ? SourceLayout::deeper($indent) : SourceLayout::deeper(SourceLayout::deeper($indent));
 
-            if (Option::fromText($source)->isEmpty()) {
+            if (Option::fromValue($source)->isEmpty()) {
                 continue;
             }
 

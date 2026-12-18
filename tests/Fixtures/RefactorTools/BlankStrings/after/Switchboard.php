@@ -19,7 +19,7 @@ final class Switchboard
 
     public function desk(): string
     {
-        return $this->routeOf(Option::fromText(self::DESK));
+        return $this->routeOf(Option::fromValue(self::DESK));
     }
 
     public function nowhere(): string

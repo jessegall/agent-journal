@@ -49,8 +49,8 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $argument) {
             if (str_starts_with($argument, '--folder=')) {
-                $folder = Option::fromText(substr($argument, 9));
-            } elseif (Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--')) {
+                $folder = Option::fromValue(substr($argument, 9));
+            } elseif (Option::fromValue(trim($argument))->isDefined() && ! str_starts_with($argument, '--')) {
                 $attributes[] = ltrim(trim($argument), '\\');
             }
         }

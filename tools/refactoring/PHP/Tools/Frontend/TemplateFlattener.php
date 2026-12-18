@@ -256,7 +256,7 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
 
         $listed = Option::fromArraysValue($this->names, $piece->location());
         $name = $listed->map(self::listedName(...))->getOrCall(static fn (): string => self::nameFor($piece));
-        $sentence = $listed->map(self::listedSentence(...))->flatMap(Option::fromText(...));
+        $sentence = $listed->map(self::listedSentence(...))->flatMap(Option::fromValue(...));
 
         throw_if(in_array($name, $taken, true), MarkupLeft::because("{$name} is taken, so give it another name with --list"));
 

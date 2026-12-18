@@ -70,7 +70,7 @@ final class ConstantDocumentationWriter extends RefactorTool
         $line = $lines[$index];
         $indent = substr($line, 0, strspn($line, ' '));
         $text = self::sentenceOf($constant->consts[0]->name->toString());
-        $above = Option::fromArraysValue($lines, $index - 1)->map(trim(...))->flatMap(Option::fromText(...));
+        $above = Option::fromArraysValue($lines, $index - 1)->map(trim(...))->flatMap(Option::fromValue(...));
         $pieces = [];
 
         if ($above->filterNot(self::opensBlock(...))->isDefined()) {

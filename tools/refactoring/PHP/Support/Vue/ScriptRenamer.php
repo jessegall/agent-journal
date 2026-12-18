@@ -94,13 +94,13 @@ final readonly class ScriptRenamer
         preg_match_all(self::TOKEN, $code, $matches);
 
         $tokens = $matches[0];
-        $words = array_values(array_filter($tokens, static fn (string $token): bool => Option::fromText(trim($token))->isDefined()));
+        $words = array_values(array_filter($tokens, static fn (string $token): bool => Option::fromValue(trim($token))->isDefined()));
         $writtenPieces = [];
         $position = 0;
         $lists = [];
 
         foreach ($tokens as $token) {
-            if (Option::fromText(trim($token))->isEmpty()) {
+            if (Option::fromValue(trim($token))->isEmpty()) {
                 $writtenPieces[] = $token;
 
                 continue;

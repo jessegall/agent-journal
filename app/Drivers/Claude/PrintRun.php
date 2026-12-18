@@ -47,7 +47,7 @@ final class PrintRun extends OneShotRun
         $lines = [...self::linesOf($connection)];
         $response = implode("\n", $lines);
 
-        if (Option::fromText($response)->isEmpty()) {
+        if (Option::fromValue($response)->isEmpty()) {
             $this->deliver(DriverOutputType::TurnFailed);
 
             return;

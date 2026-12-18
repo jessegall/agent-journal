@@ -163,7 +163,7 @@ final class ModelResourceWriter extends RefactorTool
      */
     private function parametersOf(CodebaseTree $tree, string $resource): array
     {
-        if (Option::fromText($resource)->isEmpty()) {
+        if (Option::fromValue($resource)->isEmpty()) {
             return [];
         }
 

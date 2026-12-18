@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Options;
 
 use ArrayAccess;
+use Closure;
 use Override;
 use PhpOption;
 use Traversable;
@@ -33,7 +34,7 @@ abstract class Option extends PhpOption\Option
     }
 
     /**
-     * {@inheritDoc}
+     * The Option of the value, empty when it is the none value, a text without characters or an empty list.
      *
      * @template S
      *
@@ -44,7 +45,7 @@ abstract class Option extends PhpOption\Option
     #[Override]
     public static function fromValue($value, $noneValue = null)
     {
-        if ($value === $noneValue) {
+        if ($value === $noneValue || self::isBlank($value)) {
             return new None();
         }
 
@@ -52,7 +53,7 @@ abstract class Option extends PhpOption\Option
     }
 
     /**
-     * {@inheritDoc}
+     * The Option of the value the array holds at the key, empty when the key is missing or its value is empty.
      *
      * @template K of array-key
      * @template S
@@ -64,36 +65,30 @@ abstract class Option extends PhpOption\Option
     #[Override]
     public static function fromArraysValue($array, $key)
     {
-        if ($key === null || ! isset($array[$key])) {
+        if ($key === null) {
             return new None();
         }
 
-        return new Some($array[$key]);
+        return self::fromValue($array[$key] ?? null);
     }
 
     /**
-     * The Option of a value, empty when it is null or a text without characters.
+     * The Option of the value while it is present, empty while it is not; a closure is called for its value only while it
+     * is present.
      *
      * @template S
      *
-     * @param  S|null  $text
+     * @param  bool  $isPresent
+     * @param  S|Closure(): S  $value
      * @return Option<S>
      */
-    public static function fromText(mixed $text): self
+    public static function when(bool $isPresent, mixed $value): self
     {
-        return self::fromValue($text)->filter(self::hasCharacters(...));
-    }
+        if (! $isPresent) {
+            return new None();
+        }
 
-    /**
-     * The Option of the text an array holds at the key, empty when the key is missing or its text has no characters.
-     *
-     * @param  array<array-key, mixed>|ArrayAccess<array-key, mixed>|null  $array
-     * @param  array-key|null  $key
-     * @return Option<mixed>
-     */
-    public static function fromArraysText($array, $key): self
-    {
-        return self::fromArraysValue($array, $key)->filter(self::hasCharacters(...));
+        return new Some(value($value));
     }
 
     /**
@@ -129,11 +124,13 @@ abstract class Option extends PhpOption\Option
     }
 
     /**
-     * Whether the value is anything but a text without characters.
+     * Whether the value is a text without characters or an empty list.
      */
-    private static function hasCharacters(mixed $value): bool
+    private static function isBlank(mixed $value): bool
     {
-        return ! is_string($value) || strlen($value) > 0;
+        $isBlankText = is_string($value) && strlen($value) === 0;
+
+        return $isBlankText || $value === [];
     }
 
     /**

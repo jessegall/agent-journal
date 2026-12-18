@@ -38,6 +38,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\OptionComparisonWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OptionConditionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OptionDefaultWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OptionImportSwitcher;
+use Tools\Refactoring\PHP\Tools\CodeStyle\OptionTernaryWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ParameterTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\PartialCallWriter;
@@ -133,6 +134,7 @@ use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
 use Tools\Refactoring\PHP\Tools\Models\RecordDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
+use Tools\Refactoring\PHP\Tools\Models\RelationHasWriter;
 use Tools\Refactoring\PHP\Tools\Models\RelationReadMover;
 use Tools\Refactoring\PHP\Tools\Models\RelationScopeWriter;
 use Tools\Refactoring\PHP\Tools\Models\RepeatedConditionWriter;
@@ -147,6 +149,7 @@ use Tools\Refactoring\PHP\Tools\Moves\MoveFrontend;
 use Tools\Refactoring\PHP\Tools\Moves\ReplacePath;
 use Tools\Refactoring\PHP\Tools\Names\DataKeyRenamer;
 use Tools\Refactoring\PHP\Tools\Names\FrontendTextWriter;
+use Tools\Refactoring\PHP\Tools\Names\MethodMerger;
 use Tools\Refactoring\PHP\Tools\Names\NameRenamer;
 use Tools\Refactoring\PHP\Tools\Names\NameWordPrinter;
 use Tools\Refactoring\PHP\Tools\Names\RenameMember;
@@ -181,6 +184,7 @@ final class RefactorToolRegistry
         'attribute-order' => AttributeOrderWriter::class,
         'standalone-attributes' => StandaloneAttributeWriter::class,
         'ternary-returns' => TernaryReturnWriter::class,
+        'option-ternaries' => OptionTernaryWriter::class,
         'array-lines' => ArrayLineWriter::class,
         'break-long-conditions' => LongConditionBreaker::class,
         'inline-if-conditions' => IfConditionInliner::class,
@@ -227,6 +231,7 @@ final class RefactorToolRegistry
         'rename' => NameRenamer::class,
         'accept-screen-texts' => ScreenTextAccepter::class,
         'rename-member' => RenameMember::class,
+        'merge-method' => MethodMerger::class,
         'text-keys' => TextKeyWriter::class,
         'frontend-texts' => FrontendTextWriter::class,
 
@@ -275,6 +280,7 @@ final class RefactorToolRegistry
         'option-values' => OptionValueWriter::class,
         'redundant-scopes' => RedundantScopeRemover::class,
         'repeated-conditions' => RepeatedConditionWriter::class,
+        'relation-has-reads' => RelationHasWriter::class,
         'given-data' => GivenDataWriter::class,
         'private-steps' => PrivateStepInliner::class,
         'model-reads' => RelationReadMover::class,

@@ -29,7 +29,7 @@ final readonly class SourceLayout
         $lines = explode("\n", $code);
 
         foreach ($lines as $position => $line) {
-            if ($position === 0 || Option::fromText(trim($line))->isEmpty()) {
+            if ($position === 0 || Option::fromValue(trim($line))->isEmpty()) {
                 $lines[$position] = $position === 0 ? $line : trim($line);
 
                 continue;

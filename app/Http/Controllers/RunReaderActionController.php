@@ -90,7 +90,7 @@ final readonly class RunReaderActionController
             return $this->responder->afterDelete($target, $notice);
         }
 
-        if (Option::fromText($notice)->isEmpty()) {
+        if (Option::fromValue($notice)->isEmpty()) {
             return $this->responder->back();
         }
 

@@ -52,7 +52,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $argument) {
             $option = explode('=', $argument, 2);
-            $value = Option::fromArraysText($option, 1);
+            $value = Option::fromArraysValue($option, 1);
 
             match ($option[0]) {
                 'since' => $since = $value,

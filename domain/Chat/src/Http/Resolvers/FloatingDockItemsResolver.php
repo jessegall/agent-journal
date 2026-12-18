@@ -49,7 +49,7 @@ final readonly class FloatingDockItemsResolver implements PageResolver
      */
     private function namedIds(): array
     {
-        return Option::fromText($this->request->header(self::ITEMS_HEADER))->map(self::idsIn(...))->getOrElse([]);
+        return Option::fromValue($this->request->header(self::ITEMS_HEADER))->map(self::idsIn(...))->getOrElse([]);
     }
 
     /**

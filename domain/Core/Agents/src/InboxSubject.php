@@ -19,7 +19,7 @@ final class InboxSubject
      */
     public static function of(string $inboxId): string
     {
-        if (Option::fromText($inboxId)->isEmpty()) {
+        if (Option::fromValue($inboxId)->isEmpty()) {
             throw AgentRefused::subjectWithoutInbox();
         }
 
@@ -37,6 +37,6 @@ final class InboxSubject
         return RecordReference::findInText($subject)
             ->filter(static fn (RecordReference $reference): bool => $reference->isOf(Inbox::class))
             ->map(static fn (RecordReference $reference): string => $reference->id)
-            ->filter(static fn (string $inboxId): bool => Option::fromText($inboxId)->isDefined());
+            ->filter(static fn (string $inboxId): bool => Option::fromValue($inboxId)->isDefined());
     }
 }

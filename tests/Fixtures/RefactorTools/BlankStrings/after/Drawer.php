@@ -25,7 +25,7 @@ final class Drawer
 
     public function label(string $key): string
     {
-        $label = Option::fromArraysText($this->labels, $key);
+        $label = Option::fromArraysValue($this->labels, $key);
 
         if ($label->isEmpty()) {
             return 'Unlabelled';
@@ -57,6 +57,6 @@ final class Drawer
     {
         $handle = $this->handle ?? '';
 
-        return Option::fromText($handle)->isDefined();
+        return Option::fromValue($handle)->isDefined();
     }
 }

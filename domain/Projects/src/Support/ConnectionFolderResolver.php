@@ -26,7 +26,7 @@ final readonly class ConnectionFolderResolver
         $lowerHost = strtolower($host);
         $name = MatchRemover::remove('/[^a-z0-9.-]/', $lowerHost);
 
-        if (Option::fromText($name)->isEmpty()) {
+        if (Option::fromValue($name)->isEmpty()) {
             return self::DEFAULT_FOLDER_NAME;
         }
 

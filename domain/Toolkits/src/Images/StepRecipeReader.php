@@ -94,7 +94,7 @@ final readonly class StepRecipeReader
         $files = [];
 
         foreach ($this->files->lines($lockPath) as $line) {
-            if (Option::fromText($line)->isEmpty() || str_starts_with($line, '#')) {
+            if (Option::fromValue($line)->isEmpty() || str_starts_with($line, '#')) {
                 continue;
             }
 

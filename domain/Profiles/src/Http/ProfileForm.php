@@ -183,7 +183,7 @@ final readonly class ProfileForm
      */
     private static function accessFields(ProfileAccessData $access): array
     {
-        $folders = Option::fromText(implode("\n", $access->folders));
+        $folders = Option::fromValue(implode("\n", $access->folders));
 
         return [
             CreationFieldData::choices(

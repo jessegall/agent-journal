@@ -80,7 +80,7 @@ class ListPageItemData extends JournalData implements Contextual
     {
         $hrefBesideList = $this->href->map(static fn (string $href): string => "{$href}?{$listState}");
 
-        if (Option::fromText($listState)->isEmpty()) {
+        if (Option::fromValue($listState)->isEmpty()) {
             return $this;
         }
 

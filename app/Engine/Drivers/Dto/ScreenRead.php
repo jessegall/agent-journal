@@ -27,7 +27,7 @@ final class ScreenRead extends JournalDto
      */
     public static function painted(string $bytes): self
     {
-        return new self(true, Option::fromText($bytes));
+        return new self(true, Option::fromValue($bytes));
     }
 
     /**

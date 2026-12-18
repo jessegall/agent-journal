@@ -119,7 +119,7 @@ final class LongConditionBreaker extends RefactorTool
     {
         $trimmed = ltrim($line);
 
-        if (strlen($line) <= self::LIMIT || Option::fromText($trimmed)->isEmpty() || $trimmed[0] === '*' || str_starts_with($trimmed, '//')) {
+        if (strlen($line) <= self::LIMIT || Option::fromValue($trimmed)->isEmpty() || $trimmed[0] === '*' || str_starts_with($trimmed, '//')) {
             return [];
         }
 

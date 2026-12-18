@@ -169,7 +169,7 @@ final readonly class TaggedReply
 
         $isSeparated = str_starts_with($rest, ' ') || str_starts_with($rest, "\n");
         $body = substr($rest, 1);
-        $hasBody = $isSeparated && Option::fromText(trim($body))->isDefined();
+        $hasBody = $isSeparated && Option::fromValue(trim($body))->isDefined();
 
         if (! $namesMessage || ! $hasBody) {
             return None::create();

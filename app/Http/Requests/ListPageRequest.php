@@ -34,7 +34,7 @@ final class ListPageRequest extends FormRequest
      */
     public function filterValue(): Option
     {
-        return Option::fromText($this->string(self::FILTER)->toString());
+        return Option::fromValue($this->string(self::FILTER)->toString());
     }
 
     /**

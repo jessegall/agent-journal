@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\RefactorTools\BlankStrings;
 
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 /**
  * A ledger whose title and mark may be missing, read as Options once the tool ran, and a label it leaves.
  */
@@ -57,7 +57,7 @@ final class Ledger
      */
     public static function mark(bool $isClosed): Option
     {
-        return $isClosed ? new Some('x') : new None();
+        return Option::when($isClosed, 'x');
     }
 
     /**

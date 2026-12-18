@@ -127,7 +127,7 @@ final class TextPhrase
      */
     private static function namesOwner(string $ownerName): bool
     {
-        return Option::fromText($ownerName)->isDefined() && ! in_array($ownerName, ['this', 'value'], true);
+        return Option::fromValue($ownerName)->isDefined() && ! in_array($ownerName, ['this', 'value'], true);
     }
 
     /**

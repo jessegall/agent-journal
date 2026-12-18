@@ -48,7 +48,7 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
             'commands' => self::commandsOf($this->catalogue->treeOfPins($picks), $pins),
         ];
 
-        if (Option::fromText($name)->isEmpty() || $picks === []) {
+        if (Option::fromValue($name)->isEmpty() || $picks === []) {
             return ToolkitEditorReviewData::from($values);
         }
 

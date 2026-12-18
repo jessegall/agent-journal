@@ -139,7 +139,7 @@ final class AgentPublication extends RootModel
      */
     public function compareWith(ComparePublicationData $data): void
     {
-        $isSame = $this->current_digest->isSameAs(Option::fromText($data->currentDigest));
+        $isSame = $this->current_digest->isSameAs(Option::fromValue($data->currentDigest));
 
         if ($isSame) {
             return;

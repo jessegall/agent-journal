@@ -66,7 +66,7 @@ final readonly class ConfirmSignInCodeController
     {
         $recoveryCode = $request->recoveryCode();
 
-        $isBackupCode = Option::fromText($recoveryCode)->isDefined() && in_array($recoveryCode, $user->recoveryCodes(), true);
+        $isBackupCode = Option::fromValue($recoveryCode)->isDefined() && in_array($recoveryCode, $user->recoveryCodes(), true);
 
         if ($isBackupCode) {
             $user->replaceRecoveryCode($recoveryCode);
@@ -86,6 +86,6 @@ final readonly class ConfirmSignInCodeController
      */
     private function isAppCode(string $secret, ConfirmSignInCodeRequest $request): bool
     {
-        return Option::fromText($request->code())->isDefined() && $this->provider->verify($secret, $request->code());
+        return Option::fromValue($request->code())->isDefined() && $this->provider->verify($secret, $request->code());
     }
 }

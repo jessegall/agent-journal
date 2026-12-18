@@ -67,7 +67,7 @@ final class ReportedContainer extends JournalDto
             $state,
             $startedAt,
             (int) $restarts,
-            Option::fromText($health),
+            Option::fromValue($health),
         );
 
         return new Some($container);

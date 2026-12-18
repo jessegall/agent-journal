@@ -21,7 +21,7 @@ class Cabinet
 
     public function line(): string
     {
-        return $this->bullet().$this->tagged(Option::fromText($this->owner));
+        return $this->bullet().$this->tagged(Option::fromValue($this->owner));
     }
 
     private function bullet(string $text = ''): string

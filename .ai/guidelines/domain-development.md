@@ -31,7 +31,9 @@ code. Read it before writing or changing a domain.
   writes every read of it with the same values: `get`, `first`, `has`, `count` and the ids
   (`getMessagesBefore($position, $limit)`). A relation always gets its values: one that would take an Option is two relations, such as
   `lastMessages($limit)` and `messagesBefore($position, $limit)`, and the caller chooses (`ModelReadValidator`). Ids of a relation come from its generated ids read (`messagesAwaitingReaderIds(...)`), never from its records
-  turned into ids (`RelationIdsValidator`). A model that needs a record to change itself or to check a rule uses those
+  turned into ids (`RelationIdsValidator`). Whether a relation has a record is asked with its has read,
+  `hasPreparingOperation()`, never by finding the record and asking the Option (`RelationHasValidator`,
+  `php tools/refactor relation-has-reads --apply`). A model that needs a record to change itself or to check a rule uses those
   reads too. A record of the model itself is found by its scopes where it is needed, never by a static finder
   (`ModelReadValidator`, `php tools/refactor model-reads relation-api --apply`).
 - Only a parent creates its children. Each relation to a child gives the parent a generated, protected `create<Child>`; the
@@ -167,6 +169,11 @@ code. Read it before writing or changing a domain.
   `php tools/refactor model-attribute-defaults --apply`).
 - A value not there yet is an `Option`, never null or a blank string: every Option column of a model casts to `ClearableOption::class` (or `ClearableOption::asCast(Data::class)`), an Option of ours that `App\Casts\OptionCast` hands out (`OptionCastNameValidator`, `php tools/refactor option-cast-names --apply`), and
   the model's Resource keeps the same `Option` property through the same cast.
+- A value there only sometimes is made with one maker, never a ternary between `new Some(...)` and `new None()`:
+  `Option::fromValue($value)` when the value itself may be null, a blank text or an empty list, which it all gives as
+  empty (0 and false are values), `Option::when($condition, $value)` when something else
+  decides, with a function for a value that may only be read while the condition holds (`OptionTernaryValidator`,
+  `php tools/refactor option-ternaries --apply`).
 - No blank string literal stands in the code of the app, the domains or the tools, only in tests, fixtures, language
   files and config: a text that may be missing is an `Option<string>` defaulting to `new None()`, asked with
   `isEmpty()` or `isDefined()`, never compared with a blank string (`BlankStringValidator`, `php tools/refactor

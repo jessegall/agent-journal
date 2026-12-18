@@ -46,7 +46,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $writtenReplies = $this->writtenRepliesTo($tagged->replies, $actor);
         $lead = self::leadOf($tagged, $writtenReplies);
 
-        if ($writtenReplies !== [] && Option::fromText(trim($lead))->isEmpty()) {
+        if ($writtenReplies !== [] && Option::fromValue(trim($lead))->isEmpty()) {
             return Some::create(array_first($writtenReplies));
         }
 

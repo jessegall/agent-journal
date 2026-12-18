@@ -270,6 +270,6 @@ final readonly class PieceComponent
      */
     private static function isDefinedType(string $member): bool
     {
-        return $member !== 'undefined' && Option::fromText($member)->isDefined();
+        return $member !== 'undefined' && Option::fromValue($member)->isDefined();
     }
 }

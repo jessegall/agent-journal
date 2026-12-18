@@ -46,7 +46,7 @@ final readonly class NamedLocationList
 
             $locations[$file][] = (int) $number;
 
-            foreach (Option::fromArraysText($words, 2) as $name) {
+            foreach (Option::fromArraysValue($words, 2) as $name) {
                 $names[$location] = $name;
             }
         }

@@ -136,7 +136,7 @@ final class TurnCollector implements DriverListener
     private function writtenTexts(): array
     {
         $texts = array_map(trim(...), [...$this->refusedStopTexts, ...$this->finalText]);
-        $filled = array_filter($texts, static fn (string $text): bool => Option::fromText($text)->isDefined());
+        $filled = array_filter($texts, static fn (string $text): bool => Option::fromValue($text)->isDefined());
 
         return array_values(array_unique($filled));
     }

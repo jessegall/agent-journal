@@ -70,7 +70,7 @@ final readonly class NullComparisonValidator extends CodeValidator
             $file->path,
         ];
 
-        $types = new ScriptTypeReader(static fn (string $module): Option => Option::fromText(ParsedFile::textOf($project.$module)));
+        $types = new ScriptTypeReader(static fn (string $module): Option => Option::fromValue(ParsedFile::textOf($project.$module)));
         $findings = [];
 
         foreach (new NullComparisonReader($types)->comparisonsIn(new VueFile($path, $file->code)) as $comparison) {

@@ -43,7 +43,7 @@ final class ScriptCursor extends SourceCursor
         $read = substr($this->source, 0, $this->position());
         $before = rtrim($read, self::BLANKS);
 
-        return Option::fromText($before)->isEmpty() || str_ends_with($before, self::NEWLINE);
+        return Option::fromValue($before)->isEmpty() || str_ends_with($before, self::NEWLINE);
     }
 
     /**

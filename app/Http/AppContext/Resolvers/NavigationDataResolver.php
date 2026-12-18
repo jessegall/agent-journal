@@ -221,7 +221,7 @@ final readonly class NavigationDataResolver implements PageResolver
      */
     private function isUnder(string $path, string $address): bool
     {
-        if (Option::fromText($address)->isEmpty()) {
+        if (Option::fromValue($address)->isEmpty()) {
             return $path === '/';
         }
 

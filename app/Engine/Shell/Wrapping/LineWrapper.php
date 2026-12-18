@@ -102,7 +102,7 @@ final readonly class LineWrapper
     {
         $name = $segment->programName();
 
-        return $name->isDefined() && Option::fromText($name->get())->isDefined() && ! in_array($name->get(), self::SHELL_BUILT_INS, true);
+        return $name->isDefined() && Option::fromValue($name->get())->isDefined() && ! in_array($name->get(), self::SHELL_BUILT_INS, true);
     }
 
     /**

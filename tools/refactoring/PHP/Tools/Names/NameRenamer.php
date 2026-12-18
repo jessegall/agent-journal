@@ -223,7 +223,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         $movedTo = ClassNameText::namespaceOf($declared->owner).'\\'.$renamed;
 
         match (true) {
-            $isType && Option::fromText($declared->owner)->isDefined() => $types[$declared->owner] = $movedTo,
+            $isType && Option::fromValue($declared->owner)->isDefined() => $types[$declared->owner] = $movedTo,
             $isType => null,
             in_array($declared->declarationType, [
                 'parameter',
@@ -300,7 +300,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      */
     private static function namespaceOf(string $argument): Option
     {
-        return Option::fromText(ltrim($argument, '\\'));
+        return Option::fromValue(ltrim($argument, '\\'));
     }
 
     /**
@@ -373,8 +373,8 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
 
         foreach (explode(',', $map) as $pair) {
             $phrases = explode(':', $pair);
-            $old = Option::fromText($phrases[0]);
-            $new = Option::fromArraysText($phrases, 1);
+            $old = Option::fromValue($phrases[0]);
+            $new = Option::fromArraysValue($phrases, 1);
 
             if ($old->isDefined() && $new->isDefined()) {
                 $pairs[] = new PhraseReplacement(self::phraseOf($old->get()), self::phraseOf($new->get()), $path);

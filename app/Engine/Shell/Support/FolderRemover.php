@@ -35,7 +35,7 @@ final readonly class FolderRemover
     private static function longestFirst(iterable $folders): array
     {
         $names = array_map(rtrim(?, '/'), [...$folders]);
-        $named = array_filter($names, static fn (string $name): bool => Option::fromText($name)->isDefined());
+        $named = array_filter($names, static fn (string $name): bool => Option::fromValue($name)->isDefined());
 
         usort($named, static fn (string $first, string $second): int => strlen($second) <=> strlen($first));
 

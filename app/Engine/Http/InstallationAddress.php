@@ -68,7 +68,7 @@ final readonly class InstallationAddress implements Contracts\InstallationAddres
      */
     private function hasNothingElse(array $parsedUrl): bool
     {
-        $extraPath = Option::fromArraysText($parsedUrl, 'path')->filter(static fn (mixed $path): bool => $path !== '/');
+        $extraPath = Option::fromArraysValue($parsedUrl, 'path')->filter(static fn (mixed $path): bool => $path !== '/');
         $hasNoExtras = ! isset($parsedUrl['user']) && ! isset($parsedUrl['pass']) && ! isset($parsedUrl['query']) && ! isset($parsedUrl['fragment']);
 
         return $hasNoExtras && $extraPath->isEmpty();

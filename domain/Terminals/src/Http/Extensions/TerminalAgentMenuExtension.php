@@ -16,10 +16,10 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
-use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Adds Run without terminal to the menu of an agent that runs in a terminal, greyed out while that terminal is open.
@@ -67,7 +67,7 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
      */
     private function isAgent(RecordReference $record): bool
     {
-        return $this->types->findClassOf($record->type)->isSameAs(Option::fromText(Agent::class));
+        return $this->types->findClassOf($record->type)->isSameAs(Option::fromValue(Agent::class));
     }
 
     /**

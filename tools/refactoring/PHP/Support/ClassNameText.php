@@ -93,7 +93,7 @@ final class ClassNameText
      */
     public static function isNameSegment(string $character): bool
     {
-        return Option::fromText($character)->isDefined() && (ctype_alnum($character) || $character === '_' || $character === '\\');
+        return Option::fromValue($character)->isDefined() && (ctype_alnum($character) || $character === '_' || $character === '\\');
     }
 
     /**

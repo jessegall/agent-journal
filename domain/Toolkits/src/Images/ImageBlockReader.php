@@ -131,7 +131,7 @@ final readonly class ImageBlockReader
         $toolkitCommands = $tree->installedCommandsUnder($toolkit);
         $sentences = [];
 
-        if (Option::fromText($included)->isDefined()) {
+        if (Option::fromValue($included)->isDefined()) {
             $sentences[] = __('toolkits.blocks.includes', ['names' => $included]);
         }
 
@@ -148,7 +148,7 @@ final readonly class ImageBlockReader
             }
         }
 
-        return Option::fromText(implode(' ', $sentences));
+        return Option::fromValue(implode(' ', $sentences));
     }
 
     /**

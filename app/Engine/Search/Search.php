@@ -27,7 +27,7 @@ final readonly class Search
     {
         $trimmed = trim($words);
 
-        if (Option::fromText($trimmed)->isEmpty()) {
+        if (Option::fromValue($trimmed)->isEmpty()) {
             return [];
         }
 

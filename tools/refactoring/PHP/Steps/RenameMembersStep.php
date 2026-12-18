@@ -104,11 +104,13 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  list<list<string>>  $renames  the member kind word, the class or folder, the old name and the new name
      * @param  list<string>  $with  other classes whose member of the same name is renamed as well
      * @param  string  $root
+     * @param  bool  $mergesMembers  whether a member may take the name of another one of its class, which the tool then joins
      */
     public function __construct(
         private array $renames,
         private array $with,
         private string $root,
+        private bool $mergesMembers = false,
     ) {}
 
     /**
@@ -385,7 +387,7 @@ final readonly class RenameMembersStep implements RefactorStep
             'argument',
         ];
 
-        if (! in_array($what, $types, true) || Option::fromText($owner)->isEmpty() || Option::fromText($old)->isEmpty() || Option::fromText($new)->isEmpty()) {
+        if (! in_array($what, $types, true) || Option::fromValue($owner)->isEmpty() || Option::fromValue($old)->isEmpty() || Option::fromValue($new)->isEmpty()) {
             throw self::malformed();
         }
 
@@ -423,7 +425,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 'edits' => self::variableEdits($files, $old, $new, $line),
                 'unresolved' => [],
             ]
-            : self::memberEdits($files, $named, $index, $what, ltrim($owner, '\\'), $old, $new, $this->with);
+            : self::memberEdits($files, $named, $index, $what, ltrim($owner, '\\'), $old, $new, $this->with, $this->mergesMembers);
 
         if ($what === 'variable') {
             $functions = $line > 0
@@ -725,6 +727,25 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * Refuses a new name that a type of the family already gives a member.
+     *
+     * @param  array<string, TypeEntry>  $index
+     * @param  list<string>  $family
+     * @param  'method'|'property'|'constant'  $what
+     * @param  string  $new
+     *
+     * @throws RuntimeException
+     */
+    private static function assertNameFree(array $index, array $family, string $what, string $new): void
+    {
+        foreach ($family as $type) {
+            if (in_array($new, $index[$type][$what], true)) {
+                throw self::nameTaken($type, $what, $new);
+            }
+        }
+    }
+
+    /**
      * The edits renaming a method, property or constant of the class and its family everywhere it is named, and the
      * calls and accesses whose receiver could not be resolved while another class shares the name, left for checking.
      *
@@ -736,9 +757,10 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  string  $old
      * @param  string  $new
      * @param  list<string>  $with
+     * @param  bool  $mergesMembers
      * @return array{edits: array<string, list<array{int, int, string}>>, unresolved: list<string>}
      */
-    private static function memberEdits(array $files, array $named, array $index, string $what, string $class, string $old, string $new, array $with): array
+    private static function memberEdits(array $files, array $named, array $index, string $what, string $class, string $old, string $new, array $with, bool $mergesMembers): array
     {
         if (! isset($index[$class])) {
             throw self::undeclaredClass($class);
@@ -785,14 +807,12 @@ final readonly class RenameMembersStep implements RefactorStep
         }
 
         $isRenamedScope = $isScope && $callOld !== $old && $callNew !== $new;
-        $scopeCall = $isRenamedScope ? new Some([$callOld, $callNew]) : new None();
+        $scopeCall = Option::when($isRenamedScope, [$callOld, $callNew]);
 
         $holdsFamilyClass = static fn (Node\Expr $class): bool => self::isTypeOf(self::classStringType($class, $index), $family);
 
-        foreach (array_keys($family) as $type) {
-            if (in_array($new, $index[$type][$what], true)) {
-                throw self::nameTaken($type, $what, $new);
-            }
+        if (! $mergesMembers) {
+            self::assertNameFree($index, array_keys($family), $what, $new);
         }
 
         $edits = [];
@@ -1528,7 +1548,7 @@ final readonly class RenameMembersStep implements RefactorStep
         foreach ($type->getMethods() as $method) {
             $related = RelationConditionReader::relatedOf($method);
 
-            if (Option::fromText($related)->isDefined()) {
+            if (Option::fromValue($related)->isDefined()) {
                 $relations[$method->name->toString()] = $related;
             }
         }

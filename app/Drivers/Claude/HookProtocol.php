@@ -156,6 +156,6 @@ final readonly class HookProtocol extends JsonHookProtocol
             ...$hook->responseStderr(),
         ];
 
-        return Option::fromText(implode($printed));
+        return Option::fromValue(implode($printed));
     }
 }

@@ -77,7 +77,7 @@ final readonly class UndrawableScreenMiddleware
     {
         $listed = (string) $request->header(self::DRAWN_SECTIONS_HEADER);
 
-        if (Option::fromText($listed)->isEmpty()) {
+        if (Option::fromValue($listed)->isEmpty()) {
             return [];
         }
 

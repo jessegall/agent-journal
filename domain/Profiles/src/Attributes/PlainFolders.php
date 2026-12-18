@@ -66,6 +66,6 @@ final readonly class PlainFolders implements Cast, GetsCast
      */
     private static function isFolderName(string $name): bool
     {
-        return Option::fromText($name)->isDefined() && $name !== '.';
+        return Option::fromValue($name)->isDefined() && $name !== '.';
     }
 }

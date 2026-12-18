@@ -133,8 +133,8 @@ final class HookProtocolTest extends EngineTestCase
         $start = $hooks->nativeSubagentOf(self::recordedPayload('subagent start'))->get();
         $stop = $hooks->nativeSubagentOf(self::recordedPayload('subagent stop'))->get();
 
-        $this->assertTrue($start->started);
-        $this->assertFalse($stop->started);
+        $this->assertTrue($start->isStarted);
+        $this->assertFalse($stop->isStarted);
         $this->assertSame($start->occurrence, $stop->occurrence);
         $this->assertSame($start->session, $stop->session);
         $this->assertTrue($start->name->isSameAs($stop->name));

@@ -212,7 +212,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      */
     private function isBlank(string $text): bool
     {
-        return Option::fromText(trim($text))->isEmpty();
+        return Option::fromValue(trim($text))->isEmpty();
     }
 
     /**

@@ -72,14 +72,6 @@ final readonly class BlankDefaultReadFinder
     ];
 
     /**
-     * The makers of an Option of one value, which an Option of it stands in for.
-     */
-    private const array OPTION_MAKERS = [
-        'fromValue',
-        'fromText',
-    ];
-
-    /**
      * The functions that read a method's variables by their names.
      */
     private const array NAME_READS = [
@@ -415,12 +407,11 @@ final readonly class BlankDefaultReadFinder
     }
 
     /**
-     * Whether the call makes an Option of the one argument, through fromValue or fromText, which the Option it now is
-     * stands in for.
+     * Whether the call makes an Option of the one argument, through fromValue, which the Option it now is stands in for.
      */
     private static function createsOptionOf(StaticCall $call, Arg $argument): bool
     {
-        $isOptionMethod = $call->name instanceof Identifier && in_array($call->name->toString(), self::OPTION_MAKERS, true);
+        $isOptionMethod = $call->name instanceof Identifier && $call->name->toString() === 'fromValue';
 
         return $isOptionMethod && $call->args === [$argument] && ! $argument->unpack && self::isOptionClass($call->class);
     }

@@ -165,7 +165,7 @@ final class RelationScopeWriter extends RefactorTool
             self::addScope($tree, $model, $related, $scope);
         }
 
-        $arguments = Option::fromText($scope['parameterType'])->isDefined() ? [new Arg($scope['value'])] : [];
+        $arguments = Option::fromValue($scope['parameterType'])->isDefined() ? [new Arg($scope['value'])] : [];
 
         $condition->name = new Identifier($scope['name']);
         $condition->args = $arguments;
@@ -233,7 +233,7 @@ final class RelationScopeWriter extends RefactorTool
             $summary = "Limits the records to those marked {$words}.";
         }
 
-        if (Option::fromText($scope['parameterType'])->isDefined()) {
+        if (Option::fromValue($scope['parameterType'])->isDefined()) {
             $copiedLimit = new Variable(lcfirst(Str::remove(' ', ucwords(str_replace('_', ' ', $scope['column'])))));
 
             $summary = str_starts_with($scope['name'], 'for')

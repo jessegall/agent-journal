@@ -66,7 +66,7 @@ final class StartSelection extends JournalDto
         $tabChoices = [];
 
         foreach ($values as $name => $value) {
-            $isTabChoice = is_string($value) && Option::fromText($value)->isDefined() && str_starts_with(
+            $isTabChoice = is_string($value) && Option::fromValue($value)->isDefined() && str_starts_with(
                 (string) $name,
                 self::TAB_PREFIX,
             );
@@ -102,17 +102,17 @@ final class StartSelection extends JournalDto
     public static function ofValues(array $values, bool $canType): self
     {
         return self::builder()
-            ->program(Option::fromArraysText($values, 'program'))
-            ->account(Option::fromArraysText($values, 'account'))
-            ->model(Option::fromArraysText($values, 'model'))
-            ->effort(Option::fromArraysText($values, 'effort'))
-            ->wake(Option::fromArraysText($values, 'wake'))
+            ->program(Option::fromArraysValue($values, 'program'))
+            ->account(Option::fromArraysValue($values, 'account'))
+            ->model(Option::fromArraysValue($values, 'model'))
+            ->effort(Option::fromArraysValue($values, 'effort'))
+            ->wake(Option::fromArraysValue($values, 'wake'))
             ->tabChoices(self::tabChoicesIn($values))
             ->canType($canType)
-            ->skip(Option::fromArraysText($values, 'skip'))
-            ->name(Option::fromArraysText($values, 'name'))
-            ->folder(Option::fromArraysText($values, 'folder')->getOrElse('here'))
-            ->isGitRepository(Option::fromArraysText($values, 'git')->select('yes')->isDefined())
+            ->skip(Option::fromArraysValue($values, 'skip'))
+            ->name(Option::fromArraysValue($values, 'name'))
+            ->folder(Option::fromArraysValue($values, 'folder')->getOrElse('here'))
+            ->isGitRepository(Option::fromArraysValue($values, 'git')->select('yes')->isDefined())
             ->build();
     }
 

@@ -209,7 +209,7 @@ final class IfQuestionAssertion
             return 'array{}';
         }
 
-        if ($value instanceof String_ && Option::fromText($value->value)->isEmpty()) {
+        if ($value instanceof String_ && Option::fromValue($value->value)->isEmpty()) {
             return "''";
         }
 

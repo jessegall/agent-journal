@@ -75,7 +75,7 @@ final class TarHeader extends JournalDto
         $fields = array_map(rtrim(?, "\0 "), $values);
         $headerPath = self::headerPathOf($fields);
         $path = $longPath->getOrElse($headerPath);
-        $type = Option::fromText($fields['type']);
+        $type = Option::fromValue($fields['type']);
 
         return new self($path, (int) octdec($fields['size']), $type);
     }
@@ -107,7 +107,7 @@ final class TarHeader extends JournalDto
     public function pathIn(string $bytes): Option
     {
         if ($this->type->select(self::LONG_PATH)->isDefined()) {
-            return Option::fromText(rtrim($bytes, "\0"));
+            return Option::fromValue(rtrim($bytes, "\0"));
         }
 
         if (preg_match('/^\d+ path=([^\n]+)$/m', $bytes, $found) === 1) {
@@ -152,7 +152,7 @@ final class TarHeader extends JournalDto
             return new None();
         }
 
-        return Option::fromText($fields['prefix']);
+        return Option::fromValue($fields['prefix']);
     }
 
     /**

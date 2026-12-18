@@ -184,7 +184,7 @@ final class ScriptTypeReader
             "{$path}.ts",
             "{$path}/index.ts",
         ] as $candidate) {
-            foreach (($this->codeOf)($candidate)->flatMap(Option::fromText(...)) as $code) {
+            foreach (($this->codeOf)($candidate)->flatMap(Option::fromValue(...)) as $code) {
                 return new Some($code);
             }
         }

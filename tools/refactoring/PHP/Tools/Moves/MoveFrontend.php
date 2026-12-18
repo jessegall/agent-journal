@@ -71,7 +71,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
             if (str_starts_with($line, '--root=')) {
                 $root = rtrim(substr($line, 7), '/');
-            } elseif (Option::fromText($line)->isDefined() && ! str_starts_with($line, '--')) {
+            } elseif (Option::fromValue($line)->isDefined() && ! str_starts_with($line, '--')) {
                 [$old, $new] = explode(':', $line, 2);
 
                 $moves[$old] = $new;
@@ -390,7 +390,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      */
     private static function isNamedSegment(string $segment): bool
     {
-        return Option::fromText($segment)->isDefined() && $segment !== '.';
+        return Option::fromValue($segment)->isDefined() && $segment !== '.';
     }
 
     // ----------[ Tests ]----------

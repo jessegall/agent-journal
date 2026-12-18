@@ -783,7 +783,7 @@ final readonly class ComponentDrafter
             $between = $this->occurrences[$position]->source($this->rangeOf($before, $before)[1], $this->rangeOf($node, $node)[0]);
             $isBesideText = $before instanceof VueText || $node instanceof VueText;
 
-            $spaces[] = Option::fromText($between)->isDefined() && ($isBesideText || ! str_contains($between, "\n"));
+            $spaces[] = Option::fromValue($between)->isDefined() && ($isBesideText || ! str_contains($between, "\n"));
         }
 
         return $spaces;

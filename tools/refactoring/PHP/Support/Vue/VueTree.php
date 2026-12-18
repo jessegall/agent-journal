@@ -113,7 +113,7 @@ final readonly class VueTree
      */
     private function holdsCode(string $path): bool
     {
-        return $this->writtenCodeOf($path)->flatMap(Option::fromText(...))->isDefined();
+        return $this->writtenCodeOf($path)->flatMap(Option::fromValue(...))->isDefined();
     }
 
     /**

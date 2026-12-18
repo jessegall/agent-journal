@@ -148,7 +148,7 @@ final class ApiOrFailWriter extends RefactorTool
         }
 
         $type = substr($text, $from, $end - $from);
-        $isClassName = Option::fromText($type)->isDefined() && ctype_upper($type[0]) && strpbrk($type, ' |,<') === false;
+        $isClassName = Option::fromValue($type)->isDefined() && ctype_upper($type[0]) && strpbrk($type, ' |,<') === false;
 
         if ($isClassName) {
             return $type;

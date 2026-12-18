@@ -43,7 +43,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $named = array_filter($arguments, static fn (string $argument) => Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--'));
+        $named = array_filter($arguments, static fn (string $argument) => Option::fromValue(trim($argument))->isDefined() && ! str_starts_with($argument, '--'));
 
         $refusal = new InvalidArgumentException('Name the tag to take off, such as "@deprecated".');
         $tag = Option::fromArraysValue(array_values($named), 0)->getOrThrow($refusal);

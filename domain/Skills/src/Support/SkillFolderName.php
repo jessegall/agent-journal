@@ -33,7 +33,7 @@ final readonly class SkillFolderName
         $cut = substr($trimmed, 0, self::MAXIMUM_LENGTH);
         $shortened = rtrim($cut, '-');
 
-        if (Option::fromText($shortened)->isEmpty()) {
+        if (Option::fromValue($shortened)->isEmpty()) {
             return self::FALLBACK;
         }
 

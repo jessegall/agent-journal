@@ -175,7 +175,7 @@ final class WalkResult
      */
     public function response(): HookResponse
     {
-        $context = Option::fromValue($this->context, [])->map(self::joinedLines(...));
+        $context = Option::fromValue($this->context)->map(self::joinedLines(...));
 
         return new HookResponse($this->decision, $this->reason, $this->shellCommand, $context);
     }

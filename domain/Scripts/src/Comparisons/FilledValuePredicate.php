@@ -32,7 +32,7 @@ final readonly class FilledValuePredicate implements ScriptPredicate
     #[Override]
     public function holds(mixed $value): bool
     {
-        return $value !== null && Option::fromText($value)->isDefined() && $value !== [];
+        return $value !== null && Option::fromValue($value)->isDefined() && $value !== [];
     }
 
     #[Override]

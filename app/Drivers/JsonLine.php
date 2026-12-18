@@ -61,7 +61,7 @@ final readonly class JsonLine
         $value = $this->at($path);
 
         if (is_scalar($value)) {
-            return Option::fromText((string) $value);
+            return Option::fromValue((string) $value);
         }
 
         return new None();

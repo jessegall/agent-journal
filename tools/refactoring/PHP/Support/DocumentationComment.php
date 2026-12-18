@@ -44,7 +44,7 @@ final class DocumentationComment
     public static function of(string $text, array $tags): string
     {
         $separated = $tags === [] ? $text : $text.PHP_EOL;
-        $children = Option::fromText($text)->isEmpty() ? [] : [new PhpDocTextNode($separated)];
+        $children = Option::fromValue($text)->isEmpty() ? [] : [new PhpDocTextNode($separated)];
 
         foreach ($tags as $name => $value) {
             $children[] = new PhpDocTagNode($name, new GenericTagValueNode($value));
@@ -218,7 +218,7 @@ final class DocumentationComment
     public static function propertyTypeOf(string $comment): TypeNode|null
     {
         foreach (self::parse($comment)->getVarTagValues() as $tag) {
-            if (Option::fromText($tag->variableName)->isEmpty()) {
+            if (Option::fromValue($tag->variableName)->isEmpty()) {
                 return $tag->type;
             }
         }
@@ -353,7 +353,7 @@ final class DocumentationComment
 
         $text = trim(implode(array_map(strval(...), $changed->children)));
 
-        if (Option::fromText($text)->isEmpty()) {
+        if (Option::fromValue($text)->isEmpty()) {
             return null;
         }
 

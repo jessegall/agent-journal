@@ -139,7 +139,7 @@ final readonly class FolderAccessGateway
      */
     private static function holdsText(string $line): bool
     {
-        return Option::fromText(trim($line))->isDefined();
+        return Option::fromValue(trim($line))->isDefined();
     }
 
     /**

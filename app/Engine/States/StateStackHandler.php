@@ -317,7 +317,7 @@ abstract readonly class StateStackHandler extends CommandHandler
     {
         $value = $state->{$field};
 
-        if (Option::fromText(trim($value))->isEmpty()) {
+        if (Option::fromValue(trim($value))->isEmpty()) {
             throw StateRefused::blankKey($state::class, $field);
         }
 

@@ -33,7 +33,7 @@ final class Argument extends JournalDto
     {
         $span = new SourceSpan(0, 0);
 
-        $value = ArgumentValue::of(ArgumentValueType::Literal, $span, Option::fromText($text));
+        $value = ArgumentValue::of(ArgumentValueType::Literal, $span, Option::fromValue($text));
 
         return new self($span, [$value]);
     }

@@ -57,7 +57,7 @@ final class ClosingWordsState extends ActorState
     {
         $words = trim((string) $call->closingWords());
 
-        $isEmpty = Option::fromText($words)->isEmpty();
+        $isEmpty = Option::fromValue($words)->isEmpty();
         $isRepeated = $this->writtenWords->select($words)->isDefined();
         $isNothingNew = $isEmpty || $isRepeated;
 

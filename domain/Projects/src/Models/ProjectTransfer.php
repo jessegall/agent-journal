@@ -334,7 +334,7 @@ final class ProjectTransfer extends ChildModel
      */
     public function assertPreviewedAs(ListedFolder $listed): void
     {
-        $isUnchanged = $this->server_list_digest->isSameAs(Option::fromText($listed->digest));
+        $isUnchanged = $this->server_list_digest->isSameAs(Option::fromValue($listed->digest));
 
         if (! $isUnchanged) {
             throw ProjectRefused::transferServerChanged();

@@ -166,7 +166,7 @@ final class OptionDefaultWriter extends RefactorTool
 
         foreach ($defaultedByName as $defaults) {
             foreach ($defaults as [$parent]) {
-                if (Option::fromText($parent)->isDefined()) {
+                if (Option::fromValue($parent)->isDefined()) {
                     $parentNames[] = new Name($parent)->getLast();
                 }
             }

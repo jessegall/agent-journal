@@ -275,7 +275,7 @@ final readonly class HookPayload
 
         $printed = implode("\n", $texts);
 
-        return Option::fromText(trim($printed));
+        return Option::fromValue(trim($printed));
     }
 
     /**

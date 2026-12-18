@@ -31,7 +31,7 @@ final class NamespacePrefix
     {
         $namespace = $file->namespaceName();
 
-        if ($namespace->isSameAs(Option::fromText($parent))) {
+        if ($namespace->isSameAs(Option::fromValue($parent))) {
             return new Some([]);
         }
 
@@ -77,7 +77,7 @@ final class NamespacePrefix
     public static function isOutsideFileNamespace(TreeFile $file, string $parent): bool
     {
         $namespace = $file->namespaceName();
-        $isSameNamespace = $namespace->isSameAs(Option::fromText($parent));
+        $isSameNamespace = $namespace->isSameAs(Option::fromValue($parent));
         $isInside = $namespace->filter(self::holds(?, $parent))->isDefined();
 
         return ! $isSameNamespace && ! $isInside;

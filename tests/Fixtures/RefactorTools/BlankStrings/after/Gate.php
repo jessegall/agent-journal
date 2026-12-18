@@ -20,7 +20,7 @@ final class Gate
      */
     public function nameOf(string $given): Option
     {
-        return Option::fromText($given);
+        return Option::fromValue($given);
     }
 
     /**
@@ -32,7 +32,7 @@ final class Gate
      */
     public function isGuest(Option $visitor, Option $guest, string $host): bool
     {
-        return $visitor->isSameAs($guest) && !$visitor->isSameAs(Option::fromText($host));
+        return $visitor->isSameAs($guest) && !$visitor->isSameAs(Option::fromValue($host));
     }
 
     /**

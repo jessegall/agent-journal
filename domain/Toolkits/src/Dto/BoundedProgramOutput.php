@@ -48,7 +48,7 @@ final class BoundedProgramOutput extends JournalDto
         $droppedBytes = strlen($text) - strlen($tail);
         $droppedLines = substr_count($text, "\n") - substr_count($tail, "\n");
 
-        return new self($droppedBytes, $droppedLines, Option::fromText($tail));
+        return new self($droppedBytes, $droppedLines, Option::fromValue($tail));
     }
 
     /**

@@ -59,7 +59,7 @@ final class BuildLineReader
         $pending = array_pop($lines);
 
         foreach ($lines as $line) {
-            yield from Option::fromText(trim($line));
+            yield from Option::fromValue(trim($line));
         }
 
         $this->pieces = [$pending];
@@ -73,7 +73,7 @@ final class BuildLineReader
      */
     private function lastLine(): Generator
     {
-        foreach (Option::fromText(trim(implode($this->pieces))) as $line) {
+        foreach (Option::fromValue(trim(implode($this->pieces))) as $line) {
             $this->isCut = ! json_validate($line);
 
             if (! $this->isCut) {

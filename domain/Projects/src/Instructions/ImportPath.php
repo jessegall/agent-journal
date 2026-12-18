@@ -53,7 +53,7 @@ final readonly class ImportPath
 
         foreach (explode('/', $joined) as $name) {
             $isParent = $name === '..';
-            $isPlainName = Option::fromText($name)->isDefined() && $name !== '.' && ! $isParent;
+            $isPlainName = Option::fromValue($name)->isDefined() && $name !== '.' && ! $isParent;
 
             $escapesRoot = $isParent && $names === [];
 

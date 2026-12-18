@@ -49,9 +49,9 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $argument) {
             if (str_starts_with($argument, '--skip=')) {
-                $skip = Option::fromText(substr($argument, 7));
+                $skip = Option::fromValue(substr($argument, 7));
             } elseif ($tag->isEmpty() && ! str_starts_with($argument, '--')) {
-                $tag = Option::fromText(trim($argument));
+                $tag = Option::fromValue(trim($argument));
             }
         }
 
