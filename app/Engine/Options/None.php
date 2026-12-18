@@ -8,11 +8,10 @@ use EmptyIterator;
 use Exception;
 use Override;
 use PhpOption;
-use PhpOption\Option;
 
 /**
- * An Option with no value, as the library's None, that can be made with new, so a parameter can default to it:
- * Option $runId = new None().
+ * The engine's Option with no value, as the library's None, that can be made with new, so a parameter can default to
+ * it: Option $runId = new None().
  *
  * @extends Option<never>
  */
@@ -84,9 +83,9 @@ final class None extends Option
      * {@inheritDoc}
      */
     #[Override]
-    public function orElse(Option $else)
+    public function orElse(PhpOption\Option $else)
     {
-        return $else;
+        return Option::fromOption($else);
     }
 
     /**
