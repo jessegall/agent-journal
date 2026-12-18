@@ -70,7 +70,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      */
     private function moveDefaults(CodebaseTree $tree): void
     {
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('Model') as $file) {
             $code = $file->code;
             $edits = [];
 

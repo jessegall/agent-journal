@@ -67,7 +67,7 @@ final class FilledOptionWriter extends RefactorTool
     {
         $facts = [];
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files(['Option', 'Some']) as $file) {
             array_push($facts, ...FilledOptionValidator::parametersIn($file->path, $file->statements));
             array_push($facts, ...FilledOptionValidator::callsIn($file->statements));
         }
@@ -105,7 +105,12 @@ final class FilledOptionWriter extends RefactorTool
 
         $file->markChanged();
 
-        foreach ($tree->files() as $each) {
+        $callWords = [
+            $method->name->toString(),
+            new Name($className)->getLast(),
+        ];
+
+        foreach ($tree->files($callWords) as $each) {
             $isChanged = self::unwrapCallsIn($each, $className, $methodName, $position, $name);
             $isRead = self::rewriteReadsIn($each, $className, $method, $parameter, $name);
 
@@ -125,7 +130,7 @@ final class FilledOptionWriter extends RefactorTool
      */
     private function declarationOf(CodebaseTree $tree, string $className, string $methodName): array|null
     {
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files(new Name($className)->getLast()) as $file) {
             foreach ($file->nodesOf(ClassLike::class) as $class) {
                 if ($class->namespacedName?->toString() !== $className) {
                     continue;

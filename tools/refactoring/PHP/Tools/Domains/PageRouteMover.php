@@ -98,7 +98,7 @@ final class PageRouteMover extends RefactorTool
      */
     private function dropEmptyFiles(CodebaseTree $tree): void
     {
-        foreach (iterator_to_array($tree->files(), false) as $file) {
+        foreach (iterator_to_array($tree->files('Route'), false) as $file) {
             $isRoutesFile = str_ends_with($file->path, '/routes/web.php');
 
             if (! $isRoutesFile || $file->nodesOf(Expression::class) !== []) {

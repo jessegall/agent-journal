@@ -13,6 +13,7 @@ use RuntimeException;
 use Tests\Architecture\Support\PromotedParameterReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\RenamePositionMissing;
+use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -68,6 +69,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * {@inheritDoc}
      */
     #[Override]
+    #[ReadsEveryFile('a rename reaches any file that spells a renamed name or holds its scope')]
     public function __invoke(CodebaseTree $tree): void
     {
         $names = $this->renamedNames();

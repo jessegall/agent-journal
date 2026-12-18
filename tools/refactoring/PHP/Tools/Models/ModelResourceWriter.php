@@ -66,7 +66,7 @@ final class ModelResourceWriter extends RefactorTool
     {
         $resources = [];
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('Model') as $file) {
             foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
                 $resources = [
                     ...$resources,

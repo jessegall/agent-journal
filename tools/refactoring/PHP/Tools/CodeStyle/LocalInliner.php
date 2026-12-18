@@ -18,6 +18,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -45,6 +46,7 @@ final class LocalInliner extends RefactorTool
      * Moves each such value into the statement after it, the last first so the positions stay right; a file an earlier
      * step of the run changed is left for the next run, since its code no longer matches its nodes.
      */
+    #[ReadsEveryFile('it lays out every PHP file')]
     private function inlineLocals(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

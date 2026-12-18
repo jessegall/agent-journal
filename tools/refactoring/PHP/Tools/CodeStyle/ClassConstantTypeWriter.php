@@ -45,7 +45,7 @@ final class ClassConstantTypeWriter extends RefactorTool
      */
     private function typeConstants(CodebaseTree $tree): void
     {
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('const ') as $file) {
             foreach (self::untypedIn($file->statements) as [$constant, $type]) {
                 $constant->type = new Identifier($type);
 

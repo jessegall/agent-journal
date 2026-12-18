@@ -44,7 +44,7 @@ final class TernaryReturnWriter extends RefactorTool
      */
     private function splitReturns(CodebaseTree $tree): void
     {
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('?') as $file) {
             $returns = self::ternaryReturnsOf($file->statements);
 
             while ($returns !== []) {

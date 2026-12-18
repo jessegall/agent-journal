@@ -9,6 +9,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\ArrayLayoutPlan;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -35,6 +36,7 @@ final class ArrayLineWriter extends RefactorTool
      * @param  CodebaseTree  $tree
      * @return void
      */
+    #[ReadsEveryFile('it lays out every PHP file')]
     private function layOutArrays(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

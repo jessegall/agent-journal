@@ -54,13 +54,13 @@ final class CommandIdReadWriter extends RefactorTool
     {
         $bound = [];
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('Command') as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
                 $bound[(string) $class->name] = CommandIdReadValidator::boundPropertiesOf($class);
             }
         }
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('Handles') as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
                 $command = CommandIdReadValidator::handledCommandOf($class);
                 $properties = array_flip($bound[$command ?? ''] ?? []);

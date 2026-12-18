@@ -23,6 +23,7 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -57,6 +58,7 @@ final class UnusedParameterRemover extends RefactorTool
     /**
      * Removes the unused parameters, then their arguments from every call tied to their methods.
      */
+    #[ReadsEveryFile('any method of any class may hold a parameter its body never reads')]
     private function removeUnusedParameters(CodebaseTree $tree): void
     {
         $removed = [];

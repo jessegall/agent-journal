@@ -85,7 +85,7 @@ final class RedundantScopeRemover extends RefactorTool
         $scopes = [];
         $remainingNames = [];
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('Scope') as $file) {
             foreach ($file->nodesOf(ClassMethod::class) as $method) {
                 $builderMethod = RedundantScopeValidator::builderMethodRepeatedBy($method);
                 $name = $method->name->toString();

@@ -71,7 +71,7 @@ final class DataBuilderWriter extends CodeGenerator
     {
         $files = [];
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('Buildable') as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
                 $constructor = $class->getMethod('__construct');
 

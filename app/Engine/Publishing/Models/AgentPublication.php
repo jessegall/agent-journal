@@ -45,6 +45,7 @@ use Override;
  * @property-read Collection<int, PublicationVersion> $newestVersion
  * @property-read int|null $newest_version_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> amongActors(\App\Engine\Options\Option<list<string>> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> behind()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFile(string $destination)
  * @method static \App\Engine\Domains\ModelQuery<static> inUse()
@@ -399,5 +400,20 @@ final class AgentPublication extends RootModel
     protected function ofActors(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Limits the publications to those of the given agents, or leaves every agent's when none are given.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<list<string>>  $actorIds
+     * @return void
+     */
+    #[Scope]
+    protected function amongActors(Builder $query, Option $actorIds): void
+    {
+        foreach ($actorIds as $ids) {
+            $query->whereIn('actor_id', $ids);
+        }
     }
 }

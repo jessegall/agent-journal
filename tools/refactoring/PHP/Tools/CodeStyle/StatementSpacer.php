@@ -9,6 +9,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\StatementSpacing;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -34,6 +35,7 @@ final class StatementSpacer extends RefactorTool
     /**
      * Writes the missing blank lines of every file.
      */
+    #[ReadsEveryFile('it lays out every PHP file')]
     private function addBlankLines(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

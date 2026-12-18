@@ -61,14 +61,14 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
     {
         $drivers = [];
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('function key(') as $file) {
             $drivers = [
                 ...$drivers,
                 ...DriverKeyReader::declaredIn($file->statements),
             ];
         }
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files(array_keys($drivers)) as $file) {
             $this->replaceIn($file, $drivers, $tree->root());
         }
     }

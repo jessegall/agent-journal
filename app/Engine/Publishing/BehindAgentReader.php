@@ -12,7 +12,6 @@ use App\Engine\Publishing\Contracts\InternalAgentSourceProvider;
 use App\Engine\Publishing\Dto\BehindAgent;
 use App\Engine\Publishing\Models\AgentPublication;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads which agents would get other files from a publish, from what is kept with their publications; it gathers no
@@ -34,25 +33,13 @@ final readonly class BehindAgentReader
     public function agents(Option $among = new None()): array
     {
         $internalIds = $this->internalActorIds();
-        $publications = $this->behindPublications($among);
+        $publications = AgentPublication::query()->behind()->amongActors($among)->get();
 
         return $publications->map(static function (AgentPublication $publication) use ($internalIds): BehindAgent {
             $isInternal = in_array($publication->actor_id, $internalIds, true);
 
             return BehindAgent::of($publication, $isInternal);
         })->values()->all();
-    }
-
-    /**
-     * The publications that are behind, of the given agents or of every agent.
-     *
-     * @param  Option<list<string>>  $among
-     * @return Collection<int, AgentPublication>
-     */
-    private function behindPublications(Option $among = new None()): Collection
-    {
-        return $among->map(static fn (array $ids): Collection => AgentPublication::query()->behind()->ofActors($ids)->get())
-            ->getOrCall(static fn (): Collection => AgentPublication::query()->behind()->get());
     }
 
     /**

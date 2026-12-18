@@ -39,11 +39,11 @@ final class NoneArgumentDropper extends RefactorTool
     {
         $defaults = [];
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('= new None()') as $file) {
             $defaults = [...$defaults, ...NoneArgumentValidator::defaultsIn($file->statements)];
         }
 
-        foreach ($tree->files(['None']) as $file) {
+        foreach ($tree->files(['new None()', 'None::create()']) as $file) {
             foreach ($file->nodesOf(ClassLike::class) as $class) {
                 foreach (CallTargetReader::callsIn($class) as [$target, $call]) {
                     $nones = NoneArgumentValidator::trailingNonesOf($call);

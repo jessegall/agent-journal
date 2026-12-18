@@ -71,7 +71,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
      */
     private function writeLocals(CodebaseTree $tree): void
     {
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files('?') as $file) {
             $this->writeLocalsIn($file);
         }
     }

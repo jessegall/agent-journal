@@ -10,6 +10,7 @@ use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\LanguageFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\Texts\FrontendTextPosition;
 use Tools\Refactoring\PHP\Support\Texts\FrontendTextReader;
@@ -69,6 +70,7 @@ final class TextKeyWriter extends RefactorTool
     /**
      * Writes the texts to their language files and the lookups in their places.
      */
+    #[ReadsEveryFile('a text to move may stand in any file')]
     private function moveTexts(CodebaseTree $tree): void
     {
         $files = [];

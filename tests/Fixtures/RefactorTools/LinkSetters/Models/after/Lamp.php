@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\LaravelData\Resource;
-use PhpOption\Some;
+use App\Engine\Options\Some;
 
 /**
  * A lamp that links its room, its actor and the room it was lent from, if any.

@@ -17,6 +17,7 @@ use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -128,6 +129,7 @@ final class DataBaseSwitcher extends RefactorTool
      * @param  CodebaseTree  $tree
      * @return array<string, array{base: string, needed: string}>
      */
+    #[ReadsEveryFile('it traces where the values of every value class go, through any file')]
     private function basesOf(CodebaseTree $tree): array
     {
         $scan = new DataExitScan();
@@ -239,6 +241,7 @@ final class DataBaseSwitcher extends RefactorTool
      * @param  CodebaseTree  $tree
      * @return array<string, true>
      */
+    #[ReadsEveryFile('it names every class of the codebase so a moved class takes a free name')]
     private static function takenNamesIn(CodebaseTree $tree): array
     {
         $names = [];

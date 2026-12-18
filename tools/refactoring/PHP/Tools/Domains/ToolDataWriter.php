@@ -238,7 +238,7 @@ final class ToolDataWriter extends RefactorTool
     {
         $dataClass = $dataName->getAttribute('resolvedName', $dataName)->toString();
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files($dataName->getLast()) as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
                 if ($class->namespacedName?->toString() !== $dataClass || $class->getMethod('fromTool') !== null) {
                     continue;
