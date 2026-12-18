@@ -127,19 +127,7 @@ final class RecordProgramImageTest extends EngineTestCase
      */
     private function record(ImageOperation $operation, string $tag, string $owner, int $generation = 1, string|null $useKey = null): ProgramImage
     {
-        $change = ImageChange::from([
-            'operation' => $operation,
-            'installation' => 'installation-1',
-            'machine' => 'machine-1',
-            'platform' => 'linux/arm64',
-            'key' => self::KEY,
-            'tag' => $tag,
-            'generation' => $generation,
-            'ownerHash' => hash('sha256', $owner),
-            'expiresAt' => CarbonImmutable::now()->addHour(),
-            'imageDigest' => 'sha256:'.$tag,
-            'useKey' => $useKey === null ? None::create() : new Some($useKey),
-        ]);
+        $change = ImageChange::builder()->operation($operation)->installation('installation-1')->machine('machine-1')->platform('linux/arm64')->key(self::KEY)->tag($tag)->generation($generation)->ownerHash(hash('sha256', $owner))->expiresAt(CarbonImmutable::now()->addHour())->imageDigest('sha256:'.$tag)->useKey($useKey === null ? None::create() : new Some($useKey))->build();
 
         $this->change = $change;
 

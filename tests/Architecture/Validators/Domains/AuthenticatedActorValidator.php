@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Domains;
 
 use Override;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
@@ -29,6 +30,16 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
      * The interface that gives the signed-in actor, which a handler never reads.
      */
     private const string CURRENT_ACTOR = 'CurrentActor';
+
+    /**
+     * The property a class keeps it in.
+     */
+    private const string CURRENT_PROPERTY = 'current';
+
+    /**
+     * The one call a handler may make on it: work another actor does.
+     */
+    private const string ACTING_AS = 'actingAs';
 
     /**
      * The interface.
@@ -68,7 +79,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'authenticated-actor:2';
+        return 'authenticated-actor:3';
     }
 
     /**
@@ -163,11 +174,23 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
     }
 
     /**
-     * Whether the class names the current actor anywhere.
+     * Whether the class names the current actor and does not only run another actor's work through it.
      */
     private static function readsCurrentActor(Class_ $class): bool
     {
-        return self::names(NodeIndex::findInstanceOf($class, Name::class), self::CURRENT_ACTOR);
+        if (! self::names(NodeIndex::findInstanceOf($class, Name::class), self::CURRENT_ACTOR)) {
+            return false;
+        }
+
+        $calls = array_filter(
+            NodeIndex::findInstanceOf($class, MethodCall::class),
+            static fn (MethodCall $call): bool => $call->var instanceof PropertyFetch
+                && $call->var->name instanceof Identifier
+                && $call->var->name->name === self::CURRENT_PROPERTY,
+        );
+
+        return $calls === [] || array_any($calls, static fn (MethodCall $call): bool => ! $call->name instanceof Identifier
+            || $call->name->name !== self::ACTING_AS);
     }
 
     /**

@@ -74,7 +74,7 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The builder with the note set.
      *
-     * @param  string|null  $note
+     * @param  (string | null)  $note
      * @return self
      */
     public function note(string|null $note = null): self
@@ -96,7 +96,7 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The builder with the item component set.
      *
-     * @param  PageComponentData|Optional  $itemComponent
+     * @param  (PageComponentData | Optional)  $itemComponent
      * @return self
      */
     public function itemComponent(PageComponentData|Optional $itemComponent): self
@@ -107,7 +107,7 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The builder with the slot component set.
      *
-     * @param  PageComponentData|Optional  $slotComponent
+     * @param  (PageComponentData | Optional)  $slotComponent
      * @return self
      */
     public function slotComponent(PageComponentData|Optional $slotComponent): self
@@ -118,7 +118,7 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The builder with the top component set.
      *
-     * @param  PageComponentData|Optional  $topComponent
+     * @param  (PageComponentData | Optional)  $topComponent
      * @return self
      */
     public function topComponent(PageComponentData|Optional $topComponent): self
@@ -129,7 +129,7 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The builder with the phone tabs set.
      *
-     * @param  PhoneTabsData|Optional  $phoneTabs
+     * @param  (PhoneTabsData | Optional)  $phoneTabs
      * @return self
      */
     public function phoneTabs(PhoneTabsData|Optional $phoneTabs): self
@@ -173,7 +173,7 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The builder with the menu set.
      *
-     * @param  MenuData|null  $menu
+     * @param  (MenuData | null)  $menu
      * @return self
      */
     public function menu(MenuData|null $menu = null): self

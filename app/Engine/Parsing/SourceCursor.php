@@ -74,9 +74,7 @@ abstract class SourceCursor
      */
     final public function isAtOneOf(string $characters, int $ahead = 0): bool
     {
-        $found = $this->peek($ahead)->filter(static fn (string $character): bool => str_contains($characters, $character));
-
-        return $found->isDefined();
+        return $this->peek($ahead)->filter(str_contains($characters, ?))->isDefined();
     }
 
     /**

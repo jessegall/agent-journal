@@ -35,6 +35,6 @@ final readonly class PresentMessagesHandler extends CommandHandler
 
         $inbox->present($actor, $run, $messages, $presentation);
 
-        return array_values($messages->all());
+        return $messages->values()->all();
     }
 }

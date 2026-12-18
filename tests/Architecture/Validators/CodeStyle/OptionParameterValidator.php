@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use App\Engine\Attributes\Generated;
 use Closure;
 use Override;
 use PhpParser\Node;
@@ -69,7 +70,7 @@ final readonly class OptionParameterValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'option-parameters:1';
+        return 'option-parameters:2';
     }
 
     /**
@@ -111,7 +112,7 @@ final readonly class OptionParameterValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($statements, ClassLike::class) as $class) {
             $className = $class->namespacedName?->toString();
 
-            if ($className === null || self::isBuiltFromArrays($class)) {
+            if ($className === null || self::isGenerated($class) || self::isBuiltFromArrays($class)) {
                 continue;
             }
 
@@ -232,6 +233,22 @@ final readonly class OptionParameterValidator extends CodeValidator
         foreach ($method->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
                 if (self::resolvedOf($attribute->name) === self::OVERRIDE) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a tool writes the class, whose signatures the tool decides.
+     */
+    private static function isGenerated(ClassLike $class): bool
+    {
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if (self::resolvedOf($attribute->name) === Generated::class) {
                     return true;
                 }
             }

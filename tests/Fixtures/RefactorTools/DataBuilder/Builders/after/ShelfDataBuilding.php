@@ -51,10 +51,10 @@ final class ShelfDataBuilding extends ValueBuilding
     /**
      * The builder with the label set.
      *
-     * @param  Option<string>  $label
+     * @param  Option<string>|string  $label
      * @return self
      */
-    public function label(Option $label): self
+    public function label(mixed $label): self
     {
         return $this->with('label', $label);
     }

@@ -13,7 +13,7 @@ use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Enums\ProgramImageStatus;
 use App\Engine\Sessions\Exceptions\ProgramImageInterrupted;
 use App\Engine\Sessions\Models\ProgramImage;
-use App\Engine\Sessions\ProgramImageStore;
+use App\Engine\Sessions\ProgramImageResolver;
 use App\Engine\Settings\InstallationId;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -23,14 +23,14 @@ use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 
-#[EngineTest(ProgramImageStore::class)]
-final class ProgramImageStoreTest extends EngineTestCase
+#[EngineTest(ProgramImageResolver::class)]
+final class ProgramImageResolverTest extends EngineTestCase
 {
     private SeenDocker $docker;
 
     public function test_a_second_start_reuses_the_published_image_and_builds_nothing(): void
     {
-        $images = $this->app->make(ProgramImageStore::class);
+        $images = $this->app->make(ProgramImageResolver::class);
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
 
         $first = $images->providerImage($claude);
@@ -43,18 +43,18 @@ final class ProgramImageStoreTest extends EngineTestCase
     public function test_a_restart_finds_the_image_by_its_recorded_id(): void
     {
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
-        $built = $this->app->make(ProgramImageStore::class)->providerImage($claude);
+        $built = $this->app->make(ProgramImageResolver::class)->providerImage($claude);
 
-        $this->app->forgetInstance(ProgramImageStore::class);
+        $this->app->forgetInstance(ProgramImageResolver::class);
 
-        $found = $this->app->make(ProgramImageStore::class)->existingProviderImage($claude);
+        $found = $this->app->make(ProgramImageResolver::class)->existingProviderImage($claude);
 
         $this->assertSame($built->reference, $found->get()->reference);
     }
 
     public function test_a_published_tag_that_points_at_different_bytes_is_not_used(): void
     {
-        $images = $this->app->make(ProgramImageStore::class);
+        $images = $this->app->make(ProgramImageResolver::class);
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
 
         $first = $images->providerImage($claude);
@@ -71,7 +71,7 @@ final class ProgramImageStoreTest extends EngineTestCase
 
     public function test_a_build_that_lost_its_lock_publishes_nothing(): void
     {
-        $images = $this->app->make(ProgramImageStore::class);
+        $images = $this->app->make(ProgramImageResolver::class);
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
         $definition = $this->app->make(ProviderImageDescriber::class)->definition($claude);
         $lockName = $this->lockNameOf($definition->key);
@@ -86,7 +86,7 @@ final class ProgramImageStoreTest extends EngineTestCase
 
     public function test_a_finished_image_is_used_while_a_lost_worker_still_holds_the_lock_of_its_key(): void
     {
-        $images = $this->app->make(ProgramImageStore::class);
+        $images = $this->app->make(ProgramImageResolver::class);
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
         $definition = $this->app->make(ProviderImageDescriber::class)->definition($claude);
         $first = $images->providerImage($claude);

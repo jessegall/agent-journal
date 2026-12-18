@@ -47,7 +47,9 @@ final readonly class ProfileMenuReader
      */
     private function noProfileItemOf(StartSelection $selection): TerminalMenuItemData
     {
-        $withoutProfile = $selection->withTabChoice(ProfileMenu::KEY, self::NO_PROFILE);
+        $withoutProfile = $selection->with([
+            'tabChoices' => [...$selection->tabChoices, ProfileMenu::KEY => self::NO_PROFILE],
+        ]);
         $address = $this->tabs->startAddressOf($withoutProfile);
         $start = new FetchMenu($address, MenuTarget::First);
 
@@ -84,11 +86,12 @@ final readonly class ProfileMenuReader
         $isSameProgram = $selection->program->select($program)->isDefined();
         $account = $isSameProgram ? $selection->account : new None();
 
-        return $selection
-            ->with('program', $program)
-            ->with('account', $account)
-            ->with('model', $profile->model)
-            ->with('effort', $profile->effort)
-            ->withTabChoice(ProfileMenu::KEY, $profile->id);
+        return $selection->with([
+            'program' => $program,
+            'account' => $account,
+            'model' => $profile->model,
+            'effort' => $profile->effort,
+            'tabChoices' => [...$selection->tabChoices, ProfileMenu::KEY => $profile->id],
+        ]);
     }
 }

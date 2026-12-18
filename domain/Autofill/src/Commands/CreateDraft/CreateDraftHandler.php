@@ -79,9 +79,6 @@ final readonly class CreateDraftHandler extends CommandHandler
             label: __('autofill.commands.create_draft.drafter'),
             model: $newChat->model,
             effort: $newChat->effort,
-            projectId: None::create(),
-            profileId: None::create(),
-            subject: None::create(),
         );
     }
 }

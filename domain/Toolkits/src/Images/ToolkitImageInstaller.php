@@ -10,8 +10,8 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\ProgramImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;
-use App\Engine\Sessions\ProgramImageStore;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Catalog\InstalledCatalogueReader;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
@@ -37,7 +37,7 @@ final readonly class ToolkitImageInstaller
 
     public function __construct(
         private CommandBus $commands,
-        private ProgramImageStore $images,
+        private ProgramImageResolver $images,
         private InstallStepRenderer $renderer,
         private AccountProviderRegistry $providers,
         private InstalledCatalogueReader $catalogue,

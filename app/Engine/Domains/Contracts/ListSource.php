@@ -21,7 +21,7 @@ interface ListSource
      *
      * @param  int  $size
      * @param  callable(Builder<covariant Model>): void  $filter
-     * @return LengthAwarePaginator<int, TRecord>
+     * @return LengthAwarePaginator<int, covariant TRecord>
      */
     public function paginate(int $size, callable $filter): LengthAwarePaginator;
 

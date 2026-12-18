@@ -218,7 +218,7 @@ final class DocumentationComment
     public static function propertyTypeOf(string $comment): TypeNode|null
     {
         foreach (self::parse($comment)->getVarTagValues() as $tag) {
-            if ($tag->variableName === '') {
+            if (Option::fromText($tag->variableName)->isEmpty()) {
                 return $tag->type;
             }
         }
@@ -272,7 +272,8 @@ final class DocumentationComment
         $parameters = [];
 
         foreach ($types as $name => $type) {
-            $value = new ParamTagValueNode(self::typeOf($type), false, '$'.$name, $descriptions[$name] ?? '', false);
+            $description = (string) ($descriptions[$name] ?? null);
+            $value = new ParamTagValueNode(self::typeOf($type), false, '$'.$name, $description, false);
 
             $parameters[] = new PhpDocTagNode('@param', $value);
         }

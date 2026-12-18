@@ -133,11 +133,14 @@ final readonly class PhpTextReader
     ];
 
     /**
-     * A name with one of these words holds a shell command or a marker the code replaces.
+     * A name with one of these words holds a shell command, a query or a marker the code replaces.
      */
     private const array CODE_NAME_WORDS = [
         'command',
         'marker',
+        'query',
+        'selection',
+        'signature',
     ];
 
     /**

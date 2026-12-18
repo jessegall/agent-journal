@@ -146,10 +146,10 @@ final class ApiPlainValueWriter extends RefactorTool
      */
     private static function dataMethodsOf(CodebaseTree $tree, TreeFile $file, ClassLike $class): array
     {
-        $className = $class->namespacedName?->toString() ?? '';
+        $className = (string) $class->namespacedName;
         $domain = ForeignMakerValidator::domainOf($className);
 
-        if ($domain === '' || ! str_ends_with($className, 'Api')) {
+        if (Option::fromText($domain)->isEmpty() || ! str_ends_with($className, 'Api')) {
             return [];
         }
 
@@ -447,7 +447,7 @@ final class ApiPlainValueWriter extends RefactorTool
             $items[] = new ArrayItem(new Variable($name), new String_($name));
         }
 
-        $dataName = new Name($data->name?->toString() ?? '');
+        $dataName = new Name((string) $data->name);
         $from = new StaticCall($dataName, 'from', [new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT]))]);
         $assignment = new Expression(new Assign(clone $dataParameter->var, $from));
 

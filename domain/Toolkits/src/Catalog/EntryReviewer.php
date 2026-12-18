@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Catalog;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitVersionData;
@@ -47,9 +49,8 @@ final readonly class EntryReviewer
         $this->assertProgramsFree($definition->typed()->availablePrograms());
 
         $candidate = FrozenEntryData::at($creation->key, 1, $creation->name, EntryOrigin::Local, $definition);
-        $review = $this->review('create', $candidate);
 
-        return $creation->preview->map($review->seenAs(...))->getOrElse($review);
+        return $this->review('create', $candidate, $creation->preview);
     }
 
     /**
@@ -69,9 +70,8 @@ final readonly class EntryReviewer
         $nextVersion = $change->version + 1;
         $definition = $change->definition;
         $candidate = FrozenEntryData::at($entry->key, $nextVersion, $change->name, $entry->origin, $definition);
-        $review = $this->review('update', $candidate);
 
-        return $change->preview->map($review->seenAs(...))->getOrElse($review);
+        return $this->review('update', $candidate, $change->preview);
     }
 
     /**
@@ -88,9 +88,8 @@ final readonly class EntryReviewer
     {
         $definition = $this->copiedDefinition($source, $copy);
         $candidate = FrozenEntryData::at($copy->key, 1, $copy->name, EntryOrigin::Local, $definition);
-        $review = $this->review('copy', $candidate);
 
-        return $copy->preview->map($review->seenAs(...))->getOrElse($review);
+        return $this->review('copy', $candidate, $copy->preview);
     }
 
     /**
@@ -165,11 +164,12 @@ final readonly class EntryReviewer
      *
      * @param  string  $operation
      * @param  FrozenEntryData  $candidate
+     * @param  Option<string>  $preview  the fingerprint its author saw; none for a review that stands as its own
      * @return EntryReview
      *
      * @throws ToolkitRefused
      */
-    private function review(string $operation, FrozenEntryData $candidate): EntryReview
+    private function review(string $operation, FrozenEntryData $candidate, Option $preview = new None()): EntryReview
     {
         $closure = $this->resolver->closureOf($candidate, $this->catalogue->entries(...));
         $heads = ToolkitEntry::query()->available()->withKeys($closure->keys())->pluck('version', 'key')->all();
@@ -183,7 +183,7 @@ final readonly class EntryReviewer
 
         $isKeyTaken = $this->catalogue->isKeyTaken($candidate->reference->key);
 
-        return EntryReview::of($candidate, $closure, $fingerprint, $isKeyTaken);
+        return EntryReview::of($candidate, $closure, $fingerprint, $isKeyTaken, $preview);
     }
 
     /**

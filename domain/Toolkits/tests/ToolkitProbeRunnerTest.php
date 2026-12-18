@@ -131,22 +131,19 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
             'digest' => 'sha256:made',
         ]);
 
-        $work = BuildWork::from([
-            'buildId' => 'build-1',
-            'number' => 1,
-            'secret' => 'secret',
-            'release' => 'release',
-            'provider' => 'claude',
-            'platform' => 'linux/arm64',
-            'steps' => [],
-            'exports' => [],
-            'programs' => [
+        $work = BuildWork::builder()
+            ->buildId('build-1')
+            ->number(1)
+            ->secret('secret')
+            ->release('release')
+            ->provider('claude')
+            ->platform('linux/arm64')
+            ->steps([])
+            ->exports([])
+            ->programs([
                 $this->program('rg'),
                 $this->program('fd'),
-            ],
-            'baseCommands' => [],
-            'deadline' => CarbonImmutable::now()->addSeconds($seconds),
-        ]);
+            ])->baseCommands([])->deadline(CarbonImmutable::now()->addSeconds($seconds))->build();
 
         return iterator_to_array($this->app->make(ToolkitProbeRunner::class)->verify($image, $work, 'claude'), false);
     }

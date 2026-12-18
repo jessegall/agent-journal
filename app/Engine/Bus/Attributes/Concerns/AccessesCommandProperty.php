@@ -31,6 +31,14 @@ trait AccessesCommandProperty
     }
 
     /**
+     * The name of the property the attribute is written on.
+     */
+    public function propertyName(): string
+    {
+        return $this->property->name();
+    }
+
+    /**
      * The handle() parameter the property fills: its name without the Id or Ids it ends in (recordId fills $record,
      * memberIds fills $members).
      */

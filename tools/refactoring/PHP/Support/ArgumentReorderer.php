@@ -64,8 +64,13 @@ final readonly class ArgumentReorderer
      */
     private static function reorderParameterTags(ClassMethod $method): void
     {
-        $comment = $method->getDocComment()?->getText() ?? '';
-        $types = $comment === '' ? [] : DocumentationComment::parameterTypesOf($comment);
+        $comment = $method->getDocComment()?->getText();
+
+        if ($comment === null) {
+            return;
+        }
+
+        $types = DocumentationComment::parameterTypesOf($comment);
         $ordered = [];
 
         foreach ($method->params as $parameter) {

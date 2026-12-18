@@ -85,7 +85,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
                 $values[$target->parameterName()] = $resolved;
 
-                $targets[$property->name()] = $resolved;
+                $targets[$target->propertyName()] = $resolved;
 
                 $root ??= $resolved instanceof RootModel ? $resolved : null;
             }
@@ -116,7 +116,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         RootModel|Option|null $root = null,
     ): RootModel|Option {
         if ($root === null) {
-            throw TargetUnresolved::childWithoutRoot($command::class, $child->property->name());
+            throw TargetUnresolved::childWithoutRoot($command::class, $child->propertyName());
         }
 
         return $root;

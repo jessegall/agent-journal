@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Enums\IntegrationReadiness;
@@ -55,7 +54,7 @@ final class IntegrationTokenPageTest extends EngineTestCase
 
         $waiting = $this->asActor(
             $agent,
-            fn () => $this->domain(IntegrationsApi::class)->create('linear', None::create()),
+            fn () => $this->domain(IntegrationsApi::class)->create('linear'),
         );
 
         $this->actor();

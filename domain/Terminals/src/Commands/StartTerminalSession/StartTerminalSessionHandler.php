@@ -102,8 +102,6 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             model: $command->data->model,
             effort: $command->data->effort,
             driver: $command->data->driver,
-            projectId: None::create(),
-            profileId: None::create(),
             subject: new Some($subject),
         );
 

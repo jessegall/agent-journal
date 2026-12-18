@@ -159,7 +159,7 @@ final readonly class ToolkitDrafter
     {
         $name = $archive->name;
         $programs = $archive->programList();
-        $stepKey = $this->freeKeyFor("{$name} files");
+        $stepKey = $this->freeKeyFor("{$name}-files");
         $step = $archive->installStep($stepKey);
 
         yield FrozenEntryData::at($stepKey, 1, $name, EntryOrigin::Local, EntryDefinitionData::of($step));

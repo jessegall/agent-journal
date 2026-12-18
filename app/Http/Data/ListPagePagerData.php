@@ -31,7 +31,7 @@ final class ListPagePagerData extends JournalData
     /**
      * Makes the pager of a list page from its paginator.
      *
-     * @param  LengthAwarePaginator<int, mixed>  $paginator
+     * @param  LengthAwarePaginator<int, covariant mixed>  $paginator
      * @return self
      */
     public static function fromPaginator(LengthAwarePaginator $paginator): self

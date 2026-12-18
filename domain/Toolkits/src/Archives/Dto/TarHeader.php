@@ -71,7 +71,8 @@ final class TarHeader extends JournalDto
             throw ArchiveRefused::unreadable();
         }
 
-        $fields = array_map(rtrim(?, "\0 "), unpack(self::FIELDS, $block) ?: []);
+        $values = unpack(self::FIELDS, $block) ?: [];
+        $fields = array_map(rtrim(?, "\0 "), $values);
         $ownPath = self::ownPathOf($fields);
         $path = $longPath->getOrElse($ownPath);
         $type = Option::fromText($fields['type']);
@@ -178,6 +179,8 @@ final class TarHeader extends JournalDto
         $given = octdec(trim(substr($block, 148, 8), "\0 "));
         $counted = substr_replace($block, str_repeat(' ', 8), 148, 8);
 
-        return $given === array_sum(unpack('C*', $counted) ?: []);
+        $bytes = unpack('C*', $counted) ?: [];
+
+        return $given === array_sum($bytes);
     }
 }

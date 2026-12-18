@@ -21,7 +21,9 @@ final class KeepSensitiveResponsesPrivate
         $response = $next($request);
 
         if (SensitiveRoute::isSensitive($request)) {
-            $response->headers->set('Cache-Control', 'no-store, private');
+            $response->setPrivate();
+
+            $response->headers->addCacheControlDirective('no-store');
             $response->headers->set('Referrer-Policy', 'no-referrer');
         }
 

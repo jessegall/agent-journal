@@ -15,7 +15,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 #[EngineTest(DockerService::class)]
-final class DockerImagesTest extends EngineTestCase
+final class DockerServiceTest extends EngineTestCase
 {
     /**
      * The dockerfile.

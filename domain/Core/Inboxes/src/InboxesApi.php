@@ -260,7 +260,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  int  $size
      * @param  string  $words
      * @param  FileFilter  $filter
-     * @return LengthAwarePaginator<int, PreviewableFile>
+     * @return LengthAwarePaginator<int, covariant PreviewableFile>
      */
     public function uploadPaginator(Actor $member, int $size, string $words, FileFilter $filter): LengthAwarePaginator
     {
@@ -269,7 +269,10 @@ final readonly class InboxesApi implements DomainApi
 
         $filter->filter($uploads);
 
-        return $uploads->latest()->latest('id')->paginate($size)->through(self::previewable(...));
+        return $uploads->latest()
+            ->latest('id')
+            ->paginate($size)
+            ->through(static fn (Upload $upload): PreviewableFile => $upload);
     }
 
     /**
@@ -498,14 +501,6 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The upload as a file a page can preview.
-     */
-    private static function previewable(Upload $upload): PreviewableFile
-    {
-        return $upload;
-    }
-
-    /**
      * An upload of the inbox as a file a page can preview.
      */
     public function previewableFileOf(string $inboxId, string $uploadId): PreviewableFile
@@ -693,16 +688,16 @@ final readonly class InboxesApi implements DomainApi
      * with it.
      *
      * @param  string  $inboxId
-     * @param  Option<string>  $repliesToMessageId
      * @param  string  $body
      * @param  list<UploadedFile>  $files
+     * @param  Option<string>  $repliesToMessageId
      * @return MessageResource
      */
     public function createReply(
         string $inboxId,
-        Option $repliesToMessageId,
         string $body,
         array $files = [],
+        Option $repliesToMessageId = new None(),
     ): MessageResource {
         $data = CreateMessageData::from(['body' => $body, 'files' => $files]);
 
@@ -714,28 +709,24 @@ final readonly class InboxesApi implements DomainApi
      *
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
-     * @param  Option<string>  $repliesToMessageId
      * @param  string  $body
      * @param  list<UploadedFile>  $files
+     * @param  Option<string>  $repliesToMessageId
      * @return MessageResource
      */
     public function createTurnReply(
         string $inboxId,
         RunOrigin $origin,
-        Option $repliesToMessageId,
         string $body,
         array $files = [],
+        Option $repliesToMessageId = new None(),
     ): MessageResource {
-        $none = None::create();
-
         $command = new CreateTurnReplyCommand(
             $inboxId,
             $origin->runId,
             CreateMessageData::from(['body' => $body, 'files' => $files]),
             false,
             $repliesToMessageId,
-            $none,
-            $none,
         );
 
         return $this->commands->dispatch($command)->get();
@@ -749,9 +740,9 @@ final readonly class InboxesApi implements DomainApi
      * @param  RunOrigin  $origin
      * @param  string  $turnId
      * @param  bool  $answersOnly
-     * @param  Option<string>  $closingHookId
      * @param  string  $body
      * @param  list<UploadedFile>  $files
+     * @param  Option<string>  $closingHookId
      * @return Option<MessageResource>
      */
     public function finishTurn(
@@ -759,9 +750,9 @@ final readonly class InboxesApi implements DomainApi
         RunOrigin $origin,
         string $turnId,
         bool $answersOnly,
-        Option $closingHookId,
         string $body,
         array $files = [],
+        Option $closingHookId = new None(),
     ): Option {
         $command = new CreateTurnReplyCommand(
             $inboxId,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests\Concerns;
 
-use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Menus\StartMenuReader;
 use Illuminate\Validation\Rule;
@@ -15,7 +14,6 @@ use Illuminate\Validation\Rule;
  */
 trait ParsesScreenChoice
 {
-    use ParsesOptionalInput;
     use ParsesTypingSupport;
 
     /**
@@ -117,18 +115,6 @@ trait ParsesScreenChoice
      */
     public function selection(): StartSelection
     {
-        return StartSelection::from([
-            'program' => $this->optionalString('values.program'),
-            'account' => $this->optionalString('values.account'),
-            'model' => $this->optionalString('values.model'),
-            'effort' => $this->optionalString('values.effort'),
-            'wake' => $this->optionalString('values.wake'),
-            'tabChoices' => StartSelection::tabChoicesIn($this->array('values')),
-            'canType' => $this->canType(),
-            'skip' => $this->optionalString('values.skip'),
-            'name' => $this->optionalString('values.name'),
-            'folder' => $this->string('values.folder', 'here')->value(),
-            'isGitRepository' => $this->string('values.git')->value() === 'yes',
-        ]);
+        return StartSelection::ofValues($this->array('values'), $this->canType());
     }
 }

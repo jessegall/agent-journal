@@ -35,7 +35,7 @@ final readonly class IdleImageCleaner
 
     public function __construct(
         private DockerService $docker,
-        private ProgramImageStore $images,
+        private ProgramImageResolver $images,
         private AgentImageResolver $resolver,
         private ProviderImageDescriber $describer,
         private AccountProviderRegistry $providers,

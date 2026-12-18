@@ -6,7 +6,6 @@ namespace Domain\Toolkits\Commands;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\SerializedCommand;
-use Domain\Toolkits\ToolkitsApi;
 use Override;
 
 /**
@@ -18,9 +17,14 @@ use Override;
  */
 abstract readonly class CatalogueCommand extends Command implements SerializedCommand
 {
+    /**
+     * The name of the lock every change to the catalogue waits for.
+     */
+    public const string LOCK = 'toolkits:catalog';
+
     #[Override]
     public static function lockName(): string
     {
-        return ToolkitsApi::CATALOGUE_LOCK;
+        return self::LOCK;
     }
 }

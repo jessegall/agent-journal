@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use Domain\Chat\Data\Builders\ChatAgentBarDataBuilder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The status in the foot of a chat's message box: what the agent is doing now, or that it is idle, and which agent it is.
  */
 #[TypeScript]
+#[Buildable]
 final class ChatAgentBarData extends JournalData
 {
+    use ChatAgentBarDataBuilder;
+
     /**
      * @param  bool  $isWorking
      * @param  string  $restingLabel

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Testing\Attributes\ListenerTest;
@@ -123,7 +122,7 @@ final class MarkTurnDoneTest extends EngineTestCase
 
         return $this->asActor(
             $this->agent,
-            fn () => $this->domain(InboxesApi::class)->createTurnReply($chatId, $origin, None::create(), $body),
+            fn () => $this->domain(InboxesApi::class)->createTurnReply($chatId, $origin, $body),
         )->id;
     }
 

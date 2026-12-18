@@ -55,9 +55,9 @@ final class MessageTextWriterTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $reader]);
         $question = $inboxes->createMessage($inbox->id, body: 'Which port?');
 
-        $answer = $inboxes->createReply($inbox->id, new Some($question->id), 'The one in the file.', [
+        $answer = $inboxes->createReply($inbox->id, 'The one in the file.', [
             UploadedFile::fake()->createWithContent('port.txt', 'It is 8080.'),
-        ]);
+        ], new Some($question->id));
 
         $messages = $inboxes->messagesOf($inbox->id, [$question->id, $answer->id]);
         $writer = $this->app->make(MessageTextWriter::class);

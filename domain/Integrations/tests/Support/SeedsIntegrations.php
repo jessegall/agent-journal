@@ -7,7 +7,6 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Http\Contracts\DnsHostResolver;
-use App\Engine\Options\None;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\NamedHostResolver;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -217,7 +216,7 @@ trait SeedsIntegrations
     {
         return $this->asActor(
             $actor,
-            fn () => $this->domain(IntegrationsApi::class)->create(IntegrationManifestData::GITHUB, None::create()),
+            fn () => $this->domain(IntegrationsApi::class)->create(IntegrationManifestData::GITHUB),
         );
     }
 

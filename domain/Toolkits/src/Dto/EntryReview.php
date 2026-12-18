@@ -4,19 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Dto;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitManifestData;
+use Domain\Toolkits\Dto\Builders\EntryReviewBuilder;
 use Domain\Toolkits\Enums\EntryOrigin;
 
 /**
  * A checked change of a catalogue entry, ready to be saved as its next revision: what it saves, what it reaches, the
  * fingerprint of the review as it stands now beside the one its author saw, and whether its key is taken.
  */
+#[Buildable]
 final class EntryReview extends JournalDto
 {
+    use EntryReviewBuilder;
+
     /**
      * @param  string  $key
      * @param  EntryOrigin  $origin
@@ -45,34 +52,35 @@ final class EntryReview extends JournalDto
     ) {}
 
     /**
-     * The review of a candidate entry with what it reaches and its fingerprint now, standing as its own.
+     * The review of a candidate entry with what it reaches, its fingerprint now and the one its author saw; without that
+     * one it stands as its own.
+     *
+     * @param  FrozenEntryData  $candidate
+     * @param  ToolkitManifestData  $closure
+     * @param  string  $fingerprint
+     * @param  bool  $isKeyTaken
+     * @param  Option<string>  $preview
+     * @return self
      */
     public static function of(
         FrozenEntryData $candidate,
         ToolkitManifestData $closure,
         string $fingerprint,
         bool $isKeyTaken,
+        Option $preview = new None(),
     ): self {
-        return self::from([
-            'key' => $candidate->reference->key,
-            'origin' => $candidate->origin,
-            'name' => $candidate->name,
-            'definition' => $candidate->definition,
-            'digest' => ToolkitDigest::of($candidate->definition->stored()),
-            'reachableKeys' => $closure->keys(),
-            'commands' => $closure->tree()->commandsUnder($candidate),
-            'expectedVersion' => $candidate->reference->version - 1,
-            'fingerprint' => $fingerprint,
-            'givenFingerprint' => $fingerprint,
-            'isKeyTaken' => $isKeyTaken,
-        ]);
-    }
-
-    /**
-     * The same review with the fingerprint its author saw.
-     */
-    public function seenAs(string $givenFingerprint): self
-    {
-        return clone ($this, ['givenFingerprint' => $givenFingerprint]);
+        return self::builder()
+            ->key($candidate->reference->key)
+            ->origin($candidate->origin)
+            ->name($candidate->name)
+            ->definition($candidate->definition)
+            ->digest(ToolkitDigest::of($candidate->definition->stored()))
+            ->reachableKeys($closure->keys())
+            ->commands($closure->tree()->commandsUnder($candidate))
+            ->expectedVersion($candidate->reference->version - 1)
+            ->fingerprint($fingerprint)
+            ->givenFingerprint($preview->getOrElse($fingerprint))
+            ->isKeyTaken($isKeyTaken)
+            ->build();
     }
 }

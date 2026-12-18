@@ -292,22 +292,19 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function requestFor(HookCalled $call): Option
     {
-        return $this->database->transaction(fn (): Option => $this->requestIn($call, $this->lockedRunOf($call)));
-    }
+        return $this->database->transaction(static function () use ($call): Option {
+            $lockedRun = DriverRun::query()
+                ->whereKey($call->runId)
+                ->withOrigin($call->actorId, $call->subject)
+                ->lockForUpdate()
+                ->option();
 
-    /**
-     * The run the hook call came from, locked for the rest of the transaction; none when it is gone.
-     *
-     * @param  HookCalled  $call
-     * @return Option<DriverRun>
-     */
-    private function lockedRunOf(HookCalled $call): Option
-    {
-        return DriverRun::query()
-            ->whereKey($call->runId)
-            ->withOrigin($call->actorId, $call->subject)
-            ->lockForUpdate()
-            ->option();
+            foreach ($lockedRun as $run) {
+                return $run->requestIdAnsweredBy($call);
+            }
+
+            return None::create();
+        });
     }
 
     /**
@@ -353,28 +350,6 @@ final readonly class DriverRunStore implements ResourceStore
     public function workingSubjectsOf(array $subjects): array
     {
         return DriverRun::query()->withSubjects($subjects)->working()->pluck('subject')->values()->all();
-    }
-
-    /**
-     * The id of the request the finish answers, read while its run is locked.
-     *
-     * @param  Option<DriverRun>  $run
-     * @param  HookCalled  $call
-     * @return Option<string>
-     */
-    private function requestIn(HookCalled $call, Option $run = new None()): Option
-    {
-        $isFinish = $call->isToolFinish();
-
-        foreach ($run as $found) {
-            foreach ($call->toolUseId->filter(static fn (): bool => $isFinish) as $driverCallId) {
-                foreach ($call->toolName as $toolName) {
-                    return $found->requestIdOf($toolName, $driverCallId);
-                }
-            }
-        }
-
-        return None::create();
     }
 
     /**

@@ -158,7 +158,7 @@ final readonly class StartMenuReader
         string $item,
         string $value,
     ): StartSelection {
-        $changed = $selection->with($item, $value);
+        $changed = $selection->with([$item => $value]);
 
         return $this->resolved($project, $changed);
     }
@@ -203,19 +203,19 @@ final readonly class StartMenuReader
         $efforts = array_map(static fn (DriverEffort $effort): string => $effort->key(), $provider->efforts());
         $folder = new Some($selection->folder);
 
-        return StartSelection::from([
-            'program' => $provider->key(),
-            'account' => self::offeredOrFirst($accounts, $selection->account),
-            'model' => self::offeredOrFirst($models, $selection->model),
-            'effort' => self::offeredOr($efforts, $provider->defaultEffort()->key(), $selection->effort),
-            'wake' => $this->deliveryMethodOf($project, $provider, $selection),
-            'tabChoices' => $selection->tabChoices,
-            'canType' => $selection->canType,
-            'skip' => self::skipOf($selection),
-            'name' => $selection->name,
-            'folder' => self::offeredOrFirst(self::folderKeysOf($selection->isGitRepository), $folder),
-            'isGitRepository' => $selection->isGitRepository,
-        ]);
+        return StartSelection::builder()
+            ->program($provider->key())
+            ->account(self::offeredOrFirst($accounts, $selection->account))
+            ->model(self::offeredOrFirst($models, $selection->model))
+            ->effort(self::offeredOr($efforts, $provider->defaultEffort()->key(), $selection->effort))
+            ->wake($this->deliveryMethodOf($project, $provider, $selection))
+            ->tabChoices($selection->tabChoices)
+            ->canType($selection->canType)
+            ->skip(self::skipOf($selection))
+            ->name($selection->name)
+            ->folder(self::offeredOrFirst(self::folderKeysOf($selection->isGitRepository), $folder))
+            ->isGitRepository($selection->isGitRepository)
+            ->build();
     }
 
     /**
@@ -615,9 +615,7 @@ final readonly class StartMenuReader
      */
     private static function offeredOr(array $offered, string $fallback, Option $value = new None()): string
     {
-        return $value->filter(
-            static fn (string $choice): bool => in_array($choice, $offered, true),
-        )->getOrElse($fallback);
+        return $value->filter(in_array(?, $offered, true))->getOrElse($fallback);
     }
 
     /**

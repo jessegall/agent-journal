@@ -31,7 +31,7 @@ final readonly class ChoiceChainValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'choice-chains:1';
+        return 'choice-chains:2';
     }
 
     /**
@@ -88,7 +88,6 @@ final readonly class ChoiceChainValidator extends CodeValidator
                         [
                             "23\tLamp::restingLabelOf picks one of 3 values",
                             "39\tLamp::label picks one of 3 values",
-                            "53\tLamp::status picks one of 3 values",
                         ],
                     ),
                     new FixtureCase(

@@ -25,15 +25,15 @@ final readonly class SettingDeclarationRegistry
      */
     public function find(string $key): Option
     {
-        $declaration = $this->all()[$key] ?? null;
-
-        return Option::fromValue($declaration);
+        return Option::fromValue(
+            array_find($this->all(), static fn (SettingDeclaration $declaration): bool => $declaration->key === $key),
+        );
     }
 
     /**
-     * Every declared setting, by key.
+     * Every declared setting.
      *
-     * @return array<string, SettingDeclaration>
+     * @return list<SettingDeclaration>
      */
     public function all(): array
     {
@@ -41,10 +41,7 @@ final readonly class SettingDeclarationRegistry
 
         $perDomain[] = self::engineSettings();
 
-        $declarations = array_merge([], ...$perDomain);
-        $keys = array_map(static fn (SettingDeclaration $declaration): string => $declaration->key, $declarations);
-
-        return array_combine($keys, $declarations);
+        return array_merge([], ...$perDomain);
     }
 
     /**

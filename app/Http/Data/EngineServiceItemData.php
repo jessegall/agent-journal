@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Data\Builders\EngineServiceItemDataBuilder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,8 +16,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * when it started, how often it restarted and the address of its log.
  */
 #[TypeScript]
+#[Buildable]
 final class EngineServiceItemData extends JournalData
 {
+    use EngineServiceItemDataBuilder;
+
     /**
      * @param  string  $container
      * @param  string  $name

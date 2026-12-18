@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Http\Data\Builders\ServicesLabelsDataBuilder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The words of the Services section: its tabs, the heads of its columns, its empty state and its log.
  */
 #[TypeScript]
+#[Buildable]
 final class ServicesLabelsData extends JournalData
 {
+    use ServicesLabelsDataBuilder;
+
     public function __construct(
         public readonly string $engineTab,
         public readonly string $agentsTab,

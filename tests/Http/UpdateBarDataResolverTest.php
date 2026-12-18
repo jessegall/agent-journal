@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(UpdateBarDataResolver::class)]
-final class UpdateBarTest extends EngineTestCase
+final class UpdateBarDataResolverTest extends EngineTestCase
 {
     /**
      * The installed.

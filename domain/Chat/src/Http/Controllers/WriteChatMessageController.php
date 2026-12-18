@@ -26,9 +26,9 @@ final readonly class WriteChatMessageController
     {
         $this->inboxes->createReply(
             $request->inboxId(),
+            $request->body(),
+            $request->files(),
             $request->repliesToMessageId(),
-            body: $request->body(),
-            files: $request->files(),
         );
 
         return $this->redirect->back();

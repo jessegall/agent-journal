@@ -18,6 +18,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordProgramImage\RecordProgramImageCommand;
+use App\Engine\Sessions\Dto\Builders\ImageChangeBuilding;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
@@ -30,12 +31,13 @@ use Closure;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Cache\Lock;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * The built images agents run on, reused by their logical key: an image already published and still holding its bytes
  * is held and given back, and any other is reserved, built, checked and published once, under one lock per key.
  */
-final readonly class ProgramImageStore
+final readonly class ProgramImageResolver implements Contracts\ProgramImageResolver
 {
     /**
      * The longest a provider image may take to build, downloads included.
@@ -63,6 +65,7 @@ final readonly class ProgramImageStore
     /**
      * The provider's agent image, built once and then reused by its key.
      */
+    #[Override]
     public function providerImage(AccountProvider $provider): SourceImage
     {
         $definition = $this->describer->definition($provider);
@@ -100,6 +103,7 @@ final readonly class ProgramImageStore
      * @param  AccountProvider  $provider
      * @return Option<SourceImage>
      */
+    #[Override]
     public function existingProviderImage(AccountProvider $provider): Option
     {
         $definition = $this->describer->definition($provider);
@@ -122,6 +126,7 @@ final readonly class ProgramImageStore
      * @throws ImageBuildFailed
      * @throws ProgramImageInterrupted
      */
+    #[Override]
     public function obtain(
         ImageDefinition $definition,
         CarbonImmutable $deadline,
@@ -160,6 +165,7 @@ final readonly class ProgramImageStore
      * @param  string  $reference
      * @return Option<ImageInspection>
      */
+    #[Override]
     public function inspect(string $reference): Option
     {
         return $this->docker->inspectImage($reference);
@@ -242,11 +248,14 @@ final readonly class ProgramImageStore
 
         $secret = Str::random(48);
         $name = 'journal-image:'.substr($definition->key, 0, 16).'-'.strtolower((string) Str::ulid());
-        $ownerHash = new Some(hash('sha256', $secret));
-        $reserve = ImageOperation::Reserve;
-        $reservationChange = $this->changeOf($definition, $machine, $reserve, $deadline, $ownerHash, tag: new Some($name));
+        $ownerHash = hash('sha256', $secret);
 
-        $this->commands->dispatch(new RecordProgramImageCommand($reservationChange));
+        $reservation = $this->changeTo($definition, $machine, ImageOperation::Reserve, $deadline)
+            ->ownerHash($ownerHash)
+            ->tag($name)
+            ->build();
+
+        $this->commands->dispatch(new RecordProgramImageCommand($reservation));
 
         $prepare();
 
@@ -262,21 +271,16 @@ final readonly class ProgramImageStore
             throw ProgramImageInterrupted::lockLost($definition->key);
         }
 
-        $publicationChange = $this->changeOf(
-            $definition,
-            $machine,
-            ImageOperation::Publish,
-            $deadline,
-            $ownerHash,
-            new Some($built->id),
-            new Some($name),
-        );
+        $publication = $this->changeTo($definition, $machine, ImageOperation::Publish, $deadline)
+            ->ownerHash($ownerHash)
+            ->imageDigest($built->id)
+            ->tag($name)
+            ->build();
 
-        $this->commands->dispatch(new RecordProgramImageCommand($publicationChange));
+        $this->commands->dispatch(new RecordProgramImageCommand($publication));
 
-        return $this->verifiedWinner($wanted)->map(
-            $this->held($definition, ?),
-        )
+        return $this->verifiedWinner($wanted)
+            ->map($this->held($definition, ?))
             ->getOrThrow(ImageBuildFailed::unfinished($name));
     }
 
@@ -296,9 +300,7 @@ final readonly class ProgramImageStore
                 return new Some($winner);
             }
 
-            $retirement = $change->retiring($winner->private_tag);
-
-            $this->commands->dispatch(new RecordProgramImageCommand($retirement));
+            $this->commands->dispatch(new RecordProgramImageCommand(ImageChange::retirementOf($winner)));
         }
 
         return None::create();
@@ -309,22 +311,10 @@ final readonly class ProgramImageStore
      */
     private function held(ImageDefinition $definition, ProgramImage $winner): SourceImage
     {
-        $digest = $winner->image_digest->get();
+        $expiresAt = CarbonImmutable::now()->addMinutes(self::HOLD_MINUTES_LIMIT);
+        $useKey = 'start:'.strtolower((string) Str::ulid());
 
-        $change = ImageChange::from([
-            'operation' => ImageOperation::Hold,
-            'installation' => $winner->installation,
-            'machine' => $winner->machine,
-            'platform' => $winner->platform,
-            'key' => $winner->content_key,
-            'tag' => $winner->private_tag,
-            'generation' => $winner->generation,
-            'expiresAt' => CarbonImmutable::now()->addMinutes(self::HOLD_MINUTES_LIMIT),
-            'imageDigest' => $digest,
-            'useKey' => 'start:'.strtolower((string) Str::ulid()),
-        ]);
-
-        $this->commands->dispatch(new RecordProgramImageCommand($change));
+        $this->commands->dispatch(new RecordProgramImageCommand(ImageChange::holdOf($winner, $useKey, $expiresAt)));
 
         return self::sourceOf($definition, $winner);
     }
@@ -380,39 +370,28 @@ final readonly class ProgramImageStore
     }
 
     /**
-     * A change to the definition's image on this installation and machine.
+     * The builder of a change to the definition's image on this installation and machine.
      *
      * @param  ImageDefinition  $definition
      * @param  ImageMachine  $machine
      * @param  ImageOperation  $operation
      * @param  CarbonImmutable  $expiresAt
-     * @param  Option<string>  $ownerHash
-     * @param  Option<string>  $imageDigest
-     * @param  Option<string>  $tag  the private tag of the image; none for a change that only looks the key up
-     * @return ImageChange
+     * @return ImageChangeBuilding
      */
-    private function changeOf(
+    private function changeTo(
         ImageDefinition $definition,
         ImageMachine $machine,
         ImageOperation $operation,
         CarbonImmutable $expiresAt,
-        Option $ownerHash = new None(),
-        Option $imageDigest = new None(),
-        Option $tag = new None(),
-    ): ImageChange {
-        return ImageChange::from([
-            'operation' => $operation,
-            'installation' => $this->installation->value(),
-            'machine' => $machine->id,
-            'platform' => $machine->platform(),
-            'key' => $definition->key,
-            'tag' => $tag,
-            'generation' => 1,
-            'ownerHash' => $ownerHash,
-            'expiresAt' => $expiresAt,
-            'imageDigest' => $imageDigest,
-            'useKey' => null,
-        ]);
+    ): ImageChangeBuilding {
+        return ImageChange::builder()
+            ->operation($operation)
+            ->installation($this->installation->value())
+            ->machine($machine->id)
+            ->platform($machine->platform())
+            ->key($definition->key)
+            ->generation(1)
+            ->expiresAt($expiresAt);
     }
 
     /**
@@ -420,7 +399,7 @@ final readonly class ProgramImageStore
      */
     private function wantedChangeOf(ImageDefinition $definition, ImageMachine $machine): ImageChange
     {
-        return $this->changeOf($definition, $machine, ImageOperation::Hold, CarbonImmutable::now());
+        return $this->changeTo($definition, $machine, ImageOperation::Hold, CarbonImmutable::now())->build();
     }
 
     /**

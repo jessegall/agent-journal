@@ -22,11 +22,6 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
 {
     use CreatesAgents;
 
-    /**
-     * The most children one command interrupts.
-     */
-    private const int INTERRUPTED_LIMIT = 50;
-
     public function __construct(private ActorsApi $actors) {}
 
     /**
@@ -35,7 +30,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
      *
      * @param  ObserveNativeSubagentCommand  $command
      * @param  DriverRun  $run
-     * @return Generator<int, PushRootStatesCommand|ObserveNativeSubagentCommand, mixed, void>
+     * @return Generator<int, PushRootStatesCommand, mixed, void>
      */
     public function handle(ObserveNativeSubagentCommand $command, DriverRun $run): Generator
     {
@@ -45,7 +40,9 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
             return;
         }
 
-        yield from $this->interruptRunningIn($command->runId);
+        $children = Agent::query()->runningInHostRun($command->runId)->lockForUpdate()->get();
+
+        $children->each(static fn (Agent $child) => $child->interruptNativeOccurrence());
     }
 
     /**
@@ -95,28 +92,6 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
         $child->addNativeOccurrence($hostActor, $run, OccurrenceChange::of($report));
 
         return new PushRootStatesCommand($child->actor_id);
-    }
-
-    /**
-     * Marks the children still running in the run as interrupted, and goes on in a next command after a full page.
-     *
-     * @param  string  $runId
-     * @return Generator<int, ObserveNativeSubagentCommand, mixed, void>
-     */
-    private function interruptRunningIn(string $runId): Generator
-    {
-        $children = Agent::query()
-            ->runningInHostRun($runId)
-            ->newestNumberFirst()
-            ->limit(self::INTERRUPTED_LIMIT)
-            ->lockForUpdate()
-            ->get();
-
-        $children->each(static fn (Agent $child) => $child->interruptNativeOccurrence());
-
-        if ($children->count() === self::INTERRUPTED_LIMIT) {
-            yield new ObserveNativeSubagentCommand($runId);
-        }
     }
 
     /**

@@ -97,7 +97,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
 
         $dataCast = new DataEloquentCast($this->dataClass);
 
-        return $option->map(fn (string $stored): mixed => $dataCast->get($model, $key, $stored, $attributes));
+        return $option->map($dataCast->get($model, $key, ?, $attributes));
     }
 
     /**

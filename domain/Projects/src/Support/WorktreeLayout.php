@@ -39,11 +39,11 @@ final readonly class WorktreeLayout
     }
 
     /**
-     * The words the worktree of the storage is locked with, so no prune removes it.
+     * The text the worktree of the storage is locked with, so no prune removes it.
      */
     public static function lockReasonOf(string $storageId): string
     {
-        return "journal worktree {$storageId}";
+        return "journal-worktree/{$storageId}";
     }
 
     /**

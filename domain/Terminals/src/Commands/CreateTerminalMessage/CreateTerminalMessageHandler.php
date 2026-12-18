@@ -74,7 +74,6 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
             return $this->inboxes->createTurnReply(
                 $command->inboxId,
                 $origin,
-                None::create(),
                 $command->data->body,
                 $command->data->files,
             );

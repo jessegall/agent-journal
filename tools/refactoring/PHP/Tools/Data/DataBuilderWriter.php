@@ -19,9 +19,11 @@ use PhpParser\Node\Stmt\TraitUse;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tests\Architecture\Validators\Data\BuildableValueValidator;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\DocumentationComment;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Tools\CodeGenerator;
 
@@ -128,8 +130,13 @@ final class DataBuilderWriter extends CodeGenerator
                 continue;
             }
 
-            $type = self::typeCode($parameter->type, $imports);
             $documentType = self::isCollection($parameter) ? 'array<mixed>' : ($documentTypes[$name] ?? null);
+            $type = self::typeCode($parameter->type, $imports);
+
+            if (OptionParameterValidator::isOption($parameter)) {
+                $type = 'mixed';
+                $documentType = self::withPlainValue((string) $documentType);
+            }
 
             $setters[] = self::setterCode($name, $type, $documentType, $file, $imports);
 
@@ -142,6 +149,16 @@ final class DataBuilderWriter extends CodeGenerator
             "{$folder}/{$short}Builder.php" => self::traitCode($namespace, $short),
             "{$folder}/{$short}Building.php" => self::buildingCode($namespace, $short, $imports, $setters, $required),
         ];
+    }
+
+    /**
+     * The type of an Option together with the plain value it holds, which ::from() wraps: Option<string>|string.
+     */
+    private static function withPlainValue(string $optionType): string
+    {
+        $value = Str::beforeLast(Str::after($optionType, '<'), '>');
+
+        return "{$optionType}|{$value}";
     }
 
     /**
@@ -168,17 +185,13 @@ final class DataBuilderWriter extends CodeGenerator
      */
     private static function documentTypesOf(Class_ $class): array
     {
-        $text = (string) $class->getMethod('__construct')?->getDocComment()?->getText();
+        $comment = $class->getMethod('__construct')?->getDocComment();
 
-        preg_match_all('/@param\s+(\S+)\s+\$(\w+)/', $text, $matches, PREG_SET_ORDER);
-
-        $types = [];
-
-        foreach ($matches as [, $type, $name]) {
-            $types[$name] = $type;
+        if ($comment === null) {
+            return [];
         }
 
-        return $types;
+        return DocumentationComment::parameterTypesOf($comment->getText());
     }
 
     /**

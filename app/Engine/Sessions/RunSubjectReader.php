@@ -22,7 +22,7 @@ final readonly class RunSubjectReader
     public function subjectOf(string $inboxId): string
     {
         $resolvers = $this->objects->objectsOf(RunSubjectResolverProvider::class, self::resolversOf(...));
-        $resolver = $resolvers[0] ?? throw new RunSubjectMissing();
+        $resolver = $resolvers[0] ?? throw RunSubjectMissing::unresolved();
 
         return $resolver->subjectOf($inboxId);
     }

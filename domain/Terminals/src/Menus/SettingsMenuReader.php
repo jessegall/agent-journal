@@ -44,7 +44,7 @@ final readonly class SettingsMenuReader
         $chat = self::chatOfRun($run);
         $agent = $this->chatAgents->agentOf($chat);
         $project = $this->projects->findOrFail($chat->project_id);
-        $selection = $this->chatAgents->selectionOf($agent)->withCanType($canType);
+        $selection = $this->chatAgents->selectionOf($agent)->with(['canType' => $canType]);
 
         return $this->menuOf($project, $agent, $selection, $switchKey, $run->isTurnOpen());
     }
@@ -119,7 +119,7 @@ final readonly class SettingsMenuReader
     {
         $project = $this->projects->findOrFail($chat->project_id);
         $agentSelection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat));
-        $selection = $agentSelection->withCanType($chat->can_type);
+        $selection = $agentSelection->with(['canType' => $chat->can_type]);
 
         return $this->start->deliveryMethodFor($project, $selection)->value;
     }

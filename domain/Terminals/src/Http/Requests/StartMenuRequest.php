@@ -25,19 +25,7 @@ final class StartMenuRequest extends TerminalRequest
      */
     public function selection(): StartSelection
     {
-        return StartSelection::from([
-            'program' => $this->optionalString('program'),
-            'account' => $this->optionalString('account'),
-            'model' => $this->optionalString('model'),
-            'effort' => $this->optionalString('effort'),
-            'wake' => $this->optionalString('wake'),
-            'tabChoices' => StartSelection::tabChoicesIn($this->all()),
-            'canType' => $this->canType(),
-            'skip' => $this->optionalString('skip'),
-            'name' => $this->optionalString('name'),
-            'folder' => $this->optionalString('folder')->getOrElse('here'),
-            'isGitRepository' => $this->optionalString('git')->isSameAs(Option::fromText('yes')),
-        ]);
+        return StartSelection::ofValues($this->all(), $this->canType());
     }
 
     /**

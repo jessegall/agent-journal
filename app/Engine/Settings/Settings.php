@@ -125,7 +125,7 @@ final readonly class Settings
      */
     public function all(): array
     {
-        return $this->of(array_values($this->declarations->all()));
+        return $this->of($this->declarations->all());
     }
 
     /**

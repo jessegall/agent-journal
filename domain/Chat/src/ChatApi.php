@@ -101,11 +101,11 @@ final readonly class ChatApi implements DomainApi
      * @param  string  $label
      * @param  string  $model
      * @param  string  $effort
+     * @param  FolderMode  $folderMode
+     * @param  class-string<Driver>|Optional  $driver
      * @param  Option<string>  $projectId  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
-     * @param  FolderMode  $folderMode
-     * @param  class-string<Driver>|Optional  $driver
      * @return string the id of the chat's inbox
      */
     public function createChat(
@@ -113,11 +113,11 @@ final readonly class ChatApi implements DomainApi
         string $label,
         string $model,
         string $effort,
+        FolderMode $folderMode = FolderMode::ProjectFolder,
+        string|Optional $driver = new Optional(),
         Option $projectId = new None(),
         Option $profileId = new None(),
         Option $subject = new None(),
-        FolderMode $folderMode = FolderMode::ProjectFolder,
-        string|Optional $driver = new Optional(),
     ): string {
         $data = CreateChatData::from(
             [

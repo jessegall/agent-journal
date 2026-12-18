@@ -27,7 +27,7 @@ final readonly class RawTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'raw-text:5';
+        return 'raw-text:6';
     }
 
     #[Override]

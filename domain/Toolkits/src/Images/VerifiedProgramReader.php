@@ -9,7 +9,7 @@ use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\ProgramImageStore;
+use App\Engine\Sessions\Contracts\ProgramImageResolver;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
@@ -27,7 +27,7 @@ final readonly class VerifiedProgramReader
 {
     public function __construct(
         private BuildTargetResolver $targets,
-        private ProgramImageStore $images,
+        private ProgramImageResolver $images,
         private Dispatcher $jobs,
         private ToolkitManifestReader $manifests,
     ) {}

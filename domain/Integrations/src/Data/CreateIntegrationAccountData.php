@@ -39,6 +39,6 @@ final class CreateIntegrationAccountData extends JournalData
     {
         $provider = $request->string('provider', IntegrationManifestData::GITHUB)->toString();
 
-        return new self($provider, None::create());
+        return new self($provider);
     }
 }

@@ -54,19 +54,19 @@ final readonly class UpdateBarDataResolver implements PageResolver
         $updatesHref = route('settings');
         $logHref = $state->is(UpdateBarStatus::Failed) ? $updatesHref : null;
 
-        return UpdateBarData::from([
-            'state' => $state,
-            'headline' => $this->headlineOf($status, $state, $step),
-            'detail' => $this->detailOf($status, $state, $step),
-            'steps' => array_map(self::stepNameOf(...), UpdateStep::cases()),
-            'stepNumber' => $number,
-            'stepLabel' => $stepLabel,
-            'startedAt' => $startedAt,
-            'logHref' => $logHref,
-            'logLabel' => __('core.pages.settings.update_bar.log_label'),
-            'doneNote' => __('core.pages.settings.update_bar.done_note'),
-            'closeLabel' => __('core.pages.settings.update_bar.close_label'),
-        ]);
+        return UpdateBarData::builder()
+            ->state($state)
+            ->headline($this->headlineOf($status, $state, $step))
+            ->detail($this->detailOf($status, $state, $step))
+            ->steps(array_map(self::stepNameOf(...), UpdateStep::cases()))
+            ->stepNumber($number)
+            ->stepLabel($stepLabel)
+            ->startedAt($startedAt)
+            ->logHref($logHref)
+            ->logLabel(__('core.pages.settings.update_bar.log_label'))
+            ->doneNote(__('core.pages.settings.update_bar.done_note'))
+            ->closeLabel(__('core.pages.settings.update_bar.close_label'))
+            ->build();
     }
 
     /**

@@ -23,6 +23,14 @@ final class AssignmentReceiptData extends JournalData
     ) {}
 
     /**
+     * The receipt of the request made in the subject.
+     */
+    public static function of(string $subject, string $requestDigest, string $inputDigest): self
+    {
+        return new self($subject, $requestDigest, $inputDigest);
+    }
+
+    /**
      * Whether the request names the work of the given input digest.
      */
     public function isForInput(string $inputDigest): bool

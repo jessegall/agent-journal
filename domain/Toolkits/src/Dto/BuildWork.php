@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Dto;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalDto;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Dto\Builders\BuildWorkBuilder;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -14,8 +16,11 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  * platform, the install steps in build order, the programs the image offers with their paths, the commands the agent
  * image already holds, and when the work's time is up.
  */
+#[Buildable]
 final class BuildWork extends JournalDto
 {
+    use BuildWorkBuilder;
+
     /**
      * @param  string  $buildId
      * @param  int  $number

@@ -18,6 +18,7 @@ use Closure;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\InboxesApi;
@@ -106,7 +107,7 @@ final readonly class InboxTurnRunner
         $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
         foreach ($reply as $reply) {
-            $this->inboxes->createTurnReply($inboxId, $reply->origin, $newestId, body: $reply->text);
+            $this->inboxes->createTurnReply($inboxId, $reply->origin, $reply->text, repliesToMessageId: $newestId);
         }
     }
 
@@ -192,7 +193,7 @@ final readonly class InboxTurnRunner
     {
         $newestId = (string) array_last($messageIds);
 
-        return "inbox:{$inboxId}:{$newestId}";
+        return InboxSubject::of($inboxId).":{$newestId}";
     }
 
     /**
@@ -218,6 +219,6 @@ final readonly class InboxTurnRunner
      */
     private function reply(string $inboxId, string $text, Option $repliedMessageId = new None()): void
     {
-        $this->inboxes->createReply($inboxId, $repliedMessageId, body: $text);
+        $this->inboxes->createReply($inboxId, $text, repliesToMessageId: $repliedMessageId);
     }
 }

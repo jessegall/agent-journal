@@ -19,7 +19,7 @@ use Override;
 final readonly class FinishedPage implements ListSource
 {
     /**
-     * @param  LengthAwarePaginator<int, TRecord>  $page
+     * @param  LengthAwarePaginator<int, covariant TRecord>  $page
      */
     public function __construct(private LengthAwarePaginator $page) {}
 

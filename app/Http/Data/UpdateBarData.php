@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Updates\Enums\UpdateBarStatus;
+use App\Http\Data\Builders\UpdateBarDataBuilder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The bar above the settings that says an update works, is done or failed, with the step it is in.
  */
 #[TypeScript]
+#[Buildable]
 final class UpdateBarData extends JournalData
 {
+    use UpdateBarDataBuilder;
+
     /**
      * @param  UpdateBarStatus  $state
      * @param  string  $headline

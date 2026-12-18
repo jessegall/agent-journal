@@ -6,6 +6,7 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Bus\DisplayDelivery;
 use App\Engine\Instructions\InstructionFileSource;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\PublishedFileReader;
 use App\Engine\Sessions\Dto\PreparedStart;
@@ -54,15 +55,15 @@ final class PreparedStartRegistry
      *
      * @param  RunOrigin  $origin
      * @param  string  $hookId
-     * @param  Option<string>  $hook  the reply's text; none when the program was given nothing to read
      * @param  bool  $isAfterCompaction
+     * @param  Option<string>  $hook  the reply's text; none when the program was given nothing to read
      * @return void
      */
     public function keep(
         RunOrigin $origin,
         string $hookId,
-        Option $hook,
         bool $isAfterCompaction,
+        Option $hook = new None(),
     ): void {
         $isFileRead = array_key_exists($hookId, $this->files);
         $file = $this->files[$hookId] ?? Option::fromValue(null);

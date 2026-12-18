@@ -298,7 +298,7 @@ final readonly class AgentsApi implements DomainApi
         string $requestDigest,
         string $inputDigest,
     ): Option {
-        $receipt = self::receiptOf($subject, $requestDigest, $inputDigest);
+        $receipt = AssignmentReceiptData::of($subject, $requestDigest, $inputDigest);
 
         return Agent::query()
             ->forActorId($parentActorId)
@@ -330,7 +330,7 @@ final readonly class AgentsApi implements DomainApi
         string $requestDigest,
         string $inputDigest,
     ): AgentAssignmentResource {
-        $data = self::receiptOf($subject, $requestDigest, $inputDigest);
+        $data = AssignmentReceiptData::of($subject, $requestDigest, $inputDigest);
         $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $data);
 
         return $this->commands->dispatch($command);
@@ -344,20 +344,5 @@ final readonly class AgentsApi implements DomainApi
         $data = DeleteAgentData::from([]);
 
         $this->commands->dispatch(new DeleteAgentCommand($agentId, $data));
-    }
-
-    /**
-     * The receipt with the values.
-     */
-    private static function receiptOf(
-        string $subject,
-        string $requestDigest,
-        string $inputDigest,
-    ): AssignmentReceiptData {
-        return AssignmentReceiptData::from([
-            'subject' => $subject,
-            'requestDigest' => $requestDigest,
-            'inputDigest' => $inputDigest,
-        ]);
     }
 }

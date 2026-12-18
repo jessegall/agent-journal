@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use Override;
 
 #[Tests(ProfileDockerAccess::class)]
-final class DockerAccessTest extends EngineTestCase
+final class ProfileDockerAccessTest extends EngineTestCase
 {
     use SeedsProfiles;
 

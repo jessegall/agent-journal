@@ -122,7 +122,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
 
-        $this->domain(InboxesApi::class)->createReply($chatId, new Some($first->id), body: 'Answer');
+        $this->domain(InboxesApi::class)->createReply($chatId, 'Answer', repliesToMessageId: new Some($first->id));
 
         $items = $this->entriesOf($chatId)['items'];
 

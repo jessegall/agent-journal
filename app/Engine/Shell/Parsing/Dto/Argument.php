@@ -74,7 +74,7 @@ final class Argument extends JournalDto
      */
     public static function literalOf(array $values): Option
     {
-        return self::literalPiecesOf($values)->map(static fn (array $pieces): string => implode($pieces));
+        return self::literalPiecesOf($values)->map(implode(...));
     }
 
     /**

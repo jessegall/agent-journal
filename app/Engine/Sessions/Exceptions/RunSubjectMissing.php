@@ -11,8 +11,11 @@ use LogicException;
  */
 final class RunSubjectMissing extends LogicException
 {
-    public function __construct()
+    /**
+     * The fault that no domain names its resolver.
+     */
+    public static function unresolved(): self
     {
-        parent::__construct('No domain offers a RunSubjectResolver.');
+        return new self('No domain offers a RunSubjectResolver.');
     }
 }

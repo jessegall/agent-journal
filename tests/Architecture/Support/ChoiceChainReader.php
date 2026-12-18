@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Illuminate\Support\Str;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -235,7 +236,8 @@ final class ChoiceChainReader
             && array_all($values, FixedValueReader::isFixed(...))
             && self::isEachOwn($answers)
             && self::isEachOwn($values)
-            && ! self::asksOneSubject($answers);
+            && ! self::asksOneSubject($answers)
+            && ! self::workOutCase($values);
 
         if ($isState) {
             return new ChoiceChain($start, count($values));
@@ -304,6 +306,21 @@ final class ChoiceChainReader
         }
 
         return true;
+    }
+
+    /**
+     * Whether the values are cases of one enum named for a status or a type: the one place that works out its case.
+     *
+     * @param  list<Expr>  $values
+     * @return bool
+     */
+    private static function workOutCase(array $values): bool
+    {
+        $enums = array_map(static fn (Expr $value): string => $value instanceof ClassConstFetch && $value->class instanceof Name
+            ? $value->class->getLast()
+            : $value::class, $values);
+
+        return count(array_unique($enums)) === 1 && Str::endsWith($enums[0], ['Status', 'Type']);
     }
 
     /**

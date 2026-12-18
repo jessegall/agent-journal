@@ -220,7 +220,7 @@ final class DockItem extends RootModel
     ): void {
         $this->assertIn($inbox);
 
-        $isStale = $this->version !== $data->version;
+        $isStale = is_int($data->version) && $this->version !== $data->version;
 
         if ($isStale) {
             return;

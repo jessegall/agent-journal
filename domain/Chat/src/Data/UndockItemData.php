@@ -6,16 +6,29 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Chat\Enums\DockItemCloser;
+use Laravel\Mcp\Request;
+use Override;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Optional;
 
 /**
- * The version of a docked card the page showed when a button on it was pressed.
+ * Who closes a docked card, and the version the page showed when a button on it was pressed; none for an agent, which
+ * closes the card as it is.
  */
 final class UndockItemData extends JournalData
 {
     public function __construct(
         #[Min(1)]
-        public readonly int $version,
+        public readonly int|Optional $version,
         public readonly DockItemCloser $closer,
     ) {}
+
+    /**
+     * An agent closes the card its tool names.
+     */
+    #[Override]
+    public static function fromTool(Request $request): static
+    {
+        return self::from(['closer' => DockItemCloser::Agent]);
+    }
 }

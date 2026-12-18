@@ -31,6 +31,7 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
+use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
@@ -522,6 +523,28 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The id of the request the hook call answers when it finishes a tool; none for any other hook call, and for one
+     * that names no tool or request.
+     *
+     * @param  HookCalled  $call
+     * @return Option<string>
+     */
+    public function requestIdAnsweredBy(HookCalled $call): Option
+    {
+        if (! $call->isToolFinish()) {
+            return new None();
+        }
+
+        foreach ($call->toolUseId as $driverCallId) {
+            foreach ($call->toolName as $toolName) {
+                return $this->requestIdOf($toolName, $driverCallId);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
      * The id of the request a finish of the tool with the driver's id answers: the one request of the run with that id,
      * let through, and finished once; none for a missing, reused or older id.
      *
@@ -623,9 +646,7 @@ final class DriverRun extends RootModel
      */
     public function nativeReportOf(DriverRunHookCall $hookCall, array $payload): Option
     {
-        return $this->nativeSubagentOf($payload)->map(
-            fn (NativeSubagentSighting $seen): NativeSubagentData => $this->reportOf($seen, $hookCall),
-        );
+        return $this->nativeSubagentOf($payload)->map($this->reportOf(?, $hookCall));
     }
 
     /**
@@ -759,9 +780,9 @@ final class DriverRun extends RootModel
             HookType::StopRequested->value,
         ];
 
-        $isInTurn = "coalesce(({$newestBoundOpensTurn}), ({$lastCallKeepsTurnOpen}), false) = true";
-
-        $run->where('type', DriverRunType::Terminal)->where('is_stop_requested', false)->whereRaw($isInTurn, $events);
+        $run->where('type', DriverRunType::Terminal)
+            ->where('is_stop_requested', false)
+            ->whereRaw("coalesce(({$newestBoundOpensTurn}), ({$lastCallKeepsTurnOpen}), false) = true", $events);
     }
 
     /**

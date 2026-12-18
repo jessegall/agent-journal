@@ -48,7 +48,6 @@ final class RequestLogEntry extends RootModel
         return [
             'status' => 'integer',
             'duration_ms' => 'integer',
-            'created_at' => 'immutable_datetime',
         ];
     }
 

@@ -32,7 +32,7 @@ final class CheckoutScriptTest extends EngineTestCase
     /**
      * The words a worktree is locked with.
      */
-    private const string LOCK_REASON = 'journal worktree s1';
+    private const string LOCK_REASON = 'journal-worktree/s1';
 
     private string $root;
 
@@ -93,7 +93,7 @@ final class CheckoutScriptTest extends EngineTestCase
     {
         $this->runScript('worktree', self::LOCK_REASON);
 
-        $result = $this->runScript('verify', 'journal worktree other');
+        $result = $this->runScript('verify', 'journal-worktree/other');
 
         $this->assertSame(5, $result->exitCode());
     }
@@ -138,7 +138,7 @@ final class CheckoutScriptTest extends EngineTestCase
     {
         $this->runScript('worktree', self::LOCK_REASON);
 
-        $result = $this->runScript('unregister', 'journal worktree other');
+        $result = $this->runScript('unregister', 'journal-worktree/other');
         $worktrees = $this->git(['worktree', 'list', '--porcelain'])->output();
 
         $this->assertSame(5, $result->exitCode());

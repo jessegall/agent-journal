@@ -7,7 +7,6 @@ namespace App\Http\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\LocalProjectStartData;
@@ -75,10 +74,10 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
     /**
      * The builder with the command set.
      *
-     * @param  Option<string>  $command
+     * @param  Option<string>|string  $command
      * @return self
      */
-    public function command(Option $command = new None()): self
+    public function command(mixed $command): self
     {
         return $this->with('command', $command);
     }
@@ -86,10 +85,10 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
     /**
      * The builder with the expires at set.
      *
-     * @param  Option<string>  $expiresAt
+     * @param  Option<string>|string  $expiresAt
      * @return self
      */
-    public function expiresAt(Option $expiresAt = new None()): self
+    public function expiresAt(mixed $expiresAt): self
     {
         return $this->with('expiresAt', $expiresAt);
     }
@@ -185,10 +184,10 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
     /**
      * The builder with the project set.
      *
-     * @param  Option<string>  $project
+     * @param  Option<string>|string  $project
      * @return self
      */
-    public function project(Option $project = new None()): self
+    public function project(mixed $project): self
     {
         return $this->with('project', $project);
     }
@@ -196,10 +195,10 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
     /**
      * The builder with the started at set.
      *
-     * @param  Option<int>  $startedAt
+     * @param  Option<int>|int  $startedAt
      * @return self
      */
-    public function startedAt(Option $startedAt = new None()): self
+    public function startedAt(mixed $startedAt): self
     {
         return $this->with('startedAt', $startedAt);
     }

@@ -109,18 +109,18 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             $this->isOffline($inbox, $foundAgent),
         );
 
-        return ChatAgentBarData::from([
-            'isWorking' => $isWorking,
-            'restingLabel' => $restingLabel,
-            'agent' => $agent,
-            'workingLabel' => __('chat.agent_bar.working_label'),
-            'thinkingLabel' => __('chat.agent_bar.thinking_label'),
-            'stop' => $stop,
-            'waitingLabel' => __('chat.agent_bar.waiting_label'),
-            'waitingFor' => $waitingFor,
-            'stoppingLabel' => __('chat.agent_bar.stopping_label'),
-            'isOffline' => $this->isOffline($inbox, $foundAgent),
-        ]);
+        return ChatAgentBarData::builder()
+            ->isWorking($isWorking)
+            ->restingLabel($restingLabel)
+            ->agent($agent)
+            ->workingLabel(__('chat.agent_bar.working_label'))
+            ->thinkingLabel(__('chat.agent_bar.thinking_label'))
+            ->stop($stop)
+            ->waitingLabel(__('chat.agent_bar.waiting_label'))
+            ->waitingFor($waitingFor)
+            ->stoppingLabel(__('chat.agent_bar.stopping_label'))
+            ->isOffline($this->isOffline($inbox, $foundAgent))
+            ->build();
     }
 
     /**

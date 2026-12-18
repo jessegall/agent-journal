@@ -26,7 +26,7 @@ const EMPTY = translate("chat.frontend.exports.session_mark.empty");
             data-session-hook
             v-text="content.hook || EMPTY"
         />
-        <template v-if="content.file !== null">
+        <template v-if="content.file">
             <h3 class="text-small text-text-3">{{ FILE }}</h3>
             <pre
                 class="font-mono text-badge wrap-anywhere whitespace-pre-wrap text-text"

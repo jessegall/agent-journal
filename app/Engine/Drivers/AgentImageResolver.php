@@ -14,7 +14,7 @@ use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\AgentSession;
-use App\Engine\Sessions\ProgramImageStore;
+use App\Engine\Sessions\ProgramImageResolver;
 
 /**
  * Decides the image an agent's start runs on: the provider image alone, unless one running domain offers a checked
@@ -23,7 +23,7 @@ use App\Engine\Sessions\ProgramImageStore;
 final readonly class AgentImageResolver
 {
     public function __construct(
-        private ProgramImageStore $images,
+        private ProgramImageResolver $images,
         private DomainObjectResolver $objects,
     ) {}
 

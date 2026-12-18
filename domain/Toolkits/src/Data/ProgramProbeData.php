@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Toolkits\Data\Builders\ProgramProbeDataBuilder;
 use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\ProgramRun;
 use Domain\Toolkits\Enums\ProbeStatus;
@@ -15,8 +17,11 @@ use Domain\Toolkits\Enums\ProbeStatus;
  * How the check of one program ended: which check it is, whether the build needs it, the tool and the name it checked,
  * where the program was expected and found, how it exited, how long it took and the end of its output.
  */
+#[Buildable]
 final class ProgramProbeData extends JournalData
 {
+    use ProgramProbeDataBuilder;
+
     /**
      * @param  string  $key
      * @param  bool  $isEssential

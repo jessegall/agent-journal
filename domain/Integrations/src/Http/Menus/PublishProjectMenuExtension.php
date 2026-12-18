@@ -126,7 +126,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      */
     private static function accountsOf(IntegrationManifestData $service): array
     {
-        return array_values(IntegrationAccount::query()->approvedFor($service)->latest()->get()->all());
+        return IntegrationAccount::query()->approvedFor($service)->latest()->get()->values()->all();
     }
 
     /**

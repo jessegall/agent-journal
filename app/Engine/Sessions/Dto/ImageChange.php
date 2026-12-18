@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Dto;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
+use App\Engine\Sessions\Dto\Builders\ImageChangeBuilder;
+use App\Engine\Sessions\Dto\Builders\ImageChangeBuilding;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Models\ProgramImage;
 use Carbon\CarbonImmutable;
@@ -16,8 +18,11 @@ use Carbon\CarbonImmutable;
  * One change to the inventory of built images: what it does, the image's key, machine, platform and installation, its
  * private tag, the generation and owner the change was made by, until when it holds, and what Docker reported.
  */
+#[Buildable]
 final class ImageChange extends JournalDto
 {
+    use ImageChangeBuilder;
+
     /**
      * @param  ImageOperation  $operation
      * @param  string  $installation
@@ -39,36 +44,50 @@ final class ImageChange extends JournalDto
         public readonly string $key,
         public readonly int $generation,
         public readonly CarbonImmutable $expiresAt,
-        public readonly Option $imageDigest,
-        public readonly Option $useKey,
+        public readonly Option $imageDigest = new None(),
+        public readonly Option $useKey = new None(),
         public readonly Option $ownerHash = new None(),
         public readonly Option $tag = new None(),
     ) {}
+
+    /**
+     * The change that holds the image for the use until the time.
+     */
+    public static function holdOf(ProgramImage $image, string $useKey, CarbonImmutable $expiresAt): self
+    {
+        return self::changeTo($image, ImageOperation::Hold)->useKey($useKey)->expiresAt($expiresAt)->build();
+    }
+
+    /**
+     * The change that retires the image.
+     */
+    public static function retirementOf(ProgramImage $image): self
+    {
+        return self::changeTo($image, ImageOperation::Retire)->build();
+    }
 
     /**
      * The change that records that Docker holds the image's tag no more.
      */
     public static function removalOf(ProgramImage $image): self
     {
-        return self::from([
-            'operation' => ImageOperation::StampRemoval,
-            'installation' => $image->installation,
-            'machine' => $image->machine,
-            'platform' => $image->platform,
-            'key' => $image->content_key,
-            'tag' => $image->private_tag,
-            'generation' => $image->generation,
-            'expiresAt' => CarbonImmutable::now(),
-            'imageDigest' => $image->image_digest,
-            'useKey' => null,
-        ]);
+        return self::changeTo($image, ImageOperation::StampRemoval)->build();
     }
 
     /**
-     * The change that retires the image of the tag, on the same key.
+     * The builder of a change to the image, at once unless it is given a later time.
      */
-    public function retiring(string $tag): self
+    private static function changeTo(ProgramImage $image, ImageOperation $operation): ImageChangeBuilding
     {
-        return clone ($this, ['operation' => ImageOperation::Retire, 'tag' => new Some($tag)]);
+        return self::builder()
+            ->operation($operation)
+            ->installation($image->installation)
+            ->machine($image->machine)
+            ->platform($image->platform)
+            ->key($image->content_key)
+            ->tag($image->private_tag)
+            ->generation($image->generation)
+            ->expiresAt(CarbonImmutable::now())
+            ->imageDigest($image->image_digest);
     }
 }

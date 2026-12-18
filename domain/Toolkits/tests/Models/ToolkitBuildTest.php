@@ -11,7 +11,7 @@ use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 
 #[Tests(ToolkitBuild::class)]
-final class ToolkitBuildScopesTest extends EngineTestCase
+final class ToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
 

@@ -6,6 +6,7 @@ namespace Domain\Integrations;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -70,14 +71,14 @@ final readonly class IntegrationsApi implements DomainApi
      * Creates a waiting account for the actor and gives back its resource, with the line that connects it.
      *
      * @param  string  $provider
-     * @param  Option<string>  $token
      * @param  string|Optional  $approval
+     * @param  Option<string>  $token
      * @return IntegrationAccountResource
      */
     public function create(
         string $provider,
-        Option $token,
         string|Optional $approval = new Optional(),
+        Option $token = new None(),
     ): IntegrationAccountResource {
         $data = CreateIntegrationAccountData::from(
             [

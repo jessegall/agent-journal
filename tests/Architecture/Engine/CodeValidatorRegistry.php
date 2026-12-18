@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
+use Illuminate\Support\Str;
 use Tests\Architecture\Validators\Architecture\BaselineScan;
 use Tests\Architecture\Validators\Architecture\BindingDefinitionScan;
 use Tests\Architecture\Validators\Architecture\ClosedHookPointScan;
@@ -1180,12 +1181,46 @@ final class CodeValidatorRegistry
     }
 
     /**
+     * What the rule finds in the facts; each finding of a rule that reports its facts as they are names its file.
+     *
      * @param  CodeValidator<mixed>  $validator
      * @param  array<string, list<mixed>>  $facts
      * @return list<mixed>
      */
     private static function judged(CodeValidator $validator, array $facts): array
     {
-        return $validator->validate($facts);
+        $findings = $validator->validate($facts);
+
+        if ($findings !== array_merge([], ...array_values($facts))) {
+            return $findings;
+        }
+
+        $named = [];
+
+        foreach ($facts as $path => $found) {
+            array_push($named, ...array_map(self::withFile($path, ?), $found));
+        }
+
+        return $named;
+    }
+
+    /**
+     * The finding with its file in front when it opens on a line number; any other finding as it is.
+     */
+    private static function withFile(string $path, mixed $finding): mixed
+    {
+        if (! is_string($finding) || ! ctype_digit(strtok($finding, "\t"))) {
+            return $finding;
+        }
+
+        return self::relativePathOf($path).':'.$finding;
+    }
+
+    /**
+     * The path below the project's root.
+     */
+    private static function relativePathOf(string $path): string
+    {
+        return Str::after($path, dirname(__DIR__, 3).'/');
     }
 }

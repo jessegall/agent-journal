@@ -46,10 +46,7 @@ final readonly class CodexPatch
      */
     public static function of(HookPayload $hook): self
     {
-        $patch = $hook->toolInputText(self::INPUT);
-        $lines = $patch->map(static fn (string $text): array => explode("\n", $text))->getOrElse([]);
-
-        return new self($lines);
+        return new self($hook->toolInputText(self::INPUT)->map(explode("\n", ?))->getOrElse([]));
     }
 
     /**

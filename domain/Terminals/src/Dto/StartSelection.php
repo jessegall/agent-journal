@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Dto;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Terminals\Dto\Builders\StartSelectionBuilder;
 
 /**
  * What a new chat in a folder starts with as the journal command last showed it: the program, the account, the model
  * and the effort by their keys, each none when none was chosen yet, and the choices with nothing chosen left out.
  */
+#[Buildable]
 final class StartSelection extends JournalDto
 {
+    use StartSelectionBuilder;
+
     /**
      * What the name of a tab's choice starts with among the values a screen carries, before the tab's key.
      */
@@ -60,7 +65,10 @@ final class StartSelection extends JournalDto
         $tabChoices = [];
 
         foreach ($values as $name => $value) {
-            $isTabChoice = is_string($value) && Option::fromText($value)->isDefined() && str_starts_with((string) $name, self::TAB_PREFIX);
+            $isTabChoice = is_string($value) && Option::fromText($value)->isDefined() && str_starts_with(
+                (string) $name,
+                self::TAB_PREFIX,
+            );
 
             if ($isTabChoice) {
                 $tabChoices[self::tabNamed((string) $name)] = $value;
@@ -68,14 +76,6 @@ final class StartSelection extends JournalDto
         }
 
         return $tabChoices;
-    }
-
-    /**
-     * The same choices made in a terminal that can or cannot type into its program.
-     */
-    public function withCanType(bool $canType): self
-    {
-        return clone ($this, ['canType' => $canType]);
     }
 
     /**
@@ -89,6 +89,41 @@ final class StartSelection extends JournalDto
             'model' => $agent->model->key(),
             'effort' => $agent->effort->key(),
         ]);
+    }
+
+    /**
+     * The choices read from the values a screen carried, as values() gives them; one left out or sent empty is not made.
+     *
+     * @param  array<array-key, mixed>  $values
+     * @param  bool  $canType
+     * @return self
+     */
+    public static function ofValues(array $values, bool $canType): self
+    {
+        return self::builder()
+            ->program(Option::fromArraysText($values, 'program'))
+            ->account(Option::fromArraysText($values, 'account'))
+            ->model(Option::fromArraysText($values, 'model'))
+            ->effort(Option::fromArraysText($values, 'effort'))
+            ->wake(Option::fromArraysText($values, 'wake'))
+            ->tabChoices(self::tabChoicesIn($values))
+            ->canType($canType)
+            ->skip(Option::fromArraysText($values, 'skip'))
+            ->name(Option::fromArraysText($values, 'name'))
+            ->folder(Option::fromArraysText($values, 'folder')->getOrElse('here'))
+            ->isGitRepository(Option::fromArraysText($values, 'git')->select('yes')->isDefined())
+            ->build();
+    }
+
+    /**
+     * The choices with the given ones changed, each under the name of its property.
+     *
+     * @param  array<string, mixed>  $changes
+     * @return self
+     */
+    public function with(array $changes): self
+    {
+        return self::from([...get_object_vars($this), ...$changes]);
     }
 
     /**
@@ -140,39 +175,6 @@ final class StartSelection extends JournalDto
         }
 
         return $values;
-    }
-
-    /**
-     * The choices with one of them changed by its name; a value of none leaves that choice unmade.
-     *
-     * @param  string  $name
-     * @param  string|Option<string>  $value
-     * @return self
-     */
-    public function with(string $name, string|Option $value): self
-    {
-        return self::from([
-            'program' => $this->program,
-            'account' => $this->account,
-            'model' => $this->model,
-            'effort' => $this->effort,
-            'tabChoices' => $this->tabChoices,
-            'canType' => $this->canType,
-            'folder' => $this->folder,
-            'isGitRepository' => $this->isGitRepository,
-            'wake' => $this->wake,
-            'skip' => $this->skip,
-            'name' => $this->name,
-            $name => $value,
-        ]);
-    }
-
-    /**
-     * The choices with what was chosen on a tab.
-     */
-    public function withTabChoice(string $tab, string $choice): self
-    {
-        return clone ($this, ['tabChoices' => [...$this->tabChoices, $tab => $choice]]);
     }
 
     /**

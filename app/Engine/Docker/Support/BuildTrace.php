@@ -119,17 +119,18 @@ final readonly class BuildTrace
         $isCompleted = false;
 
         foreach (ProtobufReader::fieldsOf($bytes) as $field) {
-            $name = $field->is(self::VERTEX_NAME) ? Option::fromText($field->text()) : $name;
-            $error = $field->is(self::VERTEX_ERROR) ? Option::fromText($field->text()) : $error;
+            $text = Option::fromText($field->text());
+            $name = $field->is(self::VERTEX_NAME) ? $text : $name;
+            $error = $field->is(self::VERTEX_ERROR) ? $text : $error;
             $isCached = $field->is(self::VERTEX_CACHED) ? $field->isTrue() : $isCached;
             $isStarted = $isStarted || $field->is(self::VERTEX_STARTED);
             $isCompleted = $isCompleted || $field->is(self::VERTEX_COMPLETED);
         }
 
-        $isShown = $name->isDefined() && ($isCached ? $isCompleted : $isStarted && ! $isCompleted);
-        $texts = $isShown ? [$name->get()."\n"] : [];
+        $isAtTurningPoint = $isCached ? $isCompleted : $isStarted && ! $isCompleted;
+        $line = $name->filter(static fn (): bool => $isAtTurningPoint)->map(static fn (string $step): string => "{$step}\n");
 
-        return new self($texts, iterator_to_array($error, false));
+        return new self(iterator_to_array($line, false), iterator_to_array($error, false));
     }
 
     /**

@@ -45,7 +45,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($chat->agent_actor_id);
 
-        $this->asActor($agent, fn () => $inboxes->createReply($chat->inbox_id, new Some($message->id), body: 'Hi'));
+        $this->asActor($agent, fn () => $inboxes->createReply($chat->inbox_id, 'Hi', repliesToMessageId: new Some($message->id)));
 
         $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.delivery.state', MessageDelivery::Replied->value));

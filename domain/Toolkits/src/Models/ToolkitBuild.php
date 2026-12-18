@@ -295,7 +295,9 @@ final class ToolkitBuild extends RootModel
                 $this->queued_at = now();
             }
 
-            $this->changeStatus($canTryAgain ? BuildStatus::Queued : BuildStatus::Interrupted);
+            $status = $canTryAgain ? BuildStatus::Queued : BuildStatus::Interrupted;
+
+            $this->changeStatus($status);
         }
 
         return $this->status->is(BuildStatus::Queued);
@@ -639,19 +641,19 @@ final class ToolkitBuild extends RootModel
         $programs = self::programsOf($entries);
         $installed = array_filter($programs, static fn (AvailableProgram $program): bool => $program->isInstalled);
 
-        return BuildWork::from([
-            'buildId' => $this->id,
-            'number' => $attempt->number,
-            'secret' => $claim->secret,
-            'release' => $claim->release,
-            'provider' => $this->target['provider'],
-            'platform' => $this->target['platform'],
-            'steps' => array_values($steps),
-            'exports' => array_column($installed, 'path', 'name'),
-            'programs' => $programs,
-            'baseCommands' => self::baseCommandsOf($entries),
-            'deadline' => $deadline,
-        ]);
+        return BuildWork::builder()
+            ->buildId($this->id)
+            ->number($attempt->number)
+            ->secret($claim->secret)
+            ->release($claim->release)
+            ->provider($this->target['provider'])
+            ->platform($this->target['platform'])
+            ->steps(array_values($steps))
+            ->exports(array_column($installed, 'path', 'name'))
+            ->programs($programs)
+            ->baseCommands(self::baseCommandsOf($entries))
+            ->deadline($deadline)
+            ->build();
     }
 
     /**

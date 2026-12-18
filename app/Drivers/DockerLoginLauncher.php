@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\ProgramImageStore;
+use App\Engine\Sessions\ProgramImageResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
@@ -49,7 +49,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
 
     public function __construct(
         private DockerService $docker,
-        private ProgramImageStore $images,
+        private ProgramImageResolver $images,
         private Filesystem $files,
         private LoginFileWriter $logins,
         #[Config('journal.accounts.root')]

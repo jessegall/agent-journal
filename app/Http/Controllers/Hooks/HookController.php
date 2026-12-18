@@ -121,7 +121,7 @@ final readonly class HookController
         Option $stdout = new None(),
     ): void {
         try {
-            $this->starts->keep($origin, $hookId, $stdout, $call->isAfterCompaction());
+            $this->starts->keep($origin, $hookId, $call->isAfterCompaction(), $stdout);
 
             $this->events->dispatch(new SessionReplyPrepared($origin, $hookId));
         } finally {

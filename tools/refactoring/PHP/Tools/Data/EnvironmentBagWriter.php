@@ -146,7 +146,7 @@ final class EnvironmentBagWriter extends RefactorTool
      */
     private function retypeClass(TreeFile $file, ClassLike $class): void
     {
-        $className = $class->namespacedName?->toString() ?? '';
+        $className = (string) $class->namespacedName;
 
         foreach ($class->getMethods() as $method) {
             foreach (array_values($method->params) as $position => $parameter) {
@@ -337,7 +337,7 @@ final class EnvironmentBagWriter extends RefactorTool
         foreach ($tree->files(self::BAG) as $file) {
             foreach ($file->nodesOf(ClassLike::class) as $class) {
                 if (self::holdsBag($class)) {
-                    $holders[$class->namespacedName?->toString() ?? ''] = true;
+                    $holders[(string) $class->namespacedName] = true;
                 }
             }
         }

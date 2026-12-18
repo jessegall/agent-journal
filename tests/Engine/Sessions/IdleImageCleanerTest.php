@@ -14,7 +14,7 @@ use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Enums\ProgramImageStatus;
 use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Sessions\Models\ProgramImage;
-use App\Engine\Sessions\ProgramImageStore;
+use App\Engine\Sessions\ProgramImageResolver;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
@@ -130,7 +130,7 @@ final class IdleImageCleanerTest extends EngineTestCase
      */
     private function publishedImage(ImageDefinition $definition): ProgramImage
     {
-        $this->app->make(ProgramImageStore::class)->obtain(
+        $this->app->make(ProgramImageResolver::class)->obtain(
             $definition,
             CarbonImmutable::now()->addMinutes(5),
             static function (): void {},

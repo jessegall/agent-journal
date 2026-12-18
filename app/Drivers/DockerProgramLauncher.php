@@ -31,7 +31,7 @@ use App\Engine\Projects\Contracts\ProjectDocker;
 use App\Engine\Projects\Contracts\ProjectDockerProvider;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
-use App\Engine\Sessions\ProgramImageStore;
+use App\Engine\Sessions\ProgramImageResolver;
 use App\Engine\Shell\ProcessReader;
 use App\Engine\Shell\Resources\ProcessResource;
 use Carbon\CarbonImmutable;
@@ -112,7 +112,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private DockerService $docker,
         private DomainRegistry $domains,
         private Container $container,
-        private ProgramImageStore $images,
+        private ProgramImageResolver $images,
         private QueueingDispatcher $jobs,
         private AgentImageResolver $resolver,
         private Repository $cache,

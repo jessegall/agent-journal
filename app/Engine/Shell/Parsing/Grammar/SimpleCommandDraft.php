@@ -153,15 +153,11 @@ final class SimpleCommandDraft
      */
     private function isAssignment(Argument $argument): bool
     {
-        $first = $argument->values[0] ?? null;
-
-        if ($first === null) {
-            return false;
-        }
-
-        $isAssignmentText = $first->text->filter(self::isAssignmentText(...))->isDefined();
-
-        return ! $first->type->isQuoting() && $isAssignmentText;
+        return Option::fromArraysValue($argument->values, 0)
+            ->filterNot(static fn (ArgumentValue $first): bool => $first->type->isQuoting())
+            ->flatMap(static fn (ArgumentValue $first): Option => $first->text)
+            ->filter(self::isAssignmentText(...))
+            ->isDefined();
     }
 
     /**

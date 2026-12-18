@@ -64,18 +64,18 @@ final readonly class ImageBlockReader
 
             $href = Option::fromArraysValue($addresses, $toolkit->reference->key);
 
-            $blocks[] = ImageBlockData::from([
-                'key' => $toolkit->reference->key,
-                'version' => $toolkit->reference->version,
-                'name' => $toolkit->name,
-                'href' => $href,
-                'commands' => self::commandsOf($toolkit, $image, $clashing),
-                'note' => $note,
-                'isClashing' => $clash->isDefined(),
-                'mark' => self::markOf($toolkit, $image)->getOrElse(Optional::create()),
-                'isBusy' => self::isBusy($toolkit, $image),
-                'newerVersion' => $newerVersion,
-            ]);
+            $blocks[] = ImageBlockData::builder()
+                ->key($toolkit->reference->key)
+                ->version($toolkit->reference->version)
+                ->name($toolkit->name)
+                ->href($href)
+                ->commands(self::commandsOf($toolkit, $image, $clashing))
+                ->note($note)
+                ->isClashing($clash->isDefined())
+                ->mark(self::markOf($toolkit, $image)->getOrElse(Optional::create()))
+                ->isBusy(self::isBusy($toolkit, $image))
+                ->newerVersion($newerVersion)
+                ->build();
         }
 
         return $blocks;

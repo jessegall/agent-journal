@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\ReaderStateData;
+use Domain\Toolkits\Data\Builders\ImageBlockDataBuilder;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
@@ -20,8 +22,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A toolkit on an image: its commands, a note on what it holds or shares, and where its installing is.
  */
 #[TypeScript]
+#[Buildable]
 final class ImageBlockData extends JournalData
 {
+    use ImageBlockDataBuilder;
+
     /**
      * @param  string  $key
      * @param  int  $version

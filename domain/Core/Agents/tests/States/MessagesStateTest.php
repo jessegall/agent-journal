@@ -433,7 +433,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $this->programShowing(self::REPLY_RECORDING, $quoted, $prompt));
 
-        $inboxes->createReply($inbox->id, new Some($replied->id), body: self::QUESTION);
+        $inboxes->createReply($inbox->id, self::QUESTION, repliesToMessageId: new Some($replied->id));
 
         $this->assertContains('apple', $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
     }

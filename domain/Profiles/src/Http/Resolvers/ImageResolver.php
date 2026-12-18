@@ -59,27 +59,32 @@ final readonly class ImageResolver implements PageResolver
         $agentActorIds = $profile->agentActorIds();
         $keeping = $this->sessions->countOnImages($agentActorIds);
         $version = $selection->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0);
-        $appliedVersion = $selection->map(static fn (ToolkitSelection $found): int => $found->applied_version)->getOrElse(0);
 
-        return ImageData::from([
-            'profileId' => $profile->id,
-            'name' => $profile->name,
-            'state' => $image->state(),
-            'statusLine' => $image->statusLine(),
-            'runningLine' => trans_choice('toolkits.image.keeping', $keeping),
-            'steps' => self::stepsOf($image)->getOrElse(Optional::create()),
-            'repair' => $image->repair($appliedVersion)->getOrElse(Optional::create()),
-            'blocks' => $image->blocks(),
-            'baseLine' => __('toolkits.image.base'),
-            'baseCommands' => $this->toolkits->baseCommands(),
-            'saves' => $selection->map($this->savesOf(...))->getOrElse([]),
-            'version' => $version,
-            'saveHref' => self::saveAddressOf($profile, ['notice' => __('toolkits.image.saved')]),
-            'arrangeHref' => ReaderActionAddress::withoutRecord(ArrangeToolkitSelectionCommand::class, [
-                'profile' => $profile->id,
-            ]),
-            'actions' => self::actionsOf($profile, $image, $version),
+        $appliedVersion = $selection->map(
+            static fn (ToolkitSelection $found): int => $found->applied_version,
+        )->getOrElse(0);
+
+        $arrangeHref = ReaderActionAddress::withoutRecord(ArrangeToolkitSelectionCommand::class, [
+            'profile' => $profile->id,
         ]);
+
+        return ImageData::builder()
+            ->profileId($profile->id)
+            ->name($profile->name)
+            ->state($image->state())
+            ->statusLine($image->statusLine())
+            ->runningLine(trans_choice('toolkits.image.keeping', $keeping))
+            ->steps(self::stepsOf($image)->getOrElse(Optional::create()))
+            ->repair($image->repair($appliedVersion)->getOrElse(Optional::create()))
+            ->blocks($image->blocks())
+            ->baseLine(__('toolkits.image.base'))
+            ->baseCommands($this->toolkits->baseCommands())
+            ->saves($selection->map($this->savesOf(...))->getOrElse([]))
+            ->version($version)
+            ->saveHref(self::saveAddressOf($profile, ['notice' => __('toolkits.image.saved')]))
+            ->arrangeHref($arrangeHref)
+            ->actions(self::actionsOf($profile, $image, $version))
+            ->build();
     }
 
     /**

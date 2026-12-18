@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
+use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Data\AddableToolkitsData;
 use Domain\Toolkits\Data\EntryReferenceData;
@@ -31,7 +32,7 @@ final readonly class ToolkitsApi implements DomainApi
     /**
      * The name of the lock every change to the catalogue, and every Save of toolkits chosen from it, runs under.
      */
-    public const string CATALOGUE_LOCK = 'toolkits:catalog';
+    public const string CATALOGUE_LOCK = CatalogueCommand::LOCK;
 
     public function __construct(
         private CommandBus $commands,

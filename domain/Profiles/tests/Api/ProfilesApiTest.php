@@ -14,7 +14,7 @@ use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 
 #[Tests(ProfilesApi::class)]
-final class OfferedProfileFinderTest extends EngineTestCase
+final class ProfilesApiTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsProfiles;

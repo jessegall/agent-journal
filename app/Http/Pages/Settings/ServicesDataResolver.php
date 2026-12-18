@@ -100,19 +100,19 @@ final readonly class ServicesDataResolver implements PageResolver
         $isReplica = $serviceCounts[$container->service] > 1;
         $name = $isReplica ? "{$container->service} {$container->number}" : $container->service;
 
-        return EngineServiceItemData::from([
-            'container' => $container->name,
-            'name' => $name,
-            'role' => self::roleOf($container->service),
-            'isRunning' => $container->isRunning(),
-            'statusLabel' => $this->stateLabel($container->state),
-            'health' => $container->health,
-            'startedAt' => $container->startedAt,
-            'restarts' => $container->restarts,
-            'cpu' => $usage->map(static fn (ContainerUsage $found): string => $found->cpu),
-            'memory' => $usage->map(static fn (ContainerUsage $found): string => $found->memory),
-            'logHref' => route('settings.services.log', ['container' => $container->name]),
-        ]);
+        return EngineServiceItemData::builder()
+            ->container($container->name)
+            ->name($name)
+            ->role(self::roleOf($container->service))
+            ->isRunning($container->isRunning())
+            ->statusLabel($this->stateLabel($container->state))
+            ->health($container->health)
+            ->startedAt($container->startedAt)
+            ->restarts($container->restarts)
+            ->cpu($usage->map(static fn (ContainerUsage $found): string => $found->cpu))
+            ->memory($usage->map(static fn (ContainerUsage $found): string => $found->memory))
+            ->logHref(route('settings.services.log', ['container' => $container->name]))
+            ->build();
     }
 
     /**
@@ -149,7 +149,10 @@ final readonly class ServicesDataResolver implements PageResolver
     {
         return match (true) {
             str_starts_with($name, AgentContainer::NAME_PREFIX) => __('core.pages.settings.services.purposes.agent'),
-            str_starts_with($name, DockerLoginLauncher::CONTAINER_PREFIX) => __('core.pages.settings.services.purposes.sign_in'),
+            str_starts_with(
+                $name,
+                DockerLoginLauncher::CONTAINER_PREFIX,
+            ) => __('core.pages.settings.services.purposes.sign_in'),
             default => __('core.pages.settings.services.purposes.program'),
         };
     }
@@ -242,25 +245,25 @@ final readonly class ServicesDataResolver implements PageResolver
      */
     private function labels(): ServicesLabelsData
     {
-        return ServicesLabelsData::from([
-            'engineTab' => __('core.pages.settings.services.labels.engine_tab'),
-            'agentsTab' => __('core.pages.settings.services.labels.agents_tab'),
-            'service' => __('core.pages.settings.services.labels.service'),
-            'status' => __('core.pages.settings.services.labels.status'),
-            'health' => __('core.pages.settings.services.labels.health'),
-            'since' => __('core.pages.settings.services.labels.since'),
-            'restarts' => __('core.pages.settings.services.labels.restarts'),
-            'cpu' => __('core.pages.settings.services.labels.cpu'),
-            'memory' => __('core.pages.settings.services.labels.memory'),
-            'container' => __('core.pages.settings.services.labels.container'),
-            'purpose' => __('core.pages.settings.services.labels.purpose'),
-            'reported' => __('core.pages.settings.services.labels.reported'),
-            'notReported' => __('core.pages.settings.services.labels.not_reported'),
-            'noAgentsTitle' => __('core.pages.settings.services.labels.no_agents_title'),
-            'noAgentsText' => __('core.pages.settings.services.labels.no_agents_text'),
-            'copyLog' => __('core.pages.settings.services.labels.copy_log'),
-            'emptyLog' => __('core.pages.settings.services.labels.empty_log'),
-        ]);
+        return ServicesLabelsData::builder()
+            ->engineTab(__('core.pages.settings.services.labels.engine_tab'))
+            ->agentsTab(__('core.pages.settings.services.labels.agents_tab'))
+            ->service(__('core.pages.settings.services.labels.service'))
+            ->status(__('core.pages.settings.services.labels.status'))
+            ->health(__('core.pages.settings.services.labels.health'))
+            ->since(__('core.pages.settings.services.labels.since'))
+            ->restarts(__('core.pages.settings.services.labels.restarts'))
+            ->cpu(__('core.pages.settings.services.labels.cpu'))
+            ->memory(__('core.pages.settings.services.labels.memory'))
+            ->container(__('core.pages.settings.services.labels.container'))
+            ->purpose(__('core.pages.settings.services.labels.purpose'))
+            ->reported(__('core.pages.settings.services.labels.reported'))
+            ->notReported(__('core.pages.settings.services.labels.not_reported'))
+            ->noAgentsTitle(__('core.pages.settings.services.labels.no_agents_title'))
+            ->noAgentsText(__('core.pages.settings.services.labels.no_agents_text'))
+            ->copyLog(__('core.pages.settings.services.labels.copy_log'))
+            ->emptyLog(__('core.pages.settings.services.labels.empty_log'))
+            ->build();
     }
 
     /**
