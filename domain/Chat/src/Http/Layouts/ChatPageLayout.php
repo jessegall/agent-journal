@@ -33,16 +33,16 @@ use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
-use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * The page object every chat page extends: the tabs of the viewer's chats, the conversation of one and the panels that
@@ -208,7 +208,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     /**
      * The bar under the chat tabs: the panels it offers, the project the chat's agent works in and the chat's own menu.
      */
-    private function toolbarOf(Inbox $inbox): ChatToolbarData
+    private function toolbarOf(InboxResource $inbox): ChatToolbarData
     {
         $place = $this->agentBars->agent()->flatMap($this->placeOfAgent(...));
         $onToolbar = array_filter($this->childScreens->childrenOf(ChatPanelPageLayout::class), self::isOnToolbar(...));
@@ -298,7 +298,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
 
         foreach ($inboxes->sortBy('tab_position')->all() as $inbox) {
             $agent = self::agentOf($memberIdsByInbox[$inbox->id], $agentsByActorId);
-            $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
+            $mark = $agent->map(fn (AgentResource $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
             $isOnline = self::isOnlineAmong($onlineActorIds, $agent);
             $isLocal = $agent->filter(self::isLocalAgent(...))->isDefined();
@@ -334,7 +334,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     /**
      * Whether the chat's agent is among the actors that are online; a chat without an agent is not.
      *
-     * @param  Option<Agent>  $agent
+     * @param  Option<AgentResource>  $agent
      * @param  list<string>  $actorIds
      * @return bool
      */
@@ -350,7 +350,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     /**
      * Whether the agent works on the user's machine, as its driver says.
      */
-    private static function isLocalAgent(Agent $agent): bool
+    private static function isLocalAgent(AgentResource $agent): bool
     {
         return ! $agent->driver::worksInAgentContainer();
     }
@@ -359,8 +359,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
      * The first agent among an inbox's members; none for an inbox without one.
      *
      * @param  list<string>  $inboxMemberIds
-     * @param  array<string, Agent>  $agentsByActorId
-     * @return Option<Agent>
+     * @param  array<string, AgentResource>  $agentsByActorId
+     * @return Option<AgentResource>
      */
     private static function agentOf(array $inboxMemberIds, array $agentsByActorId): Option
     {

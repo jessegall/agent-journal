@@ -17,6 +17,6 @@ final readonly class DownloadChatUploadController
      */
     public function __invoke(ChatUploadRequest $request): StreamedResponse
     {
-        return $this->inboxes->uploadOf($request->inboxId(), $request->uploadId())->download();
+        return $this->inboxes->downloadOf($request->inboxId(), $request->uploadId());
     }
 }

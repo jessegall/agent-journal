@@ -18,8 +18,8 @@ use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReplyToMessageMenuActionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
 use Override;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * The menu of one chat message: Reply, Quote and React, then Copy message with its exact text; none for a message that
@@ -81,14 +81,14 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
     /**
      * The menu of the message.
      */
-    private static function ofMessage(Message $message): MenuData
+    private static function ofMessage(MessageResource $message): MenuData
     {
         $menu = MenuData::forSubject(self::KEY, $message->id, [
             MenuGroupData::items(self::MESSAGE_GROUP, [self::reply(), self::quote(), self::react()]),
             MenuGroupData::items(self::CLIPBOARD_GROUP, [self::copy()]),
         ]);
 
-        return $menu->withTime($message->created_at);
+        return $menu->withTime($message->createdAt);
     }
 
     /**

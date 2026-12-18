@@ -420,6 +420,12 @@ final class RelationApiWriter
             $imports[] = self::ACTOR_CONTRACTS;
         }
 
+        $foreignResource = $isLink ? $this->foreignResourceOf($owner, $related) : null;
+
+        if ($foreignResource !== null) {
+            $imports[] = $foreignResource;
+        }
+
         return [
             'methods' => $this->freeMethods($methods, $taken),
             'imports' => [
@@ -623,28 +629,43 @@ final class RelationApiWriter
         $column = $this->foreignKeyOf($method);
         $mayBeEmpty = self::mayBeEmpty($model, $column);
         $isActor = $relatedClass === self::ACTOR_MODEL;
-        $given = $isActor ? 'Contracts\\Actor' : $related;
+        $foreignResource = $isActor ? null : $this->foreignResourceOf($this->ownerOf($model), $relatedClass);
+        $resource = $foreignResource === null ? null : Str::afterLast($foreignResource, '\\');
+        $given = match (true) {
+            $isActor => 'Contracts\\Actor',
+            $resource !== null => $resource,
+            default => $related,
+        };
         $type = $mayBeEmpty ? "{$given}|Option" : $given;
         $tag = $mayBeEmpty ? "@param  {$given}|Option<{$given}>  \${$variable}" : "@param  {$given}  \${$variable}";
         $value = $mayBeEmpty ? "Option::ensure(\${$variable})->getOrElse(null)" : "\${$variable}";
-        $setting = $isActor ? $this->actorKeySetting($column, $variable, $mayBeEmpty) : "{$query}->associate({$value});";
+        $setting = match (true) {
+            $isActor => $this->actorKeySetting($column, $variable, $mayBeEmpty),
+            $resource !== null => $this->resourceKeySetting($column, $variable, $resource, $mayBeEmpty),
+            default => "{$query}->associate({$value});",
+        };
+        $read = $resource ?? $related;
+        $one = $resource === null ? "{$query}->firstOrFail()" : "{$query}->firstOrFail()->asResource()";
+        $maybe = $resource === null
+            ? "{$query}->option()"
+            : "{$query}->option()->map(static fn ({$related} \${$variable}): {$resource} => \${$variable}->asResource())";
 
         return [
             "get{$record}" => $this->method(
                 "The record's {$words}; refused when it has none.",
                 [
-                    "@return {$related}",
+                    "@return {$read}",
                 ],
-                "get{$record}(): {$related}",
-                "{$query}->firstOrFail()",
+                "get{$record}(): {$read}",
+                $one,
             ),
             "find{$record}" => $this->method(
                 "The record's {$words}; none when it has none.",
                 [
-                    "@return Option<{$related}>",
+                    "@return Option<{$read}>",
                 ],
                 "find{$record}(): Option",
-                "{$query}->option()",
+                $maybe,
             ),
             "set{$record}" => $this->voidMethod(
                 "Links the record's {$words}, without saving.",
@@ -677,6 +698,66 @@ final class RelationApiWriter
                 ],
             ),
         ];
+    }
+
+    /**
+     * The line that sets a link to another domain's record from its resource's id, or none when an Option of it holds
+     * none.
+     */
+    private function resourceKeySetting(string $column, string $variable, string $resource, bool $mayBeEmpty): string
+    {
+        if ($mayBeEmpty) {
+            return "\$this->{$column} = Option::ensure(\${$variable})\n"
+                ."            ->map(static fn ({$resource} \$given): string => \$given->id)\n"
+                .'            ->getOrElse(null);';
+        }
+
+        return "\$this->{$column} = \${$variable}->id;";
+    }
+
+    /**
+     * The resource of the related model when it belongs to another domain than the owner; null when both share one
+     * domain, or the related model makes no resource.
+     */
+    private function foreignResourceOf(string $owner, string $related): string|null
+    {
+        $ownerPath = $this->tree->declaringFileOf($owner)?->path;
+        $relatedPath = $this->tree->declaringFileOf($related)?->path;
+        $asResource = $this->tree->methodOf($related, 'asResource');
+        $ownerDomain = $ownerPath === null ? null : self::domainOf($ownerPath);
+        $relatedDomain = $relatedPath === null ? null : self::domainOf($relatedPath);
+        $isForeign = $ownerDomain !== null && $relatedDomain !== null && $ownerDomain !== $relatedDomain;
+
+        if (! $isForeign || ! $asResource?->returnType instanceof Name) {
+            return null;
+        }
+
+        return CodebaseTree::resolvedNameOf($asResource->returnType);
+    }
+
+    /**
+     * The domain folder a path stands in, such as domain/Chat or domain/Core/Inboxes; null outside the domains.
+     */
+    public static function domainOf(string $path): string|null
+    {
+        $parts = explode('/', $path);
+        $start = array_search('domain', $parts, true);
+
+        if ($start === false || ! isset($parts[$start + 1])) {
+            return null;
+        }
+
+        $length = $parts[$start + 1] === 'Core' ? 3 : 2;
+
+        return implode('/', array_slice($parts, $start, $length));
+    }
+
+    /**
+     * The model's full name.
+     */
+    private function ownerOf(Class_ $model): string
+    {
+        return (string) $model->namespacedName;
     }
 
     /**

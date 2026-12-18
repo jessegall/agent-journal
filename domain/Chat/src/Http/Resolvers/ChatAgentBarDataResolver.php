@@ -22,10 +22,10 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
 use Override;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * The status at the bottom of the chat's message box: what its agent is doing, and the agent as its menu shows it.
@@ -72,11 +72,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * Whether the chat's agent, when it has one, has messages it has not read yet.
      *
-     * @param  Option<Agent>  $foundAgent
-     * @param  Inbox  $inbox
+     * @param  Option<AgentResource>  $foundAgent
+     * @param  InboxResource  $inbox
      * @return bool
      */
-    private function hasUnreadFor(Inbox $inbox, Option $foundAgent = new None()): bool
+    private function hasUnreadFor(InboxResource $inbox, Option $foundAgent = new None()): bool
     {
         return $foundAgent->filter($this->hasUnreadMessagesFor(?, $inbox))->isDefined();
     }
@@ -84,17 +84,17 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * The bar of the chat for its agent, when it has one.
      *
-     * @param  Inbox  $inbox
-     * @param  Option<Agent>  $foundAgent
+     * @param  InboxResource  $inbox
+     * @param  Option<AgentResource>  $foundAgent
      * @return ChatAgentBarData
      */
-    private function barOf(Inbox $inbox, Option $foundAgent = new None()): ChatAgentBarData
+    private function barOf(InboxResource $inbox, Option $foundAgent = new None()): ChatAgentBarData
     {
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
 
         $waitingFor = $foundAgent->flatMap(
-            fn (Agent $found): Option => $this->waitingForOf($found, $this->hasUnreadFor($inbox, $foundAgent)),
+            fn (AgentResource $found): Option => $this->waitingForOf($found, $this->hasUnreadFor($inbox, $foundAgent)),
         );
 
         $isWorking = $stop->isDefined();
@@ -117,11 +117,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * Whether it is offline.
      *
-     * @param  Inbox  $inbox
-     * @param  Option<Agent>  $foundAgent
+     * @param  InboxResource  $inbox
+     * @param  Option<AgentResource>  $foundAgent
      * @return bool
      */
-    private function isOffline(Inbox $inbox, Option $foundAgent = new None()): bool
+    private function isOffline(InboxResource $inbox, Option $foundAgent = new None()): bool
     {
         return ! $this->isStarting($inbox, $foundAgent) && $foundAgent->filterNot($this->isOnline(...))->isDefined();
     }
@@ -129,11 +129,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * Whether it is starting.
      *
-     * @param  Inbox  $inbox
-     * @param  Option<Agent>  $foundAgent
+     * @param  InboxResource  $inbox
+     * @param  Option<AgentResource>  $foundAgent
      * @return bool
      */
-    private function isStarting(Inbox $inbox, Option $foundAgent = new None()): bool
+    private function isStarting(InboxResource $inbox, Option $foundAgent = new None()): bool
     {
         return $this->hasUnreadFor($inbox, $foundAgent) && ! $this->isAway($foundAgent);
     }
@@ -141,7 +141,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * Whether it is away.
      *
-     * @param  Option<Agent>  $foundAgent
+     * @param  Option<AgentResource>  $foundAgent
      * @return bool
      */
     private function isAway(Option $foundAgent = new None()): bool
@@ -170,13 +170,13 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * What the agent waits for: what it says it waits for, or its return while it is away with messages to read; none
      * while it waits for nothing.
      *
-     * @param  Agent  $agent
+     * @param  AgentResource  $agent
      * @param  bool  $hasUnread
      * @return Option<string>
      */
-    private function waitingForOf(Agent $agent, bool $hasUnread): Option
+    private function waitingForOf(AgentResource $agent, bool $hasUnread): Option
     {
-        foreach ($this->agents->waitOf($agent->actor_id) as $title) {
+        foreach ($this->agents->waitOf($agent->actorId) as $title) {
             return new Some($title);
         }
 
@@ -190,7 +190,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * Whether it is awaited.
      */
-    private function isAwaited(Agent $agent, bool $hasUnread): bool
+    private function isAwaited(AgentResource $agent, bool $hasUnread): bool
     {
         return $this->chatAgents->isAway($agent) && $hasUnread;
     }
@@ -198,9 +198,9 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * Whether the chat holds a message the agent has not read.
      */
-    private function hasUnreadMessagesFor(Agent $agent, Inbox $inbox): bool
+    private function hasUnreadMessagesFor(AgentResource $agent, InboxResource $inbox): bool
     {
-        $actor = $this->actors->actorOf($agent->actor_id);
+        $actor = $this->actors->actorOf($agent->actorId);
 
         return $this->inboxes->hasUnreadMessages($inbox->id, $actor);
     }
@@ -223,15 +223,15 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * Whether the agent's actor is online, giving signs such as hook calls.
      */
-    private function isOnline(Agent $agent): bool
+    private function isOnline(AgentResource $agent): bool
     {
-        return $this->presence->isOnline($agent->actor_id);
+        return $this->presence->isOnline($agent->actorId);
     }
 
     /**
      * The agent as the chat's menu shows it.
      */
-    private function chatAgentOf(Agent $agent): ChatAgentData
+    private function chatAgentOf(AgentResource $agent): ChatAgentData
     {
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);
@@ -240,10 +240,10 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $isLocal = ! $agent->driver::worksInAgentContainer();
         $lineKey = $isLocal ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';
         $line = __($lineKey, ['driver' => $mark->label, 'model' => $agent->model->key()]);
-        $context = $this->runs->contextPercentOf([$agent->actor_id])->map(UsageData::ofContext(...));
+        $context = $this->runs->contextPercentOf([$agent->actorId])->map(UsageData::ofContext(...));
 
         return ChatAgentData::from([
-            'actorId' => $agent->actor_id,
+            'actorId' => $agent->actorId,
             'name' => $agent->name,
             'mark' => $mark,
             'line' => $line,

@@ -12,7 +12,6 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageMenuData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
@@ -31,6 +30,7 @@ use Domain\Toolkits\Models\ToolkitChoice;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Override;
 use Spatie\LaravelData\Optional;
+use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * The image of the profile the address names.
@@ -161,7 +161,7 @@ final readonly class ImageResolver implements PageResolver
     /**
      * The menu of the image: its profile, and Delete while it holds a toolkit, which saves it with none.
      */
-    private static function actionsOf(Profile $profile, ProfileImage $image, int $version): PageActionSetData
+    private static function actionsOf(ProfileResource $profile, ProfileImage $image, int $version): PageActionSetData
     {
         $openProfile = PageActionData::visit(__('toolkits.image.open_profile'), route('profiles.show', $profile->id));
         $actions = [$openProfile];
@@ -189,11 +189,11 @@ final readonly class ImageResolver implements PageResolver
     /**
      * The address that saves the profile's image with the values given.
      *
-     * @param  Profile  $profile
+     * @param  ProfileResource  $profile
      * @param  array<string, string|int>  $values
      * @return string
      */
-    private static function saveAddressOf(Profile $profile, array $values): string
+    private static function saveAddressOf(ProfileResource $profile, array $values): string
     {
         return ReaderActionAddress::withoutRecord(SaveToolkitSelectionCommand::class, [
             'profile' => $profile->id,

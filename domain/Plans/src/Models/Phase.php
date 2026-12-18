@@ -13,7 +13,6 @@ use Domain\Plans\Events\PhaseTaskAdded;
 use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Models\Concerns\Api\PhaseRelationApi;
 use Domain\Plans\Resources\PhaseResource;
-use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Tasks\Resources\TaskResource;
 
 /**
  * A step of a plan, holding tasks in order.
@@ -91,7 +91,7 @@ final class Phase extends ChildModel
     /**
      * Adds a task at the phase's end; a task is in one phase of a plan at most.
      */
-    public function addTask(Plan $plan, Task $task): PhaseTask
+    public function addTask(Plan $plan, TaskResource $task): PhaseTask
     {
         $this->assertNotPlanned($plan, $task->id);
 

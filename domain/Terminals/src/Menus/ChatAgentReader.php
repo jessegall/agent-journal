@@ -6,9 +6,9 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Reads the agent of a terminal conversation and what it runs on: its program, account, model and effort.
@@ -20,7 +20,7 @@ final readonly class ChatAgentReader
     /**
      * The agent of the conversation.
      */
-    public function agentOf(TerminalChat $chat): Agent
+    public function agentOf(TerminalChat $chat): AgentResource
     {
         return $this->agents->forActorIds([$chat->agent_actor_id])->sole();
     }
@@ -29,7 +29,7 @@ final readonly class ChatAgentReader
      * The agents of the conversations, read at once, by the id of their actor.
      *
      * @param  array<int, TerminalChat>  $chats
-     * @return array<string, Agent>
+     * @return array<string, AgentResource>
      */
     public function agentsOf(array $chats): array
     {
@@ -43,7 +43,7 @@ final readonly class ChatAgentReader
     /**
      * The agent's account, model and effort, with the program its driver runs.
      */
-    public function selectionOf(Agent $agent): StartSelection
+    public function selectionOf(AgentResource $agent): StartSelection
     {
         return StartSelection::ofAgent($agent, $this->providers->ofDriver($agent->driver));
     }
@@ -51,7 +51,7 @@ final readonly class ChatAgentReader
     /**
      * What each agent runs on, by the same keys as the agents.
      *
-     * @param  array<string, Agent>  $agents
+     * @param  array<string, AgentResource>  $agents
      * @return array<string, StartSelection>
      */
     public function selectionsOf(array $agents): array

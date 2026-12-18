@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\RefactorTools\ApiResources;
+namespace Tests\Fixtures\RefactorTools\ApiResources\domain\Lamps\src;
 
 use App\Engine\Domains\DomainModel;
 use Override;
@@ -22,5 +22,13 @@ final class Lamp extends DomainModel
     public function asResource(): LampResource
     {
         return LampResource::from($this);
+    }
+
+    /**
+     * Whether the lamp burns.
+     */
+    public function isLit(): bool
+    {
+        return $this->owner_id !== 'nobody';
     }
 }

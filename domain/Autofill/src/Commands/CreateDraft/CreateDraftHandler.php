@@ -16,7 +16,7 @@ use Domain\Chat\ChatApi;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[Handles(CreateDraftCommand::class)]
 final readonly class CreateDraftHandler extends CommandHandler
@@ -44,7 +44,7 @@ final readonly class CreateDraftHandler extends CommandHandler
      *
      * @param  CreateDraftCommand  $command
      * @param  Actor  $actor
-     * @return Option<Inbox>
+     * @return Option<InboxResource>
      */
     private function chatOf(CreateDraftCommand $command, Actor $actor): Option
     {

@@ -26,24 +26,23 @@ final readonly class SkillsApi implements DomainApi
     public function __construct(private CommandBus $commands, private SkillReadingRecorder $readings) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The skill with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Skill>
+     * @return Option<SkillResource>
      */
     public function find(string $id): Option
     {
-        return Skill::findById($id);
+        return Skill::findById($id)->map(static fn(Skill $skill): SkillResource => $skill->asResource());
     }
 
     /**
      * Returns the skill with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Skill
+    public function findOrFail(string $id): SkillResource
     {
-        return Skill::query()->findOrFail($id);
+        return Skill::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------

@@ -12,9 +12,9 @@ use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Support\SetupOptionReader;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartSelection;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Reads the connection tab of a folder: what the folder is connected to, how each program signs in, and the ways the
@@ -32,7 +32,7 @@ final readonly class ConnectionMenuReader
     /**
      * The connection tab of the folder's project, keeping the start's choices.
      */
-    public function connectionMenuOf(Project $project, StartSelection $selection): ConnectionMenu
+    public function connectionMenuOf(ProjectResource $project, StartSelection $selection): ConnectionMenu
     {
         $frame = $this->tabs->frameOf($project, $selection);
         $connectionItems = $this->connectionItemsOf($project);
@@ -44,10 +44,10 @@ final readonly class ConnectionMenuReader
     /**
      * The folder, and each program with how it signs in; the journal and the project stand under the tab's title.
      *
-     * @param  Project  $project
+     * @param  ProjectResource  $project
      * @return list<TerminalMenuItemData>
      */
-    private function connectionItemsOf(Project $project): array
+    private function connectionItemsOf(ProjectResource $project): array
     {
         $folder = TerminalMenuItemData::withoutAddress('folder', __('terminals.menus.connection.folder'), Icon::Terminal);
         $programItems = array_map(self::programItemOf(...), $this->providers->all());

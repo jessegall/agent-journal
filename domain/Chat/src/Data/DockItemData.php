@@ -12,8 +12,8 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Dto\DockItemActionPair;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\Models\Inbox;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * A card docked above a chat's message box: its record's card, whether it is pinned, and its pin and close actions.
@@ -33,7 +33,7 @@ final class DockItemData extends JournalData
     /**
      * The docked item with its card, the chat it is docked in and its actions, each sending the version the page shows.
      */
-    public static function ofItem(DockItem $item, Inbox $chat, RecordCardData $card): self
+    public static function ofItem(DockItem $item, InboxResource $chat, RecordCardData $card): self
     {
         $actions = self::ofActions($item);
 

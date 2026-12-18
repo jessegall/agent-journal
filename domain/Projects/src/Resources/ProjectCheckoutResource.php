@@ -64,5 +64,6 @@ final class ProjectCheckoutResource extends JournalResource
         public readonly Option $assignmentInboxId = new None(),
         public readonly Option $assignmentInbox = new None(),
         public readonly Option $project = new None(),
+        public readonly bool $isReadOnly = false,
     ) {}
 }

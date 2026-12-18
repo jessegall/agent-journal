@@ -10,8 +10,8 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\AgentSessionReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Writes what an agent missed in a chat while it worked with another program, for the first turn it is back.
@@ -54,7 +54,7 @@ final readonly class TakeoverTextWriter
      * @param  Agent  $agent
      * @param  Actor  $actor
      * @param  string  $inboxId
-     * @return Collection<int, Message>
+     * @return Collection<int, MessageResource>
      */
     private function missedBy(Agent $agent, Actor $actor, string $inboxId): Collection
     {
@@ -66,7 +66,7 @@ final readonly class TakeoverTextWriter
     /**
      * The messages after the opening, each after the name of its writer.
      *
-     * @param  Collection<int, Message>  $messages
+     * @param  Collection<int, MessageResource>  $messages
      * @return string
      */
     private function textOf(Collection $messages): string
@@ -75,7 +75,7 @@ final readonly class TakeoverTextWriter
         $names = $this->names->namesOf($writerIds);
 
         $lines = $messages->map(
-            static fn (Message $message): string => "{$names[$message->actor_id]}: {$message->body}",
+            static fn (MessageResource $message): string => "{$names[$message->actorId]}: {$message->body}",
         );
 
         return implode("\n\n", [__('agents.messages.takeover_text.opening'), ...$lines->all()]);

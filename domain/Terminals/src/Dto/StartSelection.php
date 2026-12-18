@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * What a new chat in a folder starts with as the journal command last showed it: the program, the account, the model
@@ -81,11 +81,11 @@ final class StartSelection extends JournalDto
     /**
      * What the agent runs on: the program of its account, its account, its model and its effort.
      */
-    public static function ofAgent(Agent $agent, AccountProvider $provider): self
+    public static function ofAgent(AgentResource $agent, AccountProvider $provider): self
     {
         return self::from([
             'program' => $provider->key(),
-            'account' => $agent->account_id,
+            'account' => $agent->accountId,
             'model' => $agent->model->key(),
             'effort' => $agent->effort->key(),
         ]);

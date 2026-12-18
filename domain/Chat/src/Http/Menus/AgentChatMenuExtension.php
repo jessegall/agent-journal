@@ -16,8 +16,9 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
 use Override;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Adds Open chat as the main action of an agent, its newest chat or the page that starts a chat while it has none, and
@@ -65,7 +66,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     /**
      * Show activity and Show terminal, the panels of the chat.
      */
-    private static function panelsOf(Inbox $chat): MenuGroupData
+    private static function panelsOf(InboxResource $chat): MenuGroupData
     {
         $activity = PageActionData::visit(__('chat.agent_chat.show_activity'), route('chats.activity', $chat->id));
         $terminal = PageActionData::visit(__('chat.agent_chat.show_terminal'), route('chats.terminal', $chat->id));
@@ -76,7 +77,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     /**
      * The address of the chat.
      */
-    private static function chatAddressOf(Inbox $chat): string
+    private static function chatAddressOf(InboxResource $chat): string
     {
         return route('chats.show', $chat->id);
     }
@@ -84,9 +85,9 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     /**
      * Whether the agent's parent's own program started it, so it has no chat of its own.
      */
-    private static function isNative(Agent $agent): bool
+    private static function isNative(AgentResource $agent): bool
     {
-        return $agent->isNative();
+        return $agent->isNative;
     }
 
     /**
@@ -101,7 +102,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
      * The agent the record names.
      *
      * @param  RecordReference  $record
-     * @return Option<Agent>
+     * @return Option<AgentResource>
      */
     private function agentOf(RecordReference $record): Option
     {
@@ -111,12 +112,12 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     /**
      * The agent's newest chat; none while it has no chat.
      *
-     * @param  Agent  $agent
-     * @return Option<Inbox>
+     * @param  AgentResource  $agent
+     * @return Option<InboxResource>
      */
-    private function chatOf(Agent $agent): Option
+    private function chatOf(AgentResource $agent): Option
     {
-        $actor = $this->actors->findOrFail($agent->actor_id);
+        $actor = $this->actors->findOrFail($agent->actorId);
 
         return Option::fromValue($this->inboxes->forActor($actor)->first());
     }

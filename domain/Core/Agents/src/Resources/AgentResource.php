@@ -77,6 +77,7 @@ final class AgentResource extends JournalResource implements ActionNotice
         public readonly Collection $openRuns = new Collection(),
         public readonly Option $parent = new None(),
         public readonly Option $publication = new None(),
+        public readonly bool $isNative = false,
     ) {}
 
     /**

@@ -17,9 +17,9 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
 use Generator;
 use Override;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Keeps the answers a parent's journal subagents wrote in their assignment inboxes and quotes them to the parent in a
@@ -131,7 +131,7 @@ final class SubagentResultState extends ActorState
 
         foreach ($this->messagesOf($page) as $message) {
             yield new ContextLine($this->quoteOf($message));
-            yield new ReadMessageCommand($message->inbox_id, $message->id);
+            yield new ReadMessageCommand($message->inboxId, $message->id);
         }
     }
 
@@ -140,7 +140,7 @@ final class SubagentResultState extends ActorState
      * out.
      *
      * @param  array<string, string>  $page
-     * @return list<Message>
+     * @return list<MessageResource>
      */
     private function messagesOf(array $page): array
     {
@@ -172,12 +172,12 @@ final class SubagentResultState extends ActorState
     /**
      * The answer as the parent reads it: which subagent wrote it, when it is still there, where, and what it says.
      */
-    private function quoteOf(Message $message): string
+    private function quoteOf(MessageResource $message): string
     {
-        $child = Agent::query()->forActorId($message->actor_id)->option();
+        $child = Agent::query()->forActorId($message->actorId)->option();
 
         $values = [
-            'inbox' => $message->inbox_id,
+            'inbox' => $message->inboxId,
             'number' => $message->number,
             'body' => $message->body,
         ];

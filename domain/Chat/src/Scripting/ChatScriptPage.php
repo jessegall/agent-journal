@@ -8,8 +8,8 @@ use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptPage;
 use Domain\Chat\Dto\ChatPageInput;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
 use Override;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * A chat, which a script opens with REDIRECT Chat.
@@ -44,6 +44,6 @@ final readonly class ChatScriptPage implements ScriptPage
     #[Override]
     public function addressFor(object $values): Option
     {
-        return $this->inboxes->find($values->inboxId)->map(static fn (Inbox $inbox): string => route('chats.show', $inbox->id));
+        return $this->inboxes->find($values->inboxId)->map(static fn (InboxResource $inbox): string => route('chats.show', $inbox->id));
     }
 }

@@ -8,11 +8,11 @@ use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Http\Enums\FilePreviewType;
 use Domain\Chat\Http\Menus\FileMenu;
-use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * A file given with a chat message: its name, how big it is and where to download it.
@@ -40,12 +40,12 @@ final class ChatAttachmentData extends JournalData implements Contextual
     /**
      * The attachment an upload shows as.
      */
-    public static function fromUpload(Upload $upload): self
+    public static function fromUpload(UploadResource $upload): self
     {
         $size = Number::fileSize($upload->size);
-        $href = route('chats.uploads.show', [$upload->inbox_id, $upload->id]);
+        $href = route('chats.uploads.show', [$upload->inboxId, $upload->id]);
 
-        $isImage = FilePreviewType::isImage($upload->mime_type);
+        $isImage = FilePreviewType::isImage($upload->mimeType);
 
         return new self($upload->id, $upload->name, $size, $href, $isImage);
     }

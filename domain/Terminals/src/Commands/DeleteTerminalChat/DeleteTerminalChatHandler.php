@@ -25,7 +25,7 @@ final readonly class DeleteTerminalChatHandler extends CommandHandler
     public function handle(TerminalChat $terminalChat): void
     {
         $agent = $this->agents->forActor($this->actors->actorOf($terminalChat->agent_actor_id))->get();
-        $provider = Account::query()->findOrFail($agent->account_id)->provider;
+        $provider = Account::query()->findOrFail($agent->accountId)->provider;
 
         $account = Account::query()
             ->heldFor($provider)

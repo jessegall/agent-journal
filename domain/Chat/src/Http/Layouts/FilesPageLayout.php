@@ -26,6 +26,7 @@ use Illuminate\Support\Number;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * The files given in the viewer's chats, newest first, as tiles that show a small preview of each, with its size and who
@@ -103,15 +104,15 @@ abstract class FilesPageLayout extends GalleryPageLayout
     /**
      * The actor who gave the file.
      */
-    private static function uploaderIdOf(Upload $upload): string
+    private static function uploaderIdOf(UploadResource $upload): string
     {
-        return $upload->actor_id;
+        return $upload->actorId;
     }
 
     /**
      * How one file shows as a tile, named by who gave it.
      */
-    private function tileOf(Upload $record, string $uploader): GalleryTileData
+    private function tileOf(UploadResource $record, string $uploader): GalleryTileData
     {
         $href = route('files.show', $record->id);
         $contentHref = route('files.content', $record->id);

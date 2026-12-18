@@ -12,14 +12,14 @@ use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
-use Domain\Core\Agents\Models\Agent;
-use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Exceptions\StartChoiceRefused;
 use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Menus\StartMenuReader;
 use Illuminate\Support\Arr;
+use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Takes a choice on a running conversation's settings: an item opens its list, and an option of a list is kept for the
@@ -114,7 +114,7 @@ final readonly class ChooseSettingsMenuController
     /**
      * Gives the agent the chosen account, model and effort: another account switches it, the same one only updates.
      */
-    private function keep(Agent $agent, StartSelection $chosen): void
+    private function keep(AgentResource $agent, StartSelection $chosen): void
     {
         $values = Arr::only($chosen->values(), [
             'model',
@@ -138,15 +138,15 @@ final readonly class ChooseSettingsMenuController
     /**
      * Whether the chosen account moves the agent to another account than its own, which the local account never does.
      */
-    private static function isAccountSwitch(Agent $agent, string $accountId): bool
+    private static function isAccountSwitch(AgentResource $agent, string $accountId): bool
     {
-        return $accountId !== $agent->account_id && $accountId !== 'local';
+        return $accountId !== $agent->accountId && $accountId !== 'local';
     }
 
     /**
      * Keeps the chosen way to reach the program on the owner's local account of it.
      */
-    private function keepDeliveryMethod(Project $project, StartSelection $chosen): void
+    private function keepDeliveryMethod(ProjectResource $project, StartSelection $chosen): void
     {
         $local = $this->settings->localAccountOf($project, $chosen);
         $deliveryMethod = $this->start->deliveryMethodFor($project, $chosen);

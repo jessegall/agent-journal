@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -47,6 +49,7 @@ final class InboxResource extends JournalResource implements ActionNotice
         public readonly Collection $reactions = new Collection(),
         #[DataCollectionOf(UploadResource::class)]
         public readonly Collection $uploads = new Collection(),
+        public readonly Option $unreadCount = new None(),
     ) {}
 
     /**

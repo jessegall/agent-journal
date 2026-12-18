@@ -15,8 +15,8 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\FileActionsData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Upload;
 use Override;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * The menu of one file given in a chat: its actions, the same as on its preview, and copying its name; none for a file
@@ -60,7 +60,7 @@ final readonly class FileMenu implements ContextMenu, LazyMenu
     /**
      * The menu of the file: Download first, then its other actions, then copying its name, and Delete last.
      */
-    public static function menuOf(Upload $upload): MenuData
+    public static function menuOf(UploadResource $upload): MenuData
     {
         $actions = FileActionsData::fromUpload($upload);
         $copyName = CopyTextMenuActionData::from(['text' => $upload->name]);

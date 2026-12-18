@@ -23,24 +23,23 @@ final readonly class RemindersApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The reminder with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Reminder>
+     * @return Option<ReminderResource>
      */
     public function find(string $id): Option
     {
-        return Reminder::findById($id);
+        return Reminder::findById($id)->map(static fn(Reminder $reminder): ReminderResource => $reminder->asResource());
     }
 
     /**
      * Returns the reminder with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Reminder
+    public function findOrFail(string $id): ReminderResource
     {
-        return Reminder::query()->findOrFail($id);
+        return Reminder::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------

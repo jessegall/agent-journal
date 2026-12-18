@@ -10,11 +10,11 @@ use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\FetchMenu;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
-use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
-use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
+use Domain\Projects\Resources\ProjectResource;
+use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * Reads the profiles tab of the start screen: the profiles the Profiles page offers, each with the start screen it leads
@@ -33,7 +33,7 @@ final readonly class ProfileMenuReader
     /**
      * The profiles tab of the folder's project, with the profile chosen so far marked.
      */
-    public function profileMenuOf(Project $project, StartSelection $selection): ProfileMenu
+    public function profileMenuOf(ProjectResource $project, StartSelection $selection): ProfileMenu
     {
         $frame = $this->tabs->frameOf($project, $selection);
         $profileItems = [$this->noProfileItemOf($selection)];
@@ -60,7 +60,7 @@ final readonly class ProfileMenuReader
     /**
      * A profile with its program and model, leading to the start screen with them chosen.
      */
-    private function itemOf(Profile $profile, StartSelection $selection): TerminalMenuItemData
+    private function itemOf(ProfileResource $profile, StartSelection $selection): TerminalMenuItemData
     {
         $address = $this->tabs->startAddressOf(self::chosen($profile, $selection));
         $start = new FetchMenu($address, MenuTarget::First);
@@ -77,7 +77,7 @@ final readonly class ProfileMenuReader
     /**
      * The start's choices with the profile and what it runs on; the account stays only while the program does.
      */
-    private static function chosen(Profile $profile, StartSelection $selection): StartSelection
+    private static function chosen(ProfileResource $profile, StartSelection $selection): StartSelection
     {
         $program = $profile->program->key();
         $isSameProgram = $selection->program->select($program)->isDefined();

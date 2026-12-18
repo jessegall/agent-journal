@@ -10,7 +10,6 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\Contracts\InstallationId;
-use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateSubagentCheckoutData;
 use Domain\Projects\Dto\CheckoutPlacement;
@@ -22,6 +21,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectRunCheckout;
 use Generator;
 use Illuminate\Container\Attributes\Config;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[Handles(CreateSubagentCheckoutCommand::class)]
 final readonly class CreateSubagentCheckoutHandler extends CommandHandler
@@ -39,14 +39,14 @@ final readonly class CreateSubagentCheckoutHandler extends CommandHandler
      *
      * @param  CreateSubagentCheckoutCommand  $command
      * @param  Actor  $childActor
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  CreateSubagentCheckoutData  $data
      * @return Generator<mixed, PrepareProjectCheckout, mixed, ProjectCheckout>
      */
     public function handle(
         CreateSubagentCheckoutCommand $command,
         Actor $childActor,
-        Inbox $inbox,
+        InboxResource $inbox,
         CreateSubagentCheckoutData $data,
     ): Generator {
         $owner = $this->mountedCheckoutOf($command->runId);

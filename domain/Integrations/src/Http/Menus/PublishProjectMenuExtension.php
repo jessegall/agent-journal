@@ -24,6 +24,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Str;
 use Override;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Adds Publish to GitHub to the menu of a project the journal keeps that has no repository elsewhere yet.
@@ -71,11 +72,11 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     /**
      * The form that publishes the project: the account, the repository's name and who can see it.
      *
-     * @param  Project  $project
+     * @param  ProjectResource  $project
      * @param  list<IntegrationAccount>  $accounts
      * @return CreationFormData
      */
-    private static function formOf(Project $project, array $accounts): CreationFormData
+    private static function formOf(ProjectResource $project, array $accounts): CreationFormData
     {
         $label = __('integrations.publish_form.label');
         $url = ReaderActionAddress::withoutRecord(CreateRepositoryPublicationCommand::class, ['project' => $project->id]);
@@ -117,7 +118,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      * The project the reference names; none when it is gone.
      *
      * @param  RecordReference  $record
-     * @return Option<Project>
+     * @return Option<ProjectResource>
      */
     private function projectOf(RecordReference $record): Option
     {
@@ -151,7 +152,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     /**
      * Whether the project can be published and is not being published now.
      */
-    private static function isPublishable(Project $project): bool
+    private static function isPublishable(ProjectResource $project): bool
     {
         return $project->isPublishable() && RepositoryPublication::query()->goingOnFor($project->id)->doesntExist();
     }

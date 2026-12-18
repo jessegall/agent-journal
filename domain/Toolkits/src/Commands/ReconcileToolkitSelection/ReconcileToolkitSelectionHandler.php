@@ -6,7 +6,6 @@ namespace Domain\Toolkits\Commands\ReconcileToolkitSelection;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Commands\Concerns\ReconcilesSelections;
@@ -35,7 +34,7 @@ final readonly class ReconcileToolkitSelectionHandler extends CommandHandler
     {
         $profile = $this->profiles
             ->lockedOffered($command->profileId)
-            ->map(static fn (Profile $found): ProfileResource => $found->asResource());
+            ->map(static fn (ProfileResource $found): ProfileResource => $found);
 
         $inUse = ToolkitSelection::query()->forProfile($command->profileId)->active()->lockForUpdate()->option();
         $reconciled = [];

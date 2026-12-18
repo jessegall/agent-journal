@@ -9,12 +9,12 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Menus\Actions\ContinueChat;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Carbon;
+use Domain\Projects\Resources\ProjectResource;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * Reads the earlier conversations screen of a folder's owner in its project.
@@ -32,16 +32,16 @@ final readonly class TerminalChatsMenuReader
      * The screen of the owner's latest conversations in the project, newest first, with their times in the zone; only those on
      * the program when one is named. Their agents and accounts are read once for the whole list.
      *
-     * @param  Project  $project
+     * @param  ProjectResource  $project
      * @param  string  $timeZone
      * @param  Option<string>  $program
      * @return TerminalChatsMenu
      */
-    public function chatsMenuOf(Project $project, string $timeZone, Option $program = new None()): TerminalChatsMenu
+    public function chatsMenuOf(ProjectResource $project, string $timeZone, Option $program = new None()): TerminalChatsMenu
     {
         $chats = TerminalChat::query()
             ->forProject($project->id)
-            ->forOwner($project->actor_id)
+            ->forOwner($project->actorId)
             ->latestUsed(self::SHOWN_CHATS)
             ->get()
             ->values()
@@ -102,7 +102,7 @@ final readonly class TerminalChatsMenuReader
     /**
      * One conversation: its name and when it was last used, or that another terminal has it open.
      */
-    private static function itemOf(TerminalChat $chat, Inbox $inbox, string $timeZone): TerminalMenuItemData
+    private static function itemOf(TerminalChat $chat, InboxResource $inbox, string $timeZone): TerminalMenuItemData
     {
         $line = self::lineOf($chat, $timeZone);
         $item = TerminalMenuItemData::withoutAddress($chat->id, $inbox->label, Icon::Terminal)->withDetail($line);

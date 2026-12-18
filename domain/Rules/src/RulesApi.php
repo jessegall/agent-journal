@@ -23,24 +23,23 @@ final readonly class RulesApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The rule with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Rule>
+     * @return Option<RuleResource>
      */
     public function find(string $id): Option
     {
-        return Rule::findById($id);
+        return Rule::findById($id)->map(static fn(Rule $rule): RuleResource => $rule->asResource());
     }
 
     /**
      * Returns the rule with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Rule
+    public function findOrFail(string $id): RuleResource
     {
-        return Rule::query()->findOrFail($id);
+        return Rule::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------

@@ -6,7 +6,6 @@ namespace Domain\Comments;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
@@ -24,24 +23,23 @@ final readonly class CommentsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * Finds the comment with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Comment>
+     * @return Option<CommentResource>
      */
     public function find(string $id): Option
     {
-        return Comment::findById($id);
+        return Comment::findById($id)->map(static fn(Comment $comment): CommentResource => $comment->asResource());
     }
 
     /**
      * Returns the comment with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Comment
+    public function findOrFail(string $id): CommentResource
     {
-        return Comment::query()->findOrFail($id);
+        return Comment::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------

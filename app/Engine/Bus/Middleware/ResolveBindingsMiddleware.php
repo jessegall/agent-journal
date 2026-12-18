@@ -12,6 +12,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandCall;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
+use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
@@ -134,7 +135,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         $name = $parameter->name();
 
         if (array_key_exists($name, $values)) {
-            return $values[$name];
+            return self::shapedFor($parameter, $values[$name]);
         }
 
         $class = $parameter->type()
@@ -155,6 +156,21 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         }
 
         throw TargetUnresolved::unboundParameter($call->handler, $name);
+    }
+
+    /**
+     * The value as the parameter takes it: a model's resource for a parameter of another domain, which types the record
+     * as its resource, else the value itself.
+     */
+    private static function shapedFor(ReflectedParameter $parameter, mixed $value): mixed
+    {
+        if (! $value instanceof DomainModel) {
+            return $value;
+        }
+
+        $refusesModel = $parameter->type()->filterNot(static fn (DeclaredType $type): bool => $type->accepts($value))->isDefined();
+
+        return $refusesModel ? $value->asResource() : $value;
     }
 
     /**

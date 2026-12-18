@@ -71,7 +71,7 @@ final readonly class ImageDraftResolver implements PageResolver
         ]);
 
         try {
-            $preview = $this->reviewer->review($profile->asResource(), $save, $chosen)->fingerprint;
+            $preview = $this->reviewer->review($profile, $save, $chosen)->fingerprint;
         } catch (ToolkitRefused $refused) {
             return ImageDraftData::from([...$values, 'problem' => $refused->getMessage()]);
         }

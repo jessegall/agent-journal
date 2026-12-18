@@ -13,6 +13,7 @@ use App\Engine\Records\Models\Link;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Pages\Contracts\ListedRecord;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -25,14 +26,14 @@ final readonly class LinkedRecordWriter
     /**
      * The line naming each record the inbox is linked to; none for an inbox linked to none.
      *
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @return Option<string>
      */
-    public function lineOf(Inbox $inbox): Option
+    public function lineOf(InboxResource $inbox): Option
     {
         $names = [];
 
-        foreach ($this->links->of(RecordReference::of($inbox)) as $link) {
+        foreach ($this->links->of(RecordReference::to(Inbox::class, $inbox->id)) as $link) {
             foreach ($this->nameOf(self::recordBeside($inbox, $link)) as $name) {
                 $names[] = $name;
             }
@@ -50,9 +51,9 @@ final readonly class LinkedRecordWriter
     /**
      * The record at the end of the link where the inbox is not.
      */
-    private static function recordBeside(Inbox $inbox, Link $link): RecordReference
+    private static function recordBeside(InboxResource $inbox, Link $link): RecordReference
     {
-        $isInboxSource = $link->source()->is(RecordReference::of($inbox));
+        $isInboxSource = $link->source()->is(RecordReference::to(Inbox::class, $inbox->id));
 
         if ($isInboxSource) {
             return $link->target();

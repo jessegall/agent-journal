@@ -14,7 +14,7 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[Handles(CreateDockItemCommand::class)]
 final readonly class CreateDockItemHandler extends CommandHandler
@@ -54,11 +54,11 @@ final readonly class CreateDockItemHandler extends CommandHandler
      * the record may be docked in.
      *
      * @param  Option<DockItem>  $existing
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  CreateDockItemData  $data
      * @return DockItem
      */
-    private function dockedItem(Inbox $inbox, Option $existing, CreateDockItemData $data): DockItem
+    private function dockedItem(InboxResource $inbox, Option $existing, CreateDockItemData $data): DockItem
     {
         $record = RecordReference::fromText($data->record);
         $cardedTypes = $this->cardedTypesOf($this->cards);

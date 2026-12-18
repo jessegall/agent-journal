@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * What one actor works in for a project: the project's own folder or a separate copy, the commit it started from and its
@@ -224,7 +225,7 @@ final class ProjectCheckout extends RootModel
     /**
      * Links the checkout to the inbox of the journal subagent's assignment it was made for.
      */
-    public function linkAssignment(Inbox $inbox): void
+    public function linkAssignment(InboxResource $inbox): void
     {
         $this->setAssignmentInbox($inbox);
 

@@ -23,35 +23,34 @@ final readonly class IntegrationsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The account with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<IntegrationAccount>
+     * @return Option<IntegrationAccountResource>
      */
     public function find(string $id): Option
     {
-        return IntegrationAccount::findById($id);
+        return IntegrationAccount::findById($id)->map(static fn(IntegrationAccount $integrationAccount): IntegrationAccountResource => $integrationAccount->asResource());
     }
 
     /**
      * Returns the account with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): IntegrationAccount
+    public function findOrFail(string $id): IntegrationAccountResource
     {
-        return IntegrationAccount::query()->findOrFail($id);
+        return IntegrationAccount::query()->findOrFail($id)->asResource();
     }
 
     /**
      * The account waiting for the one-time code, if the code is right and has not run out.
      *
      * @param  string  $code
-     * @return Option<IntegrationAccount>
+     * @return Option<IntegrationAccountResource>
      */
     public function findWaitingOnCode(string $code): Option
     {
-        return IntegrationAccount::query()->waitingOnCode($code)->option();
+        return IntegrationAccount::query()->waitingOnCode($code)->option()->map(static fn(IntegrationAccount $integrationAccount): IntegrationAccountResource => $integrationAccount->asResource());
     }
 
     // ----------[ Writes ]----------

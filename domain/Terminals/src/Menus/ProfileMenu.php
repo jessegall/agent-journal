@@ -10,13 +10,13 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
-use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
-use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Illuminate\Container\Container;
 use Override;
+use Domain\Projects\Resources\ProjectResource;
+use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * The profiles a new terminal chat can start on, as a tab of the start screen; choosing one goes back to the start screen
@@ -93,7 +93,7 @@ final class ProfileMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
-    public static function startLine(Project $project, Option $choice = new None()): string
+    public static function startLine(ProjectResource $project, Option $choice = new None()): string
     {
         $profiles = Container::getInstance()->make(ProfilesApi::class);
 
@@ -106,7 +106,7 @@ final class ProfileMenu extends StartMenuTab
     /**
      * The profile's name.
      */
-    private static function nameOf(Profile $profile): string
+    private static function nameOf(ProfileResource $profile): string
     {
         return $profile->name;
     }

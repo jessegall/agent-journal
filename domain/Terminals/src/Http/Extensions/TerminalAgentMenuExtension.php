@@ -19,6 +19,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Adds Run without terminal to the menu of an agent that runs in a terminal, greyed out while that terminal is open.
@@ -73,7 +74,7 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
      * The agent of the record.
      *
      * @param  RecordReference  $record
-     * @return Option<Agent>
+     * @return Option<AgentResource>
      */
     private function agentOf(RecordReference $record): Option
     {
@@ -83,12 +84,12 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
     /**
      * The terminal chat of the agent; none for an agent in the journal's containers.
      *
-     * @param  Agent  $agent
+     * @param  AgentResource  $agent
      * @return Option<TerminalChat>
      */
-    private static function chatOf(Agent $agent): Option
+    private static function chatOf(AgentResource $agent): Option
     {
-        return TerminalChat::query()->forAgent($agent->actor_id)->option();
+        return TerminalChat::query()->forAgent($agent->actorId)->option();
     }
 
     /**

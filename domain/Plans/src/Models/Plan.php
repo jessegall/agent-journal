@@ -42,7 +42,6 @@ use Domain\Plans\Resources\PlanResource;
 use Domain\Plans\Support\PlanProgressReader;
 use Domain\Tasks\Dto\TaskSummary;
 use Domain\Tasks\Events\TaskEvent;
-use Domain\Tasks\Models\Task;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -51,6 +50,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Tasks\Resources\TaskResource;
 
 /**
  * A goal with phases in order, each holding tasks in order: the root of the Plans domain.
@@ -177,7 +177,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     /**
      * Takes a task out of the plan, from whichever phase holds it.
      */
-    public function removeTask(Task $task): void
+    public function removeTask(TaskResource $task): void
     {
         $this->assertHolds($task->id);
         $this->phaseTasksOf($task->id)->delete();

@@ -6,8 +6,8 @@ namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
-use Domain\Profiles\Models\Profile;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * The image of a profile with the profile's name and the address of its page.
@@ -27,7 +27,7 @@ final class NamedImage extends JournalDto
     /**
      * The image under the name of its profile, at the version of its last Save; 0 for one never saved.
      */
-    public static function of(Profile $profile, int $version, ProfileImage $image): self
+    public static function of(ProfileResource $profile, int $version, ProfileImage $image): self
     {
         return new self(
             $profile->id,

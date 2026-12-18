@@ -23,24 +23,23 @@ final readonly class DocumentsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The document with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Document>
+     * @return Option<DocumentResource>
      */
     public function find(string $id): Option
     {
-        return Document::findById($id);
+        return Document::findById($id)->map(static fn(Document $document): DocumentResource => $document->asResource());
     }
 
     /**
      * Returns the document with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Document
+    public function findOrFail(string $id): DocumentResource
     {
-        return Document::query()->findOrFail($id);
+        return Document::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------

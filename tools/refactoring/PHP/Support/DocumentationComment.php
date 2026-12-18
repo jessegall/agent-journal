@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use App\Engine\Options\Option;
+use Closure;
 use PHPStan\PhpDocParser\Ast\NodeTraverser;
 use PHPStan\PhpDocParser\Ast\NodeVisitor\CloningVisitor;
 use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
@@ -124,6 +125,26 @@ final class DocumentationComment
             ...$kept,
             $tag,
         ];
+
+        return new Printer()->printFormatPreserving($changed, $original, $tokens);
+    }
+
+    /**
+     * The comment with each class name of its types given the name the map returns, its form kept.
+     *
+     * @param  string  $comment
+     * @param  Closure(string): string  $map
+     * @return string
+     */
+    public static function withTypeNames(string $comment, Closure $map): string
+    {
+        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
+        $constants = new ConstExprParser($config);
+        $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
+        $cloned = new NodeTraverser([new CloningVisitor()])->traverse([$original]);
+        /** @var PhpDocNode $changed */
+        [$changed] = new NodeTraverser([new DocTypeNameVisitor($map)])->traverse($cloned);
 
         return new Printer()->printFormatPreserving($changed, $original, $tokens);
     }

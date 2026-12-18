@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * A record docked above a chat's message box, as a card: a root of the Chat domain beside the chat marks.
@@ -93,18 +94,17 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * Docks the record in the inbox, making room among its open cards when six are there.
      *
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  CardedRecordTypes  $cardedTypes  the record types whose cards count among the inbox's open cards
      * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @param  CreateDockItemData  $data
      * @return self
      */
     public static function create(
-        Inbox $inbox,
+        InboxResource $inbox,
         CardedRecordTypes $cardedTypes,
         DockRestriction $dockRestriction,
         CreateDockItemData $data,
@@ -155,13 +155,13 @@ final class DockItem extends RootModel
      * Shows a closed card again, making room among the inbox's open cards, while its record may still be docked in the
      * inbox; a card that shows stays where it is.
      *
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  CardedRecordTypes  $cardedTypes  the record types whose cards count among the inbox's open cards
      * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @param  CreateDockItemData  $data
      */
     public function showAgain(
-        Inbox $inbox,
+        InboxResource $inbox,
         CardedRecordTypes $cardedTypes,
         DockRestriction $dockRestriction,
         CreateDockItemData $data,
@@ -191,7 +191,7 @@ final class DockItem extends RootModel
     /**
      * Pins or unpins the card, unless it changed since the version the page showed.
      */
-    public function updateWith(Inbox $inbox, UpdateDockItemData $data): void
+    public function updateWith(InboxResource $inbox, UpdateDockItemData $data): void
     {
         $this->assertIn($inbox);
 
@@ -214,7 +214,7 @@ final class DockItem extends RootModel
      * Closes the card, unless it changed since the version the page showed; an agent may not close a pinned or waiting card.
      */
     public function close(
-        Inbox $inbox,
+        InboxResource $inbox,
         UndockItemData $data,
     ): void {
         $this->assertIn($inbox);
@@ -297,7 +297,7 @@ final class DockItem extends RootModel
     /**
      * Fails for a card of another chat.
      */
-    private function assertIn(Inbox $inbox): void
+    private function assertIn(InboxResource $inbox): void
     {
         $isWrongInbox = $this->inbox_id !== $inbox->id;
 

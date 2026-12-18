@@ -30,10 +30,7 @@ use Domain\Chat\Data\NewChatNameData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\RecordChatReader;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Inertia\LiveProp;
 use Override;
@@ -41,6 +38,9 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Profiles\Resources\ProfileResource;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * The page that starts a new chat: its name, the profile and project it starts from, and the account, model and effort
@@ -214,7 +214,7 @@ final class ChatNewPage extends PageObject implements Screen
     {
         return $this->inboxes->find($inboxId)
             ->flatMap($this->chatAgents->agentOf(...))
-            ->flatMap(fn (Agent $agent): Option => $this->runs->newestRunOf($agent->actor_id))
+            ->flatMap(fn (AgentResource $agent): Option => $this->runs->newestRunOf($agent->actorId))
             ->filter(static fn (DriverRun $run): bool => $run->created_at->getTimestamp() >= $since)
             ->isDefined();
     }
@@ -226,7 +226,7 @@ final class ChatNewPage extends PageObject implements Screen
     {
         $profileModels = $this->profiles->all();
         $profiles = $profileModels->all();
-        $defaultProfile = $this->profiles->shippedDefault()->map(static fn (Profile $profile): string => $profile->id);
+        $defaultProfile = $this->profiles->shippedDefault()->map(static fn (ProfileResource $profile): string => $profile->id);
         $projects = $this->projectOptions();
         $accounts = Account::query()->held()->newestFirst()->get()->all();
         $addAccountHref = route('accounts.index');
@@ -294,7 +294,7 @@ final class ChatNewPage extends PageObject implements Screen
     /**
      * The name of the viewer's chat.
      */
-    private static function labelOf(Inbox $inbox): string
+    private static function labelOf(InboxResource $inbox): string
     {
         return $inbox->label;
     }

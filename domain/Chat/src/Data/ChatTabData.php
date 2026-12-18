@@ -8,9 +8,9 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Models\Inbox;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * One chat in the chat page's tabs: its inbox, its name, its address, how many of its messages the viewer has not read,
@@ -49,7 +49,7 @@ final class ChatTabData extends JournalData
      * The tab of an inbox's chat, read with its unread count, with its agent's mark and whether that agent works; the
      * open chat's tab shows no unread count, as its messages are read as they arrive.
      *
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  Option<DriverMarkData>  $mark
      * @param  bool  $isWorking
      * @param  bool  $isOnline
@@ -58,7 +58,7 @@ final class ChatTabData extends JournalData
      * @return self
      */
     public static function ofInbox(
-        Inbox $inbox,
+        InboxResource $inbox,
         Option $mark,
         bool $isWorking,
         bool $isOnline,
@@ -68,7 +68,7 @@ final class ChatTabData extends JournalData
         $href = route('chats.show', $inbox->id);
         $closeUrl = route('chats.close', $inbox->id);
         $moveUrl = route('chats.move', $inbox->id);
-        $count = $isOpen ? None::create() : Option::fromValue($inbox->unread_count, 0);
+        $count = $isOpen ? None::create() : $inbox->unreadCount->filter(self::isUnread(...));
 
         return new self(
             $inbox->id,
@@ -82,5 +82,13 @@ final class ChatTabData extends JournalData
             $isOnline,
             $isLocal,
         );
+    }
+
+    /**
+     * Whether the count names messages the viewer has not read.
+     */
+    private static function isUnread(int $count): bool
+    {
+        return $count > 0;
     }
 }

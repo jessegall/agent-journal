@@ -11,7 +11,7 @@ use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * Reads the cards of docked items, each record's card read with the others of its type; an item without a card is left
@@ -48,7 +48,7 @@ final readonly class DockItemCardReader
      * record's, and the card opens in the chat's panel where its domain gives the record a tab there.
      *
      * @param  list<DockItem>  $items
-     * @param  array<string, Inbox>  $chats
+     * @param  array<string, InboxResource>  $chats
      * @param  array<string, RecordCardData>  $cards
      * @return list<DockItemData>
      */
@@ -74,7 +74,7 @@ final readonly class DockItemCardReader
      * The items docked in one of the chats.
      *
      * @param  array<int, DockItem>  $items
-     * @param  array<string, Inbox>  $chats
+     * @param  array<string, InboxResource>  $chats
      * @return list<DockItem>
      */
     private static function itemsIn(array $items, array $chats): array

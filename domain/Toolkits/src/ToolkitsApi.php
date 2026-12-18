@@ -10,6 +10,8 @@ use App\Engine\Options\Option;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitChoice;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Resources\ToolkitEntryResource;
+use Domain\Toolkits\Resources\ToolkitChoiceResource;
 
 /**
  * The reads and writes of the Toolkits domain.
@@ -20,11 +22,11 @@ final readonly class ToolkitsApi implements DomainApi
      * The catalogue entry, while it is not archived.
      *
      * @param  string  $id
-     * @return Option<ToolkitEntry>
+     * @return Option<ToolkitEntryResource>
      */
     public function find(string $id): Option
     {
-        return ToolkitEntry::query()->available()->whereKey($id)->option();
+        return ToolkitEntry::query()->available()->whereKey($id)->option()->map(static fn(ToolkitEntry $toolkitEntry): ToolkitEntryResource => $toolkitEntry->asResource());
     }
 
     /**
@@ -32,14 +34,14 @@ final readonly class ToolkitsApi implements DomainApi
      * selection is retired.
      *
      * @param  string  $proofDigest
-     * @return Option<ToolkitChoice>
+     * @return Option<ToolkitChoiceResource>
      */
     public function choiceOfProof(string $proofDigest): Option
     {
         foreach (ToolkitBuild::query()->withProof($proofDigest)->with('selection')->option() as $build) {
-            return $build->selection->firstChoicesNumbered($build->choice_version);
+            return $build->selection->firstChoicesNumbered($build->choice_version)->map(static fn(ToolkitChoice $toolkitChoice): ToolkitChoiceResource => $toolkitChoice->asResource());
         }
 
-        return None::create();
+        return None::create()->map(static fn(ToolkitChoice $toolkitChoice): ToolkitChoiceResource => $toolkitChoice->asResource());
     }
 }

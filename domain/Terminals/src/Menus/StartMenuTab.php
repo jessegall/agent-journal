@@ -14,11 +14,11 @@ use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
-use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
 use Override;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * A tab of the start screen, which any domain adds by naming it among its child screens: a screen of its own, and an
@@ -42,11 +42,11 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
      * What the tab's item says on the start screen beside its label, for the folder's project and what was chosen on the
      * tab.
      *
-     * @param  Project  $project
+     * @param  ProjectResource  $project
      * @param  Option<string>  $choice
      * @return string
      */
-    abstract public static function startLine(Project $project, Option $choice = new None()): string;
+    abstract public static function startLine(ProjectResource $project, Option $choice = new None()): string;
 
     /**
      * What the tab shows under the bar of tabs.

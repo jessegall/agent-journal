@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * An agent's draft of a creation dialog for an actor: the sentence, the dialog's fields, the chat its drafter answers in
@@ -95,12 +96,11 @@ final class Draft extends RootModel
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * A new draft waiting for its drafter in the chat; refused when there is no chat to put its question in.
      *
      * @param  Actor  $actor
-     * @param  Option<Inbox>  $chat
+     * @param  Option<InboxResource>  $chat
      * @param  CreateDraftData  $data
      * @return self
      */
@@ -262,7 +262,7 @@ final class Draft extends RootModel
     /**
      * Why a draft with no chat to put its question in is refused; none when it has a chat.
      *
-     * @param  Option<Inbox>  $chat
+     * @param  Option<InboxResource>  $chat
      * @return Option<string>
      */
     private static function refusalWithout(Option $chat = new None()): Option

@@ -21,8 +21,8 @@ use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\Http\DockForm;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
 use Override;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * Adds Dock in chat to the menu of a dock target that has a card, offering the viewer's chats.
@@ -114,7 +114,7 @@ final readonly class DockMenuExtension implements MenuExtension
     /**
      * The chat as an option of the form.
      */
-    private static function optionOf(Inbox $inbox): CreationOptionData
+    private static function optionOf(InboxResource $inbox): CreationOptionData
     {
         return CreationOptionData::from(['value' => $inbox->id, 'label' => $inbox->label]);
     }

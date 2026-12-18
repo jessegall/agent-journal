@@ -19,8 +19,8 @@ use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
 use Generator;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[Handles(DockRecordCommand::class)]
 final readonly class DockRecordHandler extends CommandHandler
@@ -73,14 +73,14 @@ final readonly class DockRecordHandler extends CommandHandler
      * The new card when the record fits quietly, or none.
      *
      * @param  DockRecordCommand  $command
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  CardedRecordTypes  $cardedTypes
      * @param  DockRestriction  $dockRestriction
      * @return Option<DockItem>
      */
     private static function offeredItem(
         DockRecordCommand $command,
-        Inbox $inbox,
+        InboxResource $inbox,
         CardedRecordTypes $cardedTypes,
         DockRestriction $dockRestriction,
     ): Option {

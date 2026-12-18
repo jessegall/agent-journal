@@ -23,24 +23,23 @@ final readonly class MemoryApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The memory with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Memory>
+     * @return Option<MemoryResource>
      */
     public function find(string $id): Option
     {
-        return Memory::findById($id);
+        return Memory::findById($id)->map(static fn(Memory $memory): MemoryResource => $memory->asResource());
     }
 
     /**
      * Returns the memory with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Memory
+    public function findOrFail(string $id): MemoryResource
     {
-        return Memory::query()->findOrFail($id);
+        return Memory::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------

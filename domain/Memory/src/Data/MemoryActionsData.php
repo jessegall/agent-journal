@@ -14,6 +14,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Models\Memory;
 use Illuminate\Container\Container;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * A memory's actions in its list item's menu and on its reader, built from the model.
@@ -56,7 +57,7 @@ final class MemoryActionsData extends RecordActionsData
     /**
      * The reference to the agent.
      */
-    private static function referenceOf(Agent $agent): RecordReference
+    private static function referenceOf(AgentResource $agent): RecordReference
     {
         return RecordReference::to(Agent::class, $agent->id);
     }

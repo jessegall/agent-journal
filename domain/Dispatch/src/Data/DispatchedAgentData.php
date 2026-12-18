@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Dispatch\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Projects\Enums\DispatchMode;
-use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectCheckoutResource;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * The receipt agents_dispatch answers with: the subagent's and the parent's numbers, the inbox of the assignment and
@@ -29,8 +28,8 @@ final class DispatchedAgentData extends JournalData
      * The receipt of the subagent working in the checkout for the parent, in the mode it was given.
      */
     public static function of(
-        Agent $child,
-        Agent $parent,
+        AgentResource $child,
+        AgentResource $parent,
         ProjectCheckoutResource $checkout,
         DispatchMode $mode,
         string $inboxId,
@@ -48,14 +47,14 @@ final class DispatchedAgentData extends JournalData
     /**
      * The receipt of an earlier dispatch, whose mode its checkout tells: a share to read or a copy of its own.
      */
-    public static function ofEarlier(Agent $child, Agent $parent, ProjectCheckout $checkout, string $inboxId): self
+    public static function ofEarlier(AgentResource $child, AgentResource $parent, ProjectCheckoutResource $checkout, string $inboxId): self
     {
         $mode = DispatchMode::Worktree;
 
-        if ($checkout->isReadOnly()) {
+        if ($checkout->isReadOnly) {
             $mode = DispatchMode::Direct;
         }
 
-        return self::of($child, $parent, $checkout->asResource(), $mode, $inboxId);
+        return self::of($child, $parent, $checkout, $mode, $inboxId);
     }
 }

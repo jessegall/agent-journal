@@ -8,11 +8,11 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Core\Agents\Models\Agent;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Projects\Resources\ProjectResource;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Reads the settings of the conversation a run belongs to: its agent's account, model and effort, offered from the same
@@ -52,7 +52,7 @@ final readonly class SettingsMenuReader
     /**
      * The settings screen of the project and agent for the selection.
      */
-    private function menuOf(Project $project, Agent $agent, StartSelection $selection, string $switchKey, bool $isWorking): SettingsMenu
+    private function menuOf(ProjectResource $project, AgentResource $agent, StartSelection $selection, string $switchKey, bool $isWorking): SettingsMenu
     {
         $items = $this->settingsItemsOf($project, $selection);
         $program = $this->start->providerOf($selection->program)->label();
@@ -72,7 +72,7 @@ final readonly class SettingsMenuReader
     /**
      * The project the run's conversation works in.
      */
-    public function projectOf(DriverRun $run): Project
+    public function projectOf(DriverRun $run): ProjectResource
     {
         return $this->projects->findOrFail(self::chatOfRun($run)->project_id);
     }
@@ -80,7 +80,7 @@ final readonly class SettingsMenuReader
     /**
      * The agent of the run's conversation.
      */
-    public function agentOfRun(DriverRun $run): Agent
+    public function agentOfRun(DriverRun $run): AgentResource
     {
         return $this->chatAgents->agentOf(self::chatOfRun($run));
     }
@@ -88,11 +88,11 @@ final readonly class SettingsMenuReader
     /**
      * The owner's local account of the chosen program, which keeps how a waiting message reaches it.
      */
-    public function localAccountOf(Project $project, StartSelection $chosen): Account
+    public function localAccountOf(ProjectResource $project, StartSelection $chosen): Account
     {
         $provider = $this->start->providerOf($chosen->program);
 
-        return Account::query()->localOf($project->actor_id, $provider)->firstOrFail();
+        return Account::query()->localOf($project->actorId, $provider)->firstOrFail();
     }
 
     /**
@@ -122,11 +122,11 @@ final readonly class SettingsMenuReader
     /**
      * The start screen's items the settings show.
      *
-     * @param  Project  $project
+     * @param  ProjectResource  $project
      * @param  StartSelection  $selection
      * @return list<TerminalMenuItemData>
      */
-    private function settingsItemsOf(Project $project, StartSelection $selection): array
+    private function settingsItemsOf(ProjectResource $project, StartSelection $selection): array
     {
         $address = route('terminals.menus.settings-choose', [], false);
         $items = $this->start->choiceItemsOf($project, $selection, $address, 'settings');

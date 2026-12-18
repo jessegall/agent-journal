@@ -19,8 +19,9 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Models\MessageReaction;
-use Domain\Core\Inboxes\Models\Upload;
+use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Resources\MessageReactionResource;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * The authors of a chat's entries by their actor's id, and the viewer, so each entry is made with its author.
@@ -30,13 +31,13 @@ final readonly class ChatEntryFactory
     /**
      * @param  array<string, ChatAuthorData>  $authorsByActorId
      * @param  string  $viewerId
-     * @param  array<string, Message>  $messagesById
+     * @param  array<string, MessageResource>  $messagesById
      * @param  list<string>  $unreadIds  the messages some member other than the viewer has not read yet
      * @param  list<string>  $repliedIds  the messages another member replied to
      * @param  bool  $isAgentAway  whether the chat's agent is away
-     * @param  array<string, list<Upload>>  $uploadsByMessage
+     * @param  array<string, list<UploadResource>>  $uploadsByMessage
      * @param  array<string, RecordCardData>  $cardsByRecord  the cards of the records the marks name, by their reference
-     * @param  array<string, list<MessageReaction>>  $reactionsByMessage
+     * @param  array<string, list<MessageReactionResource>>  $reactionsByMessage
      * @param  MarkSummary  $summaries
      * @param  MarkRegistry  $marks
      */
@@ -57,7 +58,7 @@ final readonly class ChatEntryFactory
     /**
      * Makes the chat entry of a message or a mark.
      */
-    public function entryOf(Message|ChatMark $record): ChatEntryData
+    public function entryOf(MessageResource|ChatMark $record): ChatEntryData
     {
         if ($record instanceof Message) {
             return $this->entryOfMessage($record);
@@ -69,11 +70,11 @@ final readonly class ChatEntryFactory
     /**
      * Makes the chat entry of a message.
      */
-    private function entryOfMessage(Message $message): ChatEntryData
+    private function entryOfMessage(MessageResource $message): ChatEntryData
     {
-        $author = $this->authorOf($message->actor_id);
-        $isByViewer = $this->isViewer($message->actor_id);
-        $replyTo = $message->replies_to_message_id->flatMap($this->messageOf(...))->map($this->replyOf(...));
+        $author = $this->authorOf($message->actorId);
+        $isByViewer = $this->isViewer($message->actorId);
+        $replyTo = $message->repliesToMessageId->flatMap($this->messageOf(...))->map($this->replyOf(...));
 
         return ChatEntryData::ofMessage(
             $message,
@@ -89,7 +90,7 @@ final readonly class ChatEntryFactory
     /**
      * How far the message has come to the other members.
      */
-    private function deliveryOf(Message $message): MessageDelivery
+    private function deliveryOf(MessageResource $message): MessageDelivery
     {
         $isUnread = in_array($message->id, $this->unreadIds, true);
 
@@ -132,7 +133,7 @@ final readonly class ChatEntryFactory
      * The message of the chat with the id; none for one the chat does not show.
      *
      * @param  string  $messageId
-     * @return Option<Message>
+     * @return Option<MessageResource>
      */
     private function messageOf(string $messageId): Option
     {
@@ -142,9 +143,9 @@ final readonly class ChatEntryFactory
     /**
      * The reply line of an answered message.
      */
-    private function replyOf(Message $replied): ChatReplyData
+    private function replyOf(MessageResource $replied): ChatReplyData
     {
-        $authorName = $this->authorOf($replied->actor_id)->name;
+        $authorName = $this->authorOf($replied->actorId)->name;
 
         return ChatReplyData::ofMessage($replied->id, $authorName, $replied->body);
     }
@@ -152,10 +153,10 @@ final readonly class ChatEntryFactory
     /**
      * The files given with a message.
      *
-     * @param  Message  $message
+     * @param  MessageResource  $message
      * @return list<ChatAttachmentData>
      */
-    private function attachmentsOf(Message $message): array
+    private function attachmentsOf(MessageResource $message): array
     {
         $uploads = Option::fromArraysValue($this->uploadsByMessage, $message->id)->getOrElse([]);
         $attachments = ChatAttachmentData::collect($uploads);
@@ -225,17 +226,17 @@ final readonly class ChatEntryFactory
     /**
      * The reactions under a message, one for each emoji given, in the order of the journal's set.
      *
-     * @param  Message  $message
+     * @param  MessageResource  $message
      * @return list<ChatReactionData>
      */
-    private function reactionsOf(Message $message): array
+    private function reactionsOf(MessageResource $message): array
     {
         $given = Option::fromArraysValue($this->reactionsByMessage, $message->id)->getOrElse([]);
         $reactions = [];
 
         foreach (Reaction::cases() as $reaction) {
-            $givers = array_filter($given, static fn (MessageReaction $one): bool => $one->reaction === $reaction);
-            $isViewers = array_any($givers, fn (MessageReaction $one): bool => $one->actor_id === $this->viewerId);
+            $givers = array_filter($given, static fn (MessageReactionResource $one): bool => $one->reaction === $reaction);
+            $isViewers = array_any($givers, fn (MessageReactionResource $one): bool => $one->actorId === $this->viewerId);
 
             if ($givers !== []) {
                 $reactions[] = ChatReactionData::from([

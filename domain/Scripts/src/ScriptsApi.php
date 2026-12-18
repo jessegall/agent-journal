@@ -25,37 +25,37 @@ final readonly class ScriptsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The script with the id, or none.
      *
      * @param  string  $id
-     * @return Option<Script>
+     * @return Option<ScriptResource>
      */
     public function find(string $id): Option
     {
-        return Script::findById($id);
+        return Script::findById($id)->map(static fn(Script $script): ScriptResource => $script->asResource());
     }
 
     /**
      * The script with the id; fails when there is none.
      */
-    public function findOrFail(string $id): Script
+    public function findOrFail(string $id): ScriptResource
     {
-        return Script::query()->findOrFail($id);
+        return Script::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------
-
     /**
      * The scripts that belong to the record, newest first.
      *
      * @param  RecordReference  $record
-     * @return list<Script>
+     * @return list<ScriptResource>
      */
     public function scriptsOf(RecordReference $record): array
     {
-        return Script::query()->boundTo($record)->newestFirst()->get()->values()->all();
+        $scripts = Script::query()->boundTo($record)->newestFirst()->get();
+
+        return $scripts->map(static fn (Script $script): ScriptResource => $script->asResource())->values()->all();
     }
 
     /**

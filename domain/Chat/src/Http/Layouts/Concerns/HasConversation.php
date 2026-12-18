@@ -34,7 +34,6 @@ use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
@@ -45,6 +44,7 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * A page that holds the conversation of the chat its address names: the chat's own page, or a panel of another page. The
@@ -164,7 +164,7 @@ trait HasConversation
         return ChatConversationData::builder()
             ->key($inbox->id)
             ->title($inbox->label)
-            ->firstUnreadKey($firstUnread->map(static fn (Message $message): string => $message->id))
+            ->firstUnreadKey($firstUnread->map(static fn (MessageResource $message): string => $message->id))
             ->reactions(array_column(Reaction::cases(), 'value'))
             ->messageControls(MessageMenu::controls())
             ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))

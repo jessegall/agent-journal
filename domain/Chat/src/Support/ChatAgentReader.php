@@ -8,9 +8,9 @@ use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Options\Option;
 use App\Engine\Presence\PresenceReader;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Reads the one agent a chat shows, so every part of the chat page names the same agent.
@@ -27,10 +27,10 @@ final readonly class ChatAgentReader
     /**
      * The chat's agent, the newest when it has several; none for a chat without one.
      *
-     * @param  Inbox  $inbox
-     * @return Option<Agent>
+     * @param  InboxResource  $inbox
+     * @return Option<AgentResource>
      */
-    public function agentOf(Inbox $inbox): Option
+    public function agentOf(InboxResource $inbox): Option
     {
         return $this->agents->newestOfActorIds($this->inboxes->memberIdsOf($inbox->id));
     }
@@ -38,10 +38,10 @@ final readonly class ChatAgentReader
     /**
      * The chat's agent while it is away; none when it is here or the chat has none.
      *
-     * @param  Inbox  $inbox
-     * @return Option<Agent>
+     * @param  InboxResource  $inbox
+     * @return Option<AgentResource>
      */
-    public function awayAgentOf(Inbox $inbox): Option
+    public function awayAgentOf(InboxResource $inbox): Option
     {
         return $this->agentOf($inbox)->filter($this->isAway(...));
     }
@@ -49,10 +49,10 @@ final readonly class ChatAgentReader
     /**
      * Whether the agent runs in a place of its own and is offline.
      */
-    public function isAway(Agent $agent): bool
+    public function isAway(AgentResource $agent): bool
     {
-        $isElsewhere = $this->runners->claimingRunnerOf($agent->actor_id)->isDefined();
+        $isElsewhere = $this->runners->claimingRunnerOf($agent->actorId)->isDefined();
 
-        return $isElsewhere && ! $this->presence->isOnline($agent->actor_id);
+        return $isElsewhere && ! $this->presence->isOnline($agent->actorId);
     }
 }

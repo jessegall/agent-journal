@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * One project being published to a new repository of a connected account: the repository is made, the project's
@@ -105,7 +106,7 @@ final class RepositoryPublication extends RootModel
     public static function create(
         IntegrationAccount $account,
         Actor $actor,
-        Project $project,
+        ProjectResource $project,
         CreateRepositoryPublicationData $data,
     ): self {
         $account->assertCanClone();

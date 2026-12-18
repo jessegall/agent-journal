@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\RefactorTools\ApiResources;
+namespace Tests\Fixtures\RefactorTools\ApiResources\domain\Lamps\src;
 
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\Option;

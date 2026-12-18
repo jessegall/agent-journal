@@ -46,5 +46,7 @@ final class UploadResource extends JournalResource
         public readonly Option $messageId = new None(),
         public readonly Option $message = new None(),
         public readonly Option $root = new None(),
+        public readonly bool $isShared = false,
+        public readonly bool $isStored = false,
     ) {}
 }

@@ -18,12 +18,17 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\IntersectionType;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\Return_;
+use PhpParser\Node\UnionType;
 use PhpParser\Node\UseItem;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -31,8 +36,11 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Domains\ApiModelReturnValidator;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\DocumentationComment;
+use Tools\Refactoring\PHP\Support\ForeignResourceNames;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\ResourceTypeMap;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeValueTypeReader;
@@ -75,8 +83,174 @@ final class ApiResourceWriter extends RefactorTool
     {
         return [
             $this->writeApiReturns(...),
+            $this->writeForeignTypes(...),
             $this->writeResourceReads(...),
+            $this->dropResourceConversions(...),
+            $this->writeResourceQuestions(...),
+            UnusedImportDropper::class,
         ];
+    }
+
+    /**
+     * Makes each question asked of a resource as its model's method, such as $upload->isShared(), read the property the
+     * resource declares for it.
+     */
+    private function writeResourceQuestions(CodebaseTree $tree): void
+    {
+        $resources = ResourceTypeMap::of($tree);
+        $values = new TreeValueTypeReader($tree, new TypeFamilyIndex($tree));
+        $properties = [];
+
+        foreach ($tree->nodesOf(MethodCall::class) as [$file, $call]) {
+            $question = $call->name instanceof Identifier ? $call->name->toString() : null;
+
+            if ($question === null || $call->args !== []) {
+                continue;
+            }
+
+            $type = $values->typeOf($call->var);
+
+            if ($type === null || $resources->modelOf($type) === null) {
+                continue;
+            }
+
+            $properties[$type] ??= self::propertiesOf($tree, $type);
+
+            if (in_array($question, $properties[$type], true)) {
+                $file->replace($call, new PropertyFetch($call->var, $question));
+            }
+        }
+    }
+
+    /**
+     * Drops each asResource() called on a value the tree types as a resource already.
+     */
+    private function dropResourceConversions(CodebaseTree $tree): void
+    {
+        $resources = ResourceTypeMap::of($tree);
+        $values = new TreeValueTypeReader($tree, new TypeFamilyIndex($tree));
+
+        foreach ($tree->nodesOf(MethodCall::class, ['asResource']) as [$file, $call]) {
+            $isConversion = $call->name instanceof Identifier && $call->name->toString() === 'asResource';
+            $type = $isConversion ? $values->typeOf($call->var) : null;
+
+            if ($type !== null && $resources->modelOf($type) !== null) {
+                $file->replace($call, $call->var);
+            }
+        }
+    }
+
+    /**
+     * Names each model as its resource in the types and doc comments of the code of another domain.
+     */
+    private function writeForeignTypes(CodebaseTree $tree): void
+    {
+        $resources = ResourceTypeMap::of($tree);
+        $domains = [];
+
+        foreach (array_keys($resources->resources) as $model) {
+            $path = $tree->declaringFileOf($model)?->path;
+            $domains[$model] = $path === null ? null : RelationApiWriter::domainOf($path);
+        }
+
+        foreach ($tree->files() as $file) {
+            $domain = RelationApiWriter::domainOf($file->path);
+            $isSource = str_contains($file->path, '/src/') && ! str_contains($file->path, '/Concerns/Api/');
+
+            if ($domain === null || ! $isSource) {
+                continue;
+            }
+
+            self::writeTypesIn($file, new ForeignResourceNames($resources, $domains, $file, $domain));
+        }
+    }
+
+    /**
+     * Names each foreign model as its resource in the file's parameter, return and property types and their doc lines,
+     * leaving a relation's method, which names the model it reads.
+     */
+    private static function writeTypesIn(TreeFile $file, ForeignResourceNames $names): void
+    {
+        foreach ($file->findInstances(Name::class, self::isTypeName(...)) as $name) {
+            $resource = $names->resourceOf(CodebaseTree::resolvedNameOf($name));
+
+            if ($resource !== null) {
+                $file->replace($name, self::nameOf($resource));
+                self::importOf($file, $resource);
+            }
+        }
+
+        foreach ($file->findInstances(Node::class, self::hasTypedDoc(...)) as $node) {
+            $comment = (string) $node->getDocComment()?->getText();
+            $written = DocumentationComment::withTypeNames($comment, $names->docNameOf(...));
+
+            if ($written !== $comment) {
+                $node->setDocComment(new Doc($written));
+                $file->markChanged();
+            }
+        }
+    }
+
+    /**
+     * Whether the name is the type of a parameter, a return or a property, alone or in a nullable or union type.
+     */
+    private static function isTypeName(Name $name): bool
+    {
+        $parent = $name->getAttribute('parent');
+
+        while ($parent instanceof NullableType || $parent instanceof UnionType || $parent instanceof IntersectionType) {
+            $parent = $parent->getAttribute('parent');
+        }
+
+        $function = $parent instanceof Param ? $parent->getAttribute('parent') : $parent;
+
+        return match (true) {
+            $function instanceof FunctionLike => ! self::isRelation($function) && ! self::isOverride($function),
+            $parent instanceof Property => true,
+            default => false,
+        };
+    }
+
+    /**
+     * Whether the method fills in a method of a parent or an interface, whose types the parent gives.
+     */
+    private static function isOverride(FunctionLike $function): bool
+    {
+        if (! $function instanceof ClassMethod) {
+            return false;
+        }
+
+        foreach ($function->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === 'Override') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the node has a doc comment whose types name classes: a method or a function that is no relation, a
+     * property or a statement with a @var line.
+     */
+    private static function hasTypedDoc(Node $node): bool
+    {
+        $isTyped = $node instanceof FunctionLike || $node instanceof Property || $node instanceof Expression;
+        $isKept = $node instanceof FunctionLike && (self::isRelation($node) || self::isOverride($node));
+
+        return $isTyped && $node->getDocComment() !== null && ! $isKept;
+    }
+
+    /**
+     * Whether the function is a model's relation, which names the model it reads.
+     */
+    private static function isRelation(FunctionLike $function): bool
+    {
+        $type = $function->getReturnType();
+
+        return $type instanceof Name && str_starts_with(CodebaseTree::resolvedNameOf($type), 'Illuminate\Database\Eloquent\Relations\\');
     }
 
     /**
@@ -402,8 +576,8 @@ final class ApiResourceWriter extends RefactorTool
                         'an API method gives back the resource of its model, alone, in an Option or in a list, and a caller reads its camel case property',
                         new ApiResourceWriter(),
                         [
-                            'tests/Fixtures/RefactorTools/ApiResources/LampsApi.php',
-                            'tests/Fixtures/RefactorTools/ApiResources/LampReader.php',
+                            'tests/Fixtures/RefactorTools/ApiResources/domain/Lamps/src/LampsApi.php',
+                            'tests/Fixtures/RefactorTools/ApiResources/domain/Rooms/src/LampReader.php',
                         ],
                     ),
                 ];

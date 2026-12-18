@@ -41,6 +41,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * A short line about what an actor in a chat is doing, drawn between the chat's messages: the root of the Chat domain.
@@ -145,12 +147,11 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one.
      *
      * @param  Actor  $actor
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  Option<DriverRunHookCall>  $toolCall
      * @param  MarkWriter  $writer
      * @param  CreateChatMarkData  $data
@@ -158,7 +159,7 @@ final class ChatMark extends RootModel
      */
     public static function create(
         Actor $actor,
-        Inbox $inbox,
+        InboxResource $inbox,
         MarkWriter $writer,
         Option $toolCall,
         CreateChatMarkData $data,
@@ -183,12 +184,12 @@ final class ChatMark extends RootModel
      * writer whose run is unknown or stopped is refused.
      *
      * @param  Actor  $actor
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  MarkWriteContext  $conditions
      * @param  MarkWrite  $write
      * @return self
      */
-    public static function recordOnce(Actor $actor, Inbox $inbox, MarkWriteContext $conditions, MarkWrite $write): self
+    public static function recordOnce(Actor $actor, InboxResource $inbox, MarkWriteContext $conditions, MarkWrite $write): self
     {
         $written = self::query()->withOccurrence($write->occurrence)->option();
 
@@ -237,7 +238,7 @@ final class ChatMark extends RootModel
     /**
      * Records the message that holds the answer to the question the mark stands for.
      */
-    public function recordReply(Message $message): void
+    public function recordReply(MessageResource $message): void
     {
         $this->setAnswerMessage($message);
         $this->save();
@@ -433,12 +434,11 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Asserts ]----------
-
     /**
      * Refuses an occurrence another source wrote first, or a new mark its writer may not write.
      *
      * @param  Actor  $actor
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  Option<self>  $written
      * @param  MarkWriteContext  $conditions
      * @param  MarkWrite  $write
@@ -446,7 +446,7 @@ final class ChatMark extends RootModel
      */
     private static function assertRecordable(
         Actor $actor,
-        Inbox $inbox,
+        InboxResource $inbox,
         MarkWriteContext $conditions,
         MarkWrite $write,
         Option $written = new None(),
@@ -476,7 +476,7 @@ final class ChatMark extends RootModel
     /**
      * Refuses a second mark for an occurrence that another source, actor or chat wrote first.
      */
-    private function assertSameSource(Actor $actor, Inbox $inbox, MarkWrite $write): void
+    private function assertSameSource(Actor $actor, InboxResource $inbox, MarkWrite $write): void
     {
         if (! $this->isSameSource($actor, $inbox, $write)) {
             throw ChatMarkRefused::occurrenceTaken();
@@ -496,7 +496,7 @@ final class ChatMark extends RootModel
     /**
      * Refuses a Working mark from a run that works in another chat; the marks the journal writes itself pass.
      */
-    private static function assertWrittenBy(MarkWriter $writer, Inbox $inbox, CreateChatMarkData $data): void
+    private static function assertWrittenBy(MarkWriter $writer, InboxResource $inbox, CreateChatMarkData $data): void
     {
         if ($data->type->isNot(ChatMarkType::Working)) {
             return;
@@ -529,7 +529,7 @@ final class ChatMark extends RootModel
     /**
      * Whether it is same source.
      */
-    private function isSameSource(Actor $actor, Inbox $inbox, MarkWrite $write): bool
+    private function isSameSource(Actor $actor, InboxResource $inbox, MarkWrite $write): bool
     {
         return $this->isOfAction($write->owner, $write->key)
             && $this->actor_id === $actor->getKey()
@@ -540,11 +540,11 @@ final class ChatMark extends RootModel
      * Links the mark to the actor and the inbox, and to the tool call it shows when one is given, without saving.
      *
      * @param  Actor  $actor
-     * @param  Inbox  $inbox
+     * @param  InboxResource  $inbox
      * @param  Option<DriverRunHookCall>  $toolCall
      * @return void
      */
-    private function linkTo(Actor $actor, Inbox $inbox, Option $toolCall = new None()): void
+    private function linkTo(Actor $actor, InboxResource $inbox, Option $toolCall = new None()): void
     {
         $this->setInbox($inbox);
         $this->setActor($actor);

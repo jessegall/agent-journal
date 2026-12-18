@@ -15,15 +15,15 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartConversationData;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Dispatch\Data\DispatchAgentData;
 use Domain\Dispatch\Data\DispatchedAgentData;
 use Domain\Dispatch\Exceptions\DispatchRefused;
-use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Projects\ProjectsApi;
+use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Profiles\Resources\ProfileResource;
 
 #[Handles(DispatchAgentCommand::class)]
 final readonly class DispatchAgentHandler extends CommandHandler
@@ -106,7 +106,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     /**
      * The receipt of an earlier dispatch of the same request, refused once its subagent or its folder is gone.
      */
-    private function receiptOf(AgentAssignmentResource $earlier, Agent $parent): DispatchedAgentData
+    private function receiptOf(AgentAssignmentResource $earlier, AgentResource $parent): DispatchedAgentData
     {
         $gone = DispatchRefused::assignmentGone();
         $checkout = $this->projects->subagentCheckout($earlier->inboxId)->getOrThrow($gone);
@@ -119,7 +119,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     /**
      * The new agent on the profile's driver, model and effort, with the name the parent gave.
      */
-    private function agentOf(Profile $profile, DispatchAgentData $data): CreateAgentData
+    private function agentOf(ProfileResource $profile, DispatchAgentData $data): CreateAgentData
     {
         return CreateAgentData::from([
             'name' => $data->name,

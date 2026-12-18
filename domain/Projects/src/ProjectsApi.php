@@ -35,7 +35,7 @@ use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Resources\StorageOperationResource;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * The reads and writes of the Projects domain.
@@ -45,41 +45,40 @@ final readonly class ProjectsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The project with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Project>
+     * @return Option<ProjectResource>
      */
     public function find(string $id): Option
     {
-        return Project::findById($id);
+        return Project::findById($id)->map(static fn(Project $project): ProjectResource => $project->asResource());
     }
 
     /**
      * Returns the project with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Project
+    public function findOrFail(string $id): ProjectResource
     {
-        return Project::query()->findOrFail($id);
+        return Project::query()->findOrFail($id)->asResource();
     }
 
     /**
      * Every project, in the list's order.
      *
-     * @return Collection<int, Project>
+     * @return Collection<int, ProjectResource>
      */
     public function all(): Collection
     {
-        return Project::query()->newestNumberFirst()->listable()->get();
+        return Project::query()->newestNumberFirst()->listable()->get()->map(static fn(Project $project): ProjectResource => $project->asResource());
     }
 
     /**
      * The project a linked folder's key belongs to.
      *
      * @param  string  $key
-     * @return Option<Project>
+     * @return Option<ProjectResource>
      */
     public function findByLinkKey(string $key): Option
     {
@@ -87,7 +86,7 @@ final readonly class ProjectsApi implements DomainApi
 
         $project = Project::query()->linkedByKeyDigest($digest)->option();
 
-        return $project->map(static fn (Project $linked): Project => $linked->holdingProject());
+        return $project->map(static fn (Project $linked): Project => $linked->holdingProject())->map(static fn(Project $project): ProjectResource => $project->asResource());
     }
 
     /**
@@ -221,11 +220,11 @@ final readonly class ProjectsApi implements DomainApi
      * The checkout of the subagent the assignment in the inbox started; none once it is gone.
      *
      * @param  string  $inboxId
-     * @return Option<ProjectCheckout>
+     * @return Option<ProjectCheckoutResource>
      */
     public function subagentCheckout(string $inboxId): Option
     {
-        return ProjectCheckout::query()->forAssignment($inboxId)->option();
+        return ProjectCheckout::query()->forAssignment($inboxId)->option()->map(static fn(ProjectCheckout $projectCheckout): ProjectCheckoutResource => $projectCheckout->asResource());
     }
 
     /**

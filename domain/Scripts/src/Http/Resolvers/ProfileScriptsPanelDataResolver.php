@@ -15,6 +15,7 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Data\ProfileScriptsPanelData;
 use Domain\Scripts\Models\Script;
 use Override;
+use Domain\Profiles\Models\Profile;
 
 /**
  * The scripts that belong to the profile, and the form that makes one.
@@ -36,7 +37,7 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
     public function resolve(): ProfileScriptsPanelData
     {
         $profile = $this->profiles->findOrFail($this->request->recordId());
-        $record = RecordReference::of($profile);
+        $record = RecordReference::to(Profile::class, $profile->id);
         $bound = Script::query()->boundTo($record)->newestFirst()->get()->values()->all();
         $scripts = array_map(self::itemOf(...), $bound);
 

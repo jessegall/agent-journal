@@ -136,7 +136,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     {
         $memberIds = $this->inboxes->memberIdsOf($inboxId);
 
-        return $this->agents->newestOfActorIds($memberIds)->get()->actor_id;
+        return $this->agents->newestOfActorIds($memberIds)->get()->actorId;
     }
 
     /**

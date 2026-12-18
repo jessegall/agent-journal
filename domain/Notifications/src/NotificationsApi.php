@@ -23,24 +23,23 @@ final readonly class NotificationsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The notification with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Notification>
+     * @return Option<NotificationResource>
      */
     public function find(string $id): Option
     {
-        return Notification::findById($id);
+        return Notification::findById($id)->map(static fn(Notification $notification): NotificationResource => $notification->asResource());
     }
 
     /**
      * Returns the notification with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Notification
+    public function findOrFail(string $id): NotificationResource
     {
-        return Notification::query()->findOrFail($id);
+        return Notification::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------

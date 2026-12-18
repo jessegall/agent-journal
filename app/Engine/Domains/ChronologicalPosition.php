@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -39,9 +40,18 @@ final readonly class ChronologicalPosition
     public static function of(Model $record): self
     {
         $createdAt = Carbon::parse($record->getAttribute('created_at'));
-        $id = (string) $record->getKey();
 
-        return new self($createdAt->utc()->format(self::FORMAT), $id);
+        return self::at($createdAt, (string) $record->getKey());
+    }
+
+    /**
+     * The position of the record of the id created at the time, such as a resource's createdAt and id.
+     */
+    public static function at(CarbonInterface $createdAt, string $id): self
+    {
+        $utc = $createdAt->copy()->utc();
+
+        return new self($utc->format(self::FORMAT), $id);
     }
 
     /**

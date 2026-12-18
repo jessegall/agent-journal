@@ -9,8 +9,8 @@ use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Models\Upload;
+use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * Writes a message as an agent reads it: its text, what it replies to and its files.
@@ -26,7 +26,7 @@ final readonly class MessageTextWriter
     /**
      * The messages as the reader reads them, one after another.
      *
-     * @param  iterable<Message>  $messages
+     * @param  iterable<MessageResource>  $messages
      * @param  Actor  $reader
      * @return string
      */
@@ -45,18 +45,18 @@ final readonly class MessageTextWriter
      * A message as the reader reads it, after the line naming the record its chat is about and the message it answers
      * as Markdown quote lines.
      */
-    public function textOf(Message $message, Actor $reader): string
+    public function textOf(MessageResource $message, Actor $reader): string
     {
-        $replied = $this->inboxes->repliedMessageOf($message->inbox_id, $message->id);
+        $replied = $this->inboxes->repliedMessageOf($message->inboxId, $message->id);
         $quote = $replied->map(self::quoteOf(...));
-        $uploads = $this->inboxes->uploadsOfMessage($message->inbox_id, $message->id);
+        $uploads = $this->inboxes->uploadsOfMessage($message->inboxId, $message->id);
         $readsInContainer = self::readsUploadsInContainer($reader);
         $files = $uploads->map($this->attachmentOf(?, $readsInContainer))->all();
-        $inbox = $this->inboxes->findOrFail($message->inbox_id);
+        $inbox = $this->inboxes->findOrFail($message->inboxId);
         $subject = $this->records->lineOf($inbox);
 
         $origin = __('agents.messages.text.origin', [
-            'inbox' => strtoupper($message->inbox_id),
+            'inbox' => strtoupper($message->inboxId),
             'number' => $message->number,
         ]);
 
@@ -75,23 +75,23 @@ final readonly class MessageTextWriter
      * A file given with the message as the agent reads it: a text file whole in a Markdown code block, any other by
      * where the agent opens it.
      */
-    private function attachmentOf(Upload $upload, bool $readsInContainer): string
+    private function attachmentOf(UploadResource $upload, bool $readsInContainer): string
     {
         $mark = '```';
         $heading = $this->headingOf($upload, $readsInContainer);
 
-        return $upload->readableText()
+        return $this->inboxes->readableTextOf($upload->inboxId, $upload->id)
             ->map(static fn (string $text): string => "{$heading}:\n{$mark}\n{$text}\n{$mark}")
             ->getOrElse(__('agents.messages.text.attachment_of.get_or_else', [
                 'heading' => $heading,
-                'mime_type' => $upload->mime_type,
+                'mime_type' => $upload->mimeType,
             ]));
     }
 
     /**
      * The line naming a file where the agent opens it: at its path in its container, or through the journal's tool.
      */
-    private function headingOf(Upload $upload, bool $readsInContainer): string
+    private function headingOf(UploadResource $upload, bool $readsInContainer): string
     {
         if ($readsInContainer) {
             return $this->containerHeadingOf($upload);
@@ -103,7 +103,7 @@ final readonly class MessageTextWriter
     /**
      * The line naming a file at its path in the agent's container.
      */
-    private function containerHeadingOf(Upload $upload): string
+    private function containerHeadingOf(UploadResource $upload): string
     {
         $path = $this->uploads->containerPathOf($upload);
 
@@ -113,11 +113,11 @@ final readonly class MessageTextWriter
     /**
      * The line naming a file by the tool that reads it, for an agent that works outside the journal's containers.
      */
-    private static function toolHeadingOf(Upload $upload): string
+    private static function toolHeadingOf(UploadResource $upload): string
     {
         return __('agents.messages.text.attachment_of.tool_heading', [
             'upload' => $upload->name,
-            'inbox' => strtoupper($upload->inbox_id),
+            'inbox' => strtoupper($upload->inboxId),
             'id' => strtoupper($upload->id),
         ]);
     }
@@ -135,7 +135,7 @@ final readonly class MessageTextWriter
     /**
      * A message's text as Markdown quote lines.
      */
-    private static function quoteOf(Message $replied): string
+    private static function quoteOf(MessageResource $replied): string
     {
         $lines = explode("\n", $replied->body);
         $quotedLines = array_map(static fn (string $line): string => "> {$line}", $lines);

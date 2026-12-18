@@ -10,10 +10,10 @@ use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Override;
+use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * Gives an agent the checked image of its profile, with the programs of the toolkits the profile has on.
@@ -36,7 +36,7 @@ final readonly class ProfileImageSource implements AgentImageSource
 
         return $this->profiles
             ->offeredForAgent($actor->getKey())
-            ->flatMap(fn (Profile $profile): Option => $this->programs->imageOf($profile->id, $provider));
+            ->flatMap(fn (ProfileResource $profile): Option => $this->programs->imageOf($profile->id, $provider));
     }
 
     /**

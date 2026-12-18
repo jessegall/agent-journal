@@ -21,8 +21,8 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
 use Generator;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Takes in each message written in an agent's inboxes: a message for the turn it runs goes to that turn, a subagent's
@@ -143,12 +143,11 @@ final class MessagesState extends ActorState
     }
 
     // ----------[ Internals ]----------
-
     /**
      * The agent's own message the reaction is on, when someone who wakes the agent gave it; none for any other.
      *
      * @param  MessageReactionAdded  $event
-     * @return Option<Message>
+     * @return Option<MessageResource>
      */
     private function reactedMessageOf(MessageReactionAdded $event): Option
     {
@@ -161,9 +160,9 @@ final class MessagesState extends ActorState
     /**
      * Whether the agent wrote the message.
      */
-    private function wrote(Message $message): bool
+    private function wrote(MessageResource $message): bool
     {
-        return $message->actor_id === $this->actorId;
+        return $message->actorId === $this->actorId;
     }
 
     /**

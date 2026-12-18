@@ -27,24 +27,23 @@ final readonly class PlansApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The plan with the id, or none.
      *
      * @param  string  $id
-     * @return Option<Plan>
+     * @return Option<PlanResource>
      */
     public function find(string $id): Option
     {
-        return Plan::findById($id);
+        return Plan::findById($id)->map(static fn(Plan $plan): PlanResource => $plan->asResource());
     }
 
     /**
      * The plan with the id; fails when there is none.
      */
-    public function findOrFail(string $id): Plan
+    public function findOrFail(string $id): PlanResource
     {
-        return Plan::query()->findOrFail($id);
+        return Plan::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------

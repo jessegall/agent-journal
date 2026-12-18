@@ -25,24 +25,23 @@ final readonly class QuestionsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The question with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Question>
+     * @return Option<QuestionResource>
      */
     public function find(string $id): Option
     {
-        return Question::findById($id);
+        return Question::findById($id)->map(static fn(Question $question): QuestionResource => $question->asResource());
     }
 
     /**
      * Returns the question with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Question
+    public function findOrFail(string $id): QuestionResource
     {
-        return Question::query()->findOrFail($id);
+        return Question::query()->findOrFail($id)->asResource();
     }
 
     // ----------[ Writes ]----------

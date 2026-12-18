@@ -7,9 +7,9 @@ namespace Domain\Core\Agents\Uploads;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * The folders of uploaded files an agent's container holds, and where it finds one file: the shared folder and the
@@ -43,9 +43,9 @@ final readonly class UploadMountResolver
     /**
      * Where the agent's container finds the uploaded file.
      */
-    public function containerPathOf(Upload $upload): string
+    public function containerPathOf(UploadResource $upload): string
     {
-        return "{$this->containerRoot}/{$upload->stored_path}";
+        return "{$this->containerRoot}/{$upload->storedPath}";
     }
 
     /**

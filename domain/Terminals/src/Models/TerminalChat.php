@@ -34,6 +34,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Projects\Resources\ProjectResource;
+use Domain\Core\Actors\Resources\ActorResource;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * A chat started in a linked folder on a user's machine: the agent in it, the inbox the owner and the agent talk in,
@@ -140,9 +143,9 @@ final class TerminalChat extends RootModel
      */
     public static function create(
         Actor $owner,
-        Project $project,
-        Models\Actor $agent,
-        Inbox $inbox,
+        ProjectResource $project,
+        ActorResource $agent,
+        InboxResource $inbox,
         DriverRun $run,
         CreateTerminalChatData $data,
     ): self {

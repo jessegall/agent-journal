@@ -6,8 +6,8 @@ namespace Domain\Scripts\Http\Resolvers;
 
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
-use Domain\Core\Agents\Models\Agent;
 use Override;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * What scripts keep for one agent, for the Store panel of the agent, each with the script behind it.
@@ -22,7 +22,7 @@ final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataReso
     #[Override]
     protected function actorId(): string
     {
-        return $this->agent()->actor_id;
+        return $this->agent()->actorId;
     }
 
     /**
@@ -64,7 +64,7 @@ final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataReso
     /**
      * The agent the page is about, read once through its domain.
      */
-    private function agent(): Agent
+    private function agent(): AgentResource
     {
         return $this->agents->findOrFail($this->request->recordId());
     }

@@ -27,24 +27,23 @@ final readonly class TasksApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The task with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Task>
+     * @return Option<TaskResource>
      */
     public function find(string $id): Option
     {
-        return Task::findById($id);
+        return Task::findById($id)->map(static fn(Task $task): TaskResource => $task->asResource());
     }
 
     /**
      * Returns the task with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Task
+    public function findOrFail(string $id): TaskResource
     {
-        return Task::query()->findOrFail($id);
+        return Task::query()->findOrFail($id)->asResource();
     }
 
     /**

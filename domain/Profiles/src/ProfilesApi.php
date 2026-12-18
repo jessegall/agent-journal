@@ -18,7 +18,7 @@ use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * The reads and writes of the Profiles domain.
@@ -28,24 +28,23 @@ final readonly class ProfilesApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * The profile with the id, if there is one users can choose.
      *
      * @param  string  $id
-     * @return Option<Profile>
+     * @return Option<ProfileResource>
      */
     public function find(string $id): Option
     {
-        return Profile::query()->offered()->whereKey($id)->option();
+        return Profile::query()->offered()->whereKey($id)->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
      * Returns the profile with the id, and fails when there is none users can choose.
      */
-    public function findOrFail(string $id): Profile
+    public function findOrFail(string $id): ProfileResource
     {
-        return Profile::query()->offered()->findOrFail($id);
+        return Profile::query()->offered()->findOrFail($id)->asResource();
     }
 
     /**
@@ -56,51 +55,49 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function agentActorIdsOf(string $profileId): array
     {
-        $profile = $this->findOrFail($profileId);
-
-        return $profile->agentActorIds();
+        return Profile::query()->findOrFail($profileId)->agentActorIds();
     }
 
     /**
      * The profile the journal ships as the default, if it is there.
      *
-     * @return Option<Profile>
+     * @return Option<ProfileResource>
      */
     public function shippedDefault(): Option
     {
-        return Profile::query()->offered()->named(Profile::DEFAULT_NAME)->option();
+        return Profile::query()->offered()->named(Profile::DEFAULT_NAME)->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
      * Every profile users can choose, in the list's order.
      *
-     * @return Collection<int, Profile>
+     * @return Collection<int, ProfileResource>
      */
     public function all(): Collection
     {
-        return Profile::query()->offered()->mainAgentFirst()->newestNumberFirst()->get();
+        return Profile::query()->offered()->mainAgentFirst()->newestNumberFirst()->get()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
      * The profile the agent works by, if it has one.
      *
      * @param  string  $actorId
-     * @return Option<Profile>
+     * @return Option<ProfileResource>
      */
     public function forAgent(string $actorId): Option
     {
-        return Profile::query()->forAgent($actorId)->option();
+        return Profile::query()->forAgent($actorId)->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
      * The profile the agent works by when it is one users can choose; none for a hidden profile or no profile.
      *
      * @param  string  $actorId
-     * @return Option<Profile>
+     * @return Option<ProfileResource>
      */
     public function offeredForAgent(string $actorId): Option
     {
-        return Profile::query()->offered()->forAgent($actorId)->option();
+        return Profile::query()->offered()->forAgent($actorId)->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
@@ -127,19 +124,19 @@ final readonly class ProfilesApi implements DomainApi
      * The offered profile, locked until the caller's transaction ends; none for a hidden or missing one.
      *
      * @param  string  $id
-     * @return Option<Profile>
+     * @return Option<ProfileResource>
      */
     public function lockedOffered(string $id): Option
     {
-        return Profile::query()->offered()->whereKey($id)->lockForUpdate()->option();
+        return Profile::query()->offered()->whereKey($id)->lockForUpdate()->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
      * The record lockedOffered() finds; refused as not found when there is none.
      */
-    public function lockedOfferedOrFail(string $id): Profile
+    public function lockedOfferedOrFail(string $id): ProfileResource
     {
-        return Profile::query()->offered()->whereKey($id)->lockForUpdate()->firstOrFail();
+        return Profile::query()->offered()->whereKey($id)->lockForUpdate()->firstOrFail()->asResource();
     }
 
     /**

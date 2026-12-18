@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * The receipt of work a parent gave a journal subagent: the original pair, the subject, the digests of the request
@@ -64,8 +66,8 @@ final class AgentAssignment extends RootModel
     public static function create(
         Agent $parent,
         Agent $child,
-        Inbox $inbox,
-        Message $message,
+        InboxResource $inbox,
+        MessageResource $message,
         AssignmentReceiptData $data,
     ): self {
         $assignment = new self();

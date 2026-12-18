@@ -8,10 +8,10 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Projects\Data\TransferChoiceData;
 use Domain\Projects\Dto\TransferState;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Http\Requests\TransferMenuRequest;
 use Domain\Terminals\Menus\TransferMenuReader;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Turns around what a row of a transfer's screen stands for: a file that moves or is left out, or the Git history.
@@ -44,7 +44,7 @@ final readonly class ChooseTransferMenuController
     /**
      * Leaves a chosen file out of the transfer, and chooses one that was left out.
      */
-    private function turnAround(Project $project, TransferState $transfer, TransferChoiceData $choice): void
+    private function turnAround(ProjectResource $project, TransferState $transfer, TransferChoiceData $choice): void
     {
         $this->projects->chooseTransferFile($project->id, $transfer->transferId, $choice->path, ! $choice->isChosen);
     }

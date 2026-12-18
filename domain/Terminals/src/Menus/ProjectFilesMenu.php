@@ -10,12 +10,12 @@ use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Dto\ProjectConnection;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\Actions\StartTransfer;
 use Illuminate\Container\Container;
 use Override;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * The files of a linked folder on the start screen: the folder, the state of the copy the journal holds, and the
@@ -82,7 +82,7 @@ final class ProjectFilesMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
-    public static function startLine(Project $project, Option $choice = new None()): string
+    public static function startLine(ProjectResource $project, Option $choice = new None()): string
     {
         return Container::getInstance()->make(ProjectsApi::class)->connectionOf($project->id)->copyState;
     }

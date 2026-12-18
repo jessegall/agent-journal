@@ -12,7 +12,7 @@ use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * The reads and writes of the Actors domain.
@@ -22,35 +22,34 @@ final readonly class ActorsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
-
     /**
      * Finds the actor with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Actor>
+     * @return Option<ActorResource>
      */
     public function find(string $id): Option
     {
-        return Actor::findById($id);
+        return Actor::findById($id)->map(static fn(Actor $actor): ActorResource => $actor->asResource());
     }
 
     /**
      * Returns the actor with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Actor
+    public function findOrFail(string $id): ActorResource
     {
-        return Actor::query()->findOrFail($id);
+        return Actor::query()->findOrFail($id)->asResource();
     }
 
     /**
      * The actors with these ids, fetched together.
      *
      * @param  list<string>  $ids
-     * @return Collection<int, Actor>
+     * @return Collection<int, ActorResource>
      */
     public function findMany(array $ids): Collection
     {
-        return Actor::query()->findMany($ids);
+        return Actor::query()->findMany($ids)->map(static fn(Actor $actor): ActorResource => $actor->asResource());
     }
 
     // ----------[ Writes ]----------

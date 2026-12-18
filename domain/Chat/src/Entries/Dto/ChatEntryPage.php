@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * One page of a chat: its messages and marks in their order, the entry just before it, and whether there are newer ones.
@@ -17,7 +18,7 @@ use Illuminate\Support\Collection;
 final class ChatEntryPage extends JournalDto
 {
     /**
-     * @param  Collection<int, Message|ChatMark>  $records
+     * @param  Collection<int, MessageResource|ChatMark>  $records
      * @param  Option<ChronologicalPosition>  $previous  none when the page begins at the start of the chat
      * @param  bool  $hasNewer
      */
@@ -30,7 +31,7 @@ final class ChatEntryPage extends JournalDto
     /**
      * The messages of the page.
      *
-     * @return Collection<int, Message>
+     * @return Collection<int, MessageResource>
      */
     public function messages(): Collection
     {

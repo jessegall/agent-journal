@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Domain\Tasks\Resources\TaskResource;
 
 /**
  * A task's place in a phase. The task is the Tasks domain's, named here by its id.
@@ -47,7 +48,7 @@ final class PhaseTask extends ChildModel
     /**
      * Places the task at the end of the phase.
      */
-    public static function create(Phase $phase, Task $task): self
+    public static function create(Phase $phase, TaskResource $task): self
     {
         $last = $phase->firstPhaseTasksFromLast()->map(self::positionOf(...));
         $location = new self();

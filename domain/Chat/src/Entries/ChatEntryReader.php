@@ -17,10 +17,10 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Models\MessageReaction;
-use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Collection;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageReactionResource;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * Makes the entries of a page of a chat as the viewer sees them, reading what belongs to that page alone: its authors, the
@@ -42,7 +42,7 @@ final readonly class ChatEntryReader
     /**
      * The entries of the page, in their order.
      */
-    public function listOf(Inbox $inbox, ChatEntryPage $page): ChatEntryListData
+    public function listOf(InboxResource $inbox, ChatEntryPage $page): ChatEntryListData
     {
         $factory = $this->factoryFor($inbox, $page);
         $items = $page->records->map($factory->entryOf(...))->values()->all();
@@ -53,7 +53,7 @@ final readonly class ChatEntryReader
     /**
      * What the entries of the page are made with.
      */
-    private function factoryFor(Inbox $inbox, ChatEntryPage $page): ChatEntryFactory
+    private function factoryFor(InboxResource $inbox, ChatEntryPage $page): ChatEntryFactory
     {
         $viewer = $this->current->actor();
         $messages = $page->messages();
@@ -99,7 +99,7 @@ final readonly class ChatEntryReader
         }
 
         foreach ($this->agents->forActorIds($actorIds) as $agent) {
-            $authors[$agent->actor_id] = ChatAuthorData::ofAgent($agent->name, $this->drivers->markOf($agent->driver));
+            $authors[$agent->actorId] = ChatAuthorData::ofAgent($agent->name, $this->drivers->markOf($agent->driver));
         }
 
         return $authors;
@@ -108,8 +108,8 @@ final readonly class ChatEntryReader
     /**
      * The reactions, by the message each was given to.
      *
-     * @param  Collection<int, MessageReaction>  $reactions
-     * @return array<string, list<MessageReaction>>
+     * @param  Collection<int, MessageReactionResource>  $reactions
+     * @return array<string, list<MessageReactionResource>>
      */
     private static function reactionsByMessage(Collection $reactions): array
     {
@@ -125,8 +125,8 @@ final readonly class ChatEntryReader
     /**
      * The files, by the message each was given with.
      *
-     * @param  Collection<int, Upload>  $uploads
-     * @return array<string, list<Upload>>
+     * @param  Collection<int, UploadResource>  $uploads
+     * @return array<string, list<UploadResource>>
      */
     private static function uploadsByMessage(Collection $uploads): array
     {

@@ -29,7 +29,7 @@ final readonly class ClearAgentStoreController
     {
         $agent = $this->agents->findOrFail($request->recordId());
 
-        $this->commands->dispatch(new DeleteActorScriptStoreValuesCommand($agent->actor_id));
+        $this->commands->dispatch(new DeleteActorScriptStoreValuesCommand($agent->actorId));
 
         return $this->responder->backWithNotice(__('scripts.controllers.clear_agent_store.done'));
     }

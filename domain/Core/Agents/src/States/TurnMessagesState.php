@@ -21,9 +21,9 @@ use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
 use Generator;
 use Override;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Gives a working agent the messages written in the inbox of its running turn, at its next tool or when it wants to
@@ -157,7 +157,7 @@ final class TurnMessagesState extends ActorState
     /**
      * The messages the agent has not been given yet that are still there, oldest first; none once it left the inbox.
      *
-     * @return list<Message>
+     * @return list<MessageResource>
      */
     private function pendingMessages(): array
     {
@@ -179,7 +179,7 @@ final class TurnMessagesState extends ActorState
      * The opening line and the messages, as the agent reads them.
      *
      * @param  string  $opening
-     * @param  list<Message>  $messages
+     * @param  list<MessageResource>  $messages
      * @return string
      */
     private function textAfter(string $opening, array $messages): string
@@ -192,12 +192,12 @@ final class TurnMessagesState extends ActorState
     /**
      * Records that the agent read the messages it was given.
      *
-     * @param  list<Message>  $messages
+     * @param  list<MessageResource>  $messages
      * @return Generator<mixed, ReadMessagesCommand>
      */
     private function read(array $messages): Generator
     {
-        $messageIds = array_map(static fn (Message $message): string => $message->id, $messages);
+        $messageIds = array_map(static fn (MessageResource $message): string => $message->id, $messages);
 
         yield new ReadMessagesCommand($this->inboxId, $messageIds);
     }

@@ -16,9 +16,9 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Requests\UploadRequest;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Number;
 use Override;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * The file the address names as its preview's header shows it: its kind and name, its size, who uploaded it, where it
@@ -57,10 +57,10 @@ final readonly class FileReaderDataResolver implements PageResolver
     /**
      * Who uploaded the file and when.
      */
-    private function uploaderOf(Upload $upload): string
+    private function uploaderOf(UploadResource $upload): string
     {
-        $name = $this->names->nameOf($upload->actor_id);
-        $time = $upload->created_at->isoFormat(__('chat.files.reader.uploaded_at_format'));
+        $name = $this->names->nameOf($upload->actorId);
+        $time = $upload->createdAt->isoFormat(__('chat.files.reader.uploaded_at_format'));
 
         return __('chat.files.reader.uploaded_by_value', ['name' => $name, 'time' => $time]);
     }
@@ -68,19 +68,19 @@ final readonly class FileReaderDataResolver implements PageResolver
     /**
      * Where the file is used: the shared folder, or the chat it was given in.
      */
-    private function locationOf(Upload $upload): string
+    private function locationOf(UploadResource $upload): string
     {
-        if ($upload->isShared()) {
+        if ($upload->isShared) {
             return __('chat.files.reader.shared_folder');
         }
 
-        return $this->inboxes->findOrFail($upload->inbox_id)->label;
+        return $this->inboxes->findOrFail($upload->inboxId)->label;
     }
 
     /**
      * The file's menu with what the enabled domains add to it.
      */
-    private function menuOf(Upload $upload): MenuData
+    private function menuOf(UploadResource $upload): MenuData
     {
         $request = MenuRequest::of(FileMenu::KEY, $upload->id, $this->current->actor());
 

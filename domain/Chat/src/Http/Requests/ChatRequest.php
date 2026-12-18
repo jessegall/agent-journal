@@ -13,9 +13,10 @@ use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Models\Message;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * The request of a page about one chat, the chat of the inbox the address names.
@@ -42,14 +43,14 @@ final class ChatRequest extends RecordRequest
     /**
      * The inbox the address names, read once for the request.
      *
-     * @var Option<Inbox>|null
+     * @var Option<InboxResource>|null
      */
     private Option|null $inbox = null;
 
     /**
      * The first message of the chat the viewer has not read, read once for the request.
      *
-     * @var Option<Message>|null
+     * @var Option<MessageResource>|null
      */
     private Option|null $firstUnreadMessage = null;
 
@@ -65,7 +66,7 @@ final class ChatRequest extends RecordRequest
     /**
      * The first message of the chat the viewer has not read; none when they read them all.
      *
-     * @return Option<Message>
+     * @return Option<MessageResource>
      */
     public function firstUnreadMessage(): Option
     {
@@ -175,7 +176,7 @@ final class ChatRequest extends RecordRequest
     /**
      * The inbox the address names; none when it does not exist.
      *
-     * @return Option<Inbox>
+     * @return Option<InboxResource>
      */
     private function inbox(): Option
     {

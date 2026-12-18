@@ -35,7 +35,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -79,11 +79,11 @@ final readonly class AgentsApi implements DomainApi
      * Finds the agent with the id, if there is one.
      *
      * @param  string  $id
-     * @return Option<Agent>
+     * @return Option<AgentResource>
      */
     public function find(string $id): Option
     {
-        return Agent::findById($id);
+        return Agent::findById($id)->map(static fn(Agent $agent): AgentResource => $agent->asResource());
     }
 
     /**
@@ -91,58 +91,56 @@ final readonly class AgentsApi implements DomainApi
      */
     public function isLocal(string $agentId): bool
     {
-        $agent = $this->findOrFail($agentId);
-
-        return $agent->isLocal();
+        return Agent::query()->findOrFail($agentId)->isLocal();
     }
 
     /**
      * Returns the agent with the id, and fails when there is none.
      */
-    public function findOrFail(string $id): Agent
+    public function findOrFail(string $id): AgentResource
     {
-        return Agent::query()->findOrFail($id);
+        return Agent::query()->findOrFail($id)->asResource();
     }
 
     /**
      * Finds the agent of the actor, if there is one.
      *
      * @param  Actor  $actor
-     * @return Option<Agent>
+     * @return Option<AgentResource>
      */
     public function forActor(Actor $actor): Option
     {
-        return Agent::query()->forActor($actor)->option();
+        return Agent::query()->forActor($actor)->option()->map(static fn(Agent $agent): AgentResource => $agent->asResource());
     }
 
     /**
      * The record forActor() finds; refused as not found when there is none.
      */
-    public function forActorOrFail(Actor $actor): Agent
+    public function forActorOrFail(Actor $actor): AgentResource
     {
-        return Agent::query()->forActor($actor)->firstOrFail();
+        return Agent::query()->forActor($actor)->firstOrFail()->asResource();
     }
 
     /**
      * The newest agent among these actors, the one a chat with several agents shows; none when no actor is an agent.
      *
      * @param  list<string>  $actorIds
-     * @return Option<Agent>
+     * @return Option<AgentResource>
      */
     public function newestOfActorIds(array $actorIds): Option
     {
-        return Agent::query()->forActorIds($actorIds)->newestNumberFirst()->option();
+        return Agent::query()->forActorIds($actorIds)->newestNumberFirst()->option()->map(static fn(Agent $agent): AgentResource => $agent->asResource());
     }
 
     /**
      * The agents that are the profiles of these actors.
      *
      * @param  list<string>  $actorIds
-     * @return Collection<int, Agent>
+     * @return Collection<int, AgentResource>
      */
     public function forActorIds(array $actorIds): Collection
     {
-        return Agent::query()->forActorIds($actorIds)->get()->load('account');
+        return Agent::query()->forActorIds($actorIds)->get()->load('account')->map(static fn(Agent $agent): AgentResource => $agent->asResource());
     }
 
     /**

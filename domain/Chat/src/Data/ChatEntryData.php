@@ -18,11 +18,11 @@ use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
-use Domain\Core\Inboxes\Models\Message;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * One entry of a chat as the chat page draws it: a message or a mark, who wrote it, whether the viewer did, its text
@@ -93,7 +93,7 @@ final class ChatEntryData extends JournalData implements Contextual
     /**
      * The entry of a message, its Markdown text drawn as safe HTML.
      *
-     * @param  Message  $message
+     * @param  MessageResource  $message
      * @param  ChatAuthorData  $author
      * @param  bool  $isByViewer
      * @param  Option<ChatReplyData>  $replyTo
@@ -103,7 +103,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @return self
      */
     public static function ofMessage(
-        Message $message,
+        MessageResource $message,
         ChatAuthorData $author,
         bool $isByViewer,
         Option $replyTo,
@@ -113,14 +113,14 @@ final class ChatEntryData extends JournalData implements Contextual
     ): self {
         $html = SafeMarkdown::htmlOf($message->body);
         $textBlocks = TextBlockData::listOf($message->body, $message->id);
-        $at = $message->created_at->toIso8601String();
+        $at = $message->createdAt->toIso8601String();
         $position = ChronologicalPosition::of($message)->toText();
 
         return new self(
             $message->id,
             $position,
             ChatEntryType::Message,
-            $message->actor_id,
+            $message->actorId,
             $author,
             $isByViewer,
             $message->body,

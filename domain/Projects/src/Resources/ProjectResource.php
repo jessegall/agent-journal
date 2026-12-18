@@ -100,6 +100,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice
         public readonly Collection $workingCheckouts = new Collection(),
         #[DataCollectionOf(ProjectBackupResource::class)]
         public readonly Collection $writtenBackups = new Collection(),
+        public readonly bool $isPublishable = false,
     ) {}
 
     /**
