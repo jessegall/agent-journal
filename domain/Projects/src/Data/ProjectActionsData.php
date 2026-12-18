@@ -185,7 +185,7 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function dockerSwitchOf(Project $project): PageActionData
     {
-        if ($project->docker_allowed) {
+        if ($project->is_docker_allowed) {
             $offLabel = __('projects.actions.turn_off_docker');
             $offNotice = __('projects.actions.docker_turned_off');
 

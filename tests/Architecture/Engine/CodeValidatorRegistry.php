@@ -147,7 +147,7 @@ use Tests\Architecture\Validators\Domains\DomainEventListenerValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
-use Tests\Architecture\Validators\Domains\ForeignMakerValidator;
+use Tests\Architecture\Validators\Domains\ForeignCreationValidator;
 use Tests\Architecture\Validators\Domains\ForeignMessageValidator;
 use Tests\Architecture\Validators\Domains\ForeignUseValidator;
 use Tests\Architecture\Validators\Domains\ForeignWriteValidator;
@@ -234,6 +234,7 @@ use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\ConstructorOrderValidator;
 use Tests\Architecture\Validators\Models\EnumColumnValueValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
+use Tests\Architecture\Validators\Models\ForeignEventValidator;
 use Tests\Architecture\Validators\Models\GivenDataValidator;
 use Tests\Architecture\Validators\Models\HandedPieceValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
@@ -261,7 +262,6 @@ use Tests\Architecture\Validators\Models\NullAttributeValidator;
 use Tests\Architecture\Validators\Models\NullColumnValidator;
 use Tests\Architecture\Validators\Models\OptionCastNameValidator;
 use Tests\Architecture\Validators\Models\OutsideQueryValidator;
-use Tests\Architecture\Validators\Models\OwnEventValidator;
 use Tests\Architecture\Validators\Models\PrivateStepValidator;
 use Tests\Architecture\Validators\Models\PruningThroughModelScan;
 use Tests\Architecture\Validators\Models\RawRecordAccess;
@@ -270,7 +270,7 @@ use Tests\Architecture\Validators\Models\RedundantScopeValidator;
 use Tests\Architecture\Validators\Models\RelationConditionValidator;
 use Tests\Architecture\Validators\Models\RelationIdsValidator;
 use Tests\Architecture\Validators\Models\RelationQueryScan;
-use Tests\Architecture\Validators\Models\RepeatedCheckValidator;
+use Tests\Architecture\Validators\Models\RepeatedConditionValidator;
 use Tests\Architecture\Validators\Models\ResourceBuildScan;
 use Tests\Architecture\Validators\Models\ResourceShapeValidator;
 use Tests\Architecture\Validators\Models\ScopeIndexValidator;
@@ -492,7 +492,7 @@ final class CodeValidatorRegistry
         ClearableOptionValidator::class,
         ClearRunValidator::class,
         NullAttributeValidator::class,
-        OwnEventValidator::class,
+        ForeignEventValidator::class,
         SingleEventValidator::class,
         ChangeEventValidator::class,
         ModelConstructorArgumentValidator::class,
@@ -609,7 +609,7 @@ final class CodeValidatorRegistry
         QueuedListenerValidator::class,
         PageRouteValidator::class,
         DomainCycleValidator::class,
-        ForeignMakerValidator::class,
+        ForeignCreationValidator::class,
         EnvironmentArrayValidator::class,
         ForeignMessageValidator::class,
         HandlerAssertValidator::class,
@@ -674,7 +674,7 @@ final class CodeValidatorRegistry
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,
-        RepeatedCheckValidator::class,
+        RepeatedConditionValidator::class,
         ResourceShapeValidator::class,
         ChildCreationValidator::class,
         ModelReadValidator::class,

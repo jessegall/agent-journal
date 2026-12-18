@@ -74,7 +74,7 @@ final class IntegrationAccountRefused extends DomainRefusal
     /**
      * A token of another identity at the service than the account's own.
      */
-    public static function otherIdentity(string $provider, string $login): self
+    public static function wrongIdentity(string $provider, string $login): self
     {
         $message = __('integrations.account_refused.other_identity', ['provider' => $provider, 'login' => $login]);
 
@@ -116,7 +116,7 @@ final class IntegrationAccountRefused extends DomainRefusal
     /**
      * Refuses for now when the service cannot be reached or fails to answer.
      */
-    public static function notAnswering(string $provider, Throwable|null $cause = null): self
+    public static function unreachable(string $provider, Throwable|null $cause = null): self
     {
         $message = __('integrations.account_refused.not_answering', ['provider' => $provider]);
 
@@ -126,7 +126,7 @@ final class IntegrationAccountRefused extends DomainRefusal
     /**
      * Refuses an answer the journal cannot use: a redirect, one too large or one of the wrong shape.
      */
-    public static function wrongAnswer(string $provider): self
+    public static function unusableResponse(string $provider): self
     {
         return new self('integration.wrong_answer', __('integrations.account_refused.wrong_answer', ['provider' => $provider]));
     }

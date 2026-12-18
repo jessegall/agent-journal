@@ -36,7 +36,7 @@ const KEEPS_FORM = { only: ["form"], preserveState: true, preserveScroll: true }
 const isAwaitingChat = ref(isConnectingOnOpen());
 const chosenProjectValue = ref<string | null>(props.form.defaultProject);
 const isPickingProject = ref(props.form.defaultProject === null);
-const isOwnName = ref(false);
+const isCustomName = ref(false);
 
 const values = useForm({
     label: chatNameOf(props.form.defaultProject ?? ""),
@@ -53,7 +53,7 @@ const cancellation = useForm({});
 
 // ----------[ Computed ]----------
 
-const projectRows = computed(() => [
+const projectItems = computed(() => [
     { value: "", label: props.form.noProjectLabel, line: props.form.noProjectLine, icon: NO_PROJECT_ICON },
     ...openableProjects.value.map((choice) => ({
         value: choice.option.value,
@@ -131,12 +131,12 @@ function chooseProject(value: string): void {
     values.project = value;
     isPickingProject.value = false;
 
-    if (!isOwnName.value) values.label = chatNameOf(value);
+    if (!isCustomName.value) values.label = chatNameOf(value);
 }
 
 function rename(label: string): void {
     values.label = label;
-    isOwnName.value = label !== "";
+    isCustomName.value = label !== "";
 }
 
 function offReasonOf(option: CreationOptionData): string {
@@ -218,7 +218,7 @@ function start(): void {
                 <NewChatProjects
                     v-model:open="isPickingProject"
                     :label="form.projectLabel"
-                    :rows="projectRows"
+                    :items="projectItems"
                     :chosen="chosenProjectValue"
                     @choose="chooseProject"
                 >
@@ -233,7 +233,7 @@ function start(): void {
                 </NewChatProjects>
                 <template v-if="isPickingProject">
                     <NewChatWays
-                        :label="form.otherWaysLabel"
+                        :label="form.moreWaysLabel"
                         :connect-ways="connectWays"
                         :local-ways="localWays"
                         @connect="connectLocalProject"
@@ -253,7 +253,7 @@ function start(): void {
                     <NewChatSettings
                         :form="form"
                         :values="values"
-                        :name-note="isOwnName ? null : chosenName?.note"
+                        :name-note="isCustomName ? null : chosenName?.note"
                         @rename="rename"
                         @choose-profile="chooseProfile"
                     >

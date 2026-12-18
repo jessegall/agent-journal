@@ -120,14 +120,14 @@ final class ChoiceChainReader
 
         for ($index--; $index >= 0; $index--) {
             $statement = $statements[$index];
-            $earlier = $statement instanceof If_ && $statement->else === null ? self::branchesOf($statement) : null;
+            $previousBranches = $statement instanceof If_ && $statement->else === null ? self::branchesOf($statement) : null;
 
-            if ($earlier === null) {
+            if ($previousBranches === null) {
                 break;
             }
 
             $branches = [
-                ...$earlier,
+                ...$previousBranches,
                 ...$branches,
             ];
 
@@ -224,7 +224,7 @@ final class ChoiceChainReader
      */
     private static function chainOf(Node $start, array $branches, Expr $fallback): ChoiceChain|null
     {
-        $answers = array_column($branches, 0);
+        $questions = array_column($branches, 0);
 
         $values = [
             ...array_column($branches, 1),
@@ -232,11 +232,11 @@ final class ChoiceChainReader
         ];
 
         $isState = count($values) >= self::FEWEST_VALUES
-            && array_all($answers, self::isPlainAnswer(...))
+            && array_all($questions, self::isPlainQuestion(...))
             && array_all($values, FixedValueReader::isFixed(...))
-            && self::isEachOwn($answers)
-            && self::isEachOwn($values)
-            && ! self::asksOneSubject($answers)
+            && self::isEachDistinct($questions)
+            && self::isEachDistinct($values)
+            && ! self::shareSubject($questions)
             && ! self::workOutCase($values);
 
         if ($isState) {
@@ -250,7 +250,7 @@ final class ChoiceChainReader
      * Whether the condition is a yes-or-no answer read as it is: a local, a property, or a call that compares nothing
      * with a constant.
      */
-    private static function isPlainAnswer(Expr $condition): bool
+    private static function isPlainQuestion(Expr $condition): bool
     {
         return match (true) {
             $condition instanceof Variable => is_string($condition->name) && $condition->name !== 'this',
@@ -295,7 +295,7 @@ final class ChoiceChainReader
      * @param  list<Expr>  $nodes
      * @return bool
      */
-    private static function isEachOwn(array $nodes): bool
+    private static function isEachDistinct(array $nodes): bool
     {
         foreach ($nodes as $index => $node) {
             foreach (array_slice($nodes, $index + 1) as $other) {
@@ -326,12 +326,12 @@ final class ChoiceChainReader
     /**
      * Whether every answer asks the same subject, other than the object itself: one value asked several ways.
      *
-     * @param  list<Expr>  $answers
+     * @param  list<Expr>  $questions
      * @return bool
      */
-    private static function asksOneSubject(array $answers): bool
+    private static function shareSubject(array $questions): bool
     {
-        $subjects = array_map(self::subjectOf(...), $answers);
+        $subjects = array_map(self::subjectOf(...), $questions);
         $first = $subjects[0] ?? null;
 
         if ($first === null || self::isTheObject($first)) {
@@ -351,18 +351,18 @@ final class ChoiceChainReader
      * What the answer asks about: the receiver of a method, the first value handed to a function, or the local or
      * property itself; none for a call of the class's own static method.
      */
-    private static function subjectOf(Expr $answer): Expr|null
+    private static function subjectOf(Expr $question): Expr|null
     {
-        $isOwnStatic = $answer instanceof StaticCall && $answer->class instanceof Name
-            && in_array(strtolower($answer->class->toString()), ['self', 'static'], true);
+        $isSelfCall = $question instanceof StaticCall && $question->class instanceof Name
+            && in_array(strtolower($question->class->toString()), ['self', 'static'], true);
 
-        $firstArgument = $answer instanceof FuncCall || $answer instanceof StaticCall ? ($answer->getRawArgs()[0] ?? null) : null;
+        $firstArgument = $question instanceof FuncCall || $question instanceof StaticCall ? ($question->getRawArgs()[0] ?? null) : null;
 
         return match (true) {
-            $isOwnStatic => null,
-            $answer instanceof MethodCall, $answer instanceof NullsafeMethodCall => $answer->var,
-            $answer instanceof FuncCall, $answer instanceof StaticCall => $firstArgument instanceof Arg ? $firstArgument->value : null,
-            default => $answer,
+            $isSelfCall => null,
+            $question instanceof MethodCall, $question instanceof NullsafeMethodCall => $question->var,
+            $question instanceof FuncCall, $question instanceof StaticCall => $firstArgument instanceof Arg ? $firstArgument->value : null,
+            default => $question,
         };
     }
 

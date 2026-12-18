@@ -21,7 +21,7 @@ use Override;
  * Holds an agent's tools after a few uses until it read the skills its pins require; it leaves after the last read, and
  * the next session replaces the list.
  */
-#[State(AgentRecipient::class, 'skills.read', besideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'skills.read', isBesideParent: true, uniqueBy: [])]
 final class ReadSkillsState extends ActorState implements ToolUseCounter
 {
     /**

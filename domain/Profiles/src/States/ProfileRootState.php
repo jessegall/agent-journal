@@ -66,7 +66,7 @@ final class ProfileRootState extends ActorState
     public function onToolFinished(HookCall $call): Generator
     {
         if ($call->targetFiles !== []) {
-            yield $this->checkChanges();
+            yield $this->validateChanges();
         }
     }
 
@@ -81,7 +81,7 @@ final class ProfileRootState extends ActorState
     public function onFileChangesRecorded(FileChangesRecorded $event): Generator
     {
         if ($event->actorId === $this->actorId) {
-            yield $this->checkChanges();
+            yield $this->validateChanges();
         }
     }
 
@@ -90,8 +90,8 @@ final class ProfileRootState extends ActorState
     /**
      * The checks of the agent's changes, which make every requirement due again when they run already.
      */
-    private function checkChanges(): ActorState
+    private function validateChanges(): ActorState
     {
-        return $this->states->build(CheckChangesState::class, [], $this->actorId);
+        return $this->states->build(ValidateChangesState::class, [], $this->actorId);
     }
 }

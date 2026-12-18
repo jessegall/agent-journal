@@ -1747,7 +1747,7 @@ final readonly class TypesDeclared extends CodeValidator
             {
                 $model = str_replace('\\Resources\\', '\\Models\\', substr($resource, 0, -strlen('Resource')));
 
-                if (! class_exists($model)) {
+                if (! Reflector::exists($model)) {
                     return false;
                 }
 

@@ -66,7 +66,7 @@ final readonly class BlankStringValidator extends CodeValidator
         $faults = [];
 
         foreach (BlankStringReader::blanksIn($file->statements) as $blank) {
-            $faults[] = "{$blank->literal->getStartLine()}\t{$blank->place->value}";
+            $faults[] = "{$blank->literal->getStartLine()}\t{$blank->position->value}";
         }
 
         return $faults;

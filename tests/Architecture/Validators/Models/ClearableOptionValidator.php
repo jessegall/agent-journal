@@ -52,7 +52,7 @@ final readonly class ClearableOptionValidator extends CodeValidator
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
 
-        if (ModelClassReader::in($file) !== [] || self::isMaker($relative)) {
+        if (ModelClassReader::in($file) !== [] || self::isOptionClass($relative)) {
             return [];
         }
 
@@ -81,7 +81,7 @@ final readonly class ClearableOptionValidator extends CodeValidator
     /**
      * Whether the file is one of the classes that make a ClearableOption.
      */
-    private static function isMaker(string $relative): bool
+    private static function isOptionClass(string $relative): bool
     {
         foreach (self::MAKERS as $folder) {
             if (str_starts_with($relative, $folder)) {

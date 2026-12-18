@@ -81,14 +81,14 @@ final readonly class LibraryLookValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $path = substr($file->path, strlen(base_path()) + 1);
-        $part = basename($file->path, '.vue');
+        $component = basename($file->path, '.vue');
         $owned = $this->ownedTokensOf($file->code);
         $elements = VueTemplateReader::templateOf($file->code)?->withDescendants() ?? [];
-        $facts = array_map(static fn (string $token): string => "owns\t{$token}\t{$part}", $owned);
+        $facts = array_map(static fn (string $token): string => "owns\t{$token}\t{$component}", $owned);
 
         foreach ($elements as $element) {
             foreach (self::tokensOf($element) as $token) {
-                $facts[] = "uses\t{$path}:{$element->line}\t{$token}\t{$part}";
+                $facts[] = "uses\t{$path}:{$element->line}\t{$token}\t{$component}";
             }
         }
 
@@ -119,11 +119,11 @@ final readonly class LibraryLookValidator extends CodeValidator
 
         $findings = [];
 
-        foreach ($uses as [, $place, $token, $part]) {
-            $parts = $owners[$token] ?? [];
+        foreach ($uses as [, $location, $token, $component]) {
+            $components = $owners[$token] ?? [];
 
-            if ($parts !== [] && ! in_array($part, $parts, true)) {
-                $findings[] = "{$place} {$token}: draw it with ".implode(' or ', array_unique($parts));
+            if ($components !== [] && ! in_array($component, $components, true)) {
+                $findings[] = "{$location} {$token}: draw it with ".implode(' or ', array_unique($components));
             }
         }
 
@@ -175,9 +175,9 @@ final readonly class LibraryLookValidator extends CodeValidator
      */
     private static function tokenOf(string $class): string
     {
-        $parts = explode(':', $class);
+        $components = explode(':', $class);
 
-        return explode('/', end($parts))[0];
+        return explode('/', end($components))[0];
     }
 
     // ----------[ Tests ]----------

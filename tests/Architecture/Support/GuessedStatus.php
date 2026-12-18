@@ -12,12 +12,12 @@ use PhpParser\Node;
 final readonly class GuessedStatus
 {
     /**
-     * @param  Node  $place  the method's name, or the assignment of the local
+     * @param  Node  $node  the method's name, or the assignment of the local
      * @param  string  $name  the method's name, or the method and the local as Method $local
      * @param  list<string>  $sources  the properties of the sources it reads, in name order
      */
     public function __construct(
-        public Node $place,
+        public Node $node,
         public string $name,
         public array $sources,
     ) {}

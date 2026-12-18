@@ -57,7 +57,7 @@ final class GuessedStatusReader
     /**
      * The receivers by which a class calls its own static method.
      */
-    private const array OWN_CLASSES = [
+    private const array PROJECT_CLASSES = [
         'self',
         'static',
     ];
@@ -211,7 +211,7 @@ final class GuessedStatusReader
             return [];
         }
 
-        $read = array_map($this->sourcesReadBy(...), self::checksOf($join));
+        $read = array_map($this->sourcesReadBy(...), self::conditionsOf($join));
         $reading = array_values(array_filter($read, static fn (array $sources): bool => $sources !== []));
         $sources = array_values(array_unique(array_merge(...$reading)));
 
@@ -238,10 +238,10 @@ final class GuessedStatusReader
      * @param  Expr  $expression
      * @return list<Expr>
      */
-    private static function checksOf(Expr $expression): array
+    private static function conditionsOf(Expr $expression): array
     {
         if ($expression instanceof BooleanNot) {
-            return self::checksOf($expression->expr);
+            return self::conditionsOf($expression->expr);
         }
 
         if (! $expression instanceof Expr\BinaryOp || ! self::isJoin($expression)) {
@@ -251,8 +251,8 @@ final class GuessedStatusReader
         }
 
         return [
-            ...self::checksOf($expression->left),
-            ...self::checksOf($expression->right),
+            ...self::conditionsOf($expression->left),
+            ...self::conditionsOf($expression->right),
         ];
     }
 
@@ -270,7 +270,7 @@ final class GuessedStatusReader
             $sources[] = self::identifierOf($fetch);
         }
 
-        foreach (NodeIndex::find($nodes, $this->isOwnCall(...)) as $call) {
+        foreach (NodeIndex::find($nodes, $this->isInstanceCall(...)) as $call) {
             array_push($sources, ...$this->sourcesOfMethod(strtolower(self::identifierOf($call))));
         }
 
@@ -322,12 +322,12 @@ final class GuessedStatusReader
     /**
      * Whether the node calls, or hands on, a method of the class.
      */
-    private function isOwnCall(Node $node): bool
+    private function isInstanceCall(Node $node): bool
     {
         $isOnObject = ($node instanceof MethodCall || $node instanceof NullsafeMethodCall) && self::isTheObject($node->var);
 
         $isOnClass = $node instanceof StaticCall && $node->class instanceof Name
-            && in_array($node->class->toLowerString(), self::OWN_CLASSES, true);
+            && in_array($node->class->toLowerString(), self::PROJECT_CLASSES, true);
 
         return ($isOnObject || $isOnClass) && $node->name instanceof Identifier
             && isset($this->methods[$node->name->toLowerString()]);
@@ -352,7 +352,7 @@ final class GuessedStatusReader
         $calls = [];
 
         foreach ($this->methods as $method) {
-            foreach (NodeIndex::find($method->stmts ?? [], $this->isOwnCall(...)) as $call) {
+            foreach (NodeIndex::find($method->stmts ?? [], $this->isInstanceCall(...)) as $call) {
                 $isCall = $call instanceof MethodCall || $call instanceof NullsafeMethodCall || $call instanceof StaticCall;
 
                 if ($isCall && strtolower(self::identifierOf($call)) === $name && ! $call->isPartialFunctionApplication()) {
@@ -433,7 +433,7 @@ final class GuessedStatusReader
         $argument = $value->getAttribute('parent');
         $call = $argument instanceof Arg ? $argument->getAttribute('parent') : null;
 
-        if (! $argument instanceof Arg || $call === null || ! $this->isOwnCall($call) || $call->isPartialFunctionApplication()) {
+        if (! $argument instanceof Arg || $call === null || ! $this->isInstanceCall($call) || $call->isPartialFunctionApplication()) {
             return false;
         }
 

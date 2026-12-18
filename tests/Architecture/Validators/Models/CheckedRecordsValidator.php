@@ -207,7 +207,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
             return self::isHandedOn($method, $read->variable);
         }
 
-        return HandedReadReader::handingCallOf($method, $read, $reads, self::isOwnMethod(...)) !== null;
+        return HandedReadReader::handingCallOf($method, $read, $reads, self::isModelMethod(...)) !== null;
     }
 
     /**
@@ -221,9 +221,9 @@ final readonly class CheckedRecordsValidator extends CodeValidator
             || str_starts_with($class, 'Tests\\Fixtures\\');
 
         $depth = $isDeep ? 3 : 2;
-        $parts = explode('\\', $class);
+        $names = explode('\\', $class);
 
-        return implode('\\', array_slice($parts, 0, $depth));
+        return implode('\\', array_slice($names, 0, $depth));
     }
 
     /**
@@ -265,7 +265,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
      * @param  string  $method
      * @return bool
      */
-    private static function isOwnMethod(string $model, string $method): bool
+    private static function isModelMethod(string $model, string $method): bool
     {
         $reflector = ParsedFile::reflectionOf($model);
 
@@ -378,13 +378,13 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     {
         $statements = $method->stmts ?? [];
         $uses = count(NodeIndex::find($statements, self::isVariableNamed(?, $name)));
-        $checks = 0;
+        $refusals = 0;
 
-        foreach (self::checkingParts($statements) as $part) {
-            $checks += count(NodeIndex::find($part, self::isVariableNamed(?, $name)));
+        foreach (self::conditionNodes($statements) as $condition) {
+            $refusals += count(NodeIndex::find($condition, self::isVariableNamed(?, $name)));
         }
 
-        return $uses > 0 && $checks === $uses;
+        return $uses > 0 && $refusals === $uses;
     }
 
     /**
@@ -393,24 +393,24 @@ final readonly class CheckedRecordsValidator extends CodeValidator
      * @param  array<Node\Stmt>  $statements
      * @return list<Node>
      */
-    private static function checkingParts(array $statements): array
+    private static function conditionNodes(array $statements): array
     {
-        $parts = [];
+        $names = [];
 
-        foreach (NodeIndex::find($statements, self::checks(...)) as $node) {
-            $parts = [
-                ...$parts,
-                ...self::checkedPartsOf($node),
+        foreach (NodeIndex::find($statements, self::refusals(...)) as $node) {
+            $names = [
+                ...$names,
+                ...self::conditionNodesOf($node),
             ];
         }
 
-        return $parts;
+        return $names;
     }
 
     /**
      * Whether the node checks something: an if, an elseif, a ternary or a call of a method named assert.
      */
-    private static function checks(Node $node): bool
+    private static function refusals(Node $node): bool
     {
         $isAssert = ($node instanceof MethodCall || $node instanceof StaticCall)
             && $node->name instanceof Identifier
@@ -425,7 +425,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
      * @param  Node  $node
      * @return list<Node>
      */
-    private static function checkedPartsOf(Node $node): array
+    private static function conditionNodesOf(Node $node): array
     {
         if ($node instanceof MethodCall || $node instanceof StaticCall) {
             if ($node->isPartialFunctionApplication()) {

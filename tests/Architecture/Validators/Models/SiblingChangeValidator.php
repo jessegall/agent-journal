@@ -112,9 +112,9 @@ final readonly class SiblingChangeValidator extends CodeValidator
         $faults = [];
 
         foreach ($calls as [, $child, $path, $class, $line, $called]) {
-            $isOther = isset($models[$class]) && $class !== $child && $models[$class][0] !== $child;
+            $isSibling = isset($models[$class]) && $class !== $child && $models[$class][0] !== $child;
 
-            if ($isOther && in_array($called, $models[$class][1], true)) {
+            if ($isSibling && in_array($called, $models[$class][1], true)) {
                 $root = self::shortName($models[$child][0] ?? '');
 
                 $faults[] = "{$path}:{$line}\t".self::shortName($child).' changes '.self::shortName($class)."::{$called}: let {$root} do it";
@@ -235,9 +235,9 @@ final readonly class SiblingChangeValidator extends CodeValidator
      */
     private static function shortName(string $class): string
     {
-        $parts = explode('\\', $class);
+        $names = explode('\\', $class);
 
-        return end($parts);
+        return end($names);
     }
 
     // ----------[ Tests ]----------

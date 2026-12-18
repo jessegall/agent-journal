@@ -65,29 +65,29 @@ final class BlankStringReader
     /**
      * The place a literal stands in, by the kind of the node that holds it, for the places one kind says.
      */
-    private const array PLACES = [
-        BinaryOp\Identical::class => BlankStringPlace::Comparison,
-        BinaryOp\NotIdentical::class => BlankStringPlace::Comparison,
-        BinaryOp\Equal::class => BlankStringPlace::Comparison,
-        BinaryOp\NotEqual::class => BlankStringPlace::Comparison,
-        BinaryOp\Smaller::class => BlankStringPlace::Comparison,
-        BinaryOp\SmallerOrEqual::class => BlankStringPlace::Comparison,
-        BinaryOp\Greater::class => BlankStringPlace::Comparison,
-        BinaryOp\GreaterOrEqual::class => BlankStringPlace::Comparison,
-        BinaryOp\Spaceship::class => BlankStringPlace::Comparison,
-        BinaryOp\Coalesce::class => BlankStringPlace::Fallback,
-        AssignOp\Coalesce::class => BlankStringPlace::Fallback,
-        Ternary::class => BlankStringPlace::Fallback,
-        BinaryOp\Concat::class => BlankStringPlace::Concatenation,
-        AssignOp\Concat::class => BlankStringPlace::Concatenation,
-        Return_::class => BlankStringPlace::Returned,
-        ArrowFunction::class => BlankStringPlace::Returned,
-        Yield_::class => BlankStringPlace::Returned,
-        Assign::class => BlankStringPlace::Assignment,
-        StaticVar::class => BlankStringPlace::Assignment,
-        PropertyItem::class => BlankStringPlace::PropertyDefault,
-        Const_::class => BlankStringPlace::Constant,
-        EnumCase::class => BlankStringPlace::EnumCase,
+    private const array POSITIONS = [
+        BinaryOp\Identical::class => BlankStringPosition::Comparison,
+        BinaryOp\NotIdentical::class => BlankStringPosition::Comparison,
+        BinaryOp\Equal::class => BlankStringPosition::Comparison,
+        BinaryOp\NotEqual::class => BlankStringPosition::Comparison,
+        BinaryOp\Smaller::class => BlankStringPosition::Comparison,
+        BinaryOp\SmallerOrEqual::class => BlankStringPosition::Comparison,
+        BinaryOp\Greater::class => BlankStringPosition::Comparison,
+        BinaryOp\GreaterOrEqual::class => BlankStringPosition::Comparison,
+        BinaryOp\Spaceship::class => BlankStringPosition::Comparison,
+        BinaryOp\Coalesce::class => BlankStringPosition::Fallback,
+        AssignOp\Coalesce::class => BlankStringPosition::Fallback,
+        Ternary::class => BlankStringPosition::Fallback,
+        BinaryOp\Concat::class => BlankStringPosition::Concatenation,
+        AssignOp\Concat::class => BlankStringPosition::Concatenation,
+        Return_::class => BlankStringPosition::Returned,
+        ArrowFunction::class => BlankStringPosition::Returned,
+        Yield_::class => BlankStringPosition::Returned,
+        Assign::class => BlankStringPosition::Assignment,
+        StaticVar::class => BlankStringPosition::Assignment,
+        PropertyItem::class => BlankStringPosition::PropertyDefault,
+        Const_::class => BlankStringPosition::Constant,
+        EnumCase::class => BlankStringPosition::EnumCase,
     ];
 
     /**
@@ -108,7 +108,7 @@ final class BlankStringReader
      */
     public static function blankOf(String_ $literal): BlankString
     {
-        return new BlankString($literal, self::placeOf($literal));
+        return new BlankString($literal, self::positionOf($literal));
     }
 
     /**
@@ -144,79 +144,79 @@ final class BlankStringReader
     /**
      * Where the literal stands, read from the node that holds it.
      */
-    private static function placeOf(String_ $literal): BlankStringPlace
+    private static function positionOf(String_ $literal): BlankStringPosition
     {
         $parent = $literal->getAttribute('parent');
 
         return match (true) {
-            $parent instanceof Param => self::defaultPlaceOf($parent),
-            $parent instanceof ArrayItem => self::arrayPlaceOf($parent, $literal),
-            $parent instanceof Arg => self::argumentPlaceOf($parent),
-            $parent instanceof MatchArm => self::armPlaceOf($parent, $literal),
-            default => self::expressionPlaceOf($parent),
+            $parent instanceof Param => self::defaultPositionOf($parent),
+            $parent instanceof ArrayItem => self::arrayPositionOf($parent, $literal),
+            $parent instanceof Arg => self::argumentPositionOf($parent),
+            $parent instanceof MatchArm => self::armPositionOf($parent, $literal),
+            default => self::expressionPositionOf($parent),
         };
     }
 
     /**
      * A property's default for a promoted parameter, a parameter's for any other.
      */
-    private static function defaultPlaceOf(Param $parameter): BlankStringPlace
+    private static function defaultPositionOf(Param $parameter): BlankStringPosition
     {
         if ($parameter->isPromoted()) {
-            return BlankStringPlace::PropertyDefault;
+            return BlankStringPosition::PropertyDefault;
         }
 
-        return BlankStringPlace::ParameterDefault;
+        return BlankStringPosition::ParameterDefault;
     }
 
     /**
      * An array's key or one of its items.
      */
-    private static function arrayPlaceOf(ArrayItem $item, String_ $literal): BlankStringPlace
+    private static function arrayPositionOf(ArrayItem $item, String_ $literal): BlankStringPosition
     {
         if ($item->key === $literal) {
-            return BlankStringPlace::ArrayKey;
+            return BlankStringPosition::ArrayKey;
         }
 
-        return BlankStringPlace::ArrayItem;
+        return BlankStringPosition::ArrayItem;
     }
 
     /**
      * The glue of implode or join, or any other argument.
      */
-    private static function argumentPlaceOf(Arg $argument): BlankStringPlace
+    private static function argumentPositionOf(Arg $argument): BlankStringPosition
     {
         if (self::isGlue($argument)) {
-            return BlankStringPlace::ImplodeGlue;
+            return BlankStringPosition::ImplodeGlue;
         }
 
-        return BlankStringPlace::Argument;
+        return BlankStringPosition::Argument;
     }
 
     /**
      * A value a match arm compares with, or the value it gives.
      */
-    private static function armPlaceOf(MatchArm $arm, String_ $literal): BlankStringPlace
+    private static function armPositionOf(MatchArm $arm, String_ $literal): BlankStringPosition
     {
         if ($arm->body === $literal) {
-            return BlankStringPlace::Fallback;
+            return BlankStringPosition::Fallback;
         }
 
-        return BlankStringPlace::Comparison;
+        return BlankStringPosition::Comparison;
     }
 
     /**
      * The place the kind of the holding node says, or other for a kind none says.
      */
-    private static function expressionPlaceOf(Node|null $parent): BlankStringPlace
+    private static function expressionPositionOf(Node|null $parent): BlankStringPosition
     {
-        foreach (self::PLACES as $type => $place) {
+        foreach (self::POSITIONS as $type => $position) {
             if ($parent instanceof $type) {
-                return $place;
+                return $position;
             }
         }
 
-        return BlankStringPlace::Other;
+        return BlankStringPosition::Other;
     }
 
     /**

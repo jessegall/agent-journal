@@ -104,7 +104,7 @@ print_user_name() {
 
 # Prints the Compose name of the installation in the folder: the one it was given, or its folder's name for one older
 # than that. Two installations never share it, so their containers and volumes stay apart.
-installation_name() {
+find_installation_name() {
     local name=
     if [ -f "$1/.env" ]; then
         name=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$1/.env" | tail -n 1)
@@ -165,7 +165,7 @@ name_is_listed() {
 # Prints where the installation in the folder keeps what agents made, one place a line; nothing when there is none.
 list_agent_storage() {
     local folder=$1 volume
-    volume="$(installation_name "$folder")_agent-docker-data"
+    volume="$(find_installation_name "$folder")_agent-docker-data"
     if docker volume inspect --format '{{.Name}}' "$volume" >/dev/null 2>&1; then
         printf '  %s\n' "$(text_of installation.volume volume "$volume")"
     fi
@@ -186,7 +186,7 @@ wait_for_up() {
 
 # Prints the top-level names of an installation that belong to its owner and its data, never to a release: an update
 # leaves them as they are.
-kept_entries() {
+list_kept_entries() {
     printf '%s\n' .env .credentials.env .installed-commit .installed-commit.new .update backups storage projects project-exports project-checkouts
 }
 

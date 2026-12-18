@@ -14,9 +14,9 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -75,7 +75,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
      * @param  CodebaseTree  $tree
      * @return void
      */
-    #[ReadsEveryFile('it tags every file the skip pattern leaves')]
+    #[AllowsEveryFile('it tags every file the skip pattern leaves')]
     private function addTags(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

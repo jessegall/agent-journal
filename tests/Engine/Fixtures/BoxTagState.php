@@ -20,7 +20,7 @@ use Override;
  * A test state kept once per tag, beside the root that pushed it: it counts how often its tag was stocked, starts a note
  * with the tool Note, and ships on the tool Ship only when the tool is let through.
  */
-#[State(Actor::class, 'boxes.tag', besideParent: true, uniqueBy: ['tag'])]
+#[State(Actor::class, 'boxes.tag', isBesideParent: true, uniqueBy: ['tag'])]
 final class BoxTagState extends ActorState
 {
     /**

@@ -248,7 +248,7 @@ final class RelationScopeWriter extends RefactorTool
         if ($scope['operator'] === 'not null') {
             $notNull = new Expression(new MethodCall($query, 'whereNotNull', $whereArguments));
 
-            self::placeScope($tree, $model, $related, $scope['name'], $parameters, $notNull, "Limits the records to those with a {$column}.", $limit);
+            self::insertScope($tree, $model, $related, $scope['name'], $parameters, $notNull, "Limits the records to those with a {$column}.", $limit);
 
             return;
         }
@@ -263,7 +263,7 @@ final class RelationScopeWriter extends RefactorTool
 
         $body = new Expression(new MethodCall($query, 'where', $whereArguments));
 
-        self::placeScope($tree, $model, $related, $scope['name'], $parameters, $body, $summary, $limit);
+        self::insertScope($tree, $model, $related, $scope['name'], $parameters, $body, $summary, $limit);
     }
 
     /**
@@ -278,7 +278,7 @@ final class RelationScopeWriter extends RefactorTool
      * @param  string  $summary
      * @param  Expr  $limit
      */
-    private static function placeScope(
+    private static function insertScope(
         CodebaseTree $tree,
         Class_ $model,
         string $related,

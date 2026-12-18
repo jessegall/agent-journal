@@ -31,7 +31,7 @@ final readonly class OneValueBuild
     /**
      * The name of the maker the value's class chooses, such as fromFolderMode.
      */
-    public function makerName(): string
+    public function methodName(): string
     {
         $short = substr($this->valueClass, (int) strrpos($this->valueClass, '\\') + 1);
 

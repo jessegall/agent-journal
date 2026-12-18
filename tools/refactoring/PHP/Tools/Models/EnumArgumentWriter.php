@@ -13,9 +13,9 @@ use PhpParser\Node\Stmt\Enum_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\CallTargetReader;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\EnumCaseFinder;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\ValueFlowTracer;
@@ -26,6 +26,7 @@ use Tools\Refactoring\PHP\Support\ValueFlowTracer;
  */
 final class EnumArgumentWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -43,7 +44,7 @@ final class EnumArgumentWriter extends RefactorTool
      * Puts the case in place of each stored value a call hands an enum parameter; a class without a name is read with the
      * class it stands in.
      */
-    #[ReadsEveryFile('any call may hand over the stored value of a case')]
+    #[AllowsEveryFile('any call may hand over the stored value of a case')]
     private function writeCases(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

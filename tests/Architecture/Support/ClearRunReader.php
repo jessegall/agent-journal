@@ -75,7 +75,7 @@ final class ClearRunReader
     /**
      * Whether the column is one of the model's own, $this->column.
      */
-    private static function isOwnColumn(PropertyFetch $column): bool
+    private static function isModelColumn(PropertyFetch $column): bool
     {
         return $column->var instanceof Variable && $column->var->name === 'this';
     }
@@ -88,7 +88,7 @@ final class ClearRunReader
         $call = $statement->expr;
 
         $isClear = $call instanceof MethodCall && $call->name instanceof Identifier && $call->name->toString() === 'clear'
-            && $call->args === [] && $call->var instanceof PropertyFetch && self::isOwnColumn($call->var);
+            && $call->args === [] && $call->var instanceof PropertyFetch && self::isModelColumn($call->var);
 
         if ($isClear) {
             return $call->var;

@@ -15,7 +15,7 @@ use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
-use Domain\Projects\Dto\CheckoutPlacement;
+use Domain\Projects\Dto\CheckoutLocation;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -64,7 +64,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
             ->getOrThrow(ProjectRefused::noCheckout());
 
         if ($data->mode->is(DispatchMode::Direct)) {
-            return ProjectCheckout::createShare($childActor, $owner, CheckoutPlacement::reader($command->inboxId));
+            return ProjectCheckout::createShare($childActor, $owner, CheckoutLocation::reader($command->inboxId));
         }
 
         $parentFolder = $this->folderSources->gitFolderOf($owner->storage);

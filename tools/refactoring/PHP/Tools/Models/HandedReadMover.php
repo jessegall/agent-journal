@@ -70,7 +70,7 @@ final class HandedReadMover extends RefactorTool
     /**
      * The name of the record a method of a model runs on.
      */
-    private const string THIS = 'this';
+    private const string OBJECT_VARIABLE = 'this';
 
     // ----------[ Steps ]----------
 
@@ -134,8 +134,8 @@ final class HandedReadMover extends RefactorTool
     {
         $line = $read->assign->getStartLine();
         $target = self::targetOf($tree, $read, $call);
-        $place = (int) HandedReadReader::argumentOf($call, $read->variable);
-        $parameter = $target === null ? null : self::parameterOf($target, $call, $place);
+        $position = (int) HandedReadReader::argumentOf($call, $read->variable);
+        $parameter = $target === null ? null : self::parameterOf($target, $call, $position);
         $modelFile = $tree->declaringFileOf($read->model);
         $reason = self::refusalOf($tree, $handle, $read, $call, $target, $parameter);
         $isMovable = $reason->isEmpty() && $target !== null && $parameter !== null && $modelFile !== null;
@@ -151,13 +151,13 @@ final class HandedReadMover extends RefactorTool
 
         $name = RelationApiWriter::parameterName($parameter);
         $statement = $read->assign->getAttribute('parent');
-        $parameterPlace = (int) array_search($parameter, $target->params, true);
+        $parameterPosition = (int) array_search($parameter, $target->params, true);
 
         $handle->stmts = array_values(array_filter($handle->stmts ?? [], self::isNotNode(?, $statement)));
 
-        array_splice($call->args, $place, 1);
+        array_splice($call->args, $position, 1);
 
-        array_splice($target->params, $parameterPlace, 1);
+        array_splice($target->params, $parameterPosition, 1);
 
         ConstructorParameterRemover::dropParameterTag($target, $name);
 
@@ -225,13 +225,13 @@ final class HandedReadMover extends RefactorTool
     /**
      * The parameter of the method the local fills: by its name, or at its place; null for one the tool cannot follow.
      */
-    private static function parameterOf(ClassMethod $target, MethodCall|StaticCall $call, int $place): Param|null
+    private static function parameterOf(ClassMethod $target, MethodCall|StaticCall $call, int $position): Param|null
     {
-        $argument = $call->args[$place] ?? null;
+        $argument = $call->args[$position] ?? null;
         $name = $argument instanceof Arg ? $argument->name?->toString() : null;
 
         foreach ($target->params as $index => $parameter) {
-            $isFilled = $name === null ? $index === $place : RelationApiWriter::parameterName($parameter) === $name;
+            $isFilled = $name === null ? $index === $position : RelationApiWriter::parameterName($parameter) === $name;
 
             if ($isFilled && ! $parameter->variadic && $parameter->flags === 0) {
                 return $parameter;
@@ -258,7 +258,7 @@ final class HandedReadMover extends RefactorTool
         $known = array_map(RelationApiWriter::parameterName(...), array_filter($target->params, self::isNotNode(?, $parameter)));
 
         if (! $target->isStatic()) {
-            $known[] = self::THIS;
+            $known[] = self::OBJECT_VARIABLE;
         }
 
         foreach (TreeFile::findIn($copy, self::isVariable(...)) as $variable) {
@@ -283,9 +283,9 @@ final class HandedReadMover extends RefactorTool
     {
         $values = [];
 
-        foreach ($call->args as $place => $argument) {
+        foreach ($call->args as $position => $argument) {
             $isLocal = $argument instanceof Arg && $argument->value instanceof Variable && $argument->value->name === $variable;
-            $parameter = $argument instanceof Arg && ! $isLocal ? self::parameterOf($target, $call, $place) : null;
+            $parameter = $argument instanceof Arg && ! $isLocal ? self::parameterOf($target, $call, $position) : null;
 
             if ($argument instanceof Arg && $parameter !== null) {
                 $values[] = [
@@ -298,7 +298,7 @@ final class HandedReadMover extends RefactorTool
         if ($call instanceof MethodCall) {
             $values[] = [
                 $call->var,
-                self::THIS,
+                self::OBJECT_VARIABLE,
             ];
         }
 
@@ -335,8 +335,8 @@ final class HandedReadMover extends RefactorTool
 
         $copy->setAttributes([]);
 
-        foreach ($copy->getSubNodeNames() as $part) {
-            $copy->{$part} = self::partCopyOf($copy->{$part}, $values, $modelFile, $start);
+        foreach ($copy->getSubNodeNames() as $copied) {
+            $copy->{$copied} = self::nodeCopyOf($copy->{$copied}, $values, $modelFile, $start);
         }
 
         return $copy;
@@ -345,23 +345,23 @@ final class HandedReadMover extends RefactorTool
     /**
      * A copy of a part of a node: a node, a list of them or a plain value.
      *
-     * @param  mixed  $part
+     * @param  mixed  $copied
      * @param  list<array{Expr, string}>  $values
      * @param  TreeFile  $modelFile
      * @param  StaticCall  $start
      * @return mixed
      */
-    private static function partCopyOf(mixed $part, array $values, TreeFile $modelFile, StaticCall $start): mixed
+    private static function nodeCopyOf(mixed $copied, array $values, TreeFile $modelFile, StaticCall $start): mixed
     {
-        if ($part instanceof Node) {
-            return self::copyOf($part, $values, $modelFile, $start);
+        if ($copied instanceof Node) {
+            return self::copyOf($copied, $values, $modelFile, $start);
         }
 
-        if (is_array($part)) {
-            return array_map(self::partCopyOf(?, $values, $modelFile, $start), $part);
+        if (is_array($copied)) {
+            return array_map(self::nodeCopyOf(?, $values, $modelFile, $start), $copied);
         }
 
-        return $part;
+        return $copied;
     }
 
     /**
@@ -384,7 +384,7 @@ final class HandedReadMover extends RefactorTool
 
         $name = $startName->toString();
 
-        $arguments = array_map(self::partCopyOf(?, $values, $modelFile, $start), $start->args);
+        $arguments = array_map(self::nodeCopyOf(?, $values, $modelFile, $start), $start->args);
 
         return new MethodCall($query, $name, $arguments);
     }
@@ -486,8 +486,8 @@ final class HandedReadMover extends RefactorTool
     {
         $statement = $read->assign->getAttribute('parent');
         $statements = array_values($handle->stmts ?? []);
-        $place = $statement instanceof Expression ? array_search($statement, $statements, true) : false;
-        $next = $place === false ? null : ($statements[$place + 1] ?? null);
+        $position = $statement instanceof Expression ? array_search($statement, $statements, true) : false;
+        $next = $position === false ? null : ($statements[$position + 1] ?? null);
 
         return $next !== null && TreeFile::findIn($next, self::isNode(?, $call)) !== [];
     }
@@ -521,13 +521,13 @@ final class HandedReadMover extends RefactorTool
     private static function isHandedElsewhere(CodebaseTree $tree, ClassMethod $target, MethodCall|StaticCall $call, Param $parameter): bool
     {
         $name = $target->name->toString();
-        $place = (int) array_search($parameter, $target->params, true);
+        $position = (int) array_search($parameter, $target->params, true);
 
         foreach ($tree->files([$name]) as $file) {
             foreach ($file->find(self::isCallNamed(?, $name)) as $other) {
-                $isOther = $other !== $call && self::mayReach($other, $target);
+                $isSecondCall = $other !== $call && self::canReach($other, $target);
 
-                if ($isOther && self::handsPlace($other, $place, RelationApiWriter::parameterName($parameter))) {
+                if ($isSecondCall && self::handsPosition($other, $position, RelationApiWriter::parameterName($parameter))) {
                     return true;
                 }
             }
@@ -540,10 +540,10 @@ final class HandedReadMover extends RefactorTool
      * Whether the call may reach the model's method: a static call only when it names the model, or self or static
      * inside it; a call on an object only a method of the record, as the tool cannot type its receiver.
      */
-    private static function mayReach(Node $call, ClassMethod $target): bool
+    private static function canReach(Node $call, ClassMethod $target): bool
     {
         if (! $call instanceof StaticCall) {
-            return ! $target->isStatic() && self::mayBeRecordOf($call, $target);
+            return ! $target->isStatic() && self::canBeRecordOf($call, $target);
         }
 
         if (! $call->class instanceof Name) {
@@ -553,15 +553,15 @@ final class HandedReadMover extends RefactorTool
         $model = $target->getAttribute('parent');
         $modelName = $model instanceof Class_ ? $model->namespacedName?->toString() : null;
         $named = CodebaseTree::resolvedNameOf($call->class);
-        $isOwn = in_array($call->class->toLowerString(), ['self', 'static'], true);
+        $isSelfCall = in_array($call->class->toLowerString(), ['self', 'static'], true);
 
-        return $named === $modelName || ($isOwn && $call->getAttribute('parent') !== null && self::standsIn($call, $model));
+        return $named === $modelName || ($isSelfCall && $call->getAttribute('parent') !== null && self::standsIn($call, $model));
     }
 
     /**
      * Whether the call's receiver may be a record of the model: false only when its declared type is another class.
      */
-    private static function mayBeRecordOf(Node $call, ClassMethod $target): bool
+    private static function canBeRecordOf(Node $call, ClassMethod $target): bool
     {
         $receiver = $call instanceof MethodCall ? $call->var : null;
         $class = self::classAround($call);
@@ -610,7 +610,7 @@ final class HandedReadMover extends RefactorTool
     /**
      * Whether the call hands an argument at the place or after it, by its name, or by spreading a list.
      */
-    private static function handsPlace(Node $call, int $place, string $parameter): bool
+    private static function handsPosition(Node $call, int $position, string $parameter): bool
     {
         $arguments = $call instanceof MethodCall || $call instanceof StaticCall || $call instanceof NullsafeMethodCall ? $call->args : [];
 
@@ -619,7 +619,7 @@ final class HandedReadMover extends RefactorTool
             $isNamed = $argument instanceof Arg && $argument->name?->toString() === $parameter;
             $isSpread = ! $argument instanceof Arg || $argument->unpack;
 
-            if ($isNamed || $isSpread || ($isPositional && $location >= $place)) {
+            if ($isNamed || $isSpread || ($isPositional && $location >= $position)) {
                 return true;
             }
         }
@@ -642,9 +642,9 @@ final class HandedReadMover extends RefactorTool
      */
     private static function namesHandler(Node $node): bool
     {
-        $isThis = $node instanceof Variable && $node->name === self::THIS;
+        $isObjectVariable = $node instanceof Variable && $node->name === self::OBJECT_VARIABLE;
 
-        return $isThis || ($node instanceof Name && $node->isSpecialClassName());
+        return $isObjectVariable || ($node instanceof Name && $node->isSpecialClassName());
     }
 
     /**

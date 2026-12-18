@@ -30,7 +30,7 @@ final readonly class ChangeProjectDockerHandler extends CommandHandler
     ): Generator {
         $project->changeDocker($data);
 
-        if ($project->docker_allowed === false) {
+        if ($project->is_docker_allowed === false) {
             yield new StopProjectDocker($command->projectId);
         }
 

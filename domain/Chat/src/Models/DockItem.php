@@ -12,7 +12,7 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Dto\CardedRecordTypes;
+use Domain\Chat\Dto\CardSupport;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Events\DockItemClosed;
@@ -100,14 +100,14 @@ final class DockItem extends RootModel
      * Docks the record in the inbox, making room among its open cards when six are there.
      *
      * @param  InboxResource  $inbox
-     * @param  CardedRecordTypes  $cardedTypes  the record types whose cards count among the inbox's open cards
+     * @param  CardSupport  $cardedTypes  the record types whose cards count among the inbox's open cards
      * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @param  CreateDockItemData  $data
      * @return self
      */
     public static function create(
         InboxResource $inbox,
-        CardedRecordTypes $cardedTypes,
+        CardSupport $cardedTypes,
         DockRestriction $dockRestriction,
         CreateDockItemData $data,
     ): self {
@@ -158,13 +158,13 @@ final class DockItem extends RootModel
      * inbox; a card that shows stays where it is.
      *
      * @param  InboxResource  $inbox
-     * @param  CardedRecordTypes  $cardedTypes  the record types whose cards count among the inbox's open cards
+     * @param  CardSupport  $cardedTypes  the record types whose cards count among the inbox's open cards
      * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @param  CreateDockItemData  $data
      */
     public function showAgain(
         InboxResource $inbox,
-        CardedRecordTypes $cardedTypes,
+        CardSupport $cardedTypes,
         DockRestriction $dockRestriction,
         CreateDockItemData $data,
     ): void {
@@ -197,7 +197,7 @@ final class DockItem extends RootModel
     {
         $this->assertIn($inbox);
 
-        if ($this->changedSince($data->version)) {
+        if ($this->isChangedFrom($data->version)) {
             return;
         }
 
@@ -219,7 +219,7 @@ final class DockItem extends RootModel
     ): void {
         $this->assertIn($inbox);
 
-        if ($this->changedSince($data->version)) {
+        if ($this->isChangedFrom($data->version)) {
             return;
         }
 
@@ -253,14 +253,14 @@ final class DockItem extends RootModel
      *
      * @param  string  $inboxId
      * @param  RecordReference  $record
-     * @param  CardedRecordTypes  $cardedTypes  the record types whose cards count among the inbox's open cards
+     * @param  CardSupport  $cardedTypes  the record types whose cards count among the inbox's open cards
      * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @return bool
      */
     public static function isOfferedIn(
         string $inboxId,
         RecordReference $record,
-        CardedRecordTypes $cardedTypes,
+        CardSupport $cardedTypes,
         DockRestriction $dockRestriction,
     ): bool {
         $isDocked = self::query()->forRecordIn($inboxId, $record)->exists();
@@ -327,7 +327,7 @@ final class DockItem extends RootModel
     /**
      * Whether the card changed since the version; never when none is given.
      */
-    private function changedSince(int|Optional $version): bool
+    private function isChangedFrom(int|Optional $version): bool
     {
         return is_int($version) && $this->version !== $version;
     }

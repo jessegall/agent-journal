@@ -84,7 +84,11 @@ final readonly class InstalledCatalogueReader
     {
         $version = $previous->map(static fn (ToolkitEntry $entry): int => $entry->version)->getOrElse(0);
 
-        return $isUnchanged ? $version : $version + 1;
+        if ($isUnchanged) {
+            return $version;
+        }
+
+        return $version + 1;
     }
 
     /**

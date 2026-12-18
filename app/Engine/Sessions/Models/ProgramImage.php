@@ -333,12 +333,12 @@ final class ProgramImage extends RootModel
         $image->platform = $change->platform;
 
         $image->content_key = $change->key;
-        $image->private_tag = $change->tag->get();
         $image->generation = $change->generation;
         $image->owner_hash = $change->ownerHash;
         $image->expires_at = $change->expiresAt;
 
         $image->status = ProgramImageStatus::Reserved;
+        $image->private_tag = $change->tag->get();
 
         $image->save();
 

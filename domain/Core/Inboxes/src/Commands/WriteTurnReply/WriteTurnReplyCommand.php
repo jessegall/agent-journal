@@ -36,7 +36,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a reply that answers none
      * @param  Option<string>  $turnId  the turn the reply ends; none for a reply of no known turn
      * @param  Option<string>  $closingHookId  the hook call that closed the turn; none when none did
-     * @param  bool  $answersOnly  whether no reply is written when the turn was shown no question
+     * @param  bool  $requiresQuestion  whether no reply is written when the turn was shown no question
      */
     public function __construct(
         #[Target(Inbox::class)]
@@ -44,7 +44,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
         #[Target(DriverRun::class)]
         public string $runId,
         public CreateMessageData $data,
-        public bool $answersOnly,
+        public bool $requiresQuestion,
         public Option $repliesToMessageId = new None(),
         public Option $turnId = new None(),
         public Option $closingHookId = new None(),
@@ -61,7 +61,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
         foreach ($this->turnId as $turnId) {
             $closingHook = $this->closingHookId->map($run->getHookCall(...));
 
-            return new Some(new TurnReply(RunOrigin::of($run), $turnId, $closingHook, $this->answersOnly));
+            return new Some(new TurnReply(RunOrigin::of($run), $turnId, $closingHook, $this->requiresQuestion));
         }
 
         return None::create();

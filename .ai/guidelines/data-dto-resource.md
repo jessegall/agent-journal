@@ -42,7 +42,7 @@ that produces it. `SourceShapedValuesTest` checks ternaries, matches and fallbac
 
 A value class built from one enum case or object outside its own class has a magic maker named after that value's
 class, `UpdateDraftData::fromDialogDraftStatus()`, and is built as `UpdateDraftData::from(DialogDraftStatus::Refused)`
-(`OneValueBuildValidator`, `php tools/refactor one-value-makers --apply`).
+(`OneValueBuildValidator`, `php tools/refactor one-value-methods --apply`).
 
 A value class built with ten or more values carries `#[Buildable]` and is built through its generated builder:
 `AddAccountDialogData::builder()->title('Add an account')->...->build()`, never a keyed array of ten or more values

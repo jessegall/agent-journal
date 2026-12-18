@@ -7,12 +7,15 @@ namespace App\Engine\Shell;
 use App\Engine\Shell\Classifying\Contracts;
 use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Engine\Shell\Classifying\LearnedShapeClassifier;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
+use App\Engine\Shell\Segments\ShellSegmentCache;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
 use Override;
 
 /**
- * Binds the shell line classifier: the classification rules the journal ships, read once, and the classifier that uses them.
+ * Binds the shell line classifier with the classification rules the journal ships, read once, and the reader of the
+ * kept shell segments.
  */
 final class ShellServiceProvider extends ServiceProvider
 {
@@ -30,6 +33,7 @@ final class ShellServiceProvider extends ServiceProvider
         $this->app->singleton(ClassificationRuleSet::class, $this->programRules(...));
 
         $this->app->bind(Contracts\CommandClassifier::class, LearnedShapeClassifier::class);
+        $this->app->bind(ShellSegmentReader::class, ShellSegmentCache::class);
     }
 
     /**

@@ -165,10 +165,10 @@ final class MenuScreenScriptTest extends EngineTestCase
         ];
 
         $drawn = $this->drawnScreen(80, 12, $screen);
-        $wordRows = array_filter(explode("\n", $drawn), str_contains(?, 'word'));
+        $wordLines = array_filter(explode("\n", $drawn), str_contains(?, 'word'));
 
         $this->assertStringNotContainsString('~', $drawn);
-        $this->assertCount(2, $wordRows);
+        $this->assertCount(2, $wordLines);
         $this->assertSame(20, substr_count($drawn, 'word'));
     }
 
@@ -202,9 +202,9 @@ final class MenuScreenScriptTest extends EngineTestCase
         ];
 
         $drawn = $this->drawnScreen(80, 14, $screen);
-        $noteRow = array_values(array_filter(explode("\n", $drawn), str_contains(?, 'proxy')))[0];
+        $noteLine = array_values(array_filter(explode("\n", $drawn), str_contains(?, 'proxy')))[0];
 
-        $this->assertMatchesRegularExpression('/^\s*[|│]/u', $noteRow);
+        $this->assertMatchesRegularExpression('/^\s*[|│]/u', $noteLine);
         $this->assertStringContainsString('203.0.113.7:8080.', $drawn);
         $this->assertStringNotContainsString('{field.address}', $drawn);
     }

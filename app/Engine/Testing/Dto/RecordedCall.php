@@ -41,7 +41,7 @@ final class RecordedCall extends JournalDto
     /**
      * The same answer given to another call.
      */
-    public function answering(string $call): self
+    public function withArguments(string $call): self
     {
         return clone ($this, ['arguments' => explode(' ', $call)]);
     }

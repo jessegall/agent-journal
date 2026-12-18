@@ -50,8 +50,8 @@ final readonly class PlainFolders implements Cast, GetsCast
     private static function plainFolder(string $folder): string
     {
         $text = trim($folder);
-        $parts = explode('/', $text);
-        $segments = array_filter($parts, self::isNamedPart(...));
+        $names = explode('/', $text);
+        $segments = array_filter($names, self::isFolderName(...));
         $path = implode('/', $segments);
 
         if (str_starts_with($text, '/')) {
@@ -64,8 +64,8 @@ final readonly class PlainFolders implements Cast, GetsCast
     /**
      * Whether a part of a folder names a folder, rather than being empty or a dot on its own.
      */
-    private static function isNamedPart(string $part): bool
+    private static function isFolderName(string $name): bool
     {
-        return Option::fromText($part)->isDefined() && $part !== '.';
+        return Option::fromText($name)->isDefined() && $name !== '.';
     }
 }

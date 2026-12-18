@@ -37,7 +37,7 @@ remove_services() {
 remove_docker() {
     local way
     can_remove_docker || return 0
-    way=$(docker_install_way)
+    way=$(find_docker_install_way)
     "remove_${way}_docker" || :
 }
 

@@ -18,7 +18,7 @@ use Domain\Memory\Events\MemoryCreated;
 /**
  * Counts an agent's tools since it last kept or weighed a memory, and refuses its stop once after enough work.
  */
-#[State(AgentRecipient::class, 'memory.work', besideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'memory.work', isBesideParent: true, uniqueBy: [])]
 final class MemoryWorkState extends ActorState
 {
     /**

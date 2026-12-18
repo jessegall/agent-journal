@@ -22,7 +22,7 @@ use Generator;
  * Writes the agent's closing words of a turn in its terminal chat, once a turn; the next prompt starts a turn that may
  * close with the same words.
  */
-#[State(AgentRecipient::class, 'terminals.closing_words', besideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'terminals.closing_words', isBesideParent: true, uniqueBy: [])]
 final class ClosingWordsState extends ActorState
 {
     /**

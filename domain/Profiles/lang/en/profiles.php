@@ -203,8 +203,8 @@ return [
 
     // ----------[ States ]----------
 
-    'states.check_changes.notice_for.agent_name' => 'An agent',
-    'states.check_changes.requirements_notice' => 'Your profile asks for these before you stop. Run each exactly as it stands here, and fix what fails:',
+    'states.validate_changes.notice_for.agent_name' => 'An agent',
+    'states.validate_changes.requirements_notice' => 'Your profile asks for these before you stop. Run each exactly as it stands here, and fix what fails:',
 
     // ----------[ Title ]----------
 

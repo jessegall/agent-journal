@@ -564,7 +564,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      */
     private function assertIdleUnlessForced(DeleteAgentData $data): void
     {
-        if ($data->force) {
+        if ($data->isForced) {
             return;
         }
 

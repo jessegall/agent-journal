@@ -37,9 +37,9 @@ final readonly class InstallationAddress implements Contracts\InstallationAddres
      */
     private function checkedOrigin(): string
     {
-        $parts = parse_url($this->origin);
+        $parsedUrl = parse_url($this->origin);
 
-        if (! $this->isOriginOnly($parts) || ! $this->isSafeScheme($parts['scheme'], $parts['host'])) {
+        if (! $this->isOriginOnly($parsedUrl) || ! $this->isSafeScheme($parsedUrl['scheme'], $parsedUrl['host'])) {
             throw InstallationAddressRefused::notAnOrigin($this->origin);
         }
 
@@ -49,27 +49,27 @@ final readonly class InstallationAddress implements Contracts\InstallationAddres
     /**
      * Whether the parsed address has a scheme and a host and nothing else.
      *
-     * @param  array<string, int|string>|false  $parts
+     * @param  array<string, int|string>|false  $parsedUrl
      *
-     * @phpstan-assert-if-true array{scheme: string, host: string} $parts
+     * @phpstan-assert-if-true array{scheme: string, host: string} $parsedUrl
      *
      * @return bool
      */
-    private function isOriginOnly(array|false $parts): bool
+    private function isOriginOnly(array|false $parsedUrl): bool
     {
-        return is_array($parts) && isset($parts['scheme'], $parts['host']) && $this->hasNothingElse($parts);
+        return is_array($parsedUrl) && isset($parsedUrl['scheme'], $parsedUrl['host']) && $this->hasNothingElse($parsedUrl);
     }
 
     /**
      * Whether the address holds no user, password, path, query or fragment.
      *
-     * @param  array<string, int|string>  $parts
+     * @param  array<string, int|string>  $parsedUrl
      * @return bool
      */
-    private function hasNothingElse(array $parts): bool
+    private function hasNothingElse(array $parsedUrl): bool
     {
-        $extraPath = Option::fromArraysText($parts, 'path')->filter(static fn (mixed $path): bool => $path !== '/');
-        $hasNoExtras = ! isset($parts['user']) && ! isset($parts['pass']) && ! isset($parts['query']) && ! isset($parts['fragment']);
+        $extraPath = Option::fromArraysText($parsedUrl, 'path')->filter(static fn (mixed $path): bool => $path !== '/');
+        $hasNoExtras = ! isset($parsedUrl['user']) && ! isset($parsedUrl['pass']) && ! isset($parsedUrl['query']) && ! isset($parsedUrl['fragment']);
 
         return $hasNoExtras && $extraPath->isEmpty();
     }

@@ -43,9 +43,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ParameterTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\PartialCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\PositiveQuestionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\PublicMethodWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\RecordReadHoister;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
-use Tools\Refactoring\PHP\Tools\CodeStyle\RowReadHoister;
 use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\StandaloneAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\StatementSpacer;
@@ -63,7 +63,7 @@ use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
 use Tools\Refactoring\PHP\Tools\Data\EnvironmentBagWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\LazyPageValueWriter;
-use Tools\Refactoring\PHP\Tools\Data\OneValueMakerWriter;
+use Tools\Refactoring\PHP\Tools\Data\OneValueMethodWriter;
 use Tools\Refactoring\PHP\Tools\Data\OptionCastAttributeRemover;
 use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
 use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
@@ -135,7 +135,7 @@ use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 use Tools\Refactoring\PHP\Tools\Models\RelationReadMover;
 use Tools\Refactoring\PHP\Tools\Models\RelationScopeWriter;
-use Tools\Refactoring\PHP\Tools\Models\RepeatedCheckWriter;
+use Tools\Refactoring\PHP\Tools\Models\RepeatedConditionWriter;
 use Tools\Refactoring\PHP\Tools\Models\ResourceShapeWriter;
 use Tools\Refactoring\PHP\Tools\Models\ScopeStubWriter;
 use Tools\Refactoring\PHP\Tools\Models\SequenceNumberWriter;
@@ -215,7 +215,7 @@ final class RefactorToolRegistry
         'name-closures' => ClosureNamer::class,
         'name-ternaries' => TernaryNamer::class,
         'ternary-locals' => TernaryLocalWriter::class,
-        'row-read-locals' => RowReadHoister::class,
+        'record-read-locals' => RecordReadHoister::class,
         'filled-options' => FilledOptionWriter::class,
         'object-parameters' => ObjectParameterWriter::class,
         'hoist-arguments' => ArgumentHoister::class,
@@ -274,7 +274,7 @@ final class RefactorToolRegistry
         'query-option-calls' => QueryOptionCallWriter::class,
         'option-values' => OptionValueWriter::class,
         'redundant-scopes' => RedundantScopeRemover::class,
-        'repeated-checks' => RepeatedCheckWriter::class,
+        'repeated-conditions' => RepeatedConditionWriter::class,
         'given-data' => GivenDataWriter::class,
         'private-steps' => PrivateStepInliner::class,
         'model-reads' => RelationReadMover::class,
@@ -291,7 +291,7 @@ final class RefactorToolRegistry
         'positive-questions' => PositiveQuestionWriter::class,
         'partial-calls' => PartialCallWriter::class,
         'cast-classes' => CastClassWriter::class,
-        'one-value-makers' => OneValueMakerWriter::class,
+        'one-value-methods' => OneValueMethodWriter::class,
         'api-or-fails' => ApiOrFailWriter::class,
         'constructor-orders' => ConstructorOrderWriter::class,
         'loose-values-after-data' => LooseValueMover::class,

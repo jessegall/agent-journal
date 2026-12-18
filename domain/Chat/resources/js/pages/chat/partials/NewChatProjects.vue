@@ -12,7 +12,7 @@ import NewChatProjectItem, { type ProjectItem } from "./NewChatProjectItem.vue";
 
 const props = defineProps<{
     label: string;
-    rows: ProjectItem[];
+    items: ProjectItem[];
     chosen: string | null;
 }>();
 
@@ -24,36 +24,36 @@ const isOpen = defineModel<boolean>("open", { required: true });
 
 // ----------[ Computed ]----------
 
-const shownRows = computed(() => (isOpen.value ? props.rows : props.rows.filter(isChosen)));
+const shownItems = computed(() => (isOpen.value ? props.items : props.items.filter(isChosen)));
 
 // ----------[ Methods ]----------
 
-function isChosen(row: ProjectItem): boolean {
-    return row.value === props.chosen;
+function isChosen(item: ProjectItem): boolean {
+    return item.value === props.chosen;
 }
 
-function press(row: ProjectItem): void {
+function press(item: ProjectItem): void {
     if (!isOpen.value) {
         isOpen.value = true;
 
         return;
     }
 
-    emit("choose", row.value);
+    emit("choose", item.value);
 }
 </script>
 
 <template>
-    <div class="flex flex-col gap-1.5" data-new-chat-row="project">
+    <div class="flex flex-col gap-1.5" data-new-chat-item="project">
         <span class="text-small text-text-3">{{ label }}</span>
         <div class="rounded-card border border-border-2 bg-bg" data-new-chat-projects>
             <ListBox size="bare" :label="label" class="p-1">
-                <template v-for="row in shownRows" :key="row.value">
+                <template v-for="item in shownItems" :key="item.value">
                     <NewChatProjectItem
-                        :project="row"
-                        :is-checked="isOpen && isChosen(row)"
+                        :project="item"
+                        :is-checked="isOpen && isChosen(item)"
                         :is-alone="!isOpen"
-                        @click="press(row)"
+                        @click="press(item)"
                     />
                 </template>
             </ListBox>

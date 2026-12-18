@@ -38,7 +38,7 @@ final class UpdateStatus extends JournalDto
     /**
      * How many seconds an update counts as running after the updater last wrote that it runs.
      */
-    private const int BEAT_SECONDS = 30;
+    private const int HEARTBEAT_SECONDS = 30;
 
     /**
      * How many seconds a request the updater has not taken yet counts as an update running.
@@ -54,7 +54,7 @@ final class UpdateStatus extends JournalDto
      * @param  Option<CarbonImmutable>  $started
      * @param  Option<CarbonImmutable>  $finished
      * @param  Option<string>  $target
-     * @param  Option<CarbonImmutable>  $beat
+     * @param  Option<CarbonImmutable>  $heartbeat
      * @param  Option<CarbonImmutable>  $requested
      */
     public function __construct(
@@ -66,7 +66,7 @@ final class UpdateStatus extends JournalDto
         public readonly Option $started,
         public readonly Option $finished,
         public readonly Option $target,
-        public readonly Option $beat,
+        public readonly Option $heartbeat,
         public readonly Option $requested,
     ) {}
 
@@ -106,7 +106,7 @@ final class UpdateStatus extends JournalDto
         $started = $requested->orElse($startedBefore);
         $runStep = $requested->isDefined() ? None::create() : $step;
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
-        $beat = Option::fromArraysValue($values, 'beat')->flatMap(self::timeOf(...));
+        $heartbeat = Option::fromArraysValue($values, 'beat')->flatMap(self::timeOf(...));
 
         return new self(
             $installed,
@@ -117,7 +117,7 @@ final class UpdateStatus extends JournalDto
             $started,
             $finished,
             self::commitAt($values, 'target'),
-            $beat,
+            $heartbeat,
             $requested,
         );
     }
@@ -155,8 +155,8 @@ final class UpdateStatus extends JournalDto
      */
     public function isUpdating(CarbonImmutable $now): bool
     {
-        $cutoff = $now->subSeconds(self::BEAT_SECONDS);
-        $hasStoppedBeating = $this->beat->filter($cutoff->isAfter(...))->isDefined();
+        $cutoff = $now->subSeconds(self::HEARTBEAT_SECONDS);
+        $hasStoppedBeating = $this->heartbeat->filter($cutoff->isAfter(...))->isDefined();
         $requestCutoff = $now->subSeconds(self::REQUEST_SECONDS);
         $isRequested = $this->requested->filter($requestCutoff->isBefore(...))->isDefined();
 

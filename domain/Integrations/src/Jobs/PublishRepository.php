@@ -65,7 +65,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         RepositoryCloner $git,
         ProjectsApi $projects,
     ): void {
-        foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isGoingOn(...)) as $publication) {
+        foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isRunning(...)) as $publication) {
             try {
                 $this->makeRepository($publication, $github, $credentials, $projects, $commands);
 
@@ -84,7 +84,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         $commands = Container::getInstance()->make(CommandBus::class);
         $reason = __('integrations.publication.failed');
 
-        foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isGoingOn(...)) as $publication) {
+        foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isRunning(...)) as $publication) {
             self::fail($publication, $reason, $commands);
         }
     }
@@ -205,8 +205,8 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * Whether the publication still goes on.
      */
-    private static function isGoingOn(RepositoryPublication $publication): bool
+    private static function isRunning(RepositoryPublication $publication): bool
     {
-        return $publication->isGoingOn();
+        return $publication->isRunning();
     }
 }

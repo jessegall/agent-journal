@@ -133,14 +133,14 @@ final class NegativeQuestionReader
         if ($expression instanceof BooleanNot) {
             return [
                 $expression->expr,
-                self::askedNameOf($expression->expr),
+                self::calledNameOf($expression->expr),
             ];
         }
 
         $filter = $expression instanceof MethodCall ? $expression->var : null;
-        $asks = $expression instanceof MethodCall && $expression->name instanceof Identifier ? $expression->name->toString() : '';
+        $called = $expression instanceof MethodCall && $expression->name instanceof Identifier ? $expression->name->toString() : '';
         $filters = $filter instanceof MethodCall && $filter->name instanceof Identifier ? $filter->name->toString() : '';
-        $isNegatedOption = ($filters === 'filterNot' && $asks === 'isDefined') || ($filters === 'filter' && $asks === 'isEmpty');
+        $isNegatedOption = ($filters === 'filterNot' && $called === 'isDefined') || ($filters === 'filter' && $called === 'isEmpty');
 
         if (! $isNegatedOption) {
             return null;
@@ -155,7 +155,7 @@ final class NegativeQuestionReader
     /**
      * The name of what the expression reads: a method, a function, a property or a local.
      */
-    private static function askedNameOf(Expr $expression): string|null
+    private static function calledNameOf(Expr $expression): string|null
     {
         $name = match (true) {
             $expression instanceof MethodCall, $expression instanceof NullsafeMethodCall,
@@ -184,8 +184,8 @@ final class NegativeQuestionReader
         $predicate = $argument instanceof Arg ? $argument->value : null;
 
         return match (true) {
-            $predicate instanceof CallLike && $predicate->isPartialFunctionApplication() => self::askedNameOf($predicate),
-            $predicate instanceof ArrowFunction => self::askedNameOf($predicate->expr),
+            $predicate instanceof CallLike && $predicate->isPartialFunctionApplication() => self::calledNameOf($predicate),
+            $predicate instanceof ArrowFunction => self::calledNameOf($predicate->expr),
             default => null,
         };
     }
@@ -194,20 +194,20 @@ final class NegativeQuestionReader
      * The positive name of a question with this question word and rest, which negates the asked name; none when the
      * name is not surely negative.
      */
-    private static function positiveNameOf(string $questionWord, string $rest, string|null $askedName): string|null
+    private static function positiveNameOf(string $questionWord, string $rest, string|null $calledName): string|null
     {
         if (preg_match(self::NOT_NAME, $rest, $positive) === 1) {
             return $questionWord.$positive[1];
         }
 
-        if ($askedName === null) {
+        if ($calledName === null) {
             return null;
         }
 
-        $askedRest = preg_match(self::QUESTION_NAME, $askedName, $asked) === 1 ? $asked[2] : ucfirst($askedName);
+        $calledRest = preg_match(self::QUESTION_NAME, $calledName, $found) === 1 ? $found[2] : ucfirst($calledName);
 
-        if (self::isOpposite(strtolower($rest), strtolower($askedRest))) {
-            return $questionWord.$askedRest;
+        if (self::isOpposite(strtolower($rest), strtolower($calledRest))) {
+            return $questionWord.$calledRest;
         }
 
         return null;

@@ -74,7 +74,7 @@ final class IdRelationWriter extends RefactorTool
                 continue;
             }
 
-            $isNameTaken = $tree->codeOf($path)->filter(self::namesOtherClass(?, $missing['record']))->isDefined();
+            $isNameTaken = $tree->codeOf($path)->filter(self::namesForeignClass(?, $missing['record']))->isDefined();
 
             if ($this->canWrite($tree, $missing, $isNameTaken)) {
                 $name = $isNameTaken ? self::qualifiedNameOf($missing['record']) : ClassNameText::shortName($missing['record']);
@@ -103,9 +103,9 @@ final class IdRelationWriter extends RefactorTool
     {
         $declaration = $tree->classDeclaration($missing['class']);
         $short = ClassNameText::shortName($missing['record']);
-        $isOwnName = ClassNameText::shortName($missing['class']) === $short && $missing['class'] !== $missing['record'];
+        $isRecordName = ClassNameText::shortName($missing['class']) === $short && $missing['class'] !== $missing['record'];
         $isBeside = ClassNameText::namespaceOf($missing['class']) === ClassNameText::namespaceOf($missing['record']);
-        $canName = ! $isOwnName && ! ($isNameTaken && $isBeside);
+        $canName = ! $isRecordName && ! ($isNameTaken && $isBeside);
 
         return $declaration?->getMethod(self::relationNameOf($missing['column'])) === null && $canName;
     }
@@ -113,12 +113,12 @@ final class IdRelationWriter extends RefactorTool
     /**
      * Whether the code imports another class of the record's short name.
      */
-    private static function namesOtherClass(string $code, string $record): bool
+    private static function namesForeignClass(string $code, string $record): bool
     {
         $short = preg_quote(ClassNameText::shortName($record), '/');
-        $own = preg_quote($record, '/');
+        $quotedRecord = preg_quote($record, '/');
 
-        return preg_match('/\nuse (?!'.$own.';)[A-Za-z\\\\]+\\\\'.$short.';\n/', $code) === 1;
+        return preg_match('/\nuse (?!'.$quotedRecord.';)[A-Za-z\\\\]+\\\\'.$short.';\n/', $code) === 1;
     }
 
     /**

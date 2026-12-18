@@ -304,7 +304,7 @@ final readonly class AgentsApi implements DomainApi
             ->forActorId($parentActorId)
             ->option()
             ->flatMap(static fn (Agent $parent): Option => $parent->firstAssignmentsForRequest($requestDigest))
-            ->map(static fn (AgentAssignment $earlier): AgentAssignment => $earlier->recall($receipt))
+            ->map(static fn (AgentAssignment $assignment): AgentAssignment => $assignment->recall($receipt))
             ->map(static fn (AgentAssignment $recalled): AgentAssignmentResource => $recalled->asResource());
     }
 

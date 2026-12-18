@@ -57,7 +57,7 @@ const layout: ChatLayoutData = {
             },
             { key: "terminal", label: "Terminal", icon: "term", href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal" },
         ],
-        place: { label: "Shop", href: "/projects/01JBBBBBBBBBBBBBBBBBBBBBBB" },
+        location: { label: "Shop", href: "/projects/01JBBBBBBBBBBBBBBBBBBBBBBB" },
         contextMenu: null,
         menuSubject: "this chat",
     },

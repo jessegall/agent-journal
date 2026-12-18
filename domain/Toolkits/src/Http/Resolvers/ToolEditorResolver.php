@@ -37,7 +37,7 @@ final readonly class ToolEditorResolver implements PageResolver
             'takenNames' => self::namesOf($tools),
             'commandOwners' => self::commandOwnersAmong($tools),
             'baseCommands' => CatalogueEntrySource::commandsOfBase($steps->values()->all()),
-            'check' => ToolEditorData::CHECK,
+            'probe' => ToolEditorData::PROBE,
             'saveHref' => ToolEditorData::saveAddress(),
             'toolsHref' => route('toolkits.tools'),
             'archive' => ToolkitArchiveFormData::action(),

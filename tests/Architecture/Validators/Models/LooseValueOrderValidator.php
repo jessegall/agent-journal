@@ -118,21 +118,21 @@ final readonly class LooseValueOrderValidator extends CodeValidator
     private static function orderOf(ClassMethod $method, Closure $isBelow): array
     {
         $parameters = array_values($method->params);
-        $places = array_keys($parameters);
+        $positions = array_keys($parameters);
         $data = array_find_key($parameters, static fn (Node\Param $parameter): bool => LooseValueReader::isData($parameter, $isBelow));
 
         if ($data === null) {
-            return $places;
+            return $positions;
         }
 
-        $before = array_slice($places, 0, $data);
-        $loose = array_filter($before, static fn (int $place): bool => LooseValueReader::isLooseValue($parameters[$place], $isBelow));
+        $before = array_slice($positions, 0, $data);
+        $loose = array_filter($before, static fn (int $position): bool => LooseValueReader::isLooseValue($parameters[$position], $isBelow));
 
         return [
             ...array_diff($before, $loose),
             $data,
             ...$loose,
-            ...array_slice($places, $data + 1),
+            ...array_slice($positions, $data + 1),
         ];
     }
 

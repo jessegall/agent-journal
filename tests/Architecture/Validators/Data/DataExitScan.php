@@ -360,7 +360,7 @@ final readonly class DataExitScan extends CodeValidator
      * @param  string  $path
      * @return list<string>
      */
-    private static function answeredTypesOf(Class_ $class, string $path): array
+    private static function returnedTypesOf(Class_ $class, string $path): array
     {
         // A command names its receipt in @extends Command<Receipt>, so a receipt built in a private method counts too.
         if (str_ends_with($path, 'Command.php')) {
@@ -412,7 +412,7 @@ final readonly class DataExitScan extends CodeValidator
         }
 
         if ($class instanceof Class_) {
-            array_push($types, ...self::answeredTypesOf($class, $path));
+            array_push($types, ...self::returnedTypesOf($class, $path));
         }
 
         array_push($types, ...self::serializedIn($class), ...self::renderedPagesIn($class));

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ActionRow from "@components/layout/ActionRow.vue";
+import ActionRow from "@components/layout/ActionBar.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import DockerFolderSection from "./DockerFolderSection.vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";

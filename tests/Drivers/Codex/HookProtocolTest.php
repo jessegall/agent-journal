@@ -19,7 +19,7 @@ final class HookProtocolTest extends EngineTestCase
 {
     private const string SAMPLE_CLASSIFY_IT = 'Classify the command';
 
-    public function test_a_resumed_session_is_heard_as_a_resume_and_every_other_start_as_a_start(): void
+    public function test_a_resumed_session_is_read_as_a_resume_and_every_other_start_as_a_start(): void
     {
         $hooks = new HookProtocol();
         $events = [];
@@ -140,13 +140,13 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertTrue($start->name->isSameAs($stop->name));
     }
 
-    public function test_the_recorded_launch_is_a_subagent_tool_and_reports_no_child_itself(): void
+    public function test_the_recorded_start_is_a_subagent_tool_and_reports_no_child_itself(): void
     {
         $hooks = new HookProtocol();
-        $launch = self::recordedPayload('subagent launch');
+        $start = self::recordedPayload('subagent launch');
 
-        $this->assertSame(ToolType::Subagent, $hooks->callOf($launch, None::create())->toolType);
-        $this->assertTrue($hooks->nativeSubagentOf($launch)->isEmpty());
+        $this->assertSame(ToolType::Subagent, $hooks->callOf($start, None::create())->toolType);
+        $this->assertTrue($hooks->nativeSubagentOf($start)->isEmpty());
     }
 
     /**

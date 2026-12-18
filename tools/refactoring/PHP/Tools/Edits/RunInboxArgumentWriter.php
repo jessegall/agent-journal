@@ -51,7 +51,7 @@ final class RunInboxArgumentWriter extends RefactorTool
     /**
      * The tests' methods that open a run for their actor and the subject they are given second.
      */
-    private const array RUN_HELPERS = [
+    private const array RUN_METHODS = [
         'workInRun',
         'openRun',
     ];
@@ -59,7 +59,7 @@ final class RunInboxArgumentWriter extends RefactorTool
     /**
      * The tests' methods that open a run for the subject they are given first.
      */
-    private const array SUBJECT_FIRST_HELPERS = [
+    private const array SUBJECT_FIRST_METHODS = [
         'startRun',
     ];
 
@@ -79,7 +79,7 @@ final class RunInboxArgumentWriter extends RefactorTool
         return [
             $this->rewriteRunCommands(...),
             $this->rewriteSessionSettings(...),
-            $this->rewriteHelperCalls(...),
+            $this->rewriteTestCalls(...),
         ];
     }
 
@@ -110,17 +110,17 @@ final class RunInboxArgumentWriter extends RefactorTool
     /**
      * Rewrites the subject of each call of a test's method that opens a run, at the place the method takes it.
      */
-    private function rewriteHelperCalls(CodebaseTree $tree): void
+    private function rewriteTestCalls(CodebaseTree $tree): void
     {
-        $helpers = [
-            ...self::RUN_HELPERS,
-            ...self::SUBJECT_FIRST_HELPERS,
+        $methods = [
+            ...self::RUN_METHODS,
+            ...self::SUBJECT_FIRST_METHODS,
         ];
 
-        foreach ($tree->nodesOf(MethodCall::class, $helpers, self::callsRunHelper(...)) as [$file, $call]) {
-            $place = self::isSubjectFirst($call) ? 0 : 1;
+        foreach ($tree->nodesOf(MethodCall::class, $methods, self::callsRunMethod(...)) as [$file, $call]) {
+            $position = self::isSubjectFirst($call) ? 0 : 1;
 
-            $this->rewriteSubjectOf($file, $call->args, $place);
+            $this->rewriteSubjectOf($file, $call->args, $position);
         }
     }
 
@@ -129,10 +129,10 @@ final class RunInboxArgumentWriter extends RefactorTool
      *
      * @param  TreeFile  $file
      * @param  array<Arg|mixed>  $arguments
-     * @param  int  $place
+     * @param  int  $position
      * @return void
      */
-    private function rewriteSubjectOf(TreeFile $file, array $arguments, int $place): void
+    private function rewriteSubjectOf(TreeFile $file, array $arguments, int $position): void
     {
         foreach ($arguments as $at => $argument) {
             if (! $argument instanceof Arg) {
@@ -145,13 +145,13 @@ final class RunInboxArgumentWriter extends RefactorTool
                 continue;
             }
 
-            if ($argument->name === null && $at !== $place) {
+            if ($argument->name === null && $at !== $position) {
                 continue;
             }
 
             $inboxId = self::inboxIdIn($argument->value);
 
-            if ($inboxId === null && self::looksLikeSubject($argument->value)) {
+            if ($inboxId === null && self::isSubject($argument->value)) {
                 fwrite(STDERR, "by hand: {$file->path}:{$argument->getStartLine()}: a subject that names no inbox\n");
             }
 
@@ -210,7 +210,7 @@ final class RunInboxArgumentWriter extends RefactorTool
      * Whether a value left as it is still reads as a subject rather than an inbox id: a text naming a record type
      * before a colon, or a variable or constant named for a subject.
      */
-    private static function looksLikeSubject(Expr $value): bool
+    private static function isSubject(Expr $value): bool
     {
         return match (true) {
             $value instanceof String_ => str_contains($value->value, ':'),
@@ -224,14 +224,14 @@ final class RunInboxArgumentWriter extends RefactorTool
     /**
      * Whether the call is of one of the tests' methods that open a run.
      */
-    private static function callsRunHelper(MethodCall $call): bool
+    private static function callsRunMethod(MethodCall $call): bool
     {
-        $helpers = [
-            ...self::RUN_HELPERS,
-            ...self::SUBJECT_FIRST_HELPERS,
+        $methods = [
+            ...self::RUN_METHODS,
+            ...self::SUBJECT_FIRST_METHODS,
         ];
 
-        return $call->name instanceof Identifier && in_array($call->name->toString(), $helpers, true);
+        return $call->name instanceof Identifier && in_array($call->name->toString(), $methods, true);
     }
 
     /**
@@ -239,7 +239,7 @@ final class RunInboxArgumentWriter extends RefactorTool
      */
     private static function isSubjectFirst(MethodCall $call): bool
     {
-        return $call->name instanceof Identifier && in_array($call->name->toString(), self::SUBJECT_FIRST_HELPERS, true);
+        return $call->name instanceof Identifier && in_array($call->name->toString(), self::SUBJECT_FIRST_METHODS, true);
     }
 
     /**

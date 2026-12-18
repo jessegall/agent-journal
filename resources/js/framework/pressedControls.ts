@@ -15,7 +15,7 @@ const READ_DELAY_MILLISECONDS = 120;
  * Notes each control that is pressed, and holds it busy for the Inertia visit its press started until that visit
  * finishes: a write at once, a read after a moment.
  */
-class PressedControls {
+class PressedControlRegistry {
     private readonly busyKeys = shallowRef<ReadonlySet<string>>(new Set());
     private readonly keysByVisit = new Map<string, string>();
     private readonly timersByVisit = new Map<string, number>();
@@ -79,4 +79,4 @@ class PressedControls {
 /**
  * The controls of the page and the requests their presses sent.
  */
-export const pressedControls = new PressedControls();
+export const pressedControlRegistry = new PressedControlRegistry();

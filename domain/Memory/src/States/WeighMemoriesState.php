@@ -18,7 +18,7 @@ use Override;
 /**
  * Holds an agent's stop until it weighed every memory it holds, once its context passed a mark; a compaction lets it go.
  */
-#[State(AgentRecipient::class, 'memory.weigh', besideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'memory.weigh', isBesideParent: true, uniqueBy: [])]
 final class WeighMemoriesState extends ActorState
 {
     /**

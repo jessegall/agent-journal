@@ -216,7 +216,13 @@ final class NameGrammar
      */
     public static function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenWordsFile): array
     {
-        $forbidden = self::forbiddenWords($forbiddenWordsFile);
+        $forbiddenInProse = self::wordsForbiddenInProse($forbiddenWordsFile);
+
+        $forbidden = [
+            ...$forbiddenInProse,
+            ...self::wordsWithReasons($forbiddenWordsFile, 'name:'),
+        ];
+
         $allowedFolders = self::allowedWordFolders($forbiddenWordsFile);
         $betterVerbs = self::betterVerbs($forbiddenWordsFile);
         $forbiddenInTypes = self::forbiddenTypeWords($forbiddenWordsFile);
@@ -231,7 +237,7 @@ final class NameGrammar
 
         foreach ($names as $declared) {
             $reasons = array_filter([
-                self::forbiddenWordFault($declared, $forbidden, $allowedFolders),
+                self::forbiddenWordFault($declared, self::isTestSentence($declared) ? $forbiddenInProse : $forbidden, $allowedFolders),
                 self::typeWordFault($declared, $forbiddenInTypes),
                 self::segmentWordFault($declared, $segmentWords),
                 self::betterVerbFault($declared, $betterVerbs),
@@ -260,6 +266,14 @@ final class NameGrammar
     }
 
     /**
+     * Whether the name is the sentence of a test, which is read as prose: a word refused only in names may stand in it.
+     */
+    private static function isTestSentence(DeclaredName $declared): bool
+    {
+        return str_contains($declared->name, '::test_');
+    }
+
+    /**
      * A name of several words holding a word that may only stand alone as a whole name, such as other.
      *
      * @param  DeclaredName  $declared
@@ -271,7 +285,7 @@ final class NameGrammar
         $words = $declared->words();
         $held = array_values(array_filter($words, fn (string $word) => isset($segmentWords[$word])));
 
-        if (count($words) < 2 || $held === []) {
+        if (count($words) < 2 || $held === [] || self::isTestSentence($declared)) {
             return null;
         }
 
@@ -843,22 +857,19 @@ final class NameGrammar
     }
 
     /**
-     * The forbidden words, one to a line before a tab and the reason; a line starting with # is a comment, one starting
-     * with a better-word prefix names a better word for an action's action word, and one starting with name: holds a word names may not hold.
+     * The words refused everywhere, also in a sentence: one to a line without a prefix, before a tab and the reason. A
+     * line starting with # is a comment.
      *
      * @param  string  $file
      * @return array<string, string> word => the word with why it is forbidden
      */
-    private static function forbiddenWords(string $file): array
+    private static function wordsForbiddenInProse(string $file): array
     {
         $words = [];
 
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-            $isWordLine = ! str_starts_with($line, '#') && ! str_starts_with($line, 'verb:') && ! str_starts_with($line, 'allow:')
-                && ! str_starts_with($line, 'part:');
-
-            if ($isWordLine && ! str_starts_with($line, 'type:')) {
-                [$word, $why] = explode("\t", preg_replace('/^name:/', '', $line), 2) + [1 => ''];
+            if (preg_match('/^(#|[a-z]+:)/', $line) !== 1) {
+                [$word, $why] = explode("\t", $line, 2) + [1 => ''];
 
                 $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
             }

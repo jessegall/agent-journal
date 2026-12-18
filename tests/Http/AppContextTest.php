@@ -54,7 +54,7 @@ final class AppContextTest extends TestDomainTestCase
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('system.version', '1111111')
             ->where('system.isUpdating', true)
-            ->where('updateBar.state', UpdateBarStatus::Working->value)
+            ->where('updateBar.status', UpdateBarStatus::Working->value)
             ->etc());
 
         $page = $response->viewData('page');
@@ -74,7 +74,7 @@ final class AppContextTest extends TestDomainTestCase
 
         $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('system.isUpdating', true)
-            ->where('updateBar.state', UpdateBarStatus::Working->value)
+            ->where('updateBar.status', UpdateBarStatus::Working->value)
             ->etc());
     }
 

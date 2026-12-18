@@ -51,7 +51,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
 
     public function test_a_cluster_install_builds_the_images_of_its_commit_loads_them_and_starts_the_three_stages_in_order(): void
     {
-        $docker = $this->clusterOnThisMachine();
+        $docker = $this->localCluster();
         $commit = $this->publishRelease($docker);
 
         $run = $this->install($docker);
@@ -68,7 +68,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
 
     public function test_an_address_given_is_where_the_journal_is_opened_such_as_through_a_tunnel(): void
     {
-        $docker = $this->clusterOnThisMachine();
+        $docker = $this->localCluster();
 
         $this->publishRelease($docker);
 
@@ -81,7 +81,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
 
     public function test_an_apparmor_profile_given_reaches_the_chart_for_every_pod(): void
     {
-        $docker = $this->clusterOnThisMachine();
+        $docker = $this->localCluster();
 
         $docker->addProgram('helm', self::VALUES_KEEPING_HELM);
 
@@ -113,7 +113,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
 
     public function test_without_a_registry_or_a_single_node_cluster_here_the_images_are_refused_before_the_cluster_changes(): void
     {
-        $docker = $this->clusterOnThisMachine();
+        $docker = $this->localCluster();
 
         $docker->removeTool('k3s');
 
@@ -129,7 +129,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     /**
      * A world whose docker, kubectl, helm and k3s answer as the recorded k3s on this machine did.
      */
-    private function clusterOnThisMachine(): RecordedDocker
+    private function localCluster(): RecordedDocker
     {
         $docker = RecordedDocker::fromFile($this->recording('docker'));
 

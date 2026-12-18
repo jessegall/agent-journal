@@ -6,7 +6,7 @@ namespace Tests\Fixtures\WholeCodebaseReads;
 
 use PhpParser\Node\Stmt\Class_;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 final class ReadingTool
@@ -44,7 +44,7 @@ final class ReadingTool
         }
     }
 
-    #[ReadsEveryFile('it formats every file')]
+    #[AllowsEveryFile('it formats every file')]
     public function readsEverythingOnPurpose(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

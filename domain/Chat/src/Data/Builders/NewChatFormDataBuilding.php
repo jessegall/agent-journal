@@ -50,7 +50,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'startCommandLine',
         'url',
         'chatNames',
-        'otherWaysLabel',
+        'moreWaysLabel',
     ];
 
     /**
@@ -384,14 +384,14 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the other ways label set.
+     * The builder with the more ways label set.
      *
-     * @param  string  $otherWaysLabel
+     * @param  string  $moreWaysLabel
      * @return self
      */
-    public function otherWaysLabel(string $otherWaysLabel): self
+    public function moreWaysLabel(string $moreWaysLabel): self
     {
-        return $this->with('otherWaysLabel', $otherWaysLabel);
+        return $this->with('moreWaysLabel', $moreWaysLabel);
     }
 
     /**

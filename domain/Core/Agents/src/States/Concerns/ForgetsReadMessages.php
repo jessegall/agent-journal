@@ -14,7 +14,7 @@ trait ForgetsReadMessages
     /**
      * Lets go of what the state keeps of the message.
      */
-    abstract private function forgetReadMessage(string $messageId): void;
+    abstract private function forgetMessage(string $messageId): void;
 
     /**
      * Lets go of what the state keeps of a message the agent read.
@@ -25,7 +25,7 @@ trait ForgetsReadMessages
     public function onMessageRead(MessageRead $event): array
     {
         if ($event->readerId === $this->actorId) {
-            $this->forgetReadMessage($event->messageId);
+            $this->forgetMessage($event->messageId);
         }
 
         return [];

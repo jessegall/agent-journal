@@ -15,7 +15,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\States\Concerns\EndsWhenAnswered;
+use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Generator;
@@ -26,10 +26,10 @@ use Override;
  * the subagent of at each start of a turn in the assignment's inbox, until a reply covers that message or the parent
  * withdraws the work.
  */
-#[State(Actor::class, 'agents.subagent', besideParent: true, uniqueBy: ['inboxId'])]
+#[State(Actor::class, 'agents.subagent', isBesideParent: true, uniqueBy: ['inboxId'])]
 final class SubagentState extends ActorState implements ReplyOwingState
 {
-    use EndsWhenAnswered;
+    use EndsWhenReplied;
 
     /**
      * The inbox of the assignment.

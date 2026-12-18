@@ -32,7 +32,7 @@ final readonly class EloquentTypeBridge implements TypeBridge
     /**
      * The static method that starts a query of a model.
      */
-    public const string QUERY_MAKER = 'query';
+    public const string QUERY_METHOD = 'query';
 
     /**
      * The builder and collection calls that keep the models a query reads, so a loop over them gets the model.
@@ -89,8 +89,8 @@ final readonly class EloquentTypeBridge implements TypeBridge
      */
     private static function queriedModelOf(Expr $value, TypeFamilyIndex $types): string|null
     {
-        $isMaker = $value instanceof StaticCall && $value->name instanceof Identifier && $value->name->toString() === self::QUERY_MAKER;
-        $className = $isMaker && $value->class instanceof Name && ! $value->class->isSpecialClassName() ? CodebaseTree::resolvedNameOf($value->class) : null;
+        $isQueryMethod = $value instanceof StaticCall && $value->name instanceof Identifier && $value->name->toString() === self::QUERY_METHOD;
+        $className = $isQueryMethod && $value->class instanceof Name && ! $value->class->isSpecialClassName() ? CodebaseTree::resolvedNameOf($value->class) : null;
 
         if ($className !== null && $types->isBelow($className, self::MODEL_BASE)) {
             return $className;

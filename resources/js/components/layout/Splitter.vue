@@ -33,7 +33,7 @@ let origin = { point: 0, ratio: 0, moved: false };
 const lowest = computed(() => Math.min(MIN_PANE / props.span, 0.5));
 const highest = computed(() => 1 - lowest.value);
 const isSnapped = computed(() => dragging.value && ratio.value === MIDDLE);
-const place = computed(() => ({ [props.axis === "x" ? "left" : "top"]: `calc(${ratio.value * 100}% - 4px)` }));
+const position = computed(() => ({ [props.axis === "x" ? "left" : "top"]: `calc(${ratio.value * 100}% - 4px)` }));
 
 // ----------[ Methods ]----------
 
@@ -98,7 +98,7 @@ function step(event: KeyboardEvent): void {
         :aria-valuemax="Math.round(highest * 100)"
         class="group absolute z-(--z-strip) touch-none outline-none"
         :class="axis === 'x' ? 'top-0 h-full w-2 cursor-col-resize' : 'left-0 h-2 w-full cursor-row-resize'"
-        :style="place"
+        :style="position"
         @pointerdown="press"
         @pointermove="drag"
         @pointerup="release"

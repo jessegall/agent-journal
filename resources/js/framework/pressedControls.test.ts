@@ -11,9 +11,9 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-const { CONTROL_ATTRIBUTE, pressedControls } = await import("./pressedControls");
+const { CONTROL_ATTRIBUTE, pressedControlRegistry } = await import("./pressedControls");
 
-pressedControls.watch();
+pressedControlRegistry.watch();
 
 function emit(name: string, id: string, method = "post"): void {
     listeners.get(name)?.forEach((listener) => listener({ detail: { visit: { id, method } } }));
@@ -37,30 +37,30 @@ describe("pressed controls", () => {
     it("holds a control busy for the write its press started, until that write finishes", () => {
         controlPressedWith("save", () => emit("start", "v1"));
 
-        expect(pressedControls.isBusy("save")).toBe(true);
+        expect(pressedControlRegistry.isBusy("save")).toBe(true);
 
         emit("finish", "v2");
 
-        expect(pressedControls.isBusy("save")).toBe(true);
+        expect(pressedControlRegistry.isBusy("save")).toBe(true);
 
         emit("finish", "v1");
 
-        expect(pressedControls.isBusy("save")).toBe(false);
+        expect(pressedControlRegistry.isBusy("save")).toBe(false);
     });
 
     it("shows a read only after a moment, so a quick one does not flicker", () => {
         vi.useFakeTimers();
         controlPressedWith("open", () => emit("start", "v3", "get"));
 
-        expect(pressedControls.isBusy("open")).toBe(false);
+        expect(pressedControlRegistry.isBusy("open")).toBe(false);
 
         vi.advanceTimersByTime(150);
 
-        expect(pressedControls.isBusy("open")).toBe(true);
+        expect(pressedControlRegistry.isBusy("open")).toBe(true);
 
         emit("finish", "v3");
 
-        expect(pressedControls.isBusy("open")).toBe(false);
+        expect(pressedControlRegistry.isBusy("open")).toBe(false);
     });
 
     it("leaves a control alone for a request started outside its press", async () => {
@@ -69,6 +69,6 @@ describe("pressed controls", () => {
 
         emit("start", "v4");
 
-        expect(pressedControls.isBusy("idle")).toBe(false);
+        expect(pressedControlRegistry.isBusy("idle")).toBe(false);
     });
 });

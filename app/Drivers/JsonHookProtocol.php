@@ -105,7 +105,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         $sighting = [
             'occurrence' => $hook->agentId()->get(),
             'session' => $hook->sessionId()->get(),
-            'started' => $isStart,
+            'isStarted' => $isStart,
             'name' => $hook->agentType(),
         ];
 

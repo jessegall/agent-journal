@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local folder updates own
+    local folder updates digest
     folder=$(cd "$(dirname "$0")/.." && pwd -P)
     updates=$folder/storage/installation/updates
     mkdir -p "$updates"
@@ -12,10 +12,10 @@ main() {
         run_round "$folder" "$updates"
         return
     fi
-    own=$(cksum < "$folder/scripts/updater.sh")
+    digest=$(cksum < "$folder/scripts/updater.sh")
     while :; do
         run_round "$folder" "$updates"
-        restart_when_replaced "$folder" "$own"
+        restart_when_replaced "$folder" "$digest"
         sleep 10
     done
 }
@@ -94,7 +94,7 @@ run_update() {
     local folder=$1 updates=$2 installed=$3 newest=$4 result=updated started target=$4 pid phase step= reported
     started=$(date +%s)
     write_status "$updates" "$installed" "$newest" yes running "" "$started" "$target"
-    report_update "$folder"
+    notify_update "$folder"
     (cd "$folder" && exec sh ./update.sh) > "$updates/last.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
@@ -103,7 +103,7 @@ run_update() {
         step=$(print_step_of_phase "$phase")
         target=$(tip_of_phase "$phase" "$target")
         write_status "$updates" "$installed" "$newest" yes running "$step" "$started" "$target"
-        [ "$step" = "$reported" ] || report_update "$folder"
+        [ "$step" = "$reported" ] || notify_update "$folder"
         sleep 1
     done
     wait "$pid" || result=failed
@@ -113,7 +113,7 @@ run_update() {
     [ "$result" = failed ] || clear_build_cache "$updates"
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
-    report_update "$folder"
+    notify_update "$folder"
 }
 
 # Removes the journal from the machine, and Docker when the request asks for it; the updater ends with it.
@@ -131,14 +131,14 @@ run_uninstall() {
 write_docker_alone() {
     local project alone=no
     project=$(read_installation_setting "$1" COMPOSE_PROJECT_NAME "")
-    if holds_only_project "$project" && (cd "$1" && . ./scripts/lib/docker-removal.sh && can_remove_docker); then
+    if hold_only_project "$project" && (cd "$1" && . ./scripts/lib/docker-removal.sh && can_remove_docker); then
         alone=yes
     fi
     printf '%s\n' "$alone" > "$2/docker-alone"
 }
 
 # Whether every container and volume Docker holds belongs to the Compose project.
-holds_only_project() {
+hold_only_project() {
     local labels
     labels=$({ docker ps -a --format '{{.Label "com.docker.compose.project"}}' && docker volume ls --format '{{.Label "com.docker.compose.project"}}'; } 2> /dev/null) || return 1
     [ "$(printf '%s\n' "$labels" | grep -cvx -- "$1")" -eq 0 ]
@@ -151,7 +151,7 @@ run_factory_reset() {
 
 # Notifies the journal that its update started, moved on a step or ended, so every open page shows it; a journal that
 # does not answer reads the status when its pages are next loaded.
-report_update() {
+notify_update() {
     (cd "$1" && docker compose exec -T app php artisan journal:update-reported) > /dev/null 2>&1 || :
 }
 
@@ -189,7 +189,7 @@ write_services() {
     local folder=$1 updates=$2 containers
     containers=$(cd "$folder" && docker compose ps --all --quiet 2> /dev/null) || return 0
     [ -n "$containers" ] || return 0
-    # The container ids are words of their own.
+    # The container ids are words of their digest.
     # shellcheck disable=SC2086
     docker inspect --format "$(print_container_format)" $containers > "$updates/services.new" 2> /dev/null || return 0
     mv -f "$updates/services.new" "$updates/services"
@@ -210,7 +210,7 @@ print_container_format() {
 # What each container uses now, one tab-separated line each: its name, its CPU and its memory; the last report stays
 # when Docker does not answer.
 write_usage() {
-    # The container ids are words of their own.
+    # The container ids are words of their digest.
     # shellcheck disable=SC2086
     docker stats --no-stream --format "{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}" $2 > "$1/usage.new" 2> /dev/null || return 0
     mv -f "$1/usage.new" "$1/usage"

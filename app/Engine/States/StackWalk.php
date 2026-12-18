@@ -84,7 +84,7 @@ final readonly class StackWalk
             $this->callReceiver($result, $receiver, $handler, $input);
         }
 
-        foreach ($result->takeChildrenToStart() as $child) {
+        foreach ($result->takePendingChildren() as $child) {
             $child->actorId = $state->actorId;
 
             $entered = $this->enter($child);

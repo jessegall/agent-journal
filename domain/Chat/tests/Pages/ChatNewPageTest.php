@@ -220,12 +220,12 @@ final class ChatNewPageTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
 
-        $earlier = $this->domain(InboxesApi::class)->create(label: 'Earlier', members: [$user, $agent]);
+        $oldInbox = $this->domain(InboxesApi::class)->create(label: 'Earlier', members: [$user, $agent]);
 
         $this->dispatch(
             new CreateDriverRunCommand(
                 $agent->getKey(),
-                $earlier->id,
+                $oldInbox->id,
                 DriverRun::hashOf('earlier'),
                 driver: StreamJsonDriver::class,
                 workingFolder: None::create(),
@@ -238,7 +238,7 @@ final class ChatNewPageTest extends EngineTestCase
 
         $target = $this->get('/chats/new')->inertiaProps('form.localStarts.0.project');
 
-        $this->dispatch(new CreateLinkCommand(RecordReference::to(Inbox::class, $earlier->id)->toText(), $target));
+        $this->dispatch(new CreateLinkCommand(RecordReference::to(Inbox::class, $oldInbox->id)->toText(), $target));
 
         $this->get('/chats/new')->assertInertia(
             fn (AssertableInertia $page) => $page->where('form.startedChatHref', null),
@@ -254,10 +254,10 @@ final class ChatNewPageTest extends EngineTestCase
             fn (AssertableInertia $page) => $page->where('form.startedChatHref', null),
         );
 
-        $this->beginTerminalRun($agent, $earlier->id);
+        $this->beginTerminalRun($agent, $oldInbox->id);
 
         $this->get('/chats/new')->assertInertia(
-            fn (AssertableInertia $page) => $page->where('form.startedChatHref', route('chats.show', $earlier->id)),
+            fn (AssertableInertia $page) => $page->where('form.startedChatHref', route('chats.show', $oldInbox->id)),
         );
     }
 

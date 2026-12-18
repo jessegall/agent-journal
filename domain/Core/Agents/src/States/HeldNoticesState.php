@@ -26,7 +26,7 @@ use Override;
 /**
  * Keeps the notices held for an agent until its next turn or tool, and signals its program once for them.
  */
-#[State(AgentRecipient::class, 'agents.held_notices', besideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'agents.held_notices', isBesideParent: true, uniqueBy: [])]
 final class HeldNoticesState extends ActorState
 {
     /**
@@ -207,7 +207,7 @@ final class HeldNoticesState extends ActorState
     /**
      * Lets go of the notice of a message the agent read.
      */
-    private function forgetReadMessage(string $messageId): void
+    private function forgetMessage(string $messageId): void
     {
         $this->forget("message:{$messageId}");
     }

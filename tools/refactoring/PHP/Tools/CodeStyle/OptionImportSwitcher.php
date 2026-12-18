@@ -54,9 +54,9 @@ final class OptionImportSwitcher extends RefactorTool
             }
 
             foreach (OptionImportValidator::documentedLibraryNamesIn($file->statements) as $statement) {
-                $doc = $statement->getDocComment();
+                $document = $statement->getDocComment();
 
-                $statement->setDocComment(new Doc(OptionImportValidator::switchedDocOf($doc->getText()), $doc->getStartLine()));
+                $statement->setDocComment(new Doc(OptionImportValidator::switchedDocumentOf($document->getText()), $document->getStartLine()));
 
                 $file->markChanged();
             }

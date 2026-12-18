@@ -51,7 +51,7 @@ use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
-use Domain\Core\Agents\Listeners\InterruptNativeSubagents;
+use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
@@ -176,7 +176,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
                 ObserveNativeSubagent::class,
             ],
             DriverRunEnded::class => [
-                InterruptNativeSubagents::class,
+                EndNativeSubagent::class,
             ],
         ];
     }

@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
-use App\Http\Data\ProjectPlaceData;
+use App\Http\Data\ProjectLocationData;
 use Illuminate\Contracts\Session\Session;
 
 /**
@@ -40,7 +40,7 @@ interface ProjectChoiceSource
      * The project the agent of the actor works in now; none while it works in none.
      *
      * @param  string  $actorId
-     * @return Option<ProjectPlaceData>
+     * @return Option<ProjectLocationData>
      */
-    public function placeOf(string $actorId): Option;
+    public function locationOf(string $actorId): Option;
 }

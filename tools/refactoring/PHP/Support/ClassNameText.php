@@ -111,10 +111,10 @@ final class ClassNameText
      */
     public static function namespaceOf(string $class): string
     {
-        $parts = explode('\\', $class);
+        $names = explode('\\', $class);
 
-        array_pop($parts);
+        array_pop($names);
 
-        return implode('\\', $parts);
+        return implode('\\', $names);
     }
 }

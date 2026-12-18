@@ -149,15 +149,15 @@ final class RedundantConditionReader
     /**
      * Whether reading the check twice gives the same answer: it changes nothing and calls only questions.
      */
-    private static function changesNothing(Expr $check): bool
+    private static function changesNothing(Expr $condition): bool
     {
-        return NodeIndex::findFirst($check, self::mayChange(...)) === null;
+        return NodeIndex::findFirst($condition, self::canChange(...)) === null;
     }
 
     /**
      * Whether the node changes something, or is a call that asks no question.
      */
-    private static function mayChange(Node $node): bool
+    private static function canChange(Node $node): bool
     {
         foreach (self::CHANGES as $change) {
             if ($node instanceof $change) {

@@ -11,7 +11,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\OneValueBuildReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\Data\OneValueMakerWriter;
+use Tools\Refactoring\PHP\Tools\Data\OneValueMethodWriter;
 use UnitEnum;
 
 /**
@@ -45,7 +45,7 @@ final readonly class OneValueBuildValidator extends CodeValidator
         foreach (OneValueBuildReader::buildsIn($file->statements, self::isEnum(...)) as $build) {
             $short = substr($build->builtClass, (int) strrpos($build->builtClass, '\\') + 1);
 
-            $faults[] = "{$build->call->getStartLine()}\t{$short}::{$build->makerName()}";
+            $faults[] = "{$build->call->getStartLine()}\t{$short}::{$build->methodName()}";
         }
 
         return $faults;
@@ -58,7 +58,7 @@ final readonly class OneValueBuildValidator extends CodeValidator
     public function message(): string
     {
         return 'Build a value class from its one value through a maker named after the value\'s class, '
-            .'X::from(Status::Done) with X::fromStatus(): php tools/refactor one-value-makers --apply';
+            .'X::from(Status::Done) with X::fromStatus(): php tools/refactor one-value-methods --apply';
     }
 
     /**
@@ -67,7 +67,7 @@ final readonly class OneValueBuildValidator extends CodeValidator
     #[Override]
     public function fixingTool(): RefactorTool
     {
-        return new OneValueMakerWriter();
+        return new OneValueMethodWriter();
     }
 
     /**

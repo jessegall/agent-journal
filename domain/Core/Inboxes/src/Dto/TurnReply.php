@@ -20,14 +20,14 @@ final class TurnReply extends JournalDto
      * @param  RunOrigin  $origin
      * @param  string  $turnId
      * @param  Option<DriverRunHookCall>  $closingHook
-     * @param  bool  $answersOnly  whether no reply is written when the turn was shown no question
+     * @param  bool  $requiresQuestion  whether no reply is written when the turn was shown no question
      */
     public function __construct(
         public readonly RunOrigin $origin,
         #[ExternalId('the driver')]
         public readonly string $turnId,
         public readonly Option $closingHook,
-        public readonly bool $answersOnly,
+        public readonly bool $requiresQuestion,
     ) {}
 
     /**

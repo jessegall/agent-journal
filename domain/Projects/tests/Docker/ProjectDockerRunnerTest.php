@@ -41,11 +41,11 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $agent = $this->dockerWriter();
         $checkout = $this->checkoutOf($agent);
 
-        $directory = $this->runner()->directoryFor($this->startOf($agent));
+        $folder = $this->runner()->folderFor($this->startOf($agent));
 
         $root = storage_path('framework/testing/project-docker');
 
-        $this->assertSame("{$root}/{$checkout->storage_id}/{$checkout->generation}/socket", $directory->get());
+        $this->assertSame("{$root}/{$checkout->storage_id}/{$checkout->generation}/socket", $folder->get());
         $this->assertSame(0, $this->dockerStores()->count());
     }
 
@@ -53,7 +53,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     {
         $agent = $this->dockerWriter(['access' => ProfileAccessData::from(['folders' => ['src']])]);
 
-        $this->assertTrue($this->runner()->directoryFor($this->startOf($agent))->isEmpty());
+        $this->assertTrue($this->runner()->folderFor($this->startOf($agent))->isEmpty());
     }
 
     public function test_the_container_that_starts_holds_the_store_until_it_is_removed(): void
@@ -193,8 +193,8 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->runner()->register($this->startOf($writer), 'container-1');
         $this->runner()->register($this->startOf($copyWriter), 'container-2');
 
-        $folder = $this->runner()->directoryFor($this->startOf($writer))->get();
-        $copyFolder = $this->runner()->directoryFor($this->startOf($copyWriter))->get();
+        $folder = $this->runner()->folderFor($this->startOf($writer))->get();
+        $copyFolder = $this->runner()->folderFor($this->startOf($copyWriter))->get();
 
         $this->assertNotSame($folder, $copyFolder);
         $this->assertSame(2, $this->dockerStores()->count());

@@ -73,7 +73,7 @@ final readonly class JoinedCommandValidator extends CodeValidator
     public function validate(array $facts): array
     {
         $faults = [];
-        $places = [];
+        $locations = [];
 
         foreach (array_merge([], ...array_values($facts)) as $fact) {
             if ($fact['sign'] !== '') {
@@ -81,14 +81,14 @@ final readonly class JoinedCommandValidator extends CodeValidator
             }
 
             if ($fact['run'] !== '') {
-                $places[$fact['run']][] = $fact['place'];
+                $locations[$fact['run']][] = $fact['place'];
             }
         }
 
-        foreach ($places as $run => $found) {
+        foreach ($locations as $run => $found) {
             if (count($found) >= 2) {
-                foreach ($found as $place) {
-                    $faults[] = "{$place}\t{$run} is sent in ".count($found).' places';
+                foreach ($found as $location) {
+                    $faults[] = "{$location}\t{$run} is sent in ".count($found).' places';
                 }
             }
         }

@@ -104,7 +104,7 @@ final class ChatShowPageTest extends EngineTestCase
                 'activity',
                 'terminal',
             ])->isEmpty())
-            ->where('layout.toolbar.place', null)
+            ->where('layout.toolbar.location', null)
             ->where('hasTopBar', false));
     }
 

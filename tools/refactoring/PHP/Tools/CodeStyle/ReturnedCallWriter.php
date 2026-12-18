@@ -8,8 +8,8 @@ use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\ReturnedCallLayout;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -36,7 +36,7 @@ final class ReturnedCallWriter extends RefactorTool
      * Rewrites each returned or yielded call that stands the wrong way, the last of a file first, so the places of the
      * calls before it hold.
      */
-    #[ReadsEveryFile('it lays out every PHP file')]
+    #[AllowsEveryFile('it lays out every PHP file')]
     private function layOutCalls(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

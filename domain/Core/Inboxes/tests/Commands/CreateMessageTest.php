@@ -45,20 +45,20 @@ final class CreateMessageTest extends EngineTestCase
     public function test_a_message_that_replies_on_purpose_answers_its_target_for_its_writer(): void
     {
         $asker = $this->actor();
-        $answerer = $this->newActor();
-        $inbox = $this->inboxWith($asker, $answerer);
+        $writer = $this->newActor();
+        $inbox = $this->inboxWith($asker, $writer);
         $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?'])));
 
         $this->recordEvents();
 
-        $answer = $this->asActor($answerer, fn () => $this->dispatch(
+        $reply = $this->asActor($writer, fn () => $this->dispatch(
             new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Because']), new Some($question->id)),
         ));
 
         $this->assertDatabaseHas('message_receipts', [
             'message_id' => $question->id,
-            'actor_id' => $answerer->getKey(),
-            'answer_id' => $answer->id,
+            'actor_id' => $writer->getKey(),
+            'reply_id' => $reply->id,
         ]);
 
         $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->deliberateTargetId->get() === $question->id);

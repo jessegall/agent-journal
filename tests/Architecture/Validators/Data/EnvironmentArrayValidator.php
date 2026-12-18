@@ -62,7 +62,7 @@ final readonly class EnvironmentArrayValidator extends CodeValidator
     /**
      * The namespace parts of the tests and the tools, whose environments are a process's.
      */
-    private const array PROCESS_PARTS = [
+    private const array PROCESS_WORDS = [
         'Tests',
         'Tools',
     ];
@@ -76,9 +76,9 @@ final readonly class EnvironmentArrayValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $namespace = NodeIndex::findInstanceOf($file->statements, Namespace_::class)[0] ?? null;
-        $parts = $namespace?->name?->getParts() ?? [];
+        $words = $namespace?->name?->getParts() ?? [];
 
-        if (self::holdsProcessEnvironments($parts)) {
+        if (self::holdsProcessEnvironments($words)) {
             return [];
         }
 
@@ -133,21 +133,21 @@ final readonly class EnvironmentArrayValidator extends CodeValidator
      * Whether a file of the namespace holds process environments, which stay arrays: one without a namespace, a test,
      * a tool or one of the engine's test doubles. A fixture is judged by the namespace after its own.
      *
-     * @param  list<string>  $parts
+     * @param  list<string>  $words
      * @return bool
      */
-    public static function holdsProcessEnvironments(array $parts): bool
+    public static function holdsProcessEnvironments(array $words): bool
     {
-        $isFixture = array_slice($parts, 0, count(self::FIXTURE_NAMESPACE)) === self::FIXTURE_NAMESPACE;
+        $isFixture = array_slice($words, 0, count(self::FIXTURE_NAMESPACE)) === self::FIXTURE_NAMESPACE;
 
         if ($isFixture) {
-            $parts = array_slice($parts, count(self::FIXTURE_NAMESPACE) + 1);
+            $words = array_slice($words, count(self::FIXTURE_NAMESPACE) + 1);
         }
 
-        $isTesting = array_slice($parts, 0, count(self::TESTING_NAMESPACE)) === self::TESTING_NAMESPACE;
-        $isTestOrTool = array_intersect($parts, self::PROCESS_PARTS) !== [];
+        $isTesting = array_slice($words, 0, count(self::TESTING_NAMESPACE)) === self::TESTING_NAMESPACE;
+        $isTestOrTool = array_intersect($words, self::PROCESS_WORDS) !== [];
 
-        return $parts === [] || $isTesting || $isTestOrTool;
+        return $words === [] || $isTesting || $isTestOrTool;
     }
 
     /**

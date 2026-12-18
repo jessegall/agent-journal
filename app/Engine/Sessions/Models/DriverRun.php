@@ -531,7 +531,7 @@ final class DriverRun extends RootModel
      * @param  HookCalled  $call
      * @return Option<string>
      */
-    public function requestIdAnsweredBy(HookCalled $call): Option
+    public function requestIdFinishedBy(HookCalled $call): Option
     {
         if (! $call->isToolFinish()) {
             return new None();
@@ -811,7 +811,7 @@ final class DriverRun extends RootModel
             'sessionDigest' => $seen->sessionDigest(),
             'occurrence' => $seen->occurrence,
             'sequence' => $hookCall->number,
-            'started' => $seen->started,
+            'isStarted' => $seen->isStarted,
         ]);
     }
 

@@ -23,8 +23,8 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 
 /**
  * A refactor step that asks the tree for every file, with no words and no test of the cached tree, so it copies and
@@ -88,19 +88,19 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
                     ...self::treeParametersOf($method),
                 ];
 
-                $place = "{$class->namespacedName}::{$method->name}";
+                $methodName = "{$class->namespacedName}::{$method->name}";
 
                 foreach (NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
-                    $wordsPlace = self::wordsPlaceOf($call, $methodTrees);
+                    $wordsPosition = self::wordsPositionOf($call, $methodTrees);
 
-                    if ($wordsPlace === null) {
+                    if ($wordsPosition === null) {
                         continue;
                     }
 
-                    $location = "{$path}:{$call->getStartLine()}\t{$place}";
-                    $words = $call->args[$wordsPlace] ?? null;
+                    $location = "{$path}:{$call->getStartLine()}\t{$methodName}";
+                    $words = $call->args[$wordsPosition] ?? null;
 
-                    if (! $words instanceof Arg && ! self::hasTreeTest($call, $wordsPlace)) {
+                    if (! $words instanceof Arg && ! self::hasTreeTest($call, $wordsPosition)) {
                         $findings[] = "{$location} reads every file of the codebase";
 
                         continue;
@@ -134,7 +134,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     {
         return 'A refactor step names what it looks for: $tree->files([\'Option\']) or a test of the cached tree, and reads '
             .'a node and what it changes in one pass. A step that truly needs every file carries '
-            .'#[ReadsEveryFile(\'<why>\')]. See "A tool reuses what the tools already have" in .ai/guidelines/refactoring.md.';
+            .'#[AllowsEveryFile(\'<why>\')]. See "A tool reuses what the tools already have" in .ai/guidelines/refactoring.md.';
     }
 
     /**
@@ -144,7 +144,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
      * @param  list<string>  $trees  the variables and properties that hold the tree
      * @return int|null
      */
-    private static function wordsPlaceOf(MethodCall $call, array $trees): int|null
+    private static function wordsPositionOf(MethodCall $call, array $trees): int|null
     {
         if (! $call->name instanceof Identifier || ! in_array(self::receiverOf($call->var), $trees, true)) {
             return null;
@@ -168,9 +168,9 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     /**
      * Whether the call passes a test of the cached tree after the words, such as files(null, $holds).
      */
-    private static function hasTreeTest(MethodCall $call, int $wordsPlace): bool
+    private static function hasTreeTest(MethodCall $call, int $wordsPosition): bool
     {
-        return isset($call->args[$wordsPlace + 1]);
+        return isset($call->args[$wordsPosition + 1]);
     }
 
     /**
@@ -286,7 +286,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     {
         foreach ($method->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
-                if ($attribute->name->getAttribute('resolvedName', $attribute->name)->toString() === ReadsEveryFile::class) {
+                if ($attribute->name->getAttribute('resolvedName', $attribute->name)->toString() === AllowsEveryFile::class) {
                     return true;
                 }
             }

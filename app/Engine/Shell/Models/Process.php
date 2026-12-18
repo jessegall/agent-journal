@@ -203,7 +203,7 @@ final class Process extends RootModel
     /**
      * Whether the process ended and ended well, with code 0.
      */
-    public function endedWell(): bool
+    public function hasSucceeded(): bool
     {
         return $this->status->is(ProcessStatus::Finished) && $this->exit_code->getOrElse(1) === 0;
     }

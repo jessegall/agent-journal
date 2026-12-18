@@ -5,7 +5,7 @@ import { ref, type Ref } from "vue";
  * Reads the page's prop again for the words searched for, cancels the read for the words before it, and says whether a
  * read is on its way.
  */
-export function useSearchReload(prop: string): {
+export function useSearchReload(propertyName: string): {
     search: (words: string) => void;
     cancel: () => void;
     isSearching: Ref<boolean>;
@@ -20,7 +20,7 @@ export function useSearchReload(prop: string): {
     function search(words: string): void {
         cancel();
         router.reload({
-            only: [prop],
+            only: [propertyName],
             data: { words },
             preserveUrl: true,
             preserveErrors: true,

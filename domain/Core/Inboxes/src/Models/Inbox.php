@@ -268,10 +268,10 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function addTaggedReply(Actor $actor, Message $target, CreateMessageData $data): Message
     {
-        foreach ($target->firstRepliesBy($actor) as $earlier) {
+        foreach ($target->firstRepliesBy($actor) as $reply) {
             $this->raise(new TaggedReplyDropped($this->id, $target->id, $target->number, $actor->getKey()));
 
-            return $earlier;
+            return $reply;
         }
 
         return $this->addMessage($actor, Some::create($target), None::create(), $data);
@@ -303,7 +303,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
                 return $written;
             }
 
-            return $this->answerTurn($actor, $reply, $repliesTo, $data);
+            return $this->replyToTurn($actor, $reply, $repliesTo, $data);
         }
 
         $message = $this->addMessage($actor, $repliesTo, $turn, $data);
@@ -340,7 +340,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         $deliberateTarget = $repliesTo->filter(static fn (): bool => $turn->isEmpty());
 
         foreach ($deliberateTarget as $target) {
-            $target->receiptOf($actor)->answerWith($message);
+            $target->receiptOf($actor)->replyWith($message);
         }
 
         return $message;
@@ -728,12 +728,12 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * @param  CreateMessageData  $data
      * @return Option<Message>
      */
-    private function answerTurn(Actor $actor, TurnReply $reply, Option $repliesTo, CreateMessageData $data): Option
+    private function replyToTurn(Actor $actor, TurnReply $reply, Option $repliesTo, CreateMessageData $data): Option
     {
         $presentation = $reply->presentation();
         $covered = $this->getQuestionsShownIn($actor, $presentation);
 
-        if ($reply->answersOnly && $covered->isEmpty()) {
+        if ($reply->requiresQuestion && $covered->isEmpty()) {
             return None::create();
         }
 
@@ -741,7 +741,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         $message = $this->addMessage($actor, $target, Some::create($reply), $data);
 
         foreach ($covered as $question) {
-            $question->receiptOf($actor)->answerWith($message);
+            $question->receiptOf($actor)->replyWith($message);
         }
 
         $coveredIds = array_values(array_map(strval(...), $covered->modelKeys()));

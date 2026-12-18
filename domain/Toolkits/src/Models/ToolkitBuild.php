@@ -361,7 +361,7 @@ final class ToolkitBuild extends RootModel
     {
         $failed = $this->failedTools();
 
-        return $this->publishedProbes()->where('essential', false)->pluck('tool')->diff($failed)->unique()->sort()->values()->all();
+        return $this->publishedProbes()->where('is_essential', false)->pluck('tool')->diff($failed)->unique()->sort()->values()->all();
     }
 
     /**
@@ -566,7 +566,7 @@ final class ToolkitBuild extends RootModel
         $failed = $probes->filter->hasFailed();
         $unfinished = $probes->reject->hasPassed();
         $isMissing = $observed->imageDigest->isEmpty() || $probes->isEmpty();
-        $hasIsEssentialFailure = $failed->contains(static fn (ToolkitProbe $probe): bool => $probe->essential);
+        $hasIsEssentialFailure = $failed->contains(static fn (ToolkitProbe $probe): bool => $probe->is_essential);
         $refused = $failed->pluck('tool')->unique()->sort()->values()->all();
 
         $status = match (true) {

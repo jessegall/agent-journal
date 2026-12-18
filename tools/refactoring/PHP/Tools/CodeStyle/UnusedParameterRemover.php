@@ -29,8 +29,8 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\CallableMethodReader;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
@@ -68,7 +68,7 @@ final class UnusedParameterRemover extends RefactorTool
     /**
      * Removes the unused parameters, then their arguments from every call tied to their methods.
      */
-    #[ReadsEveryFile('any method of any class may hold a parameter its body never reads')]
+    #[AllowsEveryFile('any method of any class may hold a parameter its body never reads')]
     private function removeUnusedParameters(CodebaseTree $tree): void
     {
         $removed = [];
@@ -132,7 +132,7 @@ final class UnusedParameterRemover extends RefactorTool
      * Removes each parameter of an abstract or interface method of the project that none of its implementations
      * reads, from the declaration and every implementation, then its argument from every call.
      */
-    #[ReadsEveryFile('any type of the project may declare an abstract method, and any class may implement it')]
+    #[AllowsEveryFile('any type of the project may declare an abstract method, and any class may implement it')]
     private function removeFamilyParameters(CodebaseTree $tree): void
     {
         $types = new TypeFamilyIndex($tree);
@@ -173,7 +173,7 @@ final class UnusedParameterRemover extends RefactorTool
         foreach ($declarations as $type => $methods) {
             foreach ($methods as $methodName => [$file, $method]) {
                 $family = $implementations[$type][$methodName] ?? [];
-                $unread = self::unreadPlacesOf($method, $family);
+                $unread = self::unreadPositionsOf($method, $family);
 
                 if ($unread === []) {
                     continue;
@@ -253,7 +253,7 @@ final class UnusedParameterRemover extends RefactorTool
      * @param  list<array{mixed, ClassMethod, Option<string>}>  $family
      * @return list<int>
      */
-    private static function unreadPlacesOf(ClassMethod $declaration, array $family): array
+    private static function unreadPositionsOf(ClassMethod $declaration, array $family): array
     {
         $isKept = $family === [] || array_any($family, static fn (array $member): bool => self::isRoutedByItsParameters($member[1]));
 

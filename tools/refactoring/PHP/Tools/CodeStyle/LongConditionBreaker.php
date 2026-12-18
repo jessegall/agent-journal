@@ -9,8 +9,8 @@ use Override;
 use PhpToken;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -53,7 +53,7 @@ final class LongConditionBreaker extends RefactorTool
      * @param  CodebaseTree  $tree
      * @return void
      */
-    #[ReadsEveryFile('it lays out every PHP file')]
+    #[AllowsEveryFile('it lays out every PHP file')]
     private function breakLines(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

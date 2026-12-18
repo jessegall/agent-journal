@@ -159,12 +159,11 @@ readonly messageId: string,
 readonly actorId: string,
 readonly lastRunId: string | null,
 readonly lastTurnId: string | null,
-readonly answerId: string | null,
+readonly replyId: string | null,
 readonly firstReadAt: string,
-readonly answeredAt: string | null,
+readonly settledAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly answer: MessageResource | null,
 readonly lastRun: DriverRunResource | null,
 readonly root: MessageResource | null,
 };
@@ -198,15 +197,15 @@ export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
 export type ReadMessageInput = {
 readonly messageId: string,
 };
-export type TaggedReplyParts = {
-readonly lead: string,
-readonly replies: TaggedReplyWords[],
-};
-export type TaggedReplyWords = {
+export type TaggedReplyBody = {
 readonly inboxId: string,
 readonly messageNumber: number,
 readonly body: string,
 readonly written: string,
+};
+export type TaggedReplyText = {
+readonly lead: string,
+readonly replies: TaggedReplyBody[],
 };
 export type TurnPresentation = {
 readonly origin: undefined,
@@ -216,7 +215,7 @@ export type TurnReply = {
 readonly origin: undefined,
 readonly turnId: string,
 readonly closingHook: undefined | null,
-readonly answersOnly: boolean,
+readonly requiresQuestion: boolean,
 };
 export type UpdateInboxData = {
 readonly label: string,

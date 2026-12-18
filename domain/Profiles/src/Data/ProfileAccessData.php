@@ -141,10 +141,10 @@ final class ProfileAccessData extends JournalData
      * Why starting a subagent is refused: a journal one needs its switch and the dispatch tool, a native one also its own
      * switch and the subagent tools; none when the profile allows it.
      *
-     * @param  bool  $native
+     * @param  bool  $isNative
      * @return Option<string>
      */
-    public function dispatchRefusal(bool $native): Option
+    public function dispatchRefusal(bool $isNative): Option
     {
         if (! $this->canDispatchSubagents) {
             return new Some(__('profiles.access.dispatch_off'));
@@ -152,7 +152,7 @@ final class ProfileAccessData extends JournalData
 
         $journal = $this->refusalOfJournalTool(self::DISPATCH_TOOL);
 
-        if ($journal->isDefined() || ! $native) {
+        if ($journal->isDefined() || ! $isNative) {
             return $journal;
         }
 

@@ -34,7 +34,7 @@ final class IntegrationAccountResource extends JournalResource
      * @param  Option<string>  $codeDigest
      * @param  Carbon  $codeExpiresAt
      * @param  Option<string>  $login
-     * @param  Option<string>  $secretRef
+     * @param  Option<string>  $secretReference
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $connectionHash
@@ -56,7 +56,7 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Option $codeDigest,
         public readonly Carbon $codeExpiresAt,
         public readonly Option $login,
-        public readonly Option $secretRef,
+        public readonly Option $secretReference,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $connectionHash,

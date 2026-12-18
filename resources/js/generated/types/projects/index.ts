@@ -65,7 +65,7 @@ export type CheckoutChangesData = {
 readonly checkoutId: string,
 readonly files: string[],
 };
-export type CheckoutPlacement = {
+export type CheckoutLocation = {
 readonly role: CheckoutRole,
 readonly occurrence: string | null,
 readonly assignmentInboxId: string | null,
@@ -490,7 +490,7 @@ readonly number: number,
 readonly name: string,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly dockerAllowed: boolean,
+readonly isDockerAllowed: boolean,
 readonly remote: string | null,
 readonly backups: ProjectBackupResource[],
 readonly checkouts: ProjectCheckoutResource[],

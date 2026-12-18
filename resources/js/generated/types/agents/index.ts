@@ -320,7 +320,7 @@ readonly model: string,
 readonly effort: string,
 };
 export type DeleteAgentData = {
-readonly force: boolean,
+readonly isForced: boolean,
 };
 export type DeliveryObservation = {
 readonly causeKey: string,

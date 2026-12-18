@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use App\Http\Data\ProjectPlaceData;
+use App\Http\Data\ProjectLocationData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -23,7 +23,7 @@ final class ChatToolbarData extends JournalData implements Contextual
     /**
      * @param  string  $label
      * @param  list<ChildScreenTabData>  $panels
-     * @param  Option<ProjectPlaceData>  $place  the project the chat's agent works in; none while it works in none
+     * @param  Option<ProjectLocationData>  $location  the project the chat's agent works in; none while it works in none
      * @param  string|null  $contextMenu  the mark of the chat's own menu, such as Rename and Delete
      * @param  string  $menuSubject
      */
@@ -31,8 +31,8 @@ final class ChatToolbarData extends JournalData implements Contextual
         public readonly string $label,
         #[DataCollectionOf(ChildScreenTabData::class)]
         public readonly array $panels,
-        #[WithCastAndTransformer(OptionCast::class, ProjectPlaceData::class)]
-        public readonly Option $place,
+        #[WithCastAndTransformer(OptionCast::class, ProjectLocationData::class)]
+        public readonly Option $location,
         public readonly string|null $contextMenu,
         public readonly string $menuSubject,
     ) {}

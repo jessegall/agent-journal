@@ -397,7 +397,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
             return;
         }
 
-        $competingScripts = $this->otherScripts()->load('newestRevision');
+        $competingScripts = $this->siblingScripts()->load('newestRevision');
 
         foreach ($competingScripts as $saved) {
             $newest = Option::fromValue($saved->newestRevision);
@@ -437,7 +437,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      *
      * @return Collection<int, self>
      */
-    private function otherScripts(): Collection
+    private function siblingScripts(): Collection
     {
         if (! $this->exists) {
             return self::query()->get();

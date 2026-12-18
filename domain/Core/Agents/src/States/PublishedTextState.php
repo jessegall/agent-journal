@@ -20,7 +20,7 @@ use Domain\Core\Agents\Scripting\AgentRecipient;
  * Gives an agent that runs in a place of its own the journal's text at the start of each turn, and a newer pinned text
  * at its next tool.
  */
-#[State(AgentRecipient::class, 'agents.published_text', besideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'agents.published_text', isBesideParent: true, uniqueBy: [])]
 final class PublishedTextState extends ActorState
 {
     /**
@@ -43,7 +43,7 @@ final class PublishedTextState extends ActorState
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): array
     {
-        if ($this->runsInItsOwnPlace()) {
+        if ($this->runsOutsideContainer()) {
             $text = $this->publishedText->textOf($this->actorId);
 
             $this->sentTextDigest = $text->map(self::digestOf(...));
@@ -63,7 +63,7 @@ final class PublishedTextState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
-        if ($this->runsInItsOwnPlace()) {
+        if ($this->runsOutsideContainer()) {
             $pinned = $this->publishedText->pinnedTextOf($this->actorId);
 
             foreach ($pinned->filter($this->isNewer(...)) as $text) {
@@ -82,7 +82,7 @@ final class PublishedTextState extends ActorState
      * Whether the agent's driver works outside the agent's container, such as a terminal on the user's machine, where
      * the journal's files are not mounted and its text comes with the hooks.
      */
-    private function runsInItsOwnPlace(): bool
+    private function runsOutsideContainer(): bool
     {
         $agent = Agent::query()->forActorIds([$this->actorId])->option();
 

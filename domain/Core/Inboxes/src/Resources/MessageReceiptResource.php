@@ -25,12 +25,11 @@ final class MessageReceiptResource extends JournalResource
      * @param  string  $actorId
      * @param  Option<string>  $lastRunId
      * @param  Option<string>  $lastTurnId
-     * @param  Option<string>  $answerId
+     * @param  Option<string>  $replyId
      * @param  Carbon  $firstReadAt
-     * @param  Option<string>  $answeredAt
+     * @param  Option<string>  $settledAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<MessageResource>  $answer
      * @param  Option<DriverRunResource>  $lastRun
      * @param  Option<MessageResource>  $root
      */
@@ -40,13 +39,11 @@ final class MessageReceiptResource extends JournalResource
         public readonly string $actorId,
         public readonly Option $lastRunId,
         public readonly Option $lastTurnId,
-        public readonly Option $answerId,
+        public readonly Option $replyId,
         public readonly Carbon $firstReadAt,
-        public readonly Option $answeredAt,
+        public readonly Option $settledAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        #[RelatedResourceOf(Message::class)]
-        public readonly Option $answer,
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $lastRun,
         #[RelatedResourceOf(Message::class)]

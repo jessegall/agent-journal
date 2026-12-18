@@ -47,7 +47,7 @@ const toolEditor: ToolEditorData = {
     takenNames: { python: "Python", jq: "jq" },
     commandOwners: { python: "Python", jq: "jq" },
     baseCommands: ["git"],
-    check: "--version",
+    probe: "--version",
     saveHref: "/actions/tool",
     toolsHref: "/toolkits/tools",
     archive: { label: "New tool from an archive", dialog: "toolkits.archive" } as ToolEditorData["archive"],

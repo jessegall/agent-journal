@@ -37,11 +37,11 @@ final class PublicationPath extends JournalDto
     public static function of(PublicationRoot $root, string $relative): self
     {
         $names = explode('/', $relative);
-        $namedParts = array_filter($names, self::hasCharacters(...));
+        $folderNames = array_filter($names, self::hasCharacters(...));
         $refused = array_intersect($names, [...self::REFUSED_NAMES, ...self::loginFileNames()]);
         $isAbsolute = str_starts_with($relative, '/') || str_starts_with($relative, '~') || str_contains($relative, '\\');
 
-        $isRefused = $isAbsolute || $refused !== [] || count($namedParts) < count($names);
+        $isRefused = $isAbsolute || $refused !== [] || count($folderNames) < count($names);
 
         if ($isRefused) {
             throw PublicationRefused::path($relative);

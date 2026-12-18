@@ -27,9 +27,9 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\UnpackedObjectValidator;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\NodeReplacer;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -59,7 +59,7 @@ final class ObjectParameterWriter extends RefactorTool
      * @param  CodebaseTree  $tree
      * @return void
      */
-    #[ReadsEveryFile('any private method of any class may take the properties of one object')]
+    #[AllowsEveryFile('any private method of any class may take the properties of one object')]
     private function passObjects(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

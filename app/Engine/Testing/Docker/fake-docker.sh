@@ -33,7 +33,7 @@ find_response() {
     shift
     requested=$(printf '%s\n' "$@")
     for folder in "$state"/answers/*; do
-        arguments_match "$(cat "$folder/arguments")" "$requested" || continue
+        match_arguments "$(cat "$folder/arguments")" "$requested" || continue
         [ ! -f "$folder/while" ] || [ -e "$(cat "$folder/while")" ] || continue
         echo "$folder"
         return 0
@@ -42,24 +42,24 @@ find_response() {
 }
 
 # Whether the recorded arguments are the requested ones, each @ANY@ standing for any one argument.
-arguments_match() {
-    local recorded=$1 requested=$2 count place
+match_arguments() {
+    local recorded=$1 requested=$2 count position
     [ "$recorded" != "$requested" ] || return 0
     case $recorded in *@ANY@*) ;; *) return 1 ;; esac
     count=$(printf '%s\n' "$recorded" | wc -l)
     [ "$count" -eq "$(printf '%s\n' "$requested" | wc -l)" ] || return 1
-    place=1
-    while [ "$place" -le "$count" ]; do
-        argument_matches "$(line_at "$recorded" "$place")" "$(line_at "$requested" "$place")" || return 1
-        place=$((place + 1))
+    position=1
+    while [ "$position" -le "$count" ]; do
+        match_argument "$(read_line_at "$recorded" "$position")" "$(read_line_at "$requested" "$position")" || return 1
+        position=$((position + 1))
     done
 }
 
-argument_matches() {
+match_argument() {
     [ "$1" = @ANY@ ] || [ "$1" = "$2" ]
 }
 
-line_at() {
+read_line_at() {
     printf '%s\n' "$1" | sed -n "$2p"
 }
 

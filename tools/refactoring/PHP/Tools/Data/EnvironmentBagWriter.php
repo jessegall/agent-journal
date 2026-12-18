@@ -220,9 +220,9 @@ final class EnvironmentBagWriter extends RefactorTool
             }
 
             $isNamed = $argument->name?->toString() === EnvironmentArrayValidator::ENVIRONMENT;
-            $isAtPlace = $argument->name === null && $index === $position;
+            $isAtPosition = $argument->name === null && $index === $position;
 
-            if ($isNamed || $isAtPlace) {
+            if ($isNamed || $isAtPosition) {
                 $this->rewriteValue($file, $argument, 'value');
 
                 return;
@@ -434,9 +434,9 @@ final class EnvironmentBagWriter extends RefactorTool
      */
     private static function holdsProcessEnvironments(TreeFile $file): bool
     {
-        $parts = $file->namespaceNode()?->name?->getParts() ?? [];
+        $names = $file->namespaceNode()?->name?->getParts() ?? [];
 
-        return EnvironmentArrayValidator::holdsProcessEnvironments($parts);
+        return EnvironmentArrayValidator::holdsProcessEnvironments($names);
     }
 
     /**

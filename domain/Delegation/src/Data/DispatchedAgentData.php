@@ -22,7 +22,7 @@ final class DispatchedAgentData extends JournalData
         #[Ulid]
         public readonly string $inboxId,
         public readonly DispatchMode $workspaceMode,
-        public readonly bool $readOnly,
+        public readonly bool $isReadOnly,
         public readonly ProjectCheckoutResource $checkout,
     ) {}
 
@@ -49,8 +49,12 @@ final class DispatchedAgentData extends JournalData
     /**
      * The receipt of an earlier dispatch, with the mode of its checkout: a share to read or a copy of its own.
      */
-    public static function ofEarlier(AgentResource $child, AgentResource $parent, ProjectCheckoutResource $checkout, string $inboxId): self
-    {
+    public static function ofAssignment(
+        AgentResource $child,
+        AgentResource $parent,
+        ProjectCheckoutResource $checkout,
+        string $inboxId,
+    ): self {
         $mode = DispatchMode::Worktree;
 
         if ($checkout->isReadOnly) {

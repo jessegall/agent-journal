@@ -233,8 +233,8 @@ final class MethodCallIndex
     {
         $sites = [];
 
-        foreach (self::CALL_SITES as $kind) {
-            foreach ($this->nodes->nodesOf($kind) as [$file, $site]) {
+        foreach (self::CALL_SITES as $type) {
+            foreach ($this->nodes->nodesOf($type) as [$file, $site]) {
                 $word = self::isCallSite($site) ? self::siteWordOf($site) : null;
 
                 if ($word !== null && isset($this->spellings[$word])) {
@@ -305,8 +305,8 @@ final class MethodCallIndex
             return null;
         }
 
-        $isOwnClass = in_array($site->class->toLowerString(), ['self', 'static'], true);
-        $calledClass = $isOwnClass ? $className : CodebaseTree::resolvedNameOf($site->class);
+        $isSelfClass = in_array($site->class->toLowerString(), ['self', 'static'], true);
+        $calledClass = $isSelfClass ? $className : CodebaseTree::resolvedNameOf($site->class);
 
         if ($site instanceof New_) {
             return CallTargetReader::targetOf($calledClass, CallTargetReader::CONSTRUCTOR);
@@ -327,9 +327,9 @@ final class MethodCallIndex
     {
         /** @var Identifier $name */
         $name = $site->name;
-        $isOnThis = $site->var instanceof Variable && $site->var->name === 'this';
+        $isInstanceCall = $site->var instanceof Variable && $site->var->name === 'this';
 
-        if ($isOnThis) {
+        if ($isInstanceCall) {
             if ($class instanceof Trait_) {
                 return null;
             }
@@ -371,9 +371,9 @@ final class MethodCallIndex
      */
     private static function isObjectCall(Node $node): bool
     {
-        $isOnThis = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
+        $isInstanceCall = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
 
-        return $node instanceof MethodCall && $node->name instanceof Identifier && ! $isOnThis;
+        return $node instanceof MethodCall && $node->name instanceof Identifier && ! $isInstanceCall;
     }
 
     /**
@@ -414,11 +414,11 @@ final class MethodCallIndex
     private function noteUntiedCall(TreeFile $file, Node $site): void
     {
         $line = $site->getStartLine();
-        $place = "{$file->path}:{$line}";
+        $location = "{$file->path}:{$line}";
         $namedTarget = self::namedTargetOf($site);
 
         if ($namedTarget !== null && isset($this->methods[$namedTarget])) {
-            $this->untiedCalls[$namedTarget] ??= "called outside a class it can follow at {$place}";
+            $this->untiedCalls[$namedTarget] ??= "called outside a class it can follow at {$location}";
 
             return;
         }
@@ -426,8 +426,8 @@ final class MethodCallIndex
         $word = self::siteWordOf($site);
 
         foreach ($word === null ? [] : $this->methodsByWord[$word] ?? [] as $method) {
-            if (self::mayReach($site, $method)) {
-                $this->untiedCalls[$method->target()] ??= "called or named where the tool cannot follow it at {$place}";
+            if (self::canReach($site, $method)) {
+                $this->untiedCalls[$method->target()] ??= "called or named where the tool cannot follow it at {$location}";
             }
         }
     }
@@ -484,11 +484,11 @@ final class MethodCallIndex
             return null;
         }
 
-        $isOwnClass = in_array($site->class->toLowerString(), ['self', 'static'], true);
-        $ownName = $isOwnClass ? TreeMethod::classOf($site)?->name?->toLowerString() : null;
+        $isSelfClass = in_array($site->class->toLowerString(), ['self', 'static'], true);
+        $className = $isSelfClass ? TreeMethod::classOf($site)?->name?->toLowerString() : null;
 
-        if ($isOwnClass) {
-            return $ownName;
+        if ($isSelfClass) {
+            return $className;
         }
 
         return strtolower($site->class->getLast());
@@ -500,7 +500,7 @@ final class MethodCallIndex
      * call on an object written in the method's class or in a trait, or a call of a public method on an object the tree
      * cannot type.
      */
-    private static function mayReach(Node $site, TreeMethod $method): bool
+    private static function canReach(Node $site, TreeMethod $method): bool
     {
         $class = TreeMethod::classOf($site);
         $isInTrait = $class instanceof Trait_;

@@ -111,7 +111,7 @@ code. Read it before writing or changing a domain.
 - An event or a command carries a value its model casts to an enum, such as a status, as that enum, never as its
   string; the same holds for a value the code keeps as an object, such as an account provider
   (`EnumValueStringValidator`).
-- A model raises only the events about itself: the event named after a model is raised in that model's own create or change, never by its parent; only adding or removing a child is the parent's own event, such as `InboxMemberAdded` (`OwnEventValidator`). Each change raises an event named for what happened (`ProjectDockerChanged`), which extends the model's `<Model>Updated`; a listener names the exact change, and one that means every change of a model is typed on its group type, as an event reaches only the listeners of its own class and its interfaces. Only `updateWith` raises `<Model>Updated` itself (`ChangeEventValidator`, `php tools/refactor change-events --list=<file> --apply`).
+- A model raises only the events about itself: the event named after a model is raised in that model's own create or change, never by its parent; only adding or removing a child is the parent's own event, such as `InboxMemberAdded` (`ForeignEventValidator`). Each change raises an event named for what happened (`ProjectDockerChanged`), which extends the model's `<Model>Updated`; a listener names the exact change, and one that means every change of a model is typed on its group type, as an event reaches only the listeners of its own class and its interfaces. Only `updateWith` raises `<Model>Updated` itself (`ChangeEventValidator`, `php tools/refactor change-events --list=<file> --apply`).
 - A create or a change raises exactly one event along any one path: the one that says what happened, which extends the
   model's `<Model>Updated` where it is a change, never that event beside it. A fact more than one listener needs from it
   is a value of that one event, such as the native child a `HookCalled` reports (`SingleEventValidator`).
@@ -138,7 +138,7 @@ code. Read it before writing or changing a domain.
 - A check stands once: a scope never writes out the whole condition of another scope of its model, it calls that scope
   (`$query->notEnded()->...`, not `$query->where('is_ended', false)->...`), and two scopes never test exactly the same
   thing. A scope with an `or` condition is left out, as its conditions do not all have to hold
-  (`RepeatedCheckValidator`, `php tools/refactor repeated-checks --apply`; a copy is removed by hand).
+  (`RepeatedConditionValidator`, `php tools/refactor repeated-conditions --apply`; a copy is removed by hand).
 - A numbered model declares its column on its class with the engine's `#[SequenceNumber('number')]`, and a new record
   that was not given one takes the next of the model's own sequence (`<table>_number_seq`) when it is saved. A child
   model, such as a revision or a phase (`#[SequenceNumber('position')]`), takes the highest among its root's records plus

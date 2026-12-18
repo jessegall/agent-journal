@@ -9,7 +9,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\Models\Process;
 use App\Http\RecordCards\Contracts\RecordCardReader;
-use Domain\Chat\Dto\CardedRecordTypes;
+use Domain\Chat\Dto\CardSupport;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
@@ -24,9 +24,9 @@ trait ResolvesDock
     /**
      * The record types that have a card, which the chat's open cards are counted among.
      */
-    private function cardedTypesOf(RecordCardReader $cards): CardedRecordTypes
+    private function cardedTypesOf(RecordCardReader $cards): CardSupport
     {
-        return CardedRecordTypes::from(['types' => $cards->cardedTypes()]);
+        return CardSupport::from(['types' => $cards->cardedTypes()]);
     }
 
     /**

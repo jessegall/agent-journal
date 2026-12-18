@@ -6,8 +6,8 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Events\ShellSegmentStarted;
-use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Support\MarkPreviewFilter;
@@ -19,7 +19,7 @@ use Domain\Chat\Support\MarkPreviewFilter;
 final readonly class LogAgentShellSegment implements DisplayOnly
 {
     public function __construct(
-        private ShellSegmentCache $segments,
+        private ShellSegmentReader $segments,
         private DriverRunStore $runs,
         private MarkPreviewFilter $previews,
         private AgentActivityFeed $feed,

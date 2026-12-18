@@ -435,7 +435,7 @@ final readonly class ForeignUseValidator extends CodeValidator
         $readers = [];
 
         foreach ($class->getMethods() as $method) {
-            $readsRelation = NodeIndex::findFirst($method->stmts ?? [], self::isRelationReadOnThis(?, $relations)) !== null;
+            $readsRelation = NodeIndex::findFirst($method->stmts ?? [], self::isRelationReadOnModel(?, $relations)) !== null;
             $isInstanceRead = $method->isPublic() && ! $method->isStatic() && ! in_array($method->name->toString(), $relations, true);
 
             if ($isInstanceRead && $readsRelation) {
@@ -453,7 +453,7 @@ final readonly class ForeignUseValidator extends CodeValidator
      * @param  list<string>  $relations
      * @return bool
      */
-    private static function isRelationReadOnThis(Node $node, array $relations): bool
+    private static function isRelationReadOnModel(Node $node, array $relations): bool
     {
         $isOnSelf = ($node instanceof MethodCall || $node instanceof PropertyFetch)
             && $node->var instanceof Variable

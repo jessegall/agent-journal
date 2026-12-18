@@ -96,7 +96,7 @@ function programOf(program: { member: string; command: string; arguments: string
     return { member: program.member, command: program.command, arguments: program.arguments };
 }
 
-function askVerification(): void {
+function requestVerification(): void {
     trimValues();
 
     useForm({ ...form }).post(props.archive.verificationHref, {
@@ -187,7 +187,7 @@ function save(): void {
             <SecondaryButton
                 :disabled="!isFilled || isChecking || isSending"
                 data-archive-verification
-                @click="askVerification"
+                @click="requestVerification"
             >
                 {{ translate("toolkits.frontend.archive.verification") }}
             </SecondaryButton>

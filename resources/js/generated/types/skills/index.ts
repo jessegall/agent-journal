@@ -55,7 +55,7 @@ readonly actorId: string,
 readonly readAt: string,
 readonly root: SkillResource | null,
 };
-export type SkillReading = {
+export type SkillReadingData = {
 readonly id: string,
 readonly number: number,
 readonly name: string,

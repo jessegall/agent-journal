@@ -1050,7 +1050,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             return $before;
         }
 
-        $at = self::importPlaceOf($before);
+        $at = self::importPositionOf($before);
 
         return substr($before, 0, $at).implode("\n", $missing)."\n".substr($before, $at);
     }
@@ -1062,7 +1062,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
      * @param  string  $before
      * @return int
      */
-    private static function importPlaceOf(string $before): int
+    private static function importPositionOf(string $before): int
     {
         $lastImport = strrpos($before, "\nuse ");
 

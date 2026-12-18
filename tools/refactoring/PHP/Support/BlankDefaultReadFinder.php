@@ -149,7 +149,7 @@ final readonly class BlankDefaultReadFinder
         $method = $this->variable->method;
 
         /** @var list<Expr> $reads */
-        $reads = TreeFile::findIn($method->stmts ?? [], $this->isOwnVariable(...));
+        $reads = TreeFile::findIn($method->stmts ?? [], $this->isLocalVariable(...));
 
         if (! $this->variable->isPromoted()) {
             return $reads;
@@ -160,7 +160,7 @@ final readonly class BlankDefaultReadFinder
         $this->assertNoForeignPropertyReads();
 
         /** @var list<Expr> $propertyReads */
-        $propertyReads = TreeFile::findIn($this->variable->class->stmts, $this->isOwnProperty(...));
+        $propertyReads = TreeFile::findIn($this->variable->class->stmts, $this->isObjectProperty(...));
 
         return [
             ...$reads,
@@ -211,10 +211,10 @@ final readonly class BlankDefaultReadFinder
             return new NodeReplacement($parentOld, self::optionMatchOf($read, $parentOld));
         }
 
-        $makerOld = $parentOld instanceof Arg ? $parentOld->getAttribute('parent') : null;
+        $callOld = $parentOld instanceof Arg ? $parentOld->getAttribute('parent') : null;
 
-        if ($makerOld instanceof StaticCall && self::isOptionMakerOf($makerOld, $parentOld)) {
-            return new NodeReplacement($makerOld, $read);
+        if ($callOld instanceof StaticCall && self::createsOptionOf($callOld, $parentOld)) {
+            return new NodeReplacement($callOld, $read);
         }
 
         $isHandOn = $parentOld instanceof Arg || $parentOld instanceof ArrayItem || $parentOld instanceof PropertyHook;
@@ -257,7 +257,7 @@ final readonly class BlankDefaultReadFinder
      */
     private static function optionArmOf(Expr $read, MatchArm $arm): MatchArm
     {
-        $conds = $arm->conds === null ? null : array_map(self::holdsCheckOf($read, ?), $arm->conds);
+        $conds = $arm->conds === null ? null : array_map(self::conditionCallOf($read, ?), $arm->conds);
 
         return new MatchArm($conds, $arm->body);
     }
@@ -265,7 +265,7 @@ final readonly class BlankDefaultReadFinder
     /**
      * Whether the Option holds the value: $option->select($value)->isDefined().
      */
-    private static function holdsCheckOf(Expr $read, Expr $value): MethodCall
+    private static function conditionCallOf(Expr $read, Expr $value): MethodCall
     {
         $selected = new MethodCall(clone $read, new Identifier('select'), [new Arg($value)]);
 
@@ -280,11 +280,11 @@ final readonly class BlankDefaultReadFinder
     {
         $call = $argument->getAttribute('parent');
 
-        $isOwnCall = ($call instanceof New_ || $call instanceof StaticCall)
+        $isSelfCall = ($call instanceof New_ || $call instanceof StaticCall)
             && $call->class instanceof Name
             && in_array($call->class->toLowerString(), ['self', 'static'], true);
 
-        if (! $isOwnCall) {
+        if (! $isSelfCall) {
             return false;
         }
 
@@ -332,10 +332,10 @@ final readonly class BlankDefaultReadFinder
             return null;
         }
 
-        $place = array_search($argument, $arguments, true);
+        $position = array_search($argument, $arguments, true);
 
-        if (is_int($place)) {
-            return $method->params[$place] ?? null;
+        if (is_int($position)) {
+            return $method->params[$position] ?? null;
         }
 
         return null;
@@ -418,11 +418,11 @@ final readonly class BlankDefaultReadFinder
      * Whether the call makes an Option of the one argument, through fromValue or fromText, which the Option it now is
      * stands in for.
      */
-    private static function isOptionMakerOf(StaticCall $call, Arg $argument): bool
+    private static function createsOptionOf(StaticCall $call, Arg $argument): bool
     {
-        $isMaker = $call->name instanceof Identifier && in_array($call->name->toString(), self::OPTION_MAKERS, true);
+        $isOptionMethod = $call->name instanceof Identifier && in_array($call->name->toString(), self::OPTION_MAKERS, true);
 
-        return $isMaker && $call->args === [$argument] && ! $argument->unpack && self::isOptionClass($call->class);
+        return $isOptionMethod && $call->args === [$argument] && ! $argument->unpack && self::isOptionClass($call->class);
     }
 
     /**
@@ -512,9 +512,9 @@ final readonly class BlankDefaultReadFinder
             return false;
         }
 
-        $earlier = array_slice($statements, 0, $position);
+        $previousStatements = array_slice($statements, 0, $position);
 
-        return array_any($earlier, $this->isExitGuard(...));
+        return array_any($previousStatements, $this->isExitGuard(...));
     }
 
     /**
@@ -586,14 +586,14 @@ final readonly class BlankDefaultReadFinder
      */
     private function isText(Expr $expression): bool
     {
-        return $this->isOwnVariable($expression) || ($this->variable->isPromoted() && $this->isOwnProperty($expression));
+        return $this->isLocalVariable($expression) || ($this->variable->isPromoted() && $this->isObjectProperty($expression));
     }
 
     /**
      * Whether the node is the parameter's variable in the method's own scope, not one of a closure that neither takes
      * it along nor shadows it, of a function or of a class inside it.
      */
-    private function isOwnVariable(Node $node): bool
+    private function isLocalVariable(Node $node): bool
     {
         if (! $node instanceof Variable || $node->name !== $this->variable->name()) {
             return false;
@@ -664,7 +664,7 @@ final readonly class BlankDefaultReadFinder
     /**
      * Whether the node reads the promoted property on $this of the class itself, not of a class inside it.
      */
-    private function isOwnProperty(Node $node): bool
+    private function isObjectProperty(Node $node): bool
     {
         $isFetch = $node instanceof PropertyFetch || $node instanceof NullsafePropertyFetch;
 
@@ -751,6 +751,6 @@ final readonly class BlankDefaultReadFinder
             return true;
         }
 
-        return $node->name->toString() === $this->variable->name() && ! $this->isOwnProperty($node);
+        return $node->name->toString() === $this->variable->name() && ! $this->isObjectProperty($node);
     }
 }

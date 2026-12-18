@@ -166,13 +166,13 @@ final readonly class StateBuilder
      */
     private function valuePropertiesOf(ActorState $state): array
     {
-        return array_values(array_filter($this->reflectors->make($state)->properties(), self::holdsOwnValue(...)));
+        return array_values(array_filter($this->reflectors->make($state)->properties(), self::holdsStateValue(...)));
     }
 
     /**
      * Whether the property is one of the state's own values: public, of the object, and not the actor it belongs to.
      */
-    private static function holdsOwnValue(ReflectedProperty $property): bool
+    private static function holdsStateValue(ReflectedProperty $property): bool
     {
         return $property->isPublic() && ! $property->isStatic() && $property->name() !== self::ACTOR_ID;
     }

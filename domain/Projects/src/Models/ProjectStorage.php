@@ -35,9 +35,9 @@ use Domain\Projects\Events\ProjectStorageRemoved;
 use Domain\Projects\Events\ProjectStorageSwitched;
 use Domain\Projects\Events\ProjectStorageUnlinked;
 use Domain\Projects\Events\ProjectStorageUpdated;
+use Domain\Projects\Events\ProjectStorageVolumeFillAwaited;
 use Domain\Projects\Events\ProjectStorageVolumeNamed;
 use Domain\Projects\Events\ProjectStorageVolumeRecorded;
-use Domain\Projects\Events\ProjectStorageVolumeWaitingForFiles;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectStorageRelationApi;
 use Domain\Projects\Resources\ProjectStorageResource;
@@ -362,7 +362,7 @@ final class ProjectStorage extends ChildModel
 
         $this->save();
 
-        $this->raise(new ProjectStorageVolumeWaitingForFiles($project->id, $project->number));
+        $this->raise(new ProjectStorageVolumeFillAwaited($project->id, $project->number));
     }
 
     /**

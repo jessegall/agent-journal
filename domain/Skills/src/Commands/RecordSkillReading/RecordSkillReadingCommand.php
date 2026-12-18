@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Skills\Commands\SkillCommand;
-use Domain\Skills\Data\SkillReading;
+use Domain\Skills\Data\SkillReadingData;
 
 /**
  * Records one delivered read of a skill for the chat of the run that read it.
@@ -20,7 +20,7 @@ final readonly class RecordSkillReadingCommand extends SkillCommand implements D
     /**
      * @param  RunOrigin  $origin
      * @param  string  $id  a fresh id of this one read
-     * @param  SkillReading  $reading
+     * @param  SkillReadingData  $reading
      */
-    public function __construct(public RunOrigin $origin, public string $id, public SkillReading $reading) {}
+    public function __construct(public RunOrigin $origin, public string $id, public SkillReadingData $reading) {}
 }

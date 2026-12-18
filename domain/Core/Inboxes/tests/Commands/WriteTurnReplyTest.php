@@ -49,7 +49,7 @@ final class WriteTurnReplyTest extends EngineTestCase
     /**
      * An answer given with the reply command.
      */
-    private const string ANSWER = "Yes.\n\n  Kept as written. ";
+    private const string REPLY = "Yes.\n\n  Kept as written. ";
 
     public function test_a_turn_s_reply_answers_the_questions_it_was_shown_and_replies_to_the_newest(): void
     {
@@ -57,10 +57,10 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $reply = $this->finish($inbox, $agent, answersOnly: false);
+        $reply = $this->finish($inbox, $agent, requiresQuestion: false);
 
         $this->assertSame($questionIds[1], $reply->get()->repliesToMessageId->get());
-        $this->assertDatabaseMissing('message_receipts', ['actor_id' => $agent->getKey(), 'answer_id' => null]);
+        $this->assertDatabaseMissing('message_receipts', ['actor_id' => $agent->getKey(), 'reply_id' => null]);
         $this->assertDatabaseCount('message_receipts', 2);
         $this->assertRaised(TurnReplyWritten::class, fn (TurnReplyWritten $event) => $event->coveredIds === $questionIds);
     }
@@ -69,44 +69,44 @@ final class WriteTurnReplyTest extends EngineTestCase
     {
         [$inbox, $agent] = $this->agentShownQuestions(1);
 
-        $first = $this->finish($inbox, $agent, answersOnly: false);
-        $again = $this->finish($inbox, $agent, answersOnly: false);
+        $first = $this->finish($inbox, $agent, requiresQuestion: false);
+        $again = $this->finish($inbox, $agent, requiresQuestion: false);
 
         $this->assertSame($first->get()->id, $again->get()->id);
         $this->assertDatabaseCount('messages', 2);
     }
 
-    public function test_a_reply_that_must_answer_writes_nothing_when_the_turn_was_shown_no_question(): void
+    public function test_a_reply_that_needs_a_question_writes_nothing_when_the_turn_was_shown_no_question(): void
     {
         $agent = $this->actor();
         $inbox = $this->inboxWith($agent);
 
-        $reply = $this->finish($inbox, $agent, answersOnly: true);
+        $reply = $this->finish($inbox, $agent, requiresQuestion: true);
 
         $this->assertTrue($reply->isEmpty());
         $this->assertDatabaseCount('messages', 0);
     }
 
-    public function test_final_words_with_the_reply_command_answer_the_message_they_name(): void
+    public function test_final_words_with_the_reply_command_reply_to_the_message_they_name(): void
     {
         [$inbox, $agent, $questionIds] = $this->agentShownQuestions(2);
 
         $first = $this->messageOf($inbox->id, $questionIds[0]);
-        $words = $this->commandFor($inbox->id, $first->number).self::ANSWER;
+        $words = $this->commandFor($inbox->id, $first->number).self::REPLY;
 
         $reply = $this->finishWith($inbox, $agent, $words)->get();
 
         $this->assertSame($questionIds[0], $reply->repliesToMessageId->get());
-        $this->assertSame(self::ANSWER, $reply->body);
+        $this->assertSame(self::REPLY, $reply->body);
     }
 
     public function test_the_reply_command_answers_a_message_of_another_chat_and_the_turn_s_chat_gets_no_copy(): void
     {
         [$inbox, $agent] = $this->agentShownQuestions(1);
-        [$other, , $otherIds] = $this->agentShownQuestions(1, $agent);
+        [$other, , $secondIds] = $this->agentShownQuestions(1, $agent);
 
-        $target = $this->messageOf($other->id, $otherIds[0]);
-        $words = $this->commandFor($other->id, $target->number).self::ANSWER;
+        $target = $this->messageOf($other->id, $secondIds[0]);
+        $words = $this->commandFor($other->id, $target->number).self::REPLY;
 
         $reply = $this->finishWith($inbox, $agent, $words)->get();
 
@@ -121,14 +121,14 @@ final class WriteTurnReplyTest extends EngineTestCase
         $target = $this->messageOf($inbox->id, $questionIds[0]);
         $data = CreateMessageData::from(['body' => 'Done']);
 
-        $earlier = $this->asActor($agent, fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $data, new Some($target->id))));
+        $firstReply = $this->asActor($agent, fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $data, new Some($target->id))));
 
         $this->recordEvents();
 
-        $words = $this->commandFor($inbox->id, $target->number).self::ANSWER;
+        $words = $this->commandFor($inbox->id, $target->number).self::REPLY;
         $reply = $this->finishWith($inbox, $agent, $words)->get();
 
-        $this->assertSame($earlier->id, $reply->id);
+        $this->assertSame($firstReply->id, $reply->id);
         $this->assertDatabaseCount('messages', 2);
         $this->assertRaised(TaggedReplyDropped::class, fn (TaggedReplyDropped $event) => $event->writerId === $agent->getKey());
     }
@@ -139,7 +139,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $first = $this->messageOf($inbox->id, $questionIds[0]);
         $lead = "Your second message came through.\n\n";
-        $words = $lead.$this->commandFor($inbox->id, $first->number).self::ANSWER;
+        $words = $lead.$this->commandFor($inbox->id, $first->number).self::REPLY;
 
         $reply = $this->finishWith($inbox, $agent, $words)->get();
 
@@ -147,7 +147,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inbox->id,
-            'body' => self::ANSWER,
+            'body' => self::REPLY,
             'replies_to_message_id' => $questionIds[0],
         ]);
     }
@@ -157,7 +157,7 @@ final class WriteTurnReplyTest extends EngineTestCase
         [$inbox, $agent, $questionIds] = $this->agentShownQuestions(2);
 
         $first = $this->messageOf($inbox->id, $questionIds[0]);
-        $words = substr($this->commandFor($inbox->id, $first->number), 1).self::ANSWER;
+        $words = substr($this->commandFor($inbox->id, $first->number), 1).self::REPLY;
 
         $reply = $this->finishWith($inbox, $agent, $words)->get();
 
@@ -170,11 +170,11 @@ final class WriteTurnReplyTest extends EngineTestCase
         [$inbox, $agent] = $this->agentShownQuestions(1);
 
         $run = $this->runOf($inbox, $agent);
-        $otherRun = $this->workInRun($agent, $inbox->id);
+        $secondRun = $this->workInRun($agent, $inbox->id);
         $stop = $this->recordedStop($run);
-        $otherStop = $this->recordedStop($otherRun);
+        $secondStop = $this->recordedStop($secondRun);
 
-        $this->assertThrows(fn () => $this->closeWith($inbox, $agent, $run, $otherStop), ModelNotFoundException::class);
+        $this->assertThrows(fn () => $this->closeWith($inbox, $agent, $run, $secondStop), ModelNotFoundException::class);
 
         $reply = $this->closeWith($inbox, $agent, $run, $stop)->get();
 
@@ -213,16 +213,16 @@ final class WriteTurnReplyTest extends EngineTestCase
      *
      * @param  InboxResource  $inbox
      * @param  Actor  $agent
-     * @param  bool  $answersOnly
+     * @param  bool  $requiresQuestion
      * @return Option<MessageResource>
      */
-    private function finish(InboxResource $inbox, Actor $agent, bool $answersOnly): Option
+    private function finish(InboxResource $inbox, Actor $agent, bool $requiresQuestion): Option
     {
         $command = new WriteTurnReplyCommand(
             $inbox->id,
             $this->runOf($inbox, $agent)->id,
             CreateMessageData::from(['body' => 'Done']),
-            $answersOnly,
+            $requiresQuestion,
             None::create(),
             new Some(self::TURN),
         );

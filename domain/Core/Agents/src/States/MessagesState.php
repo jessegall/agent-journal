@@ -60,7 +60,7 @@ final class MessagesState extends ActorState
             yield $this->turnMessageOf($event);
         }
 
-        foreach ($this->assignmentAnsweredBy($event) as $assignment) {
+        foreach ($this->assignmentReportedBy($event) as $assignment) {
             yield $this->subagentResultOf($event, $assignment);
         }
 
@@ -68,7 +68,7 @@ final class MessagesState extends ActorState
             yield $this->assignmentWith($event, $assignment);
         }
 
-        if ($this->isAskedToReply($event)) {
+        if ($this->owesReplyTo($event)) {
             yield $this->replyOwedFor($event);
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
         }
@@ -138,7 +138,7 @@ final class MessagesState extends ActorState
     {
         return $this->states->build(SubagentResultState::class, [
             'subject' => $assignment->subject,
-            'answers' => [
+            'replies' => [
                 $event->messageId => $event->inboxId,
             ],
         ], $this->actorId);
@@ -180,7 +180,7 @@ final class MessagesState extends ActorState
     private function reactedMessageOf(MessageReactionAdded $event): Option
     {
         $isWaking = $this->triggers->isTriggeredBy($event->actorId, $event->inboxId, $this->actorId);
-        $message = $this->inboxes->findMessage($event->messageId)->filter($this->wrote(...));
+        $message = $this->inboxes->findMessage($event->messageId)->filter($this->isWrittenByAgent(...));
 
         return $message->filter(static fn (): bool => $isWaking);
     }
@@ -188,7 +188,7 @@ final class MessagesState extends ActorState
     /**
      * Whether the agent wrote the message.
      */
-    private function wrote(MessageResource $message): bool
+    private function isWrittenByAgent(MessageResource $message): bool
     {
         return $message->actorId === $this->actorId;
     }
@@ -197,7 +197,7 @@ final class MessagesState extends ActorState
      * Whether the agent answers the message: a user wrote it in an inbox the agent is a member of, or the agent's parent
      * wrote it in the inbox of the agent's assignment.
      */
-    private function isAskedToReply(MessageCreated $event): bool
+    private function owesReplyTo(MessageCreated $event): bool
     {
         $memberIds = $this->inboxes->memberIdsOf($event->inboxId);
 
@@ -212,7 +212,7 @@ final class MessagesState extends ActorState
      * @param  MessageCreated  $event
      * @return Option<AgentAssignment>
      */
-    private function assignmentAnsweredBy(MessageCreated $event): Option
+    private function assignmentReportedBy(MessageCreated $event): Option
     {
         return $this->assignments->activeBetween($event->inboxId, $this->actorId, $event->writerId);
     }

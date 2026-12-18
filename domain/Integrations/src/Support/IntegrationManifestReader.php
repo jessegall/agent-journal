@@ -112,7 +112,7 @@ final readonly class IntegrationManifestReader
 
         $text = $this->files->get($entry->getPathname());
 
-        $this->shape->check($text);
+        $this->shape->validate($text);
 
         $service = IntegrationManifestData::validateAndCreate(
             json_decode($text, true, IntegrationManifestShape::DEPTH_LIMIT, JSON_THROW_ON_ERROR),
@@ -150,7 +150,7 @@ final readonly class IntegrationManifestReader
      */
     private static function assertTokenService(IntegrationManifestData $service): void
     {
-        if ($service->signIn->cli) {
+        if ($service->signIn->supportsCli) {
             throw ManifestRefused::at('signIn.cli', ManifestProblem::InvalidValue);
         }
 
@@ -177,7 +177,7 @@ final readonly class IntegrationManifestReader
             'identity' => $service->signIn->identity,
             'subject' => $service->signIn->subject,
             'login' => $service->signIn->login,
-            'cli' => $service->signIn->cli,
+            'cli' => $service->signIn->supportsCli,
             'connect' => $service->pages->connect->value,
         ];
     }

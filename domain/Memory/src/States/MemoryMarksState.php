@@ -20,7 +20,7 @@ use Generator;
 /**
  * Has an agent weigh its memories when its context passes a mark, once per mark until the next compaction.
  */
-#[State(AgentRecipient::class, 'memory.marks', besideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'memory.marks', isBesideParent: true, uniqueBy: [])]
 final class MemoryMarksState extends ActorState
 {
     /**

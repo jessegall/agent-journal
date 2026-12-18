@@ -122,7 +122,7 @@ final readonly class OptionImportValidator extends CodeValidator
     /**
      * The doc comment with each library class written in full replaced by the engine's.
      */
-    public static function switchedDocOf(string $text): string
+    public static function switchedDocumentOf(string $text): string
     {
         $replacements = [];
 

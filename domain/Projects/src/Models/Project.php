@@ -99,7 +99,7 @@ use Override;
  * @property string $name
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property bool $docker_allowed
+ * @property bool $is_docker_allowed
  * @property string|null $joined_project_id
  * @property-read ClearableOption<string> $remote
  * @property-write string|Option<string> $remote
@@ -188,7 +188,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'docker_allowed' => true,
+        'is_docker_allowed' => true,
     ];
 
     /**
@@ -198,7 +198,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     protected function casts(): array
     {
         return [
-            'docker_allowed' => 'boolean',
+            'is_docker_allowed' => 'boolean',
             'remote' => ClearableOption::class,
         ];
     }
@@ -240,7 +240,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function changeDocker(ChangeProjectDockerData $data): void
     {
-        $this->docker_allowed = $data->action->is(DockerAction::Enable);
+        $this->is_docker_allowed = $data->action->is(DockerAction::Enable);
 
         $this->save();
 

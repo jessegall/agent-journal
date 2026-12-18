@@ -18,7 +18,7 @@ interface PrivateHttpClient
     public function request(): PendingRequest;
 
     /**
-     * A new request to the link's host, tied to the public address it was checked at, with no proxy and a connection
+     * A new request from the link's address, tied to the public address it was checked at, with no proxy and a connection
      * of its own.
      */
     public function toPublicLink(PublicLink $link): PendingRequest;

@@ -30,7 +30,7 @@ final class RepositoryPublicationRefused extends DomainRefusal
     /**
      * The refusal of a project that is being published now.
      */
-    public static function goingOn(): self
+    public static function running(): self
     {
         return new self('publication.going_on', __('integrations.repository_publication_refused.going_on'), 'project');
     }

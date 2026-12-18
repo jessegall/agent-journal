@@ -34,11 +34,11 @@ final class RecloneMenuExtensionTest extends EngineTestCase
         $this->assertContains(self::GROUP, $this->groupKeysOf($failed));
     }
 
-    public function test_a_withdrawn_service_offers_no_clone_again_and_refuses_one(): void
+    public function test_a_removed_service_offers_no_clone_again_and_refuses_one(): void
     {
         $failed = $this->failedImport();
 
-        $this->withdrawServices();
+        $this->removeServices();
 
         $this->assertNotContains(self::GROUP, $this->groupKeysOf($failed));
         $this->assertThrows(fn () => $this->dispatch(new StartRepositoryReimportCommand($failed->id)), IntegrationAccountRefused::class);

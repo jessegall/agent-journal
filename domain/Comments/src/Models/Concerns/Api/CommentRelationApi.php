@@ -12,6 +12,6 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait CommentRelationApi
 {
-    use CommentRepliesToCommentApi;
+    use CommentParentCommentApi;
     use CommentRepliesApi;
 }

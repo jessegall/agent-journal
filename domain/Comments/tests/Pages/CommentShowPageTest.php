@@ -42,7 +42,7 @@ final class CommentShowPageTest extends EngineTestCase
             ->post($reply['url'], ['text' => self::REPLY])
             ->assertRedirect("/comments/{$comment->id}");
 
-        $this->assertDatabaseHas('comments', ['text' => self::REPLY, 'replies_to_comment_id' => $comment->id]);
+        $this->assertDatabaseHas('comments', ['text' => self::REPLY, 'parent_comment_id' => $comment->id]);
     }
 
     public function test_the_comment_opens_the_task_it_is_on(): void

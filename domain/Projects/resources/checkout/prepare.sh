@@ -94,7 +94,7 @@ verify_worktree() {
     [ -z "${BASE:-}" ] || git -C "$SOURCE" merge-base --is-ancestor "$BASE" HEAD || exit 5
 }
 
-# Takes the worktree's own entry out of the repository once it is proved to be this worktree; its branch stays. An entry
+# Takes the worktree's folder entry out of the repository once it is proved to be this worktree; its branch stays. An entry
 # already gone, after an earlier try, is done.
 unregister_worktree() {
     local entry
@@ -108,13 +108,13 @@ unregister_worktree() {
 
 # Whether the folder is a worktree that shares another folder's repository, whose branches, stash and reflog stay there.
 is_linked_worktree() {
-    local own common
-    own=$(git -C "$1" rev-parse --absolute-git-dir 2>/dev/null) || return 1
+    local folder common
+    folder=$(git -C "$1" rev-parse --absolute-git-dir 2>/dev/null) || return 1
     common=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir) || return 1
-    [ "$own" != "$common" ]
+    [ "$folder" != "$common" ]
 }
 
-# Runs the command as the agents' own user, so that user owns what Git writes.
+# Runs the command as the agents' folder user, so that user owns what Git writes.
 as_agent() {
     HOME=/tmp setpriv --reuid="${AGENT_OWNER%:*}" --regid="${AGENT_OWNER#*:}" --clear-groups "$@"
 }
@@ -236,7 +236,7 @@ print_identity() {
 }
 
 # The mode, the content and for a link the target of each file whose path is given, ended by a zero byte; a path that
-# ends in a slash is a repository of its own, whose files are read too.
+# ends in a slash is a repository of its folder, whose files are read too.
 print_file_identities() {
     local path list
     list=$(mktemp)

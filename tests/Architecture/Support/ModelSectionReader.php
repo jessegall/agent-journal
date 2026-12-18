@@ -49,7 +49,7 @@ final class ModelSectionReader
     /**
      * The sections a method's kind decides wherever it stands: a method whose kind names one of them goes there.
      */
-    private const array KIND_SECTIONS = [
+    private const array TYPE_SECTIONS = [
         'Mutations',
         'Predicates',
         'Getters',
@@ -593,12 +593,12 @@ final class ModelSectionReader
      */
     private static function reachedCallsOf(string $source, Class_ $class, string $name): array
     {
-        $own = [];
+        $unmarked = [];
 
         foreach ($class->getMethods() as $method) {
             $start = self::startOf($method);
 
-            $own[$method->name->toString()] = substr($source, $start, $method->getEndFilePos() + 1 - $start);
+            $unmarked[$method->name->toString()] = substr($source, $start, $method->getEndFilePos() + 1 - $start);
         }
 
         $calls = [];
@@ -607,10 +607,10 @@ final class ModelSectionReader
         while ($pending !== []) {
             $next = array_pop($pending);
 
-            preg_match_all('/(?:->|::)(\w+)\(/', $own[$next] ?? '', $found);
+            preg_match_all('/(?:->|::)(\w+)\(/', $unmarked[$next] ?? '', $found);
 
             foreach ($found[1] as $call) {
-                if (! isset($calls[$call]) && isset($own[$call])) {
+                if (! isset($calls[$call]) && isset($unmarked[$call])) {
                     $pending[] = $call;
                 }
 
@@ -630,15 +630,15 @@ final class ModelSectionReader
      * @param  string  $section
      * @return string|null
      */
-    private static function kindFaultOf(string $source, array $marked, ClassMethod $method, string $section): string|null
+    private static function typeFaultOf(string $source, array $marked, ClassMethod $method, string $section): string|null
     {
         $start = self::startOf($method);
         $body = substr($source, $start, $method->getEndFilePos() + 1 - $start);
         $placed = self::placedSection($marked, $method, $body);
 
-        $isKindPlace = in_array($placed, self::KIND_SECTIONS, true);
+        $isTypeSection = in_array($placed, self::TYPE_SECTIONS, true);
 
-        if ($placed === $section || ! $isKindPlace) {
+        if ($placed === $section || ! $isTypeSection) {
             return null;
         }
 
@@ -694,7 +694,7 @@ final class ModelSectionReader
             }
 
             if (self::isAccessor($method) === ($section === 'Accessors')) {
-                return self::kindFaultOf($source, $marked, $method, $section);
+                return self::typeFaultOf($source, $marked, $method, $section);
             }
 
             if (self::isAccessor($method)) {
@@ -802,10 +802,10 @@ final class ModelSectionReader
             return self::sectionOf($method, $body);
         }
 
-        $looks = self::sectionOf($method, $body);
+        $expected = self::sectionOf($method, $body);
 
-        if ($current === null || in_array($looks, self::KIND_SECTIONS, true)) {
-            return $looks;
+        if ($current === null || in_array($expected, self::TYPE_SECTIONS, true)) {
+            return $expected;
         }
 
         return $current;

@@ -7,7 +7,7 @@ import FieldLabel from "@components/form/FieldLabel.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Icon from "@components/icon/Icon.vue";
 import Select from "@components/form/Select.vue";
-import ToolCommandRow from "./ToolCommandRow.vue";
+import ToolCommandRow from "./ToolCommandItem.vue";
 import { reviewOf, unusedPrograms, withStep, type ToolDraft } from "../../composables/toolDraft";
 import { translate } from "@shared/translate";
 import type { ToolEditorData } from "@generated/types/toolkits";
@@ -39,9 +39,9 @@ const name = computed({
     set: (value: string) => (draft.value = { ...draft.value, name: value }),
 });
 
-const check = computed({
-    get: () => draft.value.check,
-    set: (value: string) => (draft.value = { ...draft.value, check: value }),
+const probe = computed({
+    get: () => draft.value.probe,
+    set: (value: string) => (draft.value = { ...draft.value, probe: value }),
 });
 
 const step = computed({
@@ -62,7 +62,9 @@ function chooseStep(key: string | null): void {
 }
 
 function renameCommand(position: number, value: string): void {
-    const commands = draft.value.commands.map((command, at) => (at === position ? { ...command, name: value } : command));
+    const commands = draft.value.commands.map((command, at) =>
+        at === position ? { ...command, name: value } : command,
+    );
 
     draft.value = { ...draft.value, commands };
 }
@@ -88,10 +90,7 @@ function addCommand(): void {
             :maxlength="120"
             data-tool-name
         />
-        <Field
-            :label="translate('toolkits.frontend.tool.step')"
-            :hint="translate('toolkits.frontend.tool.step_hint')"
-        >
+        <Field :label="translate('toolkits.frontend.tool.step')" :hint="translate('toolkits.frontend.tool.step_hint')">
             <template #default="{ id, describedBy }">
                 <Select
                     :id="id"
@@ -127,11 +126,11 @@ function addCommand(): void {
             </template>
         </div>
         <Field
-            v-model="check"
+            v-model="probe"
             code
-            :label="translate('toolkits.frontend.tool.check')"
-            :hint="translate('toolkits.frontend.tool.check_hint')"
-            data-tool-check
+            :label="translate('toolkits.frontend.tool.probe')"
+            :hint="translate('toolkits.frontend.tool.probe_hint')"
+            data-tool-probe
         />
     </div>
 </template>

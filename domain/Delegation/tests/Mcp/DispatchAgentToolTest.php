@@ -196,9 +196,9 @@ final class DispatchAgentToolTest extends EngineTestCase
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
-        $own = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low']);
+        $codexProfile = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low']);
 
-        $this->dispatch(new AddProfileAgentCommand($own->id, $host->actorId));
+        $this->dispatch(new AddProfileAgentCommand($codexProfile->id, $host->actorId));
 
         $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK])
             ->assertHasErrors([__('profiles.access.dispatch_off')]);

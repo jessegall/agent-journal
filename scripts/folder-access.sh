@@ -7,7 +7,7 @@ set -eu
 main() {
     local folder requests bound wanted
     umask 077
-    folder=$(installation_folder "$0")
+    folder=$(find_installation_folder "$0")
     cd "$folder"
     load_libraries
     requests=project-exports/asked.list
@@ -23,7 +23,7 @@ main() {
     text_of access.given
 }
 
-installation_folder() {
+find_installation_folder() {
     (cd "$(dirname "$1")/.." && pwd)
 }
 

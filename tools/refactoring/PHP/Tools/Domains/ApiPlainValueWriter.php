@@ -28,7 +28,7 @@ use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DomainDependencyReader;
-use Tests\Architecture\Validators\Domains\ForeignMakerValidator;
+use Tests\Architecture\Validators\Domains\ForeignCreationValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -42,7 +42,7 @@ use Tools\Refactoring\PHP\Support\TreeMethod;
 use Tools\Refactoring\PHP\Support\TreeNodeIndex;
 
 /**
- * Fixes the API findings of ForeignMakerValidator: a domain API method that takes a Data of its own domain takes one
+ * Fixes the API findings of ForeignCreationValidator: a domain API method that takes a Data of its own domain takes one
  * plain parameter per property of the Data in its place, those with a default last, and builds the Data itself as its
  * first statement. Every call that handed it `XData::from([...])` hands the values as named arguments. A call that
  * hands anything else, or names a key the Data does not have, is listed on the error output. Takes no arguments.
@@ -147,7 +147,7 @@ final class ApiPlainValueWriter extends RefactorTool
     private static function dataMethodsOf(CodebaseTree $tree, TreeFile $file, ClassLike $class): array
     {
         $className = (string) $class->namespacedName;
-        $domain = ForeignMakerValidator::domainOf($className);
+        $domain = ForeignCreationValidator::domainOf($className);
 
         if (Option::fromText($domain)->isEmpty() || ! str_ends_with($className, 'Api')) {
             return [];
@@ -156,7 +156,7 @@ final class ApiPlainValueWriter extends RefactorTool
         $found = [];
 
         foreach ($class->getMethods() as $method) {
-            foreach (ForeignMakerValidator::ownDataParametersOf($method, $domain) as $type) {
+            foreach (ForeignCreationValidator::domainDataParametersOf($method, $domain) as $type) {
                 $position = self::positionOf($method, $type);
                 $data = $tree->classDeclaration($type);
 
@@ -297,10 +297,10 @@ final class ApiPlainValueWriter extends RefactorTool
      */
     private static function writeParameterTags(ClassMethod $method, array $documented): void
     {
-        $doc = $method->getDocComment();
+        $document = $method->getDocComment();
         $types = [];
 
-        if ($doc === null) {
+        if ($document === null) {
             return;
         }
 
@@ -314,7 +314,7 @@ final class ApiPlainValueWriter extends RefactorTool
             $saysMore = $saysMore || $types[$name] !== self::typeTextOf($parameter->type);
         }
 
-        $comment = $doc->getText();
+        $comment = $document->getText();
 
         if (DocumentationComment::hasTag($comment, '@param') || $saysMore) {
             $method->setDocComment(new Doc(DocumentationComment::withParameters($comment, $types)));
@@ -327,18 +327,18 @@ final class ApiPlainValueWriter extends RefactorTool
      */
     private function importDocumentedNames(TreeMethod $method, ClassLike $data): void
     {
-        $doc = $method->method->getDocComment();
+        $document = $method->method->getDocComment();
         $dataName = $data->namespacedName?->toString() ?? self::UNNAMED;
         $dataFile = $this->tree->declaringFileOf($dataName);
 
-        if ($doc === null || $dataFile === null) {
+        if ($document === null || $dataFile === null) {
             return;
         }
 
         $this->apiFile = $method->file;
         $this->dataFile = $dataFile;
 
-        $comment = DocumentationComment::withTypeNames($doc->getText(), $this->importedNameOf(...));
+        $comment = DocumentationComment::withTypeNames($document->getText(), $this->importedNameOf(...));
 
         $method->method->setDocComment(new Doc($comment));
     }

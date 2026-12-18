@@ -69,7 +69,7 @@ final class AgentActionsData extends RecordActionsData
     {
         $address = ReaderActionAddress::of(DeleteAgentCommand::class, $agent->id, [
             'notice' => __('agents.actions.deleted'),
-            'force' => 1,
+            'isForced' => 1,
         ]);
 
         return static fn (string $reason): PageActionData => PageActionData::post(

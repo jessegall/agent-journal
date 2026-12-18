@@ -174,7 +174,7 @@ final readonly class KnownFrameReader
     {
         $class = $this->types->classOf($frame->type);
 
-        return $frame->parent_id->isDefined() && $this->types->declarationOf($class)->besideParent;
+        return $frame->parent_id->isDefined() && $this->types->declarationOf($class)->isBesideParent;
     }
 
     /**

@@ -228,30 +228,10 @@ final readonly class ToolkitDrafter
         $references = [];
 
         foreach (array_unique($named) as $name) {
-            $references[] = self::referenceTo($name, $entries);
+            $references[] = EntryReferenceData::ofName($name, $entries);
         }
 
         return $references;
-    }
-
-    /**
-     * The entry one name stands for.
-     *
-     * @param  string  $name
-     * @param  Collection<array-key, ToolkitEntry>  $entries  by their keys
-     * @return EntryReferenceData
-     *
-     * @throws ToolkitRefused
-     */
-    private static function referenceTo(string $name, Collection $entries): EntryReferenceData
-    {
-        if (str_contains($name, '@')) {
-            return EntryReferenceData::from($name);
-        }
-
-        $entry = $entries->get($name) ?? throw ToolkitRefused::missing([], $name);
-
-        return $entry->reference();
     }
 
     /**
@@ -310,7 +290,11 @@ final readonly class ToolkitDrafter
         $slug = Str::slug(Str::substr($name, 0, self::KEY_LENGTH)) ?: self::UNNAMED_KEY;
         $startsWithLetter = preg_match('/^[a-z]/', $slug) === 1;
 
-        return $startsWithLetter ? $slug : "toolkit-{$slug}";
+        if ($startsWithLetter) {
+            return $slug;
+        }
+
+        return "toolkit-{$slug}";
     }
 
     /**

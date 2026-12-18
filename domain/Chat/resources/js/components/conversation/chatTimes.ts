@@ -9,12 +9,12 @@ const HOUR = 3_600_000;
 export function timeLineOf(at: string, previousAt: string | undefined, now: Date): string | null {
     if (previousAt === undefined) return dayTime(at, now);
 
-    const moment = new Date(at);
+    const date = new Date(at);
     const previous = new Date(previousAt);
 
-    if (calendarDaysBetween(previous, moment) > 0) return dayTime(at, now);
+    if (calendarDaysBetween(previous, date) > 0) return dayTime(at, now);
 
-    const pause = moment.getTime() - previous.getTime();
+    const pause = date.getTime() - previous.getTime();
 
     return pause >= HOUR ? clockTime(at) : null;
 }

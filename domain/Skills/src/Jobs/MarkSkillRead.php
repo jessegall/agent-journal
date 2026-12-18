@@ -10,7 +10,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
-use Domain\Skills\Data\SkillReading;
+use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 
 /**
@@ -25,7 +25,7 @@ final readonly class MarkSkillRead implements DisplayOnly, Job
      */
     public const string KEY = 'skills.read';
 
-    public function __construct(public RunOrigin $origin, public string $id, public SkillReading $reading) {}
+    public function __construct(public RunOrigin $origin, public string $id, public SkillReadingData $reading) {}
 
     /**
      * Writes the mark in the chat of the run.

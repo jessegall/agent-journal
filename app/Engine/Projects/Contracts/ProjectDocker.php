@@ -19,7 +19,7 @@ interface ProjectDocker
      * @param  ProgramStartOptions  $start
      * @return Option<string>
      */
-    public function directoryFor(ProgramStartOptions $start): Option;
+    public function folderFor(ProgramStartOptions $start): Option;
 
     /**
      * Records that the start's container is the folder's live writer.

@@ -16,9 +16,9 @@ vi.mock("@inertiajs/vue3", async (original) => {
 
 const { default: BaseButton } = await import("./BaseButton.vue");
 const { default: PrimaryButton } = await import("./PrimaryButton.vue");
-const { pressedControls } = await import("@/framework/pressedControls");
+const { pressedControlRegistry } = await import("@/framework/pressedControls");
 
-pressedControls.watch();
+pressedControlRegistry.watch();
 
 function emit(name: string, id: string): void {
     listeners.get(name)?.forEach((listener) => listener({ detail: { visit: { id, method: "post" } } }));

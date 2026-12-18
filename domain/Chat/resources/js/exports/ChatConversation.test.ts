@@ -319,7 +319,7 @@ it("writes a quiet line of time before the first entry, after an hour's pause an
         new Date(2026, 11, 11, 18, 10),
         new Date(2026, 11, 11, 19, 30),
         new Date(2026, 11, 12, 9, 12),
-    ].map((moment) => moment.toISOString());
+    ].map((date) => date.toISOString());
     const entries = times.map((at, index) => entry(`m${index}`, "message", { at }));
     const page = shallowMount(ChatConversation, {
         props: { conversation, entries: list(entries) },

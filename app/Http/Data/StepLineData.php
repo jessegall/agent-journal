@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Enums\StepState;
+use App\Http\Enums\StepStatus;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,6 +16,6 @@ final class StepLineData extends JournalData
 {
     public function __construct(
         public readonly string $label,
-        public readonly StepState $state,
+        public readonly StepStatus $status,
     ) {}
 }

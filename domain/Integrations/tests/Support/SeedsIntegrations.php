@@ -271,7 +271,7 @@ trait SeedsIntegrations
     /**
      * Withdraws every service file, as an operator who removed them.
      */
-    protected function withdrawServices(): void
+    protected function removeServices(): void
     {
         $folder = storage_path('framework/testing/no-services-'.uniqid());
         $files = new Filesystem();

@@ -59,7 +59,7 @@ final readonly class GuessedStatusValidator extends CodeValidator
             foreach (GuessedStatusReader::statusesIn($class) as $status) {
                 $sources = implode(', ', $status->sources);
 
-                $faults[] = "{$status->place->getStartLine()}\t{$class->name}::{$status->name} joins {$sources}";
+                $faults[] = "{$status->node->getStartLine()}\t{$class->name}::{$status->name} joins {$sources}";
             }
         }
 

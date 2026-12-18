@@ -53,7 +53,7 @@ final class PositiveQuestionWriter extends RefactorTool
     /**
      * The receivers by which a class calls its own static method.
      */
-    private const array OWN_CLASSES = [
+    private const array PROJECT_CLASSES = [
         'self',
         'static',
     ];
@@ -236,7 +236,7 @@ final class PositiveQuestionWriter extends RefactorTool
     private static function isCallOnItself(MethodCall|NullsafeMethodCall|StaticCall $call): bool
     {
         if ($call instanceof StaticCall) {
-            return $call->class instanceof Name && in_array($call->class->toLowerString(), self::OWN_CLASSES, true);
+            return $call->class instanceof Name && in_array($call->class->toLowerString(), self::PROJECT_CLASSES, true);
         }
 
         return $call->var instanceof Variable && $call->var->name === 'this';

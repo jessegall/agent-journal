@@ -20,7 +20,7 @@ final class SubagentResultStateTest extends EngineTestCase
 
     private const string INBOX_ID = '7';
 
-    private const string ANSWER = 'The routes are fine.';
+    private const string REPLY = 'The routes are fine.';
 
     #[Override]
     protected function setUp(): void
@@ -30,39 +30,39 @@ final class SubagentResultStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
     }
 
-    public function test_the_answer_is_quoted_once_in_a_turn_about_the_subject_and_marked_read(): void
+    public function test_the_reply_is_quoted_once_in_a_turn_about_the_subject_and_marked_read(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
 
-        $answerId = $this->asActor($child, fn (): string => $this->write($inboxId, self::ANSWER));
+        $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
 
         $this->openRun($parent, self::INBOX_ID);
 
-        $this->assertStringContainsString(self::ANSWER, $this->toolRequestOf($parent)->context->getOrElse(''));
-        $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context->getOrElse(''));
-        $this->assertDatabaseHas('message_readers', ['message_id' => $answerId, 'actor_id' => $parent->getKey()]);
+        $this->assertStringContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertDatabaseHas('message_readers', ['message_id' => $replyId, 'actor_id' => $parent->getKey()]);
     }
 
-    public function test_a_turn_about_another_subject_quotes_nothing_and_the_answer_waits(): void
+    public function test_a_turn_about_another_subject_quotes_nothing_and_the_reply_waits(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
 
-        $this->asActor($child, fn (): string => $this->write($inboxId, self::ANSWER));
+        $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
         $this->openRun($parent, '8');
 
-        $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
-    public function test_an_answer_the_parent_read_itself_is_not_quoted(): void
+    public function test_a_reply_the_parent_read_itself_is_not_quoted(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
 
-        $answerId = $this->asActor($child, fn (): string => $this->write($inboxId, self::ANSWER));
+        $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
 
-        $this->asActor($parent, fn () => $this->domain(InboxesApi::class)->read($inboxId, [$answerId]));
+        $this->asActor($parent, fn () => $this->domain(InboxesApi::class)->read($inboxId, [$replyId]));
         $this->openRun($parent, self::INBOX_ID);
 
-        $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
     public function test_26_answers_come_as_the_oldest_25_in_order_and_then_the_last(): void

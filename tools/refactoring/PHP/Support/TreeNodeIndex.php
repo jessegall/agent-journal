@@ -23,17 +23,17 @@ final readonly class TreeNodeIndex
      * The nodes of the kinds in every file of the tree, from one walk of each file.
      *
      * @param  CodebaseTree  $tree
-     * @param  list<class-string<Node>>  $kinds
+     * @param  list<class-string<Node>>  $types
      * @return self
      */
-    #[ReadsEveryFile('the index holds every node of its kinds')]
-    public static function of(CodebaseTree $tree, array $kinds): self
+    #[AllowsEveryFile('the index holds every node of its kinds')]
+    public static function of(CodebaseTree $tree, array $types): self
     {
-        $nodes = array_fill_keys($kinds, []);
-        $kindsByClass = [];
+        $nodes = array_fill_keys($types, []);
+        $typesByClass = [];
 
         foreach ($tree->files() as $file) {
-            self::collect($file, $file->statements, $kinds, $kindsByClass, $nodes);
+            self::collect($file, $file->statements, $types, $typesByClass, $nodes);
         }
 
         return new self($nodes);
@@ -45,15 +45,15 @@ final readonly class TreeNodeIndex
      *
      * @param  TreeFile  $file
      * @param  array<mixed>  $list
-     * @param  list<class-string<Node>>  $kinds
-     * @param  array<class-string<Node>, list<class-string<Node>>>  $kindsByClass
+     * @param  list<class-string<Node>>  $types
+     * @param  array<class-string<Node>, list<class-string<Node>>>  $typesByClass
      * @param  array<class-string<Node>, list<array{TreeFile, Node}>>  $nodes
      */
-    private static function collect(TreeFile $file, array $list, array $kinds, array &$kindsByClass, array &$nodes): void
+    private static function collect(TreeFile $file, array $list, array $types, array &$typesByClass, array &$nodes): void
     {
         foreach ($list as $node) {
             if (is_array($node)) {
-                self::collect($file, $node, $kinds, $kindsByClass, $nodes);
+                self::collect($file, $node, $types, $typesByClass, $nodes);
 
                 continue;
             }
@@ -62,10 +62,10 @@ final readonly class TreeNodeIndex
                 continue;
             }
 
-            $kindsByClass[$node::class] ??= array_values(array_filter($kinds, self::isOfKind($node, ?)));
+            $typesByClass[$node::class] ??= array_values(array_filter($types, self::isOfType($node, ?)));
 
-            foreach ($kindsByClass[$node::class] as $kind) {
-                $nodes[$kind][] = [
+            foreach ($typesByClass[$node::class] as $type) {
+                $nodes[$type][] = [
                     $file,
                     $node,
                 ];
@@ -75,7 +75,7 @@ final readonly class TreeNodeIndex
                 $below = $node->$name;
 
                 if ($below instanceof Node || is_array($below)) {
-                    self::collect($file, is_array($below) ? $below : [$below], $kinds, $kindsByClass, $nodes);
+                    self::collect($file, is_array($below) ? $below : [$below], $types, $typesByClass, $nodes);
                 }
             }
         }
@@ -86,13 +86,13 @@ final readonly class TreeNodeIndex
      *
      * @template T of Node
      *
-     * @param  class-string<T>  $kind
+     * @param  class-string<T>  $type
      * @return list<array{TreeFile, T}>
      */
-    public function nodesOf(string $kind): array
+    public function nodesOf(string $type): array
     {
         /** @var list<array{TreeFile, T}> $found */
-        $found = $this->nodes[$kind];
+        $found = $this->nodes[$type];
 
         return $found;
     }
@@ -101,11 +101,11 @@ final readonly class TreeNodeIndex
      * Whether the node is of the kind.
      *
      * @param  Node  $node
-     * @param  class-string<Node>  $kind
+     * @param  class-string<Node>  $type
      * @return bool
      */
-    private static function isOfKind(Node $node, string $kind): bool
+    private static function isOfType(Node $node, string $type): bool
     {
-        return $node instanceof $kind;
+        return $node instanceof $type;
     }
 }

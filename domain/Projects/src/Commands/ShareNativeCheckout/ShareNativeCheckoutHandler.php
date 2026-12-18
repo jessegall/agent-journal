@@ -10,7 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Projects\Dto\CheckoutPlacement;
+use Domain\Projects\Dto\CheckoutLocation;
 use Domain\Projects\Models\ProjectCheckout;
 
 #[Handles(ShareNativeCheckoutCommand::class)]
@@ -33,9 +33,9 @@ final readonly class ShareNativeCheckoutHandler extends CommandHandler
             return None::create();
         }
 
-        $placement = CheckoutPlacement::native($command->occurrence);
+        $location = CheckoutLocation::native($command->occurrence);
         $owner = ProjectCheckout::query()->forRun($run)->lockForUpdate()->option();
 
-        return $owner->map(ProjectCheckout::createShare($childActor, ?, $placement));
+        return $owner->map(ProjectCheckout::createShare($childActor, ?, $location));
     }
 }

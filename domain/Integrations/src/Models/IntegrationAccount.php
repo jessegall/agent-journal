@@ -72,8 +72,8 @@ use Override;
  * @property-write string|Option<string> $login
  * @property-read ClearableOption<string> $remote_id
  * @property-write string|Option<string> $remote_id
- * @property-read ClearableOption<string> $secret_ref
- * @property-write string|Option<string> $secret_ref
+ * @property-read ClearableOption<string> $secret_reference
+ * @property-write string|Option<string> $secret_reference
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ClearableOption<string> $connection_hash
@@ -168,7 +168,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
             'code_digest' => ClearableOption::class,
             'login' => ClearableOption::class,
             'remote_id' => ClearableOption::class,
-            'secret_ref' => ClearableOption::class,
+            'secret_reference' => ClearableOption::class,
             'connection_hash' => ClearableOption::class,
             'reads_hash' => ClearableOption::class,
         ];
@@ -244,7 +244,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->status = IntegrationAccountStatus::Connected;
         $this->login = $sealed->identity->login;
         $this->remote_id = $sealed->identity->remoteId;
-        $this->secret_ref = $sealed->reference;
+        $this->secret_reference = $sealed->reference;
 
         $this->code_digest->clear();
 
@@ -266,12 +266,12 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     public function renew(RenewIntegrationAccountData $data, SealedIntegrationToken $sealed): string
     {
         $this->assertAwaitsApproval($data);
-        $this->assertOwnIdentity($sealed->identity);
+        $this->assertSameIdentity($sealed->identity);
 
         $previous = $this->secretReference();
 
         $this->login = $sealed->identity->login;
-        $this->secret_ref = $sealed->reference;
+        $this->secret_reference = $sealed->reference;
         $this->reads_hash = $data->approval;
 
         $this->save();
@@ -392,7 +392,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function secretOwnerFor(IntegrationIdentity $identity): string
     {
-        $this->assertOwnIdentity($identity);
+        $this->assertSameIdentity($identity);
 
         return $this->secretOwner();
     }
@@ -626,10 +626,10 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     /**
      * Refuses an identity at the service other than the one the account was connected with.
      */
-    public function assertOwnIdentity(IntegrationIdentity $identity): void
+    public function assertSameIdentity(IntegrationIdentity $identity): void
     {
         if (! $this->remote_id->isSameAs(Option::fromText($identity->remoteId))) {
-            throw IntegrationAccountRefused::otherIdentity($this->service_name, $this->connectedLogin());
+            throw IntegrationAccountRefused::wrongIdentity($this->service_name, $this->connectedLogin());
         }
     }
 
@@ -640,7 +640,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     private function isConnected(): bool
     {
-        return $this->status->is(IntegrationAccountStatus::Connected) && $this->secret_ref->isDefined();
+        return $this->status->is(IntegrationAccountStatus::Connected) && $this->secret_reference->isDefined();
     }
 
     /**
@@ -697,7 +697,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     private function secretReference(): string
     {
-        return $this->secret_ref->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
+        return $this->secret_reference->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
     }
 
     /**
@@ -713,7 +713,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     private static function hasCommandLine(IntegrationManifestData $service): bool
     {
-        return $service->signIn->cli;
+        return $service->signIn->supportsCli;
     }
 
     /**
@@ -840,7 +840,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $query->where('provider', $service->key)
             ->where('status', IntegrationAccountStatus::Connected)
             ->where('connection_hash', $service->connectionHash())
-            ->whereNotNull('secret_ref');
+            ->whereNotNull('secret_reference');
     }
 
     /**

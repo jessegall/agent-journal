@@ -15,7 +15,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
-use Domain\Projects\Dto\CheckoutPlacement;
+use Domain\Projects\Dto\CheckoutLocation;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -166,26 +166,16 @@ final class ProjectCheckout extends RootModel
      * A subagent's share of another actor's checkout: the same storage, source and commit, ready at once, as the owner
      * already prepared it.
      */
-    public static function createShare(Actor $child, ProjectCheckout $owner, CheckoutPlacement $placement): self
+    public static function createShare(Actor $child, ProjectCheckout $owner, CheckoutLocation $location): self
     {
         $project = $owner->project;
-        $checkout = new self();
+        $checkout = $owner->replicate();
 
-        $checkout->setProject($project);
         $checkout->setActor($child);
 
-        $checkout->fillFromData($placement);
+        $checkout->fillFromData($location);
 
         $checkout->shared_from_id = $owner->id;
-        $checkout->mode = $owner->mode;
-        $checkout->status = $owner->status;
-        $checkout->storage_id = $owner->storage_id;
-        $checkout->source_id = $owner->source_id;
-        $checkout->source_generation = $owner->source_generation;
-        $checkout->operation_id = $owner->operation_id;
-        $checkout->generation = $owner->generation;
-        $checkout->start_commit = $owner->start_commit;
-        $checkout->branch = $owner->branch;
 
         $checkout->save();
 

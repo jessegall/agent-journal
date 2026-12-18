@@ -358,11 +358,11 @@ final readonly class OutsideQueryValidator extends CodeValidator
             && $root->name->toString() === 'query';
 
         $writer = self::enclosingClassName($last);
-        $isOwnCall = $root instanceof Variable && $root->name === 'this';
+        $isInstanceCall = $root instanceof Variable && $root->name === 'this';
 
         $model = match (true) {
             $isQuery => ltrim($root->class->toString(), '\\'),
-            $isOwnCall => $writer,
+            $isInstanceCall => $writer,
             default => null,
         };
 

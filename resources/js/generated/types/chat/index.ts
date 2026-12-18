@@ -1,7 +1,7 @@
-import { Icon, DriverMarkData, ReaderSettingData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectPlaceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectLocationData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
 import { MessageResource, InboxResource } from '../inboxes';
 import { CreateProfileData } from '../profiles';
-export type CardedRecordTypes = {
+export type CardSupport = {
 readonly types: string[],
 };
 export type ChatActivityData = {
@@ -184,7 +184,7 @@ readonly id: string,
 readonly inboxId: string,
 readonly actorId: string,
 readonly toolCallId: string | null,
-readonly answerMessageId: string | null,
+readonly replyMessageId: string | null,
 readonly runId: string | null,
 readonly processId: string | null,
 readonly type: ChatMarkType,
@@ -198,7 +198,6 @@ readonly markKey: string | null,
 readonly version: number,
 readonly occurrence: string | null,
 readonly preview: string | null,
-readonly answerMessage: MessageResource | null,
 readonly inbox: InboxResource | null,
 readonly process: ProcessResource | null,
 readonly toolCall: DriverRunHookCallResource | null,
@@ -356,7 +355,7 @@ export type ChatTerminalPrompt = '$' | '#' | '>';
 export type ChatToolbarData = {
 readonly label: string,
 readonly panels: ChildScreenTabData[],
-readonly place: ProjectPlaceData | null,
+readonly location: ProjectLocationData | null,
 readonly contextMenu: string | null,
 readonly menuSubject: string,
 };
@@ -586,7 +585,7 @@ readonly startedChatHref: string | null,
 readonly startCommandLine: string,
 readonly url: string,
 readonly chatNames: NewChatNameData[],
-readonly otherWaysLabel: string,
+readonly moreWaysLabel: string,
 };
 export type NewChatNameData = {
 readonly name: string,

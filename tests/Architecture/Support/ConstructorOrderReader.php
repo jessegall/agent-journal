@@ -92,7 +92,7 @@ final class ConstructorOrderReader
                 $start = $index + 1;
             }
 
-            if ($record !== null && self::kindOf($statement, $record) === 'save') {
+            if ($record !== null && self::typeOf($statement, $record) === 'save') {
                 return [
                     'statements' => array_slice($statements, (int) $start, $index - (int) $start),
                     'record' => $record,
@@ -115,14 +115,14 @@ final class ConstructorOrderReader
         $ranked = [];
 
         foreach ($statements as $index => $statement) {
-            $kind = self::kindOf($statement, $record);
+            $type = self::typeOf($statement, $record);
 
-            if (! isset(self::ORDER[$kind]) || self::readsRecord($statement, $record)) {
+            if (! isset(self::ORDER[$type]) || self::readsRecord($statement, $record)) {
                 return null;
             }
 
             $ranked[] = [
-                self::ORDER[$kind],
+                self::ORDER[$type],
                 $index,
                 $statement,
             ];
@@ -142,7 +142,7 @@ final class ConstructorOrderReader
     /**
      * What the statement does to the record: link, fill, id, copy, worked or save; other for anything else.
      */
-    private static function kindOf(Stmt $statement, string $record): string
+    private static function typeOf(Stmt $statement, string $record): string
     {
         $expression = $statement instanceof Expression ? $statement->expr : null;
 

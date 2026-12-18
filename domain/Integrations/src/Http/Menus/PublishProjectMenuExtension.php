@@ -170,6 +170,6 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      */
     private static function isPublishable(ProjectResource $project): bool
     {
-        return $project->isPublishable && RepositoryPublication::query()->goingOnFor($project->id)->doesntExist();
+        return $project->isPublishable && RepositoryPublication::query()->runningFor($project->id)->doesntExist();
     }
 }

@@ -233,15 +233,15 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
      * The string arguments at the places, in that order, leaving out a place that holds none or an empty one.
      *
      * @param  array<int, string>  $arguments
-     * @param  list<int>  $places
+     * @param  list<int>  $positions
      * @return list<string>
      */
-    private static function keysAt(array $arguments, array $places): array
+    private static function keysAt(array $arguments, array $positions): array
     {
         $keys = [];
 
-        foreach ($places as $place) {
-            foreach (Option::fromArraysText($arguments, $place) as $key) {
+        foreach ($positions as $position) {
+            foreach (Option::fromArraysText($arguments, $position) as $key) {
                 $keys[] = $key;
             }
         }

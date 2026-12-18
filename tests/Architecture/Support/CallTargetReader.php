@@ -54,9 +54,9 @@ final class CallTargetReader
         }
 
         foreach (NodeIndex::findInstanceOf($class, MethodCall::class) as $call) {
-            $isOwnCall = $call->var instanceof Variable && $call->var->name === 'this';
+            $isInstanceCall = $call->var instanceof Variable && $call->var->name === 'this';
 
-            if ($isOwnCall && $call->name instanceof Identifier) {
+            if ($isInstanceCall && $call->name instanceof Identifier) {
                 $found[] = [
                     $className.'::'.$call->name->toLowerString(),
                     $call,

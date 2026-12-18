@@ -22,6 +22,7 @@ use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
  */
 final class TraitAdder extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**

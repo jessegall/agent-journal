@@ -6,6 +6,7 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Integrations\Enums\IntegrationFormat;
+use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 
@@ -22,7 +23,8 @@ final class IntegrationSignInData extends JournalData
         public readonly string $subject,
         #[Regex('/\A[A-Za-z][A-Za-z0-9_]{0,63}\z/')]
         public readonly string $login,
-        public readonly bool $cli,
+        #[MapName('cli')]
+        public readonly bool $supportsCli,
     ) {}
 
     /**

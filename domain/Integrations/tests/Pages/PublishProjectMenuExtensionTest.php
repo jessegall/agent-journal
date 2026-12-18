@@ -74,7 +74,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
             'visibility' => RepositoryVisibility::Public->value,
         ])->assertRedirect();
 
-        $publication = RepositoryPublication::query()->goingOnFor($project->id)->option()->get();
+        $publication = RepositoryPublication::query()->runningFor($project->id)->option()->get();
 
         $this->assertSame('garden-planner', $publication->name);
         $this->assertSame(RepositoryVisibility::Public, $publication->visibility);

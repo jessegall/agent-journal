@@ -15,6 +15,6 @@ readonly agent: number,
 readonly parent: number,
 readonly inboxId: string,
 readonly workspaceMode: DispatchMode,
-readonly readOnly: boolean,
+readonly isReadOnly: boolean,
 readonly checkout: ProjectCheckoutResource,
 };

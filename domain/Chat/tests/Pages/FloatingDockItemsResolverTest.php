@@ -31,25 +31,25 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
             'closer' => DockItemCloser::User,
         ])));
 
-        $otherId = $this->otherChatDockItem();
-        $named = implode(',', [$shown->id, $closed->id, $otherId]);
+        $strangerItemId = $this->strangerDockItem();
+        $named = implode(',', [$shown->id, $closed->id, $strangerItemId]);
 
         $request = Request::create('/tasks', 'GET', server: ['HTTP_X_FLOATING_DOCK_ITEMS' => $named]);
         $items = $this->app->make(FloatingDockItemsResolver::class, ['request' => $request])->resolve();
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page->missing('floatingDockItems'));
 
-        $this->assertSame([$shown->id, $otherId], array_column($items, 'key'));
+        $this->assertSame([$shown->id, $strangerItemId], array_column($items, 'key'));
     }
 
     /**
      * An open docked card in another chat, by its id.
      */
-    private function otherChatDockItem(): string
+    private function strangerDockItem(): string
     {
         $stranger = $this->newActor();
-        $otherInboxId = $this->domain(InboxesApi::class)->create(label: 'Elsewhere', members: [$stranger])->id;
+        $strangerInboxId = $this->domain(InboxesApi::class)->create(label: 'Elsewhere', members: [$stranger])->id;
 
-        return $this->asActor($stranger, fn (): string => $this->dockTask($otherInboxId)->id);
+        return $this->asActor($stranger, fn (): string => $this->dockTask($strangerInboxId)->id);
     }
 }

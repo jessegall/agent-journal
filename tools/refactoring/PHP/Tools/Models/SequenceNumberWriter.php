@@ -251,9 +251,9 @@ final class SequenceNumberWriter extends RefactorTool
 
         foreach (TreeFile::findIn($assignment->method, self::isPropertyRead(...)) as $read) {
             $isBetween = $read->getStartFilePos() > $setAt && $read->getStartFilePos() < $saved;
-            $isOtherRead = $read !== $assignment->target && self::isColumnOf($read, $record->name, $assignment->column);
+            $isSecondRead = $read !== $assignment->target && self::isColumnOf($read, $record->name, $assignment->column);
 
-            if ($isBetween && $isOtherRead) {
+            if ($isBetween && $isSecondRead) {
                 return true;
             }
         }

@@ -25,7 +25,7 @@ final class OccurrenceChange extends JournalDto
      */
     public static function of(NativeSubagentData $report): self
     {
-        $status = $report->started ? NativeStatus::Running : NativeStatus::Finished;
+        $status = $report->isStarted ? NativeStatus::Running : NativeStatus::Finished;
 
         return new self($report->occurrence, $report->sequence, $status, $report->sessionDigest);
     }

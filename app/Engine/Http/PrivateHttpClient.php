@@ -24,7 +24,7 @@ final readonly class PrivateHttpClient implements Contracts\PrivateHttpClient
     #[Override]
     public function toPublicLink(PublicLink $link): PendingRequest
     {
-        return $this->request()->withOptions([
+        return $this->request()->baseUrl($link->url)->withOptions([
             'verify' => true,
             'curl' => [
                 CURLOPT_RESOLVE => [

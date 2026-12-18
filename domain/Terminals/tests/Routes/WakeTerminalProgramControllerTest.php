@@ -59,7 +59,7 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
             ->assertHeader(WakeTerminalProgramController::DELIVERY_METHOD_HEADER, DeliveryMethod::Queue->value);
     }
 
-    public function test_a_stopped_turn_tells_the_waiter_to_interrupt_the_program_once(): void
+    public function test_a_stopped_turn_notifies_the_waiter_to_interrupt_the_program_once(): void
     {
         $actorId = $this->agentActor()->getKey();
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf(self::TOKEN), driver: TerminalDriver::class, workingFolder: None::create(), type: DriverRunType::Terminal));

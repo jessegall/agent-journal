@@ -174,9 +174,9 @@ final class OptionNodeBuilder
 
         $array = $value->var;
         $isLocal = $array instanceof Variable && is_string($array->name);
-        $isOwnProperty = $array instanceof PropertyFetch && $array->var instanceof Variable && $array->var->name === 'this';
+        $isObjectProperty = $array instanceof PropertyFetch && $array->var instanceof Variable && $array->var->name === 'this';
 
-        return $isLocal || $isOwnProperty;
+        return $isLocal || $isObjectProperty;
     }
 
     /**
@@ -226,7 +226,7 @@ final class OptionNodeBuilder
         return match (true) {
             $text instanceof Coalesce => BlankStringReader::isBlank($text->right),
             $text instanceof Ternary => self::hasBlankValue($text),
-            $text instanceof Match_ => array_any($text->arms, self::armGivesBlank(...)),
+            $text instanceof Match_ => array_any($text->arms, self::isBlankArm(...)),
             default => BlankStringReader::isBlank($text),
         };
     }
@@ -245,7 +245,7 @@ final class OptionNodeBuilder
     /**
      * Whether the arm gives a blank string or a fallback to one.
      */
-    private static function armGivesBlank(MatchArm $arm): bool
+    private static function isBlankArm(MatchArm $arm): bool
     {
         return self::givesBlank($arm->body);
     }

@@ -55,7 +55,7 @@ final class NewChatFormData extends JournalData
      * @param  string  $startCommandLine  what to do with the command that starts a chat in a project on the user's machine
      * @param  string  $url
      * @param  list<NewChatNameData>  $chatNames
-     * @param  string  $otherWaysLabel
+     * @param  string  $moreWaysLabel
      */
     public function __construct(
         public readonly string $title,
@@ -94,6 +94,6 @@ final class NewChatFormData extends JournalData
         public readonly string $url,
         #[DataCollectionOf(NewChatNameData::class)]
         public readonly array $chatNames,
-        public readonly string $otherWaysLabel,
+        public readonly string $moreWaysLabel,
     ) {}
 }

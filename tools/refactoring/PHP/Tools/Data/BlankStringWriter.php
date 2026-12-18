@@ -53,7 +53,7 @@ use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\BlankString;
-use Tests\Architecture\Support\BlankStringPlace;
+use Tests\Architecture\Support\BlankStringPosition;
 use Tests\Architecture\Support\BlankStringReader;
 use Tools\Refactoring\PHP\Support\ArgumentChange;
 use Tools\Refactoring\PHP\Support\ArgumentEdit;
@@ -69,7 +69,7 @@ use Tools\Refactoring\PHP\Support\Exceptions\BlankDefaultLeft;
 use Tools\Refactoring\PHP\Support\Exceptions\ValueFlowStopped;
 use Tools\Refactoring\PHP\Support\FileReplacement;
 use Tools\Refactoring\PHP\Support\FlowParameter;
-use Tools\Refactoring\PHP\Support\FollowedMethodChecker;
+use Tools\Refactoring\PHP\Support\FollowedMethodValidator;
 use Tools\Refactoring\PHP\Support\MethodCallIndex;
 use Tools\Refactoring\PHP\Support\NodeReplacement;
 use Tools\Refactoring\PHP\Support\OptionNodeBuilder;
@@ -183,7 +183,7 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Whether the tool can follow a method to every call, read from the index of the run.
      */
-    private FollowedMethodChecker $checker;
+    private FollowedMethodValidator $validator;
 
     /**
      * Every method of the code the rule judges that returns a text, by the method as a call names it.
@@ -264,7 +264,7 @@ final class BlankStringWriter extends RefactorTool
 
         $this->textMethods = self::textMethodsOf($methods);
 
-        $followed = array_filter($this->textMethods, FollowedMethodChecker::isFollowed(...));
+        $followed = array_filter($this->textMethods, FollowedMethodValidator::isFollowed(...));
 
         $this->parameterMethods = array_values(array_filter($methods, self::takesText(...)));
 
@@ -275,7 +275,7 @@ final class BlankStringWriter extends RefactorTool
         ];
 
         $this->calls = MethodCallIndex::of($tree, $indexed, $this->nodes);
-        $this->checker = new FollowedMethodChecker($tree, $this->types, $this->calls);
+        $this->validator = new FollowedMethodValidator($tree, $this->types, $this->calls);
         $this->flow = new ValueFlowTracer($tree, $this->types, $this->calls, $this->nodes, $this->parameterMethods, self::isTextOrOption(...), self::isPlainText(...), $this->isJudgedFile(...));
 
         $origins = [
@@ -753,17 +753,17 @@ final class BlankStringWriter extends RefactorTool
      */
     private function assertConvertible(BlankDefault $default): void
     {
-        $this->checker->assertOwnBody($default);
+        $this->validator->assertDeclaredBody($default);
 
-        $isPresentText = FollowedMethodChecker::hasAttribute($default->parameter->attrGroups, 'Present');
+        $isPresentText = FollowedMethodValidator::hasAttribute($default->parameter->attrGroups, 'Present');
 
         if ($default->isConstructor() && $isPresentText) {
             throw BlankDefaultLeft::because('a #[Present] text an empty form field may give');
         }
 
-        $this->checker->assertFollowed($default);
+        $this->validator->assertFollowed($default);
 
-        FollowedMethodChecker::assertFreeNames($default->file, [Option::class, None::class]);
+        FollowedMethodValidator::assertFreeNames($default->file, [Option::class, None::class]);
     }
 
     /**
@@ -802,18 +802,18 @@ final class BlankStringWriter extends RefactorTool
     private static function argumentEditOf(BlankDefault $default, TreeFile $file, New_|StaticCall|MethodCall $call): ArgumentEdit|null
     {
         $line = $call->getStartLine();
-        $place = "{$file->path}:{$line}";
+        $location = "{$file->path}:{$line}";
 
         $arguments = array_values($call->args);
 
-        if (array_any($arguments, self::isOtherSpread(...))) {
-            throw BlankDefaultLeft::because("called with spread arguments at {$place}");
+        if (array_any($arguments, self::isUnrelatedSpread(...))) {
+            throw BlankDefaultLeft::because("called with spread arguments at {$location}");
         }
 
         $argument = ValueFlowTracer::argumentFor($arguments, $default->parameter, $default->position);
 
         if ($argument === null && $call->isPartialFunctionApplication()) {
-            throw BlankDefaultLeft::because("passed on as a callable at {$place}");
+            throw BlankDefaultLeft::because("passed on as a callable at {$location}");
         }
 
         if ($argument === null) {
@@ -829,12 +829,12 @@ final class BlankStringWriter extends RefactorTool
         }
 
         if (self::isSureText($argument->value)) {
-            FollowedMethodChecker::assertFreeNames($file, [Some::class]);
+            FollowedMethodValidator::assertFreeNames($file, [Some::class]);
 
             return new ArgumentEdit($file, $argument, ArgumentChange::WrappedInSome);
         }
 
-        FollowedMethodChecker::assertFreeNames($file, [Option::class]);
+        FollowedMethodValidator::assertFreeNames($file, [Option::class]);
 
         return new ArgumentEdit($file, $argument, ArgumentChange::TakenFromText);
     }
@@ -843,7 +843,7 @@ final class BlankStringWriter extends RefactorTool
      * Whether the argument spreads something other than an Option parameter of the method it is written in, which
      * gives at most one value.
      */
-    private static function isOtherSpread(Node $argument): bool
+    private static function isUnrelatedSpread(Node $argument): bool
     {
         return $argument instanceof Arg && $argument->unpack && ! self::readsOptionParameter($argument->value);
     }
@@ -891,7 +891,7 @@ final class BlankStringWriter extends RefactorTool
             return new ArgumentEdit($file, $argument, ArgumentChange::Dropped);
         }
 
-        FollowedMethodChecker::assertFreeNames($file, [None::class]);
+        FollowedMethodValidator::assertFreeNames($file, [None::class]);
 
         return new ArgumentEdit($file, $argument, ArgumentChange::ReplacedByNone);
     }
@@ -930,7 +930,7 @@ final class BlankStringWriter extends RefactorTool
     {
         return match (true) {
             $value instanceof String_ => ! BlankStringReader::isBlank($value),
-            $value instanceof InterpolatedString => array_any($value->parts, static fn (Node $part): bool => $part instanceof InterpolatedStringPart),
+            $value instanceof InterpolatedString => array_any($value->parts, static fn (Node $textNode): bool => $textNode instanceof InterpolatedStringPart),
             $value instanceof Concat => self::isSureText($value->left) || self::isSureText($value->right),
             $value instanceof ClassConstFetch => $value->name instanceof Identifier && $value->name->toLowerString() === 'class',
             $value instanceof FuncCall => $value->name instanceof Name && $value->name->toLowerString() === '__',
@@ -1032,7 +1032,7 @@ final class BlankStringWriter extends RefactorTool
      */
     private function writeOptionReturns(): void
     {
-        $planner = new BlankReturnPlanner($this->calls, $this->checker, $this->textMethods, $this->flow->follow(...));
+        $planner = new BlankReturnPlanner($this->calls, $this->validator, $this->textMethods, $this->flow->follow(...));
 
         foreach ($this->textMethods as $method) {
             if ($planner->isConverted($method) || ! BlankReturnPlanner::hasBlankReturn($method)) {
@@ -1162,7 +1162,7 @@ final class BlankStringWriter extends RefactorTool
         try {
             $variable = BlankTextVariable::ofLocal($assignment);
 
-            FollowedMethodChecker::assertFreeNames($file, OptionNodeBuilder::CLASSES);
+            FollowedMethodValidator::assertFreeNames($file, OptionNodeBuilder::CLASSES);
 
             $replacements = new BlankDefaultReadFinder($variable, $this->flow->follow(...))->replacements();
             $chain = $this->plannedChain([]);
@@ -1388,8 +1388,8 @@ final class BlankStringWriter extends RefactorTool
         $other = $isLeft ? $comparison->right : $comparison->left;
 
         /** @var MethodCall $option */
-        $otherOption = self::isBlankOrElse($other) ? $other->var : OptionNodeBuilder::fromText($other);
-        $question = new MethodCall($option->var, new Identifier('isSameAs'), [new Arg($otherOption)]);
+        $secondOption = self::isBlankOrElse($other) ? $other->var : OptionNodeBuilder::fromText($other);
+        $question = new MethodCall($option->var, new Identifier('isSameAs'), [new Arg($secondOption)]);
         $new = $comparison instanceof BinaryOp\NotIdentical ? new BooleanNot($question) : $question;
 
         self::replace($file, new NodeReplacement($comparison, $new));
@@ -1614,7 +1614,7 @@ final class BlankStringWriter extends RefactorTool
     private function writeTextRemoval(TreeFile $file, FuncCall $replace): void
     {
         try {
-            FollowedMethodChecker::assertFreeNames($file, [Str::class]);
+            FollowedMethodValidator::assertFreeNames($file, [Str::class]);
         } catch (BlankDefaultLeft $left) {
             $this->noteLeft($replace, $left);
 
@@ -1653,7 +1653,7 @@ final class BlankStringWriter extends RefactorTool
             }
 
             foreach (self::blanksOf($file) as $blank) {
-                if ($blank->place->is(BlankStringPlace::ImplodeGlue)) {
+                if ($blank->position->is(BlankStringPosition::ImplodeGlue)) {
                     self::dropGlue($file, $blank->literal);
                 }
             }
@@ -1721,7 +1721,7 @@ final class BlankStringWriter extends RefactorTool
             return self::ACCUMULATOR_REASON;
         }
 
-        return self::REASONS[$blank->place->value];
+        return self::REASONS[$blank->position->value];
     }
 
     /**

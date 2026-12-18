@@ -14,5 +14,5 @@ trait MessageReceiptRelationApi
 {
     use MessageReceiptRootApi;
     use MessageReceiptLastRunApi;
-    use MessageReceiptAnswerApi;
+    use MessageReceiptReplyApi;
 }

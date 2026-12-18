@@ -103,7 +103,7 @@ final readonly class CommentsReaderExtension implements ReaderExtension
         foreach ($comments as $comment) {
             $shown[$comment->id] = $comment->number;
 
-            foreach ($comment->replies_to_comment_id as $repliedId) {
+            foreach ($comment->parent_comment_id as $repliedId) {
                 $repliedIds[] = $repliedId;
             }
         }

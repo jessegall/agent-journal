@@ -26,6 +26,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class EagerPageValueScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

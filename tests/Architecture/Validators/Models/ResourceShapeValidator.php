@@ -158,11 +158,11 @@ final readonly class ResourceShapeValidator extends CodeValidator
         }
 
         foreach ($actual['parameters'] as $parameter) {
-            $isOwn = in_array($parameter['name'], $expectedNames, true);
+            $isExpected = in_array($parameter['name'], $expectedNames, true);
 
-            if (! $isOwn && ! in_array($parameter['name'], $expected['questions'], true)) {
+            if (! $isExpected && ! in_array($parameter['name'], $expected['questions'], true)) {
                 $faults[] = "{$short}\t{$parameter['text']} is no column, relation or question of its model";
-            } elseif ($isOwn && $parameter['hasDefault']) {
+            } elseif ($isExpected && $parameter['hasDefault']) {
                 $faults[] = "{$short}\t\${$parameter['name']} takes no default";
             }
         }

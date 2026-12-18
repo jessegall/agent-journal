@@ -12,8 +12,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Dto\TaggedReplyParts;
-use Domain\Core\Inboxes\Dto\TaggedReplyWords;
+use Domain\Core\Inboxes\Dto\TaggedReplyBody;
+use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Replies\TaggedReply;
@@ -42,12 +42,12 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         Actor $actor,
         CreateMessageData $data,
     ): Option {
-        $parts = $this->taggedReply->partsOf($data->body);
-        $answers = $this->answersTo($parts->replies, $actor);
-        $lead = self::leadOf($parts, $answers);
+        $tagged = $this->taggedReply->textOf($data->body);
+        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $actor);
+        $lead = self::leadOf($tagged, $writtenReplies);
 
-        if ($answers !== [] && Option::fromText(trim($lead))->isEmpty()) {
-            return Some::create(array_first($answers));
+        if ($writtenReplies !== [] && Option::fromText(trim($lead))->isEmpty()) {
+            return Some::create(array_first($writtenReplies));
         }
 
         $repliesTo = $command->repliesToMessageId->map($inbox->getMessage(...));
@@ -59,52 +59,52 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     /**
      * The answers the reply commands gave, each at the position of its command; a command that names no message has none.
      *
-     * @param  list<TaggedReplyWords>  $replies
+     * @param  list<TaggedReplyBody>  $replies
      * @param  Actor  $actor
      * @return array<int, Message>
      */
-    private function answersTo(array $replies, Actor $actor): array
+    private function writtenRepliesTo(array $replies, Actor $actor): array
     {
-        $answers = [];
+        $writtenReplies = [];
 
         foreach ($replies as $position => $reply) {
-            foreach ($this->answerOf($actor, $reply) as $answer) {
-                $answers[$position] = $answer;
+            foreach ($this->writtenReplyOf($actor, $reply) as $writtenReply) {
+                $writtenReplies[$position] = $writtenReply;
             }
         }
 
-        return $answers;
+        return $writtenReplies;
     }
 
     /**
      * The words that stay in the turn's own reply: those before the first command, and each command without an answer as it
      * was written.
      *
-     * @param  TaggedReplyParts  $parts
-     * @param  array<int, Message>  $answers
+     * @param  TaggedReplyText  $tagged
+     * @param  array<int, Message>  $writtenReplies
      * @return string
      */
-    private static function leadOf(TaggedReplyParts $parts, array $answers): string
+    private static function leadOf(TaggedReplyText $tagged, array $writtenReplies): string
     {
-        $unanswered = array_diff_key($parts->replies, $answers);
+        $unanswered = array_diff_key($tagged->replies, $writtenReplies);
 
-        return implode([$parts->lead, ...array_column($unanswered, 'written')]);
+        return implode([$tagged->lead, ...array_column($unanswered, 'written')]);
     }
 
     /**
      * The answer the reply command gave, written to the message it names; none when that message does not exist.
      *
      * @param  Actor  $actor
-     * @param  TaggedReplyWords  $words
+     * @param  TaggedReplyBody  $words
      * @return Option<Message>
      */
-    private function answerOf(Actor $actor, TaggedReplyWords $words): Option
+    private function writtenReplyOf(Actor $actor, TaggedReplyBody $words): Option
     {
         foreach (Inbox::query()->whereKey($words->inboxId)->option() as $target) {
             foreach ($target->firstMessagesNumbered($words->messageNumber) as $message) {
-                $answer = CreateMessageData::from(['body' => $words->body]);
+                $writtenReply = CreateMessageData::from(['body' => $words->body]);
 
-                return Some::create($target->addTaggedReply($actor, $message, $answer));
+                return Some::create($target->addTaggedReply($actor, $message, $writtenReply));
             }
         }
 

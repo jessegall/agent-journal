@@ -7,7 +7,7 @@ import { ignoreMissingReloads } from "@/framework/missingPages";
 import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
 import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
-import { pressedControls } from "@/framework/pressedControls";
+import { pressedControlRegistry } from "@/framework/pressedControls";
 import { maintenanceWait } from "@/framework/maintenanceWait";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 
@@ -22,7 +22,7 @@ if (import.meta.env.DEV) watchRequestBursts();
 
 ignoreMissingReloads();
 markLiveReloadsAutomatic();
-pressedControls.watch();
+pressedControlRegistry.watch();
 maintenanceWait.watch();
 
 function layoutOf(name: string): DefineComponent | null {

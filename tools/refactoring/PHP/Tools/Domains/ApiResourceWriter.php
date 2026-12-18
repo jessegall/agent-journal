@@ -34,11 +34,11 @@ use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\DocumentationComment;
-use Tools\Refactoring\PHP\Support\ForeignResourceNames;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
+use Tools\Refactoring\PHP\Support\ForeignResourceNameReader;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\ResourceTypeMap;
@@ -95,7 +95,7 @@ final class ApiResourceWriter extends RefactorTool
      * Makes each question asked of a resource as its model's method, such as $upload->isShared(), read the property the
      * resource declares for it.
      */
-    #[ReadsEveryFile('any class may use a resource or a model of another domain')]
+    #[AllowsEveryFile('any class may use a resource or a model of another domain')]
     private function writeResourceQuestions(CodebaseTree $tree): void
     {
         $resources = ResourceTypeMap::of($tree);
@@ -144,7 +144,7 @@ final class ApiResourceWriter extends RefactorTool
     /**
      * Names each model as its resource in the types and doc comments of the code of another domain.
      */
-    #[ReadsEveryFile('any class may use a resource or a model of another domain')]
+    #[AllowsEveryFile('any class may use a resource or a model of another domain')]
     private function writeForeignTypes(CodebaseTree $tree): void
     {
         $resources = ResourceTypeMap::of($tree);
@@ -164,7 +164,7 @@ final class ApiResourceWriter extends RefactorTool
                 continue;
             }
 
-            self::writeTypesIn($file, new ForeignResourceNames($resources, $domains, $file, $domain));
+            self::writeTypesIn($file, new ForeignResourceNameReader($resources, $domains, $file, $domain));
         }
     }
 
@@ -172,7 +172,7 @@ final class ApiResourceWriter extends RefactorTool
      * Names each foreign model as its resource in the file's parameter, return and property types and their doc lines,
      * leaving a relation's method, which names the model it reads.
      */
-    private static function writeTypesIn(TreeFile $file, ForeignResourceNames $names): void
+    private static function writeTypesIn(TreeFile $file, ForeignResourceNameReader $names): void
     {
         foreach ($file->findInstances(Name::class, self::isTypeName(...)) as $name) {
             $resource = $names->resourceOf(CodebaseTree::resolvedNameOf($name));
@@ -184,9 +184,9 @@ final class ApiResourceWriter extends RefactorTool
             }
         }
 
-        foreach ($file->findInstances(Node::class, self::hasTypedDoc(...)) as $node) {
+        foreach ($file->findInstances(Node::class, self::hasTypedDocument(...)) as $node) {
             $comment = (string) $node->getDocComment()?->getText();
-            $written = DocumentationComment::withTypeNames($comment, $names->docNameOf(...));
+            $written = DocumentationComment::withTypeNames($comment, $names->documentNameOf(...));
 
             if ($written !== $comment) {
                 $node->setDocComment(new Doc($written));
@@ -240,7 +240,7 @@ final class ApiResourceWriter extends RefactorTool
      * Whether the node has a doc comment whose types name classes: a method or a function that is no relation, a
      * property or a statement with a @var line.
      */
-    private static function hasTypedDoc(Node $node): bool
+    private static function hasTypedDocument(Node $node): bool
     {
         $isTyped = $node instanceof FunctionLike || $node instanceof Property || $node instanceof Expression;
         $isKept = $node instanceof FunctionLike && (self::isRelation($node) || self::isOverride($node));
@@ -327,7 +327,7 @@ final class ApiResourceWriter extends RefactorTool
     /**
      * Makes each read of a column on a resource read the resource's property of the same name in camel case.
      */
-    #[ReadsEveryFile('any class may use a resource or a model of another domain')]
+    #[AllowsEveryFile('any class may use a resource or a model of another domain')]
     private function writeResourceReads(CodebaseTree $tree): void
     {
         $resources = ResourceTypeMap::of($tree);
@@ -433,7 +433,7 @@ final class ApiResourceWriter extends RefactorTool
             $method->returnType = self::nameOf(self::LIST);
         }
 
-        foreach (TreeFile::findInstancesIn($method->stmts ?? [], Return_::class, self::returnsOwnValue(...)) as $return) {
+        foreach (TreeFile::findInstancesIn($method->stmts ?? [], Return_::class, self::returnsModelValue(...)) as $return) {
             if ($return->expr instanceof Expr && ! self::readsConverted($return->expr, $converted)) {
                 $return->expr = self::asResourceOf($return->expr, $native, $model, $resource);
             }
@@ -466,7 +466,7 @@ final class ApiResourceWriter extends RefactorTool
     /**
      * Whether the return gives a value of its own method, not of a closure inside it.
      */
-    private static function returnsOwnValue(Return_ $return): bool
+    private static function returnsModelValue(Return_ $return): bool
     {
         $function = $return->getAttribute('parent');
 
@@ -488,19 +488,19 @@ final class ApiResourceWriter extends RefactorTool
     {
         $root = $value;
 
-        while ($root instanceof MethodCall && ! self::isOwnCall($root)) {
+        while ($root instanceof MethodCall && ! self::isInstanceCall($root)) {
             $root = $root->var;
         }
 
-        $isOwnCall = $root instanceof MethodCall && $root->name instanceof Identifier;
+        $isInstanceCall = $root instanceof MethodCall && $root->name instanceof Identifier;
 
-        return $isOwnCall && in_array($root->name->toString(), $converted, true);
+        return $isInstanceCall && in_array($root->name->toString(), $converted, true);
     }
 
     /**
      * Whether the call is one of the class's own methods, on $this.
      */
-    private static function isOwnCall(MethodCall $call): bool
+    private static function isInstanceCall(MethodCall $call): bool
     {
         return $call->var instanceof Variable && $call->var->name === 'this';
     }
@@ -565,9 +565,9 @@ final class ApiResourceWriter extends RefactorTool
         $constructor = $class instanceof Class_ ? $class->getMethod('__construct') : null;
         $names = [];
 
-        foreach ($constructor->params ?? [] as $param) {
-            if ($param->var instanceof Variable && is_string($param->var->name)) {
-                $names[] = $param->var->name;
+        foreach ($constructor->params ?? [] as $parameter) {
+            if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+                $names[] = $parameter->var->name;
             }
         }
 

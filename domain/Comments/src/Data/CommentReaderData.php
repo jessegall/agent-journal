@@ -36,7 +36,7 @@ final class CommentReaderData extends RecordReaderData
      */
     private static function repliedNumber(Comment $comment): Option
     {
-        return $comment->replies_to_comment_id->flatMap(self::numberOf(?, $comment->record));
+        return $comment->parent_comment_id->flatMap(self::numberOf(?, $comment->record));
     }
 
     /**

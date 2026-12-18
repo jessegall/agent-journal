@@ -17,9 +17,9 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Data\HandBuiltValueValidator;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\NodeReplacer;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -46,7 +46,7 @@ final class ValueFromWriter extends RefactorTool
      * @param  CodebaseTree  $tree
      * @return void
      */
-    #[ReadsEveryFile('it reads the family of every class to find the value classes')]
+    #[AllowsEveryFile('it reads the family of every class to find the value classes')]
     private function buildWithFrom(CodebaseTree $tree): void
     {
         $parents = [];

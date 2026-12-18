@@ -60,14 +60,14 @@ final class BlankReturnPlanner
 
     /**
      * @param  MethodCallIndex  $calls
-     * @param  FollowedMethodChecker  $checker
+     * @param  FollowedMethodValidator  $validator
      * @param  array<string, TreeMethod>  $methods  every method that returns a text, by the method as a call names it
      * @param  \Closure(Node): bool  $followHandOn  whether an argument or a keyed array item hands the text on to a
      *                                              parameter the caller follows, which takes the Option as it is
      */
     public function __construct(
         private readonly MethodCallIndex $calls,
-        private readonly FollowedMethodChecker $checker,
+        private readonly FollowedMethodValidator $validator,
         private readonly array $methods,
         private readonly \Closure $followHandOn,
     ) {}
@@ -132,7 +132,7 @@ final class BlankReturnPlanner
     public static function returnsOf(ClassMethod $method): array
     {
         /** @var list<Return_> $returns */
-        $returns = TreeFile::findIn($method->stmts ?? [], self::isOwnReturn(?, $method));
+        $returns = TreeFile::findIn($method->stmts ?? [], self::isReturnOfMethod(?, $method));
 
         return $returns;
     }
@@ -159,11 +159,11 @@ final class BlankReturnPlanner
 
         $this->planned[$target] = $method;
 
-        $this->checker->assertOwnBody($method);
+        $this->validator->assertDeclaredBody($method);
 
-        $this->checker->assertFollowed($method);
+        $this->validator->assertFollowed($method);
 
-        FollowedMethodChecker::assertFreeNames($method->file, OptionNodeBuilder::CLASSES);
+        FollowedMethodValidator::assertFreeNames($method->file, OptionNodeBuilder::CLASSES);
 
         foreach (self::returnsOf($method->method) as $return) {
             $this->planReturn($method, $return, $depth);
@@ -242,11 +242,11 @@ final class BlankReturnPlanner
     private function planCall(TreeFile $file, New_|StaticCall|MethodCall $call, int $depth): void
     {
         $line = $call->getStartLine();
-        $place = "{$file->path}:{$line}";
+        $location = "{$file->path}:{$line}";
         $old = $call->getAttribute('parent');
 
         if ($call->isPartialFunctionApplication()) {
-            throw BlankDefaultLeft::because("passed on as a callable at {$place}");
+            throw BlankDefaultLeft::because("passed on as a callable at {$location}");
         }
 
         if ($old instanceof Expr && BlankComparison::subjectOf($old) === $call) {
@@ -264,7 +264,7 @@ final class BlankReturnPlanner
         }
 
         if ($old instanceof Return_) {
-            $this->planCarry($old, $depth, $place);
+            $this->planCarry($old, $depth, $location);
 
             return;
         }
@@ -275,7 +275,7 @@ final class BlankReturnPlanner
             return;
         }
 
-        throw BlankDefaultLeft::because("its text is read as a text at {$place}");
+        throw BlankDefaultLeft::because("its text is read as a text at {$location}");
     }
 
     /**
@@ -300,17 +300,17 @@ final class BlankReturnPlanner
      *
      * @param  Return_  $return
      * @param  int  $depth
-     * @param  string  $place
+     * @param  string  $location
      *
      * @throws BlankDefaultLeft
      */
-    private function planCarry(Return_ $return, int $depth, string $place): void
+    private function planCarry(Return_ $return, int $depth, string $location): void
     {
         $function = TreeMethod::functionOf($return);
         $caller = $function instanceof ClassMethod ? $this->methodOf($function) : null;
 
         if ($caller === null) {
-            throw BlankDefaultLeft::because("its text is returned by a function the tool does not follow at {$place}");
+            throw BlankDefaultLeft::because("its text is returned by a function the tool does not follow at {$location}");
         }
 
         $this->add($caller, $depth + 1);
@@ -340,7 +340,7 @@ final class BlankReturnPlanner
     /**
      * Whether the node is a return of the method's own body.
      */
-    private static function isOwnReturn(Node $node, ClassMethod $method): bool
+    private static function isReturnOfMethod(Node $node, ClassMethod $method): bool
     {
         return $node instanceof Return_ && TreeMethod::functionOf($node) === $method;
     }

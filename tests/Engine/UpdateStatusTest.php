@@ -46,7 +46,7 @@ final class UpdateStatusTest extends EngineTestCase
         $this->assertTrue($status->barStatus($now)->isEmpty());
     }
 
-    public function test_an_update_of_an_updater_that_writes_no_beat_is_updating(): void
+    public function test_an_update_of_an_updater_that_writes_no_heartbeat_is_updating(): void
     {
         $now = CarbonImmutable::now();
 
@@ -58,7 +58,7 @@ final class UpdateStatusTest extends EngineTestCase
         $this->assertTrue($status->barStatus($now)->select(UpdateBarStatus::Working)->isDefined());
     }
 
-    public function test_a_fresh_beat_of_an_updater_that_runs_nothing_is_not_updating(): void
+    public function test_a_fresh_heartbeat_of_an_updater_that_runs_nothing_is_not_updating(): void
     {
         $now = CarbonImmutable::now();
 

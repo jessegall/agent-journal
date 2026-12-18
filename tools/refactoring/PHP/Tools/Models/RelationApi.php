@@ -245,14 +245,14 @@ final class RelationApi extends CodeGenerator
             public function test_a_record_the_model_holds_the_id_of_gets_its_reads_and_its_setters(): void
             {
                 $tree = $this->treeAfterRun();
-                $shelf = $tree->codeOf($this->path('Concerns/Api/BookShelfApi.php'))->get();
+                $collection = $tree->codeOf($this->path('Concerns/Api/BookShelfApi.php'))->get();
                 $lentFrom = $tree->codeOf($this->path('Concerns/Api/BookLentFromApi.php'))->get();
 
-                $this->assertStringContainsString('public function getShelf(): Shelf', $shelf);
-                $this->assertStringContainsString('protected function setShelf(Shelf $shelf): void', $shelf);
-                $this->assertStringContainsString('$this->shelf()->associate($shelf);', $shelf);
-                $this->assertStringContainsString('public function assignShelf(Shelf $shelf): void', $shelf);
-                $this->assertStringContainsString('$this->save();', $shelf);
+                $this->assertStringContainsString('public function getShelf(): Shelf', $collection);
+                $this->assertStringContainsString('protected function setShelf(Shelf $shelf): void', $collection);
+                $this->assertStringContainsString('$this->shelf()->associate($shelf);', $collection);
+                $this->assertStringContainsString('public function assignShelf(Shelf $shelf): void', $collection);
+                $this->assertStringContainsString('$this->save();', $collection);
                 $this->assertStringContainsString('protected function setLentFrom(Library|Option $library): void', $lentFrom);
                 $this->assertStringContainsString('$this->lentFrom()->associate(Option::ensure($library)->getOrElse(null));', $lentFrom);
             }

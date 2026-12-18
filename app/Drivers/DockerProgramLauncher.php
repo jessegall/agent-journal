@@ -557,7 +557,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private function withProjectSocket(ContainerStart $container, ProgramStartOptions $start): ContainerStart
     {
         foreach ($this->projectDockers() as $projects) {
-            foreach ($projects->directoryFor($start) as $path) {
+            foreach ($projects->folderFor($start) as $path) {
                 return $container->withMount(Mount::readOnly($path, '/run/project-docker'))
                     ->withGroup(self::PROJECT_DOCKER_GROUP)
                     ->withEnvironmentEntry('TESTCONTAINERS_HOST_OVERRIDE', '127.0.0.1')
@@ -574,7 +574,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private function ensureProjectDockerFolder(ProgramStartOptions $start): void
     {
         foreach ($this->projectDockers() as $projects) {
-            foreach ($projects->directoryFor($start) as $path) {
+            foreach ($projects->folderFor($start) as $path) {
                 $this->files->ensureDirectoryExists($path);
 
                 $this->files->chmod($path, self::SHARED_FOLDER_MODE);

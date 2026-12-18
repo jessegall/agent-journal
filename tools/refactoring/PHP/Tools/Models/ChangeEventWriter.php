@@ -55,10 +55,10 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
         $events = [];
 
         foreach ($arguments as $line) {
-            $parts = explode(' ', Str::squish($line));
+            $words = explode(' ', Str::squish($line));
 
-            if (count($parts) === 2) {
-                $events[$parts[0]] = $parts[1];
+            if (count($words) === 2) {
+                $events[$words[0]] = $words[1];
             }
         }
 
@@ -74,14 +74,14 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
     protected function steps(): array
     {
         return [
-            $this->raiseOwnEvents(...),
+            $this->raiseChangeEvents(...),
         ];
     }
 
     /**
      * Swaps each listed change's general event for its own, and writes the event classes it needs.
      */
-    private function raiseOwnEvents(CodebaseTree $tree): void
+    private function raiseChangeEvents(CodebaseTree $tree): void
     {
         $written = [];
 
@@ -130,7 +130,7 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
             $generalClass = CodebaseTree::resolvedNameOf($created->class);
             $eventClass = substr($generalClass, 0, (int) strrpos($generalClass, '\\') + 1).$event;
 
-            if (self::isOtherEvent($tree, $eventClass, $general)) {
+            if (self::isForeignEvent($tree, $eventClass, $general)) {
                 continue;
             }
 
@@ -151,7 +151,7 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
     /**
      * Whether an event of the name exists already and does not extend the general one, so it says something else.
      */
-    private static function isOtherEvent(CodebaseTree $tree, string $eventClass, string $general): bool
+    private static function isForeignEvent(CodebaseTree $tree, string $eventClass, string $general): bool
     {
         $existing = $tree->declaringFileOf($eventClass)?->nodesOf(Class_::class)[0] ?? null;
 

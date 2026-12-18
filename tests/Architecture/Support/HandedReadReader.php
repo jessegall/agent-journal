@@ -89,10 +89,10 @@ final class HandedReadReader
      * @param  ClassMethod  $method
      * @param  HandedRead  $read
      * @param  list<HandedRead>  $reads  every read of the method, which tells what its locals hold
-     * @param  Closure(class-string, string): bool  $isOwnMethod  whether the model, by its class, declares the method of the name
+     * @param  Closure(class-string, string): bool  $isModelMethod  whether the model, by its class, declares the method of the name
      * @return MethodCall|StaticCall|null
      */
-    public static function handingCallOf(ClassMethod $method, HandedRead $read, array $reads, Closure $isOwnMethod): MethodCall|StaticCall|null
+    public static function handingCallOf(ClassMethod $method, HandedRead $read, array $reads, Closure $isModelMethod): MethodCall|StaticCall|null
     {
         if (self::isReadBeyondHanding($method, $read)) {
             return null;
@@ -100,8 +100,8 @@ final class HandedReadReader
 
         foreach (NodeIndex::find($method->stmts ?? [], self::isCall(...)) as $call) {
             $name = $call instanceof MethodCall || $call instanceof StaticCall ? self::nameOf($call) : '';
-            $isOwn = $name !== '' && $name !== self::QUERY && $isOwnMethod($read->model, $name);
-            $receiver = $isOwn ? self::receiverModelOf($call, $method, $reads) : '';
+            $isModelRead = $name !== '' && $name !== self::QUERY && $isModelMethod($read->model, $name);
+            $receiver = $isModelRead ? self::receiverModelOf($call, $method, $reads) : '';
 
             $isCall = $call instanceof MethodCall || $call instanceof StaticCall;
 
@@ -144,9 +144,9 @@ final class HandedReadReader
      */
     public static function argumentOf(MethodCall|StaticCall $call, string $variable): int|null
     {
-        foreach ($call->args as $place => $argument) {
+        foreach ($call->args as $position => $argument) {
             if ($argument instanceof Arg && $argument->value instanceof Variable && $argument->value->name === $variable) {
-                return $place;
+                return $position;
             }
         }
 

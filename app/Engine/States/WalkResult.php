@@ -75,7 +75,7 @@ final class WalkResult
      *
      * @var list<ActorState>
      */
-    private array $childrenToStart = [];
+    private array $pendingChildren = [];
 
     /**
      * The effects that hold only when their answer is chosen, each with the place of the frame that yielded it.
@@ -105,7 +105,7 @@ final class WalkResult
             $yielded instanceof StateResponse => $this->decideFrame($yielded),
             $yielded instanceof ContextLine => $this->context[] = $yielded->text,
             $yielded instanceof ShellLineRewrite => $this->shellCommand = new Some($yielded->command),
-            $yielded instanceof StartWithHook => $this->childrenToStart[] = $this->stateOwnedChild($receiver, $yielded),
+            $yielded instanceof StartWithHook => $this->pendingChildren[] = $this->stateOwnedChild($receiver, $yielded),
             $yielded instanceof OnDelivery => $this->deliveries[] = $this->stateOwnedDelivery($receiver, $yielded),
             default => $this->addAt($this->reachedFrames, $receiver::class, $yielded),
         };
@@ -116,11 +116,11 @@ final class WalkResult
      *
      * @return list<ActorState>
      */
-    public function takeChildrenToStart(): array
+    public function takePendingChildren(): array
     {
-        $children = $this->childrenToStart;
+        $children = $this->pendingChildren;
 
-        $this->childrenToStart = [];
+        $this->pendingChildren = [];
 
         return $children;
     }

@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Replies;
 use App\Engine\Options\Option;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Dto\TaggedReplyWords;
+use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Replies\TaggedReply;
 
 #[Tests(TaggedReply::class)]
@@ -79,7 +79,7 @@ final class TaggedReplyTest extends EngineTestCase
      * What the reader makes of the words.
      *
      * @param  string  $words
-     * @return Option<TaggedReplyWords>
+     * @return Option<TaggedReplyBody>
      */
     private function read(string $words): Option
     {
@@ -92,15 +92,15 @@ final class TaggedReplyTest extends EngineTestCase
         $inline = 'See ![reply:inbox='.self::INBOX.',message=4] here.'."\n";
         $second = '![reply:inbox='.self::INBOX.',message=5] Second answer.';
 
-        $parts = new TaggedReply()->partsOf('Before.'."\n".$first.$inline.$second);
+        $text = new TaggedReply()->textOf('Before.'."\n".$first.$inline.$second);
 
-        $this->assertSame('Before.'."\n", $parts->lead);
+        $this->assertSame('Before.'."\n", $text->lead);
 
         $this->assertSame([
             3,
             5,
-        ], array_column(array_map(fn (TaggedReplyWords $reply) => (array) $reply, $parts->replies), 'messageNumber'));
+        ], array_column(array_map(fn (TaggedReplyBody $reply) => (array) $reply, $text->replies), 'messageNumber'));
 
-        $this->assertSame('First answer.'."\n".$inline, $parts->replies[0]->body);
+        $this->assertSame('First answer.'."\n".$inline, $text->replies[0]->body);
     }
 }

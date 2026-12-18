@@ -60,10 +60,10 @@ final readonly class CommandReturnValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $facts = [];
-        $docNames = $file->docblockNames();
+        $documentNames = $file->docblockNames();
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            array_push($facts, ...self::factsOf($class, $docNames));
+            array_push($facts, ...self::factsOf($class, $documentNames));
         }
 
         return $facts;
@@ -80,14 +80,14 @@ final readonly class CommandReturnValidator extends CodeValidator
 
         foreach ($facts as $fileFacts) {
             foreach ($fileFacts as $fact) {
-                $parts = explode("\t", $fact);
+                $commandFacts = explode("\t", $fact);
 
-                if ($parts[0] === 'model') {
-                    $resources[$parts[1]] = $parts[2];
+                if ($commandFacts[0] === 'model') {
+                    $resources[$commandFacts[1]] = $commandFacts[2];
                 }
 
-                if ($parts[0] === 'handler') {
-                    $handlers[$parts[1]] = $parts[2] ?? null;
+                if ($commandFacts[0] === 'handler') {
+                    $handlers[$commandFacts[1]] = $commandFacts[2] ?? null;
                 }
             }
         }
@@ -133,10 +133,10 @@ final readonly class CommandReturnValidator extends CodeValidator
      * it declares.
      *
      * @param  Class_  $class
-     * @param  list<NameUse>  $docNames
+     * @param  list<NameUse>  $documentNames
      * @return list<string>
      */
-    private static function factsOf(Class_ $class, array $docNames): array
+    private static function factsOf(Class_ $class, array $documentNames): array
     {
         $name = $class->namespacedName?->toString();
         $command = HandledCommandReader::commandNameOf($class);
@@ -157,12 +157,12 @@ final readonly class CommandReturnValidator extends CodeValidator
         $isYielding = self::isYielding($class);
 
         if ($command !== null && ! $isYielding) {
-            $facts[] = "handler\t{$command->toString()}\t".self::classesListOf(self::returnedClassesOf($class, $docNames));
+            $facts[] = "handler\t{$command->toString()}\t".self::classesListOf(self::returnedClassesOf($class, $documentNames));
         }
 
         if (ParsedFile::extendsType($name, Command::class) && $class->extends !== null) {
             $parent = $class->extends->toString();
-            $named = self::namesIn($class, $docNames);
+            $named = self::namesIn($class, $documentNames);
             $declares = in_array($parent, $named, true) ? 'declares' : 'silent';
             $declared = self::classesListOf(array_values(array_diff($named, [$parent])));
 
@@ -187,10 +187,10 @@ final readonly class CommandReturnValidator extends CodeValidator
      * The classes a handler's handle() gives back: those of its return type and of its doc comment.
      *
      * @param  Class_  $handler
-     * @param  list<NameUse>  $docNames
+     * @param  list<NameUse>  $documentNames
      * @return list<string>
      */
-    private static function returnedClassesOf(Class_ $handler, array $docNames): array
+    private static function returnedClassesOf(Class_ $handler, array $documentNames): array
     {
         $handle = $handler->getMethod('handle');
 
@@ -198,7 +198,7 @@ final readonly class CommandReturnValidator extends CodeValidator
             return [];
         }
 
-        $names = ReturnNameReader::namesOf($handle, $docNames);
+        $names = ReturnNameReader::namesOf($handle, $documentNames);
 
         return array_values(array_filter($names, ReturnNameReader::isClassName(...)));
     }
@@ -207,21 +207,21 @@ final readonly class CommandReturnValidator extends CodeValidator
      * The classes the node's doc comment names.
      *
      * @param  Node  $node
-     * @param  list<NameUse>  $docNames
+     * @param  list<NameUse>  $documentNames
      * @return list<string>
      */
-    private static function namesIn(Node $node, array $docNames): array
+    private static function namesIn(Node $node, array $documentNames): array
     {
-        $doc = $node->getDocComment();
+        $document = $node->getDocComment();
 
-        if ($doc === null) {
+        if ($document === null) {
             return [];
         }
 
         $names = [];
 
-        foreach ($docNames as $use) {
-            if ($use->line >= $doc->getStartLine() && $use->line <= $doc->getEndLine()) {
+        foreach ($documentNames as $use) {
+            if ($use->line >= $document->getStartLine() && $use->line <= $document->getEndLine()) {
                 $names[] = $use->name;
             }
         }
@@ -247,19 +247,19 @@ final readonly class CommandReturnValidator extends CodeValidator
     /**
      * The fault of a command fact: no template, or other classes than its handler gives; none for any other fact.
      *
-     * @param  list<string>  $parts
+     * @param  list<string>  $commandFacts
      * @param  array<string, string|null>  $handlers
      * @param  array<string, string>  $resources
      * @return string|null
      */
-    private static function findingOf(array $parts, array $handlers, array $resources): string|null
+    private static function findingOf(array $commandFacts, array $handlers, array $resources): string|null
     {
-        if ($parts[0] !== 'command') {
+        if ($commandFacts[0] !== 'command') {
             return null;
         }
 
-        [, $command, $line, $declares] = $parts;
-        $declared = $parts[4] ?? null;
+        [, $command, $line, $declares] = $commandFacts;
+        $declared = $commandFacts[4] ?? null;
         $short = substr($command, (int) strrpos($command, '\\') + 1);
 
         if ($declares === 'silent') {

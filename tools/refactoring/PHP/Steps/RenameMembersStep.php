@@ -16,10 +16,10 @@ use RuntimeException;
 use Tests\Architecture\Support\PromotedParameterReader;
 use Tests\Architecture\Support\RelationConditionReader;
 use Tests\Architecture\Support\ScopeMethodReader;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\RenamePositionMissing;
 use Tools\Refactoring\PHP\Support\ModelColumnReader;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -93,6 +93,7 @@ final readonly class RenameMembersStep implements RefactorStep
         'app',
         'domain',
         'tests',
+        'tools',
         'routes',
         'bootstrap',
         'config',
@@ -114,7 +115,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * {@inheritDoc}
      */
     #[Override]
-    #[ReadsEveryFile('a rename reaches any file that spells a renamed name or holds its scope')]
+    #[AllowsEveryFile('a rename reaches any file that spells a renamed name or holds its scope')]
     public function __invoke(CodebaseTree $tree): void
     {
         $names = $this->renamedNames();
@@ -1060,7 +1061,7 @@ final readonly class RenameMembersStep implements RefactorStep
         $classStrings = [];
 
         foreach ($matches as [, $written, $name]) {
-            $classStrings[$name] = self::docClassName($written, $imports, $namespace);
+            $classStrings[$name] = self::documentClassName($written, $imports, $namespace);
         }
 
         return $classStrings;
@@ -1082,7 +1083,7 @@ final readonly class RenameMembersStep implements RefactorStep
             return null;
         }
 
-        return self::docClassName($match[1], $imports, $namespace);
+        return self::documentClassName($match[1], $imports, $namespace);
     }
 
     /**
@@ -1093,7 +1094,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  Option<string>  $namespace  none for the global namespace
      * @return string
      */
-    private static function docClassName(string $written, array $imports, Option $namespace = new None()): string
+    private static function documentClassName(string $written, array $imports, Option $namespace = new None()): string
     {
         if (str_starts_with($written, '\\')) {
             return ltrim($written, '\\');
@@ -1405,11 +1406,11 @@ final readonly class RenameMembersStep implements RefactorStep
                 default => null,
             };
 
-            $isConstruction = ($node instanceof Node\Expr\New_ && $inFamily($node->class))
+            $isInstantiation = ($node instanceof Node\Expr\New_ && $inFamily($node->class))
                 || ($node instanceof Node\Attribute && $inFamily($node->name))
                 || ($node instanceof Node\Expr\StaticCall && self::isConstructorCall($node) && $inFamily($node->class));
 
-            if ($isConstruction) {
+            if ($isInstantiation) {
                 array_push($sites, ...self::namedArgumentSites($node, $old, $new));
             }
         } else {
@@ -1762,7 +1763,7 @@ final readonly class RenameMembersStep implements RefactorStep
         $imports = $namespace === null ? [] : self::importsOf([$namespace]);
         $namespaceName = Option::fromValue($namespace?->name)->map(self::nameText(...));
 
-        return self::docClassName($match[1], $imports, $namespaceName);
+        return self::documentClassName($match[1], $imports, $namespaceName);
     }
 
     /**
@@ -2330,7 +2331,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
         return match (true) {
             $call instanceof Node\Expr\StaticCall && $call->class instanceof Node\Expr => self::UNKNOWN,
-            $call instanceof Node\Expr\StaticCall => self::isOwnAnonymousCall($call) ? self::IN_FAMILY : self::ELSEWHERE,
+            $call instanceof Node\Expr\StaticCall => self::isSelfCallInAnonymousClass($call) ? self::IN_FAMILY : self::ELSEWHERE,
             self::receiverType($call->var, $index) === null => self::UNKNOWN,
             default => self::ELSEWHERE,
         };
@@ -2340,15 +2341,15 @@ final readonly class RenameMembersStep implements RefactorStep
      * Whether a static call names the class it is written in, by self, static or parent, inside an anonymous class or
      * outside any class, so it reaches a method of an anonymous class.
      */
-    private static function isOwnAnonymousCall(Node\Expr\StaticCall $call): bool
+    private static function isSelfCallInAnonymousClass(Node\Expr\StaticCall $call): bool
     {
-        $isOwnClass = $call->class instanceof Node\Name && in_array($call->class->toLowerString(), [
+        $isSelfClass = $call->class instanceof Node\Name && in_array($call->class->toLowerString(), [
             'self',
             'static',
             'parent',
         ], true);
 
-        return $isOwnClass && self::declaringType($call)->isEmpty();
+        return $isSelfClass && self::declaringType($call)->isEmpty();
     }
 
     /**

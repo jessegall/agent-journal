@@ -51,7 +51,7 @@ const form = {
     ],
     defaultProfile: "p1",
     projectLabel: "Project",
-    otherWaysLabel: "Other ways",
+    moreWaysLabel: "Other ways",
     noProjectLabel: "No project",
     noProjectLine: "Start without project files",
     projects: [],
@@ -147,7 +147,7 @@ it("asks only for the project until one is chosen, with the other ways beside it
     };
     const view = page({ projects: [way] } as unknown as Partial<NewChatFormData>);
 
-    expect(view.find("[data-new-chat-row='name']").exists()).toBe(false);
+    expect(view.find("[data-new-chat-item='name']").exists()).toBe(false);
     expect(view.find("[data-new-chat-start]").exists()).toBe(false);
     expect(view.get("[data-new-chat-way]").attributes("href")).toBe("/projects/add/github");
 
@@ -155,7 +155,7 @@ it("asks only for the project until one is chosen, with the other ways beside it
 
     expect(view.find("[data-new-chat-ways]").exists()).toBe(false);
     expect(view.find("[data-new-chat-start]").exists()).toBe(true);
-    expect(view.get("[data-new-chat-row='profile']").find("[data-new-chat-title]").exists()).toBe(true);
+    expect(view.get("[data-new-chat-item='profile']").find("[data-new-chat-title]").exists()).toBe(true);
 });
 
 it("names the chat after the chosen project, numbered with its note when taken, and keeps a name you typed", async () => {
@@ -239,15 +239,15 @@ it("shows a refusal under the form, and nothing after a good try", async () => {
 
 it("offers No project first with its line, then the projects with their source", () => {
     const projects = [projectChoice("workflows", true, true)] as unknown as NewChatFormData["projects"];
-    const rows = propOf(page({ projects }), { name: "NewChatProjects" }, "rows") as {
+    const items = propOf(page({ projects }), { name: "NewChatProjects" }, "items") as {
         value: string;
         line: string;
         icon: string;
     }[];
 
-    expect(rows.map((row) => row.value)).toEqual(["", "workflows"]);
-    expect(rows[0].line).toBe(form.noProjectLine);
-    expect(rows[1]).toMatchObject({ line: GIT_LINE, icon: "branch" });
+    expect(items.map((item) => item.value)).toEqual(["", "workflows"]);
+    expect(items[0].line).toBe(form.noProjectLine);
+    expect(items[1]).toMatchObject({ line: GIT_LINE, icon: "branch" });
 });
 
 it("turns the project folder off with its reason and starts in a separate copy where another agent works", async () => {

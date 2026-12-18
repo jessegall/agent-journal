@@ -77,11 +77,11 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
         $hasSurplus = array_diff(array_keys($request->all()), self::ARGUMENTS) !== [];
         $isRefused = $hasSurplus || mb_strlen($typed) > self::WORDS_CHARACTER_LIMIT;
 
-        if ($isRefused || preg_match(self::OPERATION, $operation, $parts) !== 1) {
+        if ($isRefused || preg_match(self::OPERATION, $operation, $keys) !== 1) {
             throw IntegrationAccountRefused::unavailable();
         }
 
-        return $lists->read($current->actor(), $parts[1], $parts[2], Option::fromText($typed));
+        return $lists->read($current->actor(), $keys[1], $keys[2], Option::fromText($typed));
     }
 
     /**

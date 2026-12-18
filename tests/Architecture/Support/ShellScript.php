@@ -36,7 +36,7 @@ final class ShellScript
     /**
      * Refuses a value that is set for the one command written behind it, as in HOME=/tmp git status.
      */
-    private const string NOT_A_COMMANDS_OWN = '(?![^\s;&|()]*\s+(?![A-Za-z_0-9]+=)[\w.\/"$])';
+    private const string NOT_A_COMMAND_SETTING = '(?![^\s;&|()]*\s+(?![A-Za-z_0-9]+=)[\w.\/"$])';
 
     /**
      * The different languages.
@@ -381,7 +381,7 @@ PATTERN;
         $line = self::withoutQuotes($line);
         $names = [];
 
-        preg_match_all('/'.self::STATEMENT_START.'(?:local\s+|readonly\s+)?('.self::NAME.')='.self::NOT_A_COMMANDS_OWN.'/', $line, $assigned);
+        preg_match_all('/'.self::STATEMENT_START.'(?:local\s+|readonly\s+)?('.self::NAME.')='.self::NOT_A_COMMAND_SETTING.'/', $line, $assigned);
         preg_match_all('/\bfor\s+('.self::NAME.')\b/', $line, $looped);
 
         $names = [

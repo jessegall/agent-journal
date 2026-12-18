@@ -108,9 +108,9 @@ final readonly class UpdateFolder
      */
     public function requestUninstall(bool $removesDocker, CarbonImmutable $now): void
     {
-        $answer = $removesDocker && $this->isDockerAlone() ? 'yes' : 'no';
+        $text = $removesDocker && $this->isDockerAlone() ? 'yes' : 'no';
 
-        $this->writeRequest('uninstall', $answer, $now);
+        $this->writeRequest('uninstall', $text, $now);
     }
 
     /**
@@ -132,7 +132,7 @@ final readonly class UpdateFolder
     /**
      * Writes the updater's request file of that name with its answer; refused while an update runs.
      */
-    private function writeRequest(string $file, string $answer, CarbonImmutable $now): void
+    private function writeRequest(string $file, string $text, CarbonImmutable $now): void
     {
         if ($this->status()->isUpdating($now)) {
             throw UpdateRefused::alreadyRunning();
@@ -140,7 +140,7 @@ final readonly class UpdateFolder
 
         $this->files->ensureDirectoryExists($this->folder);
 
-        $this->files->put("{$this->folder}/{$file}", $answer.PHP_EOL);
+        $this->files->put("{$this->folder}/{$file}", $text.PHP_EOL);
     }
 
     /**

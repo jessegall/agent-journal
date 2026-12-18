@@ -12,7 +12,7 @@ export type ToolDraft = {
     name: string;
     step: string;
     commands: ToolCommand[];
-    check: string;
+    probe: string;
 };
 
 /** What is wrong with a new tool as it is filled in, the line its form ends with, and whether it can be made. */
@@ -32,7 +32,7 @@ export type ToolReview = {
 
 /** A new tool with nothing filled in but its check. */
 export function emptyTool(editor: ToolEditorData): ToolDraft {
-    return { name: "", step: "", commands: [], check: editor.check };
+    return { name: "", step: "", commands: [], probe: editor.probe };
 }
 
 /** The tool on the install step: named after its first program when it has no name yet, with that program as a command. */
@@ -67,12 +67,12 @@ export function reviewOf(draft: ToolDraft, editor: ToolEditorData): ToolReview {
 /** The values the form posts to make the tool. */
 export function toolValues(draft: ToolDraft): ToolValues {
     const commands = Object.fromEntries(draft.commands.map((command) => [command.name.trim(), command.program]));
-    const checkArguments = draft.check.trim().split(/\s+/).filter(Boolean);
+    const probeArguments = draft.probe.trim().split(/\s+/).filter(Boolean);
 
     return {
         name: draft.name.trim(),
         contents: [],
-        tool: { step: draft.step, commands, arguments: checkArguments },
+        tool: { step: draft.step, commands, arguments: probeArguments },
     };
 }
 

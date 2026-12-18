@@ -165,7 +165,7 @@ post_files() {
 bundle_history() {
     local bundle names
     names=$(git -C "$JOURNAL_PROJECT_ROOT" log --all --format= --name-only) || return 2
-    if holds_private_path "$names"; then
+    if hold_private_path "$names"; then
         return 1
     fi
     bundle=$(mktemp)
@@ -185,7 +185,7 @@ list_project_files() {
 }
 
 # Whether a path of the list lies in the .journal folder or names a private file of a program, as the bundle lists them.
-holds_private_path() {
+hold_private_path() {
     printf '%s\n' "$1" | grep -q '^\.journal/' && return 0
     printf '%s\n' "$1" | sed 's|.*/||' | grep -qxF -f "$JOURNAL_BUNDLE/private-files"
 }

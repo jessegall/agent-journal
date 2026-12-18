@@ -80,7 +80,7 @@ final class DeleteAgentTest extends EngineTestCase
     {
         $agent = $this->agentInOpenTerminal();
 
-        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::from(['force' => true])));
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::from(['isForced' => true])));
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
         $this->assertDatabaseMissing('driver_runs', ['actor_id' => $agent->actorId, 'is_ended' => false]);
@@ -91,7 +91,7 @@ final class DeleteAgentTest extends EngineTestCase
         $host = $this->host();
         $runId = $this->runOf($host->actorId, 'claude');
         $child = $this->startedChildOf($host, $runId);
-        $delete = new DeleteAgentCommand($child->id, DeleteAgentData::from(['force' => true]));
+        $delete = new DeleteAgentCommand($child->id, DeleteAgentData::from(['isForced' => true]));
 
         $this->assertThrows(fn () => $this->dispatch($delete), AgentRefused::class);
 

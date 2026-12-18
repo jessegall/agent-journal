@@ -33,13 +33,13 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
         $this->assertTrue($actions->delete?->isDangerous);
     }
 
-    public function test_a_withdrawn_service_leaves_the_account_visible_and_disconnectable_but_unused(): void
+    public function test_a_removed_service_leaves_the_account_visible_and_disconnectable_but_unused(): void
     {
         $this->fakeGithub();
 
         $account = IntegrationAccount::query()->findOrFail($this->connectedAccount($this->actor())->id);
 
-        $this->withdrawServices();
+        $this->removeServices();
 
         $actions = IntegrationAccountActionsData::from($account);
         $reader = $account->toRecordReader();

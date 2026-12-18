@@ -133,7 +133,7 @@ holds_unfinished_journal() {
 journal_facts() {
     local daemon
     daemon=$(docker info --format '{{.ID}}' 2> /dev/null) || return 1
-    jq -cn --arg name "$(installation_name "$1")" --arg folder "$(cd -P "$1" && pwd -P)" --arg daemon "$daemon" \
+    jq -cn --arg name "$(find_installation_name "$1")" --arg folder "$(cd -P "$1" && pwd -P)" --arg daemon "$daemon" \
         --arg version "$(cat "$1/.installed-commit" 2> /dev/null)" --arg work "$(agent_work "$1")" \
         '{name: $name, folder: $folder, daemon: $daemon, version: $version, work: $work}'
 }

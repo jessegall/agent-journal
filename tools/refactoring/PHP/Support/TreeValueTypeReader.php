@@ -32,8 +32,8 @@ use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
-use Tests\Architecture\Support\DocNameResolver;
-use Tests\Architecture\Support\DocumentedProperties;
+use Tests\Architecture\Support\DocumentedPropertyReader;
+use Tests\Architecture\Support\DocumentNameResolver;
 use Tools\Refactoring\PHP\Support\Bridges\ContainerTypeBridge;
 use Tools\Refactoring\PHP\Support\Bridges\DataTypeBridge;
 use Tools\Refactoring\PHP\Support\Bridges\EloquentTypeBridge;
@@ -49,7 +49,7 @@ final class TreeValueTypeReader
     /**
      * The types a declaration writes for the class it stands in.
      */
-    private const array OWN_CLASS_TYPES = [
+    private const array SELF_CLASS_TYPES = [
         'self',
         'static',
     ];
@@ -144,14 +144,14 @@ final class TreeValueTypeReader
     /**
      * The name resolver of each file, by the object id of the file's top node.
      *
-     * @var array<int, DocNameResolver>
+     * @var array<int, DocumentNameResolver>
      */
     private array $resolvers = [];
 
     /**
      * The properties each class's doc block names, by the class's object id.
      *
-     * @var array<int, DocumentedProperties>
+     * @var array<int, DocumentedPropertyReader>
      */
     private array $documented = [];
 
@@ -188,9 +188,9 @@ final class TreeValueTypeReader
     {
         $class = self::typedClassOf($value);
         $local = $class === null ? null : TreeTypeReader::valueTypeOf($value, $class);
-        $isThis = $value instanceof Variable && $value->name === 'this';
+        $isObjectVariable = $value instanceof Variable && $value->name === 'this';
 
-        if ($isThis || in_array($local, self::OWN_CLASS_TYPES, true)) {
+        if ($isObjectVariable || in_array($local, self::SELF_CLASS_TYPES, true)) {
             return $class?->namespacedName?->toString();
         }
 
@@ -246,7 +246,7 @@ final class TreeValueTypeReader
     /**
      * The type the property's own @var line gives it, none when it has none.
      */
-    private static function ownVarTypeOf(Class_|Trait_|Enum_ $class, string $propertyName): TypeNode|null
+    private static function varTagTypeOf(Class_|Trait_|Enum_ $class, string $propertyName): TypeNode|null
     {
         $comment = $class->getProperty($propertyName)?->getDocComment()?->getText();
 
@@ -421,7 +421,7 @@ final class TreeValueTypeReader
     /**
      * The name resolver of the file the node stands in, made once per file.
      */
-    private function resolverAt(Node $node): DocNameResolver
+    private function resolverAt(Node $node): DocumentNameResolver
     {
         $top = $node;
 
@@ -429,7 +429,7 @@ final class TreeValueTypeReader
             $top = $top->getAttribute('parent');
         }
 
-        return $this->resolvers[spl_object_id($top)] ??= DocNameResolver::of([$top]);
+        return $this->resolvers[spl_object_id($top)] ??= DocumentNameResolver::of([$top]);
     }
 
     /**
@@ -525,7 +525,7 @@ final class TreeValueTypeReader
     {
         $function = $variable->getAttribute('parent');
 
-        while ($function !== null && ! self::isOwnScope($function, $variable)) {
+        while ($function !== null && ! self::isSameScope($function, $variable)) {
             $function = $function->getAttribute('parent');
         }
 
@@ -539,7 +539,7 @@ final class TreeValueTypeReader
      * Whether the node is the function whose locals the variable reads: any function but an arrow function, which reads
      * the locals of the function around it, unless it takes the variable as a parameter.
      */
-    private static function isOwnScope(Node $node, Variable $variable): bool
+    private static function isSameScope(Node $node, Variable $variable): bool
     {
         if (! $node instanceof FunctionLike) {
             return false;
@@ -662,12 +662,12 @@ final class TreeValueTypeReader
      */
     private function returnedTypeOf(string $className, string $methodName, \Closure $read): string|null
     {
-        $isValueMaker = $methodName === DataTypeBridge::VALUE_MAKER && DataTypeBridge::isValueClass(
+        $isValueMethod = $methodName === DataTypeBridge::VALUE_METHOD && DataTypeBridge::isValueClass(
             $className,
             $this->types,
         );
 
-        if ($isValueMaker) {
+        if ($isValueMethod) {
             return $className;
         }
 
@@ -678,7 +678,7 @@ final class TreeValueTypeReader
 
             if ($method !== null && $isTyped) {
                 $type = $read($method, $declaration);
-                $isSelf = in_array($type, self::OWN_CLASS_TYPES, true);
+                $isSelf = in_array($type, self::SELF_CLASS_TYPES, true);
 
                 if ($isSelf) {
                     return $className;
@@ -742,9 +742,9 @@ final class TreeValueTypeReader
                 continue;
             }
 
-            $this->documented[spl_object_id($declaration)] ??= DocumentedProperties::of($declaration);
+            $this->documented[spl_object_id($declaration)] ??= DocumentedPropertyReader::of($declaration);
 
-            $type = $this->documented[spl_object_id($declaration)]->types[$propertyName] ?? self::ownVarTypeOf(
+            $type = $this->documented[spl_object_id($declaration)]->types[$propertyName] ?? self::varTagTypeOf(
                 $declaration,
                 $propertyName,
             );
@@ -795,7 +795,7 @@ final class TreeValueTypeReader
      */
     private function documentedPropertyTypeOf(Class_|Trait_|Enum_ $class, string $propertyName): string|null
     {
-        $this->documented[spl_object_id($class)] ??= DocumentedProperties::of($class);
+        $this->documented[spl_object_id($class)] ??= DocumentedPropertyReader::of($class);
 
         $type = $this->documented[spl_object_id($class)]->types[$propertyName] ?? null;
 

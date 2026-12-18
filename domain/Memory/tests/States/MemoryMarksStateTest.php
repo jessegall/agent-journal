@@ -76,7 +76,7 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
         $this->hook($agent, 'SessionStart', ['source' => 'compact']);
 
-        $askedAgain = $this->hook(
+        $secondResponse = $this->hook(
             $agent,
             'UserPromptSubmit',
             [
@@ -84,7 +84,7 @@ final class MemoryMarksStateTest extends EngineTestCase
             ],
         )->context->getOrElse('');
 
-        $this->assertStringContainsString(self::SAMPLE_55_FULL, $askedAgain);
+        $this->assertStringContainsString(self::SAMPLE_55_FULL, $secondResponse);
     }
 
     public function test_a_due_weighing_holds_the_stop_before_the_work_count_does(): void

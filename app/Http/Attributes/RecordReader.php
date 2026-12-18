@@ -52,9 +52,9 @@ final readonly class RecordReader implements InjectsPropertyValue
          */
         $record = $request->record();
 
-        $own = Container::getInstance()->make(ReloadSignalReader::class)->signalsOf($record::class);
+        $signals = Container::getInstance()->make(ReloadSignalReader::class)->signalsOf($record::class);
         $added = Container::getInstance()->make(ReaderDecorator::class)->reloadSignals($record);
-        $unique = array_unique([...$own, ...$added]);
+        $unique = array_unique([...$signals, ...$added]);
         $events = array_values($unique);
 
         return DataResolver::liveReadOf(fn (): RecordReaderData => $this->readerOf($record), $events);

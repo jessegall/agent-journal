@@ -76,7 +76,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
      */
     private static function startsNewChild(Agent $host, NativeSubagentData $report, OccurrenceChange $change): bool
     {
-        return $report->started && ! $host->hasDeletedNativeChildren($change->sessionDigest, $change->occurrence);
+        return $report->isStarted && ! $host->hasDeletedNativeChildren($change->sessionDigest, $change->occurrence);
     }
 
     /**

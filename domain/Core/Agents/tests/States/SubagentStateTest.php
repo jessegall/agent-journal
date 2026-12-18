@@ -56,7 +56,7 @@ final class SubagentStateTest extends EngineTestCase
         $this->assertStringNotContainsString($brief, $this->sessionStartOf($child)->context->getOrElse(''));
     }
 
-    public function test_an_answer_to_the_newest_message_ends_the_assignment_and_starts_no_turn_of_the_parent(): void
+    public function test_a_reply_to_the_newest_message_ends_the_assignment_and_starts_no_turn_of_the_parent(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $followUpId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
@@ -66,18 +66,18 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->assertStringContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
 
-        $this->asActor($child, fn (): MessageResource => $this->answer($inboxId, $followUpId));
+        $this->asActor($child, fn (): MessageResource => $this->reply($inboxId, $followUpId));
 
         $this->assertStringNotContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
         Queue::assertNotPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->actorId === $parent->getKey());
     }
 
-    public function test_an_answer_to_an_older_message_keeps_the_assignment_open(): void
+    public function test_a_reply_to_an_older_message_keeps_the_assignment_open(): void
     {
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
 
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
-        $this->asActor($child, fn (): MessageResource => $this->answer($inboxId, $briefId));
+        $this->asActor($child, fn (): MessageResource => $this->reply($inboxId, $briefId));
 
         $this->openRun($child, $inboxId);
 
@@ -146,7 +146,7 @@ final class SubagentStateTest extends EngineTestCase
     /**
      * Writes the signed-in agent's answer to the message on purpose.
      */
-    private function answer(string $inboxId, string $messageId): MessageResource
+    private function reply(string $inboxId, string $messageId): MessageResource
     {
         $data = CreateMessageData::from(['body' => 'Done.']);
 

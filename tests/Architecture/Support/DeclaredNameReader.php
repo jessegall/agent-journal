@@ -24,6 +24,13 @@ use PhpParser\NodeFinder;
 final class DeclaredNameReader
 {
     /**
+     * The properties a vendor reads by name, though no type of it declares them.
+     */
+    private const array VENDOR_PROPERTIES = [
+        '$withoutObjectCaching',
+    ];
+
+    /**
      * The names one PHP file declares, and the parents of the classes in it that use each trait, which a trait's method
      * overrides once every file is read.
      *
@@ -73,8 +80,10 @@ final class DeclaredNameReader
             foreach ($type->stmts as $member) {
                 foreach (self::membersOf($member) as [$declarationType, $name, $role]) {
                     // A method PHP names itself, such as __debugInfo, is named by PHP as a vendor's method is by its vendor.
-                    $isOverride = $declarationType === 'method'
+                    $isVendorMethod = $declarationType === 'method'
                         && (self::overridesVendor(rtrim($name, '()'), $parents) || str_starts_with($name, '__'));
+
+                    $isOverride = $isVendorMethod || in_array($name, self::VENDOR_PROPERTIES, true);
 
                     $names[] = new DeclaredName(
                         $declarationType,
@@ -307,7 +316,7 @@ final class DeclaredNameReader
 
     /**
      * Whether a method keeps the name a vendor type gives it (a cast's get, an iterator's getIterator), which the project
-     * cannot rename: one of the parents declares it, through a class outside the project's namespaces.
+     * cannot rename: one of the parents, or a type above it, is a vendor's and has it.
      *
      * @param  string  $method
      * @param  list<string>  $parents
@@ -315,24 +324,26 @@ final class DeclaredNameReader
      */
     private static function overridesVendor(string $method, array $parents): bool
     {
-        foreach ($parents as $parent) {
-            if (! Reflector::exists($parent)) {
-                continue;
-            }
+        $known = array_filter($parents, Reflector::exists(...));
 
-            $type = Reflector::of($parent);
-
-            if (! $type->hasMethod($method)) {
-                continue;
-            }
-
-            $declaring = $type->method($method)->declaringClass()->name();
-
-            if (preg_match('/^(App|Domain|Tests|Database)\\\\/', $declaring) !== 1) {
+        foreach ($known as $parent) {
+            if (array_any(Reflector::of($parent)->typeNames(), self::isVendorTypeWith(?, $method))) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * Whether the type is one of a vendor and has the method.
+     *
+     * @param  class-string  $type
+     * @param  string  $method
+     * @return bool
+     */
+    private static function isVendorTypeWith(string $type, string $method): bool
+    {
+        return preg_match('/^(App|Domain|Tests|Database)\\\\/', $type) !== 1 && Reflector::of($type)->hasMethod($method);
     }
 }

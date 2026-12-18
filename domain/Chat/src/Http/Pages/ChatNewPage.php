@@ -193,7 +193,7 @@ final class ChatNewPage extends PageObject implements Screen
         $since = CarbonImmutable::createFromTimestamp($start->startedAt->get());
         $subjects = array_map(InboxSubject::of(...), $this->links->idsLinkedTo($record, Inbox::class));
 
-        return $this->runs->firstTerminalRunAbout($subjects, $since)
+        return $this->runs->firstTerminalRunForSubjects($subjects, $since)
             ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject))
             ->flatMap($this->inboxes->find(...))
             ->map(self::chatHrefOf(...));
@@ -252,7 +252,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->startCommandLine(__('chat.pages.new.form_of.start_command_line'))
             ->url($url)
             ->chatNames($this->chatNamesOf($projects))
-            ->otherWaysLabel(__('chat.pages.new.form_of.other_ways_label'))
+            ->moreWaysLabel(__('chat.pages.new.form_of.other_ways_label'))
             ->build();
     }
 

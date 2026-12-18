@@ -97,7 +97,7 @@ refuse_private_history() {
         echo "unread history"
         exit 1
     fi
-    if holds_private_path "$names"; then
+    if hold_private_path "$names"; then
         drop_incoming
         echo "refused private"
         exit 1
@@ -105,7 +105,7 @@ refuse_private_history() {
 }
 
 # Whether a path of the list lies in the .journal folder or names one of PRIVATE_FILES in any folder.
-holds_private_path() {
+hold_private_path() {
     local names
     printf '%s\n' "$1" | grep -q '^\.journal/' && return 0
     names=$(printf '%s\n' "${PRIVATE_FILES:-}" | grep -v '^$') || return 1

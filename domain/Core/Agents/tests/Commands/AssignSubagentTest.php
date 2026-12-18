@@ -55,11 +55,11 @@ final class AssignSubagentTest extends EngineTestCase
 
     public function test_a_repeated_request_gives_back_the_first_receipt(): void
     {
-        [$parent, $child, $otherChild] = $this->family();
+        [$parent, $child, $secondChild] = $this->family();
 
         $first = $this->assign($parent, $child, 'Read the routes.');
         $again = $this->assign($parent, $child, 'Read the routes.');
-        $other = $this->assign($parent, $otherChild, 'Read the routes.', request: 'other');
+        $other = $this->assign($parent, $secondChild, 'Read the routes.', request: 'other');
 
         $this->assertSame($first->id, $again->id);
         $this->assertNotSame($first->id, $other->id);

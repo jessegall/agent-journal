@@ -74,7 +74,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$updates}/request");
     }
 
-    public function test_a_running_update_beats_and_tells_the_journal_when_it_starts_and_ends(): void
+    public function test_a_running_update_keeps_its_heartbeat_and_notifies_the_journal_when_it_starts_and_ends(): void
     {
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
 

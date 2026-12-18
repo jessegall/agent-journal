@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ActionRow from "@components/layout/ActionRow.vue";
+import ActionRow from "@components/layout/ActionBar.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import CommandOutput from "../components/display/CommandOutput.vue";
 import type { CommandCardData } from "@generated/types/chat";

@@ -25,7 +25,7 @@ final readonly class ShellSegmentOutputController
             return new Response(status: Response::HTTP_UNAUTHORIZED);
         }
 
-        $this->queue->reportOutput($segment, $request->getContent());
+        $this->queue->keepOutput($segment, $request->getContent());
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

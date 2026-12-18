@@ -16,8 +16,8 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\MethodBodyRun;
 use Tests\Architecture\Support\MethodBodyRunFinder;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -44,7 +44,7 @@ final class MethodBodyCaller extends RefactorTool
     /**
      * Replaces every run with the call of the method it repeats.
      */
-    #[ReadsEveryFile('any class may repeat the body of one of its methods')]
+    #[AllowsEveryFile('any class may repeat the body of one of its methods')]
     private function callMethods(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

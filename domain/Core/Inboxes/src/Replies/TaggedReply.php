@@ -7,8 +7,8 @@ namespace Domain\Core\Inboxes\Replies;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Core\Inboxes\Dto\TaggedReplyParts;
-use Domain\Core\Inboxes\Dto\TaggedReplyWords;
+use Domain\Core\Inboxes\Dto\TaggedReplyBody;
+use Domain\Core\Inboxes\Dto\TaggedReplyText;
 
 /**
  * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=N] and
@@ -40,7 +40,7 @@ final readonly class TaggedReply
      * The words before the first command that opens a line, and each answer after one; a command that is not written
      * exactly stays words of the part before it.
      */
-    public function partsOf(string $words): TaggedReplyParts
+    public function textOf(string $words): TaggedReplyText
     {
         $pieces = $this->piecesOf($words);
         $first = array_find_key($pieces, $this->opensWithCommand(...)) ?? count($pieces);
@@ -48,7 +48,7 @@ final readonly class TaggedReply
         $lead = implode(array_slice($pieces, 0, $first));
         $replies = $this->repliesIn(array_slice($pieces, $first));
 
-        return TaggedReplyParts::from(['lead' => $lead, 'replies' => $replies]);
+        return TaggedReplyText::from(['lead' => $lead, 'replies' => $replies]);
     }
 
     /**
@@ -63,7 +63,7 @@ final readonly class TaggedReply
      * Each answer in the pieces, the first of which opens with a command; a piece without one belongs to the answer before it.
      *
      * @param  list<string>  $pieces
-     * @return list<TaggedReplyWords>
+     * @return list<TaggedReplyBody>
      */
     private function repliesIn(array $pieces): array
     {
@@ -88,7 +88,7 @@ final readonly class TaggedReply
      * The message the words answer and the answer itself; none when the words do not open with the command.
      *
      * @param  string  $words
-     * @return Option<TaggedReplyWords>
+     * @return Option<TaggedReplyBody>
      */
     public function read(string $words): Option
     {
@@ -116,20 +116,20 @@ final readonly class TaggedReply
         $values = [];
 
         foreach (explode(',', $text) as $pair) {
-            $parts = explode('=', $pair, 2);
-            $isParameter = count($parts) === 2 && in_array($parts[0], ['inbox', 'message'], true);
+            $valuesOfPair = explode('=', $pair, 2);
+            $isParameter = count($valuesOfPair) === 2 && in_array($valuesOfPair[0], ['inbox', 'message'], true);
 
-            if (! $isParameter || isset($values[$parts[0]])) {
+            if (! $isParameter || isset($values[$valuesOfPair[0]])) {
                 return None::create();
             }
 
-            $decoded = $this->decodedOf($parts[1]);
+            $decoded = $this->decodedOf($valuesOfPair[1]);
 
             if ($decoded->isEmpty()) {
                 return None::create();
             }
 
-            $values[$parts[0]] = $decoded->get();
+            $values[$valuesOfPair[0]] = $decoded->get();
         }
 
         if (! isset($values['inbox'], $values['message'])) {
@@ -160,7 +160,7 @@ final readonly class TaggedReply
      * @param  array{inbox: string, message: string}  $values
      * @param  string  $rest
      * @param  string  $words
-     * @return Option<TaggedReplyWords>
+     * @return Option<TaggedReplyBody>
      */
     private function replyOf(array $values, string $rest, string $words): Option
     {
@@ -169,9 +169,9 @@ final readonly class TaggedReply
 
         $isSeparated = str_starts_with($rest, ' ') || str_starts_with($rest, "\n");
         $body = substr($rest, 1);
-        $hasAnswer = $isSeparated && Option::fromText(trim($body))->isDefined();
+        $hasBody = $isSeparated && Option::fromText(trim($body))->isDefined();
 
-        if (! $namesMessage || ! $hasAnswer) {
+        if (! $namesMessage || ! $hasBody) {
             return None::create();
         }
 
@@ -182,7 +182,7 @@ final readonly class TaggedReply
             'written' => $words,
         ];
 
-        return Some::create(TaggedReplyWords::from($words));
+        return Some::create(TaggedReplyBody::from($words));
     }
 
     /**

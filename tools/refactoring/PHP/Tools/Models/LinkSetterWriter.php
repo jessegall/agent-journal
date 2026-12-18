@@ -177,7 +177,7 @@ final class LinkSetterWriter extends RefactorTool
 
         $column = substr(Str::snake(substr($setter, strlen(self::SETTER))), 0).'_id';
 
-        return $recordType !== null && $related !== null && $this->mayBeEmpty($tree, $target, $column)
+        return $recordType !== null && $related !== null && $this->canBeEmpty($tree, $target, $column)
             && ($recordType === $related || $this->types->isBelow($recordType, $related));
     }
 
@@ -318,13 +318,13 @@ final class LinkSetterWriter extends RefactorTool
     /**
      * Whether the model's column may hold no id, so its setter takes an Option; never for an actor.
      */
-    private function mayBeEmpty(CodebaseTree $tree, string $target, string $column): bool
+    private function canBeEmpty(CodebaseTree $tree, string $target, string $column): bool
     {
         $declaration = $tree->classDeclaration($target);
 
         return $column !== IdRelationValidator::ACTOR_COLUMN
             && $declaration instanceof Class_
-            && RelationApiWriter::mayBeEmpty($declaration, $column);
+            && RelationApiWriter::canBeEmpty($declaration, $column);
     }
 
     // ----------[ Tests ]----------

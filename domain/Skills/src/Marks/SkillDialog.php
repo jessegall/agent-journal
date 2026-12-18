@@ -8,7 +8,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
-use App\Http\Support\SafeMarkdown;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
@@ -61,15 +60,7 @@ final readonly class SkillDialog implements MarkDialog
 
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
 
-        return MarkDialogData::content($mark, $component, self::contentOf($body), self::inspectOf($id, $number));
-    }
-
-    /**
-     * The body that was read, as safe HTML.
-     */
-    private static function contentOf(string $body): SkillMarkData
-    {
-        return SkillMarkData::from(['html' => SafeMarkdown::htmlOf($body)]);
+        return MarkDialogData::content($mark, $component, SkillMarkData::ofBody($body), self::inspectOf($id, $number));
     }
 
     /**

@@ -275,7 +275,7 @@ final class ResourceShapeWriter extends CodeGenerator
     private static function parameterOf(ResourceProperty $property, Param|null $existing): Param
     {
         $type = self::typeNodeOf($property->type);
-        $groups = array_values(array_filter($existing->attrGroups ?? [], self::isOwnAttribute(...)));
+        $groups = array_values(array_filter($existing->attrGroups ?? [], self::isCustomAttribute(...)));
 
         if ($property->collectionOf !== null) {
             array_unshift($groups, self::attributeOf('DataCollectionOf', $property->collectionOf));
@@ -331,7 +331,7 @@ final class ResourceShapeWriter extends CodeGenerator
     /**
      * Whether an attribute group of a parameter is one a user gave it, not an attribute the tool writes.
      */
-    private static function isOwnAttribute(AttributeGroup $group): bool
+    private static function isCustomAttribute(AttributeGroup $group): bool
     {
         return ! in_array($group->attrs[0]->name->getLast(), self::WRITTEN_ATTRIBUTES, true);
     }
@@ -341,9 +341,9 @@ final class ResourceShapeWriter extends CodeGenerator
      */
     private static function isKept(Param $parameter): bool
     {
-        $ownGroups = array_filter($parameter->attrGroups, self::isOwnAttribute(...));
+        $customGroups = array_filter($parameter->attrGroups, self::isCustomAttribute(...));
 
-        return count($ownGroups) === count($parameter->attrGroups);
+        return count($customGroups) === count($parameter->attrGroups);
     }
 
     /**
@@ -351,8 +351,8 @@ final class ResourceShapeWriter extends CodeGenerator
      */
     private static function typeNodeOf(string $type): Identifier|Name|UnionType
     {
-        $parts = explode('|', $type);
-        $nodes = array_map(self::singleTypeNodeOf(...), $parts);
+        $types = explode('|', $type);
+        $nodes = array_map(self::singleTypeNodeOf(...), $types);
 
         if (count($nodes) === 1) {
             return $nodes[0];
@@ -456,7 +456,7 @@ final class ResourceShapeWriter extends CodeGenerator
         $type = $parameter->type;
 
         return match (true) {
-            $type instanceof UnionType => implode('|', array_map(self::partTextOf(...), $type->types)),
+            $type instanceof UnionType => implode('|', array_map(self::nodeTextOf(...), $type->types)),
             $type instanceof Identifier, $type instanceof Name => $type->toString(),
             default => 'mixed',
         };
@@ -465,10 +465,10 @@ final class ResourceShapeWriter extends CodeGenerator
     /**
      * One part of a union type as code.
      */
-    private static function partTextOf(Node $part): string
+    private static function nodeTextOf(Node $node): string
     {
-        if ($part instanceof Identifier || $part instanceof Name) {
-            return $part->toString();
+        if ($node instanceof Identifier || $node instanceof Name) {
+            return $node->toString();
         }
 
         return 'mixed';

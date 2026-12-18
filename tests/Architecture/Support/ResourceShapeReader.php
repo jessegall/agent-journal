@@ -133,18 +133,18 @@ final readonly class ResourceShapeReader
      */
     public static function resourceOf(string $model): string
     {
-        $parts = new Name($model)->getParts();
-        $last = array_key_last($parts);
+        $names = new Name($model)->getParts();
+        $last = array_key_last($names);
 
-        foreach ($parts as $index => $part) {
-            if ($part === 'Models') {
-                $parts[$index] = 'Resources';
+        foreach ($names as $index => $name) {
+            if ($name === 'Models') {
+                $names[$index] = 'Resources';
             }
         }
 
-        $parts[$last] .= 'Resource';
+        $names[$last] .= 'Resource';
 
-        return new Name($parts)->toString();
+        return new Name($names)->toString();
     }
 
     /**
@@ -156,10 +156,10 @@ final readonly class ResourceShapeReader
      */
     public static function propertiesOf(Class_ $model, array $statements): array
     {
-        $names = DocNameResolver::of($statements);
+        $names = DocumentNameResolver::of($statements);
         $relations = self::relationsOf($model);
         $hidden = self::hiddenColumnsOf($model);
-        $documented = DocumentedProperties::of($model);
+        $documented = DocumentedPropertyReader::of($model);
         $accessors = self::accessorsOf($model);
         $columns = [];
         $related = [];
@@ -241,10 +241,10 @@ final readonly class ResourceShapeReader
      *
      * @param  string  $column
      * @param  TypeNode  $type
-     * @param  DocNameResolver  $names
+     * @param  DocumentNameResolver  $names
      * @return ResourceProperty
      */
-    private static function columnPropertyOf(string $column, TypeNode $type, DocNameResolver $names): ResourceProperty
+    private static function columnPropertyOf(string $column, TypeNode $type, DocumentNameResolver $names): ResourceProperty
     {
         $name = Str::camel($column);
         $option = self::optionValueOf($type);
@@ -396,14 +396,14 @@ final readonly class ResourceShapeReader
      * @param  string  $name
      * @param  TypeNode  $type
      * @param  string  $relation
-     * @param  DocNameResolver  $names
+     * @param  DocumentNameResolver  $names
      * @return list<ResourceProperty>
      */
     private static function relationPropertyOf(
         string $name,
         TypeNode $type,
         string $relation,
-        DocNameResolver $names,
+        DocumentNameResolver $names,
     ): array {
         $isMany = in_array($relation, self::MANY_RELATIONS, true);
         $relatedType = self::relatedTypeOf($type, $isMany);
@@ -541,10 +541,10 @@ final readonly class ResourceShapeReader
      * The full names of the classes a doc type names, PHP's own types left out.
      *
      * @param  TypeNode  $type
-     * @param  DocNameResolver  $names
+     * @param  DocumentNameResolver  $names
      * @return list<string>
      */
-    private static function classesIn(TypeNode $type, DocNameResolver $names): array
+    private static function classesIn(TypeNode $type, DocumentNameResolver $names): array
     {
         $classes = [];
 
@@ -598,6 +598,6 @@ final readonly class ResourceShapeReader
      */
     private static function lastNameOf(IdentifierTypeNode|NameNode $type): string
     {
-        return DocNameResolver::nameOf((string) $type)->getLast();
+        return DocumentNameResolver::nameOf((string) $type)->getLast();
     }
 }

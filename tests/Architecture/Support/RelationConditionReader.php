@@ -86,7 +86,7 @@ final class RelationConditionReader
      */
     public static function relatedOfChain(Expr|null $chain): string
     {
-        while ($chain instanceof MethodCall && ! self::isRelationMaker($chain)) {
+        while ($chain instanceof MethodCall && ! self::isRelationCall($chain)) {
             $chain = $chain->var;
         }
 
@@ -103,12 +103,12 @@ final class RelationConditionReader
      */
     private static function relatedOfStart(MethodCall $call, Class_ $class): string
     {
-        if (self::isRelationMaker($call)) {
+        if (self::isRelationCall($call)) {
             return self::relatedClassOf($call);
         }
 
-        $isOwnCall = $call->var instanceof Variable && $call->var->name === 'this' && $call->name instanceof Identifier;
-        $relation = $isOwnCall ? $class->getMethod($call->name->toString()) : null;
+        $isInstanceCall = $call->var instanceof Variable && $call->var->name === 'this' && $call->name instanceof Identifier;
+        $relation = $isInstanceCall ? $class->getMethod($call->name->toString()) : null;
 
         if ($relation === null) {
             return '';
@@ -239,7 +239,7 @@ final class RelationConditionReader
     /**
      * Whether the call is $this->hasMany(...) or another relation maker.
      */
-    private static function isRelationMaker(MethodCall $call): bool
+    private static function isRelationCall(MethodCall $call): bool
     {
         return $call->var instanceof Variable && $call->var->name === 'this' && $call->name instanceof Identifier
             && in_array($call->name->toString(), self::RELATION_MAKERS, true);
@@ -248,9 +248,9 @@ final class RelationConditionReader
     /**
      * The full name of the class the relation maker names first, or empty.
      */
-    private static function relatedClassOf(MethodCall $maker): string
+    private static function relatedClassOf(MethodCall $relationCall): string
     {
-        $first = $maker->args[0] ?? null;
+        $first = $relationCall->args[0] ?? null;
         $class = $first instanceof Arg && $first->value instanceof ClassConstFetch ? $first->value->class : null;
 
         if (! $class instanceof Name) {

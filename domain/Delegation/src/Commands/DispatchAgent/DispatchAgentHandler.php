@@ -48,15 +48,15 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $refusal = $this->profiles->journalDispatchRefusal($actor->getKey());
         $request = DispatchRequest::of($origin, $command->profileId, $data, $refusal);
 
-        $earlierAssignment = $this->agents->previousAssignment(
+        $previousAssignment = $this->agents->previousAssignment(
             $actor->getKey(),
             $request->subject,
             $request->requestDigest,
             $request->inputDigest,
         );
 
-        foreach ($earlierAssignment as $earlier) {
-            return $this->receiptOf($earlier, $parent);
+        foreach ($previousAssignment as $assignment) {
+            return $this->receiptOf($assignment, $parent);
         }
 
         return $this->dispatchNew($command, $parent, $origin, $request);
@@ -140,13 +140,13 @@ final readonly class DispatchAgentHandler extends CommandHandler
     /**
      * The receipt of an earlier dispatch of the same request, refused once its subagent or its folder is gone.
      */
-    private function receiptOf(AgentAssignmentResource $earlier, AgentResource $parent): DispatchedAgentData
+    private function receiptOf(AgentAssignmentResource $assignment, AgentResource $parent): DispatchedAgentData
     {
         $gone = DelegationRefused::assignmentGone();
-        $checkout = $this->projects->subagentCheckout($earlier->inboxId)->getOrThrow($gone);
-        $childActor = $this->actors->find($earlier->childActorId)->getOrThrow($gone);
+        $checkout = $this->projects->subagentCheckout($assignment->inboxId)->getOrThrow($gone);
+        $childActor = $this->actors->find($assignment->childActorId)->getOrThrow($gone);
         $child = $this->agents->forActor($childActor)->getOrThrow($gone);
 
-        return DispatchedAgentData::ofEarlier($child, $parent, $checkout, $earlier->inboxId);
+        return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment->inboxId);
     }
 }

@@ -135,10 +135,10 @@ final readonly class ModelClauseValidator extends CodeValidator
             return $start->var instanceof Variable && $start->var->name === 'this';
         }
 
-        $isOwnCall = $start instanceof MethodCall && $start->var instanceof Variable && $start->var->name === 'this'
+        $isInstanceCall = $start instanceof MethodCall && $start->var instanceof Variable && $start->var->name === 'this'
             && $start->name instanceof Identifier;
 
-        $returned = $isOwnCall ? $model->getMethod($start->name->toString())?->returnType : null;
+        $returned = $isInstanceCall ? $model->getMethod($start->name->toString())?->returnType : null;
 
         return $returned instanceof Name && $returned->getLast() === 'Collection';
     }

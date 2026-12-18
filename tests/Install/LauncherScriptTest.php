@@ -186,7 +186,7 @@ final class LauncherScriptTest extends EngineTestCase
     }
 
     #[DataProvider('programNames')]
-    public function test_the_program_gets_the_context_reader_its_own_launch_file_names(string $program): void
+    public function test_the_program_gets_the_context_reader_its_own_start_file_names(string $program): void
     {
         $this->argumentsOf($program, '');
 

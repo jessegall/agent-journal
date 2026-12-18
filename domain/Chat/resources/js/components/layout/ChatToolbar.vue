@@ -49,11 +49,11 @@ function addressOf(key: string, href: string): string {
             </template>
         </div>
         <div class="ml-auto flex flex-none items-center justify-end gap-0.5">
-            <template v-if="toolbar.place">
+            <template v-if="toolbar.location">
                 <ToolButton
                     icon="folder"
-                    :label="toolbar.place.label"
-                    :href="toolbar.place.href"
+                    :label="toolbar.location.label"
+                    :href="toolbar.location.href"
                     data-chat-toolbar-place
                 />
             </template>

@@ -80,13 +80,13 @@ final class CommandRunReader
         }
 
         $first = $new->args[0] ?? null;
-        $about = $first instanceof Arg ? self::idKeyOf($first->value) : '';
+        $recordId = $first instanceof Arg ? self::idKeyOf($first->value) : '';
 
         return [
             'line' => $statement->getStartLine(),
             'command' => $new->class instanceof Name ? self::fullNameOf($new->class) : '',
             'result' => $result,
-            'about' => $about,
+            'about' => $recordId,
             'reads' => self::variablesIn($new->args),
         ];
     }

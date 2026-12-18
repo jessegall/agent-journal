@@ -11,7 +11,7 @@ as_admin() {
 }
 
 # The way Docker was installed on this machine, as the remove_<way>_docker steps name it; nothing for any other.
-docker_install_way() {
+find_docker_install_way() {
     if [ "$(uname -s)" = Darwin ]; then
         [ ! -d /Applications/Docker.app ] || printf 'mac\n'
     elif command -v dpkg > /dev/null 2>&1 && dpkg -s docker-ce > /dev/null 2>&1; then
@@ -23,7 +23,7 @@ docker_install_way() {
 
 # Whether Docker can be removed here without asking anyone: a known way, and administrator rights that need no password.
 can_remove_docker() {
-    [ -n "$(docker_install_way)" ] || return 1
+    [ -n "$(find_docker_install_way)" ] || return 1
     [ "$(id -u)" -eq 0 ] || sudo -n true > /dev/null 2>&1
 }
 

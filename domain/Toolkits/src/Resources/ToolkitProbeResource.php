@@ -26,7 +26,7 @@ final class ToolkitProbeResource extends JournalResource
      * @param  string  $toolkitBuildId
      * @param  int  $attemptNumber
      * @param  string  $probeKey
-     * @param  bool  $essential
+     * @param  bool  $isEssential
      * @param  string  $tool
      * @param  string  $alias
      * @param  string  $expectedPath
@@ -46,7 +46,7 @@ final class ToolkitProbeResource extends JournalResource
         public readonly string $toolkitBuildId,
         public readonly int $attemptNumber,
         public readonly string $probeKey,
-        public readonly bool $essential,
+        public readonly bool $isEssential,
         public readonly string $tool,
         public readonly string $alias,
         public readonly string $expectedPath,

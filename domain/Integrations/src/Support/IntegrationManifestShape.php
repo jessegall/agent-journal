@@ -72,7 +72,7 @@ final readonly class IntegrationManifestShape
      * Refuses the text at its first fault.
      */
     #[DecodesAnyJson]
-    public function check(string $text): void
+    public function validate(string $text): void
     {
         if (! json_validate($text, self::DEPTH_LIMIT)) {
             throw ManifestRefused::at('document', ManifestProblem::Syntax);

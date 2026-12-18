@@ -140,7 +140,7 @@ final readonly class GithubClient
             'sort' => 'updated',
         ];
 
-        return $this->answerTo(ServiceRequest::list('user/repos', $query), $token, RepositoryImportRefused::listingFailed());
+        return $this->responseTo(ServiceRequest::list('user/repos', $query), $token, RepositoryImportRefused::listingFailed());
     }
 
     /**
@@ -154,7 +154,7 @@ final readonly class GithubClient
     {
         $refusal = RepositoryImportRefused::unreadable($repository);
 
-        return $this->answerTo(ServiceRequest::record("repos/{$repository}"), $token, $refusal);
+        return $this->responseTo(ServiceRequest::record("repos/{$repository}"), $token, $refusal);
     }
 
     /**
@@ -165,7 +165,7 @@ final readonly class GithubClient
      * @param  RepositoryImportRefused  $refusal
      * @return array<array-key, mixed>
      */
-    private function answerTo(
+    private function responseTo(
         ServiceRequest $read,
         #[SensitiveParameter] string $token,
         RepositoryImportRefused $refusal,
@@ -187,10 +187,10 @@ final readonly class GithubClient
     {
         $path = "repos/{$repository}/commits/".rawurlencode($branch);
         $refusal = RepositoryImportRefused::empty($repository);
-        $commit = $this->answerTo(ServiceRequest::record($path), $token, $refusal)['sha'] ?? null;
+        $commit = $this->responseTo(ServiceRequest::record($path), $token, $refusal)['sha'] ?? null;
 
         if (! is_string($commit) || preg_match(self::COMMIT_HASH, $commit) !== 1) {
-            throw IntegrationAccountRefused::wrongAnswer($this->github()->name);
+            throw IntegrationAccountRefused::unusableResponse($this->github()->name);
         }
 
         return $commit;
@@ -213,7 +213,7 @@ final readonly class GithubClient
             && is_string($repository['updated_at'] ?? null);
 
         if (! $isListed) {
-            throw IntegrationAccountRefused::wrongAnswer($github->name);
+            throw IntegrationAccountRefused::unusableResponse($github->name);
         }
     }
 

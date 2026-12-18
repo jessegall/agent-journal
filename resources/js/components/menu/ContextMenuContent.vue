@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MenuLoadingRows from "@components/menu/MenuLoadingRows.vue";
+import MenuLoadingRows from "./MenuLoadingItems.vue";
 import { usePage } from "@inertiajs/vue3";
 import { computed, shallowRef, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";

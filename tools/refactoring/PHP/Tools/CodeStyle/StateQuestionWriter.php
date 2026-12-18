@@ -112,7 +112,7 @@ final class StateQuestionWriter extends RefactorTool
         $arguments = array_map(self::argumentOf(...), $parameters);
 
         foreach (self::readsOf($method, $name) as $read) {
-            self::letReachThis($read, $method);
+            self::letReachObject($read, $method);
 
             $file->replace($read, new MethodCall(new Variable('this'), $name, $arguments));
         }
@@ -130,7 +130,7 @@ final class StateQuestionWriter extends RefactorTool
             ],
         ]);
 
-        $question->setDocComment(new Doc(self::docOf($name, $class, $method, $parameters, $assign)));
+        $question->setDocComment(new Doc(self::documentOf($name, $class, $method, $parameters, $assign)));
 
         $members = [];
 
@@ -151,7 +151,7 @@ final class StateQuestionWriter extends RefactorTool
      * Makes every static closure around the read, up to the method, an ordinary one, as the call in its place reads
      * $this.
      */
-    private static function letReachThis(Node $read, ClassMethod $method): void
+    private static function letReachObject(Node $read, ClassMethod $method): void
     {
         for ($node = $read->getAttribute('parent'); $node instanceof Node && $node !== $method; $node = $node->getAttribute('parent')) {
             if ($node instanceof Closure || $node instanceof ArrowFunction) {
@@ -179,7 +179,7 @@ final class StateQuestionWriter extends RefactorTool
                 continue;
             }
 
-            if (self::isOwnCall($statement->expr->expr)) {
+            if (self::isInstanceCall($statement->expr->expr)) {
                 self::inlineCall($file, $method, $statement, $statement->expr, $local);
 
                 continue;
@@ -192,14 +192,14 @@ final class StateQuestionWriter extends RefactorTool
     /**
      * Whether the value is one call of a method of the object itself, which needs no method around it.
      */
-    private static function isOwnCall(Node $value): bool
+    private static function isInstanceCall(Node $value): bool
     {
-        $isThisCall = $value instanceof MethodCall && $value->var instanceof Variable && $value->var->name === 'this';
+        $isInstanceCall = $value instanceof MethodCall && $value->var instanceof Variable && $value->var->name === 'this';
 
         $isSelfCall = $value instanceof Node\Expr\StaticCall && $value->class instanceof Node\Name
             && in_array($value->class->toLowerString(), ['self', 'static'], true);
 
-        return $isThisCall || $isSelfCall;
+        return $isInstanceCall || $isSelfCall;
     }
 
     /**
@@ -216,7 +216,7 @@ final class StateQuestionWriter extends RefactorTool
     private static function inlineCall(TreeFile $file, ClassMethod $method, Expression $statement, Assign $assign, string $name): void
     {
         foreach (self::readsOf($method, $name) as $read) {
-            self::letReachThis($read, $method);
+            self::letReachObject($read, $method);
 
             $file->replace($read, clone $assign->expr);
         }
@@ -370,15 +370,15 @@ final class StateQuestionWriter extends RefactorTool
      * @param  Assign  $assign
      * @return string
      */
-    private static function docOf(string $name, ClassLike $class, ClassMethod $method, array $parameters, Assign $assign): string
+    private static function documentOf(string $name, ClassLike $class, ClassMethod $method, array $parameters, Assign $assign): string
     {
         $sentence = "/**\n     * ".self::sentenceOf($name);
         $sourceTags = DocumentationComment::parameterTypesOf($method->getDocComment()?->getText() ?? '/** */');
         $asserts = self::assertsOf($class, $assign);
         $parameterNames = array_map(RelationApiWriter::parameterName(...), $parameters);
-        $hasDocType = array_any($parameterNames, static fn (string $parameterName): bool => isset($sourceTags[$parameterName]));
+        $hasDocumentedType = array_any($parameterNames, static fn (string $parameterName): bool => isset($sourceTags[$parameterName]));
 
-        if ($asserts === [] && ! $hasDocType) {
+        if ($asserts === [] && ! $hasDocumentedType) {
             return $sentence."\n     */";
         }
 
@@ -443,28 +443,28 @@ final class StateQuestionWriter extends RefactorTool
     private static function assertsOf(ClassLike $class, Assign $assign): array
     {
         $asserts = [];
-        $parts = [$assign->expr];
+        $nodes = [$assign->expr];
 
-        while ($parts !== []) {
-            $part = array_pop($parts);
+        while ($nodes !== []) {
+            $node = array_pop($nodes);
 
-            if ($part instanceof Node\Expr\BinaryOp\BooleanAnd) {
-                $parts[] = $part->left;
-                $parts[] = $part->right;
-
-                continue;
-            }
-
-            if ($part instanceof MethodCall && $part->var instanceof Variable && $part->var->name === 'this') {
-                array_push($asserts, ...self::ownAssertsOf($class, $part));
+            if ($node instanceof Node\Expr\BinaryOp\BooleanAnd) {
+                $nodes[] = $node->left;
+                $nodes[] = $node->right;
 
                 continue;
             }
 
-            $subject = $part instanceof Node\Expr\Instanceof_ && $part->class instanceof Node\Name ? self::subjectOf($part->expr) : null;
+            if ($node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this') {
+                array_push($asserts, ...self::assertsOfClass($class, $node));
+
+                continue;
+            }
+
+            $subject = $node instanceof Node\Expr\Instanceof_ && $node->class instanceof Node\Name ? self::subjectOf($node->expr) : null;
 
             if ($subject !== null) {
-                $asserts[] = $part->class->getLast().' '.$subject;
+                $asserts[] = $node->class->getLast().' '.$subject;
             }
         }
 
@@ -478,7 +478,7 @@ final class StateQuestionWriter extends RefactorTool
      * @param  MethodCall  $call
      * @return list<string>
      */
-    private static function ownAssertsOf(ClassLike $class, MethodCall $call): array
+    private static function assertsOfClass(ClassLike $class, MethodCall $call): array
     {
         $called = $call->name instanceof Identifier ? $class->getMethod($call->name->toString()) : null;
         $comment = $called?->getDocComment();
@@ -504,10 +504,10 @@ final class StateQuestionWriter extends RefactorTool
      */
     private static function subjectOf(Node\Expr $value): string|null
     {
-        $isOwnProperty = $value instanceof Node\Expr\PropertyFetch && $value->var instanceof Variable
+        $isObjectProperty = $value instanceof Node\Expr\PropertyFetch && $value->var instanceof Variable
             && $value->var->name === 'this' && $value->name instanceof Identifier;
 
-        if ($isOwnProperty) {
+        if ($isObjectProperty) {
             return '$this->'.$value->name->toString();
         }
 

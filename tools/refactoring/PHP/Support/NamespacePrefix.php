@@ -35,8 +35,8 @@ final class NamespacePrefix
             return new Some([]);
         }
 
-        foreach ($namespace->filter(self::holds(?, $parent)) as $own) {
-            $rest = substr($parent, strlen($own) + 1);
+        foreach ($namespace->filter(self::holds(?, $parent)) as $prefix) {
+            $rest = substr($parent, strlen($prefix) + 1);
 
             return new Some(explode('\\', $rest));
         }
@@ -77,10 +77,10 @@ final class NamespacePrefix
     public static function isOutsideFileNamespace(TreeFile $file, string $parent): bool
     {
         $namespace = $file->namespaceName();
-        $isOwn = $namespace->isSameAs(Option::fromText($parent));
+        $isSameNamespace = $namespace->isSameAs(Option::fromText($parent));
         $isInside = $namespace->filter(self::holds(?, $parent))->isDefined();
 
-        return ! $isOwn && ! $isInside;
+        return ! $isSameNamespace && ! $isInside;
     }
 
     /**

@@ -36,7 +36,7 @@ final readonly class DeleteIntegrationAccountHandler extends CommandHandler
 
         $account->delete();
 
-        foreach ($account->secret_ref as $reference) {
+        foreach ($account->secret_reference as $reference) {
             yield new EraseAccountToken($reference);
         }
     }

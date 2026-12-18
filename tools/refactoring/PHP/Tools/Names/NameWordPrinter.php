@@ -51,10 +51,10 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
         $type = new None();
 
         foreach ($arguments as $argument) {
-            $parts = explode('=', $argument, 2);
-            $value = Option::fromArraysText($parts, 1);
+            $option = explode('=', $argument, 2);
+            $value = Option::fromArraysText($option, 1);
 
-            match ($parts[0]) {
+            match ($option[0]) {
                 'since' => $since = $value,
                 'type' => $type = $value,
                 default => null,

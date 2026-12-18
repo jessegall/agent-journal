@@ -12,7 +12,7 @@
 
 - A root state holds only what always applies to its subject, such as the start of an agent or the access its profile
   gives. Each piece of work with a life of its own is a small state the root, or another state, pushes for it: a
-  `ReplyToMessageState` per message that needs an answer, a `WaitingState` per wait, a `CheckChangesState` from an edit
+  `ReplyToMessageState` per message that needs an answer, a `WaitingState` per wait, a `ValidateChangesState` from an edit
   until its checks pass. It keeps the values of that one piece and leaves when the piece is done.
 - One state per piece of work, never one state that branches on which piece is active. A state that would keep a list of
   pieces with their progress pushes a child per piece instead.
@@ -21,7 +21,7 @@
 - A child that must exist at most once per subject declares its key in its attribute:
   `#[State(Actor::class, 'agents.reply', uniqueBy: ['inboxId', 'messageNumber'])]`. Pushing it again while one is active
   hands the new values to the active one through `combine()`, and never starts a second one.
-- A child that stands beside its parent rather than above the stack says `besideParent: true`: it answers just before its
+- A child that stands beside its parent rather than above the stack says `isBesideParent: true`: it answers just before its
   parent, so a parent that pushes it keeps its place under newer work.
 - A state that pushes a child while it answers a hook yields `StartWithHook`: the child enters at once and answers that
   same hook call, before the walk goes on.
@@ -42,7 +42,7 @@
 
 ## What a profile lets its agent do
 
-- What an agent on a profile may use and where it may edit is enforced by the Profiles domain's root state, on every hook call, from the profile as it is then. A changed profile holds from the next tool call on. The checks that must pass before it stops are kept by a `CheckChangesState` the root pushes at the first edit, which leaves once they pass.
+- What an agent on a profile may use and where it may edit is enforced by the Profiles domain's root state, on every hook call, from the profile as it is then. A changed profile holds from the next tool call on. The checks that must pass before it stops are kept by a `ValidateChangesState` the root pushes at the first edit, which leaves once they pass.
 - Only the profile says it. No other state, tool, driver or page asks which profile an agent is on to allow or refuse something.
 - A refusal names what is allowed and what to do instead. An agent it keeps refusing to let stop is let go after a fixed number of refusals, and the profile's owner is notified.
 - A part of the journal that brings an agent of its own gives it a hidden profile: `CreateHiddenProfileCommand` with a key

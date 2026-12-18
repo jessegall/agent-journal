@@ -68,7 +68,7 @@ final readonly class MarkMemory implements DisplayOnly, Job
                 continue;
             }
 
-            foreach ($this->ownMemoryOf($origin) as $memory) {
+            foreach ($this->memoryOf($origin) as $memory) {
                 $preview = __('memory.mark.number', ['number' => $memory->number]);
 
                 $this->mark($chat, $origin, $preview, ['number' => $memory->number, 'text' => $memory->text]);
@@ -114,7 +114,7 @@ final readonly class MarkMemory implements DisplayOnly, Job
      * @param  RunOrigin  $origin
      * @return Option<Memory>
      */
-    private function ownMemoryOf(RunOrigin $origin): Option
+    private function memoryOf(RunOrigin $origin): Option
     {
         return Memory::query()->whereKey($this->memoryIds)->option()
             ->filter(static fn (Memory $memory): bool => $memory->actor_id === $origin->actorId);

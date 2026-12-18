@@ -11,13 +11,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Support\Terminal\BundlesWaiter;
-use Tests\Support\Terminal\ReadsRecordedRequests;
+use Tests\Support\Terminal\KeepsRecordedRequests;
 
 #[ScriptTest('resources/terminal/wait-for-work.sh')]
 final class TerminalWaiterScriptTest extends EngineTestCase
 {
     use BundlesWaiter;
-    use ReadsRecordedRequests;
+    use KeepsRecordedRequests;
 
     private const string RUN_TOKEN = 'token-of-the-terminal-run';
 
@@ -51,11 +51,11 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
 
-        $asks = $this->requestsTo($report, '/hooks/journal/terminal-processes');
+        $requests = $this->requestsTo($report, '/hooks/journal/terminal-processes');
         $signals = $this->requestsTo($report, '/shell-segments/process-1');
         $output = $this->requestsTo($report, '/shell-segments/process-1/output')->last();
 
-        $this->assertSame(['Bearer '.self::RUN_TOKEN], $asks->pluck('authorization')->unique()->values()->all());
+        $this->assertSame(['Bearer '.self::RUN_TOKEN], $requests->pluck('authorization')->unique()->values()->all());
         $this->assertSame(['Bearer key-of-process-1'], $signals->pluck('authorization')->unique()->values()->all());
         $this->assertSame("from-the-process\n", $output['body'] ?? '');
         $this->assertSame(0, json_decode((string) $signals->pluck('body')->last(), true)['exitCode']);

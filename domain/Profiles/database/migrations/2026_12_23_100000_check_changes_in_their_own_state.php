@@ -17,17 +17,17 @@ return new class extends Migration
     {
         $roots = $this->frames()->where('type', 'profiles.root')->get();
         $tops = $this->frames()->groupBy('actor_id')->selectRaw('actor_id, max(depth) as top')->pluck('top', 'actor_id');
-        $checks = [];
+        $frames = [];
 
         foreach ($roots as $root) {
             $data = json_decode($root->data, true);
 
             if ($data['hasChanges'] ?? false) {
-                $checks[] = $this->checksOf($root, $data, $tops[$root->actor_id] + 1);
+                $frames[] = $this->checksOf($root, $data, $tops[$root->actor_id] + 1);
             }
         }
 
-        $this->frames()->insert($checks);
+        $this->frames()->insert($frames);
 
         DB::statement("update actor_frames set data = (data::jsonb - 'hasChanges' - 'passed' - 'refusedStops')::json where type = 'profiles.root'");
     }
@@ -50,7 +50,7 @@ return new class extends Migration
      */
     private function checksOf(stdClass $root, array $data, int $depth): array
     {
-        $checks = [
+        $frames = [
             'passed' => $data['passed'] ?? [],
             'refusedStops' => $data['refusedStops'] ?? 0,
             'done' => false,
@@ -61,7 +61,7 @@ return new class extends Migration
             'actor_id' => $root->actor_id,
             'depth' => $depth,
             'type' => 'profiles.check_changes',
-            'data' => json_encode($checks),
+            'data' => json_encode($frames),
             'parent_id' => $root->id,
             'created_at' => now(),
             'updated_at' => now(),

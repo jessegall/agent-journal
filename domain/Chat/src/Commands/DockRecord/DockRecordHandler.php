@@ -13,7 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Dto\CardedRecordTypes;
+use Domain\Chat\Dto\CardSupport;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
@@ -74,14 +74,14 @@ final readonly class DockRecordHandler extends CommandHandler
      *
      * @param  DockRecordCommand  $command
      * @param  InboxResource  $inbox
-     * @param  CardedRecordTypes  $cardedTypes
+     * @param  CardSupport  $cardedTypes
      * @param  DockRestriction  $dockRestriction
      * @return Option<DockItem>
      */
     private static function offeredItem(
         DockRecordCommand $command,
         InboxResource $inbox,
-        CardedRecordTypes $cardedTypes,
+        CardSupport $cardedTypes,
         DockRestriction $dockRestriction,
     ): Option {
         $record = $command->dockable->record();

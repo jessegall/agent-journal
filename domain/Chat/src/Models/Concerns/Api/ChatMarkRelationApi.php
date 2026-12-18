@@ -13,7 +13,7 @@ use App\Engine\Attributes\Generated;
 trait ChatMarkRelationApi
 {
     use ChatMarkInboxApi;
-    use ChatMarkAnswerMessageApi;
+    use ChatMarkReplyMessageApi;
     use ChatMarkProcessApi;
     use ChatMarkToolCallApi;
 }

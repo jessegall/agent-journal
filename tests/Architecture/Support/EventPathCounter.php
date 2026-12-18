@@ -49,7 +49,7 @@ final class EventPathCounter
      *
      * @var list<string>
      */
-    private readonly array $ownVariables;
+    private readonly array $modelVariables;
 
     /**
      * The most events of each method counted so far, by the method's name; a method that calls itself adds none.
@@ -60,7 +60,7 @@ final class EventPathCounter
 
     public function __construct(private readonly Class_ $model)
     {
-        $this->ownVariables = self::ownVariablesOf($model);
+        $this->modelVariables = self::modelVariablesOf($model);
     }
 
     /**
@@ -82,10 +82,10 @@ final class EventPathCounter
      * The most events the statements raise along any one path, from the first statement on.
      *
      * @param  array<Stmt>  $statements
-     * @param  list<string>  $otherRecords  the variables that hold another record each pass, whose raises are not counted
+     * @param  list<string>  $foreignRecords  the variables that hold another record each pass, whose raises are not counted
      * @return int
      */
-    private function mostRaisesIn(array $statements, array $otherRecords): int
+    private function mostRaisesIn(array $statements, array $foreignRecords): int
     {
         $statement = array_shift($statements);
 
@@ -93,15 +93,15 @@ final class EventPathCounter
             return 0;
         }
 
-        $rest = $this->mostRaisesIn($statements, $otherRecords);
+        $rest = $this->mostRaisesIn($statements, $foreignRecords);
 
         return match (true) {
-            $statement instanceof If_ => $this->mostRaisesOfBranches(self::branchesOf($statement), $rest, $otherRecords),
-            $statement instanceof Switch_ => $this->mostRaisesOfSwitch($statement, $rest, $otherRecords),
-            $statement instanceof TryCatch => $this->mostRaisesOfTry($statement, $rest, $otherRecords),
-            self::isLoop($statement) => $this->mostRaisesOfLoop($statement, $rest, $otherRecords),
-            self::ends($statement) => $this->raisesIn($statement, $otherRecords),
-            default => $this->raisesIn($statement, $otherRecords) + $rest,
+            $statement instanceof If_ => $this->mostRaisesOfBranches(self::branchesOf($statement), $rest, $foreignRecords),
+            $statement instanceof Switch_ => $this->mostRaisesOfSwitch($statement, $rest, $foreignRecords),
+            $statement instanceof TryCatch => $this->mostRaisesOfTry($statement, $rest, $foreignRecords),
+            self::isLoop($statement) => $this->mostRaisesOfLoop($statement, $rest, $foreignRecords),
+            self::ends($statement) => $this->raisesIn($statement, $foreignRecords),
+            default => $this->raisesIn($statement, $foreignRecords) + $rest,
         };
     }
 
@@ -129,16 +129,16 @@ final class EventPathCounter
      *
      * @param  list<array<Stmt>>  $branches
      * @param  int  $rest
-     * @param  list<string>  $otherRecords
+     * @param  list<string>  $foreignRecords
      * @return int
      */
-    private function mostRaisesOfBranches(array $branches, int $rest, array $otherRecords): int
+    private function mostRaisesOfBranches(array $branches, int $rest, array $foreignRecords): int
     {
         $most = 0;
 
         foreach ($branches as $branch) {
             $after = self::endsMethod($branch) ? 0 : $rest;
-            $most = max($most, $this->mostRaisesIn($branch, $otherRecords) + $after);
+            $most = max($most, $this->mostRaisesIn($branch, $foreignRecords) + $after);
         }
 
         return $most;
@@ -149,10 +149,10 @@ final class EventPathCounter
      *
      * @param  Switch_  $switch
      * @param  int  $rest
-     * @param  list<string>  $otherRecords
+     * @param  list<string>  $foreignRecords
      * @return int
      */
-    private function mostRaisesOfSwitch(Switch_ $switch, int $rest, array $otherRecords): int
+    private function mostRaisesOfSwitch(Switch_ $switch, int $rest, array $foreignRecords): int
     {
         $branches = [];
 
@@ -160,7 +160,7 @@ final class EventPathCounter
             $branches[] = $case->stmts;
         }
 
-        return $this->mostRaisesOfBranches($branches, $rest, $otherRecords);
+        return $this->mostRaisesOfBranches($branches, $rest, $foreignRecords);
     }
 
     /**
@@ -168,10 +168,10 @@ final class EventPathCounter
      *
      * @param  TryCatch  $try
      * @param  int  $rest
-     * @param  list<string>  $otherRecords
+     * @param  list<string>  $foreignRecords
      * @return int
      */
-    private function mostRaisesOfTry(TryCatch $try, int $rest, array $otherRecords): int
+    private function mostRaisesOfTry(TryCatch $try, int $rest, array $foreignRecords): int
     {
         $branches = [$try->stmts];
 
@@ -179,9 +179,9 @@ final class EventPathCounter
             $branches[] = $catch->stmts;
         }
 
-        $finally = $this->mostRaisesIn($try->finally->stmts ?? [], $otherRecords);
+        $finally = $this->mostRaisesIn($try->finally->stmts ?? [], $foreignRecords);
 
-        return $this->mostRaisesOfBranches($branches, $rest + $finally, $otherRecords);
+        return $this->mostRaisesOfBranches($branches, $rest + $finally, $foreignRecords);
     }
 
     /**
@@ -191,13 +191,13 @@ final class EventPathCounter
      *
      * @param  For_|Foreach_|While_|Do_  $loop
      * @param  int  $rest
-     * @param  list<string>  $otherRecords
+     * @param  list<string>  $foreignRecords
      * @return int
      */
-    private function mostRaisesOfLoop(For_|Foreach_|While_|Do_ $loop, int $rest, array $otherRecords): int
+    private function mostRaisesOfLoop(For_|Foreach_|While_|Do_ $loop, int $rest, array $foreignRecords): int
     {
         $passRecords = [
-            ...$otherRecords,
+            ...$foreignRecords,
             ...self::passRecordOf($loop),
         ];
 
@@ -273,21 +273,21 @@ final class EventPathCounter
      * that raises most.
      *
      * @param  Node  $node
-     * @param  list<string>  $otherRecords
+     * @param  list<string>  $foreignRecords
      * @return int
      */
-    private function raisesIn(Node $node, array $otherRecords): int
+    private function raisesIn(Node $node, array $foreignRecords): int
     {
         if ($node instanceof Match_) {
-            $arms = array_map(fn (MatchArm $arm): int => $this->raisesIn($arm->body, $otherRecords), $node->arms);
+            $arms = array_map(fn (MatchArm $arm): int => $this->raisesIn($arm->body, $foreignRecords), $node->arms);
 
-            return $this->raisesIn($node->cond, $otherRecords) + max([0, ...$arms]);
+            return $this->raisesIn($node->cond, $foreignRecords) + max([0, ...$arms]);
         }
 
-        $count = $node instanceof MethodCall && ! self::isOnRecordOf($node, $otherRecords) ? $this->raisesOf($node) : 0;
+        $count = $node instanceof MethodCall && ! self::isOnRecordOf($node, $foreignRecords) ? $this->raisesOf($node) : 0;
 
         foreach (self::childrenOf($node) as $child) {
-            $count += $this->raisesIn($child, $otherRecords);
+            $count += $this->raisesIn($child, $foreignRecords);
         }
 
         return $count;
@@ -348,7 +348,7 @@ final class EventPathCounter
     {
         return $call->var instanceof Variable
             && is_string($call->var->name)
-            && in_array($call->var->name, $this->ownVariables, true);
+            && in_array($call->var->name, $this->modelVariables, true);
     }
 
     /**
@@ -357,7 +357,7 @@ final class EventPathCounter
      * @param  Class_  $model
      * @return list<string>
      */
-    private static function ownVariablesOf(Class_ $model): array
+    private static function modelVariablesOf(Class_ $model): array
     {
         $names = ['this'];
 
@@ -386,11 +386,11 @@ final class EventPathCounter
      * Whether the call is made on one of the variables that hold another record.
      *
      * @param  MethodCall  $call
-     * @param  list<string>  $otherRecords
+     * @param  list<string>  $foreignRecords
      * @return bool
      */
-    private static function isOnRecordOf(MethodCall $call, array $otherRecords): bool
+    private static function isOnRecordOf(MethodCall $call, array $foreignRecords): bool
     {
-        return $call->var instanceof Variable && in_array($call->var->name, $otherRecords, true);
+        return $call->var instanceof Variable && in_array($call->var->name, $foreignRecords, true);
     }
 }

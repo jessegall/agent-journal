@@ -41,14 +41,13 @@ readonly foldedFacts?: string,
 export type CommentResource = {
 readonly id: string,
 readonly actorId: string,
-readonly repliesToCommentId: string | null,
+readonly parentCommentId: string | null,
 readonly number: number,
 readonly text: string,
 readonly record: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly replies: CommentResource[],
-readonly repliesToComment: CommentResource | null,
 };
 export type CommentShowPage = {
 reader?: RecordReaderData,

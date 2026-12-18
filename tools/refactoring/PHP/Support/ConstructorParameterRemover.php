@@ -133,7 +133,7 @@ final readonly class ConstructorParameterRemover
         $isEmpty = array_filter($lines, static fn (string $line): bool => preg_match('/^\s*\/?\*+\/?\s*$/', $line) !== 1) === [];
 
         if ($isEmpty) {
-            $remaining = array_filter($constructor->getComments(), self::isNotDocComment(...));
+            $remaining = array_filter($constructor->getComments(), self::isPlainComment(...));
 
             $constructor->setAttribute('comments', array_values($remaining));
 
@@ -146,7 +146,7 @@ final readonly class ConstructorParameterRemover
     /**
      * Whether the comment is a line comment rather than a doc comment.
      */
-    private static function isNotDocComment(Comment $comment): bool
+    private static function isPlainComment(Comment $comment): bool
     {
         return ! $comment instanceof Doc;
     }

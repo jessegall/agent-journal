@@ -12,6 +12,6 @@ use App\Engine\Data\JournalData;
 final class DeleteAgentData extends JournalData
 {
     public function __construct(
-        public readonly bool $force = false,
+        public readonly bool $isForced = false,
     ) {}
 }

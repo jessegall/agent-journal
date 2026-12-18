@@ -149,11 +149,11 @@ final class TurnDispatcherTest extends EngineTestCase
             ],
         ]);
 
-        $manager = $this->app->make('queue');
+        $queues = $this->app->make('queue');
 
-        $this->app->instance(Queue\Factory::class, $manager);
+        $this->app->instance(Queue\Factory::class, $queues);
 
-        $queue = $manager->connection('turns');
+        $queue = $queues->connection('turns');
 
         $queue->pushRaw((string) json_encode(['job' => 'turn', 'data' => [], 'attempts' => 0]));
 

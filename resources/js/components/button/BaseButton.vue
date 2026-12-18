@@ -4,7 +4,7 @@ import { computed, useId } from "vue";
 import type { ButtonProps } from "@components/button/buttonProps";
 import Spinner from "@components/feedback/Spinner.vue";
 import { isDifferentSite } from "@shared/externalSite";
-import { CONTROL_ATTRIBUTE, pressedControls } from "@/framework/pressedControls";
+import { CONTROL_ATTRIBUTE, pressedControlRegistry } from "@/framework/pressedControls";
 
 /**
  * A button without a look, which every other button stands on. With an address it is a link: a page of the journal opens
@@ -25,7 +25,7 @@ const CONTROL_KEY = useId();
 
 // ----------[ Computed ]----------
 
-const isBusy = computed(() => props.pending || pressedControls.isBusy(CONTROL_KEY));
+const isBusy = computed(() => props.pending || pressedControlRegistry.isBusy(CONTROL_KEY));
 const isOutside = computed(() => isDifferentSite(props.href));
 
 const tag = computed(() => {

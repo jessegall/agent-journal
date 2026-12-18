@@ -14,8 +14,8 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Wording\SharedPrefixNamesValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -68,7 +68,7 @@ final class SharedPrefixRenamer extends RefactorTool
      * @param  CodebaseTree  $tree
      * @return array<string, list<string>>
      */
-    #[ReadsEveryFile('it compares the names of every class and method')]
+    #[AllowsEveryFile('it compares the names of every class and method')]
     private function faultsOf(CodebaseTree $tree): array
     {
         $rule = new SharedPrefixNamesValidator();

@@ -126,9 +126,9 @@ final class ModelRelationReader
     {
         $values = [];
 
-        foreach (array_slice($call->getArgs(), 1) as $place => $argument) {
+        foreach (array_slice($call->getArgs(), 1) as $position => $argument) {
             if ($argument->value instanceof String_) {
-                $values[$place] = $argument->value->value;
+                $values[$position] = $argument->value->value;
             }
         }
 

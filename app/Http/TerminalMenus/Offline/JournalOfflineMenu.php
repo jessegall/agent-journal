@@ -9,16 +9,17 @@ use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\TryAgain;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Contracts\MenuSection;
+use App\Http\TerminalMenus\Data\MenuHeaderData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
  * The journal command when the journal does not answer: try again or quit; the journal's and the project's names are filled in.
  */
 #[Pregenerated('resources/terminal/offline/journal-offline.json')]
-final class JournalOfflineMenu extends TerminalMenu
+final class JournalOfflineMenu extends ChoiceListMenu
 {
     /**
      * {@inheritDoc}
@@ -27,15 +28,6 @@ final class JournalOfflineMenu extends TerminalMenu
     public static function key(): string
     {
         return 'journal-offline';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function title(): string
-    {
-        return __('core.terminal_menus.offline.journal_offline_menu.title');
     }
 
     /**
@@ -51,16 +43,52 @@ final class JournalOfflineMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function sections(): array
+    protected function header(): MenuHeaderData
+    {
+        return Menu::header($this->title(), '{state.project}');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function lead(): MenuSection
+    {
+        $notice = PageNoticeData::withoutText(Icon::Terminal, $this->text('unreached'));
+
+        return Menu::notice($notice, MenuRole::Danger);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function listName(): string
+    {
+        return 'offline';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function choices(): array
     {
         return [
-            Menu::header($this->title(), '{state.project}'),
-            Menu::notice(PageNoticeData::withoutText(Icon::Terminal, __('core.terminal_menus.offline.journal_offline_menu.unreached')), MenuRole::Danger),
-            Menu::list('offline', [
-                $this->item('retry')->onSelect(new TryAgain()),
-                $this->item('quit')->onSelect(new Quit()),
-            ]),
-            Menu::keys([new TryAgain(), new Quit()]),
+            $this->item('retry')->onSelect(new TryAgain()),
+            $this->item('quit')->onSelect(new Quit()),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function keyLine(): array
+    {
+        return [
+            new TryAgain(),
+            new Quit(),
         ];
     }
 }

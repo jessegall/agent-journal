@@ -13,7 +13,7 @@ defineProps<{
     steps: StepLineData[];
 }>();
 
-const LINE_TONES: Record<StepLineData["state"], string> = {
+const LINE_TONES: Record<StepLineData["status"], string> = {
     waiting: "text-text-4",
     current: "text-text",
     done: "text-text-3",
@@ -24,8 +24,8 @@ const LINE_TONES: Record<StepLineData["state"], string> = {
 <template>
     <ol class="m-0 flex list-none flex-col gap-1.5 p-0 text-small" role="status" data-step-lines>
         <template v-for="step in steps" :key="step.label">
-            <li class="flex items-center gap-2" :class="LINE_TONES[step.state]" :data-step-state="step.state">
-                <StepMark :state="step.state" />
+            <li class="flex items-center gap-2" :class="LINE_TONES[step.status]" :data-step-status="step.status">
+                <StepMark :status="step.status" />
                 <span class="min-w-0 truncate">{{ step.label }}</span>
             </li>
         </template>

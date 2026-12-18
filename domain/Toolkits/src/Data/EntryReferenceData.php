@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Models\ToolkitEntry;
+use Illuminate\Database\Eloquent\Collection;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 
@@ -28,6 +31,26 @@ final class EntryReferenceData extends JournalData
         [$key, $version] = explode('@', $pin, 2);
 
         return new self($key, (int) $version);
+    }
+
+    /**
+     * The entry a name stands for: the one its pin names, or the newest revision of the entry with that key.
+     *
+     * @param  string  $name
+     * @param  Collection<array-key, ToolkitEntry>  $entries  by their keys
+     * @return self
+     *
+     * @throws ToolkitRefused
+     */
+    public static function ofName(string $name, Collection $entries): self
+    {
+        if (str_contains($name, '@')) {
+            return self::fromPin($name);
+        }
+
+        $entry = $entries->get($name) ?? throw ToolkitRefused::missing([], $name);
+
+        return $entry->reference();
     }
 
     /**

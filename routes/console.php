@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Engine\Domains\ReleaseCheckReader;
+use App\Engine\Domains\ReleaseValidatorReader;
 use App\Engine\Domains\RunningWorkReader;
 use App\Engine\Updates\UpdateHold;
 use Illuminate\Foundation\Inspiring;
@@ -18,8 +18,8 @@ Artisan::command('journal:running-work', function (RunningWorkReader $reader): v
     }
 })->purpose('Print the work going on now that an update waits for, one line each');
 
-Artisan::command('journal:check-release', function (ReleaseCheckReader $checks): int {
-    $problems = $checks->problems();
+Artisan::command('journal:check-release', function (ReleaseValidatorReader $validators): int {
+    $problems = $validators->problems();
 
     foreach ($problems as $problem) {
         $this->line($problem);

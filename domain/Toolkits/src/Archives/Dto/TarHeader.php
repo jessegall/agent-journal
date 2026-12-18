@@ -73,8 +73,8 @@ final class TarHeader extends JournalDto
 
         $values = unpack(self::FIELDS, $block) ?: [];
         $fields = array_map(rtrim(?, "\0 "), $values);
-        $ownPath = self::ownPathOf($fields);
-        $path = $longPath->getOrElse($ownPath);
+        $headerPath = self::headerPathOf($fields);
+        $path = $longPath->getOrElse($headerPath);
         $type = Option::fromText($fields['type']);
 
         return new self($path, (int) octdec($fields['size']), $type);
@@ -131,7 +131,7 @@ final class TarHeader extends JournalDto
      * @param  array<string, string>  $fields
      * @return string
      */
-    private static function ownPathOf(array $fields): string
+    private static function headerPathOf(array $fields): string
     {
         foreach (self::folderOf($fields) as $folder) {
             return ltrim("{$folder}/{$fields['name']}", '/');

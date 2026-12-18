@@ -135,7 +135,7 @@ const pendingTimeLine = computed(() => {
     return timeLineOf(sentAt, shownEntries.value.at(-1)?.at, new Date());
 });
 
-const newestOwnMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
+const newestViewerMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const selectedMark = computed(() => shownEntries.value.find((entry) => entry.id === selectedMarkId.value) ?? null);
 
 // ----------[ Watchers ]----------
@@ -152,7 +152,7 @@ watch(
 );
 
 watch(shownMessageIds, markRead);
-watch(newestOwnMessageId, forgetPendingText);
+watch(newestViewerMessageId, forgetPendingText);
 
 // ----------[ Lifecycle ]----------
 

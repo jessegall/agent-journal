@@ -56,7 +56,21 @@ abstract class ChoiceListMenu extends TerminalMenu
             $this->header(),
             $this->lead(),
             Menu::list($this->listName(), $this->choices()),
-            Menu::keys([new Move(), new Choose(), $this->leaveAction()]),
+            Menu::keys($this->keyLine()),
+        ];
+    }
+
+    /**
+     * What the keys of the key line do, left to right.
+     *
+     * @return list<MenuAction>
+     */
+    protected function keyLine(): array
+    {
+        return [
+            new Move(),
+            new Choose(),
+            $this->leaveAction(),
         ];
     }
 

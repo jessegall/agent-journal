@@ -32,10 +32,10 @@ use Override;
  * @property-write string|Option<string> $last_run_id
  * @property-read ClearableOption<string> $last_turn_id
  * @property-write string|Option<string> $last_turn_id
- * @property-read ClearableOption<string> $answered_at
- * @property-write string|Option<string>|\DateTimeInterface $answered_at
- * @property-read ClearableOption<string> $answer_id
- * @property-write string|Option<string> $answer_id
+ * @property-read ClearableOption<string> $settled_at
+ * @property-write string|Option<string>|\DateTimeInterface $settled_at
+ * @property-read ClearableOption<string> $reply_id
+ * @property-write string|Option<string> $reply_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Message|null $answer
@@ -67,8 +67,8 @@ final class MessageReceipt extends ChildModel
             'first_read_at' => 'datetime',
             'last_run_id' => ClearableOption::class,
             'last_turn_id' => ClearableOption::class,
-            'answered_at' => ClearableOption::class,
-            'answer_id' => ClearableOption::class,
+            'settled_at' => ClearableOption::class,
+            'reply_id' => ClearableOption::class,
         ];
     }
 
@@ -99,7 +99,7 @@ final class MessageReceipt extends ChildModel
      */
     public function present(DriverRun $run, TurnPresentation $presentation): void
     {
-        if ($this->isAnswered()) {
+        if ($this->isSettled()) {
             return;
         }
 
@@ -113,15 +113,15 @@ final class MessageReceipt extends ChildModel
     /**
      * Records that the reply answered the message; the first answer stays.
      */
-    public function answerWith(Message $reply): void
+    public function replyWith(Message $reply): void
     {
-        if ($this->isAnswered()) {
+        if ($this->isSettled()) {
             return;
         }
 
-        $this->setAnswer($reply);
+        $this->setReply($reply);
 
-        $this->answered_at = Date::now();
+        $this->settled_at = Date::now();
 
         $this->save();
     }
@@ -131,11 +131,11 @@ final class MessageReceipt extends ChildModel
      */
     public function acknowledge(): void
     {
-        if ($this->isAnswered()) {
+        if ($this->isSettled()) {
             return;
         }
 
-        $this->answered_at = Date::now();
+        $this->settled_at = Date::now();
 
         $this->save();
     }
@@ -166,9 +166,9 @@ final class MessageReceipt extends ChildModel
      *
      * @return BelongsTo<Message, $this>
      */
-    public function answer(): BelongsTo
+    public function reply(): BelongsTo
     {
-        return $this->belongsTo(Message::class, 'answer_id');
+        return $this->belongsTo(Message::class, 'reply_id');
     }
 
     // ----------[ Predicates ]----------
@@ -176,9 +176,9 @@ final class MessageReceipt extends ChildModel
     /**
      * Whether the actor answered or acknowledged the message.
      */
-    public function isAnswered(): bool
+    public function isSettled(): bool
     {
-        return $this->answered_at->isDefined();
+        return $this->settled_at->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -205,6 +205,6 @@ final class MessageReceipt extends ChildModel
     {
         $query->where('last_run_id', $presentation->origin->runId)
             ->where('last_turn_id', $presentation->turnId)
-            ->whereNull('answered_at');
+            ->whereNull('settled_at');
     }
 }

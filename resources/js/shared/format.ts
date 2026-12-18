@@ -64,15 +64,15 @@ export function runTime(milliseconds: number): string {
  * or 12 Dec 2025 22:31 in another year.
  */
 export function dayTime(at: string, now: Date): string {
-    const moment = new Date(at);
+    const date = new Date(at);
     const time = clockTime(at);
-    const daysBack = calendarDaysBetween(moment, now);
+    const daysBack = calendarDaysBetween(date, now);
 
     if (daysBack === 0) return translate("core.frontend.shared.format.today", { time });
     if (daysBack === 1) return translate("core.frontend.shared.format.yesterday", { time });
-    if (daysBack <= WEEKDAY_SPAN) return `${weekdayOf(moment)} ${time}`;
+    if (daysBack <= WEEKDAY_SPAN) return `${weekdayOf(date)} ${time}`;
 
-    return `${dateOf(moment, now)} ${time}`;
+    return `${dateOf(date, now)} ${time}`;
 }
 
 /**
@@ -85,26 +85,26 @@ export function messageTime(at: string, now: Date): string {
     return isToday ? clockTime(at) : dayTime(at, now);
 }
 
-/** How many days of the viewer's calendar lie from the earlier moment to the later one. */
-export function calendarDaysBetween(earlier: Date, later: Date): number {
-    const start = new Date(earlier.getFullYear(), earlier.getMonth(), earlier.getDate());
-    const end = new Date(later.getFullYear(), later.getMonth(), later.getDate());
+/** How many days of the viewer's calendar lie from the first date to the last one. */
+export function calendarDaysBetween(first: Date, last: Date): number {
+    const start = new Date(first.getFullYear(), first.getMonth(), first.getDate());
+    const end = new Date(last.getFullYear(), last.getMonth(), last.getDate());
     const span = end.getTime() - start.getTime();
 
     return Math.round(span / DAY);
 }
 
 /** The short name of the moment's day of the week, such as Mon. */
-function weekdayOf(moment: Date): string {
-    return moment.toLocaleDateString(undefined, { weekday: "short" });
+function weekdayOf(date: Date): string {
+    return date.toLocaleDateString(undefined, { weekday: "short" });
 }
 
 /** The moment's day and month, such as 12 Dec, with its year only when that is not the year of now. */
-function dateOf(moment: Date, now: Date): string {
-    const isThisYear = moment.getFullYear() === now.getFullYear();
-    const options: Intl.DateTimeFormatOptions = isThisYear
+function dateOf(date: Date, now: Date): string {
+    const isCurrentYear = date.getFullYear() === now.getFullYear();
+    const options: Intl.DateTimeFormatOptions = isCurrentYear
         ? { day: "numeric", month: "short" }
         : { day: "numeric", month: "short", year: "numeric" };
 
-    return moment.toLocaleDateString(undefined, options);
+    return date.toLocaleDateString(undefined, options);
 }

@@ -26,7 +26,7 @@ use Override;
  * @property string $toolkit_build_id
  * @property int $attempt_number
  * @property string $probe_key
- * @property bool $essential
+ * @property bool $is_essential
  * @property string $tool
  * @property string $alias
  * @property string $expected_path
@@ -78,7 +78,7 @@ final class ToolkitProbe extends ChildModel
     {
         return [
             'attempt_number' => 'integer',
-            'essential' => 'boolean',
+            'is_essential' => 'boolean',
             'resolved_path' => ClearableOption::class,
             'status' => ProbeStatus::class,
             'exit_code' => ClearableOption::class,
@@ -102,7 +102,7 @@ final class ToolkitProbe extends ChildModel
 
         $record->attempt_number = $attempt->number;
         $record->probe_key = $probe->key;
-        $record->essential = $probe->isEssential;
+        $record->is_essential = $probe->isEssential;
         $record->tool = $probe->tool;
         $record->alias = $probe->alias;
         $record->expected_path = $probe->expectedPath;

@@ -255,7 +255,7 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $report = $event->nativeSubagent->filter(static fn (NativeSubagentData $child): bool => $child->key === $key);
 
-        return $report->isDefined() && $report->get()->started;
+        return $report->isDefined() && $report->get()->isStarted;
     }
 
     /**

@@ -209,9 +209,9 @@ final readonly class IdRelationValidator extends CodeValidator
      */
     private static function modelFactOf(Class_ $class, string $name, string $location): array
     {
-        $doc = $class->getDocComment()?->getText() ?? '';
+        $document = $class->getDocComment()?->getText() ?? '';
 
-        self::regexMatchAll(self::ID_PROPERTY, $doc, $found);
+        self::regexMatchAll(self::ID_PROPERTY, $document, $found);
 
         return [
             'type' => 'model',

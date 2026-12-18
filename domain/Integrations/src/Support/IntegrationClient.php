@@ -133,16 +133,16 @@ final readonly class IntegrationClient
         IntegrationToolData $tool,
         #[SensitiveParameter] string $token,
     ): array {
-        $rows = $this->rowsOf($service, $tool, $token);
+        $entries = $this->entriesOf($service, $tool, $token);
 
-        if (! array_is_list($rows)) {
-            throw IntegrationAccountRefused::wrongAnswer($service->name);
+        if (! array_is_list($entries)) {
+            throw IntegrationAccountRefused::unusableResponse($service->name);
         }
 
         $items = [];
 
-        foreach (array_slice($rows, 0, self::ITEM_LIMIT) as $row) {
-            $items[] = $this->itemOf($row, $service, $tool, $token);
+        foreach (array_slice($entries, 0, self::ITEM_LIMIT) as $entry) {
+            $items[] = $this->itemOf($entry, $service, $tool, $token);
         }
 
         return $items;
@@ -158,7 +158,7 @@ final readonly class IntegrationClient
         #[SensitiveParameter] string $token,
     ): IntegrationItem {
         if (! is_array($item)) {
-            throw IntegrationAccountRefused::wrongAnswer($service->name);
+            throw IntegrationAccountRefused::unusableResponse($service->name);
         }
 
         $title = $this->textOf($service, $item[$tool->title] ?? null, self::TITLE_CHARACTER_LIMIT, $token);
@@ -217,13 +217,13 @@ final readonly class IntegrationClient
     public function objectOf(IntegrationManifestData $service, Response $response): array
     {
         if (! json_validate($response->body(), self::JSON_DEPTH_LIMIT)) {
-            throw IntegrationAccountRefused::wrongAnswer($service->name);
+            throw IntegrationAccountRefused::unusableResponse($service->name);
         }
 
         $decoded = $response->json();
 
         if (! is_array($decoded)) {
-            throw IntegrationAccountRefused::wrongAnswer($service->name);
+            throw IntegrationAccountRefused::unusableResponse($service->name);
         }
 
         return $decoded;
@@ -243,7 +243,7 @@ final readonly class IntegrationClient
         $isClean = $isPlain && preg_match(self::HIDDEN_CHARACTERS, $value) === 0 && ! str_contains($value, $token);
 
         if (! $isClean) {
-            throw IntegrationAccountRefused::wrongAnswer($service->name);
+            throw IntegrationAccountRefused::unusableResponse($service->name);
         }
 
         return $value;
@@ -262,7 +262,7 @@ final readonly class IntegrationClient
         $signIn = $service->signIn;
 
         if ($service->signsInWithBearer()) {
-            return $this->bearerAnswerOf($service, ServiceRequest::record($signIn->identity), $token);
+            return $this->bearerResponseOf($service, ServiceRequest::record($signIn->identity), $token);
         }
 
         $data = $this->graphqlDataOf($service, "{$signIn->identity} { {$signIn->subject} {$signIn->login} }", $token);
@@ -279,13 +279,13 @@ final readonly class IntegrationClient
      * @param  string  $token
      * @return array<array-key, mixed>
      */
-    private function rowsOf(
+    private function entriesOf(
         IntegrationManifestData $service,
         IntegrationToolData $tool,
         #[SensitiveParameter] string $token,
     ): array {
         if ($service->signsInWithBearer()) {
-            return $this->bearerAnswerOf($service, ServiceRequest::record($tool->source), $token);
+            return $this->bearerResponseOf($service, ServiceRequest::record($tool->source), $token);
         }
 
         $limit = self::ITEM_LIMIT;
@@ -303,7 +303,7 @@ final readonly class IntegrationClient
      * @param  string  $token
      * @return array<array-key, mixed>
      */
-    private function bearerAnswerOf(
+    private function bearerResponseOf(
         IntegrationManifestData $service,
         ServiceRequest $read,
         #[SensitiveParameter] string $token,
@@ -339,9 +339,9 @@ final readonly class IntegrationClient
             static fn (PendingRequest $request): Response => $request->withHeaders(['Authorization' => $token])->post(self::GRAPHQL_PATH, $body),
         );
 
-        $answer = $this->objectOf($service, $response);
+        $data = $this->objectOf($service, $response);
 
-        foreach (Option::fromArraysValue($answer, 'errors')->reject([]) as $errors) {
+        foreach (Option::fromArraysValue($data, 'errors')->reject([]) as $errors) {
             throw $this->refusalOf($service, $errors);
         }
 
@@ -349,7 +349,7 @@ final readonly class IntegrationClient
             throw IntegrationAccountRefused::tokenRefused($service->name);
         }
 
-        return $this->arrayOf($service, $answer['data'] ?? null);
+        return $this->arrayOf($service, $data['data'] ?? null);
     }
 
     /**
@@ -368,7 +368,7 @@ final readonly class IntegrationClient
             return IntegrationAccountRefused::tokenRefused($service->name);
         }
 
-        return IntegrationAccountRefused::wrongAnswer($service->name);
+        return IntegrationAccountRefused::unusableResponse($service->name);
     }
 
     /**
@@ -417,7 +417,7 @@ final readonly class IntegrationClient
     private function arrayOf(IntegrationManifestData $service, mixed $value): array
     {
         if (! is_array($value)) {
-            throw IntegrationAccountRefused::wrongAnswer($service->name);
+            throw IntegrationAccountRefused::unusableResponse($service->name);
         }
 
         return $value;
@@ -434,17 +434,17 @@ final readonly class IntegrationClient
      */
     private function send(IntegrationManifestData $service, ServiceRequest $read, Closure $call): Response
     {
-        $limit = new AnswerSizeLimit($read->byteLimit);
+        $limit = new ResponseSizeLimit($read->byteLimit);
 
         try {
             $response = $call($this->request($service, $limit));
         } catch (ConnectionException|RequestException|TransferException $failed) {
             $this->assertWithinLimit($service, $limit);
 
-            throw IntegrationAccountRefused::notAnswering($service->name, $failed);
+            throw IntegrationAccountRefused::unreachable($service->name, $failed);
         }
 
-        $this->assertAnswered($service, $response, $read->byteLimit);
+        $this->assertUsable($service, $response, $read->byteLimit);
 
         return $response;
     }
@@ -465,11 +465,10 @@ final readonly class IntegrationClient
      * A request to the service's host, tied to the public address it was checked at, that follows no redirect, uses
      * no proxy or kept connection and stops past the limit.
      */
-    private function request(IntegrationManifestData $service, AnswerSizeLimit $limit): PendingRequest
+    private function request(IntegrationManifestData $service, ResponseSizeLimit $limit): PendingRequest
     {
-        $link = $this->linkOf($service);
-
-        return $this->http->toPublicLink($link)->baseUrl($link->url)->acceptJson()
+        return $this->http->toPublicLink($this->linkOf($service))
+            ->acceptJson()
             ->connectTimeout(self::CONNECT_SECONDS_LIMIT)
             ->timeout(self::SECONDS_LIMIT)
             ->withOptions(['decode_content' => true, 'progress' => $limit]);
@@ -490,31 +489,31 @@ final readonly class IntegrationClient
     /**
      * Refuses an answer the journal does not use: a limit, a failure of the service, a redirect or one too large.
      */
-    private function assertAnswered(IntegrationManifestData $service, Response $response, int $byteLimit): void
+    private function assertUsable(IntegrationManifestData $service, Response $response, int $byteLimit): void
     {
         if ($this->isThrottled($response)) {
             throw IntegrationAccountRefused::throttled($service->name);
         }
 
         if ($response->serverError()) {
-            throw IntegrationAccountRefused::notAnswering($service->name);
+            throw IntegrationAccountRefused::unreachable($service->name);
         }
 
         $isRedirect = $response->redirect();
         $isTooLarge = strlen($response->body()) > $byteLimit;
 
         if ($isRedirect || $isTooLarge) {
-            throw IntegrationAccountRefused::wrongAnswer($service->name);
+            throw IntegrationAccountRefused::unusableResponse($service->name);
         }
     }
 
     /**
      * Refuses an answer that grew past its limit as a wrong answer.
      */
-    private function assertWithinLimit(IntegrationManifestData $service, AnswerSizeLimit $limit): void
+    private function assertWithinLimit(IntegrationManifestData $service, ResponseSizeLimit $limit): void
     {
         if ($limit->wasExceeded()) {
-            throw IntegrationAccountRefused::wrongAnswer($service->name);
+            throw IntegrationAccountRefused::unusableResponse($service->name);
         }
     }
 

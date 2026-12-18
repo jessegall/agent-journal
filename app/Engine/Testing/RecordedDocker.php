@@ -450,7 +450,7 @@ final class RecordedDocker
     {
         foreach ($recording as $recorded) {
             if ($recorded->isOf($recordedCall)) {
-                return $recorded->answering($call);
+                return $recorded->withArguments($call);
             }
         }
 

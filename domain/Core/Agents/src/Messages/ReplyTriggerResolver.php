@@ -125,6 +125,9 @@ final readonly class ReplyTriggerResolver
      */
     private static function briefedBy(WaitingMessage $message): Closure
     {
-        return static fn (AgentAssignment $own): bool => $own->isBriefedIn($message->inboxId, $message->writerId);
+        return static fn (AgentAssignment $assignment): bool => $assignment->isBriefedIn(
+            $message->inboxId,
+            $message->writerId,
+        );
     }
 }

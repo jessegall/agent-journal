@@ -18,7 +18,7 @@ use Generator;
  * Runs the scripts that wait for an agent's hook moments, apart from its stop: what they say is given with the answer,
  * and what they say when the session ends waits for the next turn.
  */
-#[State(Contracts\Actor::class, 'scripts.hooks', besideParent: true, uniqueBy: [])]
+#[State(Contracts\Actor::class, 'scripts.hooks', isBesideParent: true, uniqueBy: [])]
 final class ScriptHooksState extends ActorState
 {
     public function __construct(private readonly ScriptTriggerRunner $scripts) {}

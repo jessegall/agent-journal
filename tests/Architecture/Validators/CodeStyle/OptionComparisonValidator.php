@@ -75,7 +75,7 @@ final readonly class OptionComparisonValidator extends CodeValidator
         $faults = [];
 
         foreach (self::comparisonsIn($file->statements) as $comparison) {
-            $faults[] = "{$comparison->getStartLine()}\t".self::kindOf($comparison);
+            $faults[] = "{$comparison->getStartLine()}\t".self::typeOf($comparison);
         }
 
         return $faults;
@@ -176,7 +176,7 @@ final readonly class OptionComparisonValidator extends CodeValidator
     /**
      * The words of a fault: the operator or the assertion.
      */
-    private static function kindOf(BinaryOp|MethodCall $comparison): string
+    private static function typeOf(BinaryOp|MethodCall $comparison): string
     {
         if ($comparison instanceof MethodCall && $comparison->name instanceof Identifier) {
             return "{$comparison->name->toString()} of an Option";

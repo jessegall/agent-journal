@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\ReloadSignalReader;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
-use App\Http\Data\ProjectPlaceData;
+use App\Http\Data\ProjectLocationData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use Illuminate\Contracts\Container\Container;
@@ -115,19 +115,19 @@ final readonly class ProjectChoiceReader
      * none.
      *
      * @param  string  $actorId
-     * @return Option<ProjectPlaceData>
+     * @return Option<ProjectLocationData>
      */
-    public function placeOf(string $actorId): Option
+    public function locationOf(string $actorId): Option
     {
         foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
             /**
              * @var ProjectChoiceSource $source
              */
             $source = $this->container->make($domain->projectChoiceSource());
-            $place = $source->placeOf($actorId);
+            $location = $source->locationOf($actorId);
 
-            if ($place->isDefined()) {
-                return $place;
+            if ($location->isDefined()) {
+                return $location;
             }
         }
 

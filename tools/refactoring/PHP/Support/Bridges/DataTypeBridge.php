@@ -29,7 +29,7 @@ final readonly class DataTypeBridge implements TypeBridge
     /**
      * The maker the data library gives every value class.
      */
-    public const string VALUE_MAKER = 'from';
+    public const string VALUE_METHOD = 'from';
 
     /**
      * {@inheritDoc}
@@ -37,8 +37,8 @@ final readonly class DataTypeBridge implements TypeBridge
     #[Override]
     public function typeOf(Expr $value, TypeFamilyIndex $types): string|null
     {
-        $isMaker = $value instanceof StaticCall && $value->name instanceof Identifier && $value->name->toString() === self::VALUE_MAKER;
-        $className = $isMaker && $value->class instanceof Name && ! $value->class->isSpecialClassName() ? CodebaseTree::resolvedNameOf($value->class) : null;
+        $isValueMethod = $value instanceof StaticCall && $value->name instanceof Identifier && $value->name->toString() === self::VALUE_METHOD;
+        $className = $isValueMethod && $value->class instanceof Name && ! $value->class->isSpecialClassName() ? CodebaseTree::resolvedNameOf($value->class) : null;
 
         if ($className !== null && self::isValueClass($className, $types)) {
             return $className;

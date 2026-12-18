@@ -29,7 +29,7 @@ use Override;
  * Gives a working agent the messages written in the inbox of its running turn, at its next tool or when it wants to
  * stop, so its reply covers them.
  */
-#[State(Actor::class, 'agents.turn_messages', besideParent: true, uniqueBy: ['inboxId'])]
+#[State(Actor::class, 'agents.turn_messages', isBesideParent: true, uniqueBy: ['inboxId'])]
 final class TurnMessagesState extends ActorState
 {
     use ForgetsLeftInboxes;
@@ -205,7 +205,7 @@ final class TurnMessagesState extends ActorState
     /**
      * Lets go of the message of a message the agent read.
      */
-    private function forgetReadMessage(string $messageId): void
+    private function forgetMessage(string $messageId): void
     {
         unset($this->numbers[$messageId]);
     }

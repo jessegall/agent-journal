@@ -40,14 +40,14 @@ const profileOptions = computed(() => [
 </script>
 
 <template>
-    <div class="rounded-card border border-border-2 bg-bg" data-new-chat-row="profile">
+    <div class="rounded-card border border-border-2 bg-bg" data-new-chat-item="profile">
         <SettingItem
             v-slot="{ titleId }"
             compact
             width="medium"
             :title="form.nameLabel"
             class="px-3 py-2.5"
-            data-new-chat-row="name"
+            data-new-chat-item="name"
         >
             <div class="flex flex-col">
                 <Input

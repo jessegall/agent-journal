@@ -158,15 +158,15 @@ final class ProfileRootStateTest extends EngineTestCase
         );
     }
 
-    public function test_a_change_starts_the_checks_beside_the_root_once(): void
+    public function test_a_change_starts_the_validation_beside_the_root_once(): void
     {
         $this->putOnProfile(['requirements' => [self::TESTS]]);
 
         $this->changeFile();
         $this->recordChange();
 
-        $checks = ActorFrame::query()->forActor($this->agent->getKey())->forTypes(['profiles.check_changes'])->get();
+        $frames = ActorFrame::query()->forActor($this->agent->getKey())->forTypes(['profiles.validate_changes'])->get();
 
-        $this->assertCount(1, $checks);
+        $this->assertCount(1, $frames);
     }
 }

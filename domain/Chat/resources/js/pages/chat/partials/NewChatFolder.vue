@@ -28,7 +28,7 @@ const folder = defineModel<string>({ required: true });
 <template>
     <div
         class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2"
-        data-new-chat-row="folder"
+        data-new-chat-item="folder"
     >
         <span class="text-small text-text-3">{{ label }}</span>
         <SegmentedControl v-model="folder" data-new-chat-folder :label="label" :items="items" :disabled="disabled" />

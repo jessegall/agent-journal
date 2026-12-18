@@ -15,9 +15,7 @@ use App\Engine\Shell\Resources\ProcessResource;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -35,7 +33,7 @@ final class ChatMarkResource extends JournalResource
      * @param  string  $inboxId
      * @param  string  $actorId
      * @param  Option<string>  $toolCallId
-     * @param  Option<string>  $answerMessageId
+     * @param  Option<string>  $replyMessageId
      * @param  Option<string>  $runId
      * @param  Option<string>  $processId
      * @param  ChatMarkType  $type
@@ -49,7 +47,6 @@ final class ChatMarkResource extends JournalResource
      * @param  int  $version
      * @param  Option<string>  $occurrence
      * @param  Option<string>  $preview
-     * @param  Option<MessageResource>  $answerMessage
      * @param  Option<InboxResource>  $inbox
      * @param  Option<ProcessResource>  $process
      * @param  Option<DriverRunHookCallResource>  $toolCall
@@ -59,7 +56,7 @@ final class ChatMarkResource extends JournalResource
         public readonly string $inboxId,
         public readonly string $actorId,
         public readonly Option $toolCallId,
-        public readonly Option $answerMessageId,
+        public readonly Option $replyMessageId,
         public readonly Option $runId,
         public readonly Option $processId,
         public readonly ChatMarkType $type,
@@ -74,8 +71,6 @@ final class ChatMarkResource extends JournalResource
         public readonly int $version,
         public readonly Option $occurrence,
         public readonly Option $preview,
-        #[RelatedResourceOf(Message::class)]
-        public readonly Option $answerMessage,
         #[RelatedResourceOf(Inbox::class)]
         public readonly Option $inbox,
         #[RelatedResourceOf(Process::class)]

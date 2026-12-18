@@ -87,9 +87,9 @@ final class ReloadSignalWriter extends RefactorTool
         }
 
         if ($isMarked || self::hasAttribute($method->attrGroups, Override::class)) {
-            $place = "{$file->path}:{$method->getStartLine()}";
+            $location = "{$file->path}:{$method->getStartLine()}";
 
-            fwrite(STDERR, "by hand: {$place}: {$class->name} names its reload signals in a method\n");
+            fwrite(STDERR, "by hand: {$location}: {$class->name} names its reload signals in a method\n");
         }
     }
 

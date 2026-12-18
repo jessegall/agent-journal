@@ -101,10 +101,10 @@ final class ParameterTagLine
         $lines = self::linesOf($comment->getText());
         $indent = self::indentOf($lines[count($lines) - 1]);
         $line = "{$indent}* {$tag}";
-        $own = self::firstLineMatching($lines, $pattern);
+        $found = self::firstLineMatching($lines, $pattern);
 
-        if ($own !== null) {
-            $lines[$own] = $line;
+        if ($found !== null) {
+            $lines[$found] = $line;
 
             return implode("\n", $lines);
         }
@@ -178,13 +178,13 @@ final class ParameterTagLine
     private static function positionFor(array $lines, ClassMethod $method, string $name): int
     {
         $names = array_map(self::nameOf(...), $method->params);
-        $place = (int) array_search($name, $names, true);
+        $position = (int) array_search($name, $names, true);
 
-        foreach (array_reverse(array_slice($names, 0, $place)) as $earlierName) {
-            $earlierLine = self::tagLineOf($lines, $earlierName);
+        foreach (array_reverse(array_slice($names, 0, $position)) as $previousName) {
+            $previousLine = self::tagLineOf($lines, $previousName);
 
-            if ($earlierLine !== null) {
-                return self::endOfTag($lines, $earlierLine) + 1;
+            if ($previousLine !== null) {
+                return self::endOfTag($lines, $previousLine) + 1;
             }
         }
 

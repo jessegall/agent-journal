@@ -6,7 +6,7 @@ set -eu
 main() {
     local folder installed tip work lock stopped config rebuilt
     umask 077
-    folder=$(installation_folder "$0")
+    folder=$(find_installation_folder "$0")
     cd "$folder"
     load_libraries
     require_tools
@@ -99,7 +99,7 @@ release_new_work() {
 }
 
 # The installation folder is where this script lies.
-installation_folder() {
+find_installation_folder() {
     (cd "$(dirname "$1")" && pwd)
 }
 
@@ -183,7 +183,7 @@ releases_entries() {
 }
 
 is_kept() {
-    kept_entries | grep -qx -- "$1"
+    list_kept_entries | grep -qx -- "$1"
 }
 
 # Moves the old release's files into previous and the candidate's into place; the kept entries stay where they are.
@@ -203,7 +203,7 @@ swap_in_candidate() {
 # not there yet, never replacing a file.
 add_missing_entries() {
     local entry
-    for entry in $(kept_entries); do
+    for entry in $(list_kept_entries); do
         [ -e "$1/$entry" ] || continue
         [ -e "$entry" ] || { mv -- "$1/$entry" "$entry"; continue; }
         # An existing file is never replaced, which cp -n reports as a failure on some systems.
@@ -215,7 +215,7 @@ add_missing_entries() {
 # with the previous one.
 changed_images() {
     local previous=$2 service image context ignored
-    ignored=$(kept_entries)
+    ignored=$(list_kept_entries)
     echo "$1" | build_services | while read -r service image context; do
         [ "$(hash_context "$context" .dockerignore $ignored)" != "$(hash_context "$previous/$context" .dockerignore $ignored)" ] || continue
         echo "$service $image"

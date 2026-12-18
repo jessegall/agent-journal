@@ -67,7 +67,7 @@ final class ToolsPageTest extends EngineTestCase
                     'search-tools',
                 ])
                 ->where('toolEditor.commandOwners.rg', 'ripgrep')
-                ->where('toolEditor.check', ToolEditorData::CHECK)
+                ->where('toolEditor.check', ToolEditorData::PROBE)
                 ->where('toolEditor.baseCommands', fn ($commands): bool => collect($commands)->contains('git'))));
     }
 

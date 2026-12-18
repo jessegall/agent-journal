@@ -10,12 +10,12 @@ use App\Engine\Testing\MockServer;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Terminal\ReadsRecordedRequests;
+use Tests\Support\Terminal\KeepsRecordedRequests;
 
 #[ScriptTest('resources/terminal/run-process.sh')]
 final class ProcessRunnerScriptTest extends EngineTestCase
 {
-    use ReadsRecordedRequests;
+    use KeepsRecordedRequests;
 
     private const string KEY = 'key-of-process-1';
 

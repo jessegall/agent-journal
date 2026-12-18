@@ -215,7 +215,7 @@ final readonly class DriverRunStore implements ResourceStore
      * @param  CarbonInterface  $since
      * @return Option<DriverRun>
      */
-    public function firstTerminalRunAbout(array $subjects, CarbonInterface $since): Option
+    public function firstTerminalRunForSubjects(array $subjects, CarbonInterface $since): Option
     {
         return DriverRun::query()->withSubjects($subjects)->inTerminalSince($since)->oldest('id')->option();
     }
@@ -300,7 +300,7 @@ final readonly class DriverRunStore implements ResourceStore
                 ->option();
 
             foreach ($lockedRun as $run) {
-                return $run->requestIdAnsweredBy($call);
+                return $run->requestIdFinishedBy($call);
             }
 
             return None::create();

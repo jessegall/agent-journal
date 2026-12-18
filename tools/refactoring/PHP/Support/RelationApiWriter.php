@@ -627,7 +627,7 @@ final class RelationApiWriter
         $variable = Str::camel($related);
         $query = "\$this->{$relation}()";
         $column = $this->foreignKeyOf($method);
-        $mayBeEmpty = self::mayBeEmpty($model, $column);
+        $canBeEmpty = self::canBeEmpty($model, $column);
         $isActor = $relatedClass === self::ACTOR_MODEL;
         $foreignResource = $isActor ? null : $this->foreignResourceOf($this->ownerOf($model), $relatedClass);
         $resource = $foreignResource === null ? null : Str::afterLast($foreignResource, '\\');
@@ -638,13 +638,13 @@ final class RelationApiWriter
             default => $related,
         };
 
-        $type = $mayBeEmpty ? "{$given}|Option" : $given;
-        $tag = $mayBeEmpty ? "@param  {$given}|Option<{$given}>  \${$variable}" : "@param  {$given}  \${$variable}";
-        $value = $mayBeEmpty ? "Option::ensure(\${$variable})->getOrElse(null)" : "\${$variable}";
+        $type = $canBeEmpty ? "{$given}|Option" : $given;
+        $tag = $canBeEmpty ? "@param  {$given}|Option<{$given}>  \${$variable}" : "@param  {$given}  \${$variable}";
+        $value = $canBeEmpty ? "Option::ensure(\${$variable})->getOrElse(null)" : "\${$variable}";
 
         $setting = match (true) {
-            $isActor => $this->actorKeySetting($column, $variable, $mayBeEmpty),
-            $resource !== null => $this->resourceKeySetting($column, $variable, $resource, $mayBeEmpty),
+            $isActor => $this->actorKeySetting($column, $variable, $canBeEmpty),
+            $resource !== null => $this->resourceKeySetting($column, $variable, $resource, $canBeEmpty),
             default => "{$query}->associate({$value});",
         };
 
@@ -709,9 +709,9 @@ final class RelationApiWriter
      * The line that sets a link to another domain's record from its resource's id, or none when an Option of it holds
      * none.
      */
-    private function resourceKeySetting(string $column, string $variable, string $resource, bool $mayBeEmpty): string
+    private function resourceKeySetting(string $column, string $variable, string $resource, bool $canBeEmpty): string
     {
-        if ($mayBeEmpty) {
+        if ($canBeEmpty) {
             return "\$this->{$column} = Option::ensure(\${$variable})\n"
                 ."            ->map(static fn ({$resource} \$given): string => \$given->id)\n"
                 .'            ->getOrElse(null);';
@@ -745,16 +745,16 @@ final class RelationApiWriter
      */
     public static function domainOf(string $path): string|null
     {
-        $parts = explode('/', $path);
-        $start = array_search('domain', $parts, true);
+        $names = explode('/', $path);
+        $start = array_search('domain', $names, true);
 
-        if ($start === false || ! isset($parts[$start + 1])) {
+        if ($start === false || ! isset($names[$start + 1])) {
             return null;
         }
 
-        $length = $parts[$start + 1] === 'Core' ? 3 : 2;
+        $length = $names[$start + 1] === 'Core' ? 3 : 2;
 
-        return implode('/', array_slice($parts, $start, $length));
+        return implode('/', array_slice($names, $start, $length));
     }
 
     /**
@@ -768,9 +768,9 @@ final class RelationApiWriter
     /**
      * The line that sets an actor's link from the actor's key, or none when an Option of an actor holds none.
      */
-    private function actorKeySetting(string $column, string $variable, bool $mayBeEmpty): string
+    private function actorKeySetting(string $column, string $variable, bool $canBeEmpty): string
     {
-        if ($mayBeEmpty) {
+        if ($canBeEmpty) {
             return "\$this->{$column} = Option::ensure(\${$variable})\n"
                 ."            ->map(static fn (Contracts\\Actor \$given): string => \$given->getKey())\n"
                 .'            ->getOrElse(null);';
@@ -799,7 +799,7 @@ final class RelationApiWriter
     /**
      * Whether the model's doc comment declares the column as one that may hold no id.
      */
-    public static function mayBeEmpty(Class_ $model, string $column): bool
+    public static function canBeEmpty(Class_ $model, string $column): bool
     {
         $comment = $model->getDocComment();
 
@@ -807,10 +807,10 @@ final class RelationApiWriter
             return false;
         }
 
-        $doc = $comment->getText();
+        $document = $comment->getText();
         $quoted = preg_quote($column, '/');
 
-        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+|[\w\\\\]*Option<\S+>)\s+\$'.$quoted.'\b/', $doc) === 1;
+        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+|[\w\\\\]*Option<\S+>)\s+\$'.$quoted.'\b/', $document) === 1;
     }
 
     /**
@@ -1008,13 +1008,13 @@ final class RelationApiWriter
      */
     public static function parameterTags(ClassMethod $method, array $parameters): array
     {
-        $doc = $method->getDocComment();
+        $document = $method->getDocComment();
 
-        if ($doc === null) {
+        if ($document === null) {
             return [];
         }
 
-        $comment = $doc->getText();
+        $comment = $document->getText();
         $tags = [];
 
         foreach ($parameters as $parameter) {

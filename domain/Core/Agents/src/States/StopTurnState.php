@@ -17,7 +17,7 @@ use Override;
 /**
  * Stops a turn at the agent's next tool, once, when the user requested it; a new turn or the end of the run lets it go.
  */
-#[State(AgentRecipient::class, 'agents.stop_turn', besideParent: true, uniqueBy: ['runId'])]
+#[State(AgentRecipient::class, 'agents.stop_turn', isBesideParent: true, uniqueBy: ['runId'])]
 final class StopTurnState extends ActorState
 {
     /**

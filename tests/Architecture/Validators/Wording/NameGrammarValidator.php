@@ -40,7 +40,7 @@ final readonly class NameGrammarValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'name-grammar:2';
+        return 'name-grammar:3';
     }
 
     /**
@@ -201,6 +201,16 @@ final readonly class NameGrammarValidator extends CodeValidator
                         [
                             'variable $otherGreeting (tests/Fixtures/NameGrammar/Greeter.php:17): holds other (say what it is: '
                                 .'new, wrong, outside, second) as part of a longer name',
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a test sentence may hold a word refused only in names, and no word refused everywhere',
+                        [
+                            'tests/Fixtures/NameGrammar/GreeterTest.php',
+                        ],
+                        [
+                            'method GreeterTest::test_a_greeting_is_magic() (tests/Fixtures/NameGrammar/GreeterTest.php:14): '
+                                .'holds the forbidden magic (poetry: say what it does)',
                         ],
                     ),
                     new FixtureCase(

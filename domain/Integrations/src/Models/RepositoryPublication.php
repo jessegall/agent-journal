@@ -135,7 +135,7 @@ final class RepositoryPublication extends RootModel
      */
     public function updateWith(UpdateRepositoryPublicationData $data): void
     {
-        $this->assertGoingOn();
+        $this->assertRunning();
 
         $this->fillFromData($data, $this->repositoryOf(...));
 
@@ -151,7 +151,7 @@ final class RepositoryPublication extends RootModel
      */
     public function startAttempt(StartPushAttemptData $data): void
     {
-        $this->assertGoingOn();
+        $this->assertRunning();
 
         $this->attempt++;
 
@@ -189,7 +189,7 @@ final class RepositoryPublication extends RootModel
     /**
      * Whether the publication still goes on.
      */
-    public function isGoingOn(): bool
+    public function isRunning(): bool
     {
         return $this->status->isOneOf(RepositoryPublicationStatus::Creating, RepositoryPublicationStatus::Pushing);
     }
@@ -236,17 +236,17 @@ final class RepositoryPublication extends RootModel
             throw RepositoryPublicationRefused::notPublishable();
         }
 
-        if (self::query()->goingOnFor($project->id)->exists()) {
-            throw RepositoryPublicationRefused::goingOn();
+        if (self::query()->runningFor($project->id)->exists()) {
+            throw RepositoryPublicationRefused::running();
         }
     }
 
     /**
      * Refuses a change once the publication ended.
      */
-    private function assertGoingOn(): void
+    private function assertRunning(): void
     {
-        if (! $this->isGoingOn()) {
+        if (! $this->isRunning()) {
             throw RepositoryPublicationRefused::ended();
         }
     }
@@ -298,7 +298,7 @@ final class RepositoryPublication extends RootModel
      * @param  string  $projectId
      */
     #[Scope]
-    protected function goingOnFor(Builder $query, string $projectId): void
+    protected function runningFor(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId)
             ->whereIn('status', [RepositoryPublicationStatus::Creating, RepositoryPublicationStatus::Pushing]);

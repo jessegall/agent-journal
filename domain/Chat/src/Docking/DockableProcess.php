@@ -93,6 +93,6 @@ final readonly class DockableProcess implements Dockable
      */
     private static function isEndedWell(Process $process): bool
     {
-        return $process->endedWell();
+        return $process->hasSucceeded();
     }
 }

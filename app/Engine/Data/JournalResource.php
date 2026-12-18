@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Data;
 
-use App\Engine\Data\Pipes\ModelMethodDataPipe;
+use App\Engine\Data\Pipes\FillMethodValueDataPipe;
 use App\Engine\Data\Pipes\NullOptionDataPipe;
 use Override;
 use Spatie\LaravelData\DataPipeline;
@@ -31,7 +31,7 @@ abstract class JournalResource extends Resource
             ->through(MapPropertiesDataPipe::class)
             ->through(FillRouteParameterPropertiesDataPipe::class)
             ->through(InjectPropertyValuesPipe::class)
-            ->through(ModelMethodDataPipe::class)
+            ->through(FillMethodValueDataPipe::class)
             ->through(DefaultValuesDataPipe::class)
             ->through(CastPropertiesDataPipe::class)
             ->through(NullOptionDataPipe::class);

@@ -59,8 +59,8 @@ use Override;
  * @property DataCollection<int, ChatMarkDetailData> $details
  * @property-read ClearableOption<string> $tool_call_id
  * @property-write string|Option<string> $tool_call_id
- * @property-read ClearableOption<string> $answer_message_id
- * @property-write string|Option<string> $answer_message_id
+ * @property-read ClearableOption<string> $reply_message_id
+ * @property-write string|Option<string> $reply_message_id
  * @property-read ClearableOption<string> $owner
  * @property-write string|Option<string> $owner
  * @property-read ClearableOption<string> $mark_key
@@ -133,7 +133,7 @@ final class ChatMark extends RootModel
             'type' => ChatMarkType::class,
             'icon' => ClearableOption::class,
             'tool_call_id' => ClearableOption::class,
-            'answer_message_id' => ClearableOption::class,
+            'reply_message_id' => ClearableOption::class,
             'details' => DataCollection::asCast(ChatMarkDetailData::class),
             'owner' => ClearableOption::class,
             'mark_key' => ClearableOption::class,
@@ -245,7 +245,7 @@ final class ChatMark extends RootModel
      */
     public function recordReply(MessageResource $message): void
     {
-        $this->setAnswerMessage($message);
+        $this->setReplyMessage($message);
         $this->save();
         $this->raise(new ChatMarkReplyRecorded($this->inbox_id, $this->id));
     }
@@ -326,7 +326,7 @@ final class ChatMark extends RootModel
      *
      * @return BelongsTo<Message, $this>
      */
-    public function answerMessage(): BelongsTo
+    public function replyMessage(): BelongsTo
     {
         return $this->belongsTo(Message::class);
     }
@@ -358,7 +358,7 @@ final class ChatMark extends RootModel
      */
     public function holdsReply(): bool
     {
-        return $this->answer_message_id->isDefined();
+        return $this->reply_message_id->isDefined();
     }
 
     /**
@@ -624,7 +624,7 @@ final class ChatMark extends RootModel
             'icon',
             'details',
             'tool_call_id',
-            'answer_message_id',
+            'reply_message_id',
             'owner',
             'mark_key',
             'version',

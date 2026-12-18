@@ -17,15 +17,15 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Generator;
 use Override;
-use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Keeps the answers a parent's journal subagents wrote in their assignment inboxes and quotes them to the parent in a
  * turn about the subject it started them in, at most 25 a hook, marking each read as it is quoted.
  */
-#[State(Actor::class, 'agents.subagent_results', besideParent: true, uniqueBy: ['subject'])]
+#[State(Actor::class, 'agents.subagent_results', isBesideParent: true, uniqueBy: ['subject'])]
 final class SubagentResultState extends ActorState
 {
     use ForgetsReadMessages;
@@ -45,7 +45,7 @@ final class SubagentResultState extends ActorState
      *
      * @var array<string, string>
      */
-    public array $answers = [];
+    public array $replies = [];
 
     public function __construct(private readonly DriverRunStore $runs, private readonly InboxesApi $inboxes) {}
 
@@ -56,9 +56,9 @@ final class SubagentResultState extends ActorState
     public function combine(ActorState $incoming): void
     {
         if ($incoming instanceof self) {
-            $this->answers = [
-                ...$this->answers,
-                ...$incoming->answers,
+            $this->replies = [
+                ...$this->replies,
+                ...$incoming->replies,
             ];
         }
     }
@@ -69,7 +69,7 @@ final class SubagentResultState extends ActorState
     #[Override]
     public function isFinished(): bool
     {
-        return $this->answers === [];
+        return $this->replies === [];
     }
 
     // ----------[ Hooks ]----------
@@ -119,15 +119,15 @@ final class SubagentResultState extends ActorState
      */
     private function quotes(): Generator
     {
-        $isAboutSubject = $this->runs->openRunOfActor($this->actorId)->filter($this->isAboutSubject(...))->isDefined();
+        $isForSubject = $this->runs->openRunOfActor($this->actorId)->filter($this->isForSubject(...))->isDefined();
 
-        if (! $isAboutSubject) {
+        if (! $isForSubject) {
             return;
         }
 
-        $page = array_slice($this->answers, 0, self::QUOTE_LIMIT, true);
+        $page = array_slice($this->replies, 0, self::QUOTE_LIMIT, true);
 
-        $this->answers = array_diff_key($this->answers, $page);
+        $this->replies = array_diff_key($this->replies, $page);
 
         foreach ($this->messagesOf($page) as $message) {
             yield new ContextLine($this->quoteOf($message));
@@ -192,7 +192,7 @@ final class SubagentResultState extends ActorState
     /**
      * Whether the run is about the subject the subagents were started in.
      */
-    private function isAboutSubject(DriverRun $run): bool
+    private function isForSubject(DriverRun $run): bool
     {
         return $run->subject === $this->subject;
     }
@@ -200,8 +200,8 @@ final class SubagentResultState extends ActorState
     /**
      * Lets go of the answer of a message the agent read.
      */
-    private function forgetReadMessage(string $messageId): void
+    private function forgetMessage(string $messageId): void
     {
-        unset($this->answers[$messageId]);
+        unset($this->replies[$messageId]);
     }
 }

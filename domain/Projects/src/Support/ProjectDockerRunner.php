@@ -61,7 +61,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
      * @return Option<string>
      */
     #[Override]
-    public function directoryFor(ProgramStartOptions $start): Option
+    public function folderFor(ProgramStartOptions $start): Option
     {
         return $this->eligibleCheckout($start->actorId)->map($this->socketFolderOf(...));
     }
@@ -226,7 +226,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
      */
     private function usesDocker(ProjectCheckout $checkout): bool
     {
-        return $checkout->project->docker_allowed && $this->isAllowed($checkout->actor_id);
+        return $checkout->project->is_docker_allowed && $this->isAllowed($checkout->actor_id);
     }
 
     /**

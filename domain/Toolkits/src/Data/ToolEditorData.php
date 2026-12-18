@@ -28,7 +28,7 @@ final class ToolEditorData extends JournalData
     /**
      * The arguments a new tool's check runs its first command with.
      */
-    public const string CHECK = '--version';
+    public const string PROBE = '--version';
 
     /**
      * @param  list<InstallStepChoiceData>  $steps
@@ -36,7 +36,7 @@ final class ToolEditorData extends JournalData
      * @param  array<string, string>  $takenNames  the name of each tool there is, by its name in small letters
      * @param  array<string, string>  $commandOwners  each command a tool gives, with that tool's name
      * @param  list<string>  $baseCommands  the commands every image has
-     * @param  string  $check
+     * @param  string  $probe
      * @param  string  $saveHref
      * @param  string  $toolsHref  the Tools tab, where a tool made on its own shows
      * @param  PageActionData  $archive  opens the dialog that makes tools of an archive
@@ -48,7 +48,7 @@ final class ToolEditorData extends JournalData
         public readonly array $takenNames,
         public readonly array $commandOwners,
         public readonly array $baseCommands,
-        public readonly string $check,
+        public readonly string $probe,
         public readonly string $saveHref,
         public readonly string $toolsHref,
         public readonly PageActionData $archive,

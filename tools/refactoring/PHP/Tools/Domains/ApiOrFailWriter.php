@@ -76,9 +76,9 @@ final class ApiOrFailWriter extends RefactorTool
             $sibling = self::siblingOf($method, $read->siblingName());
 
             if ($sibling !== null) {
-                $place = (int) array_search($method, $api->stmts, true);
+                $position = (int) array_search($method, $api->stmts, true);
 
-                array_splice($api->stmts, $place + 1, 0, [$sibling]);
+                array_splice($api->stmts, $position + 1, 0, [$sibling]);
 
                 $tree->declaringFileOf($read->apiClass)?->markChanged();
             }
@@ -127,13 +127,13 @@ final class ApiOrFailWriter extends RefactorTool
      */
     private static function optionTypeOf(ClassMethod $method): string|null
     {
-        $doc = $method->getDocComment();
+        $document = $method->getDocComment();
 
-        if ($doc === null) {
+        if ($document === null) {
             return null;
         }
 
-        $text = $doc->getText();
+        $text = $document->getText();
         $start = strpos($text, '@return Option<');
 
         if ($start === false) {

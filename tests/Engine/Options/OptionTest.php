@@ -76,19 +76,19 @@ final class OptionTest extends EngineTestCase
 
     public function test_an_option_read_from_a_column_empties_that_column(): void
     {
-        $shelf = self::shelf();
+        $collection = self::collection();
 
-        $shelf->note = 'Dusty';
+        $collection->note = 'Dusty';
 
-        $shelf->note->clear();
+        $collection->note->clear();
 
-        $this->assertNull($shelf->getAttributes()['note']);
-        $this->assertTrue($shelf->note->isEmpty());
+        $this->assertNull($collection->getAttributes()['note']);
+        $this->assertTrue($collection->note->isEmpty());
     }
 
     public function test_a_model_empties_several_columns_in_one_call(): void
     {
-        $shelf = new class extends Model
+        $collection = new class extends Model
         {
             use ClearsOptions;
 
@@ -113,19 +113,19 @@ final class OptionTest extends EngineTestCase
             }
         };
 
-        $shelf->note = 'Dusty';
-        $shelf->tag = 'Oak';
+        $collection->note = 'Dusty';
+        $collection->tag = 'Oak';
 
-        $shelf->forget();
+        $collection->forget();
 
-        $this->assertTrue($shelf->note->isEmpty());
-        $this->assertTrue($shelf->tag->isEmpty());
+        $this->assertTrue($collection->note->isEmpty());
+        $this->assertTrue($collection->tag->isEmpty());
     }
 
     /**
      * A model with a column that casts to ClearableOption.
      */
-    private static function shelf(): Model
+    private static function collection(): Model
     {
         return new class extends Model
         {

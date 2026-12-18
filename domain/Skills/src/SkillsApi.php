@@ -12,7 +12,7 @@ use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
-use Domain\Skills\Data\SkillReading;
+use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
@@ -95,7 +95,7 @@ final readonly class SkillsApi implements DomainApi
     {
         $skill = $this->commands->dispatch(new ReadSkillCommand($skillId));
 
-        $this->readings->offer(SkillReading::of($skill, $skill->body));
+        $this->readings->offer(SkillReadingData::of($skill, $skill->body));
 
         return $skill;
     }

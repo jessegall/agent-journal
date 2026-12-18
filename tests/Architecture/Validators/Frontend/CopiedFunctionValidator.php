@@ -143,7 +143,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
 
         $code = $this->scriptOf($file);
         $plain = self::regexReplaceCallback(self::COMMENTS_AND_TEXTS, self::blankedText(...), $code);
-        $place = str_contains($path, self::SHARED_FOLDER) ? 'shared' : 'own';
+        $owner = str_contains($path, self::SHARED_FOLDER) ? 'shared' : 'own';
 
         self::regexMatchAll(self::DECLARATION, $plain, $declarations, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
@@ -160,7 +160,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
             $line = substr_count($plain, "\n", 0, $offset) + 1;
             $runs = implode(',', $this->runsOf($steps));
 
-            $facts[] = "{$path}:{$line}\t{$name}\t{$place}\t{$runs}";
+            $facts[] = "{$path}:{$line}\t{$name}\t{$owner}\t{$runs}";
         }
 
         return $facts;
@@ -364,11 +364,11 @@ final readonly class CopiedFunctionValidator extends CodeValidator
      */
     private static function functionOf(string $fact): array
     {
-        [$place, $name, $where, $runs] = explode("\t", $fact);
+        [$owner, $name, $where, $runs] = explode("\t", $fact);
 
         return [
-            'place' => $place,
-            'file' => explode(':', $place)[0],
+            'place' => $owner,
+            'file' => explode(':', $owner)[0],
             'name' => $name,
             'isShared' => $where === 'shared',
             'runs' => explode(',', $runs),

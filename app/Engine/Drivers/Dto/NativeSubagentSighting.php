@@ -16,13 +16,13 @@ final class NativeSubagentSighting extends JournalDto
     /**
      * @param  string  $occurrence
      * @param  string  $session
-     * @param  bool  $started
+     * @param  bool  $isStarted
      * @param  Option<string>  $name  the kind of child the program named; none when it named none
      */
     public function __construct(
         public readonly string $occurrence,
         public readonly string $session,
-        public readonly bool $started,
+        public readonly bool $isStarted,
         public readonly Option $name = new None(),
     ) {}
 

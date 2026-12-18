@@ -40,7 +40,7 @@ final class RenewIntegrationAccountTest extends EngineTestCase
         $account = $this->accountOf($connected);
 
         $this->assertSame(IntegrationReadiness::Ready, $account->readiness());
-        $this->assertNotSame($before->secret_ref->get(), $account->secret_ref->get());
+        $this->assertNotSame($before->secret_reference->get(), $account->secret_reference->get());
         $this->assertSame(1, $secrets->count());
         $this->assertRaised(IntegrationAccountRenewed::class);
     }

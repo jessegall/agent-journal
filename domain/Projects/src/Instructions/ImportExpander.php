@@ -93,17 +93,17 @@ final readonly class ImportExpander
     private function expandSegment(ImportWalk $walk, string $segment, int $depth): string
     {
         $pattern = '/(?<=^|\s)'.preg_quote($walk->prefix, '/').'([^\s`]+)/';
-        $parts = preg_split($pattern, $segment, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$segment];
+        $textsAndImports = preg_split($pattern, $segment, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$segment];
         $pieces = [];
 
-        foreach ($parts as $index => $part) {
+        foreach ($textsAndImports as $index => $word) {
             if ($index % 2 === 0) {
-                $pieces[] = $part;
+                $pieces[] = $word;
 
                 continue;
             }
 
-            foreach ($this->importOf($walk, $part, $depth) as $text) {
+            foreach ($this->importOf($walk, $word, $depth) as $text) {
                 $pieces[] = $text;
             }
         }

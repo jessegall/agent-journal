@@ -56,7 +56,7 @@ final readonly class TerminalProcessQueue
     /**
      * Keeps the end of what the process printed, as its waiter reported it.
      */
-    public function reportOutput(string $processId, string $output): void
+    public function keepOutput(string $processId, string $output): void
     {
         $this->cache->put($this->outputKey($processId), $output, self::KEPT_SECONDS_LIMIT);
     }

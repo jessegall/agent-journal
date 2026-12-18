@@ -79,7 +79,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context->getOrElse(''));
     }
 
-    public function test_an_answer_with_the_reply_command_to_a_message_already_replied_to_is_told_at_the_next_tool(): void
+    public function test_an_answer_with_the_reply_command_to_a_message_already_replied_to_is_noticed_at_the_next_tool(): void
     {
         Queue::fake([ReplyToMessage::class]);
 
@@ -96,9 +96,9 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $inboxes->writeTurnReply($inbox->id, $origin, $words));
 
-        $told = __('agents.states.root.reply_dropped', ['number' => $question->number]);
+        $notice = __('agents.states.root.reply_dropped', ['number' => $question->number]);
 
-        $this->assertStringContainsString($told, $this->toolRequestOf($agent->getKey())->context->getOrElse(''));
+        $this->assertStringContainsString($notice, $this->toolRequestOf($agent->getKey())->context->getOrElse(''));
     }
 
     /**

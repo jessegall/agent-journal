@@ -73,7 +73,7 @@ final class UpdateScriptTest extends EngineTestCase
     /**
      * The sample compose check release.
      */
-    private const string SAMPLE_COMPOSE_CHECK_RELEASE = 'compose run --rm app php artisan journal:check-release';
+    private const string SAMPLE_COMPOSE_RELEASE_VALIDATION = 'compose run --rm app php artisan journal:check-release';
 
     /**
      * The sample another update is.
@@ -367,7 +367,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $calls = array_slice($this->docker()->calls(), $before);
 
-        $this->assertContains(self::SAMPLE_COMPOSE_CHECK_RELEASE, $calls);
+        $this->assertContains(self::SAMPLE_COMPOSE_RELEASE_VALIDATION, $calls);
         $this->assertNotContains(self::SAMPLE_COMPOSE_EXEC_DOWN, $calls);
         $this->assertNotContains(self::SAMPLE_COMPOSE_RUN_RM, $calls);
     }

@@ -11,13 +11,13 @@ import type { StepLineData } from "@generated/types/core";
 // ----------[ Setup ]----------
 
 defineProps<{
-    state: StepLineData["state"];
+    status: StepLineData["status"];
 }>();
 </script>
 
 <template>
     <span class="grid size-4 flex-none place-items-center">
-        <SwitchCase :value="state">
+        <SwitchCase :value="status">
             <template #current>
                 <Spinner />
             </template>

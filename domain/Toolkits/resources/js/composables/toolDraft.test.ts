@@ -8,7 +8,7 @@ const editor: ToolEditorData = {
     takenNames: { rg: "rg" },
     commandOwners: { rg: "ripgrep" },
     baseCommands: ["git"],
-    check: "--version",
+    probe: "--version",
     saveHref: "/actions/tool",
     toolsHref: "/toolkits/tools",
     archive: { label: "New tool from an archive", dialog: "toolkits.archive" } as ToolEditorData["archive"],
@@ -28,7 +28,7 @@ describe("toolDraft", () => {
             name: "ffmpeg",
             step: "media-tools",
             commands: [{ name: "ffmpeg", program: "ffmpeg" }],
-            check: "--version",
+            probe: "--version",
         });
         expect(reviewOf(draft, editor).isReady).toBe(true);
     });
@@ -52,7 +52,7 @@ describe("toolDraft", () => {
     });
 
     it("posts its commands by name with the program each runs, and its check as separate arguments", () => {
-        const draft = { ...withStep(emptyTool(editor), media), check: "-hide_banner  -version" };
+        const draft = { ...withStep(emptyTool(editor), media), probe: "-hide_banner  -version" };
 
         expect(toolValues(draft)).toEqual({
             name: "ffmpeg",

@@ -26,7 +26,7 @@ final readonly class VersionCallClassifier implements CallClassifier
     #[Override]
     public function classifies(ProgramCall $call): bool
     {
-        return $call->isNamedByPath === false && $this->asksOnlyForVersion($call);
+        return $call->isNamedByPath === false && $this->requestsOnlyVersion($call);
     }
 
     /**
@@ -41,7 +41,7 @@ final readonly class VersionCallClassifier implements CallClassifier
     /**
      * Whether the call's one argument is the version option, written plainly.
      */
-    private function asksOnlyForVersion(ProgramCall $call): bool
+    private function requestsOnlyVersion(ProgramCall $call): bool
     {
         if (count($call->arguments) !== 1) {
             return false;

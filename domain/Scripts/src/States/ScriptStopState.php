@@ -20,7 +20,7 @@ use Generator;
  * Runs the scripts that wait for an agent's stop, and refuses the stop once with each line they say, each text once a
  * turn.
  */
-#[State(Contracts\Actor::class, 'scripts.stop', besideParent: true, uniqueBy: [])]
+#[State(Contracts\Actor::class, 'scripts.stop', isBesideParent: true, uniqueBy: [])]
 final class ScriptStopState extends ActorState
 {
     /**

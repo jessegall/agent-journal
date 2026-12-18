@@ -80,7 +80,7 @@ final readonly class DockerClient
         $scratch = storage_path('framework/docker-contexts/'.Str::ulid());
 
         try {
-            $body = $this->buildAnswerOf($image, $deadline, $scratch);
+            $body = $this->buildResponseBodyOf($image, $deadline, $scratch);
             $lines = new BuildLineReader($body, self::BUILD_LINE_BYTES_LIMIT);
 
             foreach ($lines->read() as $line) {
@@ -98,8 +98,11 @@ final readonly class DockerClient
     /**
      * Docker's answer to the build of the image, written to a file in the scratch folder and read from its start.
      */
-    private function buildAnswerOf(DockerImage $image, CarbonImmutable $deadline, string $scratch): StreamInterface
-    {
+    private function buildResponseBodyOf(
+        DockerImage $image,
+        CarbonImmutable $deadline,
+        string $scratch,
+    ): StreamInterface {
         $query = [
             't' => $image->name(),
             'dockerfile' => $image->dockerfileName(),
@@ -116,11 +119,11 @@ final readonly class DockerClient
             ->post('build')
             ->throw();
 
-        $answer = $response->toPsrResponse()->getBody();
+        $body = $response->toPsrResponse()->getBody();
 
-        $answer->rewind();
+        $body->rewind();
 
-        return $answer;
+        return $body;
     }
 
     /**

@@ -63,7 +63,7 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
     protected function steps(): array
     {
         return [
-            $this->hasOwnName() ? $this->nameContract(...) : $this->importContract(...),
+            $this->hasCustomName() ? $this->nameContract(...) : $this->importContract(...),
             UnusedImportDropper::class,
         ];
     }
@@ -71,7 +71,7 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
     /**
      * Whether the contract has another short name than the class, so a file can name both.
      */
-    private function hasOwnName(): bool
+    private function hasCustomName(): bool
     {
         return ClassNameText::shortName($this->class) !== ClassNameText::shortName($this->contract);
     }

@@ -739,7 +739,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
      * @param  string  $turnId
-     * @param  bool  $answersOnly
+     * @param  bool  $requiresQuestion
      * @param  string  $body
      * @param  list<UploadedFile>  $files
      * @param  Option<string>  $closingHookId
@@ -749,7 +749,7 @@ final readonly class InboxesApi implements DomainApi
         string $inboxId,
         RunOrigin $origin,
         string $turnId,
-        bool $answersOnly,
+        bool $requiresQuestion,
         string $body,
         array $files = [],
         Option $closingHookId = new None(),
@@ -758,7 +758,7 @@ final readonly class InboxesApi implements DomainApi
             $inboxId,
             $origin->runId,
             CreateMessageData::from(['body' => $body, 'files' => $files]),
-            $answersOnly,
+            $requiresQuestion,
             None::create(),
             Some::create($turnId),
             $closingHookId,

@@ -17,7 +17,7 @@ use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
-use App\Http\Data\ProjectPlaceData;
+use App\Http\Data\ProjectLocationData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\PageObject;
@@ -212,7 +212,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
      */
     private function toolbarOf(InboxResource $inbox): ChatToolbarData
     {
-        $place = $this->agentBars->agent()->flatMap($this->placeOfAgent(...));
+        $location = $this->agentBars->agent()->flatMap($this->locationOfAgent(...));
         $onToolbar = array_filter($this->childScreens->childrenOf(ChatPanelPageLayout::class), self::isOnToolbar(...));
 
         $panels = array_map(
@@ -223,7 +223,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         return ChatToolbarData::from([
             'label' => __('chat.toolbar.label'),
             'panels' => $panels,
-            'place' => $place,
+            'location' => $location,
             'contextMenu' => RecordMenu::markOfReference(RecordReference::to(Inbox::class, $inbox->id)),
             'menuSubject' => __('chat.toolbar.menu_subject'),
         ]);
@@ -244,11 +244,11 @@ abstract class ChatPageLayout extends PageObject implements Screen
      * The project the chat's agent works in now.
      *
      * @param  ChatAgentData  $agent
-     * @return Option<ProjectPlaceData>
+     * @return Option<ProjectLocationData>
      */
-    private function placeOfAgent(ChatAgentData $agent): Option
+    private function locationOfAgent(ChatAgentData $agent): Option
     {
-        return $this->projectChoices->placeOf($agent->actorId);
+        return $this->projectChoices->locationOf($agent->actorId);
     }
 
     /**

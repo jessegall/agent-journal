@@ -46,7 +46,7 @@ final readonly class ApiModelReturnValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $faults = [];
-        $docNames = $file->docblockNames();
+        $documentNames = $file->docblockNames();
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString();
@@ -56,7 +56,7 @@ final readonly class ApiModelReturnValidator extends CodeValidator
             }
 
             foreach ($class->getMethods() as $method) {
-                array_push($faults, ...self::faultsOf($class, $method, $docNames));
+                array_push($faults, ...self::faultsOf($class, $method, $documentNames));
             }
         }
 
@@ -88,12 +88,12 @@ final readonly class ApiModelReturnValidator extends CodeValidator
      *
      * @param  Class_  $api
      * @param  ClassMethod  $method
-     * @param  list<NameUse>  $docNames
+     * @param  list<NameUse>  $documentNames
      * @return list<string>
      */
-    private static function faultsOf(Class_ $api, ClassMethod $method, array $docNames): array
+    private static function faultsOf(Class_ $api, ClassMethod $method, array $documentNames): array
     {
-        $names = ReturnNameReader::namesOf($method, $docNames);
+        $names = ReturnNameReader::namesOf($method, $documentNames);
 
         if (! $method->isPublic()) {
             return [];

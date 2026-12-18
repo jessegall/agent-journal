@@ -46,7 +46,7 @@ final class MessageTextWriterTest extends EngineTestCase
         $this->assertStringContainsString($heading, $text);
     }
 
-    public function test_messages_come_with_what_they_answer_and_their_files_read_at_once(): void
+    public function test_messages_come_with_the_message_they_reply_to_and_their_files_read_at_once(): void
     {
         Storage::fake('uploads');
 
@@ -55,11 +55,11 @@ final class MessageTextWriterTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $reader]);
         $question = $inboxes->createMessage($inbox->id, body: 'Which port?');
 
-        $answer = $inboxes->createReply($inbox->id, 'The one in the file.', [
+        $reply = $inboxes->createReply($inbox->id, 'The one in the file.', [
             UploadedFile::fake()->createWithContent('port.txt', 'It is 8080.'),
         ], new Some($question->id));
 
-        $messages = $inboxes->messagesOf($inbox->id, [$question->id, $answer->id]);
+        $messages = $inboxes->messagesOf($inbox->id, [$question->id, $reply->id]);
         $writer = $this->app->make(MessageTextWriter::class);
 
         DB::enableQueryLog();

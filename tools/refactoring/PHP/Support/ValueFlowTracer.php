@@ -44,7 +44,7 @@ final class ValueFlowTracer
      * The maker the data library gives every value class, which takes the values of its properties by name or the one
      * value its from<Type> maker takes.
      */
-    private const string VALUE_MAKER = 'from';
+    private const string VALUE_METHOD = 'from';
 
     /**
      * The function that copies an object, given the properties to change by name.
@@ -90,7 +90,7 @@ final class ValueFlowTracer
      *
      * @var array<string, list<array{TreeFile, StaticCall}>>|null
      */
-    private array|null $magicCalls = null;
+    private array|null $valueCalls = null;
 
     /**
      * Every call that fills a model's columns from a value by its property names; read once, when first asked.
@@ -224,12 +224,12 @@ final class ValueFlowTracer
      * Whether the place hands the value on to a place the tracer follows, which then joins the chain: an argument of a
      * followed method, an item of the keyed array a value class is made or cloned from, or the body of a get hook.
      */
-    public function follow(Node $place): bool
+    public function follow(Node $node): bool
     {
         return match (true) {
-            $place instanceof Arg => $this->followArgument($place),
-            $place instanceof ArrayItem => $this->followArrayItem($place),
-            $place instanceof PropertyHook => $this->followHook($place),
+            $node instanceof Arg => $this->followArgument($node),
+            $node instanceof ArrayItem => $this->followArrayItem($node),
+            $node instanceof PropertyHook => $this->followHook($node),
             default => false,
         };
     }
@@ -242,11 +242,11 @@ final class ValueFlowTracer
      */
     public function callsOf(TreeMethod $method): array
     {
-        $this->magicCalls ??= $this->magicCallsIn();
+        $this->valueCalls ??= $this->valueCallsIn();
 
         return [
             ...$this->calls->callsOf($method->target()),
-            ...$this->magicCalls[$method->target()] ?? [],
+            ...$this->valueCalls[$method->target()] ?? [],
         ];
     }
 
@@ -263,16 +263,16 @@ final class ValueFlowTracer
         $reads = [];
 
         foreach ($this->propertyReads[$property->name()] ?? [] as [$file, $read]) {
-            $isOwn = TreeMethod::classOf($read) === $property->class && $read->var instanceof Variable && $read->var->name === 'this';
-            $type = $isOwn ? null : $this->valueTypes->typeOf($read->var);
+            $isSameClass = TreeMethod::classOf($read) === $property->class && $read->var instanceof Variable && $read->var->name === 'this';
+            $type = $isSameClass ? null : $this->valueTypes->typeOf($read->var);
 
-            if (! $isOwn && $type === null) {
+            if (! $isSameClass && $type === null) {
                 $line = $read->getStartLine();
 
                 throw ValueFlowStopped::because("its property is read on an object the tool cannot type at {$file->path}:{$line}");
             }
 
-            if (! $isOwn && $this->isOfClass($type, $property->className)) {
+            if (! $isSameClass && $this->isOfClass($type, $property->className)) {
                 $reads[] = [
                     $file,
                     $read,
@@ -380,7 +380,7 @@ final class ValueFlowTracer
         }
 
         if ($call instanceof StaticCall) {
-            return $this->magicMakerOf($call);
+            return $this->typedMethodOf($call);
         }
 
         return null;
@@ -390,10 +390,10 @@ final class ValueFlowTracer
      * The from<Type> maker a from() call with one value that is no array reaches: the static method of the value class,
      * or of a class above it, whose one parameter takes the value's type.
      */
-    private function magicMakerOf(StaticCall $call): TreeMethod|null
+    private function typedMethodOf(StaticCall $call): TreeMethod|null
     {
-        $isMaker = $call->name instanceof Identifier && $call->name->toString() === self::VALUE_MAKER;
-        $arguments = $isMaker && ! $call->isPartialFunctionApplication() ? $call->getArgs() : [];
+        $isValueMethod = $call->name instanceof Identifier && $call->name->toString() === self::VALUE_METHOD;
+        $arguments = $isValueMethod && ! $call->isPartialFunctionApplication() ? $call->getArgs() : [];
         $isOneValue = count($arguments) === 1 && ! $arguments[0]->value instanceof Array_ && ! $arguments[0]->unpack;
         $className = $isOneValue ? $this->valueTypes->typeOf($call) : null;
         $valueType = $className === null ? null : $this->valueTypes->typeOf($arguments[0]->value);
@@ -409,10 +409,10 @@ final class ValueFlowTracer
 
         foreach ($family as $declaringName) {
             foreach ($this->tree->classDeclaration($declaringName)?->getMethods() ?? [] as $method) {
-                $maker = $this->magicMakerTaking($declaringName, $method, $valueType);
+                $methodTakingValue = $this->typedMethodTaking($declaringName, $method, $valueType);
 
-                if ($maker !== null) {
-                    return $maker;
+                if ($methodTakingValue !== null) {
+                    return $methodTakingValue;
                 }
             }
         }
@@ -423,17 +423,17 @@ final class ValueFlowTracer
     /**
      * The followed method when it is a static from<Type> maker whose one parameter takes the type.
      */
-    private function magicMakerTaking(string $className, ClassMethod $method, string $valueType): TreeMethod|null
+    private function typedMethodTaking(string $className, ClassMethod $method, string $valueType): TreeMethod|null
     {
         $name = $method->name->toString();
-        $isMagic = $method->isStatic() && str_starts_with($name, self::VALUE_MAKER) && $name !== self::VALUE_MAKER && count($method->params) === 1;
-        $maker = $isMagic ? $this->methods[CallTargetReader::targetOf($className, $name)] ?? null : null;
-        $declaration = $maker?->class;
+        $isTypedMethod = $method->isStatic() && str_starts_with($name, self::VALUE_METHOD) && $name !== self::VALUE_METHOD && count($method->params) === 1;
+        $methodTakingValue = $isTypedMethod ? $this->methods[CallTargetReader::targetOf($className, $name)] ?? null : null;
+        $declaration = $methodTakingValue?->class;
         $isTyped = $declaration instanceof Node\Stmt\Class_ || $declaration instanceof Node\Stmt\Trait_ || $declaration instanceof Node\Stmt\Enum_;
         $parameterType = $isTyped ? TreeTypeReader::declaredTypeOf($method->params[0]->type, $declaration) : null;
 
         if ($this->isOfClass($valueType, $parameterType ?? $valueType) && $parameterType !== null) {
-            return $maker;
+            return $methodTakingValue;
         }
 
         return null;
@@ -444,15 +444,15 @@ final class ValueFlowTracer
      *
      * @return array<string, list<array{TreeFile, StaticCall}>>
      */
-    private function magicCallsIn(): array
+    private function valueCallsIn(): array
     {
         $calls = [];
 
         foreach ($this->nodes->nodesOf(StaticCall::class) as [$file, $call]) {
-            $maker = $call->isPartialFunctionApplication() ? null : $this->magicMakerOf($call);
+            $methodTakingValue = $call->isPartialFunctionApplication() ? null : $this->typedMethodOf($call);
 
-            if ($maker !== null) {
-                $calls[$maker->target()][] = [
+            if ($methodTakingValue !== null) {
+                $calls[$methodTakingValue->target()][] = [
                     $file,
                     $call,
                 ];
@@ -500,9 +500,9 @@ final class ValueFlowTracer
         $call = $argument instanceof Arg ? $argument->getAttribute('parent') : null;
 
         if ($call instanceof StaticCall && ! $call->isPartialFunctionApplication() && count($call->getArgs()) === 1) {
-            $isMaker = $call->name instanceof Identifier && $call->name->toString() === self::VALUE_MAKER;
+            $isValueMethod = $call->name instanceof Identifier && $call->name->toString() === self::VALUE_METHOD;
 
-            if ($isMaker) {
+            if ($isValueMethod) {
                 return $this->valueTypes->typeOf($call);
             }
 
@@ -554,9 +554,9 @@ final class ValueFlowTracer
     private function isReadOn(string $className, string $name): bool
     {
         foreach ($this->propertyReads[$name] ?? [] as [, $read]) {
-            $isThis = $read->var instanceof Variable && $read->var->name === 'this';
+            $isObjectVariable = $read->var instanceof Variable && $read->var->name === 'this';
             $readerClass = TreeMethod::classOf($read)?->namespacedName?->toString();
-            $type = $isThis ? $readerClass : $this->valueTypes->typeOf($read->var);
+            $type = $isObjectVariable ? $readerClass : $this->valueTypes->typeOf($read->var);
 
             if ($type === null || $this->isOfClass($type, $className)) {
                 return true;

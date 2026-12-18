@@ -1282,13 +1282,13 @@ readonly key: string,
 readonly sessionDigest: string,
 readonly occurrence: string,
 readonly sequence: number,
-readonly started: boolean,
+readonly isStarted: boolean,
 readonly name: string | null,
 };
 export type NativeSubagentSighting = {
 readonly occurrence: string,
 readonly session: string,
-readonly started: boolean,
+readonly isStarted: boolean,
 readonly name: string | null,
 };
 export type NavigationData = {
@@ -1499,7 +1499,7 @@ readonly startCommand: string | null,
 readonly isFolderOffered: boolean,
 readonly isCopyOffered: boolean,
 };
-export type ProjectPlaceData = {
+export type ProjectLocationData = {
 readonly label: string,
 readonly href: string,
 };
@@ -2169,9 +2169,9 @@ readonly provider: string,
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
 export type StepLineData = {
 readonly label: string,
-readonly state: StepState,
+readonly status: StepStatus,
 };
-export type StepState = 'waiting' | 'current' | 'done' | 'failed';
+export type StepStatus = 'waiting' | 'current' | 'done' | 'failed';
 export type StopProcessData = {
 readonly output: string | null,
 };
@@ -2293,7 +2293,7 @@ readonly step: UpdateStep | null,
 readonly started: undefined | null,
 readonly finished: undefined | null,
 readonly target: string | null,
-readonly beat: undefined | null,
+readonly heartbeat: undefined | null,
 readonly requested: undefined | null,
 };
 export type UpdateStep = 'build' | 'install' | 'restart';

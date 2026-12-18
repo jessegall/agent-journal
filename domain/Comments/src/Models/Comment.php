@@ -54,8 +54,8 @@ use Override;
  * @property string $record
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $replies_to_comment_id
- * @property-write string|Option<string> $replies_to_comment_id
+ * @property-read ClearableOption<string> $parent_comment_id
+ * @property-write string|Option<string> $parent_comment_id
  * @property-read Collection<int, Comment> $replies
  * @property-read int|null $replies_count
  * @property-read Comment|null $repliesToComment
@@ -98,7 +98,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     protected function casts(): array
     {
         return [
-            'replies_to_comment_id' => ClearableOption::class,
+            'parent_comment_id' => ClearableOption::class,
         ];
     }
 
@@ -122,7 +122,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $comment->setActor($actor);
 
-        $comment->replies_to_comment_id = $repliesTo->map(self::idOf(...));
+        $comment->parent_comment_id = $repliesTo->map(self::idOf(...));
         $comment->record = $repliesTo->map(self::recordOf(...))->getOrElse($data->record);
 
         $comment->save();
@@ -166,7 +166,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      *
      * @return BelongsTo<Comment, $this>
      */
-    public function repliesToComment(): BelongsTo
+    public function parentComment(): BelongsTo
     {
         return $this->belongsTo(Comment::class);
     }
@@ -178,7 +178,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function replies(): HasMany
     {
-        return $this->hasMany(Comment::class, 'replies_to_comment_id');
+        return $this->hasMany(Comment::class, 'parent_comment_id');
     }
 
     // ----------[ Getters ]----------
@@ -218,7 +218,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function toReaderLine(array $numbers): ReaderLineData
     {
-        $replied = $this->replies_to_comment_id->flatMap(Option::fromArraysValue($numbers, ?));
+        $replied = $this->parent_comment_id->flatMap(Option::fromArraysValue($numbers, ?));
         $note = $replied->map($this->replyNote(...))->getOrCall($this->note(...));
 
         return ReaderLineData::from(['text' => $this->text, 'note' => $note]);
@@ -269,7 +269,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     private function isReplyMoved(string $record): bool
     {
-        return $record !== $this->record && $this->replies_to_comment_id->isDefined();
+        return $record !== $this->record && $this->parent_comment_id->isDefined();
     }
 
     /**
@@ -344,7 +344,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     #[Scope]
     protected function replying(Builder $query): void
     {
-        $query->whereNotNull('replies_to_comment_id');
+        $query->whereNotNull('parent_comment_id');
     }
 
     /**
@@ -355,7 +355,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     #[Scope]
     protected function startingThreads(Builder $query): void
     {
-        $query->whereNull('replies_to_comment_id');
+        $query->whereNull('parent_comment_id');
     }
 
     /**

@@ -44,7 +44,7 @@ final readonly class ScopeConditionReader
      * tests exactly what an earlier one tests is a copy of it, and no other scope is held against it.
      *
      * @param  ClassLike  $type
-     * @return list<RepeatedCheck>
+     * @return list<RepeatedCondition>
      */
     public static function repeatsOf(ClassLike $type): array
     {
@@ -54,13 +54,13 @@ final readonly class ScopeConditionReader
         $repeats = [];
 
         foreach ($conditions as $index => $scope) {
-            foreach ($conditions as $otherIndex => $other) {
-                $isCopy = $otherIndex < $index && $scope->isSameCheckAs($other);
-                $isCandidate = $otherIndex !== $index && ! in_array($otherIndex, $copies, true);
-                $isRepeat = $scope->writesOut($other) && ($isCopy || ! $scope->isSameCheckAs($other));
+            foreach ($conditions as $secondIndex => $other) {
+                $isCopy = $secondIndex < $index && $scope->isSameConditionAs($other);
+                $isCandidate = $secondIndex !== $index && ! in_array($secondIndex, $copies, true);
+                $isRepeat = $scope->writesOut($other) && ($isCopy || ! $scope->isSameConditionAs($other));
 
                 if ($isCandidate && $isRepeat) {
-                    $repeats[] = new RepeatedCheck($scope, $other, $isCopy);
+                    $repeats[] = new RepeatedCondition($scope, $other, $isCopy);
                 }
             }
         }
@@ -71,7 +71,7 @@ final readonly class ScopeConditionReader
     /**
      * The conditions a scope writes out on its query, each with the call that tests it.
      */
-    public static function conditionsOf(ClassMethod $scope): ScopeConditions
+    public static function conditionsOf(ClassMethod $scope): ScopeConditionList
     {
         $parameters = array_values(array_map(self::parameterNameOf(...), $scope->params));
         $calls = [];
@@ -85,7 +85,7 @@ final readonly class ScopeConditionReader
             }
 
             if (array_any($chain, self::isAlternative(...))) {
-                return new ScopeConditions($scope, [], false);
+                return new ScopeConditionList($scope, [], false);
             }
 
             foreach ($chain as $call) {
@@ -99,7 +99,7 @@ final readonly class ScopeConditionReader
             }
         }
 
-        return new ScopeConditions($scope, $calls, $isWhole);
+        return new ScopeConditionList($scope, $calls, $isWhole);
     }
 
     /**
@@ -145,7 +145,7 @@ final readonly class ScopeConditionReader
     /**
      * The places of the scopes that test exactly what an earlier scope tests.
      *
-     * @param  list<ScopeConditions>  $conditions
+     * @param  list<ScopeConditionList>  $conditions
      * @return list<int>
      */
     private static function copiesOf(array $conditions): array
@@ -153,8 +153,8 @@ final readonly class ScopeConditionReader
         $copies = [];
 
         foreach ($conditions as $index => $scope) {
-            foreach (array_slice($conditions, 0, $index) as $earlier) {
-                if ($scope->isSameCheckAs($earlier)) {
+            foreach (array_slice($conditions, 0, $index) as $previous) {
+                if ($scope->isSameConditionAs($previous)) {
                     $copies[] = $index;
 
                     break;

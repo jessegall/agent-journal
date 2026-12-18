@@ -24,6 +24,7 @@ use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\FrontendNameText;
+use Tools\Refactoring\PHP\Support\PhraseReplacement;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -31,8 +32,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  * rename of a piece of work in one map. A dry run prints the diffs; shell names are renamed by hand.
  *
  *   php tools/refactor rename --map=answered:carried,answerMessage:recordMessage [--type=class,method]
- *       [--namespace=App\\Sessions] [--path=app] [--verb] [--apply]
+ *       [--namespace=App\\Sessions] [--path=app] [--list=<file>] [--verb] [--apply]
  *
+ * A line of the --list file holds the pairs of one file or folder: app/Sessions/Run.php answered:carried,kind:type.
  * --verb renames only actions that start with the word; --type, --namespace and --path limit the names chosen.
  */
 final class NameRenamer extends RefactorTool implements ArgumentReceiver
@@ -55,7 +57,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     // ----------[ Steps ]----------
 
     /**
-     * @param  list<array{string, string}>  $pairs  the words of each rename, as lowercase phrases
+     * @param  list<PhraseReplacement>  $pairs
      * @param  list<string>  $types  the declaration types to rename, all when empty
      * @param  list<string>  $paths  the folders whose names are read
      * @param  bool  $isVerb
@@ -86,12 +88,13 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $argument) {
             match (true) {
-                str_starts_with($argument, '--map=') => $pairs = self::pairsOf(substr($argument, 6)),
+                str_starts_with($argument, '--map=') => array_push($pairs, ...self::pairsOf(substr($argument, 6))),
                 str_starts_with($argument, '--type=') => $types = explode(',', substr($argument, 7)),
                 str_starts_with($argument, '--namespace=') => $namespace = self::namespaceOf(substr($argument, 12)),
                 str_starts_with($argument, '--path=') => $paths[] = substr($argument, 7),
                 str_starts_with($argument, '--root=') => $root = rtrim(substr($argument, 7), '/'),
                 $argument === '--verb' => $isVerb = true,
+                str_contains($argument, ' ') => array_push($pairs, ...self::pairsOfLine($argument)),
                 default => null,
             };
         }
@@ -214,9 +217,8 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     private function planPhpName(DeclaredName $declared, array &$types, array &$members): void
     {
         $shortName = ltrim(MatchRemover::remove('/^.*::|\(\)$/', $declared->name), '$');
-        $renamed = $this->replacedWord($shortName);
-        $location = MatchRemover::remove('/:\d+$/', $declared->location);
-        $file = str_starts_with($location, $this->root.'/') ? substr($location, strlen($this->root) + 1) : $location;
+        $file = $this->fileOf($declared);
+        $renamed = $this->replacedWord($shortName, $file);
         $isType = in_array($declared->declarationType, self::TYPE_TYPES, true);
         $movedTo = ClassNameText::namespaceOf($declared->owner).'\\'.$renamed;
 
@@ -254,7 +256,21 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     {
         $shortName = MatchRemover::remove('/^.*::/', $declared->name);
 
-        return "{$declared->location} {$shortName} ".$this->replacedWord($shortName);
+        return "{$declared->location} {$shortName} ".$this->replacedWord($shortName, $this->fileOf($declared));
+    }
+
+    /**
+     * The file that declares the name, from the root of the project.
+     */
+    private function fileOf(DeclaredName $declared): string
+    {
+        $location = MatchRemover::remove('/:\d+$/', $declared->location);
+
+        if (str_starts_with($location, $this->root.'/')) {
+            return substr($location, strlen($this->root) + 1);
+        }
+
+        return $location;
     }
 
     /**
@@ -267,10 +283,10 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         $isAction = $declared->role === 'action';
         $holdsWord = false;
 
-        foreach ($this->pairs as [$word]) {
+        foreach ($this->pairsFor($this->fileOf($declared)) as $pair) {
             $holdsWord = $holdsWord || ($this->isVerb
-                ? $isAction && Option::fromArraysValue($words, 0)->select($word)->isDefined()
-                : self::holdsPhrase($words, explode(' ', $word)));
+                ? $isAction && Option::fromArraysValue($words, 0)->select($pair->phrase)->isDefined()
+                : self::holdsPhrase($words, explode(' ', $pair->phrase)));
         }
 
         return $holdsWord && $this->isType($declared) && $this->isInNamespace($declared);
@@ -308,15 +324,39 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The identifier with every pair of the map applied in order.
+     * The identifier the file declares with every pair of the map that applies there, in order.
      */
-    private function replacedWord(string $identifier): string
+    private function replacedWord(string $identifier, string $file): string
     {
-        foreach ($this->pairs as [$word, $replacement]) {
-            $identifier = self::replacedPhrase($identifier, $word, $replacement, $this->isVerb);
+        foreach ($this->pairsFor($file) as $pair) {
+            $identifier = self::replacedPhrase($identifier, $pair->phrase, $pair->replacement, $this->isVerb);
         }
 
         return $identifier;
+    }
+
+    /**
+     * The pairs that rename the names of the file.
+     *
+     * @param  string  $file
+     * @return list<PhraseReplacement>
+     */
+    private function pairsFor(string $file): array
+    {
+        return array_values(array_filter($this->pairs, static fn (PhraseReplacement $pair): bool => $pair->appliesTo($file)));
+    }
+
+    /**
+     * The pairs of a line of the list, all limited to the path the line starts with.
+     *
+     * @param  string  $line
+     * @return list<PhraseReplacement>
+     */
+    private static function pairsOfLine(string $line): array
+    {
+        [$path, $map] = explode(' ', $line, 2);
+
+        return self::pairsOf($map, new Some($path));
     }
 
     /**
@@ -324,22 +364,20 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      * are the same pair.
      *
      * @param  string  $map
-     * @return list<array{string, string}>
+     * @param  Option<string>  $path  the file or folder the pairs are limited to
+     * @return list<PhraseReplacement>
      */
-    private static function pairsOf(string $map): array
+    private static function pairsOf(string $map, Option $path = new None()): array
     {
         $pairs = [];
 
         foreach (explode(',', $map) as $pair) {
-            $parts = explode(':', $pair);
-            $old = Option::fromText($parts[0]);
-            $new = Option::fromArraysText($parts, 1);
+            $phrases = explode(':', $pair);
+            $old = Option::fromText($phrases[0]);
+            $new = Option::fromArraysText($phrases, 1);
 
             if ($old->isDefined() && $new->isDefined()) {
-                $pairs[] = [
-                    self::phraseOf($old->get()),
-                    self::phraseOf($new->get()),
-                ];
+                $pairs[] = new PhraseReplacement(self::phraseOf($old->get()), self::phraseOf($new->get()), $path);
             }
         }
 
@@ -495,7 +533,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
 
         $isSplit = $separator->isEmpty() && count($run) === 1 && count($replacement) > 1;
 
-        if ($isSplit && str_contains(implode($segments), '_')) {
+        if ($isSplit && ($isUpper || str_contains(implode($segments), '_'))) {
             $separator = new Some('_');
         }
 

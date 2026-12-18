@@ -67,7 +67,7 @@ final class DispatchAgentTest extends EngineTestCase
             ProjectCheckoutStatus::Ready,
         ], [
             $receipt->workspaceMode,
-            $receipt->readOnly,
+            $receipt->isReadOnly,
             $receipt->checkout->status,
         ]);
 

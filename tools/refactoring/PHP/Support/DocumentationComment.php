@@ -149,7 +149,7 @@ final class DocumentationComment
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
         $cloned = new NodeTraverser([new CloningVisitor()])->traverse([$original]);
         /** @var PhpDocNode $changed */
-        [$changed] = new NodeTraverser([new DocTypeNameVisitor($map)])->traverse($cloned);
+        [$changed] = new NodeTraverser([new DocumentTypeNameVisitor($map)])->traverse($cloned);
 
         return new Printer()->printFormatPreserving($changed, $original, $tokens);
     }

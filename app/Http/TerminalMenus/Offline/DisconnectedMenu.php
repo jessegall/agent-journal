@@ -10,9 +10,10 @@ use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\TryAgain;
 use App\Http\TerminalMenus\Actions\WorkWithoutJournal;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Contracts\MenuSection;
+use App\Http\TerminalMenus\Data\MenuHeaderData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
@@ -20,7 +21,7 @@ use Override;
  * journal, or quit.
  */
 #[Pregenerated('resources/terminal/offline/disconnected.json')]
-final class DisconnectedMenu extends TerminalMenu
+final class DisconnectedMenu extends ChoiceListMenu
 {
     /**
      * {@inheritDoc}
@@ -29,15 +30,6 @@ final class DisconnectedMenu extends TerminalMenu
     public static function key(): string
     {
         return 'disconnected';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function title(): string
-    {
-        return __('core.terminal_menus.offline.disconnected_menu.title');
     }
 
     /**
@@ -53,18 +45,52 @@ final class DisconnectedMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function sections(): array
+    protected function header(): MenuHeaderData
     {
-        $notice = PageNoticeData::withoutText(Icon::Terminal, __('core.terminal_menus.offline.disconnected_menu.ended'));
+        return Menu::header($this->title(), '{state.project}');
+    }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function lead(): MenuSection
+    {
+        $notice = PageNoticeData::withoutText(Icon::Terminal, $this->text('ended'));
+
+        return Menu::notice($notice, MenuRole::Danger);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function listName(): string
+    {
+        return 'disconnected';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function choices(): array
+    {
         return [
-            Menu::header($this->title(), '{state.project}'),
-            Menu::notice($notice, MenuRole::Danger),
-            Menu::list('disconnected', [
-                $this->item('reconnect')->onSelect(new TryAgain()),
-                $this->item('without_journal')->onSelect(new WorkWithoutJournal()),
-            ]),
-            Menu::keys([new WorkWithoutJournal(), new Quit()]),
+            $this->item('reconnect')->onSelect(new TryAgain()),
+            $this->item('without_journal')->onSelect(new WorkWithoutJournal()),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function keyLine(): array
+    {
+        return [
+            new WorkWithoutJournal(),
+            new Quit(),
         ];
     }
 }

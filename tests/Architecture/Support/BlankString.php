@@ -13,6 +13,6 @@ final readonly class BlankString
 {
     public function __construct(
         public String_ $literal,
-        public BlankStringPlace $place,
+        public BlankStringPosition $position,
     ) {}
 }

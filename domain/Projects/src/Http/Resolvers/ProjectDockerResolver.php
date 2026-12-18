@@ -64,7 +64,7 @@ final readonly class ProjectDockerResolver implements PageResolver
      */
     private static function emptyNoticeOf(Project $project): string
     {
-        if ($project->docker_allowed) {
+        if ($project->is_docker_allowed) {
             return __('projects.docker.not_used');
         }
 

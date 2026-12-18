@@ -331,7 +331,7 @@ place_release_over() {
     for entry in "$release"/* "$release"/.[!.]*; do
         [ -e "$entry" ] || continue
         name=${entry##*/}
-        ! kept_entries | grep -qx "$name" || continue
+        ! list_kept_entries | grep -qx "$name" || continue
         rm -rf -- "${folder:?}/$name"
         cp -Rp "$entry" "$folder/$name"
     done
