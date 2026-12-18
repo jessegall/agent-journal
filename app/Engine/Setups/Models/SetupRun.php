@@ -14,7 +14,7 @@ use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Dto\CreateSetupRun;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\Enums\SetupRunStatus;
-use App\Engine\Setups\Events\SetupRunUpdated;
+use App\Engine\Setups\Events\SetupRunMoved;
 use App\Engine\Setups\Resources\SetupRunResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,7 +33,8 @@ use Override;
  * @property SetupRunStatus $status
  * @property int $stage
  * @property CarbonImmutable $status_changed_at
- * @property Option<string> $completed_at
+ * @property-read ClearableOption<string> $completed_at
+ * @property-write string|Option<string>|\DateTimeInterface $completed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -65,7 +66,7 @@ final class SetupRun extends RootModel
     /**
      * @return array<string, string>
      *
-     * @column completed_at Option<string>
+     * @column completed_at \App\Engine\Options\ClearableOption<string>
      */
     #[Override]
     protected function casts(): array
@@ -194,7 +195,7 @@ final class SetupRun extends RootModel
 
         $this->save();
 
-        $this->raise(new SetupRunUpdated($this->id, $status));
+        $this->raise(new SetupRunMoved($this->id, $status));
     }
 
     /**

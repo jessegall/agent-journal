@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
@@ -157,7 +161,7 @@ final class RelationScopeWriter extends RefactorTool
             self::addScope($tree, $model, $related, $scope);
         }
 
-        $arguments = $scope['parameterType'] !== '' ? [new Arg($scope['value'])] : [];
+        $arguments = Option::fromText($scope['parameterType'])->isDefined() ? [new Arg($scope['value'])] : [];
 
         $condition->name = new Identifier($scope['name']);
         $condition->args = $arguments;
@@ -173,19 +177,19 @@ final class RelationScopeWriter extends RefactorTool
     {
         $first = $condition->args[0] ?? null;
         $direction = $condition->args[1] ?? null;
-        $column = $first instanceof Arg && $first->value instanceof String_ ? $first->value->value : '';
+        $column = $first instanceof Arg && $first->value instanceof String_ ? new Some($first->value->value) : new None();
 
         $isDescending = $condition->name instanceof Identifier && $condition->name->toString() === 'orderByDesc'
             || ($direction instanceof Arg && $direction->value instanceof String_ && strtolower($direction->value->value) === 'desc');
 
-        if ($column === '') {
+        if ($column->isEmpty()) {
             fwrite(STDERR, "by hand: {$file->path}:{$condition->name->getStartLine()}: the ordering names no column\n");
 
             return;
         }
 
         $condition->name = new Identifier($isDescending ? 'latest' : 'oldest');
-        $condition->args = $column === 'created_at' ? [] : [new Arg(new String_($column))];
+        $condition->args = $column->get() === 'created_at' ? [] : [new Arg(new String_($column->get()))];
 
         $file->markChanged();
     }
@@ -225,8 +229,8 @@ final class RelationScopeWriter extends RefactorTool
             $summary = "Limits the records to those marked {$words}.";
         }
 
-        if ($scope['parameterType'] !== '') {
-            $copiedLimit = new Variable(lcfirst(str_replace(' ', '', ucwords(str_replace('_', ' ', $scope['column'])))));
+        if (Option::fromText($scope['parameterType'])->isDefined()) {
+            $copiedLimit = new Variable(lcfirst(Str::remove(' ', ucwords(str_replace('_', ' ', $scope['column'])))));
 
             $summary = str_starts_with($scope['name'], 'for')
                 ? 'Limits the records to those of the '.substr($words, 4).'.'

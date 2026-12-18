@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Support;
 
+use App\Engine\Options\Option;
+
 /**
  * The folder name a program finds a skill under: its name in lower case, with a hyphen for each run of other characters,
  * at most as long as the programs allow.
@@ -31,7 +33,7 @@ final readonly class SkillFolderName
         $cut = substr($trimmed, 0, self::MAXIMUM_LENGTH);
         $shortened = rtrim($cut, '-');
 
-        if ($shortened === '') {
+        if (Option::fromText($shortened)->isEmpty()) {
             return self::FALLBACK;
         }
 

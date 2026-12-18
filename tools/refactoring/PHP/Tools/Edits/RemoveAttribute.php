@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
@@ -48,7 +49,7 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
         foreach ($arguments as $argument) {
             if (str_starts_with($argument, '--folder=')) {
                 $folder = substr($argument, 9);
-            } elseif (trim($argument) !== '' && ! str_starts_with($argument, '--')) {
+            } elseif (Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--')) {
                 $attributes[] = ltrim(trim($argument), '\\');
             }
         }
@@ -81,7 +82,7 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
                     continue;
                 }
 
-                $isOutside = $this->folder !== '' && ! str_contains($file->path, '/'.$this->folder.'/');
+                $isOutside = Option::fromText($this->folder)->isDefined() && ! str_contains($file->path, '/'.$this->folder.'/');
                 $code = $file->committedCode();
                 $cuts = $isOutside ? [] : self::cutsOf($file->statements, $code, $attribute);
 

@@ -203,7 +203,7 @@ final readonly class ComponentNamer
         return match (true) {
             $isRepeated => $repeated[0],
             self::shared($marks) !== [] => self::shared($marks)[0],
-            default => implode('', self::shared($files)),
+            default => implode(self::shared($files)),
         };
     }
 

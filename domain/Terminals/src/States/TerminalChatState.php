@@ -8,6 +8,7 @@ use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -84,7 +85,7 @@ final class TerminalChatState extends ActorState
         $typedLine = __('agents.states.held_notices.wake');
         $isJournalLine = str_starts_with($prompt, self::JOURNAL_START) || str_contains($prompt, $typedLine);
 
-        if ($prompt === '' || $isJournalLine) {
+        if (Option::fromText($prompt)->isEmpty() || $isJournalLine) {
             return true;
         }
 

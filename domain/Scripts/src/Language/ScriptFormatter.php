@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Options\Option;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Keywords\ActorStoreKeyword;
 use Domain\Scripts\Keywords\ForEachKeyword;
@@ -62,7 +63,7 @@ final readonly class ScriptFormatter
 
         foreach ($lines as $line) {
             $trimmed = trim($line);
-            $isBlank = $trimmed === '';
+            $isBlank = Option::fromText($trimmed)->isEmpty();
             $isComment = str_starts_with($trimmed, self::COMMENT_START);
 
             if ($depth > 0) {

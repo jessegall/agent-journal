@@ -153,7 +153,7 @@ final readonly class PieceComponent
             $statements[] = 'import type { '.implode(', ', $names)." } from \"{$this->specifierOf($path)}\";";
         }
 
-        return implode('', array_map(static fn (string $statement): string => "{$statement}\n", $statements));
+        return implode(array_map(static fn (string $statement): string => "{$statement}\n", $statements));
     }
 
     /**
@@ -192,7 +192,7 @@ final readonly class PieceComponent
 
         ksort($names);
 
-        return array_map(array_values(...), $names);
+        return array_map(array_values(?), $names);
     }
 
     /**

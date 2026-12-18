@@ -27,7 +27,7 @@ final class Shelf
      */
     public function doubled(array $books): array
     {
-        return array_map($this->twice(...), $books);
+        return array_map($this->twice(?), $books);
     }
 
     /**

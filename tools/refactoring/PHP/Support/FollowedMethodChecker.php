@@ -28,12 +28,14 @@ final readonly class FollowedMethodChecker
     /**
      * Refuses a method without a body, whose implementations share its signature, and one of a trait.
      *
+     * @param  TreeMethod  $method
+     *
      * @throws BlankDefaultLeft
      */
     public function assertOwnBody(TreeMethod $method): void
     {
         if ($method->class instanceof Interface_ || $method->method->stmts === null) {
-            throw BlankDefaultLeft::because('a method without a body, whose implementations take the same parameter');
+            throw BlankDefaultLeft::because('a method without a body, whose implementations share its signature');
         }
 
         if ($method->class instanceof Trait_) {
@@ -44,6 +46,8 @@ final readonly class FollowedMethodChecker
     /**
      * Refuses a method whose calls the tool cannot all follow: one that may be called on objects it cannot follow, one
      * that fills in a method of a type above its class, and one with a call or a callable it could not tie.
+     *
+     * @param  TreeMethod  $method
      *
      * @throws BlankDefaultLeft
      */
@@ -84,7 +88,7 @@ final readonly class FollowedMethodChecker
     /**
      * Whether one of the attribute groups holds an attribute of the short name.
      *
-     * @param  list<AttributeGroup>  $groups
+     * @param  array<AttributeGroup>  $groups
      * @param  string  $name
      * @return bool
      */
@@ -124,6 +128,8 @@ final readonly class FollowedMethodChecker
 
     /**
      * Refuses a static method that fills in a method of a type above its class, which keeps the signature.
+     *
+     * @param  TreeMethod  $method
      *
      * @throws BlankDefaultLeft
      */

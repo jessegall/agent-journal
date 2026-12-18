@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Secrets;
 
 use App\Engine\Http\Contracts\PrivateHttpClient;
+use App\Engine\Options\Option;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
@@ -87,7 +88,7 @@ final readonly class CredentialServiceClient implements SecretStorage
 
         $secret = $response->json('secret');
 
-        if (! is_string($secret) || $secret === '') {
+        if (! is_string($secret) || Option::fromText($secret)->isEmpty()) {
             throw SecretServiceUnreachable::failedWith('open', 502);
         }
 
@@ -122,7 +123,7 @@ final readonly class CredentialServiceClient implements SecretStorage
             throw SecretServiceUnreachable::during($operation, $failure);
         }
 
-        $isRefusal = $response->header(self::REFUSAL_HEADER) !== '';
+        $isRefusal = Option::fromText($response->header(self::REFUSAL_HEADER))->isDefined();
 
         if ($this->isUnexpectedFailure($response, $isRefusal)) {
             throw SecretServiceUnreachable::failedWith($operation, $response->status());

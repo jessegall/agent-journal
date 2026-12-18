@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -52,7 +53,7 @@ final class ClosingWordsState extends ActorState
     {
         $words = trim((string) $call->closingWords());
 
-        $isEmpty = $words === '';
+        $isEmpty = Option::fromText($words)->isEmpty();
         $isRepeated = $words === $this->writtenWords;
         $isNothingNew = $isEmpty || $isRepeated;
 

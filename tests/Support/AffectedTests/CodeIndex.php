@@ -156,7 +156,7 @@ final readonly class CodeIndex
         }
 
         // A class the code does not declare, such as a library's Option or Request, would reach nearly every file.
-        return array_values(array_filter(array_unique($reached), $this->isDeclared(...)));
+        return array_values(array_filter(array_unique($reached), $this->isDeclared(?)));
     }
 
     /**

@@ -294,6 +294,7 @@ final readonly class LinkSetterValidator extends CodeValidator
      * @param  Assign  $assign
      * @param  string  $class
      * @param  array<string, string>  $made
+     * @return string|null
      */
     private static function targetOf(Assign $assign, string $class, array $made): string|null
     {

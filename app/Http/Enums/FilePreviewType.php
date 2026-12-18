@@ -89,7 +89,7 @@ enum FilePreviewType: string
             self::isMarkdown($file) => __('core.file_preview.type.markdown'),
             $language->isDefined() => $language->get()->label(),
             $file->isText() => __('core.file_preview.type.text'),
-            $extension === '' => __('core.file_preview.type.unknown'),
+            Option::fromText($extension)->isEmpty() => __('core.file_preview.type.unknown'),
             default => __('core.file_preview.type.other', ['extension' => $extension]),
         };
     }

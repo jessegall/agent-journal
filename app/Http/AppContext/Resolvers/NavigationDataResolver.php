@@ -8,6 +8,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\NavigationEntry;
 use App\Engine\Domains\NavigationGroup;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\AppContext\NavigationData;
 use App\Http\AppContext\NavigationGroupData;
@@ -220,7 +221,7 @@ final readonly class NavigationDataResolver implements PageResolver
      */
     private function isUnder(string $path, string $address): bool
     {
-        if ($address === '') {
+        if (Option::fromText($address)->isEmpty()) {
             return $path === '/';
         }
 

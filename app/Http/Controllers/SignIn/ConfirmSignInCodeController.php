@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\SignIn;
 
+use App\Engine\Options\Option;
 use App\Http\Pages\Login\Data\PendingSignInData;
 use App\Http\Requests\Login\ConfirmSignInCodeRequest;
 use App\Models\User;
@@ -65,7 +66,7 @@ final readonly class ConfirmSignInCodeController
     {
         $recoveryCode = $request->recoveryCode();
 
-        $isBackupCode = $recoveryCode !== '' && in_array($recoveryCode, $user->recoveryCodes(), true);
+        $isBackupCode = Option::fromText($recoveryCode)->isDefined() && in_array($recoveryCode, $user->recoveryCodes(), true);
 
         if ($isBackupCode) {
             $user->replaceRecoveryCode($recoveryCode);
@@ -85,6 +86,6 @@ final readonly class ConfirmSignInCodeController
      */
     private function isAppCode(string $secret, ConfirmSignInCodeRequest $request): bool
     {
-        return $request->code() !== '' && $this->provider->verify($secret, $request->code());
+        return Option::fromText($request->code())->isDefined() && $this->provider->verify($secret, $request->code());
     }
 }

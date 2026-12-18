@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Comparisons;
 
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptPredicate;
 use Override;
 
@@ -30,7 +31,7 @@ final readonly class EmptyValuePredicate implements ScriptPredicate
     #[Override]
     public function holds(mixed $value): bool
     {
-        return $value === null || $value === '' || $value === [];
+        return $value === null || Option::fromText($value)->isEmpty() || $value === [];
     }
 
     #[Override]

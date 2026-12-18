@@ -157,7 +157,7 @@ final readonly class CodexPatch
     private static function changeOfSegment(array $segment): FileChangeData
     {
         $items = array_values(FileChangeEntryData::collect($segment['lines']));
-        $isMoved = $segment['movedTo'] !== '';
+        $isMoved = Option::fromText($segment['movedTo'])->isDefined();
 
         if ($isMoved) {
             return FileChangeData::ofEntries($segment['movedTo'], FileChangeType::Move, $items, $segment['path']);

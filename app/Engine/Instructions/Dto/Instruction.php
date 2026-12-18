@@ -111,7 +111,7 @@ final class Instruction extends JournalDto
     public static function bytesOf(array $pieces): int
     {
         $texts = array_map(static fn (self $piece): string => $piece->text, $pieces);
-        $whole = implode('', $texts);
+        $whole = implode($texts);
 
         return strlen($whole);
     }

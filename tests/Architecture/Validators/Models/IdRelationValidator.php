@@ -323,6 +323,7 @@ final readonly class IdRelationValidator extends CodeValidator
      * @param  array<string, string>  $constraints
      * @param  array<string, string>  $classesByTable
      * @param  array<string, list<string>>  $classesByName
+     * @return string
      */
     private static function recordOf(
         string $column,
@@ -346,6 +347,7 @@ final readonly class IdRelationValidator extends CodeValidator
      *
      * @param  string  $column
      * @param  array<string, list<string>>  $classesByName
+     * @return string
      */
     private static function recordNamedBy(string $column, array $classesByName): string
     {

@@ -165,7 +165,7 @@ abstract class InteractiveRun implements RunningDriver
         for ($read = 0; $read < self::QUIET_READ_LIMIT; $read++) {
             $screen = $terminal->readScreen(self::QUIET_SECONDS);
 
-            $isQuiet = $screen->isEmpty() || $screen->get() === '';
+            $isQuiet = $screen->isEmpty() || Option::fromText($screen->get())->isEmpty();
 
             if ($isQuiet) {
                 return;

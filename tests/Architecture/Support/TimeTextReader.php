@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
@@ -93,7 +92,7 @@ final class TimeTextReader
         $columns = [];
 
         foreach ($array instanceof Array_ ? $array->items : [] as $item) {
-            $isTime = $item instanceof ArrayItem && $item->key instanceof String_ && $item->value instanceof String_
+            $isTime = $item->key instanceof String_ && $item->value instanceof String_
                 && in_array(explode(':', $item->value->value)[0], self::TIME_CASTS, true);
 
             if ($isTime) {

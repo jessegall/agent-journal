@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\BlankStrings;
 
+use App\Engine\Options\Option;
 /**
  * A cabinet whose blank strings the tool leaves for a hand fix: a class that may be extended, a text read outside a
  * check, a call that gives a text that may be blank, a property and a text built up from a blank string.
@@ -29,7 +30,7 @@ class Cabinet
 
     private function tagged(string $tag = ''): string
     {
-        return $tag === '' ? 'untagged' : 'tagged';
+        return Option::fromText($tag)->isEmpty() ? 'untagged' : 'tagged';
     }
 
     public function listed(array $parts): string

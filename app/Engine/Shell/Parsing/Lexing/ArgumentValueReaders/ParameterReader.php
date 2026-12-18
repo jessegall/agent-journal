@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Dto\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
@@ -36,7 +37,7 @@ final readonly class ParameterReader implements ArgumentValueReader
     public function reads(LexingCursor $cursor): bool
     {
         $next = $cursor->peek(1);
-        $startsParameter = $next !== '' && str_contains('{'.self::NAME_START.self::SPECIAL, $next);
+        $startsParameter = Option::fromText($next)->isDefined() && str_contains('{'.self::NAME_START.self::SPECIAL, $next);
 
         return $cursor->peek() === '$' && $startsParameter;
     }

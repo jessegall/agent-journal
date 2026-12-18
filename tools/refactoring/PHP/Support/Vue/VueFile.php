@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
 use Tests\Architecture\Support\FrontendLayout;
 use Tests\Architecture\Support\VueElement;
 use Tests\Architecture\Support\VueTemplateReader;
@@ -162,7 +163,7 @@ final class VueFile
                 $hasDefault ? $default[1] : null,
                 $hasNamed ? (preg_split('/\s*,\s*/', trim($named[1]), -1, PREG_SPLIT_NO_EMPTY) ?: []) : [],
                 $statement[3][0],
-                $statement[1][0] !== '' && $statement[1][1] !== -1,
+                Option::fromText($statement[1][0])->isDefined() && $statement[1][1] !== -1,
                 $statement[0][1],
                 $statement[0][1] + strlen($statement[0][0]),
             );

@@ -220,6 +220,7 @@ use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
+use Tests\Architecture\Validators\Models\ChangeEventValidator;
 use Tests\Architecture\Validators\Models\CheckedRecordsValidator;
 use Tests\Architecture\Validators\Models\ChildCreationValidator;
 use Tests\Architecture\Validators\Models\ClearableOptionValidator;
@@ -483,6 +484,7 @@ final class CodeValidatorRegistry
         ClearRunValidator::class,
         NullAttributeValidator::class,
         OwnEventValidator::class,
+        ChangeEventValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
         CheckedRecordsValidator::class,

@@ -93,7 +93,6 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Empty',
-            'folder' => '',
         ]));
 
         $line = __('projects.reader.no_files', [
@@ -128,7 +127,6 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Empty',
-            'folder' => '',
         ]));
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -277,7 +275,6 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Empty',
-            'folder' => '',
         ]));
 
         $agreed = StorageContentsData::combined([])->fingerprint;
@@ -397,7 +394,6 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Empty',
-            'folder' => '',
         ]));
 
         $this->dispatch(new CreateProjectLinkCommand($empty->id));

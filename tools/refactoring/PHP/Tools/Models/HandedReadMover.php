@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Models;
 
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpParser\Node;
@@ -134,14 +137,14 @@ final class HandedReadMover extends RefactorTool
         $parameter = $target === null ? null : self::parameterOf($target, $call, $place);
         $modelFile = $tree->declaringFileOf($read->model);
         $reason = self::refusalOf($tree, $handle, $read, $call, $target, $parameter);
-        $isMovable = $reason === '' && $target !== null && $parameter !== null && $modelFile !== null;
+        $isMovable = Option::fromText($reason)->isEmpty() && $target !== null && $parameter !== null && $modelFile !== null;
         $copy = $isMovable ? self::readCopyOf($read, $call, $target, $parameter, $modelFile) : null;
 
-        if ($reason === '' && $copy === null) {
+        if (Option::fromText($reason)->isEmpty() && $copy === null) {
             $reason = 'the read takes a value the model\'s method is not handed';
         }
 
-        if ($reason !== '' || $copy === null) {
+        if (Option::fromText($reason)->isDefined() || $copy === null) {
             fwrite(STDERR, "by hand: {$file->path}:{$line}: {$reason}\n");
 
             return;
@@ -432,14 +435,14 @@ final class HandedReadMover extends RefactorTool
      */
     private static function startsQuery(CodebaseTree $tree, TypeFamilyIndex $types, StaticCall $start): bool
     {
-        $model = $start->class instanceof Name ? CodebaseTree::resolvedNameOf($start->class) : '';
+        $model = $start->class instanceof Name ? new Some(CodebaseTree::resolvedNameOf($start->class)) : new None();
         $name = $start->name instanceof Identifier ? $start->name->toString() : '';
 
-        if ($model === '' || ! $types->isBelow($model, Model::class)) {
+        if ($model->isEmpty() || ! $types->isBelow($model->get(), Model::class)) {
             return false;
         }
 
-        $scope = $tree->methodOf($model, $name);
+        $scope = $tree->methodOf($model->get(), $name);
 
         return $name === HandedReadReader::QUERY || ($scope !== null && ScopeMethodReader::isMarkedScope($scope));
     }

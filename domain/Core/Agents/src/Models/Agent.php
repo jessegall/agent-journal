@@ -48,6 +48,8 @@ use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentMoved;
+use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Events\SubagentLinked;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -76,10 +78,14 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
- * @property ClearableOption<string> $parent_id
- * @property Option<SubagentType> $subagent_type
- * @property ClearableOption<string> $origin_subject
- * @property ClearableOption<string> $native_key
+ * @property-read ClearableOption<string> $parent_id
+ * @property-write string|Option<string> $parent_id
+ * @property-read ClearableOption<SubagentType> $subagent_type
+ * @property-write SubagentType|Option<SubagentType> $subagent_type
+ * @property-read ClearableOption<string> $origin_subject
+ * @property-write string|Option<string> $origin_subject
+ * @property-read ClearableOption<string> $native_key
+ * @property-write string|Option<string> $native_key
  * @property-read Account $account
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count
@@ -124,7 +130,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column model \App\Engine\Drivers\Contracts\DriverModel
      * @column effort \App\Engine\Drivers\Contracts\DriverEffort
-     * @column subagent_type Option<\Domain\Core\Agents\Enums\SubagentType>
+     * @column subagent_type \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Enums\SubagentType>
      *
      * @return array<string, string>
      */
@@ -228,7 +234,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
 
         $this->save();
 
-        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+        $this->raise(new AgentSwitched($this->id, $this->actor_id, $this->number, $this->name));
     }
 
     /**
@@ -238,7 +244,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     {
         $this->setAccount($account);
         $this->save();
-        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+        $this->raise(new AgentMoved($this->id, $this->actor_id, $this->number, $this->name));
     }
 
     /**

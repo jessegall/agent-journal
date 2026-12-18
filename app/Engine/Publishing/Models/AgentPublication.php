@@ -37,10 +37,13 @@ use Override;
  * @property string $actor_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $selected_digest
+ * @property-read ClearableOption<string> $selected_digest
+ * @property-write string|Option<string> $selected_digest
  * @property int $requested_number
- * @property ClearableOption<string> $delivery_failure
- * @property ClearableOption<string> $current_digest
+ * @property-read ClearableOption<string> $delivery_failure
+ * @property-write string|Option<string> $delivery_failure
+ * @property-read ClearableOption<string> $current_digest
+ * @property-write string|Option<string> $current_digest
  * @property-read Collection<int, PublicationVersion> $newestVersion
  * @property-read int|null $newest_version_count
  *
@@ -398,7 +401,7 @@ final class AgentPublication extends RootModel
      * @return void
      */
     #[Scope]
-    protected function amongActors(Builder $query, Option $actorIds): void
+    protected function amongActors(Builder $query, Option $actorIds = new None()): void
     {
         foreach ($actorIds as $ids) {
             $query->whereIn('actor_id', $ids);

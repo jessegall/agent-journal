@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
@@ -47,7 +48,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
         foreach ($arguments as $argument) {
             if (str_starts_with($argument, '--skip=')) {
                 $skip = substr($argument, 7);
-            } elseif (trim($argument) !== '' && ! str_starts_with($argument, '--') && $tag === '') {
+            } elseif (Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--') && Option::fromText($tag)->isEmpty()) {
                 $tag = trim($argument);
             }
         }
@@ -74,7 +75,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
     private function addTags(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
-            if ($this->skip !== '' && preg_match($this->skip, $file->path) === 1) {
+            if (Option::fromText($this->skip)->isDefined() && preg_match($this->skip, $file->path) === 1) {
                 continue;
             }
 

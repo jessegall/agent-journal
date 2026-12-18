@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -46,7 +47,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
         foreach ($arguments as $line) {
             [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
 
-            if ($name !== '') {
+            if (Option::fromText($name)->isDefined()) {
                 $names[$location] = $name;
             }
         }
@@ -155,7 +156,8 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
         $assigned->setAttribute('parent', $container);
 
         foreach ($container->getSubNodeNames() as $property) {
-            $position = is_array($container->$property) ? array_search($statement, array_values($container->$property), true) : false;
+            $statements = is_array($container->$property) ? array_values($container->$property) : [];
+            $position = array_search($statement, $statements, true);
 
             if ($position !== false) {
                 array_splice($container->$property, $position, 0, [$assigned]);

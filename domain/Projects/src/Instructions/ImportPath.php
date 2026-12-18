@@ -26,7 +26,7 @@ final readonly class ImportPath
      */
     public static function resolve(string $folder, string $target): self
     {
-        $joined = $folder === '' ? $target : "{$folder}/{$target}";
+        $joined = Option::fromText($folder)->isEmpty() ? $target : "{$folder}/{$target}";
         $isAbsolute = str_starts_with($target, '/') || str_starts_with($target, '~');
 
         foreach (self::normalised($joined) as $path) {
@@ -48,7 +48,7 @@ final readonly class ImportPath
 
         foreach (explode('/', $joined) as $name) {
             $isParent = $name === '..';
-            $isPlainName = $name !== '' && $name !== '.' && ! $isParent;
+            $isPlainName = Option::fromText($name)->isDefined() && $name !== '.' && ! $isParent;
 
             $escapesRoot = $isParent && $names === [];
 

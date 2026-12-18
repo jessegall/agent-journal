@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -167,7 +168,7 @@ final class OptionDefaultWriter extends RefactorTool
 
         foreach ($defaultedByName as $defaults) {
             foreach ($defaults as [$parent]) {
-                if ($parent !== '') {
+                if (Option::fromText($parent)->isDefined()) {
                     $parentNames[] = new Name($parent)->getLast();
                 }
             }
@@ -194,6 +195,7 @@ final class OptionDefaultWriter extends RefactorTool
      *
      * @param  array<Node>  $statements
      * @param  array<string, mixed>  $names
+     * @return bool
      */
     private static function holdsOverrideOf(array $statements, array $names): bool
     {
@@ -314,6 +316,7 @@ final class OptionDefaultWriter extends RefactorTool
      * @param  ClassMethod  $method
      * @param  string  $class
      * @param  list<array{TreeFile, New_|StaticCall|MethodCall}>  $calls
+     * @return bool
      */
     private function canReorder(CodebaseTree $tree, ClassMethod $method, string $class, array $calls): bool
     {

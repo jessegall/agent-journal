@@ -46,7 +46,7 @@ final readonly class DialogDraftResolver implements PageResolver
     {
         $id = $this->request->draftId();
 
-        if ($id === '') {
+        if (Option::fromText($id)->isEmpty()) {
             return null;
         }
 

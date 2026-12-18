@@ -47,6 +47,6 @@ final readonly class RecordWorkerHeartbeat
      */
     private static function isNamed(string $path): bool
     {
-        return $path !== '';
+        return Option::fromText($path)->isDefined();
     }
 }

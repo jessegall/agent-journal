@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -144,7 +145,7 @@ final class MethodDocumentationWriter extends RefactorTool
             $line = (string) $lines[$index];
             $indent = substr($line, 0, strspn($line, ' '));
 
-            if ($text !== '') {
+            if (Option::fromText($text)->isDefined()) {
                 $lines[$index] = "{$indent}/**\n{$indent} * {$text}\n{$indent} */\n{$line}";
             }
         }

@@ -37,21 +37,21 @@ trait CommentRepliesToCommentApi
     /**
      * Links the record's replies to comment, without saving.
      *
-     * @param  Comment  $comment
+     * @param  Comment|Option<Comment>  $comment
      * @return void
      */
-    protected function setRepliesToComment(Comment $comment): void
+    protected function setRepliesToComment(Comment|Option $comment): void
     {
-        $this->repliesToComment()->associate($comment);
+        $this->repliesToComment()->associate(Option::ensure($comment)->getOrElse(null));
     }
 
     /**
      * Links the record's replies to comment and saves the record.
      *
-     * @param  Comment  $comment
+     * @param  Comment|Option<Comment>  $comment
      * @return void
      */
-    public function assignRepliesToComment(Comment $comment): void
+    public function assignRepliesToComment(Comment|Option $comment): void
     {
         $this->setRepliesToComment($comment);
 

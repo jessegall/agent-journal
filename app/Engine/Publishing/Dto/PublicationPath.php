@@ -7,6 +7,7 @@ namespace App\Engine\Publishing\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Container\Container;
@@ -40,7 +41,7 @@ final class PublicationPath extends JournalDto
         $refused = array_intersect($names, [...self::REFUSED_NAMES, ...self::loginFileNames()]);
         $isAbsolute = str_starts_with($relative, '/') || str_starts_with($relative, '~') || str_contains($relative, '\\');
 
-        $isRefused = $isAbsolute || $relative === '' || $refused !== [] || in_array('', $names, true);
+        $isRefused = $isAbsolute || Option::fromText($relative)->isEmpty() || $refused !== [] || in_array('', $names, true);
 
         if ($isRefused) {
             throw PublicationRefused::path($relative);

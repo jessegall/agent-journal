@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Listeners;
 
 use App\Engine\Drivers\Contracts\ProgramLauncher;
-use App\Engine\Presence\Events\ActorPresenceUpdated;
+use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 
@@ -20,13 +20,9 @@ final readonly class StopOfflineAgentContainer
      * Stops the container of an agent that went offline, when its newest run's driver works in one; a user or an agent
      * on the user's machine has no container to stop.
      */
-    public function handle(ActorPresenceUpdated $updated): void
+    public function handle(ActorPresenceWentOffline $offline): void
     {
-        if ($updated->isOnline) {
-            return;
-        }
-
-        $runs = $this->runs->newestRunOf($updated->actorId)->filter(self::worksInAgentContainer(...));
+        $runs = $this->runs->newestRunOf($offline->actorId)->filter(self::worksInAgentContainer(...));
 
         foreach ($runs as $run) {
             $this->launcher->stopAgentContainer($run->actor_id);

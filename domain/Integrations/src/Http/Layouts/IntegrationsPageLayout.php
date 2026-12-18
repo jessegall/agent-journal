@@ -166,7 +166,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
      */
     private static function isEmpty(string $text): bool
     {
-        return $text === '';
+        return Option::fromText($text)->isEmpty();
     }
 
     /**

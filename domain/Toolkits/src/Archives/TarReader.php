@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Archives;
 
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Archives\Contracts\ArchiveReader;
 use Domain\Toolkits\Archives\Dto\ArchiveMember;
 use Domain\Toolkits\Archives\Dto\TarHeader;
@@ -106,7 +107,7 @@ final readonly class TarReader implements ArchiveReader
         while (! gzeof($archive)) {
             $block = (string) gzread($archive, TarHeader::BLOCK_BYTES);
 
-            if (trim($block, "\0") === '') {
+            if (Option::fromText(trim($block, "\0"))->isEmpty()) {
                 return;
             }
 

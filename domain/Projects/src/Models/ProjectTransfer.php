@@ -17,6 +17,7 @@ use Domain\Projects\Dto\ListedFile;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\TransferDirection;
+use Domain\Projects\Events\ProjectTransferChosen;
 use Domain\Projects\Events\ProjectTransferCompleted;
 use Domain\Projects\Events\ProjectTransferConfirmed;
 use Domain\Projects\Events\ProjectTransferCreated;
@@ -43,14 +44,18 @@ use Override;
  * @property ProjectTransferStatus $status
  * @property string $machine_list
  * @property string $machine_list_digest
- * @property ClearableOption<string> $server_list_digest
- * @property ClearableOption<string> $base
+ * @property-read ClearableOption<string> $server_list_digest
+ * @property-write string|Option<string> $server_list_digest
+ * @property-read ClearableOption<string> $base
+ * @property-write string|Option<string> $base
  * @property bool $includes_history
- * @property Option<TransferPreviewData> $preview
+ * @property-read ClearableOption<TransferPreviewData> $preview
+ * @property-write TransferPreviewData|Option<TransferPreviewData> $preview
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $chosen_paths
- * @property ClearableOption<string> $operation_id
+ * @property-read ClearableOption<string> $operation_id
+ * @property-write string|Option<string> $operation_id
  * @property bool $is_separate_copy
  * @property list<string> $left_paths
  * @property-read Project $root
@@ -81,7 +86,7 @@ final class ProjectTransfer extends ChildModel
     ];
 
     /**
-     * @column preview \App\Engine\Options\Option<\Domain\Projects\Data\TransferPreviewData>
+     * @column preview \App\Engine\Options\ClearableOption<\Domain\Projects\Data\TransferPreviewData>
      * @column chosen_paths list<string>
      * @column left_paths list<string>
      *
@@ -191,7 +196,7 @@ final class ProjectTransfer extends ChildModel
 
         $this->save();
 
-        $this->raise(new ProjectTransferUpdated($project->id, $project->number, $this->id));
+        $this->raise(new ProjectTransferChosen($project->id, $project->number, $this->id));
     }
 
     /**

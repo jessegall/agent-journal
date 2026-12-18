@@ -12,7 +12,9 @@ use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateStorageOperation;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Events\StorageOperationAgreed;
 use Domain\Projects\Events\StorageOperationCreated;
+use Domain\Projects\Events\StorageOperationSourceChosen;
 use Domain\Projects\Events\StorageOperationUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\StorageJob;
@@ -40,8 +42,10 @@ use Override;
  * @property int $reserved_bytes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<StorageContentsData> $agreed_files
- * @property ClearableOption<string> $source_id
+ * @property-read ClearableOption<StorageContentsData> $agreed_files
+ * @property-write StorageContentsData|Option<StorageContentsData> $agreed_files
+ * @property-read ClearableOption<string> $source_id
+ * @property-write string|Option<string> $source_id
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> backup()
@@ -73,7 +77,7 @@ final class StorageOperation extends ChildModel
     ];
 
     /**
-     * @column agreed_files \App\Engine\Options\Option<\Domain\Projects\Data\StorageContentsData>
+     * @column agreed_files \App\Engine\Options\ClearableOption<\Domain\Projects\Data\StorageContentsData>
      *
      * @return array<string, mixed>
      */
@@ -122,7 +126,7 @@ final class StorageOperation extends ChildModel
 
         $this->save();
 
-        $this->raise(new StorageOperationUpdated($project->id, $project->number));
+        $this->raise(new StorageOperationSourceChosen($project->id, $project->number));
     }
 
     /**
@@ -134,7 +138,7 @@ final class StorageOperation extends ChildModel
 
         $this->save();
 
-        $this->raise(new StorageOperationUpdated($project->id, $project->number));
+        $this->raise(new StorageOperationAgreed($project->id, $project->number));
     }
 
     /**

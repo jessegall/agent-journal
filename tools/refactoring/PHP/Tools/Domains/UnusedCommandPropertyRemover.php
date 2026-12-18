@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
@@ -57,7 +58,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
 
         foreach (UnusedCommandPropertyValidator::findingsOf($facts) as $finding) {
             if (str_ends_with($finding, UnusedCommandPropertyValidator::MISSING_INTERFACE)) {
-                $this->addInterface($tree, str_replace(UnusedCommandPropertyValidator::MISSING_INTERFACE, '', $finding));
+                $this->addInterface($tree, Str::remove(UnusedCommandPropertyValidator::MISSING_INTERFACE, $finding));
 
                 continue;
             }

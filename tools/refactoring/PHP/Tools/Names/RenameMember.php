@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use App\Engine\Options\Option;
 use Override;
 use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -41,7 +42,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
         foreach ($arguments as $argument) {
             $line = trim($argument);
 
-            if ($line === '' || str_starts_with($line, '#')) {
+            if (Option::fromText($line)->isEmpty() || str_starts_with($line, '#')) {
                 continue;
             }
 

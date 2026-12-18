@@ -371,7 +371,7 @@ final readonly class StartMenuReader
             'model',
         ] as $item) {
             $given = $selection->values()[$item];
-            $isGone = $given !== '' && $given !== $resolved->values()[$item];
+            $isGone = Option::fromText($given)->isDefined() && $given !== $resolved->values()[$item];
 
             if ($isGone) {
                 $title = self::goneTitleOf($item);
@@ -477,7 +477,7 @@ final readonly class StartMenuReader
         $local = Account::query()->localOf($project->actor_id, $provider)->option();
         $keptDeliveryMethod = $local->flatMap(static fn (Account $account): Option => $account->delivery_method);
         $kept = $keptDeliveryMethod->map(static fn (DeliveryMethod $deliveryMethod): string => $deliveryMethod->value);
-        $given = Option::fromValue($selection->wake)->filter(static fn (string $wake): bool => $wake !== '');
+        $given = Option::fromValue($selection->wake)->filter(static fn (string $wake): bool => Option::fromText($wake)->isDefined());
         $wake = $given->orElse($kept)->getOrElse($offered[0]);
 
         return self::offeredOrFirst($wake, $offered);

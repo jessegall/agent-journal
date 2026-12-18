@@ -47,9 +47,12 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property CheckoutRole $role
- * @property ClearableOption<string> $shared_from_id
- * @property ClearableOption<string> $occurrence
- * @property ClearableOption<string> $assignment_inbox_id
+ * @property-read ClearableOption<string> $shared_from_id
+ * @property-write string|Option<string> $shared_from_id
+ * @property-read ClearableOption<string> $occurrence
+ * @property-write string|Option<string> $occurrence
+ * @property-read ClearableOption<string> $assignment_inbox_id
+ * @property-write string|Option<string> $assignment_inbox_id
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
  *

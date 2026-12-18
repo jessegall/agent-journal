@@ -70,7 +70,9 @@ use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
+use Domain\Projects\Events\ProjectDockerAccessChanged;
 use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -97,7 +99,8 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $docker_allowed
  * @property string|null $joined_project_id
- * @property ClearableOption<string> $remote
+ * @property-read ClearableOption<string> $remote
+ * @property-write string|Option<string> $remote
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
@@ -193,7 +196,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public static function create(Actor $actor, HostFolderAvailability $hostFolders, CreateProjectData $data): self
     {
-        if ($data->folder !== '') {
+        if ($data->folder->isDefined()) {
             self::assertHostFoldersAvailable($hostFolders);
         }
 
@@ -206,7 +209,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $project->raise(new ProjectCreated($project->id, $project->number));
 
-        if ($data->folder === '') {
+        if ($data->folder->isEmpty()) {
             $project->issueLinkCode();
         }
 
@@ -228,7 +231,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $this->save();
 
-        $this->raise(new ProjectUpdated($this->id, $this->number));
+        $this->raise(new ProjectDockerAccessChanged($this->id, $this->number));
     }
 
     /**
@@ -302,7 +305,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
             $this->save();
 
-            $this->raise(new ProjectUpdated($this->id, $this->number));
+            $this->raise(new ProjectFolderLinked($this->id, $this->number));
 
             return;
         }
@@ -317,7 +320,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $this->save();
 
-        $this->raise(new ProjectUpdated($this->id, $this->number));
+        $this->raise(new ProjectFolderLinked($this->id, $this->number));
     }
 
     /**
@@ -1521,7 +1524,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             return;
         }
 
-        if ($agreedDigest === '') {
+        if (Option::fromText($agreedDigest)->isEmpty()) {
             throw ProjectRefused::lossNeedsUser();
         }
 

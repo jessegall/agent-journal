@@ -66,7 +66,7 @@ abstract class StoreNode extends ScriptNode
      */
     public function isShared(): bool
     {
-        return $this->scriptIdFor('script') === '';
+        return Option::fromText($this->scriptIdFor('script'))->isEmpty();
     }
 
     /**

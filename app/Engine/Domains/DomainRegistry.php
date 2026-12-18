@@ -347,7 +347,7 @@ final class DomainRegistry implements Contracts\DomainRegistry
     {
         $container = Container::getInstance();
         $present = array_values(array_filter($this->classes(), $this->isPresent(...)));
-        $domains = array_map($container->make(...), $present);
+        $domains = array_map($container->make(?), $present);
 
         array_walk($domains, self::assertNotOptionalToItself(...));
 

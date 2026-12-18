@@ -33,18 +33,18 @@ final readonly class BlankTextVariable
     /**
      * The local the assignment gives its value, as a statement of a method's own body.
      *
+     * @param  Assign  $assignment
+     * @return self
+     *
      * @throws BlankDefaultLeft when the assignment gives no plain local of a method its value
      */
     public static function ofLocal(Assign $assignment): self
     {
         $line = $assignment->getStartLine();
-        $variable = $assignment->var;
         $method = TreeMethod::functionOf($assignment);
         $class = TreeMethod::classOf($assignment);
-        $isStatement = $assignment->getAttribute('parent') instanceof Expression;
-        $isPlain = $variable instanceof Variable && is_string($variable->name) && $variable->name !== 'this';
 
-        if (! $isStatement || ! $isPlain || ! $method instanceof ClassMethod || $class === null) {
+        if (! self::isLocalStatement($assignment) || ! $method instanceof ClassMethod || $class === null) {
             throw BlankDefaultLeft::because("given to a value that is no local of a method at line {$line}");
         }
 
@@ -55,6 +55,19 @@ final readonly class BlankTextVariable
         }
 
         return $local;
+    }
+
+    /**
+     * Whether the assignment is a statement of its own that gives a plain local of a method of a named class its value.
+     */
+    public static function isLocalStatement(Assign $assignment): bool
+    {
+        $variable = $assignment->var;
+        $isStatement = $assignment->getAttribute('parent') instanceof Expression;
+        $isPlain = $variable instanceof Variable && is_string($variable->name) && $variable->name !== 'this';
+        $isInMethod = TreeMethod::functionOf($assignment) instanceof ClassMethod && TreeMethod::classOf($assignment) !== null;
+
+        return $isStatement && $isPlain && $isInMethod;
     }
 
     /**

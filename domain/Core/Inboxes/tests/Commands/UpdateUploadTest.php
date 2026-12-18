@@ -10,7 +10,7 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
-use Domain\Core\Inboxes\Events\UploadUpdated;
+use Domain\Core\Inboxes\Events\UploadShared;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -41,7 +41,7 @@ final class UpdateUploadTest extends EngineTestCase
         Storage::disk('uploads')->assertExists($shared->stored_path);
         Storage::disk('uploads')->assertMissing($chatPath);
 
-        $this->assertRaised(UploadUpdated::class);
+        $this->assertRaised(UploadShared::class);
     }
 
     public function test_a_shared_file_is_refused(): void

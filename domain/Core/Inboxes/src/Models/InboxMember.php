@@ -10,6 +10,8 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Core\Inboxes\Events\InboxMemberMoved;
+use Domain\Core\Inboxes\Events\InboxMemberOpened;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Models\Concerns\Api\InboxMemberRelationApi;
 use Domain\Core\Inboxes\Resources\InboxMemberResource;
@@ -112,7 +114,7 @@ final class InboxMember extends ChildModel
 
         $this->save();
 
-        $this->raise(new InboxMemberUpdated($this->inbox_id, $this->actor_id));
+        $this->raise(new InboxMemberOpened($this->inbox_id, $this->actor_id));
     }
 
     /**
@@ -135,7 +137,7 @@ final class InboxMember extends ChildModel
 
         $this->save();
 
-        $this->raise(new InboxMemberUpdated($this->inbox_id, $this->actor_id));
+        $this->raise(new InboxMemberMoved($this->inbox_id, $this->actor_id));
     }
 
     // ----------[ Relations ]----------

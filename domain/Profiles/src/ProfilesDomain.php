@@ -35,6 +35,7 @@ use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Events\ProfileAgentAdded;
+use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
@@ -226,6 +227,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     {
         return [
             ProfileUpdated::class,
+            ProfileHiddenValuesUpdated::class,
             ProfileAgentAdded::class,
         ];
     }

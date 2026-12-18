@@ -68,6 +68,7 @@ final class CredentialServiceValidator extends Command
      *
      * @param  SecretStorage  $secrets
      * @param  string  $value
+     * @return string
      *
      * @throws SecretServiceUnreachable
      * @throws SecretUnreadable

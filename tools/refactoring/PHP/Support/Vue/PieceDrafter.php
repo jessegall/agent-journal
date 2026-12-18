@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
+use Illuminate\Support\Str;
 use Tests\Architecture\Support\VueAttribute;
 use Tests\Architecture\Support\VueElement;
 use Tests\Architecture\Support\VueText;
@@ -335,7 +337,7 @@ final class PieceDrafter
             ...$this->declarations,
             $declaration,
         ] as $moved) {
-            $script = str_replace($moved->code, '', $script);
+            $script = Str::remove($moved->code, $script);
         }
 
         return ! in_array($declaration->name, new ScriptExpression($script)->names(), true)
@@ -503,7 +505,7 @@ final class PieceDrafter
 
         $this->readCode($given);
 
-        $count = $given === '' ? 0 : count(ScriptText::split($given, ','));
+        $count = Option::fromText($given)->isEmpty() ? 0 : count(ScriptText::split($given, ','));
 
         return new PieceListener($name, array_slice($value->parameters, 0, $count), self::emitting($name, $given), $name);
     }
@@ -515,7 +517,7 @@ final class PieceDrafter
      */
     private static function emitting(string $event, string $given): string
     {
-        if ($given === '') {
+        if (Option::fromText($given)->isEmpty()) {
             return "emit('{$event}')";
         }
 

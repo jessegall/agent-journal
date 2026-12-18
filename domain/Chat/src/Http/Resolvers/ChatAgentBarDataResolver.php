@@ -121,7 +121,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * @param  Option<Agent>  $foundAgent
      * @return bool
      */
-    private function isOffline(Inbox $inbox, Option $foundAgent): bool
+    private function isOffline(Inbox $inbox, Option $foundAgent = new None()): bool
     {
         return ! $this->isStarting($inbox, $foundAgent) && $foundAgent->filterNot($this->isOnline(...))->isDefined();
     }
@@ -133,7 +133,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * @param  Option<Agent>  $foundAgent
      * @return bool
      */
-    private function isStarting(Inbox $inbox, Option $foundAgent): bool
+    private function isStarting(Inbox $inbox, Option $foundAgent = new None()): bool
     {
         return $this->hasUnreadFor($inbox, $foundAgent) && ! $this->isAway($foundAgent);
     }
@@ -144,7 +144,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * @param  Option<Agent>  $foundAgent
      * @return bool
      */
-    private function isAway(Option $foundAgent): bool
+    private function isAway(Option $foundAgent = new None()): bool
     {
         return $foundAgent->filter($this->chatAgents->isAway(...))->isDefined();
     }

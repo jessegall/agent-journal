@@ -68,7 +68,7 @@ final readonly class FieldLabeller
      */
     private static function labelOf(string $path, Collection $labels): string
     {
-        $field = array_find(explode('.', $path), $labels->has(...));
+        $field = array_find(explode('.', $path), $labels->has(?));
 
         if ($field === null) {
             return '';

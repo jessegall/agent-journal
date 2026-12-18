@@ -600,7 +600,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function isNarrowed(): bool
     {
-        return $this->searchWords() !== '' || $this->filterValue() !== '';
+        return Option::fromText($this->searchWords())->isDefined() || Option::fromText($this->filterValue())->isDefined();
     }
 
     /**
@@ -906,7 +906,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private static function isNoFilter(int|string $value): bool
     {
-        return $value === '';
+        return Option::fromText($value)->isEmpty();
     }
 
     /**
@@ -928,7 +928,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function isSearched(string $words): bool
     {
-        return $this->isSearchable() && $words !== '';
+        return $this->isSearchable() && Option::fromText($words)->isDefined();
     }
 
     /**

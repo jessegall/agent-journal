@@ -119,6 +119,7 @@ final class GivenDataWriter extends RefactorTool
      *
      * @param  array{statement: Expression, target: Expr, value: string}  $last
      * @param  array{statement: Expression, target: Expr, value: string}  $set
+     * @return bool
      */
     private static function follows(array $last, array $set): bool
     {
@@ -142,6 +143,7 @@ final class GivenDataWriter extends RefactorTool
      * Puts one fillColumnsFrom call in the place of the run's first set and removes the others.
      *
      * @param  non-empty-list<array{statement: Expression, target: Expr, value: string}>  $run
+     * @param  string  $variable
      */
     private static function joinRun(array $run, string $variable): void
     {

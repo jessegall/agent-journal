@@ -15,6 +15,7 @@ use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\Dto\LoginFilePresence;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
+use App\Engine\Drivers\Accounts\Events\AccountRenewed;
 use App\Engine\Drivers\Accounts\Events\AccountUpdated;
 use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
@@ -40,9 +41,12 @@ use Override;
  * @property string $label
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $actor_id
- * @property Option<DeliveryMethod> $delivery_method
- * @property ClearableOption<string> $usage_week
+ * @property-read ClearableOption<string> $actor_id
+ * @property-write string|Option<string> $actor_id
+ * @property-read ClearableOption<DeliveryMethod> $delivery_method
+ * @property-write DeliveryMethod|Option<DeliveryMethod> $delivery_method
+ * @property-read ClearableOption<string> $usage_week
+ * @property-write string|Option<string> $usage_week
  * @property int $used_tokens
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -72,7 +76,7 @@ final class Account extends RootModel
     /**
      * {@inheritDoc}
      *
-     * @column delivery_method \App\Engine\Options\Option<\App\Engine\Drivers\Enums\DeliveryMethod>
+     * @column delivery_method \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Enums\DeliveryMethod>
      */
     #[Override]
     protected function casts(): array
@@ -214,7 +218,7 @@ final class Account extends RootModel
     {
         $this->touch();
 
-        $this->raise(new AccountUpdated($this->id, $this->provider));
+        $this->raise(new AccountRenewed($this->id, $this->provider));
     }
 
     // ----------[ Predicates ]----------

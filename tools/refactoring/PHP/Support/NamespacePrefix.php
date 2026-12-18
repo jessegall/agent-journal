@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\Option;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Use_;
@@ -28,7 +29,7 @@ final class NamespacePrefix
             return '';
         }
 
-        if ($namespace !== '' && str_starts_with($parent, "{$namespace}\\")) {
+        if (Option::fromText($namespace)->isDefined() && str_starts_with($parent, "{$namespace}\\")) {
             return substr($parent, strlen($namespace) + 1);
         }
 
@@ -63,7 +64,7 @@ final class NamespacePrefix
     {
         $namespace = $file->namespaceNode()?->name?->toString() ?? '';
 
-        return $parent !== $namespace && ($namespace === '' || ! str_starts_with($parent, "{$namespace}\\"));
+        return $parent !== $namespace && (Option::fromText($namespace)->isEmpty() || ! str_starts_with($parent, "{$namespace}\\"));
     }
 
     /**

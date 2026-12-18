@@ -100,6 +100,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\DerivedPropertyMover;
 use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
 use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 use Tools\Refactoring\PHP\Tools\Models\CastClassWriter;
+use Tools\Refactoring\PHP\Tools\Models\ChangeEventWriter;
 use Tools\Refactoring\PHP\Tools\Models\ClearAllWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorOrderWriter;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
@@ -116,6 +117,7 @@ use Tools\Refactoring\PHP\Tools\Models\ModelSetCallWriter;
 use Tools\Refactoring\PHP\Tools\Models\NoneAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionCastNameWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionClearWriter;
+use Tools\Refactoring\PHP\Tools\Models\OptionPropertyWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\PrivateStepInliner;
 use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
@@ -246,6 +248,7 @@ final class RefactorToolRegistry
         'state-sections' => StateSectionSorter::class,
         'record-data' => RecordDataWriter::class,
         'scope-stubs' => ScopeStubWriter::class,
+        'option-property-writes' => OptionPropertyWriter::class,
         'buildable-values' => BuildableValueWriter::class,
         'data-builder' => DataBuilderWriter::class,
         'delete-actions' => DeleteActionWriter::class,
@@ -279,6 +282,7 @@ final class RefactorToolRegistry
         'option-clears' => OptionClearWriter::class,
         'clear-all' => ClearAllWriter::class,
         'none-attributes' => NoneAttributeWriter::class,
+        'change-events' => ChangeEventWriter::class,
         'resources-from-models' => ModelResourceWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
         'id-relations' => IdRelationWriter::class,

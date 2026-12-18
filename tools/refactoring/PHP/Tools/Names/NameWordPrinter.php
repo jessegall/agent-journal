@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use App\Engine\Options\Option;
 use Override;
 use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -67,7 +68,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
     {
         $paths = ProjectNameReader::PROJECT_FOLDERS;
         $names = array_filter(ProjectNameReader::projectNames($paths), $this->isOfType(...));
-        $known = $this->since === '' ? [] : $this->wordsAt($this->since, $paths);
+        $known = Option::fromText($this->since)->isEmpty() ? [] : $this->wordsAt($this->since, $paths);
         $namesByWord = [];
 
         foreach ($names as $declared) {
@@ -93,7 +94,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
      */
     private function isOfType(DeclaredName $declared): bool
     {
-        return $this->type === '' || $declared->declarationType === $this->type;
+        return Option::fromText($this->type)->isEmpty() || $declared->declarationType === $this->type;
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Dto\LockedFile;
+use App\Engine\Options\Option;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -111,7 +112,7 @@ final readonly class AgentImageLockReader
         $packages = [];
 
         foreach ($lock['packages'] as $key => $package) {
-            $installs = $key !== '' && self::runsOn($package, $cpu) && ! str_ends_with($key, '-musl');
+            $installs = Option::fromText($key)->isDefined() && self::runsOn($package, $cpu) && ! str_ends_with($key, '-musl');
 
             if ($installs) {
                 $packages[] = self::npmFileOf($package);
@@ -159,7 +160,7 @@ final readonly class AgentImageLockReader
         $lines = [];
 
         foreach (explode("\n", $this->files->get($path)) as $line) {
-            if ($line !== '' && ! str_starts_with($line, '#')) {
+            if (Option::fromText($line)->isDefined() && ! str_starts_with($line, '#')) {
                 $lines[] = explode("\t", $line);
             }
         }

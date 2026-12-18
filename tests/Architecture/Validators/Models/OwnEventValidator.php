@@ -121,6 +121,8 @@ final readonly class OwnEventValidator extends CodeValidator
     /**
      * The raise facts of the model: each $this->raise(new <Event>(...)) with its line.
      *
+     * @param  Class_  $model
+     * @param  string  $name
      * @return list<string>
      */
     private static function raisesOf(Class_ $model, string $name): array
@@ -154,6 +156,7 @@ final readonly class OwnEventValidator extends CodeValidator
      *
      * @param  list<string>  $parts
      * @param  array<string, true>  $models
+     * @return string|null
      */
     private static function findingOf(array $parts, array $models): string|null
     {
@@ -175,7 +178,9 @@ final readonly class OwnEventValidator extends CodeValidator
     /**
      * The model the event is named after: the longest model name the event starts with, followed by a word.
      *
+     * @param  string  $event
      * @param  array<string, true>  $models
+     * @return string|null
      */
     private static function ownerOf(string $event, array $models): string|null
     {

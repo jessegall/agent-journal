@@ -88,6 +88,7 @@ final readonly class CheckoutGitRunner
      *
      * @param  GitFolder  $worktree
      * @param  string  $base
+     * @return CheckoutStart
      *
      * @throws ProjectRefused when the base commit is not in the repository or the worktree is not the one asked for
      */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use App\Engine\Options\Option;
 use InvalidArgumentException;
 use Override;
 use PhpParser\BuilderHelpers;
@@ -56,12 +57,12 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $line) {
             $fields = array_map(trim(...), explode('|', $line));
-            $template = $fields[2] ?? '';
+            $template = Option::fromArraysText($fields, 2);
             $replacement = $fields[1] ?? throw new InvalidArgumentException("Line has no replacement: {$line}");
 
             $merges[ltrim($fields[0], '\\')] = [
                 'replacement' => ltrim($replacement, '\\'),
-                'template' => $template === '' ? [] : array_map(trim(...), explode(',', $template)),
+                'template' => $template->isEmpty() ? [] : array_map(trim(...), explode(',', $template->get())),
                 'imports' => array_values(array_filter(array_map(trim(...), explode(',', $fields[3] ?? '')))),
             ];
         }

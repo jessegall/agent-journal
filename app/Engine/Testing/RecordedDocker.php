@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Testing;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\Testing\Exceptions\RecordedCallMissing;
 use Illuminate\Filesystem\Filesystem;
@@ -365,7 +366,7 @@ final class RecordedDocker
         foreach (self::TOOLS as $tool) {
             $path = $this->pathOf($tool);
 
-            if ($path !== '') {
+            if (Option::fromText($path)->isDefined()) {
                 symlink($path, $this->bin.'/'.$tool);
             }
         }

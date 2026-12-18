@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Frontend;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -64,19 +66,19 @@ final class DerivedPropertyMover extends RefactorTool
     {
         $import = $parent->importOf($property->child);
         $path = $import === null ? null : $parent->targetOf($import->specifier);
-        $child = $path === null ? '' : $files->codeOf($path);
+        $child = $path === null ? new None() : new Some($files->codeOf($path));
         $attribute = ':'.Str::kebab($property->property)."=\"{$property->property}\"";
         $isOnlyThere = preg_match_all("/\\b{$property->property}\\b/", $parent->code) === 2;
 
-        if ($path === null || $child === '' || ! $isOnlyThere || $this->countUses($property->child, $files) !== 1) {
+        if ($path === null || $child->isEmpty() || ! $isOnlyThere || $this->countUses($property->child, $files) !== 1) {
             echo "left, something else uses {$property->property} or {$property->child} too: {$parent->path}:{$property->line}\n";
 
             return;
         }
 
-        $files->write($path, self::withValue($child, $property));
+        $files->write($path, self::withValue($child->get(), $property));
 
-        $withoutStatement = str_replace($property->statement->code."\n", '', $parent->code);
+        $withoutStatement = Str::remove($property->statement->code."\n", $parent->code);
         $withoutProperty = (string) preg_replace('/\s+'.preg_quote($attribute, '/').'/', '', $withoutStatement);
 
         $files->write($parent->path, ComponentScript::tidied($withoutProperty));

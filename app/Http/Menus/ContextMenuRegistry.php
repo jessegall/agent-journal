@@ -48,7 +48,7 @@ final readonly class ContextMenuRegistry
     {
         $classes = $this->classesByKey();
 
-        return Option::fromValue($classes[$key] ?? null)->map($this->container->make(...));
+        return Option::fromValue($classes[$key] ?? null)->map($this->container->make(?));
     }
 
     /**
@@ -144,7 +144,7 @@ final readonly class ContextMenuRegistry
      */
     private function menuFor(MenuRequest $request): Option
     {
-        $isIncomplete = $request->key === '' || $request->subject === '';
+        $isIncomplete = Option::fromText($request->key)->isEmpty() || Option::fromText($request->subject)->isEmpty();
 
         if ($isIncomplete) {
             return None::create();
@@ -180,6 +180,6 @@ final readonly class ContextMenuRegistry
 
         $matching = array_filter($classes, static fn (string $class): bool => $class::menuKey() === $key);
 
-        return array_values(array_map($this->container->make(...), $matching));
+        return array_values(array_map($this->container->make(?), $matching));
     }
 }

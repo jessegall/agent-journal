@@ -26,6 +26,7 @@ use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitEntryArchived;
 use Domain\Toolkits\Events\ToolkitEntryCreated;
 use Domain\Toolkits\Events\ToolkitEntryEvent;
+use Domain\Toolkits\Events\ToolkitEntryRevisionReleased;
 use Domain\Toolkits\Events\ToolkitEntryUpdated;
 use Domain\Toolkits\Events\ToolkitSelectionEvent;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -52,7 +53,8 @@ use Override;
  * @property int $version
  * @property EntryDefinitionData $definition
  * @property string $words
- * @property Option<string> $archived_at
+ * @property-read ClearableOption<string> $archived_at
+ * @property-write string|Option<string>|\DateTimeInterface $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ToolkitRevision|null $latestRevision
@@ -102,7 +104,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * @column definition \Domain\Toolkits\Data\EntryDefinitionData
      * @column type \Domain\Toolkits\Enums\EntryType
      * @column origin \Domain\Toolkits\Enums\EntryOrigin
-     * @column archived_at \App\Engine\Options\Option<string>
+     * @column archived_at \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -178,7 +180,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
 
         $this->appendRevision($review);
 
-        $this->raise(new ToolkitEntryUpdated($this->id, $this->version));
+        $this->raise(new ToolkitEntryRevisionReleased($this->id, $this->version));
     }
 
     /**

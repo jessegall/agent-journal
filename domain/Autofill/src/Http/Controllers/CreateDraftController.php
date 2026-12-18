@@ -45,7 +45,7 @@ final readonly class CreateDraftController
         $actor = $this->current->actor();
         $data = $request->draft();
         $drafted = Draft::query()->ownedBy($actor->getKey())->withChat()->newestFirst()->option();
-        $chatId = $drafted->flatMap(self::chatOf(...))->filter($this->isMemberChat($actor, ?));
+        $chatId = $drafted->flatMap(self::chatOf(?))->filter($this->isMemberChat($actor, ?));
         $newChat = $chatId->isDefined() ? None::create() : $this->newChat();
         $draft = $this->commands->dispatch(new CreateDraftCommand($data, $chatId, $newChat));
 

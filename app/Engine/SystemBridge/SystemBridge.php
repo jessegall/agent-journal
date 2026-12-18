@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\SystemBridge;
 
+use App\Engine\Options\Option;
 use App\Engine\SystemBridge\Exceptions\FolderRefused;
 use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use Illuminate\Container\Attributes\Config;
@@ -73,7 +74,7 @@ final readonly class SystemBridge
      */
     public function isOn(): bool
     {
-        return $this->isEnabled && $this->hostFolder !== '' && $this->isOffered();
+        return $this->isEnabled && Option::fromText($this->hostFolder)->isDefined() && $this->isOffered();
     }
 
     /**

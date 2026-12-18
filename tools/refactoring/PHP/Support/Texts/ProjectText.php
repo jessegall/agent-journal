@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
+use App\Engine\Options\Option;
+use Illuminate\Support\Str;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 
@@ -75,7 +77,7 @@ final readonly class ProjectText
      */
     public function isMoved(): bool
     {
-        return $this->key !== '';
+        return Option::fromText($this->key)->isDefined();
     }
 
     /**
@@ -109,7 +111,7 @@ final readonly class ProjectText
     {
         $withoutArguments = (string) preg_replace('/:[a-z_]+/', ' ', strtolower($this->text));
 
-        preg_match_all('/[a-z0-9]+/', str_replace("'", '', $withoutArguments), $words);
+        preg_match_all('/[a-z0-9]+/', Str::remove("'", $withoutArguments), $words);
 
         $first = array_slice($words[0], 0, $wordCount);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
@@ -44,7 +45,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
         foreach (explode(',', $words[1] ?? '') as $pair) {
             [$old, $new] = explode(':', $pair) + [1 => ''];
 
-            if ($old !== '' && $new !== '') {
+            if (Option::fromText($old)->isDefined() && Option::fromText($new)->isDefined()) {
                 $cases[$old] = $new;
             }
         }

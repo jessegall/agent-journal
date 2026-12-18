@@ -27,21 +27,27 @@ use Override;
  * @property string $id
  * @property string $toolkit_build_id
  * @property int $number
- * @property Option<string> $lease_hash
- * @property Option<string> $lease_until
+ * @property-read ClearableOption<string> $lease_hash
+ * @property-write string|Option<string> $lease_hash
+ * @property-read ClearableOption<string> $lease_until
+ * @property-write string|Option<string> $lease_until
  * @property string $release
- * @property Option<string> $observed_target
+ * @property-read ClearableOption<string> $observed_target
+ * @property-write string|Option<string> $observed_target
  * @property string $stage
  * @property list<string> $steps
  * @property list<string> $artifact_refs
- * @property Option<string> $image_digest
- * @property Option<string> $proof_digest
+ * @property-read ClearableOption<string> $image_digest
+ * @property-write string|Option<string> $image_digest
+ * @property-read ClearableOption<string> $proof_digest
+ * @property-write string|Option<string> $proof_digest
  * @property BuildStatus $status
  * @property string $tail
  * @property int $dropped_bytes
  * @property int $dropped_lines
  * @property Carbon $started_at
- * @property Option<string> $ended_at
+ * @property-read ClearableOption<string> $ended_at
+ * @property-write string|Option<string>|\DateTimeInterface $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ToolkitBuild $root
@@ -77,15 +83,15 @@ final class ToolkitAttempt extends ChildModel
     ];
 
     /**
-     * @column lease_hash \App\Engine\Options\Option<string>
-     * @column lease_until \App\Engine\Options\Option<string>
-     * @column observed_target \App\Engine\Options\Option<string>
+     * @column lease_hash \App\Engine\Options\ClearableOption<string>
+     * @column lease_until \App\Engine\Options\ClearableOption<string>
+     * @column observed_target \App\Engine\Options\ClearableOption<string>
      * @column steps list<string>
      * @column artifact_refs list<string>
-     * @column image_digest \App\Engine\Options\Option<string>
-     * @column proof_digest \App\Engine\Options\Option<string>
+     * @column image_digest \App\Engine\Options\ClearableOption<string>
+     * @column proof_digest \App\Engine\Options\ClearableOption<string>
      * @column status \Domain\Toolkits\Enums\BuildStatus
-     * @column ended_at \App\Engine\Options\Option<string>
+     * @column ended_at \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */

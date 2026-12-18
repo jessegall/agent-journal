@@ -952,7 +952,7 @@ final class NameGrammar
      *
      * @param  string  $file
      * @param  string  $prefix
-     * @param  string  $separator
+     * @param  non-empty-string  $separator
      * @return Generator<string, string> word => the rest of its line
      */
     private static function prefixedLines(string $file, string $prefix, string $separator): Generator

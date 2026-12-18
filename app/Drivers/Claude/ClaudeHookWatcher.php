@@ -10,6 +10,7 @@ use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
 use Override;
 
@@ -44,7 +45,7 @@ final readonly class ClaudeHookWatcher implements FileWatcher
     {
         $path = $edit->filePath();
         $items = array_values(FileChangeEntryData::collect($edit->patchLines()));
-        $isChange = $path !== '' && $items !== [];
+        $isChange = Option::fromText($path)->isDefined() && $items !== [];
 
         if (! $isChange) {
             return [];

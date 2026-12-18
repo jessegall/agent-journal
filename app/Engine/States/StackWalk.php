@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AnyEventReceiver;
@@ -102,7 +103,7 @@ final readonly class StackWalk
         $reflector = Reflector::of($receiver);
         $method = self::methodFor($reflector, $handler);
 
-        $isHandled = $method !== '' && $reflector->hasPublicInstanceMethod($method);
+        $isHandled = Option::fromText($method)->isDefined() && $reflector->hasPublicInstanceMethod($method);
 
         if ($isHandled) {
             $this->addYields($result, $receiver, $receiver->{$method}($input));

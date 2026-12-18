@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Steps;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 use Override;
 use PhpParser\Comment\Doc;
@@ -212,7 +215,7 @@ final readonly class RenameMembersStep implements RefactorStep
             if ($node instanceof Node\Expr\Variable) {
                 $node->name = $name;
             } elseif ($node instanceof Node\Identifier) {
-                $file->replace($node, new ($node::class)($name, $node->getAttributes()));
+                $node->name = new Node\Identifier($name)->toString();
             } else {
                 self::editDocument($documents, $start, $end, $text);
             }
@@ -361,7 +364,7 @@ final readonly class RenameMembersStep implements RefactorStep
             'argument',
         ];
 
-        if (! in_array($what, $types, true) || $owner === '' || $old === '' || $new === '') {
+        if (! in_array($what, $types, true) || Option::fromText($owner)->isEmpty() || Option::fromText($old)->isEmpty() || Option::fromText($new)->isEmpty()) {
             throw self::malformed();
         }
 
@@ -775,7 +778,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
         $edits = [];
         $unresolved = [];
-        $usedNames = $callOld === '' ? [$old] : [$old, $callOld];
+        $usedNames = Option::fromText($callOld)->isEmpty() ? [$old] : [$old, $callOld];
 
         foreach ($named as $path => $nodes) {
             $found = [];
@@ -1052,7 +1055,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
         return match (true) {
             isset($imports[$first]) => $imports[$first].$rest,
-            $namespace === '' => $written,
+            Option::fromText($namespace)->isEmpty() => $written,
             default => $namespace.'\\'.$written,
         };
     }
@@ -1358,7 +1361,7 @@ final readonly class RenameMembersStep implements RefactorStep
         }
 
         $isNamed = $named instanceof Node\Identifier;
-        $isScopeCall = $isNamed && $callOld !== '' && ! $node instanceof Node\Stmt\ClassMethod && $named->toString() === $callOld;
+        $isScopeCall = $isNamed && Option::fromText($callOld)->isDefined() && ! $node instanceof Node\Stmt\ClassMethod && $named->toString() === $callOld;
 
         if ($isNamed && ($named->toString() === $old || $isScopeCall)) {
             $sites[] = [
@@ -1456,7 +1459,7 @@ final readonly class RenameMembersStep implements RefactorStep
         foreach ($type->getMethods() as $method) {
             $related = RelationConditionReader::relatedOf($method);
 
-            if ($related !== '') {
+            if (Option::fromText($related)->isDefined()) {
                 $relations[$method->name->toString()] = $related;
             }
         }
@@ -1551,10 +1554,10 @@ final readonly class RenameMembersStep implements RefactorStep
      */
     private static function chainedQueryModelOf(Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall $call, array $index): string|null
     {
-        $made = $call instanceof Node\Expr\MethodCall ? RelationConditionReader::relatedOfChain($call) : '';
+        $made = $call instanceof Node\Expr\MethodCall ? new Some(RelationConditionReader::relatedOfChain($call)) : new None();
 
-        if ($made !== '') {
-            return $made;
+        if ($made->isDefined()) {
+            return $made->get();
         }
 
         $owner = self::receiverType($call->var, $index);
@@ -2164,7 +2167,7 @@ final readonly class RenameMembersStep implements RefactorStep
         $declaredNames = match (true) {
             $node instanceof Node\Scalar\String_ => [$node->value],
             $node instanceof Node\Param && $node->var instanceof Node\Expr\Variable && is_string($node->var->name) => [$node->var->name],
-            $name instanceof Node\Identifier || $name instanceof Node\VarLikeIdentifier => [$name->toString()],
+            $name instanceof Node\Identifier => [$name->toString()],
             $name instanceof Node\Name => [$name->getLast()],
             default => [],
         };

@@ -103,7 +103,7 @@ code. Read it before writing or changing a domain.
 - An event or a command carries a value its model casts to an enum, such as a status, as that enum, never as its
   string; the same holds for a value the code keeps as an object, such as an account provider
   (`EnumValueStringValidator`).
-- A model raises only the events about itself: the event named after a model is raised in that model's own create or change, never by its parent; only adding or removing a child is the parent's own event, such as `InboxMemberAdded` (`OwnEventValidator`).
+- A model raises only the events about itself: the event named after a model is raised in that model's own create or change, never by its parent; only adding or removing a child is the parent's own event, such as `InboxMemberAdded` (`OwnEventValidator`). Each change raises an event named for what happened (`ProjectDockerChanged`), which extends the model's `<Model>Updated`; a listener names the exact change, and one that means every change of a model is typed on its group type, as an event reaches only the listeners of its own class and its interfaces. Only `updateWith` raises `<Model>Updated` itself (`ChangeEventValidator`, `php tools/refactor change-events --list=<file> --apply`).
 - A model raises an event with `raise()`, from the interface `EventRaiser` and the trait `RaisesEvents`: the model bases
   have both, and a model that cannot extend them, such as `User`, uses the two itself. The running command sends the event
   after its commit, so a model changes only inside a command: an event raised outside one is refused. Nobody calls the

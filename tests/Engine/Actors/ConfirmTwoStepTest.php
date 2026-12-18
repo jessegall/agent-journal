@@ -8,7 +8,7 @@ use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Events\UserUpdated;
+use App\Events\UserTwoStepConfirmed;
 use App\Models\User;
 
 #[CommandTest(ConfirmTwoStepCommand::class)]
@@ -23,6 +23,6 @@ final class ConfirmTwoStepTest extends EngineTestCase
         $this->asActor($user, fn (): mixed => $this->dispatch(new ConfirmTwoStepCommand()));
 
         $this->assertNotNull(User::query()->findOrFail($user->getKey())->two_factor_confirmed_at);
-        $this->assertRaised(UserUpdated::class);
+        $this->assertRaised(UserTwoStepConfirmed::class);
     }
 }

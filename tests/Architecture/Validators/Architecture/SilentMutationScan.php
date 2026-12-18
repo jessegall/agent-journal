@@ -113,7 +113,7 @@ final readonly class SilentMutationScan extends CodeValidator
             return false;
         }
 
-        $calls = NodeIndex::find($methods[$name]->stmts ?? [], $this->isSelfCall(...));
+        $calls = NodeIndex::find($methods[$name]->stmts ?? [], $this->isSelfCall(?));
 
         foreach ($calls as $call) {
             if ($validation($call)) {

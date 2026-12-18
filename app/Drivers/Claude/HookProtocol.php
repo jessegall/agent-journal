@@ -9,6 +9,7 @@ use App\Drivers\JsonHookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
 use Override;
 
@@ -95,7 +96,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
         $isToolRequest = $call->isOf(HookType::ToolRequested);
-        $hasHookOutput = $response->shellCommand->isDefined() || $response->context !== '';
+        $hasHookOutput = $response->shellCommand->isDefined() || Option::fromText($response->context)->isDefined();
 
         $isPassedOn = ! $isToolRequest || ! $hasHookOutput;
 
@@ -147,7 +148,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     private static function isFilled(mixed $value): bool
     {
-        return $value !== '';
+        return Option::fromText($value)->isDefined();
     }
 
     /**

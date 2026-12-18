@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
 use Closure;
+use Illuminate\Support\Str;
 use Tests\Architecture\Support\StyleClassReader;
 use Tests\Architecture\Support\VueAttribute;
 use Tests\Architecture\Support\VueElement;
@@ -771,7 +773,7 @@ final readonly class ComponentDrafter
             $between = $this->occurrences[$position]->source($this->rangeOf($before, $before)[1], $this->rangeOf($node, $node)[0]);
             $isBesideText = $before instanceof VueText || $node instanceof VueText;
 
-            $spaces[] = $between !== '' && ($isBesideText || ! str_contains($between, "\n"));
+            $spaces[] = Option::fromText($between)->isDefined() && ($isBesideText || ! str_contains($between, "\n"));
         }
 
         return $spaces;
@@ -953,6 +955,6 @@ final readonly class ComponentDrafter
      */
     private static function camel(string $name): string
     {
-        return lcfirst(str_replace(' ', '', ucwords(str_replace('-', ' ', $name))));
+        return lcfirst(Str::remove(' ', ucwords(str_replace('-', ' ', $name))));
     }
 }

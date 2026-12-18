@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Resolvers;
 
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\EntryReviewer;
@@ -47,7 +48,7 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
             'commands' => self::commandsOf($this->catalogue->treeOfPins($picks), $pins),
         ];
 
-        if ($name === '' || $picks === []) {
+        if (Option::fromText($name)->isEmpty() || $picks === []) {
             return ToolkitEditorReviewData::from([...$values, 'problem' => '', 'preview' => '']);
         }
 

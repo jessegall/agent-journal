@@ -28,7 +28,8 @@ use Override;
  * @property array<array-key, mixed> $data
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $parent_id
+ * @property-read ClearableOption<string> $parent_id
+ * @property-write string|Option<string> $parent_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -540,7 +541,7 @@ final class RelationApiWriter
     {
         $related = Str::afterLast($relatedClass, '\\');
         $relation = $method->name->toString();
-        $record = $record === '' ? Str::studly($relation) : $record;
+        $record = Option::fromText($record)->isEmpty() ? Str::studly($relation) : $record;
         $words = Str::lower(Str::snake($record, ' '));
         $variable = Str::camel($related);
         $query = "\$this->{$relation}()";
@@ -637,7 +638,7 @@ final class RelationApiWriter
         $doc = $model->getDocComment()?->getText() ?? '';
         $quoted = preg_quote($column, '/');
 
-        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+|Option<\S+>)\s+\$'.$quoted.'\b/', $doc) === 1;
+        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+|(?:Clearable)?Option<\S+>)\s+\$'.$quoted.'\b/', $doc) === 1;
     }
 
     /**
@@ -1084,7 +1085,7 @@ final class RelationApiWriter
         }
 
         foreach ($statements as $statement) {
-            $body .= $statement === '' ? "\n" : "        {$statement}\n";
+            $body .= Option::fromText($statement)->isEmpty() ? "\n" : "        {$statement}\n";
         }
 
         return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    {$visibility} function {$signature}\n    {\n{$body}    }\n";

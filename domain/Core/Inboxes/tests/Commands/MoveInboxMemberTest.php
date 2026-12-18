@@ -11,7 +11,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\Events\InboxMemberUpdated;
+use Domain\Core\Inboxes\Events\InboxMemberMoved;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 
@@ -37,7 +37,7 @@ final class MoveInboxMemberTest extends EngineTestCase
         $this->dispatch(new MoveInboxMemberCommand($third->id, new Some($first->id), new Some($second->id)));
 
         $this->assertSame([$first->id, $third->id, $second->id], $this->tabOrder($actor, $third->id));
-        $this->assertRaised(InboxMemberUpdated::class);
+        $this->assertRaised(InboxMemberMoved::class);
 
         $this->dispatch(new MoveInboxMemberCommand($third->id, None::create(), new Some($first->id)));
 

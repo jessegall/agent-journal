@@ -6,12 +6,14 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Events\ProjectBackupConfirmed;
 use Domain\Projects\Events\ProjectBackupCreated;
-use Domain\Projects\Events\ProjectBackupUpdated;
+use Domain\Projects\Events\ProjectBackupRestored;
+use Domain\Projects\Events\ProjectBackupTested;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectBackupRelationApi;
 use Domain\Projects\Resources\ProjectBackupResource;
@@ -31,13 +33,18 @@ use Override;
  * @property string $storage_id
  * @property string $operation_id
  * @property string $generation
- * @property ClearableOption<string> $location
- * @property ClearableOption<string> $digest
- * @property ClearableOption<string> $key_reference
+ * @property-read ClearableOption<string> $location
+ * @property-write string|Option<string> $location
+ * @property-read ClearableOption<string> $digest
+ * @property-write string|Option<string> $digest
+ * @property-read ClearableOption<string> $key_reference
+ * @property-write string|Option<string> $key_reference
  * @property BackupDisk $disk
  * @property bool $is_restore_tested
- * @property ClearableOption<string> $restore_fault
- * @property ClearableOption<string> $restore_operation_id
+ * @property-read ClearableOption<string> $restore_fault
+ * @property-write string|Option<string> $restore_fault
+ * @property-read ClearableOption<string> $restore_operation_id
+ * @property-write string|Option<string> $restore_operation_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Project $project
@@ -129,7 +136,7 @@ final class ProjectBackup extends RootModel
 
         $this->save();
 
-        $this->raise(new ProjectBackupUpdated($project->id, $project->number, $this->id));
+        $this->raise(new ProjectBackupTested($project->id, $project->number, $this->id));
     }
 
     /**
@@ -141,7 +148,7 @@ final class ProjectBackup extends RootModel
 
         $this->save();
 
-        $this->raise(new ProjectBackupUpdated($project->id, $project->number, $this->id));
+        $this->raise(new ProjectBackupRestored($project->id, $project->number, $this->id));
     }
 
     // ----------[ Relations ]----------

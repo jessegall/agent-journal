@@ -247,7 +247,7 @@ final class UpdateStatus extends JournalDto
      */
     private static function isKnownCommit(string $commit): bool
     {
-        return $commit !== '' && $commit !== self::UNKNOWN_COMMIT;
+        return Option::fromText($commit)->isDefined() && $commit !== self::UNKNOWN_COMMIT;
     }
 
     /**

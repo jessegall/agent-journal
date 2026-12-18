@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Middleware;
 
+use App\Engine\Options\Option;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -76,7 +77,7 @@ final readonly class UndrawableScreenMiddleware
     {
         $listed = (string) $request->header(self::DRAWN_SECTIONS_HEADER);
 
-        if ($listed === '') {
+        if (Option::fromText($listed)->isEmpty()) {
             return [];
         }
 

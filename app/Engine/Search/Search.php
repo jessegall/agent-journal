@@ -6,6 +6,7 @@ namespace App\Engine\Search;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Option;
 
 /**
  * Search across every listed domain: queries each domain's provider and returns their hits in the order of the domains,
@@ -26,7 +27,7 @@ final readonly class Search
     {
         $trimmed = trim($words);
 
-        if ($trimmed === '') {
+        if (Option::fromText($trimmed)->isEmpty()) {
             return [];
         }
 

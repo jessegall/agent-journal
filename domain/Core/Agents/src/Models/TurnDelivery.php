@@ -35,7 +35,8 @@ use Override;
  * @property list<string> $message_ids
  * @property TurnDeliveryStatus $status
  * @property int $version
- * @property Option<string> $reason
+ * @property-read ClearableOption<string> $reason
+ * @property-write string|Option<string> $reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
@@ -70,7 +71,7 @@ final class TurnDelivery extends RootModel
     /**
      * @column status \Domain\Core\Agents\Enums\TurnDeliveryStatus
      * @column message_ids list<string>
-     * @column reason \App\Engine\Options\Option<string>
+     * @column reason \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -248,7 +249,7 @@ final class TurnDelivery extends RootModel
      */
     private static function isEmpty(string $reason): bool
     {
-        return $reason === '';
+        return Option::fromText($reason)->isEmpty();
     }
 
     // ----------[ Scopes ]----------

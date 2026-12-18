@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassLike;
@@ -70,7 +71,7 @@ final class ConstantDocumentationWriter extends RefactorTool
         $indent = substr($line, 0, strspn($line, ' '));
         $text = self::sentenceOf($constant->consts[0]->name->toString());
         $above = trim($lines[$index - 1] ?? '');
-        $gap = $above === '' || str_ends_with($above, '{') ? '' : "\n";
+        $gap = Option::fromText($above)->isEmpty() || str_ends_with($above, '{') ? '' : "\n";
 
         $lines[$index] = "{$gap}{$indent}/**\n{$indent} * {$text}\n{$indent} */\n{$line}";
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
 use Closure;
 
 /**
@@ -156,7 +157,7 @@ final class ScriptTypeReader
         ] as $end) {
             $code = ($this->codeOf)($path.$end);
 
-            if ($code !== '') {
+            if (Option::fromText($code)->isDefined()) {
                 return $code;
             }
         }

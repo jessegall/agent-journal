@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Options\Option;
 use App\Http\Pages\ActionDefinition;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Data\ChatMarkDetailData;
@@ -45,7 +46,7 @@ final readonly class MarkSummary
     {
         $details = [];
 
-        if ($mark->preview !== '') {
+        if (Option::fromText($mark->preview)->isDefined()) {
             $details[] = ChatMarkDetailData::from([
                 'label' => __('chat.mark_summary.preview_label'),
                 'value' => $this->previews->subject($mark->preview),

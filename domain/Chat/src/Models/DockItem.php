@@ -38,7 +38,8 @@ use Override;
  * @property bool $is_pinned
  * @property bool $is_waiting
  * @property Carbon $shown_at
- * @property ClearableOption<string> $closed_at
+ * @property-read ClearableOption<string> $closed_at
+ * @property-write string|Option<string>|\DateTimeInterface $closed_at
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

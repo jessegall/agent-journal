@@ -109,7 +109,7 @@ final class StateQuestionWriter extends RefactorTool
             return;
         }
 
-        $arguments = array_map(static fn (Param $parameter): Arg => new Arg(new Variable(RelationApiWriter::parameterName($parameter))), $parameters);
+        $arguments = array_map(self::argumentOf(...), $parameters);
 
         foreach (self::readsOf($method, $name) as $read) {
             self::letReachThis($read, $method);
@@ -196,6 +196,14 @@ final class StateQuestionWriter extends RefactorTool
             && in_array($value->class->toLowerString(), ['self', 'static'], true);
 
         return $isThisCall || $isSelfCall;
+    }
+
+    /**
+     * The argument that passes the parameter on under its own name.
+     */
+    private static function argumentOf(Param $parameter): Arg
+    {
+        return new Arg(new Variable(RelationApiWriter::parameterName($parameter)));
     }
 
     /**
@@ -355,7 +363,8 @@ final class StateQuestionWriter extends RefactorTool
         $sentence = "/**\n     * ".self::sentenceOf($name);
         $sourceTags = DocumentationComment::parameterTypesOf($method->getDocComment()?->getText() ?? '/** */');
         $asserts = self::assertsOf($class, $assign);
-        $hasDocType = array_any($parameters, static fn (Param $parameter): bool => isset($sourceTags[RelationApiWriter::parameterName($parameter)]));
+        $parameterNames = array_map(RelationApiWriter::parameterName(...), $parameters);
+        $hasDocType = array_any($parameterNames, static fn (string $parameterName): bool => isset($sourceTags[$parameterName]));
 
         if ($asserts === [] && ! $hasDocType) {
             return $sentence."\n     */";

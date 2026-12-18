@@ -214,7 +214,7 @@ final readonly class HookCall
 
         $texts = array_column(self::blocksOf($response), 'text');
 
-        return Option::fromValue(implode('', $texts))->filterNot(static fn (string $text): bool => $text === '');
+        return Option::fromValue(implode($texts))->filterNot(static fn (string $text): bool => Option::fromText($text)->isEmpty());
     }
 
     /**
@@ -295,7 +295,7 @@ final readonly class HookCall
      */
     private static function isDriverId(mixed $value): bool
     {
-        return is_string($value) && trim($value) !== '';
+        return is_string($value) && Option::fromText(trim($value))->isDefined();
     }
 
     /**

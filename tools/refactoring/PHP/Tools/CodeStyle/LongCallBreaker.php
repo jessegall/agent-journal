@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpToken;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -342,7 +343,7 @@ final class LongCallBreaker extends RefactorTool
         $before = null;
 
         for ($index = $open - 1; $index >= 0; $index--) {
-            if (trim($tokens[$index]->text) !== '') {
+            if (Option::fromText(trim($tokens[$index]->text))->isDefined()) {
                 $before = $tokens[$index];
 
                 break;
@@ -463,7 +464,7 @@ final class LongCallBreaker extends RefactorTool
     private static function isTrailingComma(array $tokens, int $close): bool
     {
         for ($index = $close - 1; $index >= 0; $index--) {
-            if (trim($tokens[$index]->text) !== '') {
+            if (Option::fromText(trim($tokens[$index]->text))->isDefined()) {
                 return $tokens[$index]->text === ',';
             }
         }

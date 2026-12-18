@@ -65,15 +65,21 @@ use Override;
  * @property int $number
  * @property string $provider
  * @property IntegrationAccountStatus $status
- * @property ClearableOption<string> $code_digest
+ * @property-read ClearableOption<string> $code_digest
+ * @property-write string|Option<string> $code_digest
  * @property Carbon $code_expires_at
- * @property ClearableOption<string> $login
- * @property ClearableOption<string> $remote_id
- * @property ClearableOption<string> $secret_ref
+ * @property-read ClearableOption<string> $login
+ * @property-write string|Option<string> $login
+ * @property-read ClearableOption<string> $remote_id
+ * @property-write string|Option<string> $remote_id
+ * @property-read ClearableOption<string> $secret_ref
+ * @property-write string|Option<string> $secret_ref
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $connection_hash
- * @property ClearableOption<string> $reads_hash
+ * @property-read ClearableOption<string> $connection_hash
+ * @property-write string|Option<string> $connection_hash
+ * @property-read ClearableOption<string> $reads_hash
+ * @property-write string|Option<string> $reads_hash
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count

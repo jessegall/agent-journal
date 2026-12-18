@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
+use App\Engine\Options\Option;
 use Closure;
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\ConstExprEvaluator;
@@ -550,7 +552,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             }
         }
 
-        if ($isDeclaredHere || trim($text) === '') {
+        if ($isDeclaredHere || Option::fromText(trim($text))->isEmpty()) {
             return null;
         }
 
@@ -937,7 +939,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $text = self::literalOf($expected);
         $faults = [];
 
-        foreach ($text === '' ? [] : explode("\n", $text) as $line) {
+        foreach (Option::fromText($text)->isEmpty() ? [] : explode("\n", $text) as $line) {
             $colon = strpos($line, ':');
 
             if ($colon === false) {
@@ -1853,7 +1855,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     {
         $seen = 0;
 
-        while ($class !== '' && $seen++ < 8) {
+        while (Option::fromText($class)->isDefined() && $seen++ < 8) {
             if ($class === CodeValidator::class) {
                 return true;
             }
@@ -1933,7 +1935,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      */
     private function filesAt(CodebaseTree $tree, string $path, array $fileNames): array
     {
-        $isFile = pathinfo($path, PATHINFO_EXTENSION) !== '';
+        $isFile = Option::fromText(pathinfo($path, PATHINFO_EXTENSION))->isDefined();
 
         if ($isFile) {
             return [
@@ -1952,7 +1954,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     private static function withoutRoot(mixed $value, string $root): mixed
     {
         if (is_string($value)) {
-            return str_replace($root, '', $value);
+            return Str::remove($root, $value);
         }
 
         if (is_array($value)) {

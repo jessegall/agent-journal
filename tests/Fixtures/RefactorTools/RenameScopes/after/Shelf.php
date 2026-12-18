@@ -31,7 +31,7 @@ final class Shelf extends Model
      */
     public function booksOn(string $shelfId): Collection
     {
-        return $this->books()->lent()->forShelf($shelfId)->get();
+        return $this->books()->lent()->ofShelf($shelfId)->get();
     }
 
     /**

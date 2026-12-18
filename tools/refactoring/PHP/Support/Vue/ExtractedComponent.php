@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\VueAttribute;
 use Tools\Refactoring\PHP\Support\Exceptions\MarkupLeft;
@@ -183,7 +184,7 @@ final readonly class ExtractedComponent
             $isDefault = $name === 'default';
             $depth = $isDefault ? SourceLayout::deeper($indent) : SourceLayout::deeper(SourceLayout::deeper($indent));
 
-            if ($source === '') {
+            if (Option::fromText($source)->isEmpty()) {
                 continue;
             }
 

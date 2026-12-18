@@ -34,7 +34,8 @@ use Override;
  * @property string $platform
  * @property array<array-key, mixed> $programs
  * @property ArchiveStatus $status
- * @property Option<string> $problem
+ * @property-read ClearableOption<string> $problem
+ * @property-write string|Option<string> $problem
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -61,7 +62,7 @@ final class ToolkitArchive extends RootModel
 
     /**
      * @column status \Domain\Toolkits\Enums\ArchiveStatus
-     * @column problem \App\Engine\Options\Option<string>
+     * @column problem \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -112,7 +113,7 @@ final class ToolkitArchive extends RootModel
             return;
         }
 
-        if ($findings->problem !== '') {
+        if (Option::fromText($findings->problem)->isDefined()) {
             $this->fillColumnsFrom($findings, 'problem');
 
             $this->changeStatus(ArchiveStatus::Refused);

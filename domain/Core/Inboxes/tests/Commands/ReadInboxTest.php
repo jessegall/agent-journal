@@ -10,7 +10,7 @@ use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
-use Domain\Core\Inboxes\Events\InboxMemberUpdated;
+use Domain\Core\Inboxes\Events\InboxMemberOpened;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesApi;
 
@@ -68,7 +68,7 @@ final class ReadInboxTest extends EngineTestCase
         $this->dispatch(new ReadInboxCommand($inbox->id, []));
 
         $this->assertDatabaseHas('inbox_members', ['actor_id' => $reader->getKey(), 'is_hidden' => false]);
-        $this->assertRaised(InboxMemberUpdated::class);
+        $this->assertRaised(InboxMemberOpened::class);
     }
 
     public function test_the_inbox_read_last_comes_before_the_inboxes_opened_before_it(): void

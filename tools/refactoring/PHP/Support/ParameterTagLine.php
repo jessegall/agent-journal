@@ -210,6 +210,7 @@ final class ParameterTagLine
      * Whether a line of the comment starts a tag.
      *
      * @param  list<string>  $lines
+     * @return bool
      */
     private static function hasTag(array $lines): bool
     {

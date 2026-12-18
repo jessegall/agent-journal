@@ -55,7 +55,7 @@ final readonly class CreateTurnReplyHandler extends CommandHandler
             }
         }
 
-        if (trim($lead) === '' && $answers !== []) {
+        if (Option::fromText(trim($lead))->isEmpty() && $answers !== []) {
             return Some::create($answers[0]);
         }
 

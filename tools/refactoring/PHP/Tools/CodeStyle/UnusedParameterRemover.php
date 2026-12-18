@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -72,7 +73,7 @@ final class UnusedParameterRemover extends RefactorTool
 
         foreach ($tree->files() as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
-                if (! $class instanceof Class_ || $class->isAbstract()) {
+                if ($class->isAbstract()) {
                     continue;
                 }
 
@@ -214,10 +215,10 @@ final class UnusedParameterRemover extends RefactorTool
         $untied = [];
 
         foreach ($methods === [] ? [] : $tree->files($methods) as $file) {
-            foreach ($file->find(static fn (Node $node): bool => $node instanceof MethodCall) as $call) {
-                $name = $call instanceof MethodCall && $call->name instanceof Identifier ? $call->name->toString() : '';
+            foreach ($file->nodesOf(MethodCall::class) as $call) {
+                $name = $call->name instanceof Identifier ? $call->name->toString() : '';
 
-                if (isset($wanted[$name]) && ! isset($untied[$name]) && self::receiverOf($call) === '') {
+                if (isset($wanted[$name]) && ! isset($untied[$name]) && Option::fromText(self::receiverOf($call))->isEmpty()) {
                     $untied[$name] = "{$file->path}:{$call->getStartLine()}";
                 }
             }
@@ -257,9 +258,6 @@ final class UnusedParameterRemover extends RefactorTool
     }
 
     /**
-     * Whether a type above the class or interface declares the method; a type outside the tree may, so it counts.
-     */
-    /**
      * Drops each removed parameter's argument from every call of its method the tool can tie to the class.
      *
      * @param  CodebaseTree  $tree
@@ -267,7 +265,7 @@ final class UnusedParameterRemover extends RefactorTool
      */
     private function dropArguments(CodebaseTree $tree, array $removed): void
     {
-        $methodNames = array_unique(array_merge(...array_map(array_keys(...), array_values($removed))));
+        $methodNames = array_values(array_unique(array_merge(...array_map(array_keys(...), array_values($removed)))));
 
         foreach ($tree->files($methodNames) as $file) {
             foreach ($file->find(static fn (Node $node): bool => $node instanceof MethodCall || $node instanceof StaticCall) as $call) {
@@ -391,7 +389,7 @@ final class UnusedParameterRemover extends RefactorTool
             }
         }
 
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             if (self::nameOf($parameter) === $name && $parameter->type instanceof Name) {
                 return self::fullNameOf($parameter->type);
             }
@@ -430,9 +428,11 @@ final class UnusedParameterRemover extends RefactorTool
     /**
      * The nearest enclosing node of the type.
      *
+     * @template T of Node
+     *
      * @param  Node  $node
-     * @param  class-string<Node>  $type
-     * @return Node|null
+     * @param  class-string<T>  $type
+     * @return T|null
      */
     private static function enclosing(Node $node, string $type): Node|null
     {
@@ -442,7 +442,7 @@ final class UnusedParameterRemover extends RefactorTool
             $parent = $parent->getAttribute('parent');
         }
 
-        return $parent;
+        return $parent instanceof $type ? $parent : null;
     }
 
     /**
@@ -494,7 +494,7 @@ final class UnusedParameterRemover extends RefactorTool
         $name = self::nameOf($parameter);
         $reads = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
 
-        return $parameter->flags !== 0 || $name === '' || $reads !== [];
+        return $parameter->flags !== 0 || Option::fromText($name)->isEmpty() || $reads !== [];
     }
 
     /**

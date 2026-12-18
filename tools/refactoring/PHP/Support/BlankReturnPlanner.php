@@ -10,7 +10,6 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
-use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Support\CallTargetReader;
@@ -27,11 +26,6 @@ final class BlankReturnPlanner
      * The most methods a text is handed back through on its way from the method that makes it.
      */
     private const int CARRY_DEPTH = 3;
-
-    /**
-     * The type a method that returns a text declares.
-     */
-    private const string TEXT_TYPE = 'string';
 
     /**
      * The methods of the plan being made, by the method as a call names it.
@@ -74,6 +68,9 @@ final class BlankReturnPlanner
 
     /**
      * What changes when the method returns an Option of its text, and the methods that change with it.
+     *
+     * @param  TreeMethod  $method
+     * @return BlankReturnPlan
      *
      * @throws BlankDefaultLeft when a method of the plan or a place that reads one cannot change safely
      */
@@ -131,6 +128,9 @@ final class BlankReturnPlanner
     /**
      * Adds the method to the plan with its returned values and the places that call it.
      *
+     * @param  TreeMethod  $method
+     * @param  int  $depth
+     *
      * @throws BlankDefaultLeft
      */
     private function add(TreeMethod $method, int $depth): void
@@ -146,8 +146,6 @@ final class BlankReturnPlanner
         }
 
         $this->planned[$target] = $method;
-
-        $this->assertTextMethod($method);
 
         $this->checker->assertOwnBody($method);
 
@@ -165,23 +163,12 @@ final class BlankReturnPlanner
     }
 
     /**
-     * Refuses a method that declares any other return type than a text.
-     *
-     * @throws BlankDefaultLeft
-     */
-    private function assertTextMethod(TreeMethod $method): void
-    {
-        $type = $method->method->returnType;
-        $isText = $type instanceof Identifier && $type->toLowerString() === self::TEXT_TYPE;
-
-        if (! $isText) {
-            throw BlankDefaultLeft::because("{$method->target()} returns another type than a text");
-        }
-    }
-
-    /**
      * Plans the Option a returned value becomes, or adds the method it returns the text of when that one returns an
      * Option too.
+     *
+     * @param  TreeMethod  $method
+     * @param  Return_  $return
+     * @param  int  $depth
      *
      * @throws BlankDefaultLeft
      */
@@ -198,6 +185,12 @@ final class BlankReturnPlanner
         }
 
         $option = OptionNodeBuilder::optionOf($value);
+
+        if (OptionNodeBuilder::leavesBlank($option)) {
+            $line = $return->getStartLine();
+
+            throw BlankDefaultLeft::because("{$method->target()} returns a text whose blank fallback the tool cannot make an Option at line {$line}");
+        }
 
         $this->returns[] = new FileReplacement($method->file, new NodeReplacement($value, $option));
     }
@@ -266,6 +259,9 @@ final class BlankReturnPlanner
     /**
      * Plans the reads of the local that keeps the text, which becomes the Option.
      *
+     * @param  TreeFile  $file
+     * @param  Assign  $assignment
+     *
      * @throws BlankDefaultLeft
      */
     private function planLocal(TreeFile $file, Assign $assignment): void
@@ -279,6 +275,10 @@ final class BlankReturnPlanner
 
     /**
      * Adds the method that returns the text it called for to the plan.
+     *
+     * @param  Return_  $return
+     * @param  int  $depth
+     * @param  string  $place
      *
      * @throws BlankDefaultLeft
      */

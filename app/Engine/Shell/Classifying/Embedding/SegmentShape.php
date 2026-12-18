@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Embedding;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
@@ -143,6 +144,6 @@ final readonly class SegmentShape
      */
     private static function isBlank(string $name): bool
     {
-        return $name === '';
+        return Option::fromText($name)->isEmpty();
     }
 }

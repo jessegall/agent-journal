@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\ReleaseProjectDockerData;
@@ -32,8 +33,10 @@ use Override;
  * @property string $storage_id
  * @property string $generation
  * @property ProjectDockerStatus $state
- * @property ClearableOption<string> $writer_id
- * @property ClearableOption<string> $actor_id
+ * @property-read ClearableOption<string> $writer_id
+ * @property-write string|Option<string> $writer_id
+ * @property-read ClearableOption<string> $actor_id
+ * @property-write string|Option<string> $actor_id
  * @property CarbonImmutable $used_at
  * @property int $grant_version
  * @property Carbon|null $created_at
@@ -146,7 +149,7 @@ final class FolderDocker extends ChildModel
     // ----------[ Relations ]----------
 
     /**
-     * {@inheritDoc}
+     * @return BelongsTo<Project, $this>
      */
     #[Override]
     public function root(): BelongsTo

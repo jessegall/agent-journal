@@ -69,6 +69,7 @@ final class ApiOrFailReader
      *
      * @param  MethodCall  $call
      * @param  array<string, string>  $apis
+     * @return ApiOrFailRead|null
      */
     private static function readOf(MethodCall $call, array $apis): ApiOrFailRead|null
     {

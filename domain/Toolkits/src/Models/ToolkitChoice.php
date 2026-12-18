@@ -29,7 +29,8 @@ use Override;
  * @property ToolkitManifestData $manifest
  * @property string $digest
  * @property string $actor_id
- * @property Option<int> $restored_from
+ * @property-read ClearableOption<int> $restored_from
+ * @property-write int|Option<int> $restored_from
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ToolkitSelection $root
@@ -50,7 +51,7 @@ final class ToolkitChoice extends ChildModel
 
     /**
      * @column manifest \Domain\Toolkits\Data\ToolkitManifestData
-     * @column restored_from \App\Engine\Options\Option<int>
+     * @column restored_from \App\Engine\Options\ClearableOption<int>
      *
      * @return array<string, string>
      */

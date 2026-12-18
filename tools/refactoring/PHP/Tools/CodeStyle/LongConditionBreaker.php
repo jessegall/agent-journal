@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpToken;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -110,7 +111,7 @@ final class LongConditionBreaker extends RefactorTool
     {
         $trimmed = ltrim($line);
 
-        if (strlen($line) <= self::LIMIT || $trimmed === '' || $trimmed[0] === '*' || str_starts_with($trimmed, '//')) {
+        if (strlen($line) <= self::LIMIT || Option::fromText($trimmed)->isEmpty() || $trimmed[0] === '*' || str_starts_with($trimmed, '//')) {
             return [];
         }
 

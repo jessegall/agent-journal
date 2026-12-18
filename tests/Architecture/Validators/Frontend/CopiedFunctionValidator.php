@@ -236,6 +236,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
      * A comment as blank lines and a quoted text as one step, so lines keep their numbers.
      *
      * @param  array<int, string>  $match
+     * @return string
      */
     private static function blankedText(array $match): string
     {
@@ -371,6 +372,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
      *
      * @param  array{place: string, file: string, name: string, isShared: bool, runs: list<string>}  $function
      * @param  array{place: string, file: string, name: string, isShared: bool, runs: list<string>}  $original
+     * @return bool
      */
     private function repeats(array $function, array $original): bool
     {

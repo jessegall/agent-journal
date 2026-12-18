@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node\Stmt\ClassLike;
 use ReflectionProperty;
@@ -122,7 +123,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
             $name = $class->namespacedName?->toString() ?? '';
 
             // A second type declared in another class's file moves with that file, not on its own.
-            $hasSeparateFile = $name !== '' && $tree->classDeclaration($name) !== null;
+            $hasSeparateFile = Option::fromText($name)->isDefined() && $tree->classDeclaration($name) !== null;
 
             if (str_starts_with($name, $from) && $hasSeparateFile) {
                 $moves[$name] = $to.substr($name, strlen($from));

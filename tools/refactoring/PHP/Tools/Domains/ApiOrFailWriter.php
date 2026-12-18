@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
@@ -134,7 +135,7 @@ final class ApiOrFailWriter extends RefactorTool
         $from = $start + strlen('@return Option<');
         $end = strpos($doc, '>', $from);
         $type = $end === false ? '' : substr($doc, $from, $end - $from);
-        $isClassName = $type !== '' && ctype_upper($type[0]) && strpbrk($type, ' |,<') === false;
+        $isClassName = Option::fromText($type)->isDefined() && ctype_upper($type[0]) && strpbrk($type, ' |,<') === false;
 
         return $isClassName ? $type : null;
     }

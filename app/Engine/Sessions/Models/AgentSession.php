@@ -33,7 +33,8 @@ use Override;
  * @property string $provider_session_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<ProgramImageData> $program_image
+ * @property-read ClearableOption<ProgramImageData> $program_image
+ * @property-write ProgramImageData|Option<ProgramImageData> $program_image
  * @property int $version
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -58,7 +59,7 @@ final class AgentSession extends RootModel
     use UsesProgramImage;
 
     /**
-     * @column program_image \App\Engine\Options\Option<\App\Engine\Drivers\Data\ProgramImageData>
+     * @column program_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\ProgramImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      *
      * @return array<string, string>

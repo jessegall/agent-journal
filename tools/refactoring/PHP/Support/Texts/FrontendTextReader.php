@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
+use Illuminate\Support\Str;
 use Tests\Architecture\Support\FrontendTextScan;
 
 /**
@@ -125,7 +126,7 @@ final class FrontendTextReader
             $code,
         );
 
-        $keys = str_replace('-', '', FrontendTextScan::LABEL_KEYS);
+        $keys = Str::remove('-', FrontendTextScan::LABEL_KEYS);
         $sentence = '/(["`\'])((?:[A-Z]|\$\{[^}]+\} )(?:(?!\1)[^\n<>=])*\s(?:(?!\1)[^\n<>=])*)\1/';
         $label = '/\b(?:'.$keys.')\s*:\s*(["`\'])((?:(?!\1)[^\n])+)\1/';
         $argument = '/(?<=\(|, )(["\'])([A-Z][a-z]+)\1(?=, [\[{])/';

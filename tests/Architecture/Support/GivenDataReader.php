@@ -309,7 +309,7 @@ final readonly class GivenDataReader
     {
         $declared = ParsedFile::reflectionOf($data)->declaredProperties();
 
-        return array_values(array_map(static fn (ReflectedProperty $property): string => $property->name(), $declared));
+        return array_map(static fn (ReflectedProperty $property): string => $property->name(), $declared);
     }
 
     /**

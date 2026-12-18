@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -47,6 +48,6 @@ final class ArchiveFileData extends JournalData
      */
     public function argumentList(): array
     {
-        return array_values(array_filter(explode(' ', $this->arguments), static fn (string $argument): bool => $argument !== ''));
+        return array_values(array_filter(explode(' ', $this->arguments), static fn (string $argument): bool => Option::fromText($argument)->isDefined()));
     }
 }

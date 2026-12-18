@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -80,7 +81,7 @@ final readonly class VueTree
      */
     public function names(): array
     {
-        $written = array_filter($this->paths(), fn (string $path): bool => $this->codeOf($path) !== '');
+        $written = array_filter($this->paths(), fn (string $path): bool => Option::fromText($this->codeOf($path))->isDefined());
 
         return array_values(array_map(basename(?, '.vue'), $written));
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Options\Option;
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -161,7 +163,7 @@ final class ModelResourceWriter extends RefactorTool
      */
     private function parametersOf(CodebaseTree $tree, string $resource): array
     {
-        if ($resource === '') {
+        if (Option::fromText($resource)->isEmpty()) {
             return [];
         }
 
@@ -238,7 +240,7 @@ final class ModelResourceWriter extends RefactorTool
         $imports = array_map(static fn (string $class): string => "use {$class};", self::RESOURCE_IMPORTS);
         $missing = array_filter($imports, static fn (string $import): bool => ! str_contains($code, $import));
         $imported = (string) preg_replace('/^(use [^;]+;\n)(?!use )/m', '$1'.implode("\n", $missing)."\n", $code, 1);
-        $withoutDataImport = str_replace("use Spatie\\LaravelData\\Data;\n", '', $imported);
+        $withoutDataImport = Str::remove("use Spatie\\LaravelData\\Data;\n", $imported);
         $namesData = preg_match('/\bData\b/', $withoutDataImport) === 1;
 
         if ($namesData) {
@@ -254,7 +256,7 @@ final class ModelResourceWriter extends RefactorTool
      */
     private static function camelOf(string $column): string
     {
-        return lcfirst(str_replace('_', '', ucwords($column, '_')));
+        return lcfirst(Str::remove('_', ucwords($column, '_')));
     }
 
     // ----------[ Tests ]----------

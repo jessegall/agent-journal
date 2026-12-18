@@ -30,6 +30,7 @@ use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Events\CommentEvent;
+use Domain\Comments\Events\CommentRepliesMoved;
 use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Concerns\Api\CommentRelationApi;
@@ -53,7 +54,8 @@ use Override;
  * @property string $record
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $replies_to_comment_id
+ * @property-read ClearableOption<string> $replies_to_comment_id
+ * @property-write string|Option<string> $replies_to_comment_id
  * @property-read Collection<int, Comment> $replies
  * @property-read int|null $replies_count
  * @property-read Comment|null $repliesToComment
@@ -299,7 +301,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
             $reply->record = $this->record;
 
             $reply->save();
-            $reply->raise(new CommentUpdated($reply->id, $reply->number));
+            $reply->raise(new CommentRepliesMoved($reply->id, $reply->number));
             $reply->moveRepliesToRecord();
         }
     }

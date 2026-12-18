@@ -12,8 +12,6 @@ use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
-use PhpParser\Node\Attribute;
-use PhpParser\Node\AttributeGroup;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
@@ -21,6 +19,8 @@ use PhpParser\Node\Expr\AssignOp;
 use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\ConstFetch;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -34,13 +34,9 @@ use PhpParser\Node\Param;
 use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Function_;
-use PhpParser\Node\Stmt\Interface_;
-use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\BlankString;
@@ -49,15 +45,22 @@ use Tests\Architecture\Support\BlankStringReader;
 use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tools\Refactoring\PHP\Support\ArgumentChange;
 use Tools\Refactoring\PHP\Support\ArgumentEdit;
+use Tools\Refactoring\PHP\Support\BlankComparison;
 use Tools\Refactoring\PHP\Support\BlankDefault;
 use Tools\Refactoring\PHP\Support\BlankDefaultReadFinder;
-use Tools\Refactoring\PHP\Support\ClassNameText;
+use Tools\Refactoring\PHP\Support\BlankReturnPlan;
+use Tools\Refactoring\PHP\Support\BlankReturnPlanner;
+use Tools\Refactoring\PHP\Support\BlankTextVariable;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\BlankDefaultLeft;
+use Tools\Refactoring\PHP\Support\FollowedMethodChecker;
+use Tools\Refactoring\PHP\Support\MethodCallIndex;
 use Tools\Refactoring\PHP\Support\NodeReplacement;
+use Tools\Refactoring\PHP\Support\OptionNodeBuilder;
 use Tools\Refactoring\PHP\Support\ParameterTagLine;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Support\TreeMethod;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
@@ -173,6 +176,7 @@ final class BlankStringWriter extends RefactorTool
             $this->writeOptionReturns(...),
             $this->writeOptionLocals(...),
             $this->writeOptionQuestions(...),
+            $this->writeTextQuestions(...),
             $this->writeTextRemovals(...),
             $this->dropJoinGlue(...),
             $this->listHandFixes(...),
@@ -242,7 +246,11 @@ final class BlankStringWriter extends RefactorTool
         foreach ($file->nodesOf(ClassLike::class) as $class) {
             $className = $class->namespacedName?->toString();
 
-            foreach ($className === null ? [] : $class->getMethods() as $method) {
+            if ($className === null) {
+                continue;
+            }
+
+            foreach ($class->getMethods() as $method) {
                 if (self::returnsText($method)) {
                     $methods[] = new TreeMethod($file, $class, $className, $method);
                 }
@@ -361,6 +369,8 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Refuses a text whose method or class the tool cannot follow to every call and read.
      *
+     * @param  BlankDefault  $default
+     *
      * @throws BlankDefaultLeft
      */
     private function assertConvertible(BlankDefault $default): void
@@ -446,6 +456,7 @@ final class BlankStringWriter extends RefactorTool
      * @param  BlankDefault  $default
      * @param  TreeFile  $file
      * @param  New_|StaticCall|MethodCall  $call
+     * @return ArgumentEdit|null
      *
      * @throws BlankDefaultLeft
      */
@@ -458,7 +469,7 @@ final class BlankStringWriter extends RefactorTool
             throw BlankDefaultLeft::because("passed on as a callable at {$place}");
         }
 
-        $arguments = $call->getArgs();
+        $arguments = array_values($call->getArgs());
 
         if (array_any($arguments, static fn (Arg $argument): bool => $argument->unpack)) {
             throw BlankDefaultLeft::because("called with spread arguments at {$place}");
@@ -534,6 +545,7 @@ final class BlankStringWriter extends RefactorTool
      *
      * @param  list<Arg>  $arguments
      * @param  Arg  $argument
+     * @return bool
      */
     private static function hasLaterPlacedArgument(array $arguments, Arg $argument): bool
     {
@@ -570,10 +582,10 @@ final class BlankStringWriter extends RefactorTool
         $file = $default->file;
         $comment = ParameterTagLine::typed($default->method, $default->name(), self::OPTION_TYPE);
 
-        $parameter->type = new Name('Option', ['resolvedName' => new FullyQualified(Option::class)]);
-        $parameter->default = self::none();
+        $parameter->type = OptionNodeBuilder::optionType();
+        $parameter->default = OptionNodeBuilder::none();
 
-        $parameter->default->setAttribute('parent', $parameter);
+        self::linkChildren($parameter);
 
         $default->method->setDocComment(new Doc($comment));
 
@@ -584,17 +596,29 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
-     * Puts the new node in the old one's place, and links the new node's children to it.
+     * Puts the new node in the old one's place, and links every node below the new one to its parent.
      */
     private static function replace(TreeFile $file, NodeReplacement $replacement): void
     {
-        $new = $replacement->new;
+        $file->replace($replacement->old, $replacement->new);
 
-        $file->replace($replacement->old, $new);
+        self::linkChildren($replacement->new);
+    }
 
-        foreach ($new->getSubNodeNames() as $name) {
-            if ($new->$name instanceof Node) {
-                $new->$name->setAttribute('parent', $new);
+    /**
+     * Gives every node below the node its parent, so a node moved into a new one knows where it now stands.
+     */
+    private static function linkChildren(Node $node): void
+    {
+        foreach ($node->getSubNodeNames() as $name) {
+            $children = is_array($node->$name) ? $node->$name : [$node->$name];
+
+            foreach ($children as $child) {
+                if ($child instanceof Node) {
+                    $child->setAttribute('parent', $node);
+
+                    self::linkChildren($child);
+                }
             }
         }
     }
@@ -612,36 +636,319 @@ final class BlankStringWriter extends RefactorTool
 
             $call->args = array_values(array_filter($call->args, static fn (Node $kept): bool => $kept !== $argument));
         } elseif ($edit->change->is(ArgumentChange::ReplacedByNone)) {
-            $argument->value = self::none();
+            $argument->value = OptionNodeBuilder::none();
 
             $file->import(None::class);
         } else {
-            $argument->value = self::some($argument->value);
+            $argument->value = OptionNodeBuilder::some($argument->value);
 
             $file->import(Some::class);
         }
 
-        $argument->value->setAttribute('parent', $argument);
+        self::linkChildren($argument);
 
         $file->markChanged();
     }
 
     /**
-     * A new Some() of the value.
+     * Makes every method that returns a blank string return an Option of its text, with the methods that only return
+     * its text and the places that read it, or notes why it is left.
      */
-    private static function some(Expr $value): New_
+    private function writeOptionReturns(): void
     {
-        $name = new Name('Some', ['resolvedName' => new FullyQualified(Some::class)]);
+        $planner = new BlankReturnPlanner($this->calls, $this->checker, $this->textMethods);
 
-        return new New_($name, [new Arg($value)]);
+        foreach ($this->textMethods as $method) {
+            if ($planner->isConverted($method) || ! BlankReturnPlanner::hasBlankReturn($method)) {
+                continue;
+            }
+
+            try {
+                $plan = $planner->planOf($method);
+            } catch (BlankDefaultLeft $left) {
+                $this->noteReturnsLeft($method, $left);
+
+                continue;
+            }
+
+            self::writeReturnPlan($plan);
+        }
     }
 
     /**
-     * A new None().
+     * Notes why the method's blank returns are left, on each blank string it returns.
      */
-    private static function none(): New_
+    private function noteReturnsLeft(TreeMethod $method, BlankDefaultLeft $left): void
     {
-        return new New_(new Name('None', ['resolvedName' => new FullyQualified(None::class)]));
+        foreach (BlankReturnPlanner::returnsOf($method->method) as $return) {
+            $this->noteLeft($return, $left);
+        }
+    }
+
+    /**
+     * Notes why the tool left them on every blank string in the node.
+     */
+    private function noteLeft(Node $node, BlankDefaultLeft $left): void
+    {
+        foreach (TreeFile::findIn($node, BlankStringReader::isBlank(...)) as $literal) {
+            $this->reasons[spl_object_id($literal)] = $left->getMessage();
+        }
+    }
+
+    /**
+     * Makes the methods of the plan return an Option, with their returned values first and then the places that read
+     * them.
+     */
+    private static function writeReturnPlan(BlankReturnPlan $plan): void
+    {
+        foreach ($plan->methods as $method) {
+            self::writeOptionReturnType($method);
+        }
+
+        $edits = [
+            ...$plan->returns,
+            ...$plan->reads,
+        ];
+
+        foreach ($edits as $edit) {
+            self::replace($edit->file, $edit->replacement);
+
+            $edit->file->importAll(OptionNodeBuilder::classesIn($edit->replacement->new));
+        }
+    }
+
+    /**
+     * Makes the method declare it returns an Option, with its @return line.
+     */
+    private static function writeOptionReturnType(TreeMethod $method): void
+    {
+        $classMethod = $method->method;
+        $comment = ParameterTagLine::returnTyped($classMethod, self::OPTION_TYPE);
+
+        $classMethod->returnType = OptionNodeBuilder::optionType();
+
+        $classMethod->returnType->setAttribute('parent', $classMethod);
+
+        $classMethod->setDocComment(new Doc($comment));
+
+        $method->file->import(Option::class);
+
+        $method->file->markChanged();
+    }
+
+    /**
+     * Makes every local of a method that is given a text with a blank fallback keep the Option of the text, where its
+     * reads allow it, or notes why it is left.
+     */
+    private function writeOptionLocals(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(self::MENTIONS) as $file) {
+            if (! BlankStringReader::isJudged($file->path, $tree->root())) {
+                continue;
+            }
+
+            foreach ($file->find(self::isFallbackAssignment(...)) as $assignment) {
+                $this->writeOptionLocal($file, $assignment);
+            }
+        }
+    }
+
+    /**
+     * Whether the node gives a variable a text with a blank fallback, not a blank string alone, which starts a text
+     * built up from it.
+     */
+    private static function isFallbackAssignment(Node $node): bool
+    {
+        return $node instanceof Assign && ! BlankStringReader::isBlank($node->expr) && OptionNodeBuilder::hasBlankFallback($node->expr);
+    }
+
+    /**
+     * Makes the local keep the Option of its text, with its reads, or notes why it is left.
+     */
+    private function writeOptionLocal(TreeFile $file, Assign $assignment): void
+    {
+        $option = OptionNodeBuilder::optionOf($assignment->expr);
+
+        if (! BlankTextVariable::isLocalStatement($assignment) || OptionNodeBuilder::leavesBlank($option)) {
+            return;
+        }
+
+        try {
+            $local = BlankTextVariable::ofLocal($assignment);
+
+            FollowedMethodChecker::assertFreeNames($file, OptionNodeBuilder::CLASSES);
+
+            $replacements = new BlankDefaultReadFinder($local)->replacements();
+        } catch (BlankDefaultLeft $left) {
+            $this->noteLeft($assignment->expr, $left);
+
+            return;
+        }
+
+        self::replace($file, new NodeReplacement($assignment->expr, $option));
+
+        $file->importAll(OptionNodeBuilder::classesIn($option));
+
+        foreach ($replacements as $replacement) {
+            self::replace($file, $replacement);
+        }
+    }
+
+    /**
+     * Makes every comparison of getOrElse() of an Option and a blank string with a blank string ask the Option.
+     */
+    private function writeOptionQuestions(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(self::MENTIONS) as $file) {
+            if (! BlankStringReader::isJudged($file->path, $tree->root())) {
+                continue;
+            }
+
+            foreach ($file->find(self::isOrElseComparison(...)) as $comparison) {
+                self::writeOptionQuestion($file, $comparison);
+            }
+        }
+    }
+
+    /**
+     * Whether the node compares getOrElse() of an Option and a blank string with a blank string.
+     */
+    private static function isOrElseComparison(Node $node): bool
+    {
+        $subject = $node instanceof Expr ? BlankComparison::subjectOf($node) : null;
+
+        return $subject instanceof MethodCall && OptionNodeBuilder::hasBlankFallback($subject);
+    }
+
+    /**
+     * Puts the question the Option answers in place of the comparison.
+     */
+    private static function writeOptionQuestion(TreeFile $file, Expr $comparison): void
+    {
+        /** @var MethodCall $subject */
+        $subject = BlankComparison::subjectOf($comparison);
+        $question = BlankComparison::questionOf($subject->var, $comparison);
+
+        self::replace($file, new NodeReplacement($comparison, $question));
+    }
+
+    /**
+     * Puts the question an Option of the text answers in place of each comparison of a plain text with a blank string:
+     * Option::fromText($text)->isEmpty() holds exactly when the text is null or has no characters.
+     */
+    private function writeTextQuestions(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(self::MENTIONS) as $file) {
+            if (! BlankStringReader::isJudged($file->path, $tree->root())) {
+                continue;
+            }
+
+            foreach ($file->find(self::isTextComparison(...)) as $comparison) {
+                self::writeTextQuestion($file, $comparison);
+            }
+        }
+    }
+
+    /**
+     * Whether the node compares a value with a blank string.
+     */
+    private static function isTextComparison(Node $node): bool
+    {
+        return $node instanceof Expr && BlankComparison::subjectOf($node) !== null;
+    }
+
+    /**
+     * Puts the question the Option of the compared text answers in place of the comparison.
+     */
+    private static function writeTextQuestion(TreeFile $file, Expr $comparison): void
+    {
+        /** @var Expr $subject */
+        $subject = BlankComparison::subjectOf($comparison);
+        $option = OptionNodeBuilder::fromText($subject);
+        $question = BlankComparison::questionOf($option, $comparison);
+
+        self::replace($file, new NodeReplacement($comparison, $question));
+
+        $file->import(Option::class);
+    }
+
+    /**
+     * Makes every str_replace() and str_ireplace() that replaces with a blank string Str::remove(), or notes why it is
+     * left.
+     */
+    private function writeTextRemovals(CodebaseTree $tree): void
+    {
+        $functions = array_keys(self::REPLACE_FUNCTIONS);
+
+        foreach ($tree->files($functions) as $file) {
+            if (! BlankStringReader::isJudged($file->path, $tree->root())) {
+                continue;
+            }
+
+            foreach ($file->find(self::isBlankReplace(...)) as $call) {
+                $this->writeTextRemoval($file, $call);
+            }
+        }
+    }
+
+    /**
+     * Whether the node is str_replace() or str_ireplace() with three plain arguments, the second a blank string.
+     */
+    private static function isBlankReplace(Node $node): bool
+    {
+        $isReplace = $node instanceof FuncCall && $node->name instanceof Name && isset(self::REPLACE_FUNCTIONS[$node->name->toLowerString()]);
+
+        if (! $isReplace || count($node->args) !== 3) {
+            return false;
+        }
+
+        $isPlain = array_all($node->args, self::isPlainArgument(...));
+
+        return $isPlain && BlankStringReader::isBlank($node->args[1]->value);
+    }
+
+    /**
+     * Whether the argument is given by its place, not by name or spread.
+     */
+    private static function isPlainArgument(Node $argument): bool
+    {
+        return $argument instanceof Arg && $argument->name === null && ! $argument->unpack && ! $argument->byRef;
+    }
+
+    /**
+     * Puts Str::remove() of the replace's search and subject in its place, telling small letters from capitals as it
+     * did, or notes why it is left.
+     */
+    private function writeTextRemoval(TreeFile $file, FuncCall $replace): void
+    {
+        try {
+            FollowedMethodChecker::assertFreeNames($file, [
+                Str::class,
+            ]);
+        } catch (BlankDefaultLeft $left) {
+            $this->noteLeft($replace, $left);
+
+            return;
+        }
+
+        /** @var Name $function */
+        $function = $replace->name;
+        $arguments = $replace->getArgs();
+        $removeArguments = [
+            $arguments[0],
+            $arguments[2],
+        ];
+
+        if (! self::REPLACE_FUNCTIONS[$function->toLowerString()]) {
+            $removeArguments[] = new Arg(new ConstFetch(new Name('false')));
+        }
+
+        $class = new Name('Str', ['resolvedName' => new FullyQualified(Str::class)]);
+        $removal = new StaticCall($class, self::REMOVE, $removeArguments);
+
+        self::replace($file, new NodeReplacement($replace, $removal));
+
+        $file->import(Str::class);
     }
 
     /**
@@ -828,6 +1135,27 @@ final class BlankStringWriter extends RefactorTool
                         [
                             'tests/Fixtures/RefactorTools/BlankStrings/Cabinet.php',
                             'tests/Fixtures/RefactorTools/BlankStrings/CabinetData.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'str_replace and str_ireplace with a blank replacement become Str::remove, and one with another replacement or a count is left',
+                        new BlankStringWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/BlankStrings/Label.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a local given a looked-up text, or the text of an Option, with a blank fallback keeps the Option, and getOrElse compared with a blank string asks the Option; a local read outside a check and a fallback after a property are left',
+                        new BlankStringWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/BlankStrings/Drawer.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a private method and a final static method that return a blank string return an Option, with a method that hands it back and the comparisons and locals that read it; one read as a text is left',
+                        new BlankStringWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/BlankStrings/Ledger.php',
                         ],
                     ),
                 ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Dto\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
@@ -74,7 +75,7 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
     {
         $values = [];
 
-        while (! $cursor->isAtEnd() && ($closing === '' || $cursor->peek() !== $closing)) {
+        while (! $cursor->isAtEnd() && (Option::fromText($closing)->isEmpty() || $cursor->peek() !== $closing)) {
             $values[] = $this->readValue($cursor, $closing);
         }
 
@@ -121,6 +122,6 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
     {
         $escaped = $cursor->peek(1);
 
-        return $cursor->peek() === '\\' && $escaped !== '' && str_contains(self::ESCAPABLE, $escaped);
+        return $cursor->peek() === '\\' && Option::fromText($escaped)->isDefined() && str_contains(self::ESCAPABLE, $escaped);
     }
 }

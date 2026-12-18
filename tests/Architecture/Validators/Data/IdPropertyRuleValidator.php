@@ -121,7 +121,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
             return false;
         }
 
-        return ! array_any(self::RULES, $property->hasAttribute(...));
+        return ! array_any(self::RULES, $property->hasAttribute(?));
     }
 
     /**

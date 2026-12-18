@@ -125,7 +125,7 @@ final readonly class StateEffectScan extends CodeValidator
             $name = self::identifier($type->name);
 
             foreach ($type->getMethods() as $method) {
-                foreach (NodeIndex::find($method->stmts ?? [], self::isEffect(...)) as $call) {
+                foreach (NodeIndex::find($method->stmts ?? [], self::isEffect(?)) as $call) {
                     $results[] = sprintf('%d %s::%s %s', $call->getStartLine(), $name, $method->name, self::callOf($call));
                 }
             }

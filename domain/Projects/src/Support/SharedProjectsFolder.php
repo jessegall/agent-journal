@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Options\Option;
 use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Container\Attributes\Config;
@@ -28,7 +29,7 @@ final readonly class SharedProjectsFolder
     {
         $shared = rtrim((string) $this->folder, '/');
 
-        return $shared !== '' && str_starts_with($folder, "{$shared}/");
+        return Option::fromText($shared)->isDefined() && str_starts_with($folder, "{$shared}/");
     }
 
     /**

@@ -21,7 +21,7 @@ final class ProjectsApiTest extends EngineTestCase
         $this->actor();
 
         $projects = $this->domain(ProjectsApi::class);
-        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas', 'folder' => '']));
+        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas']));
         $project = $projects->findOrFail($created->id);
         $older = $this->volumeStorage($project, 'journal-older-copy');
 
@@ -39,7 +39,7 @@ final class ProjectsApiTest extends EngineTestCase
         $this->actor();
 
         $projects = $this->domain(ProjectsApi::class);
-        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas', 'folder' => '']));
+        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas']));
 
         $connection = $projects->connectionOf($created->id);
 

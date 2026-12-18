@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
@@ -68,7 +69,7 @@ class ListPageItemData extends JournalData implements Contextual
      */
     public function besideList(string $listState): static
     {
-        if ($this->href === '' || $listState === '') {
+        if (Option::fromText($this->href)->isEmpty() || Option::fromText($listState)->isEmpty()) {
             return $this;
         }
 

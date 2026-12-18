@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\Option;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -63,7 +64,7 @@ final class SectionDividerWriter extends RefactorTool
         foreach ($dividers as $line => $divider) {
             $name = SectionDividerSyntax::nameOf($divider);
 
-            if (! SectionDividerSyntax::hasForm($divider) && $name !== '' && SectionDividerSyntax::isShortName($name)) {
+            if (! SectionDividerSyntax::hasForm($divider) && Option::fromText($name)->isDefined() && SectionDividerSyntax::isShortName($name)) {
                 $rewrites[$line] = SectionDividerSyntax::dividerOf($name);
             }
         }

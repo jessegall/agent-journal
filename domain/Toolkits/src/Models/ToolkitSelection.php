@@ -46,11 +46,16 @@ use Override;
  * @property int $version
  * @property int $applied_version
  * @property list<string> $applied_keys
- * @property Option<ToolkitManifestData> $draft
- * @property Option<string> $draft_actor_id
- * @property Option<string> $draft_at
- * @property Option<string> $last_provider
- * @property Option<string> $retired_at
+ * @property-read ClearableOption<ToolkitManifestData> $draft
+ * @property-write ToolkitManifestData|Option<ToolkitManifestData> $draft
+ * @property-read ClearableOption<string> $draft_actor_id
+ * @property-write string|Option<string> $draft_actor_id
+ * @property-read ClearableOption<string> $draft_at
+ * @property-write string|Option<string>|\DateTimeInterface $draft_at
+ * @property-read ClearableOption<string> $last_provider
+ * @property-write string|Option<string> $last_provider
+ * @property-read ClearableOption<string> $retired_at
+ * @property-write string|Option<string>|\DateTimeInterface $retired_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $arrangement
@@ -91,11 +96,11 @@ final class ToolkitSelection extends RootModel
     /**
      * @column applied_keys list<string>
      * @column arrangement list<string>
-     * @column draft \App\Engine\Options\Option<\Domain\Toolkits\Data\ToolkitManifestData>
-     * @column draft_actor_id \App\Engine\Options\Option<string>
-     * @column draft_at \App\Engine\Options\Option<string>
-     * @column last_provider \App\Engine\Options\Option<string>
-     * @column retired_at \App\Engine\Options\Option<string>
+     * @column draft \App\Engine\Options\ClearableOption<\Domain\Toolkits\Data\ToolkitManifestData>
+     * @column draft_actor_id \App\Engine\Options\ClearableOption<string>
+     * @column draft_at \App\Engine\Options\ClearableOption<string>
+     * @column last_provider \App\Engine\Options\ClearableOption<string>
+     * @column retired_at \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */

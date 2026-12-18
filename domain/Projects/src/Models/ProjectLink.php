@@ -15,7 +15,11 @@ use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Events\ProjectLinkCancelled;
+use Domain\Projects\Events\ProjectLinkChatRequested;
 use Domain\Projects\Events\ProjectLinkCreated;
+use Domain\Projects\Events\ProjectLinkFilesKept;
+use Domain\Projects\Events\ProjectLinkFolderUnlinked;
 use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectLinkRelationApi;
@@ -32,15 +36,21 @@ use Override;
  * @property string $id
  * @property string $project_id
  * @property ProjectLinkStatus $status
- * @property ClearableOption<string> $code_digest
+ * @property-read ClearableOption<string> $code_digest
+ * @property-write string|Option<string> $code_digest
  * @property Carbon $code_expires_at
- * @property ClearableOption<string> $folder
- * @property ClearableOption<string> $remote
+ * @property-read ClearableOption<string> $folder
+ * @property-write string|Option<string> $folder
+ * @property-read ClearableOption<string> $remote
+ * @property-write string|Option<string> $remote
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $key_digest
- * @property ClearableOption<string> $key_issued_at
- * @property ClearableOption<string> $machine
+ * @property-read ClearableOption<string> $key_digest
+ * @property-write string|Option<string> $key_digest
+ * @property-read ClearableOption<string> $key_issued_at
+ * @property-write string|Option<string>|\DateTimeInterface $key_issued_at
+ * @property-read ClearableOption<string> $machine
+ * @property-write string|Option<string> $machine
  * @property bool $keeps_files
  * @property bool $starts_chat
  * @property-read Project $root
@@ -149,7 +159,7 @@ final class ProjectLink extends ChildModel implements Resettable
 
         $this->save();
 
-        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+        $this->raise(new ProjectLinkChatRequested($project->id, $project->number));
     }
 
     /**
@@ -179,7 +189,7 @@ final class ProjectLink extends ChildModel implements Resettable
         $this->reset();
         $this->save();
 
-        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+        $this->raise(new ProjectLinkFolderUnlinked($project->id, $project->number));
     }
 
     /**
@@ -194,7 +204,7 @@ final class ProjectLink extends ChildModel implements Resettable
 
         $this->save();
 
-        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+        $this->raise(new ProjectLinkFilesKept($project->id, $project->number));
     }
 
     /**
@@ -204,7 +214,7 @@ final class ProjectLink extends ChildModel implements Resettable
     {
         $this->delete();
 
-        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+        $this->raise(new ProjectLinkCancelled($project->id, $project->number));
     }
 
     /**

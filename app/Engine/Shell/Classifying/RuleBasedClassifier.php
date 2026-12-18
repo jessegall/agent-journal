@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\Classifying\CallClassifiers\AssignmentClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\FindCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\GitCallClassifier;
@@ -191,6 +192,6 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
      */
     private static function isBlank(string $name): bool
     {
-        return $name === '';
+        return Option::fromText($name)->isEmpty();
     }
 }

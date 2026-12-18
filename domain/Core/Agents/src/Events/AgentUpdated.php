@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Events;
 /**
  * An agent was updated.
  */
-final readonly class AgentUpdated implements AgentEvent
+readonly class AgentUpdated implements AgentEvent
 {
     public function __construct(
         public string $agentId,

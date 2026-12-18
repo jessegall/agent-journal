@@ -64,11 +64,15 @@ use Override;
  * @property bool $is_ended
  * @property class-string<Driver> $driver
  * @property DriverRunType $type
- * @property ClearableOption<string> $working_folder
+ * @property-read ClearableOption<string> $working_folder
+ * @property-write string|Option<string> $working_folder
  * @property bool $is_stop_requested
- * @property Option<ProgramImageData> $program_image
- * @property ClearableOption<string> $current_turn_id
- * @property Option<int> $context_percent
+ * @property-read ClearableOption<ProgramImageData> $program_image
+ * @property-write ProgramImageData|Option<ProgramImageData> $program_image
+ * @property-read ClearableOption<string> $current_turn_id
+ * @property-write string|Option<string> $current_turn_id
+ * @property-read ClearableOption<int> $context_percent
+ * @property-write int|Option<int> $context_percent
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
@@ -142,9 +146,9 @@ final class DriverRun extends RootModel
     ];
 
     /**
-     * @column program_image \App\Engine\Options\Option<\App\Engine\Drivers\Data\ProgramImageData>
+     * @column program_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\ProgramImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
-     * @column context_percent \App\Engine\Options\Option<int>
+     * @column context_percent \App\Engine\Options\ClearableOption<int>
      *
      * @return array<string, string>
      */
@@ -706,7 +710,7 @@ final class DriverRun extends RootModel
      */
     private static function pathWithin(string $folder, string $path): string
     {
-        $isInsideFolder = $folder !== '' && str_starts_with($path, $folder);
+        $isInsideFolder = Option::fromText($folder)->isDefined() && str_starts_with($path, $folder);
 
         if ($isInsideFolder) {
             return substr($path, strlen($folder));

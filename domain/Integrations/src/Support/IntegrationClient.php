@@ -8,6 +8,7 @@ use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\PublicLink;
+use App\Engine\Options\Option;
 use Closure;
 use Domain\Integrations\Data\IntegrationItemData;
 use Domain\Integrations\Data\IntegrationManifestData;
@@ -228,7 +229,7 @@ final readonly class IntegrationClient
         int $characterLimit,
         #[SensitiveParameter] string $token,
     ): string {
-        $isPlain = is_string($value) && trim($value) !== '' && mb_strlen($value) <= $characterLimit;
+        $isPlain = is_string($value) && Option::fromText(trim($value))->isDefined() && mb_strlen($value) <= $characterLimit;
         $isClean = $isPlain && preg_match(self::HIDDEN_CHARACTERS, $value) === 0 && ! str_contains($value, $token);
 
         if (! $isClean) {
@@ -506,7 +507,7 @@ final readonly class IntegrationClient
     private function isThrottled(Response $response): bool
     {
         $isForbidden = $response->status() === 403;
-        $hasWait = $response->header('Retry-After') !== '';
+        $hasWait = Option::fromText($response->header('Retry-After'))->isDefined();
         $hasNoQuota = $response->header('X-RateLimit-Remaining') === '0';
         $namesLimit = str_contains(mb_strtolower($response->body()), 'rate limit');
 

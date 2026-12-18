@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
+use App\Engine\Options\Option;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -42,7 +43,7 @@ final class DomainTestSuiteWriter extends RefactorTool
      */
     private function writeSuites(CodebaseTree $tree): void
     {
-        $root = $this->root === '' ? dirname(__DIR__, 5) : $this->root;
+        $root = Option::fromText($this->root)->isEmpty() ? dirname(__DIR__, 5) : $this->root;
         $file = $tree->textFile("{$root}/phpunit.xml");
         $configuration = new TestSuiteConfiguration($root, $file->committedCode());
         $written = $configuration->withEverySuite();

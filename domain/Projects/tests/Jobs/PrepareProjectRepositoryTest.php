@@ -84,7 +84,6 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
             'name' => 'Garden planner',
-            'folder' => '',
             'startsRepository' => true,
         ])));
 

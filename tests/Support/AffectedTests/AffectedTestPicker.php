@@ -86,7 +86,7 @@ final readonly class AffectedTestPicker
             ...$this->filesReadingConfig($index, $configKeys),
         ];
 
-        $alwaysRun = array_filter($index->tests, $this->isAlwaysRun(...), ARRAY_FILTER_USE_KEY);
+        $alwaysRun = array_filter($index->tests, $this->isAlwaysRun(?), ARRAY_FILTER_USE_KEY);
         $tests = array_diff_key($index->tests, $alwaysRun);
         $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
         $ranked = $this->rankedAmong($reached, 0, [], $tests);

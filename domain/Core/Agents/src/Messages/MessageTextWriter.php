@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\InboxesApi;
@@ -65,7 +66,7 @@ final readonly class MessageTextWriter
             $quote,
             $message->body,
             ...$files,
-        ], static fn (string $text): bool => $text !== '');
+        ], static fn (string $text): bool => Option::fromText($text)->isDefined());
 
         return implode("\n\n", $texts);
     }

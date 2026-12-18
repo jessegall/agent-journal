@@ -60,6 +60,6 @@ final readonly class ScriptBindingRegistry
             static fn (ScriptBindingProvider $domain): array => $domain->scriptBindings(),
         );
 
-        return array_map($this->container->make(...), $classes);
+        return array_map($this->container->make(?), $classes);
     }
 }

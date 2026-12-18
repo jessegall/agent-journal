@@ -208,6 +208,7 @@ final readonly class NoneArgumentValidator extends CodeValidator
      *
      * @param  list<int>  $nones
      * @param  list<int>  $defaults
+     * @return int
      */
     public static function droppedCount(array $nones, array $defaults): int
     {

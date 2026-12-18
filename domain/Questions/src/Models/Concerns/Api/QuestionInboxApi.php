@@ -37,21 +37,21 @@ trait QuestionInboxApi
     /**
      * Links the record's inbox, without saving.
      *
-     * @param  Inbox  $inbox
+     * @param  Inbox|Option<Inbox>  $inbox
      * @return void
      */
-    protected function setInbox(Inbox $inbox): void
+    protected function setInbox(Inbox|Option $inbox): void
     {
-        $this->inbox()->associate($inbox);
+        $this->inbox()->associate(Option::ensure($inbox)->getOrElse(null));
     }
 
     /**
      * Links the record's inbox and saves the record.
      *
-     * @param  Inbox  $inbox
+     * @param  Inbox|Option<Inbox>  $inbox
      * @return void
      */
-    public function assignInbox(Inbox $inbox): void
+    public function assignInbox(Inbox|Option $inbox): void
     {
         $this->setInbox($inbox);
 

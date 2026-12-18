@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
@@ -38,7 +39,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $named = array_filter($arguments, static fn (string $argument) => trim($argument) !== '' && ! str_starts_with($argument, '--'));
+        $named = array_filter($arguments, static fn (string $argument) => Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--'));
 
         return new self(trim(array_values($named)[0] ?? ''));
     }

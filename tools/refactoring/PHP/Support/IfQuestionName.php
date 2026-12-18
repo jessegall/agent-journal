@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use Illuminate\Support\Str;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
@@ -133,7 +134,7 @@ final class IfQuestionName
             $expression instanceof Expr\PropertyFetch && $expression->name instanceof Identifier => ucfirst($expression->name->name),
             $expression instanceof Expr\ClassConstFetch && $expression->name instanceof Identifier => ucfirst($expression->name->name),
             $expression instanceof Expr\MethodCall && $expression->name instanceof Identifier => ucfirst($expression->name->name),
-            $expression instanceof Expr\FuncCall && $expression->name instanceof Name => str_replace(' ', '', ucwords(str_replace('_', ' ', $expression->name->getLast()))),
+            $expression instanceof Expr\FuncCall && $expression->name instanceof Name => Str::remove(' ', ucwords(str_replace('_', ' ', $expression->name->getLast()))),
             $expression instanceof Expr\ArrayDimFetch => self::subject($expression->var).'Item',
             default => 'Value',
         };

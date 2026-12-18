@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use Error;
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -475,7 +476,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             $node instanceof Expr\Variable => is_string($node->name),
             $node instanceof Expr\PropertyFetch => self::isPure($node->var) && $node->name instanceof Node\Identifier,
             $node instanceof Expr\StaticPropertyFetch => $node->class instanceof Node\Name,
-            $node instanceof Expr\Array_ => array_all($node->items, self::isPure(...)),
+            $node instanceof Expr\Array_ => array_all($node->items, self::isPure(?)),
             $node instanceof Expr\ArrayDimFetch => self::isPure($node->var) && ($node->dim === null || self::isPure($node->dim)),
             $node instanceof Expr\UnaryMinus, $node instanceof Expr\BooleanNot,
             $node instanceof Expr\Cast => self::isPure($node->expr),
@@ -745,7 +746,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             return null;
         }
 
-        return lcfirst(str_replace('_', '', ucwords($key->value, '_')));
+        return lcfirst(Str::remove('_', ucwords($key->value, '_')));
     }
 
     /**
@@ -853,7 +854,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             default => null,
         };
 
-        $name = $name === null ? null : lcfirst(str_replace('_', '', ucwords($name, '_')));
+        $name = $name === null ? null : lcfirst(Str::remove('_', ucwords($name, '_')));
         $name = $name !== null && str_starts_with($name, 'get') && strlen($name) > 3 ? lcfirst(substr($name, 3)) : $name;
         $name = $name === null ? null : preg_replace('/(?<=[a-z])(In|Of|For)$/', '', $name);
 

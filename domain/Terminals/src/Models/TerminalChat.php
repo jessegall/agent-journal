@@ -51,10 +51,14 @@ use Override;
  * @property bool $is_connected
  * @property Carbon $connected_until
  * @property int $version
- * @property Option<string> $continue_code
- * @property Option<string> $continue_secret_digest
- * @property Option<string> $continue_machine
- * @property Option<string> $continue_until
+ * @property-read ClearableOption<string> $continue_code
+ * @property-write string|Option<string> $continue_code
+ * @property-read ClearableOption<string> $continue_secret_digest
+ * @property-write string|Option<string> $continue_secret_digest
+ * @property-read ClearableOption<string> $continue_machine
+ * @property-write string|Option<string> $continue_machine
+ * @property-read ClearableOption<string> $continue_until
+ * @property-write string|Option<string> $continue_until
  * @property bool $is_continue_allowed
  * @property bool $skips_permissions
  * @property bool $can_type
@@ -107,10 +111,10 @@ final class TerminalChat extends RootModel
     /**
      * {@inheritDoc}
      *
-     * @column continue_code \App\Engine\Options\Option<string>
-     * @column continue_secret_digest \App\Engine\Options\Option<string>
-     * @column continue_machine \App\Engine\Options\Option<string>
-     * @column continue_until \App\Engine\Options\Option<string>
+     * @column continue_code \App\Engine\Options\ClearableOption<string>
+     * @column continue_secret_digest \App\Engine\Options\ClearableOption<string>
+     * @column continue_machine \App\Engine\Options\ClearableOption<string>
+     * @column continue_until \App\Engine\Options\ClearableOption<string>
      */
     #[Override]
     protected function casts(): array
@@ -409,7 +413,7 @@ final class TerminalChat extends RootModel
      */
     private function isRequested(): bool
     {
-        $until = $this->continue_until->map(Carbon::parse(...));
+        $until = $this->continue_until->map(Carbon::parse(?));
 
         return $until->filter(static fn (Carbon $time): bool => $time->isFuture())->isDefined();
     }

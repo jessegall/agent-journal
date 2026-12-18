@@ -167,6 +167,22 @@ final readonly class BlankStringValidator extends CodeValidator
                         ],
                         [],
                     ),
+                    new FixtureCase(
+                        'the tool makes a removal Str::remove, a looked-up local and a returned text Options, and asks an Option in place of its blank text, leaving nothing',
+                        [
+                            'tests/Fixtures/BlankStrings/Tags.php',
+                        ],
+                        [
+                            "25\targument",
+                            "30\tfallback",
+                            "32\tcomparison",
+                            "37\targument",
+                            "37\tcomparison",
+                            "42\tcomparison",
+                            "50\tfallback",
+                        ],
+                        [],
+                    ),
                 ];
             }
         };

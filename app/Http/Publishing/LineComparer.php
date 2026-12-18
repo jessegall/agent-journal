@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Publishing;
 
+use App\Engine\Options\Option;
+
 /**
  * Compares two texts line by line: each line only the old text has with a minus in front, each line only the new
  * text has with a plus.
@@ -33,7 +35,7 @@ final readonly class LineComparer
      */
     private static function linesOf(string $text): array
     {
-        if ($text === '') {
+        if (Option::fromText($text)->isEmpty()) {
             return [];
         }
 

@@ -9,7 +9,7 @@ use App\Engine\Actors\Dto\CreateFirstUser;
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
 use App\Events\UserCreated;
-use App\Events\UserUpdated;
+use App\Events\UserTwoStepConfirmed;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -102,7 +102,7 @@ final class User extends Auth\User implements Actor, EventRaiser
 
         $this->save();
 
-        $this->raise(new UserUpdated($this->getKey()));
+        $this->raise(new UserTwoStepConfirmed($this->getKey()));
     }
 
     // ----------[ Getters ]----------

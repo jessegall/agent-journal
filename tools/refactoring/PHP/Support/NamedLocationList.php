@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\Option;
+
 /**
  * The places a tool is given as lines `<file>:<line> <name>`, each with the name chosen for it when the line has one.
  */
@@ -35,7 +37,7 @@ final readonly class NamedLocationList
 
             $locations[$file][] = (int) $number;
 
-            if ($name !== '') {
+            if (Option::fromText($name)->isDefined()) {
                 $names[$location] = $name;
             }
         }

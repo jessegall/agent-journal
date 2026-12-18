@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -75,7 +74,7 @@ final class NullColumnReader
         $columns = [];
 
         foreach ($array instanceof Array_ ? $array->items : [] as $item) {
-            if ($item instanceof ArrayItem && $item->key instanceof String_ && self::isOptionCast($item->value)) {
+            if ($item->key instanceof String_ && self::isOptionCast($item->value)) {
                 $columns[$item->key->value] = true;
             }
         }

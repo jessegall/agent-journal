@@ -286,7 +286,7 @@ final class DataBuilderWriter extends CodeGenerator
     {
         $uses = self::importLines($namespace, $imports);
         $attribute = self::attributeLine();
-        $requiredLines = implode('', array_map(static fn (string $name): string => "        '{$name}',\n", $required));
+        $requiredLines = implode(array_map(static fn (string $name): string => "        '{$name}',\n", $required));
         $requiredList = $required === [] ? '[]' : "[\n{$requiredLines}    ]";
         $setterCode = implode("\n", $setters);
 
@@ -315,7 +315,7 @@ final class DataBuilderWriter extends CodeGenerator
 
         sort($unique);
 
-        return implode('', array_map(static fn (string $class): string => "use {$class};\n", $unique));
+        return implode(array_map(static fn (string $class): string => "use {$class};\n", $unique));
     }
 
     /**

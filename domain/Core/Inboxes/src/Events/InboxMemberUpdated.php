@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Events;
 /**
  * A member changed its membership of an inbox, such as hiding the inbox from its open chats.
  */
-final readonly class InboxMemberUpdated implements InboxEvent
+readonly class InboxMemberUpdated implements InboxEvent
 {
     public function __construct(
         public string $inboxId,

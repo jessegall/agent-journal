@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Archives\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 
 /**
@@ -70,7 +71,7 @@ final class TarHeader extends JournalDto
         $fields = array_map(rtrim(?, "\0 "), unpack(self::FIELDS, $block) ?: []);
         $folder = $fields['magic'] === 'ustar' ? $fields['prefix'] : '';
         $shortPath = ltrim("{$folder}/{$fields['name']}", '/');
-        $isFromRoot = $folder === '' && str_starts_with($fields['name'], '/');
+        $isFromRoot = Option::fromText($folder)->isEmpty() && str_starts_with($fields['name'], '/');
         $path = $longPath ?: ($isFromRoot ? $fields['name'] : $shortPath);
 
         return new self($path, (int) octdec($fields['size']), $fields['type']);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\Option;
 use Tests\Architecture\Support\FrontendLayout;
 
 /**
@@ -298,13 +299,13 @@ final class FrontendNameText
             $char = $text[$at];
             $pair = substr($text, $at, 2);
 
-            if ($quote === '' && $pair === '//') {
+            if (Option::fromText($quote)->isEmpty() && $pair === '//') {
                 $at = self::maskedUntil($text, $masked, $at, "\n", false);
-            } elseif ($quote === '' && $pair === '/*') {
+            } elseif (Option::fromText($quote)->isEmpty() && $pair === '/*') {
                 $at = self::maskedUntil($text, $masked, $at, '*/', true);
-            } elseif ($quote === '' && ($char === "'" || $char === '"')) {
+            } elseif (Option::fromText($quote)->isEmpty() && ($char === "'" || $char === '"')) {
                 $at = self::maskedString($text, $masked, $at);
-            } elseif ($quote === '' && $char === '`') {
+            } elseif (Option::fromText($quote)->isEmpty() && $char === '`') {
                 $quote = '`';
 
                 self::blank($masked, $at, 1);

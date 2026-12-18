@@ -7,7 +7,7 @@ namespace Domain\Profiles\Events;
 /**
  * A profile changed.
  */
-final readonly class ProfileUpdated implements ProfileEvent
+readonly class ProfileUpdated implements ProfileEvent
 {
     public function __construct(public string $profileId, public int $number) {}
 }

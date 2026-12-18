@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Settings\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -96,6 +97,6 @@ enum SettingType: string
      */
     private static function isFilled(string $piece): bool
     {
-        return $piece !== '';
+        return Option::fromText($piece)->isDefined();
     }
 }

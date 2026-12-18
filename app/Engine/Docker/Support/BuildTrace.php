@@ -7,6 +7,7 @@ namespace App\Engine\Docker\Support;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Support\Protobuf\ProtobufField;
 use App\Engine\Docker\Support\Protobuf\ProtobufReader;
+use App\Engine\Options\Option;
 
 /**
  * What one progress message of the newer builder says: the steps it starts, what they print and the error that fails
@@ -124,9 +125,9 @@ final readonly class BuildTrace
             $isCompleted = $isCompleted || $field->is(self::VERTEX_COMPLETED);
         }
 
-        $isShown = $name !== '' && ($isCached ? $isCompleted : $isStarted && ! $isCompleted);
+        $isShown = Option::fromText($name)->isDefined() && ($isCached ? $isCompleted : $isStarted && ! $isCompleted);
         $texts = $isShown ? ["{$name}\n"] : [];
-        $errors = $error === '' ? [] : [$error];
+        $errors = Option::fromText($error)->isEmpty() ? [] : [$error];
 
         return new self($texts, $errors);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Wrapping;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
@@ -101,7 +102,7 @@ final readonly class LineWrapper
     {
         $name = $segment->programName();
 
-        return $name->isDefined() && $name->get() !== '' && ! in_array($name->get(), self::SHELL_BUILT_INS, true);
+        return $name->isDefined() && Option::fromText($name->get())->isDefined() && ! in_array($name->get(), self::SHELL_BUILT_INS, true);
     }
 
     /**

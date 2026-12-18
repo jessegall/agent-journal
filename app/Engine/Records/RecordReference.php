@@ -104,6 +104,6 @@ final readonly class RecordReference
      */
     private static function isNotTwoSegments(array $segments): bool
     {
-        return count($segments) !== 2 || $segments[0] === '' || $segments[1] === '';
+        return count($segments) !== 2 || Option::fromText($segments[0])->isEmpty() || Option::fromText($segments[1])->isEmpty();
     }
 }

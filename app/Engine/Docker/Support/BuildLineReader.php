@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Support;
 
+use App\Engine\Options\Option;
 use Generator;
 use Psr\Http\Message\StreamInterface;
 
@@ -38,7 +39,7 @@ final class BuildLineReader
                 $line = trim(substr($pending, 0, $end));
                 $pending = substr($pending, $end + 1);
 
-                if ($line !== '') {
+                if (Option::fromText($line)->isDefined()) {
                     yield $line;
                 }
             }
@@ -50,9 +51,9 @@ final class BuildLineReader
             }
         }
 
-        $this->isCut = trim($pending) !== '' && ! json_validate(trim($pending));
+        $this->isCut = Option::fromText(trim($pending))->isDefined() && ! json_validate(trim($pending));
 
-        if (! $this->isCut && trim($pending) !== '') {
+        if (! $this->isCut && Option::fromText(trim($pending))->isDefined()) {
             yield trim($pending);
         }
     }

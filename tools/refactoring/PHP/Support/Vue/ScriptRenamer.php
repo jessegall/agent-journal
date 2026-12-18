@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
 use Tests\Architecture\Support\VueTemplateReader;
 use Tests\Architecture\Support\VueText;
 use Tools\Refactoring\PHP\Support\SourceEdit;
@@ -92,13 +93,13 @@ final readonly class ScriptRenamer
         preg_match_all(self::TOKEN, $code, $matches);
 
         $tokens = $matches[0];
-        $words = array_values(array_filter($tokens, static fn (string $token): bool => trim($token) !== ''));
+        $words = array_values(array_filter($tokens, static fn (string $token): bool => Option::fromText(trim($token))->isDefined()));
         $written = '';
         $position = 0;
         $lists = [];
 
         foreach ($tokens as $token) {
-            if (trim($token) === '') {
+            if (Option::fromText(trim($token))->isEmpty()) {
                 $written .= $token;
 
                 continue;

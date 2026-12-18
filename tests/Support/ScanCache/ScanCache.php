@@ -633,7 +633,7 @@ final class ScanCache
     private static function versionedKeyOf(FileScan $scan): string
     {
         $file = self::codeFileOf($scan);
-        $code = $file->map(FileFingerprint::ofFile(...))->getOrElse('');
+        $code = $file->map(FileFingerprint::ofFile(?))->getOrElse('');
         $named = $file->map(NamedCodeFinder::filesFrom(...))->getOrElse([]);
         $declared = $scan instanceof CodeDependentScan ? $scan->codeFiles() : [];
         $others = self::codeOf([...$declared, ...$named]);

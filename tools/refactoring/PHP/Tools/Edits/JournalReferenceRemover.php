@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use App\Engine\Options\Option;
 use Override;
 use ReflectionMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -95,7 +96,7 @@ final class JournalReferenceRemover extends RefactorTool
             return $match[0];
         }
 
-        if ($remaining === '') {
+        if (Option::fromText($remaining)->isEmpty()) {
             return '';
         }
 

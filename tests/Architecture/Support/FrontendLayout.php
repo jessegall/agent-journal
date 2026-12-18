@@ -172,7 +172,7 @@ final readonly class FrontendLayout
             ));
         }
 
-        $pages = array_unique(array_map($this->pageOf(...), $codeImporters));
+        $pages = array_unique(array_map($this->pageOf(?), $codeImporters));
         $isUsedByOnePage = $isShared && count($pages) === 1 && current($pages) !== null;
 
         if ($isUsedByOnePage) {

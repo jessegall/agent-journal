@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use App\Engine\Options\Option;
 use Illuminate\Container\Container;
 use Override;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -51,7 +52,7 @@ final class ScreenTextAccepter extends RefactorTool
     {
         $validator = new ScreenTextValidator();
         $folders = $this->folders === [] ? $validator->paths() : $this->folders;
-        $path = $this->listPath === '' ? dirname(__DIR__, 5).'/'.self::LIST : $this->listPath;
+        $path = Option::fromText($this->listPath)->isEmpty() ? dirname(__DIR__, 5).'/'.self::LIST : $this->listPath;
         $lines = ScreenTextValidator::reviewLines(CodeValidatorRegistry::findingsInFolders($validator, $folders));
 
         $tree->textFile($path)->rewriteText(implode("\n", $lines)."\n");

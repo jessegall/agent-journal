@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Data\Validation\DataValidator;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandInput;
 use App\Http\Pages\Contracts\ActionNotice;
@@ -89,7 +90,7 @@ final readonly class RunReaderActionController
             return $this->responder->afterDelete($target, $notice);
         }
 
-        if ($notice === '') {
+        if (Option::fromText($notice)->isEmpty()) {
             return $this->responder->back();
         }
 

@@ -12,6 +12,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -54,7 +55,8 @@ use Override;
  * @property string $title
  * @property string $brief
  * @property TaskStatus $status
- * @property ClearableOption<string> $outcome
+ * @property-read ClearableOption<string> $outcome
+ * @property-write string|Option<string> $outcome
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read TaskLog|null $lastLog

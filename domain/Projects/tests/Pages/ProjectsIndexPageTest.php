@@ -41,14 +41,13 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $projects = $this->domain(ProjectsApi::class);
-        $linked = $projects->create(CreateProjectData::from(['name' => 'Shop', 'folder' => '']));
+        $linked = $projects->create(CreateProjectData::from(['name' => 'Shop']));
         $linkedProject = Project::query()->findOrFail($linked->id);
 
         $this->sendReport($linkedProject, $this->linkOf($linkedProject)->oneTimeCode()->get());
 
         $projects->create(CreateProjectData::from([
             'name' => 'hello',
-            'folder' => '',
             'remote' => 'https://github.com/someone/hello.git',
         ]));
 

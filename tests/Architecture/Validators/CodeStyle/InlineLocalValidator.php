@@ -307,7 +307,7 @@ final readonly class InlineLocalValidator extends CodeValidator
      */
     private static function readsRecord(Expr $value): bool
     {
-        $calls = NodeIndex::find($value, self::isRecordRead(...));
+        $calls = NodeIndex::find($value, self::isRecordRead(?));
 
         return $calls !== [];
     }

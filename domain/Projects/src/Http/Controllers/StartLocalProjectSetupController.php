@@ -30,7 +30,6 @@ final readonly class StartLocalProjectSetupController
     {
         $data = CreateProjectData::from([
             'name' => __('projects.controllers.start_local_setup.new_project_name'),
-            'folder' => '',
             'startsChat' => $request->startsChat(),
         ]);
 

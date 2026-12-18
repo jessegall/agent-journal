@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -211,7 +212,7 @@ final class HeldNoticesState extends ActorState
      */
     private function isWakeAwaited(): bool
     {
-        if ($this->wakeSentAt === '') {
+        if (Option::fromText($this->wakeSentAt)->isEmpty()) {
             return false;
         }
 

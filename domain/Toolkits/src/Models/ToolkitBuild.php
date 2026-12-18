@@ -51,10 +51,13 @@ use Override;
  * @property array<string,mixed> $target
  * @property BuildStatus $status
  * @property int $version
- * @property Option<int> $active_attempt
- * @property Option<int> $published_attempt
+ * @property-read ClearableOption<int> $active_attempt
+ * @property-write int|Option<int> $active_attempt
+ * @property-read ClearableOption<int> $published_attempt
+ * @property-write int|Option<int> $published_attempt
  * @property int $recoveries
- * @property Option<string> $queued_at
+ * @property-read ClearableOption<string> $queued_at
+ * @property-write string|Option<string>|\DateTimeInterface $queued_at
  * @property string $availability
  * @property string $last_line
  * @property Carbon|null $created_at
@@ -118,9 +121,9 @@ final class ToolkitBuild extends RootModel
     /**
      * @column status \Domain\Toolkits\Enums\BuildStatus
      * @column target array<string,mixed>
-     * @column active_attempt \App\Engine\Options\Option<int>
-     * @column published_attempt \App\Engine\Options\Option<int>
-     * @column queued_at \App\Engine\Options\Option<string>
+     * @column active_attempt \App\Engine\Options\ClearableOption<int>
+     * @column published_attempt \App\Engine\Options\ClearableOption<int>
+     * @column queued_at \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -293,7 +296,7 @@ final class ToolkitBuild extends RootModel
     public function resume(): bool
     {
         $abandoned = $this->active_attempt
-            ->flatMap($this->firstAttemptsNumbered(...))
+            ->flatMap($this->firstAttemptsNumbered(?))
             ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->isAbandoned());
 
         foreach ($abandoned as $attempt) {
@@ -343,7 +346,7 @@ final class ToolkitBuild extends RootModel
     public function workOwnedBy(AttemptObservation $claim, CarbonImmutable $deadline): Option
     {
         $won = $this->active_attempt
-            ->flatMap($this->firstAttemptsNumbered(...))
+            ->flatMap($this->firstAttemptsNumbered(?))
             ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->owns($claim, $claim->release));
 
         return $won->map($this->workOf(?, $claim, $deadline));
@@ -358,7 +361,7 @@ final class ToolkitBuild extends RootModel
     public function publishedImage(): Option
     {
         return $this->published_attempt
-            ->flatMap($this->firstAttemptsNumbered(...))
+            ->flatMap($this->firstAttemptsNumbered(?))
             ->map($this->receiptOf(...));
     }
 

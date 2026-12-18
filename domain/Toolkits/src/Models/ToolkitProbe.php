@@ -28,9 +28,11 @@ use Override;
  * @property string $tool
  * @property string $alias
  * @property string $expected_path
- * @property Option<string> $resolved_path
+ * @property-read ClearableOption<string> $resolved_path
+ * @property-write string|Option<string> $resolved_path
  * @property ProbeStatus $status
- * @property Option<int> $exit_code
+ * @property-read ClearableOption<int> $exit_code
+ * @property-write int|Option<int> $exit_code
  * @property int $elapsed_ms
  * @property string $tail
  * @property int $dropped_bytes
@@ -61,9 +63,9 @@ final class ToolkitProbe extends ChildModel
     ];
 
     /**
-     * @column resolved_path \App\Engine\Options\Option<string>
+     * @column resolved_path \App\Engine\Options\ClearableOption<string>
      * @column status \Domain\Toolkits\Enums\ProbeStatus
-     * @column exit_code \App\Engine\Options\Option<int>
+     * @column exit_code \App\Engine\Options\ClearableOption<int>
      *
      * @return array<string, string>
      */

@@ -227,6 +227,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
      * Whether the chat's toolbar offers the panel.
      *
      * @param  class-string<ChatPanelPageLayout>  $page
+     * @return bool
      */
     private static function isOnToolbar(string $page): bool
     {

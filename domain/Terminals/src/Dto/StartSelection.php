@@ -58,7 +58,7 @@ final class StartSelection extends JournalDto
         $tabChoices = [];
 
         foreach ($values as $name => $value) {
-            $isTabChoice = is_string($value) && $value !== '' && str_starts_with((string) $name, self::TAB_PREFIX);
+            $isTabChoice = is_string($value) && Option::fromText($value)->isDefined() && str_starts_with((string) $name, self::TAB_PREFIX);
 
             if ($isTabChoice) {
                 $tabChoices[self::tabNamed((string) $name)] = $value;

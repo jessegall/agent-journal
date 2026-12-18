@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\States\Exceptions\StateRefused;
@@ -40,7 +41,7 @@ final readonly class StateBuilder
             $value = $values[$name] ?? null;
             $isRequired = ! $property->hasDefault();
 
-            if ($isRequired && ($value === null || ($value === '' && $property->isPublicString()))) {
+            if ($isRequired && ($value === null || (Option::fromText($value)->isEmpty() && $property->isPublicString()))) {
                 throw StateRefused::missingValue($class, $name);
             }
 

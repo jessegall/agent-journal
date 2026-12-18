@@ -96,7 +96,7 @@ final readonly class ToolkitProbeRunner
             'isStarted' => true,
             'exitCode' => $exitCode,
             'elapsedMs' => $elapsedMs,
-            'printed' => implode('', $printed),
+            'printed' => implode($printed),
         ]);
     }
 

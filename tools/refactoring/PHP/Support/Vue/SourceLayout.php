@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\Option;
+
 /**
  * Lays out code of a Vue template: moved to another depth, and a tag on one line when it fits.
  */
@@ -27,7 +29,7 @@ final readonly class SourceLayout
         $lines = explode("\n", $code);
 
         foreach ($lines as $position => $line) {
-            if ($position === 0 || trim($line) === '') {
+            if ($position === 0 || Option::fromText(trim($line))->isEmpty()) {
                 $lines[$position] = $position === 0 ? $line : '';
 
                 continue;
@@ -54,7 +56,7 @@ final readonly class SourceLayout
     {
         $isEmpty = $content === [];
         $open = implode(' ', [$tag, ...$attributes]);
-        $line = $isEmpty ? "<{$open} />" : "<{$open}>".implode('', $content)."</{$tag}>";
+        $line = $isEmpty ? "<{$open} />" : "<{$open}>".implode($content)."</{$tag}>";
         $fits = static fn (string $text): bool => ! str_contains($text, "\n") && strlen($indent.$text) <= self::WIDTH;
 
         if (count($content) <= 1 && $fits($line)) {

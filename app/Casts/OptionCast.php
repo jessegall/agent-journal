@@ -45,6 +45,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
      * The cast of a column whose Option a model can clear: it gives a ClearableOption bound to the column.
      *
      * @param  class-string<Data>|null  $dataClass
+     * @return self
      */
     public static function clearable(string|null $dataClass = null): self
     {
@@ -64,7 +65,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
         $option = $this->optionOf($model, $key, $value, $attributes);
 
         if ($this->isClearable) {
-            return new ClearableOption($option, new ColumnBinding($model, $key));
+            return new ClearableOption(new ColumnBinding($model, $key), $option);
         }
 
         return $option;

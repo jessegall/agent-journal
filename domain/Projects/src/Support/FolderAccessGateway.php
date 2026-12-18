@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Options\Option;
 use Domain\Projects\Dto\FolderAccessReading;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -123,7 +124,7 @@ final readonly class FolderAccessGateway
     private function linesOf(string $path): array
     {
         return array_values(
-            array_filter(explode("\n", $this->read($path)), static fn (string $line): bool => trim($line) !== ''),
+            array_filter(explode("\n", $this->read($path)), static fn (string $line): bool => Option::fromText(trim($line))->isDefined()),
         );
     }
 
@@ -153,7 +154,7 @@ final readonly class FolderAccessGateway
 
         $this->files->ensureDirectoryExists(dirname($file));
 
-        $text = implode('', array_map(static fn (string $line): string => "{$line}\n", $lines));
+        $text = implode(array_map(static fn (string $line): string => "{$line}\n", $lines));
 
         $this->files->put($file, $text);
     }

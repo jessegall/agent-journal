@@ -12,6 +12,12 @@ use PhpParser\Node\Expr\Assign;
  */
 final readonly class HandedRead
 {
+    /**
+     * @param  Assign  $assign
+     * @param  string  $variable
+     * @param  class-string  $model
+     * @param  bool  $isList
+     */
     public function __construct(
         public Assign $assign,
         public string $variable,

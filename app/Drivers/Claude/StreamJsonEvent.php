@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\JsonLine;
+use App\Engine\Options\Option;
 
 /**
  * One event Claude wrote in stream-json mode, read by the questions the run puts to it.
@@ -103,7 +104,7 @@ final readonly class StreamJsonEvent
      */
     public function isResult(): bool
     {
-        $hasOrigin = $this->line->text(self::ORIGIN, self::ORIGIN_TYPE) !== '';
+        $hasOrigin = Option::fromText($this->line->text(self::ORIGIN, self::ORIGIN_TYPE))->isDefined();
 
         return $this->is(StreamJsonEventType::Result) && ! $hasOrigin;
     }

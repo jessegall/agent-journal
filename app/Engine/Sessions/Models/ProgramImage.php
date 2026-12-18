@@ -37,9 +37,12 @@ use Override;
  * @property string|null $owner_hash
  * @property CarbonImmutable|null $expires_at
  * @property ProgramImageStatus $state
- * @property Option<string> $image_digest
- * @property Option<string> $last_used_at
- * @property Option<string> $removed_at
+ * @property-read ClearableOption<string> $image_digest
+ * @property-write string|Option<string> $image_digest
+ * @property-read ClearableOption<string> $last_used_at
+ * @property-write string|Option<string>|\DateTimeInterface $last_used_at
+ * @property-read ClearableOption<string> $removed_at
+ * @property-write string|Option<string>|\DateTimeInterface $removed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, ProgramImageUse> $uses
@@ -62,9 +65,9 @@ final class ProgramImage extends RootModel
 
     /**
      * @column state \App\Engine\Sessions\Enums\ProgramImageStatus
-     * @column image_digest \App\Engine\Options\Option<string>
-     * @column last_used_at \App\Engine\Options\Option<string>
-     * @column removed_at \App\Engine\Options\Option<string>
+     * @column image_digest \App\Engine\Options\ClearableOption<string>
+     * @column last_used_at \App\Engine\Options\ClearableOption<string>
+     * @column removed_at \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */

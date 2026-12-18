@@ -97,6 +97,7 @@ final class IdRelationWriter extends RefactorTool
      * @param  CodebaseTree  $tree
      * @param  MissingRelation  $missing
      * @param  bool  $isNameTaken
+     * @return bool
      */
     private function canWrite(CodebaseTree $tree, array $missing, bool $isNameTaken): bool
     {

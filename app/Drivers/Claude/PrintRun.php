@@ -7,6 +7,7 @@ namespace App\Drivers\Claude;
 use App\Drivers\OneShotRun;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
 
@@ -46,7 +47,7 @@ final class PrintRun extends OneShotRun
         $lines = [...self::linesOf($connection)];
         $response = implode("\n", $lines);
 
-        if ($response === '') {
+        if (Option::fromText($response)->isEmpty()) {
             $this->deliver(DriverOutputType::TurnFailed, '');
 
             return;

@@ -15,6 +15,7 @@ use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -35,6 +36,7 @@ use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Events\ProfileDeleted;
 use Domain\Profiles\Events\ProfileEvent;
+use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
@@ -64,10 +66,12 @@ use Override;
  * @property bool $is_main_agent
  * @property ProfileAccessData $access
  * @property DataCollection<int, ProfileRequirementData> $requirements
- * @property ClearableOption<string> $key
+ * @property-read ClearableOption<string> $key
+ * @property-write string|Option<string> $key
  * @property string $effort
  * @property string|null $text_digest
- * @property ClearableOption<string> $text_actor_id
+ * @property-read ClearableOption<string> $text_actor_id
+ * @property-write string|Option<string> $text_actor_id
  * @property list<string> $excluded_instructions
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
@@ -212,7 +216,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $this->validateChangedStart();
         $this->trackText();
         $this->save();
-        $this->raise(new ProfileUpdated($this->id, $this->number));
+        $this->raise(new ProfileHiddenValuesUpdated($this->id, $this->number));
     }
 
     /**

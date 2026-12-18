@@ -21,7 +21,10 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * below it goes, and the if holds the condition itself (`$isLink = is_link($path); if ($isLink)` becomes
  * `if (is_link($path))`).
  *
- * @phpstan-type BlockStatement Stmt\If_|Stmt\ElseIf_|Stmt\Else_|Stmt\Foreach_|Stmt\For_|Stmt\While_|Stmt\Do_|Stmt\TryCatch|Stmt\Catch_|Stmt\Finally_|Stmt\Case_|Stmt\Block
+ * @phpstan-type BranchStatement Stmt\If_|Stmt\ElseIf_|Stmt\Else_|Stmt\Case_|Stmt\Block
+ * @phpstan-type LoopStatement Stmt\Foreach_|Stmt\For_|Stmt\While_|Stmt\Do_
+ * @phpstan-type TryStatement Stmt\TryCatch|Stmt\Catch_|Stmt\Finally_
+ * @phpstan-type BlockStatement BranchStatement|LoopStatement|TryStatement
  * @phpstan-type StatementHolder Stmt\ClassMethod|Stmt\Function_|Expr\Closure|BlockStatement
  */
 final class IfConditionInliner extends RefactorTool

@@ -11,6 +11,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
@@ -40,15 +41,18 @@ use Override;
  * @property string $repository
  * @property string $folder
  * @property RepositoryImportStatus $status
- * @property ClearableOption<string> $project_id
+ * @property-read ClearableOption<string> $project_id
+ * @property-write string|Option<string> $project_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string $branch
  * @property string $commit
  * @property int $attempt
- * @property ClearableOption<string> $token_digest
+ * @property-read ClearableOption<string> $token_digest
+ * @property-write string|Option<string> $token_digest
  * @property string $note
- * @property ClearableOption<string> $fill_operation_id
+ * @property-read ClearableOption<string> $fill_operation_id
+ * @property-write string|Option<string> $fill_operation_id
  * @property-read IntegrationAccount $account
  * @property-read Project|null $project
  *

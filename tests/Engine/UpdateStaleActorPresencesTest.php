@@ -9,7 +9,7 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Options\None;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
-use App\Engine\Presence\Events\ActorPresenceUpdated;
+use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
@@ -33,7 +33,7 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
 
         $this->assertDatabaseHas('actor_presences', ['actor_id' => $staleActorId, 'is_online' => false]);
         $this->assertDatabaseHas('actor_presences', ['actor_id' => $recentActorId, 'is_online' => true]);
-        $this->assertRaised(ActorPresenceUpdated::class, fn (ActorPresenceUpdated $updated): bool => $updated->actorId === $staleActorId && ! $updated->isOnline);
+        $this->assertRaised(ActorPresenceWentOffline::class, fn (ActorPresenceWentOffline $event): bool => $event->actorId === $staleActorId && ! $event->isOnline);
     }
 
     public function test_an_agent_on_the_users_machine_goes_offline_without_asking_for_a_container(): void

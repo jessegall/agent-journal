@@ -37,21 +37,21 @@ trait UnusedVolumeProjectApi
     /**
      * Links the record's project, without saving.
      *
-     * @param  Project  $project
+     * @param  Project|Option<Project>  $project
      * @return void
      */
-    protected function setProject(Project $project): void
+    protected function setProject(Project|Option $project): void
     {
-        $this->project()->associate($project);
+        $this->project()->associate(Option::ensure($project)->getOrElse(null));
     }
 
     /**
      * Links the record's project and saves the record.
      *
-     * @param  Project  $project
+     * @param  Project|Option<Project>  $project
      * @return void
      */
-    public function assignProject(Project $project): void
+    public function assignProject(Project|Option $project): void
     {
         $this->setProject($project);
 

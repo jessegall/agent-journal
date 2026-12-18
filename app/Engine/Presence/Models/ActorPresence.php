@@ -8,7 +8,9 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Presence\Data\SignActorPresenceData;
+use App\Engine\Presence\Events\ActorPresenceSigned;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
+use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Presence\Resources\ActorPresenceResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -98,7 +100,7 @@ final class ActorPresence extends RootModel
         $this->save();
 
         if (! $wasOnline) {
-            $this->raise(new ActorPresenceUpdated($this->actor_id, true));
+            $this->raise(new ActorPresenceSigned($this->actor_id, true));
         }
     }
 
@@ -111,7 +113,7 @@ final class ActorPresence extends RootModel
 
         $this->save();
 
-        $this->raise(new ActorPresenceUpdated($this->actor_id, false));
+        $this->raise(new ActorPresenceWentOffline($this->actor_id, false));
     }
 
     // ----------[ Getters ]----------

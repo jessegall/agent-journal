@@ -9,6 +9,7 @@ use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -44,7 +45,8 @@ use Override;
  * @property string $name
  * @property string $body
  * @property string|null $text_digest
- * @property ClearableOption<string> $text_actor_id
+ * @property-read ClearableOption<string> $text_actor_id
+ * @property-write string|Option<string> $text_actor_id
  * @property bool $is_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

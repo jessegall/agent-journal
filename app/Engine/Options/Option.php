@@ -73,6 +73,31 @@ abstract class Option extends PhpOption\Option
     }
 
     /**
+     * The Option of a value, empty when it is null or a text without characters.
+     *
+     * @template S
+     *
+     * @param  S|null  $text
+     * @return Option<S>
+     */
+    public static function fromText(mixed $text): self
+    {
+        return self::fromValue($text)->filter(self::hasCharacters(...));
+    }
+
+    /**
+     * The Option of the text an array holds at the key, empty when the key is missing or its text has no characters.
+     *
+     * @param  array<array-key, mixed>|ArrayAccess<array-key, mixed>|null  $array
+     * @param  array-key|null  $key
+     * @return Option<mixed>
+     */
+    public static function fromArraysText($array, $key): self
+    {
+        return self::fromArraysValue($array, $key)->filter(self::hasCharacters(...));
+    }
+
+    /**
      * {@inheritDoc}
      *
      * @param  mixed  $value
@@ -87,6 +112,14 @@ abstract class Option extends PhpOption\Option
         }
 
         return self::fromValue($value, $noneValue);
+    }
+
+    /**
+     * Whether the value is anything but a text without characters.
+     */
+    private static function hasCharacters(mixed $value): bool
+    {
+        return ! is_string($value) || strlen($value) > 0;
     }
 
     /**

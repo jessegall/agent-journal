@@ -22,10 +22,22 @@ use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Events\ProjectStorageAccessAwaited;
 use Domain\Projects\Events\ProjectStorageDeleted;
+use Domain\Projects\Events\ProjectStorageDeletionCancelled;
+use Domain\Projects\Events\ProjectStorageDeletionStarted;
+use Domain\Projects\Events\ProjectStorageFilled;
+use Domain\Projects\Events\ProjectStorageInspected;
+use Domain\Projects\Events\ProjectStorageMadePrevious;
+use Domain\Projects\Events\ProjectStorageMoved;
+use Domain\Projects\Events\ProjectStorageReconnected;
+use Domain\Projects\Events\ProjectStorageRemoved;
 use Domain\Projects\Events\ProjectStorageSwitched;
 use Domain\Projects\Events\ProjectStorageUnlinked;
 use Domain\Projects\Events\ProjectStorageUpdated;
+use Domain\Projects\Events\ProjectStorageVolumeNamed;
+use Domain\Projects\Events\ProjectStorageVolumeRecorded;
+use Domain\Projects\Events\ProjectStorageVolumeWaitingForFiles;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectStorageRelationApi;
 use Domain\Projects\Resources\ProjectStorageResource;
@@ -47,14 +59,19 @@ use Override;
  * @property string $location
  * @property string $generation
  * @property ProjectStorageStatus $status
- * @property ClearableOption<int> $free_bytes
- * @property ClearableOption<int> $total_bytes
- * @property ClearableOption<string> $checked_at
+ * @property-read ClearableOption<int> $free_bytes
+ * @property-write int|Option<int> $free_bytes
+ * @property-read ClearableOption<int> $total_bytes
+ * @property-write int|Option<int> $total_bytes
+ * @property-read ClearableOption<string> $checked_at
+ * @property-write string|Option<string>|\DateTimeInterface $checked_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<VolumeInspectionData> $volume
+ * @property-read ClearableOption<VolumeInspectionData> $volume
+ * @property-write VolumeInspectionData|Option<VolumeInspectionData> $volume
  * @property string $note
- * @property ClearableOption<string> $identity
+ * @property-read ClearableOption<string> $identity
+ * @property-write string|Option<string> $identity
  * @property VolumePurpose $purpose
  * @property int $format
  * @property-read Project $root
@@ -90,7 +107,7 @@ final class ProjectStorage extends ChildModel
     ];
 
     /**
-     * @column volume \App\Engine\Options\Option<\App\Engine\Docker\Data\VolumeInspectionData>
+     * @column volume \App\Engine\Options\ClearableOption<\App\Engine\Docker\Data\VolumeInspectionData>
      *
      * @return array<string, mixed>
      */
@@ -143,7 +160,9 @@ final class ProjectStorage extends ChildModel
         $this->fillFromData($data);
         $this->location = $this->reservation($installation)->name();
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageVolumeNamed($project->id, $project->number));
     }
 
     /**
@@ -158,7 +177,9 @@ final class ProjectStorage extends ChildModel
 
         $this->note = '';
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageMoved($project->id, $project->number));
     }
 
     /**
@@ -177,7 +198,9 @@ final class ProjectStorage extends ChildModel
         $this->note = '';
         $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at);
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageReconnected($project->id, $project->number));
     }
 
     /**
@@ -187,7 +210,9 @@ final class ProjectStorage extends ChildModel
     {
         $this->status = ProjectStorageStatus::Deleting;
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageDeletionStarted($project->id, $project->number));
     }
 
     /**
@@ -197,7 +222,9 @@ final class ProjectStorage extends ChildModel
     {
         $this->status = ProjectStorageStatus::Ready;
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageDeletionCancelled($project->id, $project->number));
     }
 
     /**
@@ -217,7 +244,7 @@ final class ProjectStorage extends ChildModel
     {
         $this->delete();
 
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+        $this->raise(new ProjectStorageRemoved($project->id, $project->number));
     }
 
     /**
@@ -227,7 +254,7 @@ final class ProjectStorage extends ChildModel
     {
         $this->purpose = VolumePurpose::Repository;
 
-        $this->saveChange($project);
+        $this->save();
 
         $this->raise(new ProjectStorageSwitched($project->id, $project->number));
     }
@@ -239,7 +266,9 @@ final class ProjectStorage extends ChildModel
     {
         $this->purpose = VolumePurpose::Previous;
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageMadePrevious($project->id, $project->number));
     }
 
     /**
@@ -261,7 +290,9 @@ final class ProjectStorage extends ChildModel
     {
         $this->status = ProjectStorageStatus::WaitingForAccess;
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageAccessAwaited($project->id, $project->number));
     }
 
     /**
@@ -280,11 +311,13 @@ final class ProjectStorage extends ChildModel
         $this->note = $this->isReplaced($data) ? __('projects.folder_check.replaced') : $data->note;
 
         $this->identity = $this->identity
-            ->orElse(Option::fromValue($data->identity)->filter(static fn (string $given): bool => $given !== ''));
+            ->orElse(Option::fromValue($data->identity)->filter(static fn (string $given): bool => Option::fromText($given)->isDefined()));
 
         $this->checked_at = now();
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageInspected($project->id, $project->number));
     }
 
     /**
@@ -296,7 +329,9 @@ final class ProjectStorage extends ChildModel
 
         $this->status = ProjectStorageStatus::Ready;
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageVolumeRecorded($project->id, $project->number));
     }
 
     /**
@@ -307,7 +342,9 @@ final class ProjectStorage extends ChildModel
         $this->volume = $volume;
         $this->status = ProjectStorageStatus::WaitingForFiles;
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageVolumeWaitingForFiles($project->id, $project->number));
     }
 
     /**
@@ -317,7 +354,9 @@ final class ProjectStorage extends ChildModel
     {
         $this->status = ProjectStorageStatus::Ready;
 
-        $this->saveChange($project);
+        $this->save();
+
+        $this->raise(new ProjectStorageFilled($project->id, $project->number));
     }
 
     // ----------[ Relations ]----------
@@ -493,7 +532,7 @@ final class ProjectStorage extends ChildModel
      */
     private function isReplaced(StorageInspectionData $data): bool
     {
-        return $data->identity !== '' && $this->identity->reject($data->identity)->isDefined();
+        return Option::fromText($data->identity)->isDefined() && $this->identity->reject($data->identity)->isDefined();
     }
 
     /**
@@ -502,7 +541,7 @@ final class ProjectStorage extends ChildModel
     private function copyLabel(): string
     {
         foreach ($this->root->getActiveCheckoutsOn($this->id) as $checkout) {
-            if ($checkout->branch !== '') {
+            if (Option::fromText($checkout->branch)->isDefined()) {
                 return __('projects.storage.label.copy_on_branch', ['branch' => $checkout->branch]);
             }
         }
@@ -516,16 +555,6 @@ final class ProjectStorage extends ChildModel
     private function age(): string
     {
         return (string) $this->created_at?->ago();
-    }
-
-    /**
-     * Saves the change of the storage and raises the event for it.
-     */
-    private function saveChange(Project $project): void
-    {
-        $this->save();
-
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
     }
 
     // ----------[ Scopes ]----------

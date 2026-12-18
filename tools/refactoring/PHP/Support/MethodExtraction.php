@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\Option;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -161,7 +162,7 @@ final class MethodExtraction
             return $text;
         }
 
-        $indents = array_map(fn (string $line) => strlen($line) - strlen(ltrim($line)), array_filter(array_slice($lines, 1), fn (string $line) => trim($line) !== ''));
+        $indents = array_map(fn (string $line) => strlen($line) - strlen(ltrim($line)), array_filter(array_slice($lines, 1), fn (string $line) => Option::fromText(trim($line))->isDefined()));
         $least = $indents === [] ? 0 : min($indents);
 
         return implode("\n", [

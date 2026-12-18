@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Terminals\Http\Requests\StartMenuRequest;
 use Domain\Terminals\Menus\StartMenuReader;
@@ -25,7 +26,7 @@ final readonly class ShowStartMenuController
 
         $notice = $request->notice();
 
-        if ($notice !== '') {
+        if (Option::fromText($notice)->isDefined()) {
             return $this->reader->noticedMenuOf($project, $selection, $notice)->toMenuResponse();
         }
 

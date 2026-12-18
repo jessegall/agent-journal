@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Models;
 
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Stmt\Class_;
@@ -150,7 +151,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         $namerDomain = self::domainOf($namer);
         $namedDomain = self::domainOf($named);
 
-        return $namedDomain === '' || $namerDomain === $namedDomain;
+        return Option::fromText($namedDomain)->isEmpty() || $namerDomain === $namedDomain;
     }
 
     /**
@@ -226,7 +227,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
             // A belongsTo that names no key reads its method's name with _id; its inverse names that key, as the other
             // model may name its foreign key differently.
             'belongsTo' => array_filter([
-                ($arguments[0] ?? '') === '' ? Str::snake($method).'_id' : $arguments[0],
+                Option::fromText($arguments[0] ?? '')->isEmpty() ? Str::snake($method).'_id' : $arguments[0],
                 $arguments[1] ?? '',
             ]),
             default => array_filter([$arguments[0] ?? '', $arguments[1] ?? '']),

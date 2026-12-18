@@ -27,6 +27,7 @@ use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
+use Domain\Chat\Events\ChatMarkReplyRecorded;
 use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Models\Concerns\Api\ChatMarkRelationApi;
@@ -51,18 +52,27 @@ use Override;
  * @property string $subject
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $icon
+ * @property-read ClearableOption<string> $icon
+ * @property-write string|Option<string> $icon
  * @property DataCollection<int, ChatMarkDetailData> $details
- * @property ClearableOption<string> $tool_call_id
- * @property ClearableOption<string> $answer_message_id
- * @property ClearableOption<string> $owner
- * @property ClearableOption<string> $mark_key
+ * @property-read ClearableOption<string> $tool_call_id
+ * @property-write string|Option<string> $tool_call_id
+ * @property-read ClearableOption<string> $answer_message_id
+ * @property-write string|Option<string> $answer_message_id
+ * @property-read ClearableOption<string> $owner
+ * @property-write string|Option<string> $owner
+ * @property-read ClearableOption<string> $mark_key
+ * @property-write string|Option<string> $mark_key
  * @property int $version
- * @property ClearableOption<string> $run_id
- * @property ClearableOption<string> $occurrence
- * @property ClearableOption<string> $process_id
+ * @property-read ClearableOption<string> $run_id
+ * @property-write string|Option<string> $run_id
+ * @property-read ClearableOption<string> $occurrence
+ * @property-write string|Option<string> $occurrence
+ * @property-read ClearableOption<string> $process_id
+ * @property-write string|Option<string> $process_id
  * @property string $preview
- * @property ClearableOption<string> $snapshot
+ * @property-read ClearableOption<string> $snapshot
+ * @property-write string|Option<string> $snapshot
  * @property-read Message|null $answerMessage
  * @property-read Inbox $inbox
  * @property-read Process|null $process
@@ -229,7 +239,7 @@ final class ChatMark extends RootModel
     {
         $this->setAnswerMessage($message);
         $this->save();
-        $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
+        $this->raise(new ChatMarkReplyRecorded($this->inbox_id, $this->id));
     }
 
     /**

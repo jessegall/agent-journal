@@ -39,10 +39,12 @@ use Override;
  * @property string $name
  * @property RepositoryVisibility $visibility
  * @property RepositoryPublicationStatus $status
- * @property ClearableOption<string> $repository
+ * @property-read ClearableOption<string> $repository
+ * @property-write string|Option<string> $repository
  * @property string $note
  * @property int $attempt
- * @property ClearableOption<string> $token_digest
+ * @property-read ClearableOption<string> $token_digest
+ * @property-write string|Option<string> $token_digest
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount $account

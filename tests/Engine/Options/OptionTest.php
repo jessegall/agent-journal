@@ -55,6 +55,16 @@ final class OptionTest extends EngineTestCase
         $this->assertFalse(Option::isNone(null));
     }
 
+    public function test_a_text_without_characters_is_none_and_any_other_text_is_some(): void
+    {
+        $this->assertTrue(Option::fromText(null)->isEmpty());
+        $this->assertTrue(Option::fromText('')->isEmpty());
+        $this->assertSame(' ', Option::fromText(' ')->get());
+        $this->assertTrue(Option::fromArraysText(['name' => ''], 'name')->isEmpty());
+        $this->assertTrue(Option::fromArraysText([], 'name')->isEmpty());
+        $this->assertSame('lamp', Option::fromArraysText(['name' => 'lamp'], 'name')->get());
+    }
+
     public function test_an_option_read_from_a_column_empties_that_column(): void
     {
         $shelf = self::shelf();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use App\Engine\Options\Option;
 use Illuminate\Container\Container;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -217,7 +218,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         $movedTo = ClassNameText::namespaceOf($declared->owner).'\\'.$renamed;
 
         match (true) {
-            $isType && $declared->owner !== '' => $types[$declared->owner] = $movedTo,
+            $isType && Option::fromText($declared->owner)->isDefined() => $types[$declared->owner] = $movedTo,
             $isType => null,
             in_array($declared->declarationType, [
                 'parameter',
@@ -277,7 +278,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      */
     private function isInNamespace(DeclaredName $declared): bool
     {
-        return $this->namespace === '' || str_starts_with($declared->owner, $this->namespace.'\\');
+        return Option::fromText($this->namespace)->isEmpty() || str_starts_with($declared->owner, $this->namespace.'\\');
     }
 
     /**
@@ -314,7 +315,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         foreach (explode(',', $map) as $pair) {
             [$old, $new] = explode(':', $pair) + [1 => ''];
 
-            if ($old !== '' && $new !== '') {
+            if (Option::fromText($old)->isDefined() && Option::fromText($new)->isDefined()) {
                 $pairs[] = [
                     self::phraseOf($old),
                     self::phraseOf($new),
@@ -362,7 +363,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             $at = end($run);
         }
 
-        return implode('', $replaced);
+        return implode($replaced);
     }
 
     /**
@@ -432,15 +433,15 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         foreach ($replacement as $index => $word) {
             $words[] = match (true) {
                 $isUpper => strtoupper($word),
-                $separator === '' && ($index > 0 || ctype_upper($first[0])) => ucfirst($word),
+                Option::fromText($separator)->isEmpty() && ($index > 0 || ctype_upper($first[0])) => ucfirst($word),
                 $index === 0 && ctype_upper($first[0]) => ucfirst($word),
                 default => $word,
             };
         }
 
-        $isSplit = $separator === '' && count($run) === 1 && count($replacement) > 1;
+        $isSplit = Option::fromText($separator)->isEmpty() && count($run) === 1 && count($replacement) > 1;
 
-        if ($isSplit && str_contains(implode('', $segments), '_')) {
+        if ($isSplit && str_contains(implode($segments), '_')) {
             $separator = '_';
         }
 

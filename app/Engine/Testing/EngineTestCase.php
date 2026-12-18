@@ -264,7 +264,7 @@ abstract class EngineTestCase extends TestCase
      */
     protected function recordEvents(): void
     {
-        $this->events = Event::fake()->except(self::isModelEvent(...));
+        $this->events = Event::fake()->except([self::isModelEvent(...)]);
 
         // The bus took the event dispatcher when it was made; the next command is sent by a bus that records.
         $this->app->forgetInstance(CommandBus::class);

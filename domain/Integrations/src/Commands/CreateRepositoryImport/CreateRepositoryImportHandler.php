@@ -7,6 +7,7 @@ namespace Domain\Integrations\Commands\CreateRepositoryImport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -72,7 +73,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     ): CreateRepositoryImportData {
         $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
         $preview = $this->github->previewOf($token, $data->repository);
-        $commit = $data->commit === '' ? $preview->commit : $data->commit;
+        $commit = Option::fromText($data->commit)->isEmpty() ? $preview->commit : $data->commit;
 
         return CreateRepositoryImportData::from([
             'repository' => $data->repository,

@@ -19,7 +19,7 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\ProviderHooksRegistry;
-use App\Engine\Presence\Events\ActorPresenceUpdated;
+use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Publishing\Contracts\FilePublisher;
@@ -90,7 +90,7 @@ final class DriverServiceProvider extends ServiceProvider
             $this->commands([AgentImageBuildStarter::class]);
         }
 
-        $events->listen(ActorPresenceUpdated::class, RequestContainerListener::for(StopOfflineAgentContainer::class));
+        $events->listen(ActorPresenceWentOffline::class, RequestContainerListener::for(StopOfflineAgentContainer::class));
         $events->listen(DriverRunStopRequested::class, RequestContainerListener::for(StopRequestedTurn::class));
 
         $this->callAfterResolving(Schedule::class, self::scheduleScratchCleaning(...));

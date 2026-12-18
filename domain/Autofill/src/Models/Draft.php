@@ -43,8 +43,10 @@ use Override;
  * @property string $sentence
  * @property DialogDraftStatus $status
  * @property DataCollection<int, DraftValueData> $values
- * @property ClearableOption<string> $refusal
- * @property ClearableOption<string> $inbox_id
+ * @property-read ClearableOption<string> $refusal
+ * @property-write string|Option<string> $refusal
+ * @property-read ClearableOption<string> $inbox_id
+ * @property-write string|Option<string> $inbox_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox|null $inbox

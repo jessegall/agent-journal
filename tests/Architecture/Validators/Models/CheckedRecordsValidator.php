@@ -235,12 +235,21 @@ final readonly class CheckedRecordsValidator extends CodeValidator
         $class = $node instanceof StaticCall && $node->class instanceof Name ? DomainDependencyReader::fullNameOf($node->class) : '';
         $method = $node instanceof StaticCall && $node->name instanceof Identifier ? $node->name->toString() : '';
 
-        return $class !== '' && $method !== '' && ParsedFile::matchesType($class, Model::class) && self::isQueryMethod($class, $method);
+        if ($class === '' || $method === '' || ! ParsedFile::matchesType($class, Model::class)) {
+            return false;
+        }
+
+        /** @var class-string $class */
+        return self::isQueryMethod($class, $method);
     }
 
     /**
      * Whether a call of the model's method on its class reads a query: query itself, or a method that is not static,
      * such as a scope, or that the model does not declare, such as where.
+     *
+     * @param  class-string  $model
+     * @param  string  $method
+     * @return bool
      */
     private static function isQueryMethod(string $model, string $method): bool
     {
@@ -251,6 +260,10 @@ final readonly class CheckedRecordsValidator extends CodeValidator
 
     /**
      * Whether the model declares the method itself, or a type of the project it stands on does, rather than Eloquent.
+     *
+     * @param  class-string  $model
+     * @param  string  $method
+     * @return bool
      */
     private static function isOwnMethod(string $model, string $method): bool
     {
@@ -283,6 +296,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
      * Whether the node is a call of a method with arguments, static or not, that is no step of a query.
      *
      * @param  Node  $node
+     * @return bool
      *
      * @phpstan-assert-if-true MethodCall|StaticCall $node
      */

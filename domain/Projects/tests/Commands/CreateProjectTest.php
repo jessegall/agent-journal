@@ -93,7 +93,6 @@ final class CreateProjectTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
             'name' => self::SAMPLE_AGENT_JOURNAL,
-            'folder' => '',
         ])));
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $created->name);
@@ -109,7 +108,6 @@ final class CreateProjectTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
             'name' => self::SAMPLE_AGENT_JOURNAL,
-            'folder' => '',
             'startsRepository' => true,
         ])));
 

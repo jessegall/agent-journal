@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use Generator;
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
@@ -200,7 +201,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
      */
     private static function camelCase(string $key): string|null
     {
-        $name = lcfirst(str_replace(' ', '', ucwords(str_replace(['_', '-', '.'], ' ', $key))));
+        $name = lcfirst(Str::remove(' ', ucwords(str_replace(['_', '-', '.'], ' ', $key))));
 
         if (preg_match('/^[a-z][A-Za-z0-9]*$/', $name) === 1) {
             return $name;

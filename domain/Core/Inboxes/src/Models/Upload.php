@@ -19,7 +19,7 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadAttached;
 use Domain\Core\Inboxes\Events\UploadCreated;
 use Domain\Core\Inboxes\Events\UploadDeleted;
-use Domain\Core\Inboxes\Events\UploadUpdated;
+use Domain\Core\Inboxes\Events\UploadShared;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Concerns\Api\UploadRelationApi;
 use Domain\Core\Inboxes\Resources\UploadResource;
@@ -38,7 +38,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * @property string $id
  * @property string $inbox_id
- * @property ClearableOption<string> $message_id
+ * @property-read ClearableOption<string> $message_id
+ * @property-write string|Option<string> $message_id
  * @property string $actor_id
  * @property string $name
  * @property string $mime_type
@@ -187,7 +188,7 @@ final class Upload extends ChildModel implements PreviewableFile
 
         $this->save();
 
-        $this->raise(new UploadUpdated($this->inbox_id, $this->id));
+        $this->raise(new UploadShared($this->inbox_id, $this->id));
     }
 
     /**

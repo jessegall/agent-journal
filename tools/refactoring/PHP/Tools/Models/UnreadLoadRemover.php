@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Options\Option;
 use Illuminate\Container\Container;
 use Override;
 use ReflectionClass;
@@ -112,7 +113,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
      */
     private static function linesOf(TreeFile $file): array
     {
-        return array_values(array_filter(explode("\n", $file->code), static fn (string $line) => $line !== ''));
+        return array_values(array_filter(explode("\n", $file->code), static fn (string $line) => Option::fromText($line)->isDefined()));
     }
 
     // ----------[ Tests ]----------

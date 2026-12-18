@@ -12,6 +12,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
 use Illuminate\Container\Attributes\Config;
@@ -366,7 +367,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         foreach ($files as $file) {
             $segments = explode('/', $file->destination);
 
-            $escapes = $file->destination === '' || str_starts_with($file->destination, '/') || array_intersect($segments, [
+            $escapes = Option::fromText($file->destination)->isEmpty() || str_starts_with($file->destination, '/') || array_intersect($segments, [
                 '..',
                 '.',
                 '',

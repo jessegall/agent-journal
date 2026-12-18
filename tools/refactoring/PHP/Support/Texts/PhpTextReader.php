@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support\Texts;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -176,9 +179,9 @@ final readonly class PhpTextReader
         $line = $node->getStartLine();
         $reason = $this->reasonToStay($holder, $name, $words);
 
-        if ($reason !== '') {
+        if ($reason->isDefined()) {
             if ($isSentence) {
-                return ProjectText::left($words, $path, $line, $reason);
+                return ProjectText::left($words, $path, $line, $reason->get());
             }
 
             return null;
@@ -275,33 +278,38 @@ final readonly class PhpTextReader
 
     /**
      * Why nobody reads the text; empty when somebody may.
+     *
+     * @param  Node  $holder
+     * @param  string  $name
+     * @param  string  $words
+     * @return Option<string>
      */
-    private function reasonToStay(Node $holder, string $name, string $words): string
+    private function reasonToStay(Node $holder, string $name, string $words): Option
     {
         $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
         $callName = $call === null ? '' : strtolower($this->callNameOf($call));
 
         return match (true) {
-            $callName === '__' => 'a key',
-            $call instanceof Attribute && ! in_array($this->callNameOf($call), self::TEXT_ATTRIBUTES, true) => 'a name in an attribute',
-            in_array($callName, self::LOG_CALLS, true) => 'a line of a log',
-            preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s/', $words) === 1 => 'a query',
-            preg_match('/^([\/~#]).*\1[a-zA-Z]*$/s', $words) === 1 => 'a pattern',
-            preg_match('/^\{[a-z_.]+\}$/', $words) === 1 => 'a value the screen fills in',
-            $this->memberAround($holder) === 'rules' => 'a rule for a form',
-            $this->memberAround($holder) === 'words' => 'a word of the script language',
-            in_array($callName, self::CODE_CALLS, true) => 'a value the code compares or looks up',
-            preg_match('/^[^\p{Lu}:].*(&&|\$\(|; |\| |>\/)|^[a-z\/.]+ -/su', $words) === 1 => 'a command of the shell',
-            preg_match('/^\w+<|^(\*\*\*|#) |\b[a-z]+(_[a-z]+)+ as |[a-z]+[A-Z][a-z]+ as /', $words) === 1 => 'a name the code reads',
-            $this->isDeveloperError($holder, $call) => 'an error only a developer sees',
-            $this->isDockerfile($words) => 'a line of a Dockerfile',
-            preg_match('/^\{\{ [a-z_]+ \}\}$/', $words) === 1 => 'a marker the code replaces',
-            preg_match('/^[A-Za-z]+ error \d+:?$|^exit :\w+$/', $words) === 1 => 'a line of program output',
-            $this->namesCode($holder, $name) => 'a command of the shell or a marker the code replaces',
-            $this->isArtisanDescription($holder, $name) => 'what an artisan command says to a developer',
+            $callName === '__' => new Some('a key'),
+            $call instanceof Attribute && ! in_array($this->callNameOf($call), self::TEXT_ATTRIBUTES, true) => new Some('a name in an attribute'),
+            in_array($callName, self::LOG_CALLS, true) => new Some('a line of a log'),
+            preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s/', $words) === 1 => new Some('a query'),
+            preg_match('/^([\/~#]).*\1[a-zA-Z]*$/s', $words) === 1 => new Some('a pattern'),
+            preg_match('/^\{[a-z_.]+\}$/', $words) === 1 => new Some('a value the screen fills in'),
+            $this->memberAround($holder) === 'rules' => new Some('a rule for a form'),
+            $this->memberAround($holder) === 'words' => new Some('a word of the script language'),
+            in_array($callName, self::CODE_CALLS, true) => new Some('a value the code compares or looks up'),
+            preg_match('/^[^\p{Lu}:].*(&&|\$\(|; |\| |>\/)|^[a-z\/.]+ -/su', $words) === 1 => new Some('a command of the shell'),
+            preg_match('/^\w+<|^(\*\*\*|#) |\b[a-z]+(_[a-z]+)+ as |[a-z]+[A-Z][a-z]+ as /', $words) === 1 => new Some('a name the code reads'),
+            $this->isDeveloperError($holder, $call) => new Some('an error only a developer sees'),
+            $this->isDockerfile($words) => new Some('a line of a Dockerfile'),
+            preg_match('/^\{\{ [a-z_]+ \}\}$/', $words) === 1 => new Some('a marker the code replaces'),
+            preg_match('/^[A-Za-z]+ error \d+:?$|^exit :\w+$/', $words) === 1 => new Some('a line of program output'),
+            $this->namesCode($holder, $name) => new Some('a command of the shell or a marker the code replaces'),
+            $this->isArtisanDescription($holder, $name) => new Some('what an artisan command says to a developer'),
             $holder instanceof Expr\BinaryOp,
-            $holder instanceof Expr\ArrayDimFetch => 'a value the code compares or looks up',
-            default => '',
+            $holder instanceof Expr\ArrayDimFetch => new Some('a value the code compares or looks up'),
+            default => new None(),
         };
     }
 

@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Data\ChangeProjectDockerData;
 use Domain\Projects\Enums\DockerAction;
-use Domain\Projects\Events\ProjectUpdated;
+use Domain\Projects\Events\ProjectDockerAccessChanged;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
@@ -45,7 +45,7 @@ final class ChangeProjectDockerTest extends EngineTestCase
         $this->assertNull($docker->inspectNamed($daemonName));
         $this->assertSame(1, $this->dockerStores()->count());
         $this->assertTrue($this->app->make(ProjectDockerRunner::class)->directoryFor($this->startOf($agent))->isEmpty());
-        $this->assertRaised(ProjectUpdated::class);
+        $this->assertRaised(ProjectDockerAccessChanged::class);
     }
 
     public function test_on_gives_the_next_turn_its_folders_docker_again(): void

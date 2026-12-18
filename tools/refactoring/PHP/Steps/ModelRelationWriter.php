@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Steps;
 
+use App\Engine\Options\Option;
 use Override;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -68,6 +69,7 @@ final readonly class ModelRelationWriter implements RefactorStep
      *
      * @param  string  $code
      * @param  list<string>  $methods
+     * @return string
      */
     private function withMethods(string $code, array $methods): string
     {
@@ -112,6 +114,7 @@ final readonly class ModelRelationWriter implements RefactorStep
      *
      * @param  string  $code
      * @param  list<string>  $traits
+     * @return string
      */
     private static function withTraits(string $code, array $traits): string
     {
@@ -139,7 +142,7 @@ final readonly class ModelRelationWriter implements RefactorStep
         sort($uses);
 
         $lines = implode("\n", array_map(static fn (string $use): string => "    {$use}", $uses))."\n";
-        $after = $block === '' ? "\n" : '';
+        $after = Option::fromText($block)->isEmpty() ? "\n" : '';
 
         return substr($code, 0, $classStart).$lines.$after.substr($code, $classStart + strlen($block));
     }

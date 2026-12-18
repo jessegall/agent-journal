@@ -38,21 +38,23 @@ trait ProfileTextActorApi
     /**
      * Links the record's text actor, without saving.
      *
-     * @param  Contracts\Actor  $actor
+     * @param  Contracts\Actor|Option<Contracts\Actor>  $actor
      * @return void
      */
-    protected function setTextActor(Contracts\Actor $actor): void
+    protected function setTextActor(Contracts\Actor|Option $actor): void
     {
-        $this->text_actor_id = $actor->getKey();
+        $this->text_actor_id = Option::ensure($actor)
+            ->map(static fn (Contracts\Actor $given): string => $given->getKey())
+            ->getOrElse(null);
     }
 
     /**
      * Links the record's text actor and saves the record.
      *
-     * @param  Contracts\Actor  $actor
+     * @param  Contracts\Actor|Option<Contracts\Actor>  $actor
      * @return void
      */
-    public function assignTextActor(Contracts\Actor $actor): void
+    public function assignTextActor(Contracts\Actor|Option $actor): void
     {
         $this->setTextActor($actor);
 

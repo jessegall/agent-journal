@@ -37,21 +37,21 @@ trait ChatMarkToolCallApi
     /**
      * Links the record's tool call, without saving.
      *
-     * @param  DriverRunHookCall  $driverRunHookCall
+     * @param  DriverRunHookCall|Option<DriverRunHookCall>  $driverRunHookCall
      * @return void
      */
-    protected function setToolCall(DriverRunHookCall $driverRunHookCall): void
+    protected function setToolCall(DriverRunHookCall|Option $driverRunHookCall): void
     {
-        $this->toolCall()->associate($driverRunHookCall);
+        $this->toolCall()->associate(Option::ensure($driverRunHookCall)->getOrElse(null));
     }
 
     /**
      * Links the record's tool call and saves the record.
      *
-     * @param  DriverRunHookCall  $driverRunHookCall
+     * @param  DriverRunHookCall|Option<DriverRunHookCall>  $driverRunHookCall
      * @return void
      */
-    public function assignToolCall(DriverRunHookCall $driverRunHookCall): void
+    public function assignToolCall(DriverRunHookCall|Option $driverRunHookCall): void
     {
         $this->setToolCall($driverRunHookCall);
 

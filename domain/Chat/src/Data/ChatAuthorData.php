@@ -65,7 +65,7 @@ final class ChatAuthorData extends JournalData
         $firstTwo = array_slice($words, 0, 2);
         $letters = array_map(self::firstLetterOf(...), $firstTwo);
 
-        return strtoupper(implode('', $letters));
+        return strtoupper(implode($letters));
     }
 
     /**

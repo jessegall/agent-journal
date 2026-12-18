@@ -21,7 +21,7 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
-use Domain\Core\Agents\Events\AgentUpdated;
+use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -68,7 +68,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
             'model' => 'gpt-6-luna',
         ]);
 
-        $this->assertRaised(AgentUpdated::class);
+        $this->assertRaised(AgentSwitched::class);
     }
 
     public function test_a_model_the_new_program_does_not_have_is_refused(): void

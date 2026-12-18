@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\Option;
+
 /**
  * Class names written as text, in strings and comments, and how a move rewrites them: shared by the class mover and
  * the shared tree's class move.
@@ -74,7 +76,7 @@ final class ClassNameText
      */
     public static function isNameSegment(string $character): bool
     {
-        return $character !== '' && (ctype_alnum($character) || $character === '_' || $character === '\\');
+        return Option::fromText($character)->isDefined() && (ctype_alnum($character) || $character === '_' || $character === '\\');
     }
 
     /**

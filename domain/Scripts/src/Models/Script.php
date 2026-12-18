@@ -241,7 +241,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public function binding(): Option
     {
-        if ($this->binding_type === '') {
+        if (Option::fromText($this->binding_type)->isEmpty()) {
             return None::create();
         }
 

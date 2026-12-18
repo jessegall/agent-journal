@@ -155,7 +155,7 @@ final readonly class TaggedReply
         $isSeparated = str_starts_with($rest, ' ') || str_starts_with($rest, "\n");
         $body = substr($rest, 1);
 
-        if (! $isInbox || ! $isNumber || ! $isSeparated || trim($body) === '') {
+        if (! $isInbox || ! $isNumber || ! $isSeparated || Option::fromText(trim($body))->isEmpty()) {
             return None::create();
         }
 

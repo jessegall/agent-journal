@@ -257,7 +257,7 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function backupProgressOf(StorageOperation $operation): string
     {
-        if ($operation->outcome !== '') {
+        if (Option::fromText($operation->outcome)->isDefined()) {
             return $operation->outcome;
         }
 

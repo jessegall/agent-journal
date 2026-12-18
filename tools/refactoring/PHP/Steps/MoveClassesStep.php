@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Steps;
 
+use App\Engine\Options\Option;
 use Composer\Autoload\ClassLoader;
 use Override;
 use PhpParser\Comment;
@@ -193,7 +194,7 @@ final readonly class MoveClassesStep implements RefactorStep
         $file->markChanged();
 
         if ($name instanceof FullyQualified) {
-            self::rewriteName($file, $name, $new);
+            self::rewriteName($name, $new);
 
             return;
         }
@@ -204,7 +205,7 @@ final readonly class MoveClassesStep implements RefactorStep
         if ($name->isQualified() && $imported !== null && str_starts_with($new, "{$imported}\\")) {
             $qualified = $name->getFirst().substr($new, strlen($imported));
 
-            self::rewriteName($file, $name, $qualified);
+            self::rewriteName($name, $qualified);
 
             return;
         }
@@ -212,14 +213,14 @@ final readonly class MoveClassesStep implements RefactorStep
         if (! $name->isQualified() && $imported !== null) {
             $short = $shortRenames[$first] ?? $name->getFirst();
 
-            self::rewriteName($file, $name, $short);
+            self::rewriteName($name, $short);
 
             return;
         }
 
         if (ClassNameText::namespaceOf($new) !== $namespace && NamespacePrefix::isShortNameTaken($file, $new)) {
             foreach (self::writtenThroughNamespace($file, $new) as $written) {
-                self::rewriteName($file, $name, $written);
+                self::rewriteName($name, $written);
 
                 return;
             }
@@ -231,15 +232,15 @@ final readonly class MoveClassesStep implements RefactorStep
 
         $short = ClassNameText::shortName($new);
 
-        self::rewriteName($file, $name, $short);
+        self::rewriteName($name, $short);
     }
 
     /**
-     * Puts a name of the same kind, spelled as written and with the old one's attributes, in place of the name.
+     * Writes the name as spelled; a Name refuses an empty one.
      */
-    private static function rewriteName(TreeFile $file, Name $name, string $written): void
+    private static function rewriteName(Name $name, string $written): void
     {
-        $file->replace($name, new ($name::class)($written, $name->getAttributes()));
+        $name->name = new Name($written)->toString();
     }
 
     /**
@@ -266,7 +267,7 @@ final readonly class MoveClassesStep implements RefactorStep
         $parent = ClassNameText::namespaceOf($class);
         $prefix = NamespacePrefix::of($file, $parent);
 
-        if ($prefix === null || $prefix === '') {
+        if ($prefix === null || Option::fromText($prefix)->isEmpty()) {
             return [];
         }
 
@@ -440,7 +441,7 @@ final readonly class MoveClassesStep implements RefactorStep
             }
         }
 
-        if ($found === '') {
+        if (Option::fromText($found)->isEmpty()) {
             throw ClassMoveRefused::noLocation($class);
         }
 
@@ -459,7 +460,7 @@ final readonly class MoveClassesStep implements RefactorStep
         foreach (explode('/', $path) as $segment) {
             if ($segment === '..') {
                 array_pop($segments);
-            } elseif ($segment !== '.' && $segment !== '') {
+            } elseif ($segment !== '.' && Option::fromText($segment)->isDefined()) {
                 $segments[] = $segment;
             }
         }

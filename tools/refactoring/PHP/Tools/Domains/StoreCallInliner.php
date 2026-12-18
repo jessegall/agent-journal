@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use Closure;
 use Override;
 use PhpParser\Modifiers;
@@ -608,7 +609,7 @@ final class StoreCallInliner extends RefactorTool
     private static function domainStoreOf(string $domain, array $stores): string|null
     {
         foreach (array_keys($stores) as $store) {
-            if ($domain !== '' && preg_match(self::STORE_NAME, $store, $matches) === 1 && $matches[1] === $domain && self::domainOf($store) === $domain) {
+            if (Option::fromText($domain)->isDefined() && preg_match(self::STORE_NAME, $store, $matches) === 1 && $matches[1] === $domain && self::domainOf($store) === $domain) {
                 return $store;
             }
         }

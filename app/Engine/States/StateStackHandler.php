@@ -272,7 +272,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Option<string>  $parentId
      * @return bool
      */
-    private function isActiveTwin(ActorFrame $frame, ActorState $twin, array $key, Option $parentId): bool
+    private function isActiveTwin(ActorFrame $frame, ActorState $twin, array $key, Option $parentId = new None()): bool
     {
         return $this->isSameParent($frame, $parentId) && $this->keyOf($twin) === $key && ! $twin->isFinished();
     }
@@ -284,7 +284,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Option<string>  $parentId
      * @return bool
      */
-    private function isSameParent(ActorFrame $frame, Option $parentId): bool
+    private function isSameParent(ActorFrame $frame, Option $parentId = new None()): bool
     {
         return $frame->parent_id->getOrElse('') === $parentId->getOrElse('');
     }
@@ -319,7 +319,7 @@ abstract readonly class StateStackHandler extends CommandHandler
     {
         $value = $state->{$field};
 
-        if (trim($value) === '') {
+        if (Option::fromText(trim($value))->isEmpty()) {
             throw StateRefused::blankKey($state::class, $field);
         }
 

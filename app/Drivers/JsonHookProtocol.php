@@ -96,7 +96,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         $hook = HookPayload::fromArray($payload);
         $event = HookType::tryFrom($hook->eventName());
         $isChildEvent = $event !== null && $event->isOneOf(HookType::SubagentStarted, HookType::SubagentStopped);
-        $isKnown = $isChildEvent && $hook->agentId() !== '' && $hook->sessionId() !== '';
+        $isKnown = $isChildEvent && Option::fromText($hook->agentId())->isDefined() && Option::fromText($hook->sessionId())->isDefined();
 
         if (! $isKnown) {
             return None::create();
@@ -192,7 +192,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      */
     private function isBlank(string $text): bool
     {
-        return trim($text) === '';
+        return Option::fromText(trim($text))->isEmpty();
     }
 
     /**
@@ -265,7 +265,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
         $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
-        $hasToolContext = $isToolHook && $response->context !== '';
+        $hasToolContext = $isToolHook && Option::fromText($response->context)->isDefined();
 
         if ($hasToolContext) {
             return $this->toolReplyOf($call, $response);

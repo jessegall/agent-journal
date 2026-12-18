@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Resolvers;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\SelectionReviewer;
@@ -58,8 +60,8 @@ final readonly class ImageDraftResolver implements PageResolver
             'removed' => array_values(array_diff($before, $now)),
         ];
 
-        if ($problem !== '') {
-            return ImageDraftData::from([...$values, 'problem' => $problem, 'preview' => '']);
+        if ($problem->isDefined()) {
+            return ImageDraftData::from([...$values, 'problem' => $problem->get(), 'preview' => '']);
         }
 
         $save = SaveToolkitSelectionData::from([
@@ -79,15 +81,18 @@ final readonly class ImageDraftResolver implements PageResolver
 
     /**
      * Which command names two toolkits both give, as that cannot be saved; empty when there are none.
+     *
+     * @param  ProfileImage  $image
+     * @return Option<string>
      */
-    private static function problemOf(ProfileImage $image): string
+    private static function problemOf(ProfileImage $image): Option
     {
         $commands = $image->clashingCommands();
 
         if ($commands === []) {
-            return '';
+            return new None();
         }
 
-        return trans_choice('toolkits.image.clash', count($commands), ['commands' => WordJoiner::of($commands)]);
+        return new Some(trans_choice('toolkits.image.clash', count($commands), ['commands' => WordJoiner::of($commands)]));
     }
 }

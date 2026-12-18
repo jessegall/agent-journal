@@ -31,7 +31,8 @@ use Override;
  * @property string $source
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<CompiledScriptData> $compiled
+ * @property-read ClearableOption<CompiledScriptData> $compiled
+ * @property-write CompiledScriptData|Option<CompiledScriptData> $compiled
  * @property-read Script $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -55,7 +56,7 @@ final class ScriptRevision extends ChildModel
     /**
      * {@inheritDoc}
      *
-     * @column compiled \App\Engine\Options\Option<\Domain\Scripts\Data\CompiledScriptData>
+     * @column compiled \App\Engine\Options\ClearableOption<\Domain\Scripts\Data\CompiledScriptData>
      */
     #[Override]
     protected function casts(): array

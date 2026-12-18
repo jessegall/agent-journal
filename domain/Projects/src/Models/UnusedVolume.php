@@ -37,10 +37,14 @@ use Override;
  * @property string $made_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $project_id
- * @property Option<VolumeInspectionData> $inspection
- * @property ClearableOption<string> $scratch_volume_id
- * @property ClearableOption<string> $agent_name
+ * @property-read ClearableOption<string> $project_id
+ * @property-write string|Option<string> $project_id
+ * @property-read ClearableOption<VolumeInspectionData> $inspection
+ * @property-write VolumeInspectionData|Option<VolumeInspectionData> $inspection
+ * @property-read ClearableOption<string> $scratch_volume_id
+ * @property-write string|Option<string> $scratch_volume_id
+ * @property-read ClearableOption<string> $agent_name
+ * @property-write string|Option<string> $agent_name
  * @property-read Project|null $project
  * @property-read ScratchVolume|null $scratchVolume
  * @property-read ProjectStorage|null $storage
@@ -65,7 +69,7 @@ final class UnusedVolume extends RootModel implements ListedRecord
     use UnusedVolumeRelationApi;
 
     /**
-     * @column inspection \App\Engine\Options\Option<\App\Engine\Docker\Data\VolumeInspectionData>
+     * @column inspection \App\Engine\Options\ClearableOption<\App\Engine\Docker\Data\VolumeInspectionData>
      *
      * @return array<string, mixed>
      */

@@ -968,7 +968,7 @@ final class Reflector implements Contracts\Reflector
      */
     public function interfaces(): array
     {
-        return array_map(self::of(...), $this->type->getInterfaceNames());
+        return array_map(self::of(?), $this->type->getInterfaceNames());
     }
 
     /**
@@ -1000,7 +1000,7 @@ final class Reflector implements Contracts\Reflector
      */
     public function traits(): array
     {
-        return array_map(self::of(...), $this->type->getTraitNames());
+        return array_map(self::of(?), $this->type->getTraitNames());
     }
 
     /**

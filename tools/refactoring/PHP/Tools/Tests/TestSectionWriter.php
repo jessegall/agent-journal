@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
+use App\Engine\Options\Option;
 use Generator;
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
@@ -110,7 +112,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $folder = $tree->root().'/'.$this->home()->testsFolder;
         $tester = $tree->codeOf($tree->root().'/'.$this->home()->registry);
 
-        $this->registered = implode('', array_map(
+        $this->registered = implode(array_map(
             self::listOf($tester, ?),
             $this->home()->registryLists,
         ));
@@ -167,7 +169,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
         $judged = $this->home()->judgedList;
 
-        if ($judged !== '' && ! str_contains(self::listOf($tester, $judged), " {$short}::class,")) {
+        if (Option::fromText($judged)->isDefined() && ! str_contains(self::listOf($tester, $judged), " {$short}::class,")) {
             $this->promoted[] = $short;
         }
     }
@@ -179,7 +181,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     private static function holdsTestsOf(CodebaseTree $tree, string $validator, Class_ $class): bool
     {
         $file = $tree->declaringFileOf($validator);
-        $tests = array_filter($class->getMethods(), self::isTest(...));
+        $tests = array_filter($class->getMethods(), self::isTest(?));
         $first = array_values($tests)[0] ?? null;
 
         if ($file === null || $first === null) {
@@ -263,7 +265,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $code = $file->committedCode();
 
         foreach ($this->promoted as $short) {
-            $code = str_replace(self::listOf($code, 'FACT_SCANS'), str_replace("        {$short}::class,\n", '', self::listOf($code, 'FACT_SCANS')), $code);
+            $code = str_replace(self::listOf($code, 'FACT_SCANS'), Str::remove("        {$short}::class,\n", self::listOf($code, 'FACT_SCANS')), $code);
             $rules = self::listOf($code, 'VALIDATORS');
             $code = str_replace($rules, "{$rules}    {$short}::class,\n    ", $code);
         }
@@ -327,7 +329,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
      */
     private function withFixturesInside(string $testsText, string $fixturesText, string $owner): string
     {
-        if ($fixturesText === '') {
+        if (Option::fromText($fixturesText)->isEmpty()) {
             return $testsText;
         }
 
@@ -471,7 +473,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     {
         $named = [];
         $lists = array_map(self::listOf($tester, ?), $this->home()->registryLists);
-        $registered = implode('', $lists);
+        $registered = implode($lists);
 
         foreach (TreeFile::findIn($class, static fn (Node $node): bool => $node instanceof Name) as $name) {
             $resolved = $name->getAttribute('resolvedName')?->toString() ?? '';
@@ -511,7 +513,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $singular = str_ends_with($stem, 'ies') ? substr($stem, 0, -3).'y' : rtrim($stem, 's');
 
         foreach ($this->home()->targetSuffixes as $suffix) {
-            $bare = $suffix !== '' && str_ends_with($stem, $suffix) ? substr($stem, 0, -strlen($suffix)) : $stem;
+            $bare = Option::fromText($suffix)->isDefined() && str_ends_with($stem, $suffix) ? substr($stem, 0, -strlen($suffix)) : $stem;
 
             if (in_array($short, ["{$stem}{$suffix}", "{$singular}{$suffix}", $bare], true)) {
                 return true;
@@ -732,7 +734,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $lines = explode("\n", $text);
         $indent = str_repeat(' ', $spaces);
 
-        return implode("\n", array_map(static fn (string $line): string => $line === '' ? '' : $indent.$line, $lines));
+        return implode("\n", array_map(static fn (string $line): string => Option::fromText($line)->isEmpty() ? '' : $indent.$line, $lines));
     }
 
     /**
@@ -749,7 +751,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
         $method = ltrim(implode("\n", $kept), "\n");
 
-        if ($method === '') {
+        if (Option::fromText($method)->isEmpty()) {
             return '';
         }
 
@@ -773,11 +775,11 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $body = substr($code, $open + 1, $close - $open - 1);
 
         foreach ($members as $member) {
-            $body = str_replace(self::linesOf($code, $member, $member), '', $body);
+            $body = Str::remove(self::linesOf($code, $member, $member), $body);
         }
 
         foreach ($dividers as $divider) {
-            $body = str_replace("{$divider}\n", '', $body);
+            $body = Str::remove("{$divider}\n", $body);
         }
 
         while (str_contains($body, "\n\n\n")) {

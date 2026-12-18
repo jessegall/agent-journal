@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
+use App\Engine\Options\Option;
 use Illuminate\Container\Container;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -63,7 +64,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
             if (str_starts_with($line, '--root=')) {
                 $root = rtrim(substr($line, 7), '/');
-            } elseif ($line !== '' && ! str_starts_with($line, '--')) {
+            } elseif (Option::fromText($line)->isDefined() && ! str_starts_with($line, '--')) {
                 [$old, $new] = explode(':', $line, 2);
 
                 $moves[$old] = $new;

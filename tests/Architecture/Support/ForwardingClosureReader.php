@@ -14,7 +14,6 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
-use PhpParser\Node\VariadicPlaceholder;
 use Tests\Support\ScanCache\NodeIndex;
 
 /**
@@ -51,7 +50,10 @@ final class ForwardingClosureReader
      * Whether the closure stands inside another arrow function and its call reads a variable of that one: PHP does not
      * capture a variable that only a partial call reads, so the closure stays.
      *
+     * @param  ArrowFunction  $closure
+     * @param  Node  $call
      * @param  list<string>  $names
+     * @return bool
      */
     private static function readsOuterVariableInArrowFunction(ArrowFunction $closure, Node $call, array $names): bool
     {
@@ -122,10 +124,9 @@ final class ForwardingClosureReader
             return null;
         }
 
-        $isAllParameters = count($arguments) === count($names);
         $replacement = clone $call;
 
-        $replacement->args = $isAllParameters ? [new VariadicPlaceholder()] : $arguments;
+        $replacement->args = $arguments;
 
         return $replacement;
     }
@@ -160,6 +161,7 @@ final class ForwardingClosureReader
      *
      * @param  FuncCall|MethodCall|StaticCall  $call
      * @param  list<string>  $names
+     * @return bool
      */
     private static function isPlainReceiver(FuncCall|MethodCall|StaticCall $call, array $names): bool
     {

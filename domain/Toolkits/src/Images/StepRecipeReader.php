@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Images;
 
 use App\Drivers\Dto\StagedFile;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\ReleaseFile;
@@ -92,7 +93,7 @@ final readonly class StepRecipeReader
         $files = [];
 
         foreach ($this->files->lines($lockPath) as $line) {
-            if ($line === '' || str_starts_with($line, '#')) {
+            if (Option::fromText($line)->isEmpty() || str_starts_with($line, '#')) {
                 continue;
             }
 

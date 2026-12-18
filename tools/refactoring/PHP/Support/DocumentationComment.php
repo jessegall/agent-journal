@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\Option;
 use PHPStan\PhpDocParser\Ast\NodeTraverser;
 use PHPStan\PhpDocParser\Ast\NodeVisitor\CloningVisitor;
 use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
@@ -39,9 +40,9 @@ final class DocumentationComment
      */
     public static function of(string $text, array $tags): string
     {
-        $children = $text === '' ? [] : [new PhpDocTextNode($text)];
+        $children = Option::fromText($text)->isEmpty() ? [] : [new PhpDocTextNode($text)];
 
-        if ($text !== '' && $tags !== []) {
+        if (Option::fromText($text)->isDefined() && $tags !== []) {
             $children[] = new PhpDocTextNode('');
         }
 
@@ -89,9 +90,9 @@ final class DocumentationComment
 
         $changed->children = array_values(array_filter($changed->children, self::isNoReturnTag(...)));
 
-        $text = trim(implode('', array_map(strval(...), $changed->children)));
+        $text = trim(implode(array_map(strval(...), $changed->children)));
 
-        if ($text === '') {
+        if (Option::fromText($text)->isEmpty()) {
             return null;
         }
 

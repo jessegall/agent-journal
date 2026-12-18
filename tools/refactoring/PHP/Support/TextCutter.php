@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\Option;
+
 /**
  * Cuts spans out of a file's text without reprinting anything around them, so the file keeps its layout: whole lines
  * a removed declaration stood on, or one item of a comma-separated list with its comma.
@@ -52,7 +54,7 @@ final class TextCutter
         $before = substr($code, $lineStart, $start - $lineStart);
         $after = substr($code, $end + 1, $lineEnd - $end - 1);
 
-        if (trim($before) === '' && trim($after) === '') {
+        if (Option::fromText(trim($before))->isEmpty() && Option::fromText(trim($after))->isEmpty()) {
             return [
                 $lineStart,
                 $lineEnd,

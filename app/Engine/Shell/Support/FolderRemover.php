@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Support;
 
+use App\Engine\Options\Option;
+
 /**
  * Takes folders out of a text, so its paths read as written inside them.
  */
@@ -32,7 +34,7 @@ final readonly class FolderRemover
     private static function longestFirst(iterable $folders): array
     {
         $names = array_map(rtrim(?, '/'), [...$folders]);
-        $named = array_filter($names, static fn (string $name): bool => $name !== '');
+        $named = array_filter($names, static fn (string $name): bool => Option::fromText($name)->isDefined());
 
         usort($named, static fn (string $first, string $second): int => strlen($second) <=> strlen($first));
 

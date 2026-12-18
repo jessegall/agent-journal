@@ -9,7 +9,7 @@ use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\Enums\SetupRunStatus;
-use App\Engine\Setups\Events\SetupRunUpdated;
+use App\Engine\Setups\Events\SetupRunMoved;
 use App\Engine\Setups\Models\SetupRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
@@ -44,7 +44,7 @@ final class RecordSetupProgressTest extends EngineTestCase
 
         $this->assertSame(SetupRunStatus::InProgress, $run->status);
         $this->assertSame(2, $run->stage);
-        $this->assertRaised(SetupRunUpdated::class, fn (SetupRunUpdated $updated): bool => $updated->setupRunId === $run->id);
+        $this->assertRaised(SetupRunMoved::class, fn (SetupRunMoved $event): bool => $event->setupRunId === $run->id);
     }
 
     public function test_a_step_reached_after_a_skip_takes_the_run_up_again(): void

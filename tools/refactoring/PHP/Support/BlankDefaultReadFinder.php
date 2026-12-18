@@ -7,8 +7,10 @@ namespace Tools\Refactoring\PHP\Support;
 use App\Engine\Options\Option;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\ArrayItem;
 use PhpParser\Node\ClosureUse;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp;
@@ -20,6 +22,7 @@ use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Exit_;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\List_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafePropertyFetch;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -30,16 +33,21 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
+use PhpParser\Node\StaticVar;
 use PhpParser\Node\Stmt\Break_;
+use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Continue_;
 use PhpParser\Node\Stmt\ElseIf_;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\Function_;
+use PhpParser\Node\Stmt\Global_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\TraitUse;
+use PhpParser\Node\Stmt\Unset_;
 use Tests\Architecture\Support\BlankStringReader;
 use Tools\Refactoring\PHP\Support\Exceptions\BlankDefaultLeft;
 
@@ -131,6 +139,7 @@ final readonly class BlankDefaultReadFinder
      * What the read becomes, none for a closure that only takes the text along.
      *
      * @param  Expr  $read
+     * @return NodeReplacement|null
      *
      * @throws BlankDefaultLeft
      */
@@ -171,6 +180,7 @@ final readonly class BlankDefaultReadFinder
      *
      * @param  ClosureUse  $use
      * @param  int  $line
+     * @return NodeReplacement|null
      *
      * @throws BlankDefaultLeft
      */
@@ -184,13 +194,34 @@ final readonly class BlankDefaultReadFinder
     }
 
     /**
-     * Whether the read is the variable or the property that is assigned or referenced.
+     * Whether the read is the variable or the property that is assigned, referenced or bound: by a loop, a list, an
+     * unset, a static or global statement or a catch.
      */
     private function isWritten(Expr $read, Node|null $parent): bool
     {
         $isAssigned = ($parent instanceof Assign || $parent instanceof AssignOp) && $parent->var === $read;
+        $isBound = $parent instanceof AssignRef || $parent instanceof Foreach_ || $parent instanceof Unset_
+            || $parent instanceof StaticVar || $parent instanceof Global_ || $parent instanceof Catch_;
 
-        return $isAssigned || $parent instanceof AssignRef;
+        return $isAssigned || $isBound || ($parent instanceof ArrayItem && self::isDestructured($parent));
+    }
+
+    /**
+     * Whether the item stands in a list that a value is taken apart into, by an assignment or a loop.
+     */
+    private static function isDestructured(ArrayItem $item): bool
+    {
+        $list = $item;
+        $parent = $item->getAttribute('parent');
+
+        while ($parent instanceof Array_ || $parent instanceof List_ || $parent instanceof ArrayItem) {
+            $list = $parent;
+            $parent = $parent->getAttribute('parent');
+        }
+
+        $isAssignedList = $parent instanceof Assign && $parent->var === $list;
+
+        return $isAssignedList || ($parent instanceof Foreach_ && $parent->expr !== $list);
     }
 
     /**
@@ -290,7 +321,7 @@ final readonly class BlankDefaultReadFinder
      */
     private function guardsAfterExit(Node $node, Node $child): bool
     {
-        $statements = property_exists($node, 'stmts') && is_array($node->stmts) ? $node->stmts : [];
+        $statements = property_exists($node, 'stmts') && is_array($node->stmts) ? array_values($node->stmts) : [];
         $position = array_search($child, $statements, true);
 
         if ($position === false) {
@@ -316,6 +347,7 @@ final readonly class BlankDefaultReadFinder
      * Whether the statements end in a return, a throw, an exit, a break or a continue.
      *
      * @param  array<Node>  $statements
+     * @return bool
      */
     private static function leaves(array $statements): bool
     {
@@ -356,6 +388,7 @@ final readonly class BlankDefaultReadFinder
      *
      * @param  BinaryOp  $comparison
      * @param  list<class-string<BinaryOp>>  $tests
+     * @return bool
      */
     private function isBlankTest(BinaryOp $comparison, array $tests): bool
     {

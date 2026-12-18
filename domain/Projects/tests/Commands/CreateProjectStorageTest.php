@@ -145,7 +145,7 @@ final class CreateProjectStorageTest extends EngineTestCase
         $this->docker = $this->agentsDocker();
 
         $projects = $this->domain(ProjectsApi::class);
-        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas', 'folder' => '']));
+        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas']));
 
         return $projects->findOrFail($created->id);
     }

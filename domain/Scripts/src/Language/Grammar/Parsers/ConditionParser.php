@@ -161,6 +161,6 @@ final readonly class ConditionParser
     {
         $following = array_slice($condition::words(), 1, 1);
 
-        return implode('', $following);
+        return implode($following);
     }
 }

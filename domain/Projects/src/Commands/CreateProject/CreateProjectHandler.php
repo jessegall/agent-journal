@@ -44,8 +44,8 @@ final readonly class CreateProjectHandler extends CommandHandler
 
         yield new DockNewProject($project->id);
 
-        if ($data->folder !== '') {
-            yield from $this->requestFolderAccess($project, $data->folder);
+        foreach ($data->folder as $folder) {
+            yield from $this->requestFolderAccess($project, $folder);
         }
 
         if ($data->startsRepository) {

@@ -89,7 +89,7 @@ final class HandedReadReader
      * @param  ClassMethod  $method
      * @param  HandedRead  $read
      * @param  list<HandedRead>  $reads  every read of the method, which tells what its locals hold
-     * @param  Closure(string, string): bool  $isOwnMethod  whether the model, by its class, declares the method of the name
+     * @param  Closure(class-string, string): bool  $isOwnMethod  whether the model, by its class, declares the method of the name
      * @return MethodCall|StaticCall|null
      */
     public static function handingCallOf(ClassMethod $method, HandedRead $read, array $reads, Closure $isOwnMethod): MethodCall|StaticCall|null
@@ -103,7 +103,9 @@ final class HandedReadReader
             $isOwn = $name !== '' && $name !== self::QUERY && $isOwnMethod($read->model, $name);
             $receiver = $isOwn ? self::receiverModelOf($call, $method, $reads) : '';
 
-            if ($receiver === $read->model && self::isHandedIn($call, $read->variable)) {
+            $isCall = $call instanceof MethodCall || $call instanceof StaticCall;
+
+            if ($isCall && $receiver === $read->model && self::isHandedIn($call, $read->variable)) {
                 return $call;
             }
         }
@@ -172,7 +174,10 @@ final class HandedReadReader
             return null;
         }
 
-        return new HandedRead($assign, $variable, CodebaseTree::resolvedNameOf($start->class), $isList);
+        /** @var class-string $model */
+        $model = CodebaseTree::resolvedNameOf($start->class);
+
+        return new HandedRead($assign, $variable, $model, $isList);
     }
 
     /**

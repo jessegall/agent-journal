@@ -175,7 +175,7 @@ final readonly class InstalledCatalogueReader
 
         ksort($lines, SORT_STRING);
 
-        return hash('sha256', implode('', $lines));
+        return hash('sha256', implode($lines));
     }
 
     /**

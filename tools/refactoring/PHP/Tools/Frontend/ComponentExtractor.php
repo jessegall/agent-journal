@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Frontend;
 
+use App\Engine\Options\Option;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -100,7 +101,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
 
             if ($isName) {
                 $names[$words[0]] = $words[count($words) - 1];
-            } elseif ($words[0] !== '' && ! str_starts_with($words[0], '#')) {
+            } elseif (Option::fromText($words[0])->isDefined() && ! str_starts_with($words[0], '#')) {
                 $folders[] = rtrim($words[0], '/');
             }
         }
@@ -259,7 +260,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         $name = $given === null ? $namer->name($taken) : $this->names[$given];
         $path = self::folderFor($occurrences, $namer->folder())."/{$name}.vue";
 
-        if ($tree->textFile($project.$path)->committedCode() !== '') {
+        if (Option::fromText($tree->textFile($project.$path)->committedCode())->isDefined()) {
             throw MarkupLeft::because("{$path} is there already: give it another name with --list");
         }
 

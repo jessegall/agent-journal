@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
@@ -285,7 +288,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
             || ($value instanceof ConstFetch && in_array($value->name->toLowerString(), ['true', 'false'], true))
             || ($value instanceof Array_ && $value->items === [])
             || ($cast === self::OPTION_CAST && self::isNoneCreated($value))
-            || ($cast !== '' && self::isCaseOf($value, $cast));
+            || (Option::fromText($cast)->isDefined() && self::isCaseOf($value, $cast));
     }
 
     /**
@@ -331,8 +334,8 @@ final class ModelAttributeDefaultWriter extends RefactorTool
             foreach ($return->expr->items as $item) {
                 $cast = self::castClassOf($item->value);
 
-                if ($item->key instanceof String_ && $cast !== '') {
-                    $casts[$item->key->value] = $cast;
+                if ($item->key instanceof String_ && $cast->isDefined()) {
+                    $casts[$item->key->value] = $cast->get();
                 }
             }
         }
@@ -342,16 +345,19 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
     /**
      * The short name of the class a cast names, such as Cast::class or Cast::class.':'.Other::class; empty for any other cast.
+     *
+     * @param  Node  $cast
+     * @return Option<string>
      */
-    private static function castClassOf(Node $cast): string
+    private static function castClassOf(Node $cast): Option
     {
         $named = $cast instanceof Concat ? $cast->left : $cast;
 
         if ($named instanceof ClassConstFetch && $named->class instanceof Name) {
-            return $named->class->getLast();
+            return new Some($named->class->getLast());
         }
 
-        return '';
+        return new None();
     }
 
     /**

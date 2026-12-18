@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;
 use Override;
@@ -95,7 +96,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 
             $review = match (true) {
                 $scope === null => 'Extract by hand. This condition depends on its local scope or has an unknown parameter type.',
-                $name === '' => 'Choose a name for the question.',
+                Option::fromText($name)->isEmpty() => 'Choose a name for the question.',
                 ! self::isAvailableName($name, $scope->class) => 'Choose a name absent from this class and its parents.',
                 default => '',
             };
@@ -160,7 +161,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 
         $name = $entry['name'];
 
-        if ($name === '') {
+        if (Option::fromText($name)->isEmpty()) {
             fwrite(STDERR, "{$file->path}: line {$line}: choose a question name in the plan\n");
 
             return;

@@ -35,7 +35,7 @@ final readonly class ScriptBlockReader
 
         preg_match_all(self::SCRIPT_BLOCK, $file->code, $blocks, PREG_OFFSET_CAPTURE);
 
-        return array_values(array_map(self::scriptOf(...), $blocks[1]));
+        return array_map(self::scriptOf(...), $blocks[1]);
     }
 
     /**

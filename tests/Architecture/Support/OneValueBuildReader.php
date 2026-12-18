@@ -51,6 +51,7 @@ final class OneValueBuildReader
      *
      * @param  StaticCall  $call
      * @param  Closure(string): bool  $isEnum
+     * @return OneValueBuild|null
      */
     private static function buildOf(StaticCall $call, Closure $isEnum): OneValueBuild|null
     {
@@ -84,6 +85,7 @@ final class OneValueBuildReader
      *
      * @param  Node  $value
      * @param  Closure(string): bool  $isEnum
+     * @return string|null
      */
     private static function classOfValue(Node $value, Closure $isEnum): string|null
     {

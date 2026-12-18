@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -182,7 +183,7 @@ final class IfQuestionAssertion
             return 'array{}';
         }
 
-        if ($value instanceof String_ && $value->value === '') {
+        if ($value instanceof String_ && Option::fromText($value->value)->isEmpty()) {
             return "''";
         }
 

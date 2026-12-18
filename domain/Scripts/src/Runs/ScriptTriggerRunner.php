@@ -286,8 +286,8 @@ final readonly class ScriptTriggerRunner
                 continue;
             }
 
-            $scriptId = Option::fromValue($changed->scriptId)->filter(static fn (string $id): bool => $id !== '');
-            $actorId = Option::fromValue($changed->actorId)->filter(static fn (string $id): bool => $id !== '');
+            $scriptId = Option::fromValue($changed->scriptId)->filter(static fn (string $id): bool => Option::fromText($id)->isDefined());
+            $actorId = Option::fromValue($changed->actorId)->filter(static fn (string $id): bool => Option::fromText($id)->isDefined());
             $storeValueId = $changed->kept->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
 
             $value = $changed->change->valueAfter($changed->kept->store);
@@ -332,7 +332,7 @@ final readonly class ScriptTriggerRunner
      */
     private static function isBoundFor(CachedBlock $cached, array $records): bool
     {
-        return $cached->binding === '' || in_array($cached->binding, $records, true);
+        return Option::fromText($cached->binding)->isEmpty() || in_array($cached->binding, $records, true);
     }
 
     /**

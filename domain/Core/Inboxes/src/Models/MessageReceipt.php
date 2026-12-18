@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Dto\TurnPresentation;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageReceiptRelationApi;
 use Domain\Core\Inboxes\Resources\MessageReceiptResource;
@@ -26,10 +27,14 @@ use Override;
  * @property string $message_id
  * @property string $actor_id
  * @property Carbon $first_read_at
- * @property ClearableOption<string> $last_run_id
- * @property ClearableOption<string> $last_turn_id
- * @property ClearableOption<string> $answered_at
- * @property ClearableOption<string> $answer_id
+ * @property-read ClearableOption<string> $last_run_id
+ * @property-write string|Option<string> $last_run_id
+ * @property-read ClearableOption<string> $last_turn_id
+ * @property-write string|Option<string> $last_turn_id
+ * @property-read ClearableOption<string> $answered_at
+ * @property-write string|Option<string>|\DateTimeInterface $answered_at
+ * @property-read ClearableOption<string> $answer_id
+ * @property-write string|Option<string> $answer_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Message $root

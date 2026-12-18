@@ -98,7 +98,9 @@ final class BlankStringReader
      */
     public static function blanksIn(Node|array $nodes): array
     {
-        return array_map(self::blankOf(...), NodeIndex::find($nodes, self::isBlank(...)));
+        $blanks = array_filter(NodeIndex::findInstanceOf($nodes, String_::class), self::isBlank(...));
+
+        return array_values(array_map(self::blankOf(...), $blanks));
     }
 
     /**
@@ -217,6 +219,7 @@ final class BlankStringReader
      * Whether every argument is given by its place, none by name or spread.
      *
      * @param  array<Node>  $arguments
+     * @return bool
      */
     private static function arePlain(array $arguments): bool
     {

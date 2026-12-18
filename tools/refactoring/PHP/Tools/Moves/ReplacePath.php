@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\InterpolatedStringPart;
@@ -35,7 +36,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        $named = array_values(array_filter($arguments, static fn (string $argument) => trim($argument) !== '' && ! str_starts_with($argument, '--')));
+        $named = array_values(array_filter($arguments, static fn (string $argument) => Option::fromText(trim($argument))->isDefined() && ! str_starts_with($argument, '--')));
 
         return new self($named[0] ?? '', $named[1] ?? '');
     }
@@ -57,7 +58,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
      */
     private function replacePaths(CodebaseTree $tree): void
     {
-        if ($this->old === '') {
+        if (Option::fromText($this->old)->isEmpty()) {
             return;
         }
 

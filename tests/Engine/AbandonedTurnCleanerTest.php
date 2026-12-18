@@ -81,6 +81,7 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
     /**
      * @param  DriverRunType  $type
      * @param  class-string<Driver>  $driver
+     * @return string
      */
     private function openRun(DriverRunType $type, string $driver = StreamJsonDriver::class): string
     {

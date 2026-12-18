@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
@@ -49,7 +50,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
         }
 
         $method = $options['method'] ?? '';
-        $order = array_map(intval(...), array_filter(explode(',', $options['order'] ?? ''), static fn (string $position) => $position !== ''));
+        $order = array_map(intval(...), array_filter(explode(',', $options['order'] ?? ''), static fn (string $position) => Option::fromText($position)->isDefined()));
 
         return new self($method, array_values($order), $options['to'] ?? $method);
     }
@@ -71,7 +72,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
      */
     private function reorder(CodebaseTree $tree): void
     {
-        $isCall = $this->isCallOfMethod(...);
+        $isCall = $this->isCallOfMethod(?);
 
         foreach ($tree->nodesOf(MethodCall::class, "{$this->method}(", $isCall) as [$file, $call]) {
             $arguments = $call->getArgs();

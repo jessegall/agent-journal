@@ -7,6 +7,7 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
@@ -48,7 +49,7 @@ final readonly class WakeTerminalProgramController
             return new Response(status: Response::HTTP_OK, headers: $headers);
         }
 
-        if ($reply->context === '') {
+        if (Option::fromText($reply->context)->isEmpty()) {
             return new Response(status: Response::HTTP_NO_CONTENT);
         }
 

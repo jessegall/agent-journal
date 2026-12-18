@@ -60,7 +60,8 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $is_required
  * @property string|null $text_digest
- * @property ClearableOption<string> $text_actor_id
+ * @property-read ClearableOption<string> $text_actor_id
+ * @property-write string|Option<string> $text_actor_id
  * @property string $folder_name
  * @property-read Collection<int, SkillReader> $readers
  * @property-read int|null $readers_count
@@ -286,7 +287,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      * Refuses a name whose folder name another skill has, naming both skills.
      *
      * @param  string  $name
-     * @param  Option  $sameFolder
+     * @param  Option<self>  $sameFolder
      * @return void
      */
     private function assertFolderFree(string $name, Option $sameFolder = new None()): void

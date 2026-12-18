@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Frontend;
 
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -261,7 +262,7 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
         throw_if(in_array($name, $taken, true), MarkupLeft::because("{$name} is taken, so give it another name with --list"));
 
         $words = ucfirst(strtolower(Str::headline($name)));
-        $component = new PieceComponent(self::folderOf($piece->file)."/{$name}.vue", $draft, $sentence === '' ? "{$words}." : $sentence, $types);
+        $component = new PieceComponent(self::folderOf($piece->file)."/{$name}.vue", $draft, Option::fromText($sentence)->isEmpty() ? "{$words}." : $sentence, $types);
 
         $component->code();
 

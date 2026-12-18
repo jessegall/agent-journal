@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use Override;
+use PhpParser\Node\Identifier;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -44,7 +45,9 @@ final readonly class NullColumnValidator extends CodeValidator
 
         foreach (ModelClassReader::in($file) as $model) {
             foreach (NullColumnReader::writesIn($model) as [$statement, $column]) {
-                $faults[] = "{$statement->getStartLine()}\t{$column->name}";
+                $name = $column->name instanceof Identifier ? $column->name->toString() : '?';
+
+                $faults[] = "{$statement->getStartLine()}\t{$name}";
             }
         }
 
