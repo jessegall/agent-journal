@@ -382,6 +382,7 @@ final class ProjectCheckout extends RootModel
      * Limits the records to those of the actor.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function forActor(Builder $query, string $actorId): void
@@ -393,6 +394,7 @@ final class ProjectCheckout extends RootModel
      * Limits the records to those of the storage.
      *
      * @param  Builder<self>  $query
+     * @param  string  $storageId
      */
     #[Scope]
     protected function forStorage(Builder $query, string $storageId): void
@@ -404,6 +406,7 @@ final class ProjectCheckout extends RootModel
      * Limits the records to those of the operation.
      *
      * @param  Builder<self>  $query
+     * @param  string  $operationId
      */
     #[Scope]
     protected function forOperation(Builder $query, string $operationId): void

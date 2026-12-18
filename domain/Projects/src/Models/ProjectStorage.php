@@ -564,6 +564,7 @@ final class ProjectStorage extends ChildModel
      * Limits the records to those with the location.
      *
      * @param  Builder<self>  $query
+     * @param  string  $location
      */
     #[Scope]
     protected function withLocation(Builder $query, string $location): void

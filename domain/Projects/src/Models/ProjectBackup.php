@@ -194,11 +194,11 @@ final class ProjectBackup extends RootModel
     }
 
     // ----------[ Scopes ]----------
-
     /**
      * Limits the records to those of the operation.
      *
      * @param  Builder<self>  $query
+     * @param  string  $operationId
      */
     #[Scope]
     protected function forOperation(Builder $query, string $operationId): void
@@ -210,6 +210,7 @@ final class ProjectBackup extends RootModel
      * Limits the records to those of the storage.
      *
      * @param  Builder<self>  $query
+     * @param  string  $storageId
      */
     #[Scope]
     protected function forStorage(Builder $query, string $storageId): void
@@ -232,6 +233,7 @@ final class ProjectBackup extends RootModel
      * Limits the records to those of the restore operation.
      *
      * @param  Builder<self>  $query
+     * @param  string  $restoreOperationId
      */
     #[Scope]
     protected function forRestoreOperation(Builder $query, string $restoreOperationId): void

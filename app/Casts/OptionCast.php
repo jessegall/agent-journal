@@ -37,6 +37,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
 
     /**
      * @param  class-string<Data>|null  $dataClass  the Data a model's JSON column holds, none for a plain value
+     * @param  bool  $isClearable
      */
     public function __construct(private string|null $dataClass = null, private bool $isClearable = false) {}
 
@@ -72,6 +73,9 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     /**
      * The Option of the stored value: the value itself, its enum case or its Data.
      *
+     * @param  Model  $model
+     * @param  string  $key
+     * @param  mixed  $value
      * @param  array<string, mixed>  $attributes
      * @return Option<mixed>
      */

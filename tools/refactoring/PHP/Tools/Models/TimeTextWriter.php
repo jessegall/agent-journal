@@ -22,9 +22,10 @@ final class TimeTextWriter extends RefactorTool
      * The words of the files that can hold such an assignment.
      */
     private const array MENTIONS = [
-        'datetime',
-        'date\'',
-        'timestamp',
+        'toIso8601String',
+        '->format(',
+        'toDateString',
+        'toDateTimeString',
     ];
 
     // ----------[ Steps ]----------

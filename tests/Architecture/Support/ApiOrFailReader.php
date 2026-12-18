@@ -45,6 +45,7 @@ final class ApiOrFailReader
     /**
      * Each such read in the class.
      *
+     * @param  Class_  $class
      * @return list<ApiOrFailRead>
      */
     public static function readsIn(Class_ $class): array
@@ -66,6 +67,7 @@ final class ApiOrFailReader
     /**
      * The read the getOrThrow call ends, or none.
      *
+     * @param  MethodCall  $call
      * @param  array<string, string>  $apis
      */
     private static function readOf(MethodCall $call, array $apis): ApiOrFailRead|null
@@ -123,6 +125,7 @@ final class ApiOrFailReader
     /**
      * The class's promoted properties typed as an API, by name, with the API's full name.
      *
+     * @param  Class_  $class
      * @return array<string, string>
      */
     private static function apiPropertiesOf(Class_ $class): array

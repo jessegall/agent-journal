@@ -36,6 +36,7 @@ final class NullColumnReader
     /**
      * Each statement of the model that writes null to one of its Option columns, with the column's fetch.
      *
+     * @param  Class_  $model
      * @return list<array{Expression, PropertyFetch}>
      */
     public static function writesIn(Class_ $model): array
@@ -63,6 +64,7 @@ final class NullColumnReader
     /**
      * The columns the model's casts() makes hold an Option, as keys.
      *
+     * @param  Class_  $model
      * @return array<string, true>
      */
     private static function optionColumnsOf(Class_ $model): array

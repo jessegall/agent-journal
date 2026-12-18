@@ -73,6 +73,8 @@ final class OptionCastNameWriter extends RefactorTool
     /**
      * Whether the node is OptionCast::class, Option::class or Option::asCast(...).
      *
+     * @param  mixed  $node
+     *
      * @phpstan-assert-if-true ClassConstFetch|StaticCall $node
      */
     private static function isOptionCast(mixed $node): bool

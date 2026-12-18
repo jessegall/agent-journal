@@ -60,6 +60,7 @@ final class ClearAllWriter extends RefactorTool
     /**
      * Puts one clearAll call in the place of the run's first statement and removes the others.
      *
+     * @param  TreeFile  $file
      * @param  list<Expression>  $run
      */
     private static function joinRun(TreeFile $file, array $run): void

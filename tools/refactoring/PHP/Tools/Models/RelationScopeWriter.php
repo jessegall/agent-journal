@@ -109,7 +109,10 @@ final class RelationScopeWriter extends RefactorTool
      * Calls the related model's scope in place of the where, writing the scope when the model lacks it.
      */
     /**
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
      * @param  array{method: ClassMethod, related: string, conditions: list<MethodCall>}  $relation
+     * @param  MethodCall  $condition
      */
     private static function replaceCondition(CodebaseTree $tree, TreeFile $file, array $relation, MethodCall $condition): void
     {
@@ -203,6 +206,9 @@ final class RelationScopeWriter extends RefactorTool
     /**
      * Writes the scope on the related model.
      *
+     * @param  CodebaseTree  $tree
+     * @param  Class_  $model
+     * @param  string  $related
      * @param  array{name: string, column: string, operator: string, value: Expr, parameterType: string}  $scope
      */
     private static function addScope(CodebaseTree $tree, Class_ $model, string $related, array $scope): void
@@ -255,7 +261,14 @@ final class RelationScopeWriter extends RefactorTool
     /**
      * Puts the scope on the related model, with its doc comment and the imports it needs.
      *
+     * @param  CodebaseTree  $tree
+     * @param  Class_  $model
+     * @param  string  $related
+     * @param  string  $name
      * @param  list<Param>  $parameters
+     * @param  Expression  $body
+     * @param  string  $summary
+     * @param  Expr  $limit
      */
     private static function placeScope(
         CodebaseTree $tree,

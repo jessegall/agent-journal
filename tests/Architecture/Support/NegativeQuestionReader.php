@@ -71,6 +71,7 @@ final class NegativeQuestionReader
     /**
      * Every such method of the class.
      *
+     * @param  ClassLike  $class
      * @return list<NegativeQuestion>
      */
     public static function questionsOf(ClassLike $class): array
@@ -120,6 +121,7 @@ final class NegativeQuestionReader
      * What a negation negates, as ! X gives it, with the name of the question it asks; none when the expression is no
      * negation.
      *
+     * @param  Expr  $expression
      * @return array{Expr|null, string|null}|null
      */
     private static function negationOf(Expr $expression): array|null

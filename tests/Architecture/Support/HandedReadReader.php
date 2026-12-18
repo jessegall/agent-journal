@@ -82,7 +82,8 @@ final class HandedReadReader
     }
 
     /**
-     * The call of the method that hands the read's local, as one of its arguments, to a method the read's model declares:
+     * The call of the method that hands the read's local, as one of its arguments, to a method the read's model declares,
+     * when the local is read only to be handed in:
      * a static call on the model, or a call on a parameter or a local that holds one of its records; null for none.
      *
      * @param  ClassMethod  $method
@@ -93,6 +94,10 @@ final class HandedReadReader
      */
     public static function handingCallOf(ClassMethod $method, HandedRead $read, array $reads, Closure $isOwnMethod): MethodCall|StaticCall|null
     {
+        if (self::isReadBeyondHanding($method, $read)) {
+            return null;
+        }
+
         foreach (NodeIndex::find($method->stmts ?? [], self::isCall(...)) as $call) {
             $name = $call instanceof MethodCall || $call instanceof StaticCall ? self::nameOf($call) : '';
             $isOwn = $name !== '' && $name !== self::QUERY && $isOwnMethod($read->model, $name);
@@ -104,6 +109,16 @@ final class HandedReadReader
         }
 
         return null;
+    }
+
+    /**
+     * Whether the handler uses the local more than once beside its read, so it is not read only to be handed in.
+     */
+    private static function isReadBeyondHanding(ClassMethod $method, HandedRead $read): bool
+    {
+        $uses = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $read->variable);
+
+        return count($uses) > 2;
     }
 
     /**

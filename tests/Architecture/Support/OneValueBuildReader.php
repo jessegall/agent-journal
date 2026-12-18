@@ -49,6 +49,7 @@ final class OneValueBuildReader
     /**
      * The build the call is, or none.
      *
+     * @param  StaticCall  $call
      * @param  Closure(string): bool  $isEnum
      */
     private static function buildOf(StaticCall $call, Closure $isEnum): OneValueBuild|null
@@ -81,6 +82,7 @@ final class OneValueBuildReader
     /**
      * The class of an enum case or a new object; none for any other value.
      *
+     * @param  Node  $value
      * @param  Closure(string): bool  $isEnum
      */
     private static function classOfValue(Node $value, Closure $isEnum): string|null

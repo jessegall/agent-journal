@@ -27,6 +27,7 @@ final class ClearRunReader
     /**
      * Each run of clears in the method's statement lists, as the statements in order.
      *
+     * @param  ClassMethod  $method
      * @return list<list<Expression>>
      */
     public static function runsIn(ClassMethod $method): array

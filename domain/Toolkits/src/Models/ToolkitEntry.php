@@ -191,7 +191,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         $this->assertShipped();
         $this->assertAvailable();
 
-        $this->archived_at = now()->toIso8601String();
+        $this->archived_at = now();
         $this->version++;
 
         $this->save();
@@ -210,7 +210,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     {
         $this->assertArchivable($review);
 
-        $this->archived_at = now()->toIso8601String();
+        $this->archived_at = now();
         $this->version++;
 
         $this->save();

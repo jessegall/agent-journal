@@ -11,9 +11,9 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
-use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
+use Illuminate\Validation\ValidationException;
 use Override;
 
 #[StateTest(ProfileRootState::class)]
@@ -154,7 +154,7 @@ final class ProfileRootStateTest extends EngineTestCase
 
         $this->assertThrows(
             fn () => $this->dispatch(new UpdateProfileCommand($profileId, UpdateProfileData::from($nativeOnly))),
-            ProfileRefused::class,
+            ValidationException::class,
         );
     }
 

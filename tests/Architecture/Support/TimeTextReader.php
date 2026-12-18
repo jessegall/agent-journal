@@ -50,6 +50,7 @@ final class TimeTextReader
     /**
      * Each assignment of a time's text to a time column of the model, with the call that makes the text.
      *
+     * @param  Class_  $model
      * @return list<array{Assign, MethodCall}>
      */
     public static function textsIn(Class_ $model): array
@@ -81,6 +82,7 @@ final class TimeTextReader
     /**
      * The columns the model's casts() makes a date or time, as keys.
      *
+     * @param  Class_  $model
      * @return array<string, true>
      */
     private static function timeColumnsOf(Class_ $model): array

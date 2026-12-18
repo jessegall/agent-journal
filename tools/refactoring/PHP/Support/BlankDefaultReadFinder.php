@@ -146,6 +146,8 @@ final readonly class BlankDefaultReadFinder
     /**
      * What the read becomes, none for a closure that only takes the text along.
      *
+     * @param  Expr  $read
+     *
      * @throws BlankDefaultLeft
      */
     private function replacementOf(Expr $read): NodeReplacement|null
@@ -178,6 +180,9 @@ final readonly class BlankDefaultReadFinder
 
     /**
      * None for a closure that takes the text along by value; one that takes it by reference may change it.
+     *
+     * @param  ClosureUse  $use
+     * @param  int  $line
      *
      * @throws BlankDefaultLeft
      */

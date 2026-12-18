@@ -227,6 +227,7 @@ final class FolderDocker extends ChildModel
      * Limits the records to those of the storage.
      *
      * @param  Builder<self>  $query
+     * @param  string  $storageId
      */
     #[Scope]
     protected function forStorage(Builder $query, string $storageId): void
@@ -238,6 +239,7 @@ final class FolderDocker extends ChildModel
      * Limits the records to those with the generation.
      *
      * @param  Builder<self>  $query
+     * @param  string  $generation
      */
     #[Scope]
     protected function withGeneration(Builder $query, string $generation): void

@@ -81,6 +81,7 @@ final class GuessedStatusReader
     /**
      * Every guessed status of the class.
      *
+     * @param  Class_  $class
      * @return list<GuessedStatus>
      */
     public static function statusesIn(Class_ $class): array
@@ -103,6 +104,7 @@ final class GuessedStatusReader
     /**
      * The names of the properties whose type is an Api, a Store or a Reader.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function sourcesOf(Class_ $class): array
@@ -200,6 +202,7 @@ final class GuessedStatusReader
      * The sources a join of checks reads when two or more of its checks read sources and they read two or more
      * different ones; empty otherwise.
      *
+     * @param  Expr  $join
      * @return list<string>
      */
     private function joinedSourcesOf(Expr $join): array
@@ -228,6 +231,7 @@ final class GuessedStatusReader
     /**
      * The checks a join holds, through the joins and negations inside it.
      *
+     * @param  Expr  $expression
      * @return list<Expr>
      */
     private static function checksOf(Expr $expression): array
@@ -270,6 +274,7 @@ final class GuessedStatusReader
     /**
      * The sources the method reads, through the methods it calls; a method already being read counts as none.
      *
+     * @param  string  $name
      * @return list<string>
      */
     private function sourcesOfMethod(string $name): array
@@ -329,6 +334,7 @@ final class GuessedStatusReader
     /**
      * Every call of the class's method of that lowercase name made on the object or the class, handed-on ones left out.
      *
+     * @param  string  $name
      * @return list<MethodCall|NullsafeMethodCall|StaticCall>
      */
     private function callsOf(string $name): array
@@ -351,6 +357,9 @@ final class GuessedStatusReader
     /**
      * Every read of the local in the method other than the assignment itself.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $local
+     * @param  Assign  $assign
      * @return list<Variable>
      */
     private function readsOf(ClassMethod $method, string $local, Assign $assign): array

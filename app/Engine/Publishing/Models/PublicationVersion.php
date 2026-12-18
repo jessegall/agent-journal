@@ -98,11 +98,11 @@ final class PublicationVersion extends ChildModel
     }
 
     // ----------[ Scopes ]----------
-
     /**
      * Limits the records to those with the digest.
      *
      * @param  Builder<self>  $query
+     * @param  string  $digest
      */
     #[Scope]
     protected function withDigest(Builder $query, string $digest): void

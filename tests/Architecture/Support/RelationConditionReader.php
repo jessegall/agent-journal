@@ -40,6 +40,7 @@ final class RelationConditionReader
     /**
      * Each relation of the class that chains a builder condition, with the related class and its conditions in order.
      *
+     * @param  Class_  $class
      * @return list<array{method: ClassMethod, related: string, conditions: list<MethodCall>}>
      */
     public static function relationsIn(Class_ $class): array
@@ -95,6 +96,8 @@ final class RelationConditionReader
      * The scope a condition becomes: its name, the column, the operator, the value, and the type of the parameter it
      * takes, empty when it takes none; none for a condition no scope name follows from.
      *
+     * @param  MethodCall  $condition
+     * @param  ClassMethod  $relation
      * @return array{name: string, column: string, operator: string, value: Expr, parameterType: string}|null
      */
     public static function scopeOf(MethodCall $condition, ClassMethod $relation): array|null
@@ -151,6 +154,11 @@ final class RelationConditionReader
     /**
      * A scope's shape.
      *
+     * @param  string  $name
+     * @param  string  $column
+     * @param  string  $operator
+     * @param  Expr  $value
+     * @param  string  $parameterType
      * @return array{name: string, column: string, operator: string, value: Expr, parameterType: string}
      */
     private static function scope(string $name, string $column, string $operator, Expr $value, string $parameterType): array

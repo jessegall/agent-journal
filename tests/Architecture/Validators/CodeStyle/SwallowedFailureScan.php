@@ -11,12 +11,12 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\EmptyLiteralReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use TypeError;
@@ -95,18 +95,9 @@ final readonly class SwallowedFailureScan extends CodeValidator
     {
         return match (true) {
             $expression === null => true,
-            $expression instanceof Scalar\String_ => $expression->value === '',
-            $expression instanceof Scalar\Int_ => $expression->value === 0,
-            $expression instanceof Scalar\Float_ => $expression->value === 0.0,
-            $expression instanceof Expr\Array_ => $expression->items === [],
-            $expression instanceof Expr\ConstFetch => in_array($expression->name->toLowerString(), [
-                'null',
-                'true',
-                'false',
-            ], true),
-            $expression instanceof Expr\New_ => $expression->args === [],
+            $expression instanceof Expr\ConstFetch && $expression->name->toLowerString() === 'null' => true,
             $expression instanceof Expr\StaticCall => self::isDefaultFactory($expression),
-            default => false,
+            default => EmptyLiteralReader::isEmptyLiteral($expression),
         };
     }
 

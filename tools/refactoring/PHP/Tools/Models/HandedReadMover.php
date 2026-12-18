@@ -403,6 +403,7 @@ final class HandedReadMover extends RefactorTool
     /**
      * The classes the copy names that the model's file imports for it.
      *
+     * @param  Expr  $copy
      * @return list<string>
      */
     private static function importsOf(Expr $copy): array

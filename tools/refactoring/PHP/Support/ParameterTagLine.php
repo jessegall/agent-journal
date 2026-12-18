@@ -85,6 +85,7 @@ final class ParameterTagLine
     /**
      * The comment's lines, a comment on one line written out on three.
      *
+     * @param  string  $comment
      * @return list<string>
      */
     private static function linesOf(string $comment): array

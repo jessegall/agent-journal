@@ -16,6 +16,7 @@ final readonly class ApiOrFailRead
      * @param  MethodCall  $call  the getOrThrow call
      * @param  MethodCall  $read  the API read it ends
      * @param  string  $apiClass  the full name of the API's class
+     * @param  string  $method
      */
     public function __construct(
         public MethodCall $call,

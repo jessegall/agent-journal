@@ -511,6 +511,9 @@ final class RelationApiWriter
      * The setter of a child's link to its root, named after the root's model, such as setProject: only the child's own
      * constructor fills that column.
      *
+     * @param  Class_  $model
+     * @param  ClassMethod  $method
+     * @param  string  $relatedClass
      * @return array<string, string>
      */
     private function rootLinkMethods(Class_ $model, ClassMethod $method, string $relatedClass): array
@@ -530,6 +533,7 @@ final class RelationApiWriter
      * @param  Class_  $model
      * @param  ClassMethod  $method
      * @param  string  $relatedClass  the full name of the related model
+     * @param  string  $record
      * @return array<string, string>
      */
     private function linkMethods(Class_ $model, ClassMethod $method, string $relatedClass, string $record = ''): array

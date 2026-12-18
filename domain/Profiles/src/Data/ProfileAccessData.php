@@ -13,8 +13,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Profiles\Attributes\PlainFolders;
 use Domain\Profiles\Attributes\ProjectFolders;
-use Domain\Profiles\Exceptions\ProfileRefused;
 use Illuminate\Support\Arr;
+use Spatie\LaravelData\Attributes\Validation\AcceptedIf;
 
 /**
  * What an agent of the profile may use. An empty list allows everything of its sort.
@@ -56,12 +56,21 @@ final class ProfileAccessData extends JournalData
         #[PlainFolders]
         #[ProjectFolders]
         public readonly array $folders = [],
+        #[AcceptedIf('canDispatchNativeSubagents', true)]
         public readonly bool $canDispatchSubagents = false,
         public readonly bool $canDispatchNativeSubagents = false,
-    ) {
-        if ($canDispatchNativeSubagents && ! $canDispatchSubagents) {
-            throw ProfileRefused::journalRequired();
-        }
+    ) {}
+
+    /**
+     * The refusal of native subagents on a profile without journal subagents, in the profile's words.
+     *
+     * @return array<string, string>
+     */
+    public static function messages(): array
+    {
+        return [
+            'canDispatchSubagents.accepted_if' => __('profiles.refused.journal_required'),
+        ];
     }
 
     /**

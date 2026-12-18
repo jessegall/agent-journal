@@ -155,7 +155,7 @@ final class ToolkitSelection extends RootModel
 
             $this->setDraftActor($actor);
 
-            $this->draft_at = now()->toIso8601String();
+            $this->draft_at = now();
         }
 
         if ($review->mode->isApplying()) {
@@ -214,7 +214,7 @@ final class ToolkitSelection extends RootModel
     public function retire(): void
     {
         $this->version++;
-        $this->retired_at = now()->toIso8601String();
+        $this->retired_at = now();
         $this->applied_keys = [];
 
         $this->clearAll($this->draft, $this->draft_actor_id, $this->draft_at);

@@ -30,6 +30,7 @@ final class CommandRunReader
     /**
      * Each command the method sends outside a branch, in order; none for a method marked #[SeparateCommands].
      *
+     * @param  ClassMethod  $method
      * @return list<array{line: int, command: string, result: string, about: string, reads: list<string>}>
      */
     public static function commandsOf(ClassMethod $method): array
@@ -54,6 +55,7 @@ final class CommandRunReader
     /**
      * The command the statement sends, or none.
      *
+     * @param  Stmt  $statement
      * @return array{line: int, command: string, result: string, about: string, reads: list<string>}|null
      */
     private static function commandOf(Stmt $statement): array|null

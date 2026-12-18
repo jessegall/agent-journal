@@ -10,12 +10,12 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DeclaredTypeReader;
+use Tests\Architecture\Support\EmptyLiteralReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -84,19 +84,9 @@ final readonly class EmptyDefaultScan extends CodeValidator
      */
     private static function isEmptyDefault(Expr $expression): bool
     {
-        return match (true) {
-            $expression instanceof Scalar\String_ => $expression->value === '',
-            $expression instanceof Scalar\Int_ => $expression->value === 0,
-            $expression instanceof Scalar\Float_ => $expression->value === 0.0,
-            $expression instanceof Expr\Array_ => $expression->items === [],
-            $expression instanceof Expr\ConstFetch => in_array($expression->name->toLowerString(), [
-                'true',
-                'false',
-            ], true),
-            $expression instanceof Expr\New_ => $expression->args === [],
-            $expression instanceof Expr\StaticCall => self::isEmptyFactory($expression),
-            default => false,
-        };
+        return $expression instanceof Expr\StaticCall
+            ? self::isEmptyFactory($expression)
+            : EmptyLiteralReader::isEmptyLiteral($expression);
     }
 
     /**

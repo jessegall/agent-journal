@@ -39,6 +39,7 @@ final class ConstructorOrderReader
     /**
      * Each constructor of the model whose set-up is out of order, with its statements and the order they belong in.
      *
+     * @param  Class_  $model
      * @return list<array{ClassMethod, list<Stmt>, list<Stmt>}>
      */
     public static function unorderedIn(Class_ $model): array
@@ -69,6 +70,7 @@ final class ConstructorOrderReader
     /**
      * The statements between new self() and the save, and the record's variable; none for a method without both.
      *
+     * @param  ClassMethod  $method
      * @return array{statements: list<Stmt>, record: string}|null
      */
     private static function setUpOf(ClassMethod $method): array|null
@@ -105,6 +107,7 @@ final class ConstructorOrderReader
      * The statements in their order, or none when one of them is of no known kind or reads a value set before it.
      *
      * @param  list<Stmt>  $statements
+     * @param  string  $record
      * @return list<Stmt>|null
      */
     private static function sorted(array $statements, string $record): array|null

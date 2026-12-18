@@ -14,7 +14,10 @@ use PhpParser\Node\Expr\StaticCall;
 final readonly class OneValueBuild
 {
     /**
+     * @param  StaticCall  $call
      * @param  class-string|string  $builtClass  the value class the call builds
+     * @param  string  $key
+     * @param  Expr  $value
      * @param  class-string|string  $valueClass  the class of the one value, which names the maker
      */
     public function __construct(

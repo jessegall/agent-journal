@@ -321,6 +321,7 @@ final readonly class GivenDataReader
      * The model and the column a statement of the body sets, with any value: at once, or alone behind a check that a
      * value of the Data was given. Null for any other statement.
      *
+     * @param  Stmt  $statement
      * @return array{model: string, column: string}|null
      */
     private static function columnSetBy(Stmt $statement): array|null

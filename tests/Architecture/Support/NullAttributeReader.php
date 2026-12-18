@@ -22,6 +22,7 @@ final class NullAttributeReader
     /**
      * Each item of the class's $attributes that holds null.
      *
+     * @param  Class_  $class
      * @return list<ArrayItem>
      */
     public static function itemsOf(Class_ $class): array
@@ -44,6 +45,7 @@ final class NullAttributeReader
     /**
      * The items of the array whose value is null.
      *
+     * @param  Array_  $array
      * @return list<ArrayItem>
      */
     private static function nullItemsOf(Array_ $array): array

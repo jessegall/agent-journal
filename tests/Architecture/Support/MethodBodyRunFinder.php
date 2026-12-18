@@ -28,6 +28,7 @@ final class MethodBodyRunFinder
     /**
      * Every such run in the class.
      *
+     * @param  Class_  $class
      * @return list<MethodBodyRun>
      */
     public static function runsOf(Class_ $class): array
@@ -66,6 +67,8 @@ final class MethodBodyRunFinder
     /**
      * The runs of the method's body in every statement list of the host.
      *
+     * @param  ClassMethod  $host
+     * @param  ClassMethod  $method
      * @return list<MethodBodyRun>
      */
     private static function runsIn(ClassMethod $host, ClassMethod $method): array
@@ -97,6 +100,7 @@ final class MethodBodyRunFinder
     /**
      * Every list of statements in the method: its body and the body of each block in it.
      *
+     * @param  ClassMethod  $host
      * @return list<array<Stmt>>
      */
     private static function statementListsOf(ClassMethod $host): array

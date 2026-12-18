@@ -189,6 +189,7 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Every text parameter with a blank default in the code the rule judges, the ones placed last first.
      *
+     * @param  CodebaseTree  $tree
      * @return list<BlankDefault>
      */
     private function blankDefaultsIn(CodebaseTree $tree): array
@@ -217,6 +218,7 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Every text parameter with a blank default of a method of a named class in the file.
      *
+     * @param  TreeFile  $file
      * @return list<BlankDefault>
      */
     private static function blankDefaultsOf(TreeFile $file): array
@@ -471,6 +473,9 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Refuses a text whose method or class the tool cannot follow to every call and read.
      *
+     * @param  CodebaseTree  $tree
+     * @param  BlankDefault  $default
+     *
      * @throws BlankDefaultLeft
      */
     private function assertConvertible(CodebaseTree $tree, BlankDefault $default): void
@@ -586,6 +591,9 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Refuses a static method that fills in a method of a type above its class, which keeps the signature.
      *
+     * @param  CodebaseTree  $tree
+     * @param  BlankDefault  $default
+     *
      * @throws BlankDefaultLeft
      */
     private function assertOwnSignature(CodebaseTree $tree, BlankDefault $default): void
@@ -634,6 +642,7 @@ final class BlankStringWriter extends RefactorTool
     /**
      * What each followed call does with its argument for the text.
      *
+     * @param  BlankDefault  $default
      * @return list<ArgumentEdit>
      *
      * @throws BlankDefaultLeft when a call passes a text that may be blank, or cannot be read
@@ -655,6 +664,10 @@ final class BlankStringWriter extends RefactorTool
 
     /**
      * What the call does with its argument for the text, none when it gives none.
+     *
+     * @param  BlankDefault  $default
+     * @param  TreeFile  $file
+     * @param  New_|StaticCall|MethodCall  $call
      *
      * @throws BlankDefaultLeft
      */
@@ -911,6 +924,7 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Every blank string literal of the file as its tree now holds it, with its place.
      *
+     * @param  TreeFile  $file
      * @return list<BlankString>
      */
     private static function blanksOf(TreeFile $file): array
@@ -967,6 +981,7 @@ final class BlankStringWriter extends RefactorTool
     /**
      * The function or class the node is written in, none outside both.
      *
+     * @param  Node  $node
      * @return list<Node>
      */
     private static function scopeOf(Node $node): array

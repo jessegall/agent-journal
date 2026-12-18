@@ -282,11 +282,11 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Asserts ]----------
-
     /**
      * Refuses a name whose folder name another skill has, naming both skills.
      *
      * @param  string  $name
+     * @param  Option  $sameFolder
      * @return void
      */
     private function assertFolderFree(string $name, Option $sameFolder = new None()): void

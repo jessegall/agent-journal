@@ -285,6 +285,7 @@ final class StorageOperation extends ChildModel
      * Limits the records to those of the storage.
      *
      * @param  Builder<self>  $query
+     * @param  string  $storageId
      */
     #[Scope]
     protected function forStorage(Builder $query, string $storageId): void

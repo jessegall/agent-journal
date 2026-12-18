@@ -77,6 +77,7 @@ final readonly class OptionCastNameValidator extends CodeValidator
     /**
      * The class names of the method's casts: X::class and the class of X::asCast(...).
      *
+     * @param  ClassMethod  $method
      * @return list<ClassConstFetch|StaticCall>
      */
     private static function castClassesIn(ClassMethod $method): array

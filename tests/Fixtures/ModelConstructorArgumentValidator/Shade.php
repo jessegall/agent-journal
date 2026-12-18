@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelConstructorArgumentValidator;
 
+use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Model;
-use PhpOption\Option;
 
 final class Shade extends Model
 {

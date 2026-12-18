@@ -153,6 +153,8 @@ final readonly class SiblingChangeValidator extends CodeValidator
      * Each call in the method on a record whose class the method declares, by a parameter or a parameter's list:
      * its line, the record's class and the method called.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $namespace
      * @return list<array{int, string, string}>
      */
     private static function callsIn(ClassMethod $method, string $namespace): array
@@ -179,6 +181,8 @@ final readonly class SiblingChangeValidator extends CodeValidator
      * The class of each variable the method declares: a parameter typed with a class, and the value of a loop over a
      * parameter its doc comment lists as list<Class>.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $namespace
      * @return array<string, string>
      */
     private static function variableTypesOf(ClassMethod $method, string $namespace): array

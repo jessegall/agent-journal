@@ -129,6 +129,7 @@ final class ForwardingClosureReader
      * Whether the call's receiver and name are read the same when the call is made as when the closure was: a named
      * function, a class, or a variable or its property that is no parameter of the closure.
      *
+     * @param  FuncCall|MethodCall|StaticCall  $call
      * @param  list<string>  $names
      */
     private static function isPlainReceiver(FuncCall|MethodCall|StaticCall $call, array $names): bool

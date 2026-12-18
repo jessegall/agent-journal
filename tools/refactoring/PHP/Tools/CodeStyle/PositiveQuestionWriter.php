@@ -190,6 +190,8 @@ final class PositiveQuestionWriter extends RefactorTool
     /**
      * Every call of the method in the class, on any receiver.
      *
+     * @param  Class_  $class
+     * @param  string  $name
      * @return list<MethodCall|NullsafeMethodCall|StaticCall>
      */
     private static function callsOf(Class_ $class, string $name): array

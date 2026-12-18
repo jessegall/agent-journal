@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\UndockItem;
 
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Concerns\HasAuthenticatedActor;
-use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Models\DockItem;
@@ -14,10 +12,8 @@ use Domain\Chat\Models\DockItem;
 /**
  * Closes a docked card in one chat, unless it changed since the page showed it.
  */
-final readonly class UndockItemCommand extends ChatCommand implements AuthenticatedCommand
+final readonly class UndockItemCommand extends ChatCommand
 {
-    use HasAuthenticatedActor;
-
     public function __construct(
         public string $inboxId,
         #[Target(DockItem::class)]

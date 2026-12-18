@@ -1410,6 +1410,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * The scopes a type declares, by the name they are called by: a method marked #[Scope], or one named scopeOpen that
      * takes the query first.
      *
+     * @param  Node\Stmt\ClassLike  $type
      * @return list<string>
      */
     private static function scopesOf(Node\Stmt\ClassLike $type): array
@@ -1448,6 +1449,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The related class of each relation the type declares, by the relation's name.
      *
+     * @param  Node\Stmt\ClassLike  $type
      * @return array<string, string>
      */
     private static function relationsOf(Node\Stmt\ClassLike $type): array
@@ -1979,6 +1981,9 @@ final readonly class RenameMembersStep implements RefactorStep
 
     /**
      * The argument of a call or an attribute that passes a value by the name; null for any other node.
+     *
+     * @param  Node  $node
+     * @param  string  $name
      *
      * @phpstan-return (Node\Arg&object{name: Node\Identifier})|null
      */

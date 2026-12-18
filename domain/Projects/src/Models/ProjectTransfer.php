@@ -451,11 +451,11 @@ final class ProjectTransfer extends ChildModel
     }
 
     // ----------[ Scopes ]----------
-
     /**
      * Limits the records to those with the direction.
      *
      * @param  Builder<self>  $query
+     * @param  TransferDirection  $direction
      */
     #[Scope]
     protected function withDirection(Builder $query, TransferDirection $direction): void
@@ -467,6 +467,7 @@ final class ProjectTransfer extends ChildModel
      * Limits the records to those of the operation.
      *
      * @param  Builder<self>  $query
+     * @param  string  $operationId
      */
     #[Scope]
     protected function forOperation(Builder $query, string $operationId): void

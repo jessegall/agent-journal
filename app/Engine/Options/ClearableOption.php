@@ -23,6 +23,7 @@ final class ClearableOption extends Option implements Castable
 {
     /**
      * @param  Option<T>  $option  the value the column holds
+     * @param  ColumnBinding  $column
      */
     public function __construct(
         private readonly Option $option,

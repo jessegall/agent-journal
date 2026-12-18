@@ -44,6 +44,7 @@ final class ChoiceChainReader
     /**
      * Every such chain in the method and in its closures.
      *
+     * @param  ClassMethod  $method
      * @return list<ChoiceChain>
      */
     public static function chainsIn(ClassMethod $method): array
@@ -72,6 +73,7 @@ final class ChoiceChainReader
     /**
      * The statement lists that end a function: the method's body and the body of each closure in it.
      *
+     * @param  ClassMethod  $method
      * @return list<array<Stmt>>
      */
     private static function bodiesOf(ClassMethod $method): array
@@ -137,6 +139,7 @@ final class ChoiceChainReader
     /**
      * The answer and the value of the if and of each of its elseifs; none when one of them does more than return.
      *
+     * @param  If_  $if
      * @return list<array{Expr, Expr}>|null
      */
     private static function branchesOf(If_ $if): array|null

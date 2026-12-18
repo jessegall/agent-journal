@@ -91,6 +91,7 @@ final class OptionClearWriter extends RefactorTool
     /**
      * The columns the class empties with ->clear(), as keys.
      *
+     * @param  Class_  $class
      * @return array<string, true>
      */
     private static function clearedColumnsOf(Class_ $class): array
