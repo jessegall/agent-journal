@@ -127,6 +127,7 @@ use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Data\WireArrayScan;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\ApiCommandValidator;
+use Tests\Architecture\Validators\Domains\ApiModelReturnValidator;
 use Tests\Architecture\Validators\Domains\ApiOrFailValidator;
 use Tests\Architecture\Validators\Domains\AuthenticatedActorValidator;
 use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
@@ -594,6 +595,7 @@ final class CodeValidatorRegistry
         RelationIdsValidator::class,
         ScriptWordValidator::class,
         StoreQueryValidator::class,
+        ApiModelReturnValidator::class,
         DomainBoundaryValidator::class,
         DomainApiValidator::class,
         CoreDomainRequirementValidator::class,

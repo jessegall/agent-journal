@@ -17,6 +17,7 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\HandledCommandReader;
 use Tests\Architecture\Support\NameUse;
+use Tests\Architecture\Support\ReturnNameReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -197,50 +198,9 @@ final readonly class CommandReturnValidator extends CodeValidator
             return [];
         }
 
-        $native = [];
+        $names = ReturnNameReader::namesOf($handle, $docNames);
 
-        foreach (NodeIndex::findInstanceOf($handle->returnType ?? [], Name::class) as $type) {
-            $native[] = $type->toString();
-        }
-
-        return [
-            ...$native,
-            ...self::returnNamesIn($handle, $docNames),
-        ];
-    }
-
-    /**
-     * The classes the @return line of the node's doc comment names.
-     *
-     * @param  Node  $node
-     * @param  list<NameUse>  $docNames
-     * @return list<string>
-     */
-    private static function returnNamesIn(Node $node, array $docNames): array
-    {
-        $doc = $node->getDocComment();
-
-        if ($doc === null) {
-            return [];
-        }
-
-        $returnLines = [];
-
-        foreach (explode("\n", $doc->getText()) as $offset => $text) {
-            if (str_starts_with(ltrim($text, " *\t"), '@return')) {
-                $returnLines[] = $doc->getStartLine() + $offset;
-            }
-        }
-
-        $names = [];
-
-        foreach ($docNames as $use) {
-            if (in_array($use->line, $returnLines, true)) {
-                $names[] = $use->name;
-            }
-        }
-
-        return $names;
+        return array_values(array_filter($names, ReturnNameReader::isClassName(...)));
     }
 
     /**

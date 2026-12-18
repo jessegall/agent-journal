@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Actors\Resources;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -16,7 +18,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * An actor as it is sent out: its id.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class ActorResource extends JournalResource
+final class ActorResource extends JournalResource implements Actor
 {
     /**
      * @param  string  $id
@@ -28,4 +30,22 @@ final class ActorResource extends JournalResource
         #[Ulid]
         public readonly string $id, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, public readonly Option $name = new None(),
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function getKey(): string
+    {
+        return $this->id;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function name(): string
+    {
+        return $this->name->getOrElse(__('actors.actor.unnamed'));
+    }
 }

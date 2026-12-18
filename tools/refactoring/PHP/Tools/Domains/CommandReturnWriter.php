@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use App\Engine\Bus\Command;
-use App\Engine\Domains\DomainModel;
 use App\Engine\Options\Option;
 use Override;
 use PhpParser\Comment\Doc;
@@ -17,7 +16,6 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
-use PHPStan\PhpDocParser\Ast\Type\ArrayTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
@@ -30,6 +28,7 @@ use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\DocumentationComment;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\ResourceTypeMap;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeValueTypeReader;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
@@ -80,7 +79,7 @@ final class CommandReturnWriter extends RefactorTool
      */
     private function writeTemplates(CodebaseTree $tree): void
     {
-        $resources = self::resourcesIn($tree);
+        $resources = ResourceTypeMap::of($tree);
         $values = new TreeValueTypeReader($tree, new TypeFamilyIndex($tree));
 
         foreach ($tree->files(['Handles']) as $handlerFile) {
@@ -98,29 +97,6 @@ final class CommandReturnWriter extends RefactorTool
                 self::writeTemplate($tree, CodebaseTree::resolvedNameOf($command), $receipt);
             }
         }
-    }
-
-    /**
-     * The resource of every model the bus gives back as its resource, by the model's full name.
-     *
-     * @return array<string, string>
-     */
-    private static function resourcesIn(CodebaseTree $tree): array
-    {
-        $types = new TypeFamilyIndex($tree);
-        $resources = [];
-
-        foreach ($tree->nodesOf(ClassMethod::class, ['asResource']) as [, $method]) {
-            $class = $method->getAttribute('parent');
-            $name = $class instanceof Class_ ? $class->namespacedName?->toString() : null;
-            $isModel = $name !== null && $types->isBelow($name, DomainModel::class);
-
-            if ($isModel && $method->name->toString() === 'asResource' && $method->returnType instanceof Name) {
-                $resources[$name] = CodebaseTree::resolvedNameOf($method->returnType);
-            }
-        }
-
-        return $resources;
     }
 
     /**
@@ -187,17 +163,15 @@ final class CommandReturnWriter extends RefactorTool
      */
     private static function resolvedIn(TypeNode $type, TreeFile $file): TypeNode
     {
-        return self::mappedNames($type, $file->fullNameOf(...));
+        return ResourceTypeMap::mappedNames($type, $file->fullNameOf(...));
     }
 
     /**
      * The type the bus hands back for the type: each model as its resource.
-     *
-     * @param  array<string, string>  $resources
      */
-    private static function receiptOf(TypeNode $type, array $resources): TypeNode
+    private static function receiptOf(TypeNode $type, ResourceTypeMap $resources): TypeNode
     {
-        return self::mappedNames(self::resultOf($type), static fn (string $name): string => $resources[$name] ?? $name);
+        return $resources->withResources(self::resultOf($type));
     }
 
     /**
@@ -214,82 +188,6 @@ final class CommandReturnWriter extends RefactorTool
     }
 
     /**
-     * The type with each class name given by the map; a name in small letters, such as int or list, stays.
-     *
-     * @param  callable(string): string  $map
-     */
-    private static function mappedNames(TypeNode $type, callable $map): TypeNode
-    {
-        return match (true) {
-            $type instanceof IdentifierTypeNode => new IdentifierTypeNode(self::mappedName($type->name, $map)),
-            $type instanceof GenericTypeNode => new GenericTypeNode(
-                new IdentifierTypeNode(self::mappedName((string) $type->type, $map)),
-                self::mappedEach($type->genericTypes, $map),
-                $type->variances,
-            ),
-            $type instanceof NullableTypeNode => new NullableTypeNode(self::mappedNames($type->type, $map)),
-            $type instanceof UnionTypeNode => new UnionTypeNode(self::mappedEach($type->types, $map)),
-            $type instanceof ArrayTypeNode => new ArrayTypeNode(self::mappedNames($type->type, $map)),
-            default => $type,
-        };
-    }
-
-    /**
-     * Each of the types with its class names given by the map.
-     *
-     * @param  array<TypeNode>  $types
-     * @param  callable(string): string  $map
-     * @return list<TypeNode>
-     */
-    private static function mappedEach(array $types, callable $map): array
-    {
-        $mapped = [];
-
-        foreach ($types as $type) {
-            $mapped[] = self::mappedNames($type, $map);
-        }
-
-        return $mapped;
-    }
-
-    /**
-     * The name given by the map when it names a class; a name in small letters, such as int or list, stays.
-     *
-     * @param  callable(string): string  $map
-     */
-    private static function mappedName(string $name, callable $map): string
-    {
-        return self::isClassName($name) ? $map($name) : $name;
-    }
-
-    /**
-     * The class names the type holds.
-     *
-     * @return list<string>
-     */
-    private static function classNamesIn(TypeNode $type): array
-    {
-        return match (true) {
-            $type instanceof IdentifierTypeNode => self::isClassName($type->name) ? [$type->name] : [],
-            $type instanceof GenericTypeNode => [
-                ...self::classNamesIn($type->type),
-                ...array_merge(...array_map(self::classNamesIn(...), $type->genericTypes)),
-            ],
-            $type instanceof NullableTypeNode, $type instanceof ArrayTypeNode => self::classNamesIn($type->type),
-            $type instanceof UnionTypeNode => array_merge(...array_map(self::classNamesIn(...), $type->types)),
-            default => [],
-        };
-    }
-
-    /**
-     * Whether the name is a class's, not a type of the language such as int or list.
-     */
-    private static function isClassName(string $name): bool
-    {
-        return ! ctype_lower($name[0]);
-    }
-
-    /**
      * Sets the command's template to the type, importing the classes it names, unless it says that already.
      */
     private static function writeTemplate(CodebaseTree $tree, string $command, TypeNode $receipt): void
@@ -301,7 +199,7 @@ final class CommandReturnWriter extends RefactorTool
             return;
         }
 
-        $short = self::mappedNames($receipt, ClassNameText::shortName(...));
+        $short = ResourceTypeMap::mappedNames($receipt, ClassNameText::shortName(...));
         $template = new GenericTypeNode(new IdentifierTypeNode($class->extends->getLast()), [$short]);
         $comment = Option::fromValue($class->getDocComment()?->getText());
         $current = $comment->map(DocumentationComment::extendedTypeOf(...))->getOrElse(null);
@@ -310,7 +208,7 @@ final class CommandReturnWriter extends RefactorTool
             return;
         }
 
-        foreach (self::classNamesIn($receipt) as $name) {
+        foreach (ResourceTypeMap::classNamesIn($receipt) as $name) {
             if (! $file->sharesNamespaceWith($name)) {
                 $file->import($name);
             }

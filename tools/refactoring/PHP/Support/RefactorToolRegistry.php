@@ -66,6 +66,7 @@ use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
 use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
 use Tools\Refactoring\PHP\Tools\Domains\ApiOrFailWriter;
+use Tools\Refactoring\PHP\Tools\Domains\ApiResourceWriter;
 use Tools\Refactoring\PHP\Tools\Domains\AuthenticatedActorMover;
 use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
 use Tools\Refactoring\PHP\Tools\Domains\CommandMerger;
@@ -244,6 +245,7 @@ final class RefactorToolRegistry
         'page-routes' => PageRouteMover::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'command-returns' => CommandReturnWriter::class,
+        'api-resources' => ApiResourceWriter::class,
         'command-id-reads' => CommandIdReadWriter::class,
         'tool-data' => ToolDataWriter::class,
         'reload-signals' => ReloadSignalWriter::class,
