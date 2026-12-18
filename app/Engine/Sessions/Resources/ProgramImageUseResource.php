@@ -12,7 +12,6 @@ use App\Engine\Sessions\Models\ProgramImage;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -32,9 +31,7 @@ final class ProgramImageUseResource extends JournalResource
      * @param  Option<ProgramImageResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $programImageId,
         public readonly string $reservationKey,
         public readonly CarbonImmutable $expiresAt,

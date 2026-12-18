@@ -8,7 +8,6 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -26,9 +25,7 @@ final class RemovedTextResource extends JournalResource
      * @param  Carbon  $updatedAt
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
         public readonly string $key,
         public readonly Carbon $createdAt,

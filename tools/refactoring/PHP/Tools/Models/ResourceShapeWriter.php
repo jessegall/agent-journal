@@ -75,6 +75,16 @@ final class ResourceShapeWriter extends CodeGenerator
     ];
 
     /**
+     * The rules of an id, by their short names. A Resource is made from its model alone and never validated, so it
+     * carries none.
+     */
+    private const array ID_RULES = [
+        'ExternalId',
+        'Ulid',
+        'Uuid',
+    ];
+
+    /**
      * The file of every Resource the steps wrote, for the generator to hand back.
      *
      * @var list<TreeFile>
@@ -215,7 +225,7 @@ final class ResourceShapeWriter extends CodeGenerator
         $existing = [];
 
         foreach ($constructor->params as $parameter) {
-            $existing[self::nameOf($parameter)] = $parameter;
+            $existing[self::nameOf($parameter)] = self::withoutIdRules($parameter);
         }
 
         $expectedNames = array_map(static fn (ResourceProperty $property): string => $property->name, $properties);
@@ -285,6 +295,27 @@ final class ResourceShapeWriter extends CodeGenerator
         }
 
         return $parameter;
+    }
+
+    /**
+     * The parameter without the rules of an id.
+     */
+    private static function withoutIdRules(Param $parameter): Param
+    {
+        $kept = array_filter(
+            $parameter->attrGroups,
+            static fn (AttributeGroup $group): bool => ! in_array($group->attrs[0]->name->getLast(), self::ID_RULES, true),
+        );
+
+        if (count($kept) === count($parameter->attrGroups)) {
+            return $parameter;
+        }
+
+        $bare = clone $parameter;
+
+        $bare->attrGroups = array_values($kept);
+
+        return $bare;
     }
 
     /**
@@ -474,7 +505,7 @@ final class ResourceShapeWriter extends CodeGenerator
             {
                 return [
                     new ToolFixtureCase(
-                        'A Resource is given every column of its model and every relation, an Option of a related Resource or a collection of them; its own attributes and a property that is no column stay, and a relation its model no longer has goes.',
+                        'A Resource is given every column of its model and every relation, an Option of a related Resource or a collection of them; its own attributes but the rules of an id, and a property that is no column, stay, and a relation its model no longer has goes.',
                         new ResourceShapeWriter(),
                         [
                             'tests/Fixtures/RefactorTools/ResourceShapes/Models/Lamp.php',

@@ -7,8 +7,8 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Integrations\Data\IntegrationItemData;
 use Domain\Integrations\Data\IntegrationToolData;
+use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -33,7 +33,7 @@ final readonly class IntegrationListReader
      * @param  string  $provider
      * @param  string  $key
      * @param  Option<string>  $words
-     * @return list<IntegrationItemData>
+     * @return list<IntegrationItem>
      */
     public function read(Actor $actor, string $provider, string $key, Option $words = new None()): array
     {
@@ -54,7 +54,7 @@ final readonly class IntegrationListReader
      * @param  IntegrationAccount  $account
      * @param  IntegrationToolData  $tool
      * @param  Option<string>  $words
-     * @return list<IntegrationItemData>
+     * @return list<IntegrationItem>
      */
     public function itemsOf(IntegrationAccount $account, IntegrationToolData $tool, Option $words = new None()): array
     {
@@ -63,7 +63,7 @@ final readonly class IntegrationListReader
         $items = $this->client->itemsOf($account->service(), $tool, $token);
 
         foreach ($words as $held) {
-            $items = array_filter($items, static fn (IntegrationItemData $item): bool => $item->matches($held));
+            $items = array_filter($items, static fn (IntegrationItem $item): bool => $item->matches($held));
         }
 
         return array_values($items);

@@ -10,7 +10,7 @@ namespace Tests\Fixtures\RefactorTools\MoveClasses\Sea;
 final class Ship
 {
     /**
-     * @param  list<Captain>  $formerCaptains
+     * @param  list<Skipper>  $formerCaptains
      */
-    public function __construct(public Captain $captain, public array $formerCaptains = []) {}
+    public function __construct(public Skipper $captain, public array $formerCaptains = []) {}
 }

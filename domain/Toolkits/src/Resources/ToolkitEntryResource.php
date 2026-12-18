@@ -19,7 +19,6 @@ use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -45,7 +44,6 @@ final class ToolkitEntryResource extends JournalResource implements CreatedAddre
      * @param  Collection<int, ToolkitRevisionResource>  $revisions
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $key,
         public readonly EntryType $type,

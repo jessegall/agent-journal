@@ -13,7 +13,6 @@ use Domain\Plans\Models\Plan;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A phase as it is sent out, with the ids of its tasks in order.
@@ -35,9 +34,7 @@ final class PhaseResource extends JournalResource
      * @param  Option<PlanResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $planId,
         public readonly int $position,
         public readonly string $title,

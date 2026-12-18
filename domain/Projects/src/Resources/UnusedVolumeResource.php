@@ -14,7 +14,6 @@ use App\Engine\Projects\Resources\ScratchVolumeResource;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A volume that needs a look.
@@ -37,7 +36,6 @@ final class UnusedVolumeResource extends JournalResource
      * @param  Option<ScratchVolumeResource>  $scratchVolume
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly Option $projectId,
         public readonly Option $scratchVolumeId,

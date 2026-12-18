@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\DisplayDelivery;
 use App\Engine\Sessions\CurrentRun;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
-use Domain\Skills\Dto\SkillReading;
+use Domain\Skills\Data\SkillReading;
 use Illuminate\Support\Str;
 
 /**

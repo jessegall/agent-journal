@@ -14,7 +14,6 @@ use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -42,9 +41,7 @@ final class ScriptTestRunResource extends JournalResource
      * @param  Option<ScriptResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $scriptId,
         public readonly string $actorId,
         public readonly int $number,

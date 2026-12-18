@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Skills\Commands\SkillCommand;
-use Domain\Skills\Dto\SkillReading;
+use Domain\Skills\Data\SkillReading;
 
 /**
  * Records one delivered read of a skill for the chat of the run that read it.

@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -33,11 +32,8 @@ final class TaskLogResource extends JournalResource
      * @param  Option<TaskResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $taskId,
-        #[Ulid]
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $text,

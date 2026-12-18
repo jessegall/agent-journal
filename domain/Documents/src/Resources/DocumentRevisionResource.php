@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use Domain\Documents\Models\Document;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -33,11 +32,8 @@ final class DocumentRevisionResource extends JournalResource
      * @param  Option<DocumentResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $documentId,
-        #[Ulid]
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,

@@ -18,7 +18,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -54,14 +53,10 @@ final class TerminalChatResource extends JournalResource
      * @param  Option<ProjectResource>  $project
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $ownerId,
-        #[Ulid]
         public readonly string $agentActorId,
-        #[Ulid]
         public readonly string $inboxId,
-        #[Ulid]
         public readonly string $projectId,
         public readonly string $driverRunId,
         public readonly string $startCode,

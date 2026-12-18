@@ -13,7 +13,6 @@ use Domain\Toolkits\Enums\ArchiveStatus;
 use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A release archive as other code reads it.
@@ -35,7 +34,6 @@ final class ToolkitArchiveResource extends JournalResource implements ActionNoti
      * @param  Carbon  $updatedAt
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $actorId,
         public readonly string $name,

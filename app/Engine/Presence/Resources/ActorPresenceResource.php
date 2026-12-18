@@ -9,7 +9,6 @@ use App\Engine\Data\JournalResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -29,7 +28,6 @@ final class ActorPresenceResource extends JournalResource
      */
     public function __construct(
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
         public readonly CarbonImmutable $lastSignAt,
         public readonly bool $isOnline,

@@ -12,7 +12,6 @@ use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -43,7 +42,6 @@ final class ToolkitProbeResource extends JournalResource
      * @param  Option<ToolkitBuildResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $toolkitBuildId,
         public readonly int $attemptNumber,

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Data;
+namespace Domain\Integrations\Dto;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 use Domain\Integrations\Enums\ManifestProblem;
 use Domain\Integrations\Exceptions\ManifestRefused;
 
 /**
  * Why a service file was left out: the file, the field and the problem, never a value from the file.
  */
-final class ManifestDiagnosticData extends JournalData
+final class ManifestDiagnostic extends JournalDto
 {
     public function __construct(
         public readonly string $file,

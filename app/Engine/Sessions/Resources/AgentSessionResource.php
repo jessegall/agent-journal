@@ -10,10 +10,8 @@ use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Options\Option;
-use App\Engine\Records\Attributes\ExternalId;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -35,11 +33,8 @@ final class AgentSessionResource extends JournalResource
      * @param  int  $version
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
-        #[ExternalId('the driver')]
         public readonly string $providerSessionId,
         #[WithTransformer(DriverKeyTransformer::class)]
         public readonly string $driver,

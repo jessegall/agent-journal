@@ -34,9 +34,12 @@ final class ToolkitDefinitionData extends JournalData implements EntryDefinition
     #[Override]
     public function links(): array
     {
+        $toolkits = array_map(EntryLink::toolkit(...), $this->includes);
+        $tools = array_map(EntryLink::tool(...), $this->tools);
+
         return [
-            ...array_map(EntryLink::toolkit(...), $this->includes),
-            ...array_map(EntryLink::tool(...), $this->tools),
+            ...$toolkits,
+            ...$tools,
         ];
     }
 

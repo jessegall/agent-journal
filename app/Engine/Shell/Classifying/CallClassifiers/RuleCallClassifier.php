@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying\CallClassifiers;
 
 use App\Engine\Shell\Classifying\Contracts\CallClassifier;
-use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
+use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
@@ -17,7 +17,7 @@ use Override;
  */
 final readonly class RuleCallClassifier implements CallClassifier
 {
-    public function __construct(private ClassificationRuleSetData $rules) {}
+    public function __construct(private ClassificationRuleSet $rules) {}
 
     #[Override]
     public function classifies(ProgramCall $call): bool

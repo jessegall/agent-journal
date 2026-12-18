@@ -9,7 +9,7 @@ use App\Engine\Http\Contracts\InstallationAddress;
 use App\Mcp\CommandTool;
 use App\Mcp\Contracts\SensitiveTool;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
-use Domain\Integrations\Data\IntegrationAccountRequestData;
+use Domain\Integrations\Dto\IntegrationAccountRequest;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -53,7 +53,7 @@ final class CreateIntegrationAccountTool extends CommandTool implements Sensitiv
         $href = $this->address->route('integrations.show', ['integration' => $result->id]);
         $recipient = $this->names->nameOf($result->actorId);
 
-        return IntegrationAccountRequestData::from([
+        return IntegrationAccountRequest::from([
             'number' => $result->number,
             'service' => $result->serviceName,
             'href' => $href,

@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Shell\Classifying\Data;
+namespace App\Engine\Shell\Classifying\Dto;
 
-use App\Engine\Data\JournalData;
-use App\Engine\Shell\Classifying\Dto\SegmentClassification;
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Classifying\RuleMatch;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -13,15 +12,15 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 /**
  * The rules of one program and the other names it goes by; its rules are tried longest subcommand list first.
  */
-final class ProgramRuleSetData extends JournalData
+final class ProgramRuleSet extends JournalDto
 {
     /**
      * @param  list<string>  $spellings
-     * @param  list<ClassificationRuleData>  $rules
+     * @param  list<ClassificationRule>  $rules
      */
     public function __construct(
         public readonly array $spellings,
-        #[DataCollectionOf(ClassificationRuleData::class)]
+        #[DataCollectionOf(ClassificationRule::class)]
         public readonly array $rules,
     ) {}
 
@@ -48,7 +47,7 @@ final class ProgramRuleSetData extends JournalData
     /**
      * The rules ordered by how many subcommands they name, most first, keeping their order otherwise.
      *
-     * @return list<ClassificationRuleData>
+     * @return list<ClassificationRule>
      */
     private function longestFirst(): array
     {
@@ -62,7 +61,7 @@ final class ProgramRuleSetData extends JournalData
     /**
      * Orders two rules by how many subcommands they name, most first.
      */
-    private static function byLength(ClassificationRuleData $first, ClassificationRuleData $second): int
+    private static function byLength(ClassificationRule $first, ClassificationRule $second): int
     {
         return count($second->subcommands) <=> count($first->subcommands);
     }

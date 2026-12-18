@@ -9,9 +9,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\Contracts\CallClassifier;
-use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
-use App\Engine\Shell\Classifying\Data\WrapperRuleData;
+use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
+use App\Engine\Shell\Classifying\Dto\WrapperRule;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -39,7 +39,7 @@ final readonly class WrapperCallClassifier implements CallClassifier
     ];
 
     public function __construct(
-        private ClassificationRuleSetData $rules,
+        private ClassificationRuleSet $rules,
         private AssignmentClassifier $assignments,
     ) {}
 
@@ -77,11 +77,11 @@ final readonly class WrapperCallClassifier implements CallClassifier
      * Reads the wrapper's own options and assignments up to the command it runs, and gives the reasons its
      * assignments leave; none when it meets an option the wrapper does not accept.
      *
-     * @param  WrapperRuleData  $wrapper
+     * @param  WrapperRule  $wrapper
      * @param  ArgumentCursor  $cursor
      * @return Option<list<UnresolvedReason>>
      */
-    private function readWrapperArguments(WrapperRuleData $wrapper, ArgumentCursor $cursor): Option
+    private function readWrapperArguments(WrapperRule $wrapper, ArgumentCursor $cursor): Option
     {
         $unresolved = [];
 
@@ -123,11 +123,11 @@ final readonly class WrapperCallClassifier implements CallClassifier
     /**
      * The variable the argument at the cursor assigns, for a wrapper that takes assignments, or none.
      *
-     * @param  WrapperRuleData  $wrapper
+     * @param  WrapperRule  $wrapper
      * @param  ArgumentCursor  $cursor
      * @return Option<string>
      */
-    private function assignedVariable(WrapperRuleData $wrapper, ArgumentCursor $cursor): Option
+    private function assignedVariable(WrapperRule $wrapper, ArgumentCursor $cursor): Option
     {
         if (! $wrapper->takesAssignments) {
             return None::create();
@@ -170,11 +170,11 @@ final readonly class WrapperCallClassifier implements CallClassifier
     /**
      * The command the wrapper runs: the arguments after its own, or echo for a wrapper that runs echo without one.
      *
-     * @param  WrapperRuleData  $wrapper
+     * @param  WrapperRule  $wrapper
      * @param  list<Argument>  $rest
      * @return list<Argument>
      */
-    private function commandOf(WrapperRuleData $wrapper, array $rest): array
+    private function commandOf(WrapperRule $wrapper, array $rest): array
     {
         $runsEcho = $rest === [] && $wrapper->runsEchoWithoutCommand;
 
@@ -191,14 +191,14 @@ final readonly class WrapperCallClassifier implements CallClassifier
      * The wrapper's segment with the command it runs joined; xargs running a shell runs source it cannot see.
      *
      * @param  ProgramCall  $call
-     * @param  WrapperRuleData  $wrapper
+     * @param  WrapperRule  $wrapper
      * @param  SegmentClassification  $segment
      * @param  list<Argument>  $command
      * @return SegmentClassification
      */
     private function withCommand(
         ProgramCall $call,
-        WrapperRuleData $wrapper,
+        WrapperRule $wrapper,
         SegmentClassification $segment,
         array $command,
     ): SegmentClassification {

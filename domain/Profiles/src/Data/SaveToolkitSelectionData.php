@@ -45,10 +45,13 @@ final class SaveToolkitSelectionData extends JournalData
     #[Override]
     public static function fromTool(Request $request): static
     {
+        $toolkits = $request->array('toolkits');
+        $chosen = array_values(array_map(strval(...), $toolkits));
+
         return self::validateAndCreate([
             'version' => $request->integer('version'),
             'mode' => SelectionMode::Save,
-            'chosen' => array_values(array_map(strval(...), $request->array('toolkits'))),
+            'chosen' => $chosen,
         ]);
     }
 }

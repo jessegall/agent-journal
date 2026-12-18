@@ -203,7 +203,7 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 };
-export type IntegrationAccountRequestData = {
+export type IntegrationAccountRequest = {
 readonly number: number,
 readonly service: string,
 readonly href: string,
@@ -245,7 +245,7 @@ export type IntegrationIdentity = {
 readonly remoteId: string,
 readonly login: string,
 };
-export type IntegrationItemData = {
+export type IntegrationItem = {
 readonly title: string,
 readonly detail: string,
 };
@@ -273,7 +273,7 @@ readonly signIn: IntegrationSignInData,
 readonly tools: IntegrationToolData[],
 readonly pages: IntegrationPagesData,
 };
-export type IntegrationOfferData = {
+export type IntegrationOffer = {
 readonly provider: string,
 readonly name: string,
 readonly state: string,
@@ -357,7 +357,7 @@ openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
-export type ManifestDiagnosticData = {
+export type ManifestDiagnostic = {
 readonly file: string,
 readonly field: string,
 readonly problem: ManifestProblem,
@@ -365,7 +365,7 @@ readonly problem: ManifestProblem,
 export type ManifestProblem = 'folder_unreadable' | 'not_regular_file' | 'file_name' | 'too_large' | 'too_many' | 'syntax' | 'escaped_name' | 'repeated_name' | 'unknown_name' | 'missing_name' | 'wrong_type' | 'invalid_value' | 'github_sign_in' | 'unreadable';
 export type ManifestReading = {
 readonly services: Record<string, IntegrationManifestData>,
-readonly diagnostics: ManifestDiagnosticData[],
+readonly diagnostics: ManifestDiagnostic[],
 };
 export type PushAttempt = {
 readonly containerName: string,

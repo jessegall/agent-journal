@@ -6,7 +6,7 @@ namespace Domain\Skills\Publishing;
 
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\PublishedFileReader;
-use Domain\Skills\Dto\SkillReading;
+use Domain\Skills\Data\SkillReading;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 

@@ -6,7 +6,7 @@ namespace Domain\Integrations;
 
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Data\ManifestDiagnosticData;
+use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\Dto\ManifestReading;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\IntegrationManifestReader;
@@ -70,7 +70,7 @@ final readonly class IntegrationRegistry
     /**
      * Why each file left out was left out; none when every file was offered.
      *
-     * @return list<ManifestDiagnosticData>
+     * @return list<ManifestDiagnostic>
      */
     public function diagnostics(): array
     {

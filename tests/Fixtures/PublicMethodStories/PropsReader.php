@@ -58,6 +58,16 @@ final class PropsReader
     }
 
     /**
+     * @param  list<string>  $now
+     * @param  list<string>  $before
+     * @return list<string>
+     */
+    public function addedProps(array $now, array $before): array
+    {
+        return array_values(array_diff($now, $before));
+    }
+
+    /**
      * @param  list<string>  $childProperties
      * @return list<string>
      */

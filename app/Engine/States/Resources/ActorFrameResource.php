@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use App\Engine\States\Models\ActorFrame;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -33,9 +32,7 @@ final class ActorFrameResource extends JournalResource
      * @param  Option<ActorFrameResource>  $parent
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
         public readonly Option $parentId,
         public readonly int $depth,

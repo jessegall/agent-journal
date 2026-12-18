@@ -30,7 +30,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * values hold, and the classes the file sends out of the server: to a client, storage, a queue or JSON. A value that
  * only comes in, from a request or an API answer, does not count.
  *
- * @extends CodeValidator<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
+ * @extends CodeValidator<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, contracts: list<string>, changes: list<string>, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
  */
 final readonly class DataExitScan extends CodeValidator
 {
@@ -92,7 +92,7 @@ final readonly class DataExitScan extends CodeValidator
     /**
      * The carrier folder.
      */
-    private const string CARRIER_FOLDER = '#/(Events|Jobs|Commands)/|/States/.*State\.php$#';
+    private const string CARRIER_FOLDER = '#/(Events|Jobs)/|/States/(?!Attributes/).*State\.php$#';
 
     // ----------[ Rule ]----------
 
@@ -102,7 +102,7 @@ final readonly class DataExitScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'data-exits-33';
+        return 'data-exits-35';
     }
 
     /**
@@ -130,6 +130,8 @@ final readonly class DataExitScan extends CodeValidator
                 'isTyped' => self::hasAttribute($class->attrGroups, 'TypeScript'),
                 'holds' => self::heldTypesOf($class),
                 'parent' => $parent === '' || isset(self::SPATIE_BASES[$parent]) ? null : $parent,
+                'contracts' => array_values(array_map(static fn (Name $name): string => $name->toString(), $class->implements)),
+                'changes' => self::changeTypesOf($class, $file->path),
                 'returns' => self::returnTypesOf($class),
                 'sends' => self::sentTypesOf($class, $file->path),
                 'stores' => self::storedTypesOf($class, $file->path),
@@ -148,6 +150,8 @@ final readonly class DataExitScan extends CodeValidator
                 'isTyped' => false,
                 'holds' => [],
                 'parent' => null,
+                'contracts' => [],
+                'changes' => [],
                 'returns' => self::returnTypesOf($trait),
                 'sends' => self::sentTypesOf($trait, $file->path),
                 'stores' => [],
@@ -172,6 +176,8 @@ final readonly class DataExitScan extends CodeValidator
                 'isTyped' => false,
                 'holds' => [],
                 'parent' => null,
+                'contracts' => [],
+                'changes' => [],
                 'returns' => $returns,
                 'sends' => [],
                 'stores' => [],
@@ -285,8 +291,7 @@ final readonly class DataExitScan extends CodeValidator
     }
 
     /**
-     * The classes the class sends out of the process: a model's casts, a handler's answer, what an event or job carries,
-     * what an exit folder's methods return or build, what a routine keeps, and what is encoded as JSON.
+     * The classes the class keeps: a model's casts, what an event, a job or a state carries, and a declaration file.
      *
      * @param  Class_  $class
      * @param  string  $path
@@ -308,26 +313,6 @@ final readonly class DataExitScan extends CodeValidator
             array_push($types, ...self::builtIn($class), ...self::namesIn($class->getMethod('get')?->returnType));
         }
 
-        $handle = $class->getMethod('handle');
-
-        if ($handle !== null && str_ends_with($path, 'Handler.php')) {
-            array_push($types, ...self::namesIn($handle->returnType));
-
-            // A handler that yields its children returns its receipt from the generator, such as return new Receipt().
-            foreach (NodeIndex::findInstanceOf([$handle], Node\Stmt\Return_::class) as $returned) {
-                $made = $returned->expr === null ? null : self::madeClassOf($returned->expr);
-
-                if ($made !== null) {
-                    $types[] = $made;
-                }
-            }
-        }
-
-        // A command names its receipt in @extends Command<Receipt>, so a receipt built in a private method counts too.
-        if (str_ends_with($path, 'Command.php')) {
-            array_push($types, ...self::receiptTypesOf($class));
-        }
-
         // A declaration is a file the journal reads and writes, so it and what it holds cross the edge.
         if (str_contains($path, '/Declarations/') && $class->namespacedName !== null) {
             $types[] = $class->namespacedName->toString();
@@ -337,14 +322,75 @@ final readonly class DataExitScan extends CodeValidator
             array_push($types, ...self::heldTypesOf($class));
         }
 
-        array_push($types, ...self::namedForBuildingIn($class));
-
         return array_values(array_unique($types));
     }
 
     /**
+     * The classes that carry a change to a record: what a command holds, and what a model's methods take.
+     *
+     * @param  Class_  $class
+     * @param  string  $path
+     * @return list<string>
+     */
+    private static function changeTypesOf(Class_ $class, string $path): array
+    {
+        if (str_ends_with($path, 'Command.php')) {
+            return self::heldTypesOf($class);
+        }
+
+        if (! str_contains($path, '/Models/')) {
+            return [];
+        }
+
+        $types = [];
+
+        foreach ($class->getMethods() as $method) {
+            foreach ($method->params as $parameter) {
+                array_push($types, ...self::namesIn($parameter->type));
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * The classes a command answers with: what its handler gives back, and the receipt the command names.
+     *
+     * @param  Class_  $class
+     * @param  string  $path
+     * @return list<string>
+     */
+    private static function answeredTypesOf(Class_ $class, string $path): array
+    {
+        // A command names its receipt in @extends Command<Receipt>, so a receipt built in a private method counts too.
+        if (str_ends_with($path, 'Command.php')) {
+            return self::receiptTypesOf($class);
+        }
+
+        $handle = $class->getMethod('handle');
+
+        if ($handle === null || ! str_ends_with($path, 'Handler.php')) {
+            return [];
+        }
+
+        $types = self::namesIn($handle->returnType);
+
+        // A handler that yields its children returns its receipt from the generator, such as return new Receipt().
+        foreach (NodeIndex::findInstanceOf([$handle], Node\Stmt\Return_::class) as $returned) {
+            $made = $returned->expr === null ? null : self::madeClassOf($returned->expr);
+
+            if ($made !== null) {
+                $types[] = $made;
+            }
+        }
+
+        return $types;
+    }
+
+    /**
      * The classes the class sends out of the server without keeping them: what an exit folder's public methods
-     * return, what is turned into output or handed to a result or response, and what is encoded as JSON.
+     * return, what a command answers with, what is turned into output or handed to a result or response, and what is
+     * encoded as JSON.
      *
      * @param  ClassLike  $class
      * @param  string  $path
@@ -363,6 +409,10 @@ final readonly class DataExitScan extends CodeValidator
 
                 array_push($types, ...self::namesIn($method->returnType));
             }
+        }
+
+        if ($class instanceof Class_) {
+            array_push($types, ...self::answeredTypesOf($class, $path));
         }
 
         array_push($types, ...self::serializedIn($class), ...self::renderedPagesIn($class));
@@ -511,38 +561,6 @@ final readonly class DataExitScan extends CodeValidator
     }
 
     /**
-     * A pipeline run names the type its pipeline gives back, which the caller only uses and never keeps.
-     */
-    private static function isPipelineRun(MethodCall $call): bool
-    {
-        $runner = $call->var;
-
-        $isOnRunner = $runner instanceof Node\Expr\PropertyFetch && $runner->name instanceof Node\Identifier
-            && $runner->name->toString() === 'pipelines';
-
-        return $isOnRunner && $call->name instanceof Node\Identifier && in_array($call->name->toString(), [
-            'run',
-            'runSteps',
-        ], true);
-    }
-
-    /**
-     * A scope's restrictBySource() names the one type its source must give; it builds and keeps nothing.
-     */
-    private static function isScopeRestriction(MethodCall $call): bool
-    {
-        return $call->name instanceof Node\Identifier && $call->name->toString() === 'restrictBySource';
-    }
-
-    /**
-     * Whether the class is a page object by its name, which PageLayoutNamesTest holds: a page, or a layout pages extend.
-     */
-    private static function isPageName(string $class): bool
-    {
-        return str_ends_with($class, 'Page') || str_ends_with($class, 'Layout');
-    }
-
-    /**
      * @param  MethodCall  $call
      * @return bool
      */
@@ -565,38 +583,6 @@ final readonly class DataExitScan extends CodeValidator
         }
 
         return $value->class->toString();
-    }
-
-    /**
-     * The value classes named with ::class as an argument of the class's own method, such as a receipt class a service
-     * builds and keeps. A page handed to renderPage is sent instead, and a page or layout named anywhere else is only
-     * asked about, such as its child pages.
-     *
-     * @param  ClassLike  $class
-     * @return list<string>
-     */
-    private static function namedForBuildingIn(ClassLike $class): array
-    {
-        $types = [];
-
-        foreach (NodeIndex::findInstanceOf($class->stmts, MethodCall::class) as $call) {
-            if (! self::isRootedAtCurrent($call->var) || $call->isPartialFunctionApplication() || self::isPageRender($call)
-                || self::isPipelineRun($call) || self::isScopeRestriction($call)) {
-                continue;
-            }
-
-            foreach ($call->getArgs() as $argument) {
-                $value = $argument->value;
-
-                if ($value instanceof ClassConstFetch && $value->class instanceof Name
-                    && $value->name instanceof Node\Identifier && $value->name->toString() === 'class'
-                    && ! self::isPageName($value->class->toString())) {
-                    $types[] = $value->class->toString();
-                }
-            }
-        }
-
-        return $types;
     }
 
     /**

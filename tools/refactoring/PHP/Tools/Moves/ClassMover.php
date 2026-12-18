@@ -184,10 +184,10 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                         ],
                     ),
                     new ToolFixtureCase(
-                        'two neighbours that move together still name each other without an import',
+                        'two neighbours that move together, one under a new name, still name each other without an import, in their doc comments too',
                         new ClassMover([
                             self::SPACE.'\Harbour\Ship' => self::SPACE.'\Sea\Ship',
-                            self::SPACE.'\Harbour\Captain' => self::SPACE.'\Sea\Captain',
+                            self::SPACE.'\Harbour\Captain' => self::SPACE.'\Sea\Skipper',
                         ], base_path()),
                         [
                             'tests/Fixtures/RefactorTools/MoveClasses/Harbour/Ship.php',

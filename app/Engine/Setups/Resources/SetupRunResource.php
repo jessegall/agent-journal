@@ -11,7 +11,6 @@ use App\Engine\Setups\Enums\SetupRunStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -33,7 +32,6 @@ final class SetupRunResource extends JournalResource
      * @param  Carbon  $updatedAt
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $actorId,
         public readonly string $setup,

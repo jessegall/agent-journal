@@ -619,6 +619,10 @@ type: string,
 export type ReplyToMessageMenuActionData = {
 type: string,
 };
+export type SealedMarkData = {
+readonly binding: string[],
+readonly payload: Record<string, any>,
+};
 export type SessionMarkData = {
 readonly hook: string | null,
 readonly file: string | null,

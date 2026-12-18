@@ -13,7 +13,6 @@ use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A piece of work on storage.
@@ -39,9 +38,7 @@ final class StorageOperationResource extends JournalResource
      * @param  Option<ProjectResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $projectId,
         public readonly string $storageId,
         public readonly Option $sourceId,

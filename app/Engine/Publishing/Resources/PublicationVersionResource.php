@@ -13,7 +13,6 @@ use App\Engine\Publishing\Models\AgentPublication;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -34,7 +33,6 @@ final class PublicationVersionResource extends JournalResource
      * @param  Option<AgentPublicationResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $publicationId,
         public readonly int $number,

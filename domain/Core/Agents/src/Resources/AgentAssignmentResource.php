@@ -17,7 +17,6 @@ use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -48,7 +47,6 @@ final class AgentAssignmentResource extends JournalResource
      * @param  Option<ActorResource>  $parentActor
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $parentId,
         public readonly string $parentActorId,

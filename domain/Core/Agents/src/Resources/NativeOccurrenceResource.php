@@ -16,7 +16,6 @@ use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -42,7 +41,6 @@ final class NativeOccurrenceResource extends JournalResource
      * @param  Option<AgentResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $hostActorId,
         public readonly string $driverRunId,

@@ -10,7 +10,6 @@ use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -31,9 +30,7 @@ final class ReminderResource extends JournalResource
      * @param  Carbon  $updatedAt
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,

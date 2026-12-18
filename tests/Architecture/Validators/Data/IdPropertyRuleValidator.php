@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use App\Engine\Data\JournalResource;
 use App\Engine\Records\Attributes\ExternalId;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedProperty;
@@ -18,8 +19,8 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every id a Data, Dto or Resource holds as text carries the rule of what it holds: #[Ulid] for a ULID, #[Uuid] for a
- * UUID, #[ExternalId] for an id another program makes.
+ * Every id a Data or Dto holds as text carries the rule of what it holds: #[Ulid] for a ULID, #[Uuid] for a
+ * UUID, #[ExternalId] for an id another program makes. A Resource is made from its model alone and never validated.
  *
  * @extends CodeValidator<string>
  */
@@ -47,7 +48,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'id-property-rule:2';
+        return 'id-property-rule:3';
     }
 
     /**
@@ -98,7 +99,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
      */
     private function missingIn(Reflector $class): array
     {
-        if (! $class->isSubclassOf(BaseData::class)) {
+        if (! $class->isSubclassOf(BaseData::class) || $class->isSubclassOf(JournalResource::class)) {
             return [];
         }
 

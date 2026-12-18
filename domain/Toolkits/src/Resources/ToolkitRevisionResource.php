@@ -12,7 +12,6 @@ use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -35,7 +34,6 @@ final class ToolkitRevisionResource extends JournalResource
      * @param  Option<ToolkitEntryResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $toolkitEntryId,
         public readonly int $number,

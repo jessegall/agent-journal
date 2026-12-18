@@ -9,8 +9,10 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -150,7 +152,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'public-method-stories-10';
+        return 'public-method-stories-12';
     }
 
     /**
@@ -417,16 +419,35 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             return false;
         }
 
-        return array_any($call->getArgs(), self::isListOrTextArgument(...));
+        return array_any($call->getArgs(), self::isWorkedOutArgument(...));
     }
 
     /**
-     * @param  Arg  $argument
-     * @return bool
+     * Whether the argument is a list or text call that works something out in its own arguments; one of plain values, such
+     * as array_values(array_diff($now, $before)), may stand in place.
      */
-    private static function isListOrTextArgument(Arg $argument): bool
+    private static function isWorkedOutArgument(Arg $argument): bool
     {
-        return $argument->value instanceof FuncCall && self::isListOrTextCall($argument->value);
+        $inner = $argument->value;
+
+        return $inner instanceof FuncCall
+            && self::isListOrTextCall($inner)
+            && array_any($inner->getArgs(), self::holdsCall(...));
+    }
+
+    /**
+     * Whether the argument calls something with arguments; what a closure calls is work of its own, and a partial call
+     * or a call without arguments is a value.
+     */
+    private static function holdsCall(Arg $argument): bool
+    {
+        if ($argument->value instanceof Closure || $argument->value instanceof ArrowFunction) {
+            return false;
+        }
+
+        return NodeIndex::findFirst([$argument->value], static fn (Node $node): bool => $node instanceof CallLike
+            && ! $node->isPartialFunctionApplication()
+            && $node->getArgs() !== []) !== null;
     }
 
     /**
@@ -471,12 +492,11 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
-     * @param  ArrayItem  $item
-     * @return bool
+     * Whether the item spreads what a function gives; a spread of a named method reads as that name.
      */
     private static function isSpreadCall(ArrayItem $item): bool
     {
-        return $item->unpack && $item->value instanceof CallLike;
+        return $item->unpack && $item->value instanceof FuncCall;
     }
 
     /**

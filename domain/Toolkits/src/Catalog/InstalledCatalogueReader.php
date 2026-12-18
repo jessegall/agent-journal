@@ -7,8 +7,8 @@ namespace Domain\Toolkits\Catalog;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\FrozenEntryData;
-use Domain\Toolkits\Data\ShippedEntryData;
 use Domain\Toolkits\Dto\CatalogueChange;
+use Domain\Toolkits\Dto\ShippedEntry;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -39,7 +39,7 @@ final readonly class InstalledCatalogueReader
      */
     public function digest(): string
     {
-        $entries = array_map(static fn (ShippedEntryData $entry): array => $entry->toArray(), $this->entries());
+        $entries = array_map(static fn (ShippedEntry $entry): array => $entry->digestedValues(), $this->entries());
 
         return ToolkitDigest::of($entries);
     }
@@ -97,7 +97,7 @@ final readonly class InstalledCatalogueReader
      */
     public function retiredEntries(): Collection
     {
-        $keys = array_map(static fn (ShippedEntryData $entry): string => $entry->key, $this->entries());
+        $keys = array_map(static fn (ShippedEntry $entry): string => $entry->key, $this->entries());
 
         return ToolkitEntry::query()->available()->shipped()->withoutKeys($keys)->get();
     }
@@ -105,14 +105,14 @@ final readonly class InstalledCatalogueReader
     /**
      * The release's entries, checked.
      *
-     * @return list<ShippedEntryData>
+     * @return list<ShippedEntry>
      *
      * @throws ToolkitRefused
      */
     private function entries(): array
     {
         $listed = $this->files->getRequire($this->folder.'/catalog.php');
-        $entries = array_values(ShippedEntryData::collect($listed, 'array'));
+        $entries = array_values(ShippedEntry::collect($listed, 'array'));
         $listedBefore = [];
 
         foreach ($entries as $entry) {
@@ -128,13 +128,13 @@ final readonly class InstalledCatalogueReader
     /**
      * Refuses an entry that names a key the release does not list before it.
      *
-     * @param  ShippedEntryData  $entry
+     * @param  ShippedEntry  $entry
      * @param  array<string, true>  $listedBefore
      * @return void
      *
      * @throws ToolkitRefused
      */
-    private function assertPinsListedBefore(ShippedEntryData $entry, array $listedBefore): void
+    private function assertPinsListedBefore(ShippedEntry $entry, array $listedBefore): void
     {
         if (! $entry->namesOnly($listedBefore)) {
             throw ToolkitRefused::catalogueDamaged($entry->key);
@@ -144,11 +144,11 @@ final readonly class InstalledCatalogueReader
     /**
      * Refuses an install step whose reviewed folder is missing or holds other files than its digest names.
      *
-     * @param  ShippedEntryData  $entry
+     * @param  ShippedEntry  $entry
      *
      * @throws ToolkitRefused
      */
-    private function assertStepFolder(ShippedEntryData $entry): void
+    private function assertStepFolder(ShippedEntry $entry): void
     {
         if (! $entry->hasType(EntryType::Step)) {
             return;

@@ -15,7 +15,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -43,12 +42,9 @@ final class RepositoryPublicationResource extends JournalResource
      * @param  Option<ProjectResource>  $project
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $actorId,
-        #[Ulid]
         public readonly string $accountId,
-        #[Ulid]
         public readonly string $projectId,
         public readonly string $name,
         public readonly RepositoryVisibility $visibility,

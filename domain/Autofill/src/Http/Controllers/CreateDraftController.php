@@ -46,7 +46,7 @@ final readonly class CreateDraftController
         $data = $request->draft();
         $drafted = Draft::query()->ownedBy($actor->getKey())->withChat()->newestFirst()->option();
         $chatId = $drafted->flatMap(self::chatOf(?))->filter($this->isMemberChat($actor, ?));
-        $newChat = $chatId->isDefined() ? None::create() : $this->newChat();
+        $newChat = $this->newChatUnless($chatId);
         $draft = $this->commands->dispatch(new CreateDraftCommand($data, $chatId, $newChat));
 
         $address = Uri::of($this->urls->previous())->withQuery([DialogDraftResolver::DRAFT => $draft->id]);
@@ -55,12 +55,18 @@ final readonly class CreateDraftController
     }
 
     /**
-     * The chat a new drafter would start in, on the newest account that holds a sign-in; none without one.
+     * The chat a new drafter would start in, on the newest account that holds a sign-in; none without one, or when the
+     * drafter has a chat.
      *
+     * @param  Option<string>  $chatId
      * @return Option<DrafterChatData>
      */
-    private function newChat(): Option
+    private function newChatUnless(Option $chatId): Option
     {
+        if ($chatId->isDefined()) {
+            return new None();
+        }
+
         $account = Account::query()->held()->newestFirst()->option();
 
         if ($account->isEmpty()) {

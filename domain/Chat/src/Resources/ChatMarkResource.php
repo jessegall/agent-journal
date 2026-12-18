@@ -21,7 +21,6 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -56,11 +55,8 @@ final class ChatMarkResource extends JournalResource
      * @param  Option<DriverRunHookCallResource>  $toolCall
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $inboxId,
-        #[Ulid]
         public readonly string $actorId,
         public readonly Option $toolCallId,
         public readonly Option $answerMessageId,

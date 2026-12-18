@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ExternalId;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 
@@ -23,6 +24,7 @@ final class TurnReply extends JournalDto
      */
     public function __construct(
         public readonly RunOrigin $origin,
+        #[ExternalId('the driver')]
         public readonly string $turnId,
         public readonly Option $closingHook,
         public readonly bool $answersOnly,

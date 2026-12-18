@@ -27,7 +27,6 @@ use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -62,9 +61,7 @@ final class AgentResource extends JournalResource implements ActionNotice
      * @param  bool  $isNative
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
         public readonly string $accountId,
         public readonly Option $parentId,

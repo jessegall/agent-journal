@@ -21,7 +21,6 @@ use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -54,9 +53,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
      * @param  Option<ToolkitSelectionResource>  $toolkitSelection
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
         public readonly Option $textActorId,
         public readonly int $number,

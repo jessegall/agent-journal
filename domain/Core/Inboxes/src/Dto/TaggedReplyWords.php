@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Dto;
 
 use App\Engine\Data\JournalDto;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * Words that open with the reply command: the inbox and the number of the message they answer, the answer, and the words
@@ -13,6 +14,7 @@ use App\Engine\Data\JournalDto;
 final class TaggedReplyWords extends JournalDto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $inboxId,
         public readonly int $messageNumber,
         public readonly string $body,

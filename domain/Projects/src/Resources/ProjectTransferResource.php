@@ -14,7 +14,6 @@ use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -44,9 +43,7 @@ final class ProjectTransferResource extends JournalResource
      * @param  Option<ProjectResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $projectId,
         public readonly Option $operationId,
         public readonly TransferDirection $direction,

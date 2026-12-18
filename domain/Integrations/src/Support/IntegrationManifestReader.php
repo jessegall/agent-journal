@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Data\ManifestDiagnosticData;
+use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\Dto\ManifestReading;
 use Domain\Integrations\Enums\ManifestProblem;
 use Domain\Integrations\Exceptions\ManifestRefused;
@@ -63,7 +63,8 @@ final readonly class IntegrationManifestReader
             return ManifestReading::refused(ManifestProblem::FolderUnreadable);
         }
 
-        $entries = array_values(array_filter($this->files->files($folder, true), self::isVisible(...)));
+        $files = $this->files->files($folder, true);
+        $entries = array_values(array_filter($files, self::isVisible(...)));
 
         if (count($entries) > self::FILE_LIMIT) {
             return ManifestReading::refused(ManifestProblem::TooMany);
@@ -78,14 +79,14 @@ final readonly class IntegrationManifestReader
 
                 $services[$service->key] = $service;
             } catch (ManifestRefused $refused) {
-                $diagnostics[] = ManifestDiagnosticData::fromRefusal($entry->getFilename(), $refused);
+                $diagnostics[] = ManifestDiagnostic::fromRefusal($entry->getFilename(), $refused);
             } catch (ValidationException $invalid) {
                 $field = (string) array_key_first($invalid->errors());
                 $fileName = $entry->getFilename();
 
-                $diagnostics[] = ManifestDiagnosticData::of($fileName, $field, ManifestProblem::InvalidValue);
+                $diagnostics[] = ManifestDiagnostic::of($fileName, $field, ManifestProblem::InvalidValue);
             } catch (Throwable) {
-                $diagnostics[] = ManifestDiagnosticData::of($entry->getFilename(), 'document', ManifestProblem::Unreadable);
+                $diagnostics[] = ManifestDiagnostic::of($entry->getFilename(), 'document', ManifestProblem::Unreadable);
             }
         }
 

@@ -9,6 +9,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -55,6 +56,6 @@ final class ArchiveFileData extends JournalData
      */
     public function argumentList(): array
     {
-        return array_values(array_filter(explode(' ', $this->arguments), static fn (string $argument): bool => Option::fromText($argument)->isDefined()));
+        return Str::of($this->arguments)->split('# #', flags: PREG_SPLIT_NO_EMPTY)->values()->all();
     }
 }

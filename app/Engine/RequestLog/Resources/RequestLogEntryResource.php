@@ -8,7 +8,6 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -27,7 +26,6 @@ final class RequestLogEntryResource extends JournalResource
      * @param  Carbon  $createdAt
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $method,
         public readonly string $path,

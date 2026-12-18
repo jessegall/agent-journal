@@ -11,7 +11,6 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -36,7 +35,6 @@ final class AccountLoginResource extends JournalResource
      * @param  Carbon  $updatedAt
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $actorId,
         public readonly AccountProvider $provider,

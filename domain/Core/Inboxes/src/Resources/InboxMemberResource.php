@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -32,11 +31,8 @@ final class InboxMemberResource extends JournalResource
      * @param  Option<InboxResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $inboxId,
-        #[Ulid]
         public readonly string $actorId,
         public readonly Carbon $createdAt,
         public readonly bool $isHidden,

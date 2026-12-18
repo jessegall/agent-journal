@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Shell\Classifying\Data;
+namespace App\Engine\Shell\Classifying\Dto;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -17,7 +17,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 /**
  * One rule of a program: the subcommands it covers, what they do, and the options and operands they accept.
  */
-final class ClassificationRuleData extends JournalData
+final class ClassificationRule extends JournalDto
 {
     /**
      * The option bundle.
@@ -32,8 +32,8 @@ final class ClassificationRuleData extends JournalData
     /**
      * @param  list<string>  $subcommands
      * @param  list<Action>  $actions
-     * @param  list<KnownOptionData>  $options
-     * @param  OperandRuleData  $operands
+     * @param  list<KnownOption>  $options
+     * @param  OperandRule  $operands
      * @param  bool  $endsOptionsAtDoubleDash
      * @param  bool  $acceptsNumericOptions
      * @param  list<string>  $tools
@@ -42,9 +42,9 @@ final class ClassificationRuleData extends JournalData
     public function __construct(
         public readonly array $subcommands,
         public readonly array $actions,
-        #[DataCollectionOf(KnownOptionData::class)]
+        #[DataCollectionOf(KnownOption::class)]
         public readonly array $options,
-        public readonly OperandRuleData $operands,
+        public readonly OperandRule $operands,
         public readonly bool $endsOptionsAtDoubleDash,
         public readonly bool $acceptsNumericOptions,
         public readonly array $tools = [],
@@ -90,7 +90,7 @@ final class ClassificationRuleData extends JournalData
      * when this rule does not accept it.
      *
      * @param  string  $text
-     * @return list<KnownOptionData>
+     * @return list<KnownOption>
      */
     public function optionsIn(string $text): array
     {
@@ -104,7 +104,7 @@ final class ClassificationRuleData extends JournalData
 
         if ($this->isNumericOption($text)) {
             return [
-                KnownOptionData::from(['names' => [$text]]),
+                KnownOption::from(['names' => [$text]]),
             ];
         }
 
@@ -123,7 +123,7 @@ final class ClassificationRuleData extends JournalData
      * The options a bundle of letters such as -la stands for, or none when the text is no bundle.
      *
      * @param  string  $text
-     * @return list<KnownOptionData>
+     * @return list<KnownOption>
      */
     private function bundleOptionsIn(string $text): array
     {
@@ -139,7 +139,7 @@ final class ClassificationRuleData extends JournalData
     /**
      * Whether an option this rule requires is not among those seen.
      *
-     * @param  list<KnownOptionData>  $seen
+     * @param  list<KnownOption>  $seen
      * @return bool
      */
     public function missesRequiredOption(array $seen): bool
@@ -160,7 +160,7 @@ final class ClassificationRuleData extends JournalData
      * letter with a valued one only last; none when a letter is not accepted.
      *
      * @param  string  $letters
-     * @return list<KnownOptionData>
+     * @return list<KnownOption>
      */
     private function bundleOptions(string $letters): array
     {
@@ -193,7 +193,7 @@ final class ClassificationRuleData extends JournalData
      * The option of this rule with this one letter name, or none.
      *
      * @param  string  $letter
-     * @return Option<KnownOptionData>
+     * @return Option<KnownOption>
      */
     private function optionWithLetter(string $letter): Option
     {
@@ -204,28 +204,28 @@ final class ClassificationRuleData extends JournalData
      * Gives whether an option matches the text.
      *
      * @param  string  $text
-     * @return callable(KnownOptionData): bool
+     * @return callable(KnownOption): bool
      */
     private function matchesText(string $text): callable
     {
-        return fn (KnownOptionData $option) => $option->matches($text);
+        return fn (KnownOption $option) => $option->matches($text);
     }
 
     /**
      * Gives whether an option has the one letter name.
      *
      * @param  string  $letter
-     * @return callable(KnownOptionData): bool
+     * @return callable(KnownOption): bool
      */
     private function hasLetter(string $letter): callable
     {
-        return fn (KnownOptionData $option) => $option->hasLetter($letter);
+        return fn (KnownOption $option) => $option->hasLetter($letter);
     }
 
     /**
      * Whether the option takes a value.
      */
-    private static function takesValue(KnownOptionData $option): bool
+    private static function takesValue(KnownOption $option): bool
     {
         return $option->takesValue;
     }

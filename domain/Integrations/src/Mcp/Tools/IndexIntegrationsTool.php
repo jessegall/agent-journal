@@ -9,7 +9,7 @@ use App\Engine\Http\Contracts\InstallationAddress;
 use App\Mcp\Contracts\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Data\IntegrationOfferData;
+use Domain\Integrations\Dto\IntegrationOffer;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -64,9 +64,9 @@ final class IndexIntegrationsTool extends JournalTool implements SensitiveTool
      *
      * @param  IntegrationManifestData  $service
      * @param  Collection<array-key, IntegrationAccount>  $accounts
-     * @return IntegrationOfferData
+     * @return IntegrationOffer
      */
-    private function offerOf(IntegrationManifestData $service, Collection $accounts): IntegrationOfferData
+    private function offerOf(IntegrationManifestData $service, Collection $accounts): IntegrationOffer
     {
         $account = $accounts->get($service->key);
 
@@ -85,6 +85,6 @@ final class IndexIntegrationsTool extends JournalTool implements SensitiveTool
             $values['accountHref'] = $this->address->route('integrations.show', ['integration' => $account->id]);
         }
 
-        return IntegrationOfferData::from($values);
+        return IntegrationOffer::from($values);
     }
 }

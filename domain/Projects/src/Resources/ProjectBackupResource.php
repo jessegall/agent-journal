@@ -12,7 +12,6 @@ use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -40,11 +39,8 @@ final class ProjectBackupResource extends JournalResource
      * @param  Option<ProjectResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $projectId,
-        #[Ulid]
         public readonly string $storageId,
         public readonly string $operationId,
         public readonly Option $restoreOperationId,

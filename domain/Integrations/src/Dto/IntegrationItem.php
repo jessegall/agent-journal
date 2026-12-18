@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Data;
+namespace Domain\Integrations\Dto;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
  * One item of a list a service declares: the text its title field holds and the text of its detail field.
  */
-final class IntegrationItemData extends JournalData
+final class IntegrationItem extends JournalDto
 {
     public function __construct(
         #[Filled, Max(300)]

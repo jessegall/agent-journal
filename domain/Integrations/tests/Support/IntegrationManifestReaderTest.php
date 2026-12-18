@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Integrations\Data\ManifestDiagnosticData;
+use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\Enums\ManifestProblem;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Support\IntegrationManifestReader;
@@ -279,7 +279,7 @@ final class IntegrationManifestReaderTest extends EngineTestCase
     /**
      * The file, field and problem of the diagnostic on one line.
      */
-    private static function summaryOf(ManifestDiagnosticData $diagnostic): string
+    private static function summaryOf(ManifestDiagnostic $diagnostic): string
     {
         return "{$diagnostic->file} {$diagnostic->field} {$diagnostic->problem->value}";
     }

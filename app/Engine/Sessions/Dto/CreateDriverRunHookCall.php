@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ExternalId;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
 
@@ -41,6 +42,7 @@ final class CreateDriverRunHookCall extends JournalDto
         public readonly Option $refusal,
         public readonly Option $driverCallId,
         public readonly HookDecision $decision,
+        #[ExternalId('the driver')]
         public readonly string $turnId,
         public readonly Option $nativeSubagentKey,
     ) {}

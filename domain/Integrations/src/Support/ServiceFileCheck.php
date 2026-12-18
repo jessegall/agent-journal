@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Domains\Contracts\ReleaseCheck;
-use Domain\Integrations\Data\ManifestDiagnosticData;
+use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\IntegrationRegistry;
 use Override;
 
@@ -28,7 +28,7 @@ final readonly class ServiceFileCheck implements ReleaseCheck
     /**
      * The fault one service file has.
      */
-    private static function problemOf(ManifestDiagnosticData $diagnostic): string
+    private static function problemOf(ManifestDiagnostic $diagnostic): string
     {
         return __('integrations.release_check.problem', ['problem' => $diagnostic->line()]);
     }

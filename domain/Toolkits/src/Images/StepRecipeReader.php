@@ -43,7 +43,8 @@ final readonly class StepRecipeReader
         }
 
         $stepFolder = "{$this->folder}/{$step->reference->key}/{$step->recipeDigest()}";
-        $reviewed = array_values(array_filter($this->files->allFiles($stepFolder), self::isReviewedFile(...)));
+        $stepFiles = $this->files->allFiles($stepFolder);
+        $reviewed = array_values(array_filter($stepFiles, self::isReviewedFile(...)));
 
         return StepRecipe::from([
             'dockerfile' => $this->files->get("{$stepFolder}/Dockerfile"),

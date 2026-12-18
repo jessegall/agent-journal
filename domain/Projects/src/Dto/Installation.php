@@ -8,13 +8,17 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Settings\Contracts\InstallationId;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * This journal's installation, whose name every Docker volume of a project carries.
  */
 final class Installation extends JournalDto
 {
-    public function __construct(public readonly string $id) {}
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+    ) {}
 
     /**
      * The installation the journal's settings name.

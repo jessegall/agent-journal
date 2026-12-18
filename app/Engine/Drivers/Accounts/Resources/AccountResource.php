@@ -11,7 +11,6 @@ use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\Option;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -35,7 +34,6 @@ final class AccountResource extends JournalResource
      * @param  int  $usedTokens
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly Option $actorId,
         public readonly AccountProvider $provider,

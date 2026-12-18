@@ -13,7 +13,6 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -37,7 +36,6 @@ final class TurnDeliveryResource extends JournalResource
      * @param  Option<InboxResource>  $inbox
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $actorId,
         public readonly string $inboxId,

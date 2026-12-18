@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Shell\Classifying\Data;
+namespace App\Engine\Shell\Classifying\Dto;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 
 /**
  * How many operands a program takes: its slots, whether the last slot repeats, and the fewest it needs.
  */
-final class OperandRuleData extends JournalData
+final class OperandRule extends JournalDto
 {
     public function __construct(
         public readonly int $slots,

@@ -7,7 +7,7 @@ namespace App\Engine\Shell\Classifying;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Classifying\Data\ClassificationRuleData;
+use App\Engine\Shell\Classifying\Dto\ClassificationRule;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -19,7 +19,7 @@ use App\Engine\Shell\Parsing\Dto\Argument;
 final class RuleMatch
 {
     /**
-     * @var Option<ClassificationRuleData>
+     * @var Option<ClassificationRule>
      */
     private Option $fit;
 
@@ -47,7 +47,7 @@ final class RuleMatch
     /**
      * Tries a rule, and says whether the arguments fit it.
      */
-    public function tries(ClassificationRuleData $rule): bool
+    public function tries(ClassificationRule $rule): bool
     {
         $length = $rule->subcommandLength($this->arguments);
 
@@ -86,13 +86,13 @@ final class RuleMatch
     /**
      * Keeps the rule when the arguments fit it, or its refusal when it is the furthest match so far.
      *
-     * @param  ClassificationRuleData  $rule
+     * @param  ClassificationRule  $rule
      * @param  ArgumentReading  $reading
      * @param  Option<UnresolvedReason>  $refusal
      * @param  int  $length
      */
     private function keep(
-        ClassificationRuleData $rule,
+        ClassificationRule $rule,
         ArgumentReading $reading,
         int $length,
         Option $refusal = new None(),

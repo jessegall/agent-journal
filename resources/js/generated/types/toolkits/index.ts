@@ -248,7 +248,7 @@ readonly memberSha256: string | null,
 export type RetryToolkitBuildData = {
 readonly version?: number,
 };
-export type ShippedEntryData = {
+export type ShippedEntry = {
 readonly key: string,
 readonly name: string,
 readonly definition: EntryDefinitionData,

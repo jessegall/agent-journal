@@ -19,7 +19,6 @@ use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -44,9 +43,7 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
      * @param  Collection<int, PhaseResource>  $phases
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,

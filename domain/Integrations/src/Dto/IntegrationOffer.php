@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Data;
+namespace Domain\Integrations\Dto;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 use Spatie\LaravelData\Optional;
 
 /**
  * A service the journal offers, as an agent sees it: how far its own account is, where a person opens that account,
  * and the reads it may ask for.
  */
-final class IntegrationOfferData extends JournalData
+final class IntegrationOffer extends JournalDto
 {
     /**
      * @param  string  $provider

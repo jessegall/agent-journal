@@ -23,7 +23,6 @@ use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -68,9 +67,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice
      * @param  bool  $isPublishable
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
         public readonly Option $joinedProjectId,
         public readonly int $number,

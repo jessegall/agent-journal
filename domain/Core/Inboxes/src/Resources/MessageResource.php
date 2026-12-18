@@ -22,7 +22,6 @@ use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -52,11 +51,8 @@ final class MessageResource extends JournalResource implements ActionNotice
      * @param  Collection<int, UploadResource>  $uploads
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $inboxId,
-        #[Ulid]
         public readonly string $actorId,
         public readonly Option $repliesToMessageId,
         public readonly Option $turnId,

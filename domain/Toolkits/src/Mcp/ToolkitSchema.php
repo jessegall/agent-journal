@@ -30,6 +30,8 @@ final class ToolkitSchema
      */
     public static function namesIn(Request $request, string $argument): array
     {
-        return array_values(array_map(strval(...), $request->array($argument)));
+        $names = $request->array($argument);
+
+        return array_values(array_map(strval(...), $names));
     }
 }

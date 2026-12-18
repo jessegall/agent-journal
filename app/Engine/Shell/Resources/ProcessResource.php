@@ -15,7 +15,6 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Shell\Enums\ProcessStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -43,11 +42,8 @@ final class ProcessResource extends JournalResource
      * @param  Option<DriverRunResource>  $run
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
-        #[Ulid]
         public readonly string $runId,
         public readonly string $toolCallId,
         public readonly string $command,

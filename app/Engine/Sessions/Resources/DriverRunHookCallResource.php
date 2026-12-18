@@ -13,7 +13,6 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -52,7 +51,6 @@ final class DriverRunHookCallResource extends JournalResource
      * @param  Option<DriverRunResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $driverRunId,
         public readonly Option $driverCallId,

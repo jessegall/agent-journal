@@ -7,7 +7,7 @@ namespace Tests\Fixtures\RefactorTools\MoveClasses\Sea;
 /**
  * The captain of a ship.
  */
-final class Captain
+final class Skipper
 {
     /**
      * A new ship with this captain.

@@ -7,7 +7,6 @@ namespace Tests\Fixtures\RefactorTools\ResourceShapes\Resources;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Tests\Fixtures\RefactorTools\ResourceShapes\Models\Bulb;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -26,7 +25,6 @@ final class LampResource extends JournalResource
      * @param  string  $shownName
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly Option $label,

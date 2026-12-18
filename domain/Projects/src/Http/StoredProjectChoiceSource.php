@@ -50,9 +50,12 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         $localProjects = Project::query()->linkedWithoutReadySource()->get()->all();
 
+        $readyChoices = array_map($this->choiceOf(?, $actor), $projects);
+        $localChoices = array_map(self::localChoiceOf(...), $localProjects);
+
         $choices = [
-            ...array_map($this->choiceOf(?, $actor), $projects),
-            ...array_map(self::localChoiceOf(...), $localProjects),
+            ...$readyChoices,
+            ...$localChoices,
         ];
 
         usort($choices, self::usableFirst(...));

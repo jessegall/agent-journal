@@ -7,8 +7,8 @@ namespace App\Engine\Shell\Classifying;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Classifying\Data\ClassificationRuleData;
-use App\Engine\Shell\Classifying\Data\KnownOptionData;
+use App\Engine\Shell\Classifying\Dto\ClassificationRule;
+use App\Engine\Shell\Classifying\Dto\KnownOption;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 
@@ -19,7 +19,7 @@ use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 final class ArgumentReading
 {
     /**
-     * @var list<KnownOptionData>
+     * @var list<KnownOption>
      */
     private array $seen = [];
 
@@ -28,7 +28,7 @@ final class ArgumentReading
     private bool $isAfterDoubleDash = false;
 
     public function __construct(
-        private readonly ClassificationRuleData $rule,
+        private readonly ClassificationRule $rule,
         private readonly ArgumentCursor $cursor,
     ) {}
 
@@ -191,7 +191,7 @@ final class ArgumentReading
     /**
      * Whether an option changes the command's actions.
      */
-    private static function changesActions(KnownOptionData $option): bool
+    private static function changesActions(KnownOption $option): bool
     {
         return $option->actions !== [];
     }
@@ -199,7 +199,7 @@ final class ArgumentReading
     /**
      * Whether an option makes the command's meaning uncertain.
      */
-    private static function makesUncertain(KnownOptionData $option): bool
+    private static function makesUncertain(KnownOption $option): bool
     {
         return $option->isUncertain;
     }

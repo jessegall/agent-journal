@@ -50,7 +50,7 @@ final class DataBaseSwitcher extends RefactorTool
     /**
      * The base each value class of the tree extends and needs, read once from the tree's files.
      *
-     * @var array<string, array{base: string, needed: string}>
+     * @var array<string, array{base: string, needed: string, isChange: bool}>
      */
     private array $bases = [];
 
@@ -99,7 +99,7 @@ final class DataBaseSwitcher extends RefactorTool
         $moves = [];
 
         foreach ($this->bases as $class => $bases) {
-            $target = self::homeOf($class, $bases['needed'], $takenNames);
+            $target = self::homeOf($class, $bases, $takenNames);
 
             if ($target !== $class) {
                 $moves[$class] = $target;
@@ -127,7 +127,7 @@ final class DataBaseSwitcher extends RefactorTool
 
     /**
      * @param  CodebaseTree  $tree
-     * @return array<string, array{base: string, needed: string}>
+     * @return array<string, array{base: string, needed: string, isChange: bool}>
      */
     #[ReadsEveryFile('it traces where the values of every value class go, through any file')]
     private function basesOf(CodebaseTree $tree): array
@@ -211,11 +211,11 @@ final class DataBaseSwitcher extends RefactorTool
      * stays where it is.
      *
      * @param  string  $class
-     * @param  string  $needed
+     * @param  array{base: string, needed: string, isChange: bool}  $bases
      * @param  array<string, true>  $takenNames
      * @return string
      */
-    private static function homeOf(string $class, string $needed, array $takenNames): string
+    private static function homeOf(string $class, array $bases, array $takenNames): string
     {
         $pieces = explode('\\', $class);
         $folderAt = array_key_last(array_filter($pieces, in_array(?, self::FOLDERS, true)));
@@ -224,11 +224,12 @@ final class DataBaseSwitcher extends RefactorTool
             return $class;
         }
 
-        $pieces[$folderAt] = self::FOLDERS[$needed];
+        $pieces[$folderAt] = self::FOLDERS[$bases['needed']];
 
         $last = array_key_last($pieces);
         $shorter = substr($pieces[$last], 0, -4);
-        $dropsSuffix = $needed === 'Dto' && str_ends_with($pieces[$last], 'Data') && ! isset($takenNames[$shorter]);
+        $isPlainDto = $bases['needed'] === 'Dto' && ! $bases['isChange'];
+        $dropsSuffix = $isPlainDto && str_ends_with($pieces[$last], 'Data') && ! isset($takenNames[$shorter]);
 
         $pieces[$last] = $dropsSuffix ? $shorter : $pieces[$last];
 

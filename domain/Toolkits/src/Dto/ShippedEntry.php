@@ -2,23 +2,37 @@
 
 declare(strict_types=1);
 
-namespace Domain\Toolkits\Data;
+namespace Domain\Toolkits\Dto;
 
-use App\Engine\Data\JournalData;
-use Domain\Toolkits\Dto\EntryLink;
+use App\Engine\Data\JournalDto;
+use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Enums\EntryType;
 
 /**
  * One entry of the catalogue a release ships: its key, its name and its definition, whose pins name entries of the
  * same release.
  */
-final class ShippedEntryData extends JournalData
+final class ShippedEntry extends JournalDto
 {
     public function __construct(
         public readonly string $key,
         public readonly string $name,
         public readonly EntryDefinitionData $definition,
     ) {}
+
+    /**
+     * The values the catalogue's digest is made of.
+     *
+     * @return array{key: string, name: string, definition: array<string, mixed>}
+     */
+    public function digestedValues(): array
+    {
+        return [
+            'key' => $this->key,
+            'name' => $this->name,
+            'definition' => $this->definition->toArray(),
+        ];
+    }
 
     /**
      * The entries this one names.

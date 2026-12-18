@@ -11,7 +11,6 @@ use Domain\Notifications\Enums\NotificationStatus;
 use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -33,9 +32,7 @@ final class NotificationResource extends JournalResource implements ActionNotice
      * @param  Carbon  $updatedAt
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,

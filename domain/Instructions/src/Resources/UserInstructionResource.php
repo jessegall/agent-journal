@@ -12,7 +12,6 @@ use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -34,7 +33,6 @@ final class UserInstructionResource extends JournalResource
      * @param  Option<ActorResource>  $textActor
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly Option $textActorId,
         public readonly string $name,

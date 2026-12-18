@@ -6,7 +6,6 @@ namespace Domain\Integrations\Dto;
 
 use App\Engine\Data\JournalDto;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Data\ManifestDiagnosticData;
 use Domain\Integrations\Enums\ManifestProblem;
 
 /**
@@ -16,7 +15,7 @@ final class ManifestReading extends JournalDto
 {
     /**
      * @param  array<string, IntegrationManifestData>  $services
-     * @param  list<ManifestDiagnosticData>  $diagnostics
+     * @param  list<ManifestDiagnostic>  $diagnostics
      */
     public function __construct(
         public readonly array $services,
@@ -28,6 +27,6 @@ final class ManifestReading extends JournalDto
      */
     public static function refused(ManifestProblem $problem): self
     {
-        return new self([], [ManifestDiagnosticData::of('manifests', 'folder', $problem)]);
+        return new self([], [ManifestDiagnostic::of('manifests', 'folder', $problem)]);
     }
 }

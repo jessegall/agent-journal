@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Shell\Classifying\Data;
+namespace App\Engine\Shell\Classifying\Dto;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Classifying\Enums\Action;
 
 /**
  * An option a program accepts, by its names, and whether it takes a value or must be given.
  */
-final class KnownOptionData extends JournalData
+final class KnownOption extends JournalDto
 {
     /**
      * @param  list<string>  $names

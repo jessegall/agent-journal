@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Resources\ProjectCheckoutResource;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * The receipt agents_dispatch answers with: the subagent's and the parent's numbers, the inbox of the assignment and
@@ -18,6 +19,7 @@ final class DispatchedAgentData extends JournalData
     public function __construct(
         public readonly int $agent,
         public readonly int $parent,
+        #[Ulid]
         public readonly string $inboxId,
         public readonly DispatchMode $workspaceMode,
         public readonly bool $readOnly,

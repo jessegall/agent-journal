@@ -22,7 +22,7 @@ final class SignInControllerTest extends EngineTestCase
 
         $this->get('/login')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('login/Index')
-            ->where('form.email', ''));
+            ->where('form.email', null));
     }
 
     public function test_the_right_password_signs_in_and_acts_as_the_user(): void

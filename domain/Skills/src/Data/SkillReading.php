@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Domain\Skills\Dto;
+namespace Domain\Skills\Data;
 
-use App\Engine\Data\JournalDto;
+use App\Engine\Data\JournalData;
 use Domain\Skills\Resources\SkillResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A skill as an agent reads it, with the body of the version of its files it was given.
  */
-final class SkillReading extends JournalDto
+final class SkillReading extends JournalData
 {
     private function __construct(
         #[Ulid]

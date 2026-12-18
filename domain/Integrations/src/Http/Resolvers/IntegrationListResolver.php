@@ -8,8 +8,8 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Integrations\Data\IntegrationItemData;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Support\IntegrationListReader;
@@ -73,7 +73,7 @@ final readonly class IntegrationListResolver implements PageResolver
     /**
      * An item with its detail under its title.
      */
-    private static function lineOf(IntegrationItemData $item): ReaderLineData
+    private static function lineOf(IntegrationItem $item): ReaderLineData
     {
         return ReaderLineData::withLineUnder($item->title, $item->detail);
     }

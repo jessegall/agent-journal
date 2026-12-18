@@ -12,7 +12,6 @@ use Carbon\CarbonImmutable;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A project folder's own Docker: which folder it belongs to, and how far its lifecycle is.
@@ -35,9 +34,7 @@ final class FolderDockerResource extends JournalResource
      * @param  Option<ProjectResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $projectId,
         public readonly string $storageId,
         public readonly Option $writerId,

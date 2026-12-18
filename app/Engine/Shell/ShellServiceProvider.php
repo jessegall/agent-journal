@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell;
 
 use App\Engine\Shell\Classifying\Contracts;
-use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
+use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Engine\Shell\Classifying\LearnedShapeClassifier;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
@@ -27,7 +27,7 @@ final class ShellServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
-        $this->app->singleton(ClassificationRuleSetData::class, $this->programRules(...));
+        $this->app->singleton(ClassificationRuleSet::class, $this->programRules(...));
 
         $this->app->bind(Contracts\CommandClassifier::class, LearnedShapeClassifier::class);
     }
@@ -35,11 +35,11 @@ final class ShellServiceProvider extends ServiceProvider
     /**
      * The classification rules in the JSON file.
      */
-    private function programRules(): ClassificationRuleSetData
+    private function programRules(): ClassificationRuleSet
     {
         $path = resource_path(self::PROGRAM_RULES);
         $file = $this->app->make(Filesystem::class)->json($path);
 
-        return ClassificationRuleSetData::from($file);
+        return ClassificationRuleSet::from($file);
     }
 }

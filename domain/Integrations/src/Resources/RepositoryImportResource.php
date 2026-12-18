@@ -16,7 +16,6 @@ use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -46,11 +45,8 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
      * @param  Option<ProjectResource>  $project
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $actorId,
-        #[Ulid]
         public readonly string $accountId,
         public readonly Option $projectId,
         public readonly Option $fillOperationId,

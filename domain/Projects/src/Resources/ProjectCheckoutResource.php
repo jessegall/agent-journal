@@ -16,7 +16,6 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Support\Carbon;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What one actor works in for a project.
@@ -50,13 +49,9 @@ final class ProjectCheckoutResource extends JournalResource
      * @param  bool  $isReadOnly
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $projectId,
-        #[Ulid]
         public readonly string $actorId,
-        #[Ulid]
         public readonly string $storageId,
         public readonly string $sourceId,
         public readonly string $operationId,

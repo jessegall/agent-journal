@@ -10,10 +10,10 @@ use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\PublicLink;
 use App\Engine\Options\Option;
 use Closure;
-use Domain\Integrations\Data\IntegrationItemData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationToolData;
 use Domain\Integrations\Dto\IntegrationIdentity;
+use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Dto\ServiceRequest;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use GuzzleHttp\Exception\TransferException;
@@ -126,7 +126,7 @@ final readonly class IntegrationClient
      * @param  IntegrationManifestData  $service
      * @param  IntegrationToolData  $tool
      * @param  string  $token
-     * @return list<IntegrationItemData>
+     * @return list<IntegrationItem>
      */
     public function itemsOf(
         IntegrationManifestData $service,
@@ -149,7 +149,7 @@ final readonly class IntegrationClient
             $title = $this->textOf($service, $row[$tool->title] ?? null, self::TITLE_CHARACTER_LIMIT, $token);
             $detail = $this->textOf($service, $row[$tool->detail] ?? null, self::DETAIL_CHARACTER_LIMIT, $token);
 
-            $items[] = IntegrationItemData::from(['title' => $title, 'detail' => $detail]);
+            $items[] = IntegrationItem::from(['title' => $title, 'detail' => $detail]);
         }
 
         return $items;

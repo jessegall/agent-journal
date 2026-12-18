@@ -12,7 +12,6 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -31,11 +30,8 @@ final class MessageReactionResource extends JournalResource
      * @param  Option<MessageResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $messageId,
-        #[Ulid]
         public readonly string $actorId,
         public readonly Reaction $reaction,
         public readonly Carbon $createdAt,

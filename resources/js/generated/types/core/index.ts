@@ -183,7 +183,8 @@ readonly stream: string | null,
 readonly error: string | null,
 readonly aux: {
 ID?: string,
-} | null,
+} | string | null,
+readonly id: string | null,
 };
 export type CheckoutFileOutput = {
 readonly status: CheckoutFileStatus,
@@ -196,19 +197,19 @@ readonly label: string,
 readonly icon: Icon,
 readonly href: string,
 };
-export type ClassificationRuleData = {
+export type ClassificationRule = {
 readonly subcommands: string[],
 readonly actions: Action[],
-readonly options: KnownOptionData[],
-readonly operands: OperandRuleData,
+readonly options: KnownOption[],
+readonly operands: OperandRule,
 readonly endsOptionsAtDoubleDash: boolean,
 readonly acceptsNumericOptions: boolean,
 readonly tools: string[],
 readonly acceptsUnlistedOptions: boolean,
 };
-export type ClassificationRuleSetData = {
-readonly programs: Record<string, ProgramRuleSetData>,
-readonly wrappers: Record<string, WrapperRuleData>,
+export type ClassificationRuleSet = {
+readonly programs: Record<string, ProgramRuleSet>,
+readonly wrappers: Record<string, WrapperRule>,
 };
 export type CodeBlockData = {
 readonly key: string,
@@ -906,7 +907,7 @@ export type JournalResource = object;
 export type KeyboardHelpMenuActionData = {
 type: string,
 };
-export type KnownOptionData = {
+export type KnownOption = {
 readonly names: string[],
 readonly takesValue: boolean,
 readonly isRequired: boolean,
@@ -1323,7 +1324,7 @@ readonly isSensitive: boolean,
 export type OpenSearchMenuActionData = {
 type: string,
 };
-export type OperandRuleData = {
+export type OperandRule = {
 readonly slots: number,
 readonly isLastRepeating: boolean,
 readonly minimum: number,
@@ -1488,9 +1489,9 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: ProgramImageResource | null,
 };
-export type ProgramRuleSetData = {
+export type ProgramRuleSet = {
 readonly spellings: string[],
-readonly rules: ClassificationRuleData[],
+readonly rules: ClassificationRule[],
 };
 export type ProjectChoiceData = {
 readonly option: CreationOptionData,
@@ -1655,6 +1656,14 @@ export type RecordShellSegmentSignalData = {
 readonly signal: ShellSegmentSignal,
 readonly at: number,
 readonly exitCode: number,
+};
+export type RecordedCall = {
+readonly arguments: string[],
+readonly output: string,
+readonly error: string,
+readonly exit: number,
+readonly serves: boolean,
+readonly stops: boolean,
 };
 export type Redirect = {
 readonly type: RedirectType,
@@ -2359,9 +2368,9 @@ export type WrappedSegmentData = {
 readonly id: string,
 readonly text: string,
 };
-export type WrapperRuleData = {
+export type WrapperRule = {
 readonly actions: Action[],
-readonly options: KnownOptionData[],
+readonly options: KnownOption[],
 readonly takesAssignments: boolean,
 readonly leadingOperands: number,
 readonly runsEchoWithoutCommand: boolean,

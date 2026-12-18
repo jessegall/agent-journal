@@ -15,7 +15,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -44,7 +43,6 @@ final class ProgramImageResource extends JournalResource
      * @param  Collection<int, ProgramImageUseResource>  $uses
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $installation,
         public readonly string $machine,

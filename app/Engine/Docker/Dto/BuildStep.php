@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Support\BuildTrace;
+use App\Engine\Records\Attributes\ExternalId;
 
 /**
  * One line of Docker's response to a build: what a step printed, the error that failed the build, or the id of the image
@@ -33,6 +34,7 @@ final class BuildStep extends JournalDto
         public readonly string|null $stream = null,
         public readonly string|null $error = null,
         public readonly array|string|null $aux = null,
+        #[ExternalId('Docker')]
         public readonly string|null $id = null,
     ) {}
 

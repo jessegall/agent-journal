@@ -15,7 +15,7 @@ use App\Engine\Shell\Classifying\CallClassifiers\SourceReaderCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\VersionCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\WrapperCallClassifier;
 use App\Engine\Shell\Classifying\Contracts\CallClassifier;
-use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
+use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Engine\Shell\Classifying\Dto\LineClassification;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
@@ -35,7 +35,7 @@ use Override;
 final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
 {
     public function __construct(
-        private ClassificationRuleSetData $rules,
+        private ClassificationRuleSet $rules,
         private RedirectClassifier $redirects,
         private LineSyntax $syntax,
         private AssignmentClassifier $assignments,

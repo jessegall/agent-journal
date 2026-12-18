@@ -12,7 +12,6 @@ use Domain\Profiles\Models\ToolkitSelection;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -37,7 +36,6 @@ final class ToolkitChoiceResource extends JournalResource
      * @param  Option<ToolkitSelectionResource>  $root
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $toolkitSelectionId,
         public readonly string $actorId,

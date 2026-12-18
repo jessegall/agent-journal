@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Shell\Classifying\Data;
+namespace App\Engine\Shell\Classifying\Dto;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
  * The classification rules the journal ships, as its JSON file holds them: each program's rules by name, and the wrappers.
  */
-final class ClassificationRuleSetData extends JournalData
+final class ClassificationRuleSet extends JournalDto
 {
     /**
-     * @param  array<string, ProgramRuleSetData>  $programs
-     * @param  array<string, WrapperRuleData>  $wrappers
+     * @param  array<string, ProgramRuleSet>  $programs
+     * @param  array<string, WrapperRule>  $wrappers
      */
     public function __construct(
-        #[DataCollectionOf(ProgramRuleSetData::class)]
+        #[DataCollectionOf(ProgramRuleSet::class)]
         public readonly array $programs,
-        #[DataCollectionOf(WrapperRuleData::class)]
+        #[DataCollectionOf(WrapperRule::class)]
         public readonly array $wrappers,
     ) {}
 
@@ -42,7 +42,7 @@ final class ClassificationRuleSetData extends JournalData
      * The rules of a program, or none when the journal has none for it.
      *
      * @param  string  $program
-     * @return Option<ProgramRuleSetData>
+     * @return Option<ProgramRuleSet>
      */
     public function rulesOf(string $program): Option
     {
@@ -53,7 +53,7 @@ final class ClassificationRuleSetData extends JournalData
      * The wrapper rule of a program, or none when it is no wrapper.
      *
      * @param  string  $program
-     * @return Option<WrapperRuleData>
+     * @return Option<WrapperRule>
      */
     public function wrapperOf(string $program): Option
     {

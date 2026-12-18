@@ -30,7 +30,7 @@ use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
  * out otherwise or is stored and read back, and a Dto never leaves the server and is never named Data. A file keeps
  * the shape of each class it declares; the validator follows what the crossing values hold across files.
  *
- * @extends CodeValidator<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
+ * @extends CodeValidator<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, contracts: list<string>, changes: list<string>, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
  */
 final readonly class DataExitValidator extends CodeValidator
 {
@@ -43,7 +43,7 @@ final readonly class DataExitValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'data-exits:3';
+        return 'data-exits:5';
     }
 
     /**
@@ -71,7 +71,7 @@ final readonly class DataExitValidator extends CodeValidator
                 $faults[] = DataExitRule::wrongBase($type, $bases['base'], $bases['needed']);
             }
 
-            if ($bases['needed'] === 'Dto' && str_ends_with($type, 'Data')) {
+            if ($bases['needed'] === 'Dto' && ! $bases['isChange'] && str_ends_with($type, 'Data')) {
                 $faults[] = DataExitRule::namedData($type);
             }
         }
@@ -91,17 +91,20 @@ final readonly class DataExitValidator extends CodeValidator
     }
 
     /**
-     * Each value class with the base it extends and the base its values need.
+     * Each value class with the base it extends, the base its values need, and whether a command or a model's
+     * method takes it, which names it after the change in either base.
      *
-     * @param  array<string, list<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>>  $facts
-     * @return array<string, array{base: string, needed: string}>
+     * @param  array<string, list<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, contracts: list<string>, changes: list<string>, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>>  $facts
+     * @return array<string, array{base: string, needed: string, isChange: bool}>
      */
     public static function basesOf(array $facts): array
     {
         $holds = [];
         $subclasses = [];
+        $implementers = [];
         $crossing = [];
         $stored = [];
+        $changes = [];
         $values = [];
         $returns = [];
 
@@ -109,11 +112,16 @@ final readonly class DataExitValidator extends CodeValidator
             foreach ($shapes as $shape) {
                 array_push($crossing, ...$shape['sends'], ...$shape['stores']);
                 array_push($stored, ...$shape['stores']);
+                array_push($changes, ...$shape['changes']);
 
                 $returns[$shape['type']] = $shape['returns'];
 
                 if ($shape['parent'] !== null) {
                     $subclasses[$shape['parent']][$shape['type']] = $shape['holds'];
+                }
+
+                foreach ($shape['base'] === null ? [] : $shape['contracts'] as $contract) {
+                    $implementers[$contract][] = $shape['type'];
                 }
 
                 // Only a value carries what it holds across the edge; a service's fields stay behind.
@@ -131,9 +139,14 @@ final readonly class DataExitValidator extends CodeValidator
             }
         }
 
-        $holds = self::includeSubclasses($holds, $subclasses, array_keys($values));
+        $holds = [
+            ...$implementers,
+            ...self::includeSubclasses($holds, $subclasses, array_keys($values)),
+        ];
+
         $reached = self::reachedFrom(self::resolvedCalls($crossing, $returns), $holds);
         $kept = self::reachedFrom(self::resolvedCalls($stored, $returns), $holds);
+        $changed = self::reachedFrom($changes, $holds);
         $modelResources = self::modelResourcesOf($returns);
         $bases = [];
 
@@ -141,13 +154,16 @@ final readonly class DataExitValidator extends CodeValidator
             $needed = match (true) {
                 // A model's asResource() is the only way its fields leave, so it is a Resource, unless stored and read back.
                 isset($modelResources[$type]) && ! isset($kept[$type]) => 'Resource',
-                ! isset($reached[$type]) => 'Dto',
-                default => 'Data',
+                isset($reached[$type]) => 'Data',
+                // The values of a change never leave with it, and may come in as a Data or a Dto.
+                isset($changed[$type]) && $shape['base'] === 'Data' => 'Data',
+                default => 'Dto',
             };
 
             $bases[$type] = [
                 'base' => (string) $shape['base'],
                 'needed' => $needed,
+                'isChange' => isset($changed[$type]),
             ];
         }
 

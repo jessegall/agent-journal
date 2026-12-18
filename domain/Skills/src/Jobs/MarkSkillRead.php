@@ -10,7 +10,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
-use Domain\Skills\Dto\SkillReading;
+use Domain\Skills\Data\SkillReading;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 
 /**

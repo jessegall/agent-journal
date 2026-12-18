@@ -13,7 +13,6 @@ use Domain\Projects\Data\LeftoverVolumeData;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What is left of a deleted project, and whether it is cleaned up.
@@ -36,9 +35,7 @@ final class ProjectLeftoverResource extends JournalResource
      * @param  Option<ProjectResource>  $project
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Ulid]
         public readonly string $projectId,
         public readonly string $actorId,
         public readonly string $projectName,

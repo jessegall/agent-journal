@@ -231,6 +231,7 @@ final readonly class ValueConstructorScan extends CodeValidator
 
         if ($given instanceof Expr\Variable) {
             $assignments = NodeIndex::findInstanceOf($method->stmts ?? [], Expr\Assign::class);
+
             $given = array_find(
                 $assignments,
                 static fn (Expr\Assign $assignment): bool => $assignment->var instanceof Expr\Variable && $assignment->var->name === $given->name,

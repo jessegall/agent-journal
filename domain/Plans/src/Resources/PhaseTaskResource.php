@@ -14,7 +14,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -37,12 +36,9 @@ final class PhaseTaskResource extends JournalResource
      * @param  Option<TaskResource>  $task
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly string $planId,
-        #[Ulid]
         public readonly string $phaseId,
-        #[Ulid]
         public readonly string $taskId,
         public readonly int $position,
         public readonly Carbon $createdAt,

@@ -84,6 +84,7 @@ final readonly class MoveClassesStep implements RefactorStep
      */
     private function rewrite(TreeFile $file, array $moves, ClassRenamer $renames): void
     {
+        $writtenNamespace = $file->namespaceName();
         $namespace = self::namespaceAfterMoves($file, $moves);
         $shortRenames = $this->renameImports($file, $moves);
         $imported = $file->imports();
@@ -105,7 +106,7 @@ final readonly class MoveClassesStep implements RefactorStep
         }
 
         foreach ($file->find(static fn (Node $node) => $node->getComments() !== []) as $node) {
-            $this->renameComments($file, $node, $moves, $renames, $shortRenames, $imported, $namespace);
+            $this->renameComments($file, $node, $moves, $renames, $shortRenames, $imported, $writtenNamespace);
         }
     }
 
@@ -301,7 +302,7 @@ final readonly class MoveClassesStep implements RefactorStep
      * @param  ClassRenamer  $renames
      * @param  array<string, string>  $shortRenames
      * @param  array<string, string>  $imported
-     * @param  Option<string>  $namespace
+     * @param  Option<string>  $namespace  the one the comments were written in, before the file moves
      */
     private function renameComments(
         TreeFile $file,

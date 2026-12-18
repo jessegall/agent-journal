@@ -27,8 +27,8 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
     final public function resolve(): ScriptStorePanelData
     {
         $values = ScriptStoreValue::query()->keptForActor($this->actorId())->get()->all();
-        $scriptIds = array_unique(array_merge(...array_map(self::scriptIdsOf(...), $values)));
-        $scripts = Script::query()->findMany($scriptIds);
+        $scriptIds = array_merge(...array_map(self::scriptIdsOf(...), $values));
+        $scripts = Script::query()->findMany(array_unique($scriptIds));
         $scriptNames = $scripts->pluck('name', 'id')->all();
 
         $items = array_map(

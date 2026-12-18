@@ -17,7 +17,7 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Data\ManifestDiagnosticData;
+use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -157,7 +157,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     /**
      * The diagnostic as a person reads it.
      */
-    private static function lineOf(ManifestDiagnosticData $diagnostic): string
+    private static function lineOf(ManifestDiagnostic $diagnostic): string
     {
         return $diagnostic->line();
     }

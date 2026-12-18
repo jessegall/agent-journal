@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -28,7 +27,6 @@ final class ActorResource extends JournalResource implements Actor
      * @param  Option<string>  $name
      */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
