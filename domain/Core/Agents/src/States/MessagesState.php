@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
@@ -22,7 +23,6 @@ use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Generator;
-use PhpOption\Option;
 
 /**
  * Takes in each message written in an agent's inboxes: a message for the turn it runs goes to that turn, a subagent's

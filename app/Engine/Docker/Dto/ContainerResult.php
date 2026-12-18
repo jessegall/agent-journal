@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * How a short-lived container ended: its exit code, none when it still ran at its time limit, and what it printed.

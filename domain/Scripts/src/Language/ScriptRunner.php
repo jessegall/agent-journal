@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ContextLine;
@@ -13,7 +15,6 @@ use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
 use Generator;
-use PhpOption\Option;
 
 /**
  * Runs a script's blocks for one trigger and yields lines for the agent, a deny when a REQUIRE fails, and the
@@ -36,12 +37,12 @@ final readonly class ScriptRunner
         array $blocks,
         ScriptNameResolver $names,
         array $objects,
-        Option $recipient,
         ScriptDelivery $delivery,
         array $storeStarts,
+        Option $recipient = new None(),
     ): Generator {
         foreach ($blocks as $block) {
-            $evaluation = new ScriptEvaluation($objects, $recipient, $names, $delivery, $storeStarts);
+            $evaluation = new ScriptEvaluation($objects, $names, $delivery, $storeStarts, $recipient);
 
             yield from $this->runBlock($block, $evaluation);
         }

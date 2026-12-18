@@ -7,10 +7,10 @@ namespace App\Drivers;
 use App\Drivers\Contracts\ProgramSocket;
 use App\Drivers\Exceptions\ProgramUnreachable;
 use App\Engine\Drivers\Contracts\ProgramConnection;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The line connection to a program served on its container's socket.

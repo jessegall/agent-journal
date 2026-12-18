@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -19,7 +20,6 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\StartProcessTool;
 use Illuminate\Testing\TestResponse;
-use PhpOption\None;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Drivers\AgentContainerTestCase;
 
@@ -102,7 +102,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
     {
         $actorId = $this->actor()->getKey();
         $token = 'token-of-the-terminal-run';
-        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf($token), TerminalDriver::class, None::create());
+        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf($token), TerminalDriver::class, workingFolder: None::create());
         $runId = $this->dispatch($command)->id;
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->firstOrFail());

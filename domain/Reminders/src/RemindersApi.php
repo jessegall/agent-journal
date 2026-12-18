@@ -6,6 +6,7 @@ namespace Domain\Reminders;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
@@ -13,7 +14,6 @@ use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Resources\ReminderResource;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Reminders domain.

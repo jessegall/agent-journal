@@ -12,10 +12,10 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Claude's login: claude setup-token, whose authorize address gives a code to paste back and which prints the token
@@ -358,7 +358,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function loginOf(string $output, Option $writtenLogin): Option
+    public function loginOf(string $output, Option $writtenLogin = new None()): Option
     {
         $plain = EscapeRemover::plainTextOf($output);
         $isFound = preg_match(self::SETUP_TOKEN_PATTERN, $plain, $match) === 1;

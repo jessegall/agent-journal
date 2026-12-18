@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Drivers\AgentRunnerResolver;
+use App\Engine\Options\Option;
 use App\Engine\Presence\PresenceReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use PhpOption\Option;
 
 /**
  * Reads the one agent a chat shows, so every part of the chat page names the same agent.

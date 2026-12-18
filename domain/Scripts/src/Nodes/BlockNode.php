@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Nodes;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\ScriptNode;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**

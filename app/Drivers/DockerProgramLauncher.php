@@ -24,6 +24,9 @@ use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Drivers\Exceptions\ProgramImagePreparing;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\ProjectDocker;
 use App\Engine\Projects\Contracts\ProjectDockerProvider;
 use App\Engine\Projects\ScratchVolumeResolver;
@@ -41,8 +44,6 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Runs a provider's program in an agent container, served by socat on a socket in a folder shared with the container:
@@ -284,7 +285,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session): Option
+    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
     {
         return new Some($this->resolver->resolve($actor, $provider, $session));
     }

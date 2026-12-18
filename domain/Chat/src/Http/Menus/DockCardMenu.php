@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
@@ -15,7 +16,6 @@ use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Models\DockItem;
 use Illuminate\Database\Eloquent\Model;
 use Override;
-use PhpOption\Option;
 
 /**
  * The menu of a docked card: its own controls first, then the menu of its record; none for a card or a record that is

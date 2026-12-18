@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRunHookCall;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Pairs the tool requests of a run with their finishes by the id the driver gave each tool call: a request and a finish

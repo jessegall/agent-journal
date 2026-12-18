@@ -10,13 +10,12 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Seeds a chat's agent run and the tools it used, for the chat pages' tests.
@@ -33,7 +32,7 @@ trait SeedsToolCalls
      */
     protected function startChatRun(Actor $actor, string $inboxId, string $token = 'token'): string
     {
-        $command = new CreateDriverRunCommand($actor->getKey(), $inboxId, DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: new Some(self::RUN_FOLDER));
+        $command = new CreateDriverRunCommand($actor->getKey(), $inboxId, DriverRun::hashOf($token), StreamJsonDriver::class, workingFolder: new Some(self::RUN_FOLDER));
 
         return $this->dispatch($command)->id;
     }
@@ -56,8 +55,8 @@ trait SeedsToolCalls
         string|null $detail = null,
         HookDecision $decision = HookDecision::Neutral,
     ): string {
-        $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
-        $response = new HookResponse($decision, None::create(), '', None::create());
+        $call = new HookCall('PreToolUse', $toolName, [], $type, toolSummary: Option::fromValue($detail));
+        $response = new HookResponse($decision, '');
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, $response))->id;
     }
@@ -90,8 +89,8 @@ trait SeedsToolCalls
             'tool_response' => $response,
         ];
 
-        $requestCall = new HookCall('PreToolUse', $toolName, None::create(), $requestPayload, $type, Option::fromArraysValue($input, 'command'));
-        $finishCall = new HookCall('PostToolUse', $toolName, None::create(), $finishPayload, $type, None::create());
+        $requestCall = new HookCall('PreToolUse', $toolName, $requestPayload, $type, toolSummary: Option::fromArraysValue($input, 'command'));
+        $finishCall = new HookCall('PostToolUse', $toolName, $finishPayload, $type);
 
         $this->dispatch(new RecordHookCallCommand($runId, $requestCall, HookResponse::neutral()));
         $this->dispatch(new RecordHookCallCommand($runId, $finishCall, HookResponse::neutral()));

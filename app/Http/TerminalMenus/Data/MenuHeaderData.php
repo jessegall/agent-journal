@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Contracts\MenuSection;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 
 /**

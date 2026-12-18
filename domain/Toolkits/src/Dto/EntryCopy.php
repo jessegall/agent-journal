@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * A copy of one revision of an entry as it is reviewed: the revision, the free key made of its name, its name, the new

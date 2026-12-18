@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests;
 
 use App\Drivers\Contracts\LockedFileSource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Dto\ReleaseFile;
@@ -14,9 +17,6 @@ use Domain\Toolkits\Tests\Support\ServedArchive;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use PharData;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 #[Tests(ReleaseFileDownloader::class)]
 final class ReleaseFileDownloaderTest extends EngineTestCase
@@ -61,7 +61,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
 
     public function test_the_file_a_step_takes_lands_in_the_build_folder_as_a_program(): void
     {
-        $this->fetch(new Some('demo-1.0/demo'), hash('sha256', self::PROGRAM), 'demo');
+        $this->fetch(hash('sha256', self::PROGRAM), 'demo', new Some('demo-1.0/demo'));
 
         $this->assertSame(self::PROGRAM, $this->files->get("{$this->folder}/build/demo"));
         $this->assertSame('0755', $this->files->chmod("{$this->folder}/build/demo"));
@@ -70,7 +70,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
     public function test_a_file_with_bytes_unlike_the_reviewed_ones_is_refused_and_not_stored(): void
     {
         $this->assertThrows(
-            fn () => $this->fetch(new Some('demo-1.0/demo'), str_repeat('0', 64), 'demo'),
+            fn () => $this->fetch(str_repeat('0', 64), 'demo', new Some('demo-1.0/demo')),
             ReleaseFileRefused::class,
         );
 
@@ -79,7 +79,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
 
     public function test_a_whole_download_is_left_packed_for_docker(): void
     {
-        $this->fetch(None::create(), '', 'demo.tar.gz');
+        $this->fetch('', 'demo.tar.gz');
 
         $this->assertFileEquals("{$this->folder}/demo.tar.gz", "{$this->folder}/build/demo.tar.gz");
     }
@@ -92,7 +92,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
      * @param  string  $target
      * @return void
      */
-    private function fetch(Option $member, string $memberSha256, string $target): void
+    private function fetch(string $memberSha256, string $target, Option $member = new None()): void
     {
         $file = ReleaseFile::from([
             'platform' => 'linux/arm64',

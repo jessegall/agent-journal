@@ -6,12 +6,12 @@ namespace Tests\Drivers;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Listeners\StopRequestedTurn;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ListenerTest;
-use PhpOption\None;
 
 #[ListenerTest(StopRequestedTurn::class)]
 final class StopRequestedTurnTest extends AgentContainerTestCase
@@ -35,7 +35,7 @@ final class StopRequestedTurnTest extends AgentContainerTestCase
     {
         $actorId = $this->actor()->getKey();
         $token = DriverRun::hashOf('terminal-token');
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $token, TerminalDriver::class, None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $token, TerminalDriver::class, workingFolder: None::create()));
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 

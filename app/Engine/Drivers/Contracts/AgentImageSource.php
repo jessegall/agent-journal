@@ -7,7 +7,8 @@ namespace App\Engine\Drivers\Contracts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\ProgramImageData;
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * A domain's way to give an agent an image with programs beyond its provider's: it answers with a checked image, or
@@ -24,7 +25,7 @@ interface AgentImageSource
      * @param  Option<ProgramImageData>  $pin  the image the agent's session ran on
      * @return Option<ProgramImageData>
      */
-    public function imageFor(Actor $actor, AccountProvider $provider, Option $pin): Option;
+    public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option;
 
     /**
      * Of the image digests, those this source still needs kept, such as one a saved choice or a pinned session uses.

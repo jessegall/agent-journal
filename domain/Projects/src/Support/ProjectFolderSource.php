@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\WorkingFolderSource;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Projects\Enums\FolderMode;
@@ -25,9 +28,6 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Gives an actor its folder in a project: the project folder or its separate copy, mounted at /projects/current, or a

@@ -12,6 +12,7 @@ use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Dto\AgentActivity;
 use App\Engine\Sessions\Dto\RecordAgentSession;
@@ -22,7 +23,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * An actor's session with one provider program, stored so the next message resumes it.
@@ -58,7 +58,7 @@ final class AgentSession extends RootModel
     use UsesProgramImage;
 
     /**
-     * @column program_image \PhpOption\Option<\App\Engine\Drivers\Data\ProgramImageData>
+     * @column program_image \App\Engine\Options\Option<\App\Engine\Drivers\Data\ProgramImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      *
      * @return array<string, string>

@@ -7,6 +7,9 @@ namespace Domain\Autofill\Commands\CreateDraft;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\ChatApi;
@@ -14,9 +17,6 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 #[Handles(CreateDraftCommand::class)]
 final readonly class CreateDraftHandler extends CommandHandler

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Lexing\TokenReaders;
 
+use App\Engine\Options\Option;
 use Domain\Scripts\Language\Lexing\ScriptCursor;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
 use Override;
-use PhpOption\Option;
 
 /**
  * Reads what compares two values, and the brackets and marks around the values of a command.

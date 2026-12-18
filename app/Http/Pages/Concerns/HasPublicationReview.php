@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Concerns;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageDialogData;
 use App\Http\Data\PublicationReviewData;
 use App\Http\Publishing\PublicationReviewReader;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -42,7 +42,7 @@ trait HasPublicationReview
     #[Override]
     final protected function pendingAction(): Option
     {
-        return $this->publications->pendingAction($this->reviewedActorIds(), self::reviewDialogName());
+        return $this->publications->pendingAction(self::reviewDialogName(), $this->reviewedActorIds());
     }
 
     /**

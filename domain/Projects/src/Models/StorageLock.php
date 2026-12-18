@@ -8,6 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Events\StorageLockCreated;
 use Domain\Projects\Events\StorageLockDeleted;
@@ -20,7 +22,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * An actor that writes in a project's folder now, with the folder's path and identity as they were when it began.
@@ -37,7 +38,7 @@ use PhpOption\Option;
  * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> heldByOthersThan(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> heldNear(string $location, \PhpOption\Option<string> $identity)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldNear(string $location, \App\Engine\Options\Option<string> $identity)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
@@ -247,7 +248,7 @@ final class StorageLock extends RootModel
      * @param  Option<string>  $identity
      */
     #[Scope]
-    protected function heldNear(Builder $query, string $location, Option $identity): void
+    protected function heldNear(Builder $query, string $location, Option $identity = new None()): void
     {
         $paths = [
             $location,

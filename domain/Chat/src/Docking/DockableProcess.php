@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Docking;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A command running in the background as a card in its chat: a named one shows at once, any other once it has run

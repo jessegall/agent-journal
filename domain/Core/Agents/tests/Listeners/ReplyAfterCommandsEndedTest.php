@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Listeners;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
@@ -23,7 +24,6 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
-use PhpOption\None;
 
 #[ListenerTest(ReplyAfterCommandsEnded::class)]
 final class ReplyAfterCommandsEndedTest extends EngineTestCase

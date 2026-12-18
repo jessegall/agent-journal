@@ -9,6 +9,9 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Testing\Attributes\ListenerTest;
@@ -24,9 +27,6 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 #[ListenerTest(LogAgentToolCall::class)]
 final class LogAgentToolCallTest extends EngineTestCase
@@ -69,7 +69,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->requestTool($runId, 'Read', self::SECRET, None::create());
+        $this->requestTool($runId, 'Read', self::SECRET);
 
         Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->userId === $this->owner->getKey()
             && $shown->inboxId === $this->chatId
@@ -80,7 +80,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
-        $this->requestTool($runId, 'Read', self::SECRET, None::create());
+        $this->requestTool($runId, 'Read', self::SECRET);
 
         $shown = $this->recentOf($runId, $this->chatId)[0];
 
@@ -96,7 +96,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->requestTool($runId, 'Read', self::SECRET, None::create());
+        $this->requestTool($runId, 'Read', self::SECRET);
 
         Event::assertDispatchedTimes(ChatAgentActivityShown::class, 1);
         Event::assertNotDispatched(ChatAgentActivityShown::class, static fn (ChatAgentActivityShown $shown): bool => $shown->userId === $outsider->getKey());
@@ -112,7 +112,7 @@ final class LogAgentToolCallTest extends EngineTestCase
         $runId = $this->startChatRun($this->agent, $this->chatId);
         $secondRunId = $this->startChatRun($this->agent, $secondChatId, 'second');
 
-        $this->requestTool($runId, 'Read', self::SECRET, None::create());
+        $this->requestTool($runId, 'Read', self::SECRET);
 
         $this->assertCount(1, $this->recentOf($runId, $this->chatId));
         $this->assertSame([], $this->recentOf($secondRunId, $secondChatId));
@@ -122,7 +122,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
-        $this->requestTool($runId, 'mcp__journal__tasks_create', self::SECRET, None::create());
+        $this->requestTool($runId, 'mcp__journal__tasks_create', self::SECRET);
 
         $shown = $this->recentOf($runId, $this->chatId)[0];
 
@@ -134,7 +134,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
-        $this->requestTool($runId, self::SECRET, null, None::create());
+        $this->requestTool($runId, self::SECRET, null);
 
         $this->assertSame(__('chat.mark_preview_filter.tool'), $this->recentOf($runId, $this->chatId)[0]->title);
     }
@@ -152,7 +152,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
-        $this->requestTool($runId, 'Read', 'src/A.php', None::create());
+        $this->requestTool($runId, 'Read', 'src/A.php');
 
         $nextRunId = $this->startChatRun($this->agent, $this->chatId, 'next');
 
@@ -165,9 +165,9 @@ final class LogAgentToolCallTest extends EngineTestCase
      * @param  string|null  $detail
      * @param  Option<ShellCall>  $shell
      */
-    private function requestTool(string $runId, string $tool, string|null $detail, Option $shell): void
+    private function requestTool(string $runId, string $tool, string|null $detail, Option $shell = new None()): void
     {
-        $call = new HookCall('PreToolUse', $tool, $shell, ['tool_use_id' => 'toolu_1'], ToolType::Other, Option::fromValue($detail));
+        $call = new HookCall('PreToolUse', $tool, ['tool_use_id' => 'toolu_1'], ToolType::Other, shellCall: $shell, toolSummary: Option::fromValue($detail));
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }

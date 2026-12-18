@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Resources\ToolkitProbeResource;
@@ -13,7 +14,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * The check of one program in one attempt of a build, kept as it ended: whether the build needs it, the path it was
@@ -58,9 +58,9 @@ final class ToolkitProbe extends ChildModel
     ];
 
     /**
-     * @column resolved_path \PhpOption\Option<string>
+     * @column resolved_path \App\Engine\Options\Option<string>
      * @column status \Domain\Toolkits\Enums\ProbeStatus
-     * @column exit_code \PhpOption\Option<int>
+     * @column exit_code \App\Engine\Options\Option<int>
      *
      * @return array<string, string>
      */

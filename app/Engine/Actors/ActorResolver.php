@@ -6,13 +6,13 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads an actor by its id: an actor record, such as an agent's, or a user who signs in.

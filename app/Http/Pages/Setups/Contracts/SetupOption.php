@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Contracts;
 
+use App\Engine\Options\Option;
 use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
-use PhpOption\Option;
 
 /**
  * One way to connect a project: the card the setup shows for it.

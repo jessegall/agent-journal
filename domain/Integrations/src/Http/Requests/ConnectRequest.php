@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Engine\Options\Option;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Illuminate\Foundation\Http\FormRequest;
-use PhpOption\Option;
 
 /**
  * The connect script's post: the one-time code as the bearer value and the token as its one field.

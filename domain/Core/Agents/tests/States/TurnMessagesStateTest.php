@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -26,7 +27,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use PhpOption\None;
 
 #[StateTest(TurnMessagesState::class)]
 final class TurnMessagesStateTest extends EngineTestCase
@@ -155,14 +155,17 @@ final class TurnMessagesStateTest extends EngineTestCase
     /**
      * An agent in an inbox with two messages of a user that wait for it, the jobs that answer them held back.
      *
+     * @param  string  $inboxId
      * @return array{Actor, string, list<string>}
      */
     private function startTurnIn(string $inboxId): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->agent->getKey(), $inboxId, DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($this->agent->getKey(), $inboxId, DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create()));
     }
 
     /**
+     * @param  string  $inboxId
+     * @param  string  $body
      * @return string
      */
     private function write(string $inboxId, string $body = self::TEXT): string
@@ -171,11 +174,12 @@ final class TurnMessagesStateTest extends EngineTestCase
     }
 
     /**
+     * @param  HookType  $type
      * @return HookResponse
      */
     private function listen(HookType $type): HookResponse
     {
-        $call = new HookCall($type->value, 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $call = new HookCall($type->value, 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
 
         return $this->asActor($this->agent, fn () => $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call)));
     }

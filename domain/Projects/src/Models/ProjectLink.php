@@ -6,6 +6,9 @@ namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectLinkData;
@@ -18,9 +21,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A project's link to a folder on the user's machine. It waits on a one-time code, made from its id and its time with

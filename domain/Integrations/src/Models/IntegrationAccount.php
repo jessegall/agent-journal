@@ -14,6 +14,8 @@ use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Engine\Http\Contracts\InstallationAddress;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
@@ -52,8 +54,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * An actor's account with an outside service: it waits for its token behind a one-time code, then holds the service's
@@ -501,6 +501,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     /**
      * The newest imports of the account, as many as the limit.
      *
+     * @param  int  $limit
      * @return HasMany<RepositoryImport, $this>
      */
     public function recentImports(int $limit): HasMany

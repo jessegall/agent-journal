@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Runs;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Nodes\StoreNode;
-use PhpOption\Option;
 
 /**
  * The stores of every block that runs for one event: a block reads what an earlier block of the same event wrote, and the
@@ -38,7 +39,7 @@ final class StoreChangeRecorder
      * @param  Option<ScriptStoreValue>  $saved
      * @return KeptValue
      */
-    public function keptFor(StoreNode $store, string $scriptId, Actor $actor, Option $saved): KeptValue
+    public function keptFor(StoreNode $store, string $scriptId, Actor $actor, Option $saved = new None()): KeptValue
     {
         $key = self::keyOf($store, $scriptId, $actor);
 

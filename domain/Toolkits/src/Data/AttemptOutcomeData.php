@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Enums\BuildStatus;
-use PhpOption\Option;
 
 /**
  * How an attempt ended: its status, the tools refused for starts because their check failed, the image it made

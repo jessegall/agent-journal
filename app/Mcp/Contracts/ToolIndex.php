@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mcp\Contracts;
 
+use App\Engine\Options\Option;
 use Laravel\Mcp\Server\Tool;
-use PhpOption\Option;
 
 /**
  * Every tool of the journal by the name an agent calls it, with who declares it.

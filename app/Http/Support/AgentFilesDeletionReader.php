@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Commands\DeleteScratchVolume\DeleteScratchVolumeCommand;
 use App\Engine\Projects\Dto\ScratchFolder;
 use App\Engine\Projects\Models\ScratchVolume;
@@ -13,7 +15,6 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use Override;
-use PhpOption\Option;
 
 /**
  * Reads what would be lost with the files an agent keeps in its own folder, also after the agent is deleted.
@@ -75,7 +76,7 @@ final readonly class AgentFilesDeletionReader implements Contracts\AgentFilesDel
      * @param  Option<ScratchFolder>  $folder
      * @return list<ReaderLineData>
      */
-    private static function linesOf(Option $folder): array
+    private static function linesOf(Option $folder = new None()): array
     {
         $lines = [];
 

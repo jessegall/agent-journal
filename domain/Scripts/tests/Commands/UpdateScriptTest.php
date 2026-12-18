@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
@@ -20,8 +22,6 @@ use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase

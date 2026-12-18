@@ -6,13 +6,13 @@ namespace App\Mcp;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\JournalTool;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Mcp\Contracts\LabelledTool;
 use App\Mcp\Contracts\SummarizedTool;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Server\Tool;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The words for a tool an agent used, from its source: a journal tool by its own label or else by its name, such as

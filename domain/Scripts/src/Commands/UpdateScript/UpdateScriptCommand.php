@@ -7,10 +7,10 @@ namespace Domain\Scripts\Commands\UpdateScript;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Options\Option;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Models\Script;
-use PhpOption\Option;
 
 /**
  * Changes a script.

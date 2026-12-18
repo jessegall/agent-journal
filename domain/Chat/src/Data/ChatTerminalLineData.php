@@ -7,12 +7,12 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Support\FolderRemover;
 use Domain\Chat\Enums\ChatTerminalPrompt;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

@@ -7,11 +7,11 @@ namespace Tests\Drivers\Codex;
 use App\Drivers\Codex\HookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
@@ -143,6 +143,7 @@ final class HookProtocolTest extends EngineTestCase
     /**
      * A hook payload recorded from the program.
      *
+     * @param  string  $name
      * @return array<string, mixed>
      */
     private static function recordedPayload(string $name): array

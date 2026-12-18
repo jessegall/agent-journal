@@ -6,9 +6,9 @@ namespace Domain\Projects\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
+use App\Engine\Options\Option;
 use Domain\Projects\Models\ProjectCheckout;
 use Override;
-use PhpOption\Option;
 
 /**
  * The name of the project the agent works in.

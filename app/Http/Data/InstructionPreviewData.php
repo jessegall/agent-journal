@@ -6,9 +6,9 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Instructions\Dto\Instruction;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Support\Number;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

@@ -9,12 +9,12 @@ use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\FollowedAccountLoginRequest;
 use Domain\Core\Agents\Data\ConnectedAccountData;
 use Override;
-use PhpOption\Option;
 
 /**
  * Reads the account the sign-in this tab follows connected: none before it connected, and none for somebody else's.
@@ -41,6 +41,7 @@ final readonly class ConnectedAccountsResolver implements PageResolver
     /**
      * The account the viewer's sign-in of this id made once it connected; the account keeps the sign-in's id.
      *
+     * @param  string  $id
      * @return Option<Account>
      */
     private function accountOf(string $id): Option
@@ -61,6 +62,7 @@ final readonly class ConnectedAccountsResolver implements PageResolver
     /**
      * The account the sign-in made.
      *
+     * @param  AccountLogin  $login
      * @return Option<Account>
      */
     private static function madeAccountOf(AccountLogin $login): Option
@@ -71,6 +73,7 @@ final readonly class ConnectedAccountsResolver implements PageResolver
     /**
      * The dialog's view of the account, in a list.
      *
+     * @param  Account  $account
      * @return list<ConnectedAccountData>
      */
     private static function listedDataOf(Account $account): array

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Shell\Parsing\Enums\Join;
-use PhpOption\Option;
 
 /**
  * One segment of a shell line, a simple command: where it stands in the line, its program, arguments, assignments and redirects and how it joins the next segment.

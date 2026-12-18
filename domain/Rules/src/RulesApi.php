@@ -6,6 +6,7 @@ namespace Domain\Rules;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
@@ -13,7 +14,6 @@ use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resources\RuleResource;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Rules domain.

@@ -11,6 +11,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
@@ -28,7 +29,6 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
-use PhpOption\None;
 
 #[CommandTest(SwitchAgentAccountCommand::class)]
 final class SwitchAgentAccountTest extends EngineTestCase
@@ -175,7 +175,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private function startOf(Actor $actor): string
     {
-        $call = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall('SessionStart', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         return $this->asActor($actor, fn (): string => $this->dispatch(new ListenHookCommand($actor->getKey(), $call))->context);
     }

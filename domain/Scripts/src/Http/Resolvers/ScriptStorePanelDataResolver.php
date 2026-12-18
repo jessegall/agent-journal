@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
@@ -18,7 +19,6 @@ use Domain\Scripts\Models\ScriptRevision;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Nodes\StoreNode;
 use Override;
-use PhpOption\Option;
 
 /**
  * The values a script keeps, for its Store panel: its own for every actor, then the shared ones it names.

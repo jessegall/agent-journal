@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Options\Option;
 use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\SetupRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -11,7 +12,6 @@ use App\Engine\Testing\EngineTestCase;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
-use PhpOption\Option;
 
 #[EngineTest(SetupRegistry::class)]
 final class SetupRegistryTest extends EngineTestCase

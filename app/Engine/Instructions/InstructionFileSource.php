@@ -6,6 +6,7 @@ namespace App\Engine\Instructions;
 
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Dto\PublishedInstructionFile;
+use App\Engine\Options\None;
 use App\Engine\Publishing\AgentEditReader;
 use App\Engine\Publishing\Contracts\AgentFileSource;
 use App\Engine\Publishing\Dto\AgentFile;
@@ -17,7 +18,6 @@ use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
 use Generator;
 use Override;
-use PhpOption\None;
 
 /**
  * Gives a container agent the journal's composed text as one AGENTS.md, which its program reads from its home file.

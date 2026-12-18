@@ -6,6 +6,8 @@ namespace Tests\Engine\Sessions;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordProgramImage\RecordProgramImageCommand;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Enums\ImageOperation;
@@ -16,8 +18,6 @@ use App\Engine\Sessions\Models\ProgramImage;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(RecordProgramImageCommand::class)]
 final class RecordProgramImageTest extends EngineTestCase

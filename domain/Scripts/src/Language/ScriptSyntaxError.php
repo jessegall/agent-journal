@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Scripts\Language\Lexing\SourcePositionData;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use RuntimeException;
 
 /**
@@ -27,7 +27,7 @@ final class ScriptSyntaxError extends RuntimeException
         public readonly int $column,
         public readonly int $length,
         public readonly string $reason,
-        public readonly Option $fix,
+        public readonly Option $fix = new None(),
     ) {
         parent::__construct(__('scripts.language.syntax_error', ['script_line' => $scriptLine, 'reason' => $reason]));
     }
@@ -37,7 +37,7 @@ final class ScriptSyntaxError extends RuntimeException
      */
     public static function at(int $line, string $reason): self
     {
-        return new self($line, 1, 0, $reason, None::create());
+        return new self($line, 1, 0, $reason);
     }
 
     /**
@@ -45,7 +45,7 @@ final class ScriptSyntaxError extends RuntimeException
      */
     public static function atPosition(SourcePositionData $position, string $reason): self
     {
-        return new self($position->line, $position->column, $position->length, $reason, None::create());
+        return new self($position->line, $position->column, $position->length, $reason);
     }
 
     /**

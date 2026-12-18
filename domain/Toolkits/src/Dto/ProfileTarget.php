@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\BuildTargetData;
-use PhpOption\Option;
 
 /**
  * What a profile's selection is reconciled with: the driver the profile runs on now, that driver's target as it was

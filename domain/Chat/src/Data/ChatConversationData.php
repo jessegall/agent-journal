@@ -6,9 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Data\Builders\ChatConversationDataBuilder;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Contracts\TypeReflector;
 use Closure;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The ReflectorFactory over the process's one catalogue, the same Reflectors Reflector::of() answers; to a domain it

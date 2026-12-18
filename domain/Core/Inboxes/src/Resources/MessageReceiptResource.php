@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Resources;
 
 use App\Engine\Data\JournalResource;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * What one member did with a message.

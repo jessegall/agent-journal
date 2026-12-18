@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Extensions;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
@@ -18,7 +19,6 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
-use PhpOption\Option;
 
 /**
  * Adds Run without terminal to the menu of an agent that runs in a terminal, greyed out while that terminal is open.

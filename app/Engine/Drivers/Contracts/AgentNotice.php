@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * Work that waits for an agent, such as a new message in its inbox or a command it waited on that ended.

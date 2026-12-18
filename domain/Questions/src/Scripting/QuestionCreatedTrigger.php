@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Questions\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Domain\Questions\Dto\QuestionCreatedPayload;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Models\Question;
 use Override;
-use PhpOption\Option;
 
 /**
  * A question that was created, with the chat it was created in, for agents and users alike.

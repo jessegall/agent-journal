@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Readers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Illuminate\Database\Eloquent\Model;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads the reader of any record by its reference, for a page that shows a record of a domain it does not know.

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A hook a program called: its event, such as PreToolUse, the tool it is about when it is about one, the shell command
@@ -75,11 +75,11 @@ final readonly class HookCall
     public function __construct(
         public string $event,
         public string $toolName,
-        public Option $shellCall,
         public array $payload,
         public ToolType $toolType,
-        public Option $toolSummary,
         public array $targetFiles = [],
+        public Option $shellCall = new None(),
+        public Option $toolSummary = new None(),
     ) {
         $this->hookId = None::create();
     }
@@ -92,10 +92,10 @@ final readonly class HookCall
         return new self(
             $hookType->value,
             self::NO_TOOL,
-            None::create(),
             [],
             ToolType::Other,
-            None::create(),
+            shellCall: None::create(),
+            toolSummary: None::create(),
         );
     }
 

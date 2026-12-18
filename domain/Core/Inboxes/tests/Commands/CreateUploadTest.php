@@ -15,7 +15,6 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use PhpOption\None;
 
 #[CommandTest(CreateUploadCommand::class)]
 final class CreateUploadTest extends EngineTestCase
@@ -33,7 +32,7 @@ final class CreateUploadTest extends EngineTestCase
 
         $file = UploadedFile::fake()->create('notes.txt', 2);
         $data = CreateMessageData::from(['body' => 'See the file', 'files' => [$file]]);
-        $message = $this->dispatch(new CreateMessageCommand($inbox->id, $data, None::create()));
+        $message = $this->dispatch(new CreateMessageCommand($inbox->id, $data));
 
         $this->assertDatabaseHas('uploads', [
             'inbox_id' => $inbox->id,

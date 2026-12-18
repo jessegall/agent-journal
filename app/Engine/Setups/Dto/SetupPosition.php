@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Setups\Dto;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * Where a page stands in a setup: the setup and the number of its stage, from 1.

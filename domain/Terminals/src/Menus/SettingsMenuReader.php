@@ -6,6 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Agents\Models\Agent;
@@ -13,7 +14,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
-use PhpOption\Option;
 
 /**
  * Reads the settings of the conversation a run belongs to: its agent's account, model and effort, offered from the same

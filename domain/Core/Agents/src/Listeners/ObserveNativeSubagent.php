@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\NativeSubagentReported;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
-use PhpOption\Some;
 
 /**
  * Records a native child's start or stop that a run's driver reported.

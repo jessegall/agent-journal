@@ -7,8 +7,8 @@ namespace App\Engine\Actors;
 use App\Engine\Actors\Contracts\ActorNameSource;
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\DomainObjectResolver;
+use App\Engine\Options\Option;
 use Override;
-use PhpOption\Option;
 
 /**
  * The names of actors, from the users who sign in and from every enabled domain that has some.

@@ -7,13 +7,13 @@ namespace Tests\Engine\Presence;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\None;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
 use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
 
 #[ListenerTest(RecordRunStartSign::class)]
 final class RecordRunStartSignTest extends EngineTestCase
@@ -61,6 +61,6 @@ final class RecordRunStartSignTest extends EngineTestCase
     {
         $tokenHash = DriverRun::hashOf($token);
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, $driver, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, $driver, workingFolder: None::create()));
     }
 }

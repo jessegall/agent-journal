@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\ModelDocs;
 
 use App\Casts\OptionCast;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
@@ -14,7 +15,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
 /**

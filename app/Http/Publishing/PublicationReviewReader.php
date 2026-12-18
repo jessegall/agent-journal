@@ -6,6 +6,9 @@ namespace App\Http\Publishing;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\AgentFileGatherer;
 use App\Engine\Publishing\BehindAgentReader;
 use App\Engine\Publishing\Contracts\AgentFile;
@@ -20,9 +23,6 @@ use App\Http\Data\PublicationReviewData;
 use App\Http\Data\PublishedFileChangeData;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Number;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Compares the files each agent that started before would get now with the version it has in use, file by file.
@@ -43,7 +43,7 @@ final readonly class PublicationReviewReader
      * @param  Option<list<string>>  $among  the only agents to review; every agent without them
      * @return PublicationReviewData
      */
-    public function review(Option $among): PublicationReviewData
+    public function review(Option $among = new None()): PublicationReviewData
     {
         $behind = $this->behind->agents($among);
         $names = $this->names->namesOf(array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind));
@@ -63,7 +63,7 @@ final readonly class PublicationReviewReader
      * @param  string  $dialog
      * @return Option<PageActionData>
      */
-    public function pendingAction(Option $among, string $dialog): Option
+    public function pendingAction(string $dialog, Option $among = new None()): Option
     {
         $behind = $this->behind->agents($among);
 

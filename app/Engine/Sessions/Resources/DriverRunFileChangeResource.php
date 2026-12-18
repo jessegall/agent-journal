@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Resources;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

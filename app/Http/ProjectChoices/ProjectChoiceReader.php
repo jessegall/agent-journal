@@ -6,6 +6,8 @@ namespace App\Http\ProjectChoices;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
 use App\Http\Data\ProjectPlaceData;
@@ -13,8 +15,6 @@ use App\Http\Pages\Contracts\ProjectChoiceSource;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Session\Session;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Reads the projects an actor can choose from the enabled domains that offer them; none while no domain does.

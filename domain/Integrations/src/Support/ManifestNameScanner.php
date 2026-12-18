@@ -118,6 +118,7 @@ final class ManifestNameScanner
     /**
      * The names of the innermost object with one more, refused when it is escaped or already there.
      *
+     * @param  string  $name
      * @return list<string>
      */
     private function namesWith(string $name): array

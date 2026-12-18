@@ -83,6 +83,7 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
     /**
      * The reads the service declares, by their service.list names.
      *
+     * @param  IntegrationManifestData  $service
      * @return list<string>
      */
     private static function operationsOf(IntegrationManifestData $service): array

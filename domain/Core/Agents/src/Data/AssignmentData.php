@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use PhpOption\Option;
 
 /**
  * A request for a subagent: its receipt, and the brief that becomes the first message of its conversation.

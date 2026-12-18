@@ -17,7 +17,6 @@ use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use PhpOption\None;
 
 #[CommandTest(StartAgentWaitCommand::class)]
 final class StartAgentWaitTest extends EngineTestCase
@@ -48,7 +47,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => ' npm test ',
             'title' => self::TITLE,
-        ]), None::create())));
+        ]))));
 
         $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->actorId === $actorId
             && $created->segmentId === self::SEGMENT
@@ -62,7 +61,7 @@ final class StartAgentWaitTest extends EngineTestCase
 
         $data = StartAgentWaitData::from(['command' => self::COMMAND, 'title' => self::TITLE]);
 
-        $this->assertThrows(fn () => $this->dispatch(new StartAgentWaitCommand($data, None::create())), ActorTypeRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new StartAgentWaitCommand($data)), ActorTypeRefused::class);
     }
 
     public function test_a_command_named_without_its_redirections_is_found(): void
@@ -74,7 +73,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]), None::create())));
+        ]))));
 
         $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->segmentId === self::SEGMENT);
     }
@@ -93,7 +92,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]), None::create())));
+        ]))));
     }
 
     public function test_a_command_that_never_started_is_refused(): void
@@ -108,7 +107,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]), None::create())));
+        ]))));
     }
 
     public function test_a_running_command_can_be_waited_for_after_fifty_newer_ones(): void
@@ -127,7 +126,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]), None::create())));
+        ]))));
 
         $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->segmentId === self::SEGMENT);
     }
@@ -143,7 +142,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($secondActorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]), None::create())));
+        ]))));
     }
 
     /**

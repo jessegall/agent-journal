@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Enums\ProgramImageStatus;
@@ -21,7 +22,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * A built image of the inventory: reserved under its private tag before it is built, published as the one image of its
@@ -62,9 +62,9 @@ final class ProgramImage extends RootModel
 
     /**
      * @column state \App\Engine\Sessions\Enums\ProgramImageStatus
-     * @column image_digest \PhpOption\Option<string>
-     * @column last_used_at \PhpOption\Option<string>
-     * @column removed_at \PhpOption\Option<string>
+     * @column image_digest \App\Engine\Options\Option<string>
+     * @column last_used_at \App\Engine\Options\Option<string>
+     * @column removed_at \App\Engine\Options\Option<string>
      *
      * @return array<string, string>
      */

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Data;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageComponentData;
@@ -12,7 +14,6 @@ use App\Http\Data\RecordCardData;
 use App\Http\Enums\RecordCardStatus;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Models\Question;
-use PhpOption\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -43,8 +44,8 @@ final class QuestionCardData extends RecordCardData
         RecordCardStatus $status,
         string $href,
         public readonly string $context,
-        public readonly Option $answer,
         public readonly string $answerUrl,
+        public readonly Option $answer = new None(),
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 
@@ -65,8 +66,8 @@ final class QuestionCardData extends RecordCardData
             $question->status->cardStatus(),
             route('questions.show', $question->id),
             $question->context,
-            $question->answer,
             ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id),
+            $question->answer,
         );
 
         return $card->withMark($question->status->mark());

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Scripting;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\RegisteredName;
 use App\Engine\Scripting\Contracts\ScriptCommandProvider;
 use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
@@ -21,7 +22,6 @@ use App\Engine\Scripting\Exceptions\ScriptKeywordRefused;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
-use PhpOption\Option;
 
 /**
  * Every word, comparison, trigger, scope and type of actor of the script language the enabled domains add. The triggers

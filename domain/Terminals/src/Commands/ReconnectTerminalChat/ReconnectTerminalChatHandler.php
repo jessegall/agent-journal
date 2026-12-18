@@ -34,8 +34,8 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
             $terminalChat->inbox_id,
             $command->tokenHash,
             $command->driver,
-            $this->projects->workingFolderOf($command->projectId),
             DriverRunType::Terminal,
+            workingFolder: $this->projects->workingFolderOf($command->projectId),
         ));
 
         $runReference = new RecordReference(self::RUN_TYPE, $run->id);

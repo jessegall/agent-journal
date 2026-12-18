@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
@@ -16,7 +17,6 @@ use App\Http\Menus\RecordMenu;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\ProjectCheckout;
 use Override;
-use PhpOption\Option;
 
 /**
  * Adds the other folder choice to the menu of an agent's folder that could not be prepared.

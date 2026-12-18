@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Settings\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

@@ -91,6 +91,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
     /**
      * The project's record menu as the page reads it.
      *
+     * @param  string  $projectId
      * @return array<string, mixed>
      */
     private function menuOf(string $projectId): array

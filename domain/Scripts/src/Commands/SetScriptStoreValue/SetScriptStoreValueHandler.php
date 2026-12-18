@@ -7,10 +7,10 @@ namespace Domain\Scripts\Commands\SetScriptStoreValue;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
-use PhpOption\Option;
 
 #[Handles(SetScriptStoreValueCommand::class)]
 final readonly class SetScriptStoreValueHandler extends CommandHandler

@@ -6,6 +6,8 @@ namespace Domain\Scripts;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
@@ -14,8 +16,6 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Scripts domain.

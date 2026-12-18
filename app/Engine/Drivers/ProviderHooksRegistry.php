@@ -6,8 +6,8 @@ namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Options\Option;
 use Illuminate\Contracts\Container\Container;
-use PhpOption\Option;
 
 /**
  * Every provider's hooks by the provider's key, which its relay names it with.

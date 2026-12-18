@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\Models\Process;
@@ -13,7 +14,6 @@ use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Agents\InboxSubject;
-use PhpOption\Option;
 
 /**
  * The reads docking a record needs, written once for the commands that dock and the menu that offers it: the open

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Layouts;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
@@ -19,8 +21,6 @@ use Domain\Core\Agents\Http\Resolvers\AgentFilesDeletionResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;

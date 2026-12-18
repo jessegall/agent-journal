@@ -66,7 +66,7 @@ final class RedirectNode extends ScriptNode
 
         $valueType = $this->value->typeIn($validation);
 
-        $validation->page($this->page, $valueType, $this->line);
+        $validation->page($this->page, $this->line, $valueType);
 
         $validation->requireActorTypes(new RedirectKeyword()->recipients(), RedirectKeyword::words(), $this->line);
     }

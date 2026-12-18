@@ -6,12 +6,12 @@ namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Data\AssignmentData;
 use Domain\Core\Agents\Enums\SubagentType;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * How a subagent belongs to its parent: how it was started, the subject it was started in, and the key of a native child.

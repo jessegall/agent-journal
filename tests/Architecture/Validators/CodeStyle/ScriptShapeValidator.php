@@ -310,6 +310,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<array{string, int}> the text of each script and where it starts in the file
      */
     private static function scriptsOf(ParsedFile $file): array

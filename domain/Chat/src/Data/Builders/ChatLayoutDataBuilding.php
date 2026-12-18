@@ -7,11 +7,12 @@ namespace Domain\Chat\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatToolbarData;
-use PhpOption\Option;
 
 /**
  * Builds a ChatLayoutData one value at a time; written by data-builder, do not edit by hand.
@@ -122,7 +123,7 @@ final class ChatLayoutDataBuilding extends ValueBuilding
      * @param  Option<ChatPanelData>  $openPanel
      * @return self
      */
-    public function openPanel(Option $openPanel): self
+    public function openPanel(Option $openPanel = new None()): self
     {
         return $this->with('openPanel', $openPanel);
     }
@@ -188,7 +189,7 @@ final class ChatLayoutDataBuilding extends ValueBuilding
      * @param  Option<string>  $offlineNotice
      * @return self
      */
-    public function offlineNotice(Option $offlineNotice): self
+    public function offlineNotice(Option $offlineNotice = new None()): self
     {
         return $this->with('offlineNotice', $offlineNotice);
     }

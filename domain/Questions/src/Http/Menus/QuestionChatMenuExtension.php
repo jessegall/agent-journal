@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Http\Menus;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\MenuExtension;
@@ -16,7 +17,6 @@ use Domain\Chat\ChatDomain;
 use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Domain\Questions\Models\Question;
 use Override;
-use PhpOption\Option;
 
 /**
  * Adds Open chat to the menu of a question created in a chat: the chat with its questions beside it.

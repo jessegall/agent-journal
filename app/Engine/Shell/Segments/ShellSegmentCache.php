@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Segments;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Cache\Repository;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Keeps the wrapped segments of each shell tool request and background process in the cache, by the id the journal

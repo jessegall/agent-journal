@@ -7,9 +7,9 @@ namespace App\Engine\Drivers;
 use App\Engine\Domains\DomainObjectResolver;
 use App\Engine\Drivers\Contracts\AgentRunner;
 use App\Engine\Drivers\Contracts\AgentRunnerProvider;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * Finds the place an agent runs other than the journal's containers; none for an agent the containers run.

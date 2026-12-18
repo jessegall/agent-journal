@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\ProcessReader;
 use App\Enums\Icon;
@@ -16,9 +19,6 @@ use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The menu of one line in a chat's terminal: Expand or Collapse, then Copy command with the command alone; none for a

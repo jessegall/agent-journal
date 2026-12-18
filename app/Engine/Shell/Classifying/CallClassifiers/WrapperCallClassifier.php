@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\CallClassifiers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\Contracts\CallClassifier;
 use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
@@ -13,9 +16,6 @@ use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads a wrapper such as sudo, env, timeout or xargs: its own options and assignments, then the command it runs,

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\RegisteredTrigger;
@@ -14,7 +16,6 @@ use Domain\Scripts\Language\Lexing\SourcePositionData;
 use Domain\Scripts\Nodes\BlockNode;
 use Generator;
 use Override;
-use PhpOption\Option;
 
 /**
  * ON a trigger as it was written, the trigger that name stands for, none when no trigger has it, and the statements it runs.
@@ -33,11 +34,11 @@ final class HandlerNode extends ScriptNode implements Node
     public function __construct(
         public readonly string $triggerName,
         public readonly string $valuesName,
-        public readonly Option $trigger,
         public readonly array $statements,
         public readonly SourcePositionData $position,
         public readonly int $endLine,
         public readonly int $line,
+        public readonly Option $trigger = new None(),
     ) {}
 
     /**
@@ -55,20 +56,20 @@ final class HandlerNode extends ScriptNode implements Node
     public static function of(
         string $triggerName,
         string $valuesName,
-        Option $trigger,
         array $statements,
         SourcePositionData $position,
         int $endLine,
         int $line,
+        Option $trigger = new None(),
     ): self {
         return new self(
             $triggerName,
             $valuesName,
-            $trigger,
             $statements,
             $position,
             $endLine,
             $line,
+            $trigger,
         );
     }
 
@@ -116,16 +117,16 @@ final class HandlerNode extends ScriptNode implements Node
      * @param  Option<RegisteredTrigger>  $trigger
      * @return self
      */
-    public function withTrigger(Option $trigger): self
+    public function withTrigger(Option $trigger = new None()): self
     {
         return self::of(
             $this->triggerName,
             $this->valuesName,
-            $trigger,
             $this->statements,
             $this->position,
             $this->endLine,
             $this->line,
+            $trigger,
         );
     }
 
@@ -137,7 +138,7 @@ final class HandlerNode extends ScriptNode implements Node
      * @param  Closure(string): string  $expandName
      * @return list<BlockNode>
      */
-    public function blocksIn(Option $scope, Closure $expandName): array
+    public function blocksIn(Closure $expandName, Option $scope = new None()): array
     {
         $children = array_map(
             static fn (ScriptNode $statement): ScriptNode => $statement->withFullNames($expandName),

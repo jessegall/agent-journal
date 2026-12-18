@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptComparison;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
@@ -12,8 +14,6 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * The menu of one item a chat shows, marked by its chat and its own key; none for an item or a chat that is gone.

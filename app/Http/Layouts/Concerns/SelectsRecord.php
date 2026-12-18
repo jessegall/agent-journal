@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Concerns;
 
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * A list page about one record: the item chosen beside the list is the record its request names, read from the page's

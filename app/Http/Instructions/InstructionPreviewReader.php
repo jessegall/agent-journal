@@ -12,6 +12,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\InstructionComposer;
+use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\InstructionPreviewData;
 use App\Http\Pages\Contracts\InstructionPreviewExtension;
@@ -19,7 +20,6 @@ use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
 use App\Http\Requests\InstructionPreviewRequest;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Number;
-use PhpOption\Option;
 
 /**
  * The preview of exactly what an agent reads, from the same composer its turns read; it changes and saves nothing.

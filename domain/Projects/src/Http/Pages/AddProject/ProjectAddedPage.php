@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\AddProject;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
 use Domain\Projects\Models\Project;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -124,6 +124,7 @@ final class ProjectAddedPage extends AddProjectStepPageLayout
     /**
      * The value that chooses the project.
      *
+     * @param  Project  $project
      * @return array<string, string>
      */
     private static function chosenProjectOf(Project $project): array

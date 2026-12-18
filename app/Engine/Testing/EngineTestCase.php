@@ -15,6 +15,8 @@ use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
@@ -33,8 +35,6 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Illuminate\Support\Testing\Fakes\EventFake;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * The base of every test of the engine and of a domain built on it: a fresh database of the engine's domains, actors to
@@ -173,7 +173,7 @@ abstract class EngineTestCase extends TestCase
         Actor $actor,
         string $driver,
         string $providerSessionId,
-        Option $receipt,
+        Option $receipt = new None(),
     ): AgentSessionResource {
         $run = new CreateDriverRunCommand(
             $actor->getKey(),

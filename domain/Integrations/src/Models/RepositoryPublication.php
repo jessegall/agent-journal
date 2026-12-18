@@ -8,6 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
 use Domain\Integrations\Data\StartPushAttemptData;
 use Domain\Integrations\Data\UpdateRepositoryPublicationData;
@@ -25,8 +27,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One project being published to a new repository of a connected account: the repository is made, the project's
@@ -232,10 +232,11 @@ final class RepositoryPublication extends RootModel
     }
 
     // ----------[ Internals ]----------
-
     /**
      * The repository as the column keeps it.
      *
+     * @param  mixed  $value
+     * @param  string  $property
      * @return Option<string>
      */
     private function repositoryOf(mixed $value, string $property): mixed

@@ -6,6 +6,8 @@ namespace Domain\Integrations\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\StartCloneAttemptData;
@@ -21,8 +23,6 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Clones a waiting import's repository into its project's volume once Projects made it, at the commit and branch the

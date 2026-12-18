@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Docking\Concerns;
 
-use PhpOption\None;
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * The timing of a record that is offered to the dock at once and whose cards stay until someone closes them.

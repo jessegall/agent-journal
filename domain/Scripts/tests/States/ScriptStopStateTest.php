@@ -10,6 +10,8 @@ use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
@@ -24,8 +26,6 @@ use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\States\ScriptStopState;
-use PhpOption\None;
-use PhpOption\Some;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[StateTest(ScriptStopState::class)]
@@ -60,7 +60,7 @@ final class ScriptStopStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Third stop', 'source' => $source]));
 
-        $call = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall('Stop', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $firstStops = [
             $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
@@ -145,7 +145,7 @@ final class ScriptStopStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Tests', 'source' => $source]));
 
-        $call = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall('Stop', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $first = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
         $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
@@ -159,7 +159,7 @@ final class ScriptStopStateTest extends EngineTestCase
     private function openRunOf(Actor $agent): string
     {
         $workingFolder = new Some(self::RUN_FOLDER);
-        $command = new CreateDriverRunCommand($agent->getKey(), 'stop', DriverRun::hashOf('token'), StreamJsonDriver::class, $workingFolder);
+        $command = new CreateDriverRunCommand($agent->getKey(), 'stop', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: $workingFolder);
 
         return $this->dispatch($command)->id;
     }
@@ -180,10 +180,10 @@ final class ScriptStopStateTest extends EngineTestCase
         return new HookCall(
             'Stop',
             '',
-            None::create(),
             [],
             ToolType::Other,
-            None::create(),
+            shellCall: None::create(),
+            toolSummary: None::create(),
         );
     }
 }

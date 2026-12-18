@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
@@ -12,7 +13,6 @@ use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Http\Pages\ScriptVersionsPage;
 use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
 
 #[PageTest(ScriptVersionsPage::class)]
 final class ScriptVersionsPageTest extends EngineTestCase

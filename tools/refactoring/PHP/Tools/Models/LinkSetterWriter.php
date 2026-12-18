@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Options\Some;
 use Override;
-use PhpOption\Some;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
@@ -90,6 +90,9 @@ final class LinkSetterWriter extends RefactorTool
     /**
      * Rewrites the hand writes in the methods of one class.
      *
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  Class_  $class
      * @param  array<string, array<string, string>>  $setters  the setter of each column, by the class of its model
      */
     private function rewriteClass(CodebaseTree $tree, TreeFile $file, Class_ $class, array $setters): void

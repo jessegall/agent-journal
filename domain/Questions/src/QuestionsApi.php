@@ -6,6 +6,7 @@ namespace Domain\Questions;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -15,7 +16,6 @@ use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resources\QuestionResource;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Questions domain.

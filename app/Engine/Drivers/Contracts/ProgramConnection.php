@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * The lines going to and coming from one started program.

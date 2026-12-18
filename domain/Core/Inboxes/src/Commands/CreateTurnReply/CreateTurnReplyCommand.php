@@ -8,15 +8,15 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Contracts\InternalCommand;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Models\Inbox;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Writes the reply an agent's turn ended with in the inbox the turn worked in, as the journal itself does after the
@@ -41,15 +41,16 @@ final readonly class CreateTurnReplyCommand extends MessageCommand implements Au
         #[Target(DriverRun::class)]
         public string $runId,
         public CreateMessageData $data,
-        public Option $repliesToMessageId,
-        public Option $turnId,
-        public Option $closingHookId,
         public bool $answersOnly,
+        public Option $repliesToMessageId = new None(),
+        public Option $turnId = new None(),
+        public Option $closingHookId = new None(),
     ) {}
 
     /**
      * The turn the reply ends, in the run; none for a reply of no known turn.
      *
+     * @param  DriverRun  $run
      * @return Option<TurnReply>
      */
     public function turnReplyIn(DriverRun $run): Option

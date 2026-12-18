@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
-use PhpOption\Option;
 
 /**
  * A message written in a chat.

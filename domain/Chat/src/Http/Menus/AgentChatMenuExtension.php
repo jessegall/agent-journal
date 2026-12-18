@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\MenuExtension;
@@ -17,7 +18,6 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
-use PhpOption\Option;
 
 /**
  * Adds Open chat as the main action of an agent, its newest chat or the page that starts a chat while it has none, and

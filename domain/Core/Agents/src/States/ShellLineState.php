@@ -9,6 +9,8 @@ use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Embedding\SegmentShape;
@@ -27,7 +29,6 @@ use App\Engine\States\StartWithHook;
 use App\Engine\States\StateBuilder;
 use Domain\Core\Actors\Models\Actor;
 use Generator;
-use PhpOption\Option;
 
 /**
  * Has each shell line an agent wants to run go through the segment wrapper, so every segment's start and stop reach
@@ -103,7 +104,7 @@ final class ShellLineState extends ActorState
      * @param  Option<string>  $folder
      * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand>
      */
-    private function wrapped(ShellCall $shell, ShellLine $line, Option $folder): Generator
+    private function wrapped(ShellCall $shell, ShellLine $line, Option $folder = new None()): Generator
     {
         $wrapped = $this->wrapper->wrap($line);
         $segments = [];
@@ -130,6 +131,7 @@ final class ShellLineState extends ActorState
     /**
      * The classification state for the segments of the line no rule knows; none when every segment is known.
      *
+     * @param  ShellLine  $line
      * @return Generator<mixed, StartWithHook>
      */
     private function unclassifiedCommandsOf(ShellLine $line): Generator

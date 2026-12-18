@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use PhpOption\Option;
 
 /**
  * The root of a domain: a model addressed by its own id. Only a root is a command's target.

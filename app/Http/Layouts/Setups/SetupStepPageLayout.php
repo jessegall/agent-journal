@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Setups;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\SetupRegistry;
 use App\Http\Pages\Contracts\RedirectingPage;
@@ -16,8 +18,6 @@ use App\Http\Pages\Setups\SingleWayRedirection;
 use App\Http\Requests\Setup\SetupStepRequest;
 use App\Http\Screens\Contracts\Screen;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -63,7 +63,7 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
     public function redirection(): Option
     {
         $isBackVisit = $this->request->isBackVisit();
-        $redirection = new SingleWayRedirection($this->options(), $this->primary(), $this->back(), $isBackVisit);
+        $redirection = new SingleWayRedirection($this->options(), $isBackVisit, $this->primary(), $this->back());
 
         return $redirection->address();
     }
@@ -192,7 +192,7 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
      * @param  Option<SetupPosition>  $position
      * @return SetupActionData|Optional
      */
-    private function skip(Option $position): SetupActionData|Optional
+    private function skip(Option $position = new None()): SetupActionData|Optional
     {
         foreach ($position as $found) {
             $isSkippable = $found->setup->isOptional;

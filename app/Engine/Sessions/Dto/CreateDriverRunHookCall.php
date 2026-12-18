@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
 

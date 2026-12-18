@@ -164,6 +164,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
      * The arrays a build call's values come from: the array it is given, or the arrays its method assigns the local it
      * is given.
      *
+     * @param  MethodCall  $call
      * @return list<Expr>
      */
     private static function valuesOf(MethodCall $call): array

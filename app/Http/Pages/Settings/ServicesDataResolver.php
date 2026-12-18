@@ -9,6 +9,8 @@ use App\Drivers\DockerLoginLauncher;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerSummary;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\UpdateFolder;
@@ -20,7 +22,6 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\ServiceLogRequest;
 use Carbon\CarbonImmutable;
 use Override;
-use PhpOption\Option;
 
 /**
  * The journal's own services as the updater last reported them and the agent daemon's containers, for the Services
@@ -94,7 +95,7 @@ final readonly class ServicesDataResolver implements PageResolver
     private function engineItemOf(
         ReportedContainer $container,
         array $serviceCounts,
-        Option $usage,
+        Option $usage = new None(),
     ): EngineServiceItemData {
         $isReplica = $serviceCounts[$container->service] > 1;
         $name = $isReplica ? "{$container->service} {$container->number}" : $container->service;
@@ -204,7 +205,7 @@ final readonly class ServicesDataResolver implements PageResolver
      * @param  Option<CarbonImmutable>  $reportedAt
      * @return string|null
      */
-    private function staleNotice(Option $reportedAt): string|null
+    private function staleNotice(Option $reportedAt = new None()): string|null
     {
         if ($reportedAt->isEmpty()) {
             return __('core.pages.settings.services.never_reported');

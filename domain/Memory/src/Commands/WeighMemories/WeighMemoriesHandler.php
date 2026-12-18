@@ -31,6 +31,6 @@ final readonly class WeighMemoriesHandler extends CommandHandler
     {
         $memoryIds = Memory::weigh($actor, $memories, $data);
 
-        yield new MarkMemory($this->run->origin(), WeighMemoriesTool::class, $memoryIds);
+        yield new MarkMemory(WeighMemoriesTool::class, $memoryIds, $this->run->origin());
     }
 }

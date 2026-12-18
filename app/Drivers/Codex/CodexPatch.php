@@ -8,9 +8,9 @@ use App\Drivers\HookPayload;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * The patch text of Codex's apply_patch tool: the files it changes, adds, deletes and moves.

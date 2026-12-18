@@ -8,13 +8,13 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Engine\Reflection\ReflectedParameter;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Data;
 
 /**

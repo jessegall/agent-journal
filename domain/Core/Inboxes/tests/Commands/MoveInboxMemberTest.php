@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
@@ -12,8 +14,6 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(MoveInboxMemberCommand::class)]
 final class MoveInboxMemberTest extends EngineTestCase
@@ -43,7 +43,7 @@ final class MoveInboxMemberTest extends EngineTestCase
 
         $this->assertSame([$third->id, $first->id, $second->id], $this->tabOrder($actor, $third->id));
 
-        $this->dispatch(new MoveInboxMemberCommand($third->id, new Some($second->id), None::create()));
+        $this->dispatch(new MoveInboxMemberCommand($third->id, new Some($second->id)));
 
         $this->assertSame([$first->id, $second->id, $third->id], $this->tabOrder($actor, $third->id));
     }
@@ -56,7 +56,7 @@ final class MoveInboxMemberTest extends EngineTestCase
 
         $this->expectException(InboxRefused::class);
 
-        $this->asActor($stranger, fn () => $this->dispatch(new MoveInboxMemberCommand($inbox->id, None::create(), None::create())));
+        $this->asActor($stranger, fn () => $this->dispatch(new MoveInboxMemberCommand($inbox->id)));
     }
 
     /**

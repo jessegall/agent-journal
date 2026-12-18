@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -15,7 +16,6 @@ use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\CommandTest;
-use PhpOption\None;
 use Tests\Drivers\AgentContainerTestCase;
 
 #[CommandTest(CreateBackgroundProcessCommand::class)]
@@ -51,7 +51,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $actorId = $this->workingAgent();
         $askingRun = DriverRun::query()->issuedToken('run-token')->firstOrFail();
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'newer', DriverRun::hashOf('newer-token'), StreamJsonDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'newer', DriverRun::hashOf('newer-token'), StreamJsonDriver::class, workingFolder: None::create()));
 
         $started = $this->startProcess();
 

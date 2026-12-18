@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -13,7 +14,6 @@ use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
 
 #[CommandTest(StopDriverRunCommand::class)]
 final class StopDriverRunTest extends EngineTestCase

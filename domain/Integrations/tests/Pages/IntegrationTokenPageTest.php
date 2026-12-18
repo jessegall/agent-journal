@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
@@ -13,7 +14,6 @@ use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
 
 #[PageTest(IntegrationTokenPage::class)]
 final class IntegrationTokenPageTest extends EngineTestCase

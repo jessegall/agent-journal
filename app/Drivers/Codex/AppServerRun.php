@@ -8,8 +8,8 @@ use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\Some;
 use Override;
-use PhpOption\Some;
 
 /**
  * One running Codex app server: it opens or resumes a thread, starts a turn for each prompt and reads until the turn

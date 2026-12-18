@@ -7,7 +7,8 @@ namespace App\Engine\Drivers\Accounts\Commands\FinishAccountLogin;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * Ends a login whose program exited: it connects the account its folder now holds, or fails with the reason.
@@ -25,6 +26,6 @@ final readonly class FinishAccountLoginCommand extends Command
         public string $loginId,
         public bool $isLoginHeld,
         public string $failure,
-        public Option $accountName,
+        public Option $accountName = new None(),
     ) {}
 }

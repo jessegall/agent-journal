@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -19,7 +20,6 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Override;
-use PhpOption\Option;
 
 /**
  * The menu of one chat message: Reply, Quote and React, then Copy message with its exact text; none for a message that

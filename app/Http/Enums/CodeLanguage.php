@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * The languages of code a file's preview names, each found by the extension of the file's name.

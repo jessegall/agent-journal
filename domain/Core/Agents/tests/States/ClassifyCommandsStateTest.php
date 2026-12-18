@@ -9,6 +9,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
@@ -21,8 +23,6 @@ use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[StateTest(ClassifyCommandsState::class)]
 final class ClassifyCommandsStateTest extends EngineTestCase
@@ -102,7 +102,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     private function shellFinishOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
-        $call = new HookCall('PostToolUse', 'Bash', new Some($shell), [], ToolType::Shell, None::create());
+        $call = new HookCall('PostToolUse', 'Bash', [], ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }
@@ -113,7 +113,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
-        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), [], ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

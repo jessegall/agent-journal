@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Catalog;
 
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\InstallStepData;
@@ -12,7 +13,6 @@ use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
-use PhpOption\Option;
 
 /**
  * One resolution of a choice of kits: the entries read for it, the ones reached so far with their links and heights,

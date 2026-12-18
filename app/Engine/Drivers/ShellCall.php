@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
-use PhpOption\None;
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * A shell command a program runs through its shell tool: the id of the tool call (the journal's own for a request, the
@@ -18,14 +18,18 @@ final readonly class ShellCall
      * @param  string  $command
      * @param  Option<string>  $output
      */
-    public function __construct(public string $toolCallId, public string $command, public Option $output) {}
+    public function __construct(
+        public string $toolCallId,
+        public string $command,
+        public Option $output = new None(),
+    ) {}
 
     /**
      * A command the program wants to run: it has printed nothing yet.
      */
     public static function requested(string $toolCallId, string $command): self
     {
-        return new self($toolCallId, $command, None::create());
+        return new self($toolCallId, $command);
     }
 
     /**

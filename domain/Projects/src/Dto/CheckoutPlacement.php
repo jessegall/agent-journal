@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Enums\CheckoutRole;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * How a subagent holds a share of another actor's checkout: its role, the run of a native child, and the inbox of a

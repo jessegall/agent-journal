@@ -6,6 +6,8 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
@@ -16,8 +18,6 @@ use App\Engine\Shell\Models\Process;
 use Carbon\CarbonInterface;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Collection;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
@@ -281,12 +281,12 @@ final readonly class DriverRunStore implements ResourceStore
     public function requestFor(HookCalled $call): Option
     {
         return $this->database->transaction(fn (): Option => $this->requestIn(
+            $call,
             DriverRun::query()
                 ->whereKey($call->runId)
                 ->withOrigin($call->actorId, $call->subject)
                 ->lockForUpdate()
                 ->option(),
-            $call,
         ));
     }
 
@@ -342,7 +342,7 @@ final readonly class DriverRunStore implements ResourceStore
      * @param  HookCalled  $call
      * @return Option<string>
      */
-    private function requestIn(Option $run, HookCalled $call): Option
+    private function requestIn(HookCalled $call, Option $run = new None()): Option
     {
         $isFinish = $call->isToolFinish();
 

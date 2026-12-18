@@ -7,8 +7,9 @@ namespace Domain\Core\Inboxes\Commands\MoveInboxMember;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Models\Inbox;
-use PhpOption\Option;
 
 #[Handles(MoveInboxMemberCommand::class)]
 final readonly class MoveInboxMemberHandler extends CommandHandler
@@ -25,8 +26,8 @@ final readonly class MoveInboxMemberHandler extends CommandHandler
     public function handle(
         Inbox $inbox,
         Actor $actor,
-        Option $afterInbox,
-        Option $beforeInbox,
+        Option $afterInbox = new None(),
+        Option $beforeInbox = new None(),
     ): Inbox {
         $inbox->moveMember($actor, $afterInbox, $beforeInbox);
 

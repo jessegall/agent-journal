@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Data\Validation;
 
+use App\Engine\Options\Option;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\Sometimes;
 use Spatie\LaravelData\RuleInferrers\RuleInferrer;

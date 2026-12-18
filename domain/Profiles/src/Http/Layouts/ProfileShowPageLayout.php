@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Layouts;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\InstructionPreviewData;
@@ -20,9 +23,6 @@ use Domain\Profiles\Http\Resolvers\ProfileReviewResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;

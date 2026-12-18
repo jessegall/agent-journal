@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Setups\Dto;
 
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * A setup of the journal: its key, its title, its stages in order and the page after the last one. An optional setup can

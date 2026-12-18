@@ -8,13 +8,13 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Profiles\Attributes\PlainFolders;
 use Domain\Profiles\Attributes\ProjectFolders;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Illuminate\Support\Arr;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What an agent of the profile may use. An empty list allows everything of its sort.

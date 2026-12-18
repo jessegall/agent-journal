@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Data;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
@@ -13,7 +14,6 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Models\Memory;
 use Illuminate\Container\Container;
-use PhpOption\Option;
 
 /**
  * A memory's actions in its list item's menu and on its reader, built from the model.

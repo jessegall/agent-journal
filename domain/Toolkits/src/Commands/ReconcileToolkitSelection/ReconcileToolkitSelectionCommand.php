@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Commands\ReconcileToolkitSelection;
 
 use App\Engine\Bus\Contracts\InternalCommand;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Dto\TargetObservation;
-use PhpOption\Option;
 
 /**
  * Brings a profile's selection in line with its profile and its target: retires it for a profile that is gone, and
@@ -21,6 +22,6 @@ final readonly class ReconcileToolkitSelectionCommand extends CatalogueCommand i
      */
     public function __construct(
         public string $profileId,
-        public Option $observation,
+        public Option $observation = new None(),
     ) {}
 }

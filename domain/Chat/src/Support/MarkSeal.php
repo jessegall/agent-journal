@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use Domain\Chat\Dto\MarkBinding;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\Encrypter;
 use JsonException;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Seals the private content of a chat mark with the app's authenticated encryption, bound to its mark, and opens it

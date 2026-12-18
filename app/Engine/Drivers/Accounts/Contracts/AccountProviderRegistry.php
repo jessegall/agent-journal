@@ -7,7 +7,7 @@ namespace App\Engine\Drivers\Accounts\Contracts;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * Every account provider by the key it is stored under, the way domains read them.

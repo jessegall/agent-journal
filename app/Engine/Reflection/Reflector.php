@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Exceptions\ClassMissing;
@@ -15,9 +18,6 @@ use Error;
 use Generator;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use ReflectionClass;
 use ReflectionEnum;
 use ReflectionEnumUnitCase;
@@ -104,7 +104,6 @@ final class Reflector implements Contracts\Reflector
         $this->declaredAttributes = new DeclarationAttributeCollection(
             fn () => $this->type->getAttributes(),
             "class {$this->type->getName()}",
-            None::create(),
         );
     }
 

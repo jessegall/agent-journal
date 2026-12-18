@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
@@ -16,8 +18,6 @@ use Domain\Scripts\Dto\ActorPayload;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Runs a script on the cases of a test. The script runs as it does for an actor of the case's type, but nothing it gives
@@ -100,7 +100,7 @@ final readonly class ScriptTester
         ];
 
         $names = ScriptNameResolver::ofRegistry($this->registry);
-        $results = $this->runner->run($blocks, $names, $objects, None::create(), ScriptDelivery::inReply(), $starts);
+        $results = $this->runner->run($blocks, $names, $objects, ScriptDelivery::inReply(), $starts);
         $given = [];
 
         foreach ($results as $line => $value) {

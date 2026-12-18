@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates;
 
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * Writes a commit the way the journal shows it.
@@ -30,7 +31,7 @@ final class CommitFormatter
      * @param  Option<string>  $commit
      * @return string
      */
-    public static function shownOf(Option $commit): string
+    public static function shownOf(Option $commit = new None()): string
     {
         $unknownText = __('core.engine.updates.commit_formatter.unknown_commit');
 

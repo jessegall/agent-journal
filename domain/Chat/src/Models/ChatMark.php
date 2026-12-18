@@ -9,6 +9,9 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Models\Process;
@@ -37,9 +40,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -147,8 +147,8 @@ final class ChatMark extends RootModel
     public static function create(
         Actor $actor,
         Inbox $inbox,
-        Option $toolCall,
         MarkWriter $writer,
+        Option $toolCall,
         CreateChatMarkData $data,
     ): self {
         $mark = new self();
@@ -392,9 +392,9 @@ final class ChatMark extends RootModel
     private static function assertRecordable(
         Actor $actor,
         Inbox $inbox,
-        Option $written,
         MarkWriteContext $conditions,
         MarkWrite $write,
+        Option $written = new None(),
     ): void {
         foreach ($written as $found) {
             $found->assertSameSource($actor, $inbox, $write);
@@ -512,11 +512,11 @@ final class ChatMark extends RootModel
     public static function recordOnce(
         Actor $actor,
         Inbox $inbox,
-        Option $written,
         MarkWriteContext $conditions,
         MarkWrite $write,
+        Option $written = new None(),
     ): self {
-        self::assertRecordable($actor, $inbox, $written, $conditions, $write);
+        self::assertRecordable($actor, $inbox, $conditions, $write, $written);
 
         foreach ($written as $found) {
             return $found;

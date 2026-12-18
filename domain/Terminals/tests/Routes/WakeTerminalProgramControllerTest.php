@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -17,7 +18,6 @@ use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\WakeTerminalProgramController;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use PhpOption\None;
 
 #[Tests(WakeTerminalProgramController::class)]
 final class WakeTerminalProgramControllerTest extends EngineTestCase

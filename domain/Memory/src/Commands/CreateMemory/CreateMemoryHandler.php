@@ -30,7 +30,7 @@ final readonly class CreateMemoryHandler extends CommandHandler
     {
         $memory = Memory::create($actor, $data);
 
-        yield new MarkMemory($this->run->origin(), CreateMemoryTool::class, [$memory->id]);
+        yield new MarkMemory(CreateMemoryTool::class, [$memory->id], $this->run->origin());
 
         return $memory;
     }

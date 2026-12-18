@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting\Contracts;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * A page a script may open for a user with REDIRECT, such as the page of the record an event is about.

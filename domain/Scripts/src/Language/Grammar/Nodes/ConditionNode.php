@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptComparison;
 use App\Engine\Scripting\Contracts\ScriptPredicate;
 use App\Engine\Scripting\Contracts\ScriptRun;
@@ -12,8 +14,6 @@ use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptRegistry;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;

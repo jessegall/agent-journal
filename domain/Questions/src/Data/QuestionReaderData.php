@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Data;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Questions\Models\Question;
-use PhpOption\Option;
 
 /**
  * A question as the reader beside its list shows it, built from the model.

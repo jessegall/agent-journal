@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
@@ -16,7 +17,6 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use PhpOption\Some;
 
 #[StateTest(SubagentState::class)]
 final class SubagentStateTest extends EngineTestCase

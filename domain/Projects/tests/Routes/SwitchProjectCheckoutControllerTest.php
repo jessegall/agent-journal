@@ -13,7 +13,6 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use PhpOption\None;
 
 #[Tests(SwitchProjectCheckoutController::class)]
 final class SwitchProjectCheckoutControllerTest extends EngineTestCase
@@ -27,7 +26,7 @@ final class SwitchProjectCheckoutControllerTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $folder = $this->asActor($agent, fn (): mixed => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create())));
+        $folder = $this->asActor($agent, fn (): mixed => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
 
         $response = $this->from("/projects/{$project->id}")->post("/projects/checkouts/{$folder->id}/switch");
 

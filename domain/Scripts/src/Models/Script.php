@@ -8,6 +8,9 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -44,9 +47,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A saved script: its name and its source, which reads as the script language. The root of the Scripts domain.
@@ -130,8 +130,8 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public static function create(
         Actor $actor,
-        Option $binding,
         ScriptBindingPresence $presence,
+        Option $binding,
         CreateScriptData $data,
     ): self {
         self::assertBindingRegistered($presence);

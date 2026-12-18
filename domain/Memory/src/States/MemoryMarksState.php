@@ -76,10 +76,10 @@ final class MemoryMarksState extends ActorState
     }
 
     // ----------[ Internals ]----------
-
     /**
      * The request to weigh and the weighing state, when the call's context passed a new mark.
      *
+     * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StartWithHook>
      */
     private function weighingAtMark(HookCall $call): Generator

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Closure;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\New_;
@@ -79,7 +80,7 @@ final readonly class OptionParameterValidator extends CodeValidator
     {
         $faults = [];
 
-        foreach (self::misplacedIn($file->statements) as [$class, $method, $parameter, $fault]) {
+        foreach (self::misplacedIn($file->statements, self::extendsValueClass(...)) as [$class, $method, $parameter, $fault]) {
             $faults[] = "{$parameter->getStartLine()}\t{$class}::{$method->name} \${$this->nameOf($parameter)} {$fault}";
         }
 
@@ -100,9 +101,10 @@ final readonly class OptionParameterValidator extends CodeValidator
      * Each Option parameter out of its place, with its class, method and what is wrong with it.
      *
      * @param  array<Node>  $statements
+     * @param  Closure(string): bool  $isValueClass  whether a class is a value built from arrays, such as a Data
      * @return list<array{string, ClassMethod, Param, string}>
      */
-    public static function misplacedIn(array $statements): array
+    public static function misplacedIn(array $statements, Closure $isValueClass): array
     {
         $found = [];
 
@@ -115,7 +117,7 @@ final readonly class OptionParameterValidator extends CodeValidator
 
             foreach ($class->getMethods() as $method) {
                 if (! self::fillsInSignature($method)) {
-                    array_push($found, ...self::misplacedOf($className, $method));
+                    array_push($found, ...self::misplacedOf($className, $method, $isValueClass));
                 }
             }
         }
@@ -137,12 +139,13 @@ final readonly class OptionParameterValidator extends CodeValidator
      *
      * @param  string  $className
      * @param  ClassMethod  $method
+     * @param  Closure  $isValueClass
      * @return list<array{string, ClassMethod, Param, string}>
      */
-    private static function misplacedOf(string $className, ClassMethod $method): array
+    private static function misplacedOf(string $className, ClassMethod $method, Closure $isValueClass): array
     {
         $parameters = array_values($method->params);
-        $endsWithData = self::isValue(end($parameters));
+        $endsWithData = self::isValue(end($parameters), $isValueClass);
         $checked = $endsWithData ? array_slice($parameters, 0, -1) : $parameters;
         $lastPlain = -1;
         $found = [];
@@ -170,18 +173,34 @@ final readonly class OptionParameterValidator extends CodeValidator
 
     /**
      * Whether the parameter takes a value class, the Data a model's constructor and changes take last.
+     *
+     * @param  Param|false  $parameter
+     * @param  Closure(string): bool  $isValueClass
+     * @return bool
      */
-    public static function isValue(Param|false $parameter): bool
+    public static function isValue(Param|false $parameter, Closure $isValueClass): bool
     {
         $type = $parameter === false ? null : $parameter->type;
 
-        if (! $type instanceof Name) {
-            return false;
-        }
+        return $type instanceof Name && $isValueClass(self::resolvedOf($type));
+    }
 
-        $class = self::resolvedOf($type);
-
+    /**
+     * Whether the class extends one of the bases of a value built from arrays, read by reflection.
+     */
+    private static function extendsValueClass(string $class): bool
+    {
         return array_any(self::BUILT_FROM_ARRAYS, static fn (string $base): bool => ParsedFile::extendsType($class, $base));
+    }
+
+    /**
+     * The bases of a value built from arrays.
+     *
+     * @return list<string>
+     */
+    public static function valueBases(): array
+    {
+        return self::BUILT_FROM_ARRAYS;
     }
 
     /**

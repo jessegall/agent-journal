@@ -10,7 +10,6 @@ use App\Engine\States\Listeners\DeliverEventToStateStack;
 use App\Engine\States\Listeners\RootStatePusher;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\ListenerTest;
-use PhpOption\None;
 use Tests\Engine\Fixtures\BoxPackingState;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\TestDomainTestCase;
@@ -31,7 +30,7 @@ final class DeliverEventToStateStackTest extends TestDomainTestCase
     {
         $actorId = $this->rootedActorId();
 
-        $this->app->make(DeliverEventToStateStack::class)->handle(new DriverRunStarted('run', $actorId, 'inbox:chat', DriverRunType::Turn, None::create()));
+        $this->app->make(DeliverEventToStateStack::class)->handle(new DriverRunStarted('run', $actorId, 'inbox:chat', DriverRunType::Turn));
 
         $this->assertSame(['boxes.root'], $this->stackTypes($actorId));
     }

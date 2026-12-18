@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Expr;

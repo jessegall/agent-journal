@@ -62,6 +62,7 @@ final readonly class ModelRelationWriter implements RefactorStep
     /**
      * The code with the methods written at the end of its relations section.
      *
+     * @param  string  $code
      * @param  list<string>  $methods
      */
     private function withMethods(string $code, array $methods): string
@@ -105,6 +106,7 @@ final readonly class ModelRelationWriter implements RefactorStep
     /**
      * The code with each trait used by the class, in the order of the traits it already uses.
      *
+     * @param  string  $code
      * @param  list<string>  $traits
      */
     private static function withTraits(string $code, array $traits): string

@@ -16,7 +16,6 @@ use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Illuminate\Support\Str;
-use PhpOption\None;
 
 /**
  * Starts terminal chats the way the journal command on the user's machine does.
@@ -77,7 +76,6 @@ trait StartsTerminalChats
             $provider,
             $localAccountId,
             $chat,
-            None::create(),
         ));
     }
 }

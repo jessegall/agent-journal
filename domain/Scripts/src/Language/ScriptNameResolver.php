@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\RegisteredName;
 use App\Engine\Scripting\RegisteredDispatch;
 use App\Engine\Scripting\RegisteredEnum;
@@ -14,8 +16,6 @@ use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Nodes\UseNode;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Finds the trigger, scope or command a written name stands for: by its full name, or by its last part when a USE names its

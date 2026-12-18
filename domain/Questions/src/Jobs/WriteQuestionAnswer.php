@@ -7,6 +7,7 @@ namespace Domain\Questions\Jobs;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
@@ -14,7 +15,6 @@ use Domain\Chat\Data\CreateMarkReplyData;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Models\Question;
-use PhpOption\Option;
 
 /**
  * Writes the answer to a question in the chat of the question, so its agent goes on with it.

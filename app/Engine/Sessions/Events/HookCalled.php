@@ -6,8 +6,9 @@ namespace App\Engine\Sessions\Events;
 
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
-use PhpOption\Option;
 
 /**
  * A running program called one of its hooks: the run, its actor, the record it works for, the hook, its tool, the
@@ -31,6 +32,7 @@ final readonly class HookCalled implements DriverRunEvent
      * @param  HookDecision  $decision
      * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came
      * @param  bool  $isAfterCompaction  whether the call starts a session again right after a compaction
+     * @param  string  $turnId
      */
     public function __construct(
         public string $runId,
@@ -38,16 +40,16 @@ final readonly class HookCalled implements DriverRunEvent
         public string $subject,
         public string $event,
         public string $toolName,
-        public Option $shell,
-        public Option $detail,
-        public Option $toolUseId,
-        public Option $response,
-        public Option $workingFolder,
         public string $hookId,
         public HookDecision $decision,
         public bool $wasStopped,
         public bool $isAfterCompaction,
         public string $turnId = '',
+        public Option $shell = new None(),
+        public Option $detail = new None(),
+        public Option $toolUseId = new None(),
+        public Option $response = new None(),
+        public Option $workingFolder = new None(),
     ) {}
 
     /**

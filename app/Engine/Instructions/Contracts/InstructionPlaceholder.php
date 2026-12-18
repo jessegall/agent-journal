@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Instructions\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * A word between double braces in instructions, such as agent.name, and the value it stands for.

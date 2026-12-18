@@ -13,11 +13,11 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Hooks whose payload is the JSON that Claude and Codex both send: the event, the tool and, for the shell tool, its
@@ -54,7 +54,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * Makes the hook call out of a hook payload.
      */
     #[Override]
-    public function callOf(array $payload, Option $projectFolder): HookCall
+    public function callOf(array $payload, Option $projectFolder = new None()): HookCall
     {
         $hook = HookPayload::fromArray($payload);
 
@@ -63,11 +63,11 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         return new HookCall(
             $hook->callEvent(),
             $toolName,
-            $this->shellCallOf($hook),
             $payload,
             $this->toolTypeOf($toolName),
-            $this->detailOf($hook),
             $this->targetFilesOf($hook, $projectFolder),
+            $this->shellCallOf($hook),
+            $this->detailOf($hook),
         );
     }
 
@@ -120,7 +120,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * @param  Option<string>  $projectFolder
      * @return list<string>
      */
-    private function targetFilesOf(HookPayload $hook, Option $projectFolder): array
+    private function targetFilesOf(HookPayload $hook, Option $projectFolder = new None()): array
     {
         $currentFolder = $hook->currentFolder();
         $paths = new ProjectPathResolver($projectFolder->getOrElse($currentFolder), $currentFolder);

@@ -6,11 +6,11 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Bus\DisplayDelivery;
 use App\Engine\Instructions\InstructionFileSource;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\PublishedFileReader;
 use App\Engine\Sessions\Dto\PreparedStart;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
-use PhpOption\Option;
 
 /**
  * The session starts the current request prepared, kept only while the request runs: the instruction file read as the
@@ -65,9 +65,9 @@ final class PreparedStartRegistry
             $origin,
             $hookId,
             $hook,
-            $file,
             $isFileRead,
             $isAfterCompaction,
+            $file,
         );
     }
 

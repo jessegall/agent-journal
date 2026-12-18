@@ -6,13 +6,13 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\FolderSourceResolver;
 use Domain\Projects\Support\TransferApplier;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use PhpOption\None;
 
 /**
  * Packs the files a machine chose to get from the project's current files, for its script to download; nothing on the

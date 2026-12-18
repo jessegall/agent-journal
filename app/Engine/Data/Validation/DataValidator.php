@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Data\Validation;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use Illuminate\Validation\ValidationException;
-use PhpOption\None;
-use PhpOption\Some;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\DataCollection;
 use Spatie\LaravelData\Dto;

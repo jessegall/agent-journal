@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Shell\Parsing\Enums\RedirectType;
 use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
-use PhpOption\Option;
 
 /**
  * A redirect of a command: its operator, the descriptor it names, its target and the here document it opens.

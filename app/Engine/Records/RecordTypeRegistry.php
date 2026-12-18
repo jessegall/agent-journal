@@ -6,13 +6,13 @@ namespace App\Engine\Records;
 
 use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Segments\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\States\Contracts\Awaitable;
 use Carbon\CarbonInterface;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**

@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Docker\Exceptions\VolumeRefused;
+use App\Engine\Options\Option;
 use Closure;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\StorageStepResultData;
@@ -20,7 +21,6 @@ use Domain\Projects\Models\StorageOperation;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use PhpOption\Option;
 
 /**
  * Work on storage in named steps: it skips the steps its operation finished before, writes its progress after each, and ends

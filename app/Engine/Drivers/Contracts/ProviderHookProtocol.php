@@ -8,7 +8,8 @@ use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * A provider's hooks: how its native hook payload reads as a call, and how an answer is written as the reply its hook
@@ -23,7 +24,7 @@ interface ProviderHookProtocol
      * @param  Option<string>  $projectFolder  the root of the project the program works in, when it is known
      * @return HookCall
      */
-    public function callOf(array $payload, Option $projectFolder): HookCall;
+    public function callOf(array $payload, Option $projectFolder = new None()): HookCall;
 
     /**
      * What the program's payload says about the tool it used, also for a payload that was stored before.

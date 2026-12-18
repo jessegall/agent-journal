@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
@@ -18,7 +19,6 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\TasksApi;
-use PhpOption\None;
 
 #[StateTest(TasksRootState::class)]
 final class TasksRootStateTest extends EngineTestCase
@@ -76,12 +76,12 @@ final class TasksRootStateTest extends EngineTestCase
         return new HookCall(
             'Stop',
             '',
-            None::create(),
             [
                 'stop_hook_active' => $isAfterRefusal,
             ],
             ToolType::Other,
-            None::create(),
+            shellCall: None::create(),
+            toolSummary: None::create(),
         );
     }
 }

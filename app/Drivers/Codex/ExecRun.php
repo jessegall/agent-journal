@@ -7,8 +7,8 @@ namespace App\Drivers\Codex;
 use App\Drivers\OneShotRun;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Options\Some;
 use Override;
-use PhpOption\Some;
 
 /**
  * A Codex session held across `codex exec` calls, which print their thread, messages and the turn's end as JSON

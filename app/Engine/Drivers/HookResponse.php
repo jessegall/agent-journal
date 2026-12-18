@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Enums\HookDecision;
-use PhpOption\None;
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * The journal's answer to a hook call, with its reason, the context lines the program reads with it and who may read
@@ -22,9 +22,9 @@ final readonly class HookResponse
      */
     public function __construct(
         public HookDecision $decision,
-        public Option $reason,
         public string $context,
-        public Option $shellCommand,
+        public Option $reason = new None(),
+        public Option $shellCommand = new None(),
     ) {}
 
     /**
@@ -42,6 +42,6 @@ final readonly class HookResponse
      */
     public static function neutral(string $context = ''): self
     {
-        return new self(HookDecision::Neutral, None::create(), $context, None::create());
+        return new self(HookDecision::Neutral, $context);
     }
 }

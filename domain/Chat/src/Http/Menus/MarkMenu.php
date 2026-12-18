@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
 use App\Http\Menus\Contracts\ContextMenu;
@@ -15,7 +16,6 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkSummary;
 use Override;
-use PhpOption\Option;
 
 /**
  * The menu of one mark of a chat: Copy mark text, with the line the mark shows; none for a mark that is gone.

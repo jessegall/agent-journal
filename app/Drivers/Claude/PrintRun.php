@@ -7,8 +7,8 @@ namespace App\Drivers\Claude;
 use App\Drivers\OneShotRun;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Options\Some;
 use Override;
-use PhpOption\Some;
 
 /**
  * A Claude session held across `claude --print` calls: the journal names the session, the answer is what the

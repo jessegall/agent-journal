@@ -6,9 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Enums\Icon;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

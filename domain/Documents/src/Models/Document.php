@@ -264,6 +264,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     /**
      * The revision of the document with the number.
      *
+     * @param  int  $number
      * @return HasMany<DocumentRevision, $this>
      */
     public function numberedRevisions(int $number): HasMany

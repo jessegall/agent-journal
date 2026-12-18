@@ -19,6 +19,8 @@ final readonly class DeleteAgentHandler extends CommandHandler
      * Deletes the agent and ends the runs it still had open; its actor stays and gets the roots of an actor that is no
      * longer an agent.
      *
+     * @param  Agent  $agent
+     * @param  DeleteAgentData  $data
      * @return Generator<int, PushRootStatesCommand|EndDriverRunCommand>
      */
     public function handle(Agent $agent, DeleteAgentData $data): Generator

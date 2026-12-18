@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Jobs\DeleteProjectVolume;
@@ -16,9 +19,6 @@ use Domain\Projects\Jobs\SendFirstProjectTransfer;
 use Domain\Projects\Jobs\SendProjectTransfer;
 use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Jobs\UnlinkProjectFolder;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What a piece of work on storage does.

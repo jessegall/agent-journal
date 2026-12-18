@@ -7,6 +7,9 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Toolkits\Catalog\ToolkitDigest;
@@ -34,9 +37,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The build of one saved choice of a profile for one target: its status, the attempt in hand and the one whose image
@@ -118,9 +118,9 @@ final class ToolkitBuild extends RootModel
     /**
      * @column status \Domain\Toolkits\Enums\BuildStatus
      * @column target array<string,mixed>
-     * @column active_attempt \PhpOption\Option<int>
-     * @column published_attempt \PhpOption\Option<int>
-     * @column queued_at \PhpOption\Option<string>
+     * @column active_attempt \App\Engine\Options\Option<int>
+     * @column published_attempt \App\Engine\Options\Option<int>
+     * @column queued_at \App\Engine\Options\Option<string>
      *
      * @return array<string, string>
      */

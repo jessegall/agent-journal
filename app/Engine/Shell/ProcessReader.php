@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Shell;
 
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
-use PhpOption\Option;
 
 /**
  * Reads the shell commands agents ran.

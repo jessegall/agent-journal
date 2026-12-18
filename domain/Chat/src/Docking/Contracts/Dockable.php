@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Docking\Contracts;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use PhpOption\Option;
 
 /**
  * A record that can be docked in a chat as a card; an outside domain hands Chat its own through ChatApi::dock.

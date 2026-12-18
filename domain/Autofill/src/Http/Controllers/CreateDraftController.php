@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\DrafterChatData;
@@ -18,9 +21,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Uri;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Hands a creation dialog's sentence to the actor's drafter and goes back to the page, whose dialog fills as the draft

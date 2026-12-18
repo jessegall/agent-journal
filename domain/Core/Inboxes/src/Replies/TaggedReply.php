@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Replies;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Dto\TaggedReplyParts;
 use Domain\Core\Inboxes\Dto\TaggedReplyWords;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=N] and
@@ -63,6 +63,7 @@ final readonly class TaggedReply
     /**
      * The message the words answer and the answer itself; none when the words do not open with the command.
      *
+     * @param  string  $words
      * @return Option<TaggedReplyWords>
      */
     public function read(string $words): Option
@@ -88,6 +89,7 @@ final readonly class TaggedReply
     /**
      * The two named values of the command, decoded; none for a missing, repeated, extra or badly written one.
      *
+     * @param  string  $text
      * @return Option<array{inbox: string, message: string}>
      */
     private function parametersOf(string $text): Option
@@ -126,6 +128,7 @@ final readonly class TaggedReply
     /**
      * The value with its percent escapes decoded once; none when it holds another byte or does not decode to UTF-8.
      *
+     * @param  string  $value
      * @return Option<string>
      */
     private function decodedOf(string $value): Option
@@ -169,6 +172,7 @@ final readonly class TaggedReply
     /**
      * The words cut before each line that opens with the command; the first piece holds what stands before the first.
      *
+     * @param  string  $words
      * @return list<string>
      */
     private function piecesOf(string $words): array

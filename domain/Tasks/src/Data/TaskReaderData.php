@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
-use PhpOption\Option;
 
 /**
  * A task as the reader beside its list shows it, built from the model.

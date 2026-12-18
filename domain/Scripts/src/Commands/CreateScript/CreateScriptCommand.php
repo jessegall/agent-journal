@@ -6,9 +6,9 @@ namespace Domain\Scripts\Commands\CreateScript;
 
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Options\Option;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
-use PhpOption\Option;
 
 /**
  * Saves a script.

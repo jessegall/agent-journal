@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dto;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\Data\CreateChatMarkData;
-use PhpOption\Option;
 
 /**
  * A checked chat mark ready to be written: its source, the one occurrence it stands for, its safe line and the sealed
@@ -34,10 +35,10 @@ final readonly class MarkWrite
         public int $version,
         public MarkStep $step,
         public string $occurrence,
-        public Option $processId,
         public string $preview,
         public CreateChatMarkData $data,
-        public Option $snapshot,
+        public Option $processId = new None(),
+        public Option $snapshot = new None(),
     ) {}
 
     /**

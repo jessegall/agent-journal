@@ -6,6 +6,7 @@ namespace Domain\Profiles\States;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -23,7 +24,6 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Notices\FailedRequirementsNotice;
 use Generator;
 use Override;
-use PhpOption\Option;
 
 /**
  * Holds an agent that changed files to its profile's requirements: refuses a stop until each passed since the last change,

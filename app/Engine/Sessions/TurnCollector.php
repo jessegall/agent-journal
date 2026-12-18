@@ -10,12 +10,12 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Collects one turn of a program: how it ended and its final text.

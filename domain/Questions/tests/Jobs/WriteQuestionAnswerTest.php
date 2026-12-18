@@ -13,7 +13,6 @@ use Domain\Core\Inboxes\Models\Message;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\QuestionsApi;
-use PhpOption\None;
 
 #[Tests(WriteQuestionAnswer::class)]
 final class WriteQuestionAnswerTest extends EngineTestCase
@@ -94,6 +93,6 @@ final class WriteQuestionAnswerTest extends EngineTestCase
      */
     private function messagesIn(string $chatId): array
     {
-        return $this->domain(InboxesApi::class)->messagesBefore($chatId, None::create(), 50)->all();
+        return $this->domain(InboxesApi::class)->messagesBefore($chatId, 50)->all();
     }
 }

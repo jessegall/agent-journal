@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Marks;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\ProcessReader;
 use App\Http\Data\PageComponentData;
@@ -14,8 +16,6 @@ use Domain\Chat\Data\ProcessMarkData;
 use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Models\ChatMark;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Opens the mark of a command: the command line, how long it ran, the last lines it printed and what

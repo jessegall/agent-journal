@@ -24,6 +24,9 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
 use App\Engine\Docker\Support\BuildLineReader;
 use App\Engine\Docker\Support\DockerLogText;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Generator;
 use GuzzleHttp\Handler\CurlMultiHandler;
@@ -36,9 +39,6 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
 use PharData;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Psr\Http\Message\StreamInterface;
 
 /**

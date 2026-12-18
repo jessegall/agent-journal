@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Toolkits;
 
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitChoice;
 use Domain\Toolkits\Models\ToolkitEntry;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Toolkits domain.

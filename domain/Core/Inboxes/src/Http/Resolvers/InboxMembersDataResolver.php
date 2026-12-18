@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**

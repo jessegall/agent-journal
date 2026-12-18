@@ -6,6 +6,8 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\Contracts\ScriptPage;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
@@ -20,7 +22,6 @@ use Domain\Scripts\Exceptions\ScriptValidatorBroken;
 use Generator;
 use Illuminate\Validation\ValidationException;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 /**
@@ -53,10 +54,10 @@ final class ScriptEvaluation implements ScriptRun
      */
     public function __construct(
         private readonly array $objects,
-        public readonly Option $recipient,
         public readonly ScriptNameResolver $names,
         public readonly ScriptDelivery $scriptDelivery,
         private readonly array $storeStarts,
+        public readonly Option $recipient = new None(),
     ) {}
 
     /**

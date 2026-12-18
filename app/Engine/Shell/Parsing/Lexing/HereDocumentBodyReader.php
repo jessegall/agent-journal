@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders\DoubleQuoteReader;
 use App\Engine\Shell\Parsing\Lexing\Dto\WaitingHereDocument;
 use App\Engine\Shell\Parsing\Lexing\Tokens\HereDocumentBodyToken;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads the bodies of the here documents waiting after a newline, each up to the line that holds only its delimiter.

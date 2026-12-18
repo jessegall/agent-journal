@@ -7,6 +7,7 @@ namespace Domain\Projects\Models;
 use App\Casts\OptionCast;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Events\ScratchVolumeEvent;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Http\Data\ListPageItemData;
@@ -25,7 +26,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * A volume of this installation the journal cannot recognise for sure, as the last inspection found it.
@@ -63,7 +63,7 @@ final class UnusedVolume extends RootModel implements ListedRecord
     use UnusedVolumeRelationApi;
 
     /**
-     * @column inspection \PhpOption\Option<\App\Engine\Docker\Data\VolumeInspectionData>
+     * @column inspection \App\Engine\Options\Option<\App\Engine\Docker\Data\VolumeInspectionData>
      *
      * @return array<string, mixed>
      */

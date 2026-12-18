@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Updates\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\UpdateResult;
 use App\Engine\Updates\Enums\UpdateStep;
 use App\Engine\Updates\Enums\VersionStatus;
 use Carbon\CarbonImmutable;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * What the host updater last wrote about the journal's version: the commit that runs, the newest commit of its branch,

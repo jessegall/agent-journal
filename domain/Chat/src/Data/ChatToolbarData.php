@@ -6,9 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\Data\ProjectPlaceData;
 use App\Http\Screens\Data\ChildScreenTabData;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Override;
-use PhpOption\Option;
 
 /**
  * The connection of a folder on the start screen: the journal and project it belongs to, how each program signs in, and
@@ -85,7 +86,7 @@ final class ConnectionMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
-    public static function startLine(Project $project, Option $choice): string
+    public static function startLine(Project $project, Option $choice = new None()): string
     {
         return $project->name;
     }

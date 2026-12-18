@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Pages\Settings\DomainSettingsPage;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Contracts\PanelScreen;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

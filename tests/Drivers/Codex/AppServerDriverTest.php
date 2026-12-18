@@ -13,12 +13,12 @@ use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use PhpOption\None;
-use PhpOption\Some;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
 
@@ -32,7 +32,7 @@ final class AppServerDriverTest extends EngineTestCase
     public function test_each_prompt_is_taken_once_after_it_was_written(): void
     {
         $counted = new CountedDelivery();
-        $run = new AppServerDriver($this->recordedCodex())->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), 'fake-cwd', None::create(), 'unused'), new EventRecorder());
+        $run = new AppServerDriver($this->recordedCodex())->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), new EventRecorder());
 
         $run->send('Reply with exactly the word: apple', $counted->delivery());
 
@@ -44,7 +44,7 @@ final class AppServerDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $driver = new AppServerDriver($this->recordedCodex());
 
-        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), 'fake-cwd', None::create(), 'unused'), $events);
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), $events);
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
         $run->send('Reply with exactly the word: banana', PromptDelivery::unfollowed());
@@ -70,11 +70,11 @@ final class AppServerDriverTest extends EngineTestCase
         $launcher = $this->recordedCodex();
         $driver = new AppServerDriver($launcher);
 
-        $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), 'fake-cwd', None::create(), 'unused'), new EventRecorder());
+        $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), new EventRecorder());
 
         $events = new EventRecorder();
 
-        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), 'fake-cwd', new Some(self::THREAD), 'unused'), $events);
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: new Some(self::THREAD)), $events);
 
         $run->send('Which fruit word did you reply with first? Reply with that one word only.', PromptDelivery::unfollowed());
 
@@ -90,7 +90,7 @@ final class AppServerDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_the_app_server_as_its_reasoning_effort(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, new Some(Effort::High), 'fake-cwd', None::create(), 'unused');
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: new Some(Effort::High), resumedSessionId: None::create());
 
         new AppServerDriver($launcher)->start($start, new EventRecorder());
 

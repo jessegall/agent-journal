@@ -16,7 +16,6 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
 
 #[ListenerTest(ClearAgentActivity::class)]
 final class ClearAgentActivityTest extends EngineTestCase
@@ -39,7 +38,7 @@ final class ClearAgentActivityTest extends EngineTestCase
         $subject = InboxSubject::of($chatId);
         $feed = $this->app->make(AgentActivityFeed::class);
         $runs = $this->app->make(DriverRunStore::class);
-        $line = new PreviewLine('make', None::create());
+        $line = new PreviewLine('make');
 
         $agentRunId = $this->startChatRun($agent, $chatId);
         $secondRunId = $this->startChatRun($other, $chatId, 'other');

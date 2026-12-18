@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
+use App\Engine\Options\Option;
 use App\Engine\Sessions\CurrentRun;
-use PhpOption\Option;
 
 /**
  * The inbox the acting agent works in now, known from the run behind the request, also in a job that request queued.

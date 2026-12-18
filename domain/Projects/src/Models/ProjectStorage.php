@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\Option;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Data\MoveProjectStorageData;
 use Domain\Projects\Data\NameProjectVolumeData;
@@ -29,7 +30,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\Option;
 
 /**
  * One folder or volume that holds files of a project: where it is, which version of it the journal holds, and what the last check
@@ -76,7 +76,7 @@ final class ProjectStorage extends ChildModel
     ];
 
     /**
-     * @column volume \PhpOption\Option<\App\Engine\Docker\Data\VolumeInspectionData>
+     * @column volume \App\Engine\Options\Option<\App\Engine\Docker\Data\VolumeInspectionData>
      *
      * @return array<string, mixed>
      */

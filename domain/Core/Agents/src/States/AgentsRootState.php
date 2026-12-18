@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -21,7 +22,6 @@ use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
 use Override;
-use PhpOption\Option;
 
 /**
  * The state every agent starts with: it gives an agent back from another program what it missed, and pushes a small
@@ -150,10 +150,10 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
-
     /**
      * The inbox of the held notice by its source, when the notice is about a message.
      *
+     * @param  AgentNoticeHeld  $event
      * @return array<string, string>
      */
     private static function heldInboxIdsOf(AgentNoticeHeld $event): array

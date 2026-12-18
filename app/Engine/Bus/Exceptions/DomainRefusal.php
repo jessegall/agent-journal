@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Exceptions;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 use RuntimeException;
 use Throwable;
 

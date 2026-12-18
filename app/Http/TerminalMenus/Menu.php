@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
@@ -36,9 +39,6 @@ use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Enums\MenuTextLook;
 use App\Http\TerminalMenus\Exceptions\MenuSectionRefused;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Makes the sections a terminal screen is written from, so a screen names its sections and never draws.

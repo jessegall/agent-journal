@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * What a program's hook says about a tool it used: the id of the call, everything the tool was given and answered as JSON

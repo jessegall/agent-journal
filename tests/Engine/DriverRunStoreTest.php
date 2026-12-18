@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -20,7 +21,6 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
 
 #[EngineTest(DriverRunStore::class)]
 final class DriverRunStoreTest extends EngineTestCase
@@ -112,7 +112,7 @@ final class DriverRunStoreTest extends EngineTestCase
      */
     private function recordRead(string $runId, string $event, array $payload): void
     {
-        $call = new HookCall($event, 'Read', None::create(), $payload, ToolType::Read, None::create());
+        $call = new HookCall($event, 'Read', $payload, ToolType::Read, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }
@@ -124,7 +124,7 @@ final class DriverRunStoreTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        return $this->dispatch(new CreateDriverRunCommand($actorId, $inboxId, DriverRun::hashOf($token), StreamJsonDriver::class, None::create()))->id;
+        return $this->dispatch(new CreateDriverRunCommand($actorId, $inboxId, DriverRun::hashOf($token), StreamJsonDriver::class, workingFolder: None::create()))->id;
     }
 
     /**

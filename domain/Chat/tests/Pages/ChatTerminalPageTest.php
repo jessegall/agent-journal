@@ -8,6 +8,8 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
@@ -22,8 +24,6 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[PageTest(ChatTerminalPage::class)]
 final class ChatTerminalPageTest extends EngineTestCase
@@ -58,8 +58,8 @@ final class ChatTerminalPageTest extends EngineTestCase
 
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => "a.txt\n", 'stderr' => '']);
 
-        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, new Some('rm -rf /'));
-        $response = new HookResponse(HookDecision::Deny, new Some('Not allowed.'), '', None::create());
+        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: new Some('rm -rf /'));
+        $response = new HookResponse(HookDecision::Deny, '', new Some('Not allowed.'));
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, $response));
 

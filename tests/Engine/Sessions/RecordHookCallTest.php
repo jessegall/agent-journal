@@ -10,6 +10,8 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -22,8 +24,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(RecordHookCallCommand::class)]
 final class RecordHookCallTest extends EngineTestCase
@@ -62,8 +62,8 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $runId = $this->startRun();
         $payload = ['tool_input' => ['token' => 'ghp_sample']];
-        $call = new HookCall('PreToolUse', 'mcp__journal__integrations_create', None::create(), $payload, ToolType::Journal, Some::create('Connect ghp_sample'));
-        $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, new HookResponse(HookDecision::Deny, Some::create('The token ghp_sample is wrong'), '', None::create())));
+        $call = new HookCall('PreToolUse', 'mcp__journal__integrations_create', $payload, ToolType::Journal, shellCall: None::create(), toolSummary: Some::create('Connect ghp_sample'));
+        $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, new HookResponse(HookDecision::Deny, '', Some::create('The token ghp_sample is wrong'))));
 
         $this->assertSame([], $kept->payload);
         $this->assertTrue($kept->detail->isEmpty());
@@ -75,7 +75,7 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $runId = $this->startRun();
         $payload = ['tool_input' => ['title' => 'Fix the socket']];
-        $call = new HookCall('PreToolUse', 'mcp__journal__tasks_create', None::create(), $payload, ToolType::Journal, Some::create('Fix the socket'));
+        $call = new HookCall('PreToolUse', 'mcp__journal__tasks_create', $payload, ToolType::Journal, shellCall: None::create(), toolSummary: Some::create('Fix the socket'));
         $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
         $this->assertSame($payload, $kept->payload);
@@ -174,7 +174,7 @@ final class RecordHookCallTest extends EngineTestCase
     private function startRun(DriverRunType $type = DriverRunType::Turn): string
     {
         $actorId = $this->actor()->getKey();
-        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create(), $type);
+        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, $type, workingFolder: None::create());
 
         return $this->dispatch($command)->id;
     }
@@ -189,7 +189,7 @@ final class RecordHookCallTest extends EngineTestCase
      */
     private function record(string $runId, string $event, array $payload = []): DriverRunHookCallResource
     {
-        $call = new HookCall($event, '', None::create(), $payload, ToolType::Other, None::create());
+        $call = new HookCall($event, '', $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }

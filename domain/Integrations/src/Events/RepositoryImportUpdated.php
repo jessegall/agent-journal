@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Events;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Enums\RepositoryImportStatus;
-use PhpOption\Option;
 
 /**
  * A repository import changed; it carries what a project made from the clone is made with.
@@ -28,6 +29,6 @@ final readonly class RepositoryImportUpdated implements RepositoryImportEvent
         public RepositoryImportStatus $status,
         public string $repository,
         public string $folder,
-        public Option $projectId,
+        public Option $projectId = new None(),
     ) {}
 }

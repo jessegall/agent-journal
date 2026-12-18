@@ -8,6 +8,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
@@ -16,8 +18,6 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Support\Facades\DB;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[EngineTest(ProcessReader::class)]
 final class ProcessReaderTest extends TestDomainTestCase
@@ -92,7 +92,7 @@ final class ProcessReaderTest extends TestDomainTestCase
     private function listen(string $runId, string $event, ShellCall $call): string
     {
         $payload = ['tool_use_id' => $call->toolCallId];
-        $hookCall = new HookCall($event, 'Bash', new Some($call), $payload, ToolType::Shell, None::create());
+        $hookCall = new HookCall($event, 'Bash', $payload, ToolType::Shell, shellCall: new Some($call), toolSummary: None::create());
 
         return $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()))->id;
     }

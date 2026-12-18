@@ -11,7 +11,6 @@ use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use PhpOption\None;
 use Throwable;
 
 /**
@@ -60,6 +59,6 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     {
         $failure = __('core.engine.drivers.accounts.jobs.run_login.failed');
 
-        app(CommandBus::class)->dispatch(new FinishAccountLoginCommand($this->loginId, false, $failure, None::create()));
+        app(CommandBus::class)->dispatch(new FinishAccountLoginCommand($this->loginId, false, $failure));
     }
 }

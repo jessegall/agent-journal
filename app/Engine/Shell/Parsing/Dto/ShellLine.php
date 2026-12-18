@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use PhpOption\Option;
 
 /**
  * A shell line as the journal read it: how far it could be read and the segments it is made of, in order.

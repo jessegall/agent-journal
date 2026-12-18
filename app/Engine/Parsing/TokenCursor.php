@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Parsing;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * Travels through the tokens of a source text that a parser reads; a token that only sits in the text is left out.

@@ -7,11 +7,11 @@ namespace Domain\Profiles\Instructions;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Models\Profile;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The journal tools the agent's profile allows, one to a line; every tool for an agent whose profile names none.

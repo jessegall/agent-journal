@@ -12,7 +12,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use PhpOption\None;
 
 #[CommandTest(CreateTerminalMessageCommand::class)]
 final class CreateTerminalMessageTest extends EngineTestCase
@@ -28,7 +27,7 @@ final class CreateTerminalMessageTest extends EngineTestCase
 
         $message = $this->dispatch(new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, $data, [$chat->agent_actor_id]));
 
-        $stored = $this->domain(InboxesApi::class)->messagesAfter($chat->inbox_id, None::create(), 20)->all();
+        $stored = $this->domain(InboxesApi::class)->messagesAfter($chat->inbox_id, 20)->all();
 
         $this->assertCount(1, $stored);
         $this->assertSame($message->id, $stored[0]->id);

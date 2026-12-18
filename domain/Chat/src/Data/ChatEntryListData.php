@@ -6,13 +6,13 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Options\Option;
 use App\Http\Data\Contracts\ScrollMetadataProvider;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Inertia\ProvidesScrollMetadata;
 use Inertia\ScrollMetadata;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

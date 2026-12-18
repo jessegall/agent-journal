@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Tasks\Enums\TaskStatus;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

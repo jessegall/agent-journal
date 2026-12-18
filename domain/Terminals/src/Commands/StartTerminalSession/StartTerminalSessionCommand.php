@@ -8,10 +8,11 @@ use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
-use PhpOption\Option;
 
 /**
  * Creates the chat of a terminal on the user's machine: its agent on the account chosen for its program, or else on the
@@ -39,6 +40,6 @@ final readonly class StartTerminalSessionCommand extends TerminalCommand impleme
         public AccountProvider $provider,
         public string $localAccountId,
         public CreateTerminalChatData $chat,
-        public Option $accountId,
+        public Option $accountId = new None(),
     ) {}
 }

@@ -66,6 +66,9 @@ final class CredentialServiceValidator extends Command
     /**
      * The value as the service opens it again after sealing it; the sealed value is erased whether it opened or not.
      *
+     * @param  SecretStorage  $secrets
+     * @param  string  $value
+     *
      * @throws SecretServiceUnreachable
      * @throws SecretUnreadable
      */

@@ -6,6 +6,9 @@ namespace Domain\Chat;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateMarkReply\CreateMarkReplyCommand;
@@ -25,9 +28,6 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\ProfileAccountResolver;
 use Domain\Chat\Support\RecordChatReader;
 use Illuminate\Http\UploadedFile;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What other domains do with Chat: dock their own records in a chat, and mark what their actions did in the chat of
@@ -85,11 +85,11 @@ final readonly class ChatApi implements DomainApi
     public function createChat(
         string $accountId,
         CreateChatData $data,
-        Option $projectId,
-        Option $profileId,
-        Option $subject,
+        Option $projectId = new None(),
+        Option $profileId = new None(),
+        Option $subject = new None(),
     ): string {
-        $command = new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject, None::create(), None::create());
+        $command = new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject);
 
         return $this->commands->dispatch($command)->id;
     }

@@ -6,6 +6,8 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -18,8 +20,6 @@ use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
-use PhpOption\Option;
 
 #[Tests(TerminalCommandMenu::class)]
 final class TerminalCommandMenuTest extends EngineTestCase

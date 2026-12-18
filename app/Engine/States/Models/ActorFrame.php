@@ -8,6 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Resources\ActorFrameResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,8 +17,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * One frame of an actor's stack: the state's stored name and its own values, the lowest depth at the bottom.
@@ -94,8 +94,13 @@ final class ActorFrame extends RootModel
      * @param  Option<string>  $parentId
      * @return self
      */
-    private static function createAt(Actor $actor, int $depth, string $type, array $data, Option $parentId): self
-    {
+    private static function createAt(
+        Actor $actor,
+        int $depth,
+        string $type,
+        array $data,
+        Option $parentId = new None(),
+    ): self {
         $frame = new self();
 
         $frame->actor_id = $actor->getKey();
@@ -126,7 +131,7 @@ final class ActorFrame extends RootModel
         FramePosition $position,
         string $type,
         array $data,
-        Option $parentId,
+        Option $parentId = new None(),
     ): self {
         return self::createAt($actor, $position->depth, $type, $data, $parentId);
     }
@@ -142,7 +147,7 @@ final class ActorFrame extends RootModel
      */
     public static function pushUnder(Actor $actor, FramePosition $position, string $type, array $data): self
     {
-        return self::createAt($actor, $position->depth, $type, $data, None::create());
+        return self::createAt($actor, $position->depth, $type, $data);
     }
 
     // ----------[ Scopes ]----------

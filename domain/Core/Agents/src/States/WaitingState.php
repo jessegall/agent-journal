@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -17,7 +18,6 @@ use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Generator;
 use Override;
-use PhpOption\Option;
 
 /**
  * An agent waiting for a command it started: it may end its turn, and it gets a notice, or a new turn, when the command

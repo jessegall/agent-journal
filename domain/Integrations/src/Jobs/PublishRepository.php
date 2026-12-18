@@ -7,6 +7,8 @@ namespace Domain\Integrations\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Data\StartPushAttemptData;
@@ -24,8 +26,6 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Makes the publication's repository on GitHub, unless it is made already, and pushes the project's files to it.
@@ -161,6 +161,8 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * The container of the publication's current push, when one ran before a crash.
      *
+     * @param  RepositoryPublication  $publication
+     * @param  RepositoryCloner  $git
      * @return Option<string>
      */
     private static function leftContainerOf(RepositoryPublication $publication, RepositoryCloner $git): Option

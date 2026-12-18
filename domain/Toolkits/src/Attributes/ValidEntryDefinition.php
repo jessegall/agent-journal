@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Attributes;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Attribute;
 use Closure;
 use Domain\Toolkits\Enums\EntryType;
@@ -11,8 +13,6 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
 use Spatie\LaravelData\Support\Validation\ValidationPath;
 

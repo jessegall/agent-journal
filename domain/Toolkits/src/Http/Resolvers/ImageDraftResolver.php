@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Resolvers;
 
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\SelectionReviewer;
@@ -19,7 +20,6 @@ use Domain\Toolkits\Images\ImageBlockReader;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Domain\Toolkits\Support\WordJoiner;
 use Override;
-use PhpOption\Option;
 
 /**
  * Reviews the toolkits a user put on the image and did not save yet.

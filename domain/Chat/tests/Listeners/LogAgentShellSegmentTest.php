@@ -9,6 +9,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
@@ -28,8 +30,6 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Override;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[ListenerTest(LogAgentShellSegment::class)]
 final class LogAgentShellSegmentTest extends EngineTestCase
@@ -126,7 +126,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
      */
     private function startCommand(string $runId, string $command): void
     {
-        $call = new HookCall('PreToolUse', 'Bash', new Some(ShellCall::requested('toolu_1', $command)), [], ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: new Some(ShellCall::requested('toolu_1', $command)), toolSummary: None::create());
         $request = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $command])];
 

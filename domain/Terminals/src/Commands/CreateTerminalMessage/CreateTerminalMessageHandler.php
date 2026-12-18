@@ -7,13 +7,13 @@ namespace Domain\Terminals\Commands\CreateTerminalMessage;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
-use PhpOption\None;
-use PhpOption\Option;
 
 #[Handles(CreateTerminalMessageCommand::class)]
 final readonly class CreateTerminalMessageHandler extends CommandHandler
@@ -62,7 +62,7 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
      * @param  Option<RunOrigin>  $turn
      * @return MessageResource
      */
-    private function written(CreateTerminalMessageCommand $command, Option $turn): MessageResource
+    private function written(CreateTerminalMessageCommand $command, Option $turn = new None()): MessageResource
     {
         foreach ($turn as $origin) {
             return $this->inboxes->createTurnReply($command->inboxId, $origin, None::create(), $command->data);

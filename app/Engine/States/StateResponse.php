@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Drivers\Enums\HookDecision;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * What a state yields to decide a hook: it lets the program go on, or stops it with a reason.
@@ -18,14 +18,14 @@ final readonly class StateResponse
      * @param  HookDecision  $decision
      * @param  Option<string>  $reason
      */
-    private function __construct(public HookDecision $decision, public Option $reason) {}
+    private function __construct(public HookDecision $decision, public Option $reason = new None()) {}
 
     /**
      * An answer that allows.
      */
     public static function allow(): self
     {
-        return new self(HookDecision::Allow, None::create());
+        return new self(HookDecision::Allow);
     }
 
     /**

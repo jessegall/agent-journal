@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\NumberAllocator;
+use App\Engine\Options\Option;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
@@ -18,7 +19,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * One revision of a script: its number and the source it had then.
@@ -52,7 +52,7 @@ final class ScriptRevision extends ChildModel
     /**
      * {@inheritDoc}
      *
-     * @column compiled \PhpOption\Option<\Domain\Scripts\Data\CompiledScriptData>
+     * @column compiled \App\Engine\Options\Option<\Domain\Scripts\Data\CompiledScriptData>
      */
     #[Override]
     protected function casts(): array

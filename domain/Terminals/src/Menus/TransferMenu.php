@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
@@ -13,7 +15,6 @@ use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
-use PhpOption\Option;
 
 /**
  * One transfer of files between a linked folder and the journal, at the step it is at: comparing, choosing files, on its
@@ -32,8 +33,8 @@ final class TransferMenu extends TerminalMenu
         public readonly string $heading,
         public readonly string $line,
         public readonly array $steps,
-        public readonly Option $address,
         public readonly array $chosen,
+        public readonly Option $address = new None(),
     ) {}
 
     /**

@@ -10,6 +10,7 @@ use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -35,8 +36,6 @@ use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Validation\ValidationException;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(StartTerminalSessionCommand::class)]
 final class StartTerminalSessionTest extends EngineTestCase
@@ -75,7 +74,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         ]);
 
         $tokenHash = DriverRun::hashOf(self::TOKEN);
-        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat(), None::create());
+        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat());
 
         $run = $this->dispatch($command);
 
@@ -134,7 +133,7 @@ final class StartTerminalSessionTest extends EngineTestCase
             'effort' => 'low',
         ]);
 
-        $command = new StartTerminalSessionCommand($project->id, $data, DriverRun::hashOf(self::TOKEN), new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat(), None::create());
+        $command = new StartTerminalSessionCommand($project->id, $data, DriverRun::hashOf(self::TOKEN), new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat());
 
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
@@ -163,7 +162,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         ]);
 
         $tokenHash = DriverRun::hashOf(self::TOKEN);
-        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat(), None::create());
+        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat());
 
         $first = $this->dispatch($command);
         $again = $this->dispatch($command);
@@ -331,7 +330,6 @@ final class StartTerminalSessionTest extends EngineTestCase
             new CodexAccountProvider(),
             self::LOCAL_ACCOUNT,
             $chat,
-            None::create(),
         );
     }
 }

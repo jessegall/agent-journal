@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Support\Str;
-use PhpOption\Option;
 
 /**
  * A terminal asking for the earlier conversations of its folder, in the time zone of its machine.

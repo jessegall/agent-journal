@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Support\Number;
-use PhpOption\Option;
 use Throwable;
 
 /**
@@ -262,7 +263,7 @@ final class ProjectRefused extends DomainRefusal
      * @param  Option<string>  $reason
      * @return self
      */
-    public static function checkoutFailed(Option $reason): self
+    public static function checkoutFailed(Option $reason = new None()): self
     {
         $message = $reason->getOrElse(__('projects.refused.checkout_not_prepared'));
 

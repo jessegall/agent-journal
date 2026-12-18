@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
@@ -23,7 +24,6 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
-use PhpOption\Option;
 
 /**
  * An agent as the reader beside its list shows it, built from the model.

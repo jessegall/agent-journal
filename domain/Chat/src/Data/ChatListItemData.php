@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
-use PhpOption\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,7 +26,7 @@ final class ChatListItemData extends ListPageItemData
         string $key,
         string $label,
         string $href,
-        public readonly Option $count,
+        public readonly Option $count = new None(),
     ) {
         parent::__construct(key: $key, label: $label, line: null, href: $href, icon: Icon::Speech);
     }

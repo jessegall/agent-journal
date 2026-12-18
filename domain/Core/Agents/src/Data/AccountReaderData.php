@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * An account as the reader beside its list shows it.
@@ -31,7 +32,7 @@ final class AccountReaderData extends RecordReaderData
      * @param  Option<Account>  $next  the account its agents go on with; none when the provider has no other
      * @return RecordReaderData
      */
-    public static function ofAccount(Account $account, Collection $agents, Option $next): RecordReaderData
+    public static function ofAccount(Account $account, Collection $agents, Option $next = new None()): RecordReaderData
     {
         $login = $account->actor_id->isDefined() ? __('agents.account.local') : __('agents.account.held');
         $connectedAt = (string) $account->created_at?->format(self::DATE_FORMAT);
@@ -77,7 +78,7 @@ final class AccountReaderData extends RecordReaderData
      * @param  Option<Account>  $next
      * @return string
      */
-    private static function consequenceOf(Account $account, Option $next): string
+    private static function consequenceOf(Account $account, Option $next = new None()): string
     {
         return $next
             ->map(static fn (Account $other): string => __('agents.account.consequence_of', ['label' => $other->label]))

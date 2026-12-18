@@ -7,6 +7,9 @@ namespace Domain\Chat\Http\Layouts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
@@ -36,9 +39,6 @@ use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -236,6 +236,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     /**
      * The project the chat's agent works in now.
      *
+     * @param  ChatAgentData  $agent
      * @return Option<ProjectPlaceData>
      */
     private function placeOfAgent(ChatAgentData $agent): Option
@@ -298,7 +299,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
             $agent = self::agentOf($memberIdsByInbox[$inbox->id], $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
-            $isOnline = self::isOnlineAmong($agent, $onlineActorIds);
+            $isOnline = self::isOnlineAmong($onlineActorIds, $agent);
             $isLocal = $agent->filter(self::isLocalAgent(...))->isDefined();
             $isOpen = $inbox->id === $openInboxId;
 
@@ -336,7 +337,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
      * @param  list<string>  $actorIds
      * @return bool
      */
-    private static function isOnlineAmong(Option $agent, array $actorIds): bool
+    private static function isOnlineAmong(array $actorIds, Option $agent = new None()): bool
     {
         foreach ($agent as $chatAgent) {
             return in_array($chatAgent->actor_id, $actorIds, true);

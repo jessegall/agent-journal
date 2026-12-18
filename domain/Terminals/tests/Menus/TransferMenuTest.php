@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
@@ -12,8 +13,6 @@ use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Terminals\Menus\TransferMenu;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[TerminalMenuTest(TransferMenu::class)]
 final class TransferMenuTest extends EngineTestCase
@@ -21,7 +20,7 @@ final class TransferMenuTest extends EngineTestCase
     public function test_a_step_with_items_to_choose_offers_enter_and_back(): void
     {
         $items = [TerminalMenuItemData::of('file', 'a.txt', Icon::Terminal, '')];
-        $menu = new TransferMenu('Send', 'line', [Menu::list('files', $items)], new Some('/terminal/menus/v1/transfer'), ['id' => '7']);
+        $menu = new TransferMenu('Send', 'line', [Menu::list('files', $items)], ['id' => '7'], new Some('/terminal/menus/v1/transfer'));
 
         $screen = $menu->toMenuResponse();
 
@@ -44,7 +43,7 @@ final class TransferMenuTest extends EngineTestCase
             Menu::report('result', []),
         ];
 
-        $screen = new TransferMenu('Send', 'line', $steps, None::create(), [])->toMenuResponse();
+        $screen = new TransferMenu('Send', 'line', $steps, [])->toMenuResponse();
 
         $this->assertTrue($screen->refreshAddress->isEmpty());
         $this->assertSame([new GoBack()->label()], array_column($screen->sections[3]->keys, 'label'));
@@ -52,7 +51,7 @@ final class TransferMenuTest extends EngineTestCase
 
     public function test_a_button_counts_as_something_to_choose(): void
     {
-        $screen = new TransferMenu('Send', 'line', [Menu::button('start', 'Start')], None::create(), [])->toMenuResponse();
+        $screen = new TransferMenu('Send', 'line', [Menu::button('start', 'Start')], [])->toMenuResponse();
 
         $this->assertSame([
             new Choose()->label(),

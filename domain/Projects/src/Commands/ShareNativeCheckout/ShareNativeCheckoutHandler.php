@@ -7,12 +7,12 @@ namespace Domain\Projects\Commands\ShareNativeCheckout;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Dto\CheckoutPlacement;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectRunCheckout;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 #[Handles(ShareNativeCheckoutCommand::class)]
 final readonly class ShareNativeCheckoutHandler extends CommandHandler

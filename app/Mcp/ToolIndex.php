@@ -6,11 +6,11 @@ namespace App\Mcp;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Option;
 use App\Mcp\Exceptions\ToolNameConflict;
 use Illuminate\Contracts\Container\Container;
 use Laravel\Mcp\Server\Tool;
 use Override;
-use PhpOption\Option;
 
 /**
  * The journal's tools, read once: each tool class by its name, in the engine's order and then each enabled domain's,

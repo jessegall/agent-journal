@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Options\Option;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -13,7 +14,6 @@ use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Override;
-use PhpOption\Option;
 
 /**
  * The agent activity a chat page starts with: the latest commands of the chat's agent, which the page takes as already

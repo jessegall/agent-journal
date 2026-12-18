@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -19,8 +21,6 @@ use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 

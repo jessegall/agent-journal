@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Scripts\Enums\ScriptTestOutcome;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Optional;

@@ -145,6 +145,7 @@ final readonly class LibraryLookValidator extends CodeValidator
     /**
      * The tokens the part's doc comment says it owns.
      *
+     * @param  string  $code
      * @return list<string>
      */
     private function ownedTokensOf(string $code): array
@@ -159,6 +160,7 @@ final readonly class LibraryLookValidator extends CodeValidator
     /**
      * The element's colour tokens without their variants or opacity, such as bg-term for hover:bg-term/50.
      *
+     * @param  VueElement  $element
      * @return list<string>
      */
     private static function tokensOf(VueElement $element): array

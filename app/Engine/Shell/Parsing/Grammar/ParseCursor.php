@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\Token;
 use App\Engine\Parsing\TokenCursor;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -23,9 +26,6 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\ArithmeticCommandToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The one object a parse travels with: the tokens, the cursor and the nesting depth, the grammar rules reached through

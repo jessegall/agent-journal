@@ -20,6 +20,9 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -34,9 +37,6 @@ use App\Engine\Testing\RecordedProgram;
 use App\Engine\Testing\WorkingLauncher;
 use Closure;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use RuntimeException;
 use Tests\Drivers\CountedDelivery;
 
@@ -150,9 +150,9 @@ final class SessionRunnerTest extends EngineTestCase
     private function refuseStop(string $words): void
     {
         $runId = DriverRun::query()->firstOrFail()->id;
-        $call = new HookCall(HookType::StopRequested->value, '', None::create(), ['last_assistant_message' => $words], ToolType::Other, None::create());
+        $call = new HookCall(HookType::StopRequested->value, '', ['last_assistant_message' => $words], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
-        $response = new HookResponse(HookDecision::Deny, new Some('Later.'), '', None::create());
+        $response = new HookResponse(HookDecision::Deny, '', new Some('Later.'));
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, $response));
     }
@@ -192,7 +192,7 @@ final class SessionRunnerTest extends EngineTestCase
             public function assertStartable(ProgramStartOptions $start): void {}
 
             #[Override]
-            public function programImageFor(Actor $actor, AccountProvider $provider, Option $session): Option
+            public function programImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
             {
                 return None::create();
             }

@@ -286,6 +286,7 @@ use Tests\Architecture\Validators\Tests\TestOverlapValidator;
 use Tests\Architecture\Validators\Tests\TestRecordWriteValidator;
 use Tests\Architecture\Validators\Tests\TestSubjectValidator;
 use Tests\Architecture\Validators\Tests\WaitingTestValidator;
+use Tests\Architecture\Validators\Tests\WholeCodebaseReadValidator;
 use Tests\Architecture\Validators\Tests\WireTestsValidator;
 use Tests\Architecture\Validators\Wording\AgentTextToolNameValidator;
 use Tests\Architecture\Validators\Wording\ClassTermValidator;
@@ -629,6 +630,7 @@ final class CodeValidatorRegistry
         PruningThroughModelScan::class,
         PublicMethodStoryScan::class,
         RefactorToolValidator::class,
+        WholeCodebaseReadValidator::class,
         RelationQueryScan::class,
         RelationScopeNameScan::class,
         SingleImplementationValidator::class,

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Secrets\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
-use PhpOption\Option;
 
 /**
  * The one-time code a record gave out: the digest it keeps of it and when it ends. A code is open while it has its

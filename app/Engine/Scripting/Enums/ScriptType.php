@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Scripting\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * The type of a value a script reads or writes.

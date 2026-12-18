@@ -14,10 +14,10 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Codex's logins: a pasted API key, or its device login, which shows an address and a code to enter there.
@@ -362,7 +362,7 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function loginOf(string $output, Option $writtenLogin): Option
+    public function loginOf(string $output, Option $writtenLogin = new None()): Option
     {
         return $writtenLogin;
     }

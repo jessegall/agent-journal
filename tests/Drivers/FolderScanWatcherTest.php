@@ -7,6 +7,7 @@ namespace Tests\Drivers;
 use App\Drivers\FolderScanWatcher;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\MockServer;
@@ -14,7 +15,6 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\None;
 
 #[Tests(FolderScanWatcher::class)]
 final class FolderScanWatcherTest extends EngineTestCase
@@ -55,7 +55,7 @@ final class FolderScanWatcherTest extends EngineTestCase
 
     public function test_hook_calls_carry_no_changes_as_the_container_reports_them(): void
     {
-        $call = new HookCall('PostToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $call = new HookCall('PostToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
 
         $this->assertSame([], new FolderScanWatcher()->changesOf($call));
     }

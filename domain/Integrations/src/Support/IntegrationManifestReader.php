@@ -166,6 +166,7 @@ final readonly class IntegrationManifestReader
     /**
      * The values of the service that decide how it signs in.
      *
+     * @param  IntegrationManifestData  $service
      * @return array<string, string|bool>
      */
     private static function signInOf(IntegrationManifestData $service): array

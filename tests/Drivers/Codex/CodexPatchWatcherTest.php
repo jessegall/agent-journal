@@ -8,9 +8,9 @@ use App\Drivers\Codex\CodexPatchWatcher;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
 
 #[Tests(CodexPatchWatcher::class)]
 final class CodexPatchWatcherTest extends EngineTestCase
@@ -32,7 +32,7 @@ final class CodexPatchWatcherTest extends EngineTestCase
             '*** End Patch',
         ]);
 
-        $call = new HookCall('PostToolUse', 'apply_patch', None::create(), ['tool_input' => ['command' => $patch]], ToolType::Write, None::create());
+        $call = new HookCall('PostToolUse', 'apply_patch', ['tool_input' => ['command' => $patch]], ToolType::Write, shellCall: None::create(), toolSummary: None::create());
 
         $changes = new CodexPatchWatcher()->changesOf($call);
 

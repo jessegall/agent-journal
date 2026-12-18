@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Mcp;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[ToolTest(IndexCommentsTool::class)]
 final class IndexCommentsToolTest extends EngineTestCase
@@ -25,7 +24,7 @@ final class IndexCommentsToolTest extends EngineTestCase
         $first = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
             'text' => 'Opening',
             'record' => self::RECORD,
-        ]), None::create()));
+        ])));
 
         $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
             'text' => 'Answer',

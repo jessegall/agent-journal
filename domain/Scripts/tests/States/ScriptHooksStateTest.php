@@ -6,6 +6,7 @@ namespace Domain\Scripts\Tests\States;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\StateTest;
@@ -16,7 +17,6 @@ use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\States\ScriptHooksState;
-use PhpOption\None;
 
 #[StateTest(ScriptHooksState::class)]
 final class ScriptHooksStateTest extends EngineTestCase
@@ -38,7 +38,7 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
 
-        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
+        $call = new HookCall('UserPromptSubmit', '', ['prompt' => 'review'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
@@ -62,12 +62,12 @@ final class ScriptHooksStateTest extends EngineTestCase
         $given = '';
 
         foreach ($programHooks as $hookType) {
-            $callCall = new HookCall($hookType->value, 'Bash', None::create(), [], ToolType::Other, None::create());
+            $callCall = new HookCall($hookType->value, 'Bash', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
             $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $callCall));
             $given .= $response->context.$response->reason->getOrElse('');
         }
 
-        $nextCall = new HookCall(HookType::ToolRequested->value, 'Bash', None::create(), [], ToolType::Other, None::create());
+        $nextCall = new HookCall(HookType::ToolRequested->value, 'Bash', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context;
 
         foreach ($programHooks as $hookType) {

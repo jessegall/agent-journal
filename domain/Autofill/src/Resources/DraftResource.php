@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Autofill\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Data\DraftValueData;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

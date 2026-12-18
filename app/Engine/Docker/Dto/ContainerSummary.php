@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ExternalId;
 use Carbon\CarbonImmutable;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**

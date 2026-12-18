@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
 use Domain\Toolkits\Images\BuildTargetResolver;
-use PhpOption\None;
 
 /**
  * Reconciles a profile's kits after anything happened to the profile, when the profile is gone or runs on another
@@ -27,7 +26,7 @@ final readonly class ReconcileProfileSelection
     public function handle(ProfileEvent $event): void
     {
         if ($this->targets->needsReconcile($event->profileId)) {
-            $this->commands->dispatch(new ReconcileToolkitSelectionCommand($event->profileId, None::create()));
+            $this->commands->dispatch(new ReconcileToolkitSelectionCommand($event->profileId));
         }
     }
 }

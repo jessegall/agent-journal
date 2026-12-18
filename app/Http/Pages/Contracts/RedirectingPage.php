@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Contracts;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * A page that sends the visitor to another address instead of rendering when it has one.

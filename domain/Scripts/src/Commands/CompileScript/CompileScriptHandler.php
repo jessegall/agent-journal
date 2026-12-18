@@ -6,6 +6,7 @@ namespace Domain\Scripts\Commands\CompileScript;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Dto\ScriptVocabulary;
@@ -14,7 +15,6 @@ use Domain\Scripts\Language\ScriptEvaluation;
 use Domain\Scripts\Language\ScriptNameResolver;
 use Domain\Scripts\Models\Script;
 use Generator;
-use PhpOption\Some;
 
 #[Handles(CompileScriptCommand::class)]
 final readonly class CompileScriptHandler extends CommandHandler
@@ -66,7 +66,7 @@ final readonly class CompileScriptHandler extends CommandHandler
         $scriptDelivery = ScriptDelivery::forOccurrence($occurrenceKey)->forScript($script->name);
 
         foreach ($command->writerType->flatMap($this->registry->recipientOf(...)) as $recipient) {
-            $run = new ScriptEvaluation($objects, new Some($recipient), $names, $scriptDelivery, []);
+            $run = new ScriptEvaluation($objects, $names, $scriptDelivery, [], new Some($recipient));
 
             yield $recipient->send($run, $text);
         }

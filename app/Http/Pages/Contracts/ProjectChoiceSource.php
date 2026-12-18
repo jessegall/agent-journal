@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Pages\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
 use App\Http\Data\ProjectPlaceData;
 use Illuminate\Contracts\Session\Session;
-use PhpOption\Option;
 
 /**
  * The projects an actor can choose from, such as one for a new agent to work in.

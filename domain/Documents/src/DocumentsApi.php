@@ -6,6 +6,7 @@ namespace Domain\Documents;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
@@ -13,7 +14,6 @@ use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Documents domain.

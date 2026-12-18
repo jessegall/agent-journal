@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use PhpOption\None;
 
 #[CommandTest(ShareNativeCheckoutCommand::class)]
 final class ShareNativeCheckoutTest extends EngineTestCase

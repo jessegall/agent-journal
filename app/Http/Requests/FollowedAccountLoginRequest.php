@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;
-use PhpOption\Option;
 
 /**
  * A page that may follow a sign-in: its address names the one this tab started.

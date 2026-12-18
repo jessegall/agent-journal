@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Enums\CodeLanguage;
 use App\Http\Enums\FilePreviewType;
 use App\Http\Pages\Contracts\PreviewableFile;
 use App\Http\Support\SafeMarkdown;
 use Illuminate\Support\Number;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

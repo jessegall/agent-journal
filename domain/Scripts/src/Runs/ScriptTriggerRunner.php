@@ -8,6 +8,8 @@ use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Command;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
@@ -27,8 +29,6 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Nodes\StoreNode;
 use Generator;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Runs the compiled script blocks a trigger reaches for an actor, and gives what they yield: lines, answers, the commands
@@ -151,7 +151,7 @@ final readonly class ScriptTriggerRunner
             ];
 
             foreach ($this->registry->recipientOf($type->key()) as $recipient) {
-                $run = new ScriptEvaluation($objects, new Some($recipient), $names, $scriptDelivery, []);
+                $run = new ScriptEvaluation($objects, $names, $scriptDelivery, [], new Some($recipient));
 
                 yield self::toleratedOf($recipient->send($run, $text));
             }
@@ -196,7 +196,7 @@ final readonly class ScriptTriggerRunner
 
             $scriptDelivery = $delivery->forScript($cached->scriptName);
             $blocks = [$cached->block];
-            $results = $this->runner->run($blocks, $names, $objects, $recipient, $scriptDelivery, $storeStarts);
+            $results = $this->runner->run($blocks, $names, $objects, $scriptDelivery, $storeStarts, $recipient);
 
             foreach ($results as $line => $given) {
                 if ($given instanceof StoreWrite) {

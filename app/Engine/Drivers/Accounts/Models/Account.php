@@ -23,13 +23,14 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * A provider login the journal holds, named by the folder it lies in: the engine's own root.
@@ -71,7 +72,7 @@ final class Account extends RootModel
     /**
      * {@inheritDoc}
      *
-     * @column delivery_method \PhpOption\Option<\App\Engine\Drivers\Enums\DeliveryMethod>
+     * @column delivery_method \App\Engine\Options\Option<\App\Engine\Drivers\Enums\DeliveryMethod>
      */
     #[Override]
     protected function casts(): array
@@ -145,8 +146,11 @@ final class Account extends RootModel
      * @param  Option<string>  $accountName
      * @return self
      */
-    public static function createForLogin(AccountLogin $login, DefaultAccountLabel $default, Option $accountName): self
-    {
+    public static function createForLogin(
+        AccountLogin $login,
+        DefaultAccountLabel $default,
+        Option $accountName = new None(),
+    ): self {
         $account = new self();
 
         $account->id = $login->id;

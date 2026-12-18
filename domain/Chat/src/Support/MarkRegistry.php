@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\ChatDomain;
@@ -20,9 +23,6 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Container\Container;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The chat's side of the actions domains declare: it checks a mark's source against the action it names before the
@@ -162,9 +162,9 @@ final readonly class MarkRegistry
             $definition->version,
             $source->step,
             $occurrence,
-            self::processIdOf($source),
             $preview,
             $data,
+            self::processIdOf($source),
             $snapshot,
         );
     }

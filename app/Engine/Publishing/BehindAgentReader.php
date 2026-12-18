@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Engine\Publishing;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\InternalAgentSource;
 use App\Engine\Publishing\Contracts\InternalAgentSourceProvider;
 use App\Engine\Publishing\Dto\BehindAgent;
 use App\Engine\Publishing\Models\AgentPublication;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
-use PhpOption\Option;
 
 /**
  * Reads which agents would get other files from a publish, from what is kept with their publications; it gathers no
@@ -30,7 +31,7 @@ final readonly class BehindAgentReader
      * @param  Option<list<string>>  $among  the only agents to look at; every agent without them
      * @return list<BehindAgent>
      */
-    public function agents(Option $among): array
+    public function agents(Option $among = new None()): array
     {
         $internalIds = $this->internalActorIds();
         $publications = $this->behindPublications($among);
@@ -48,7 +49,7 @@ final readonly class BehindAgentReader
      * @param  Option<list<string>>  $among
      * @return Collection<int, AgentPublication>
      */
-    private function behindPublications(Option $among): Collection
+    private function behindPublications(Option $among = new None()): Collection
     {
         return $among->map(static fn (array $ids): Collection => AgentPublication::query()->behind()->ofActors($ids)->get())
             ->getOrCall(static fn (): Collection => AgentPublication::query()->behind()->get());

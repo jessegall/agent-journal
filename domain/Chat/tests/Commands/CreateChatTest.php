@@ -9,6 +9,8 @@ use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
@@ -31,8 +33,6 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\TasksApi;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(CreateChatCommand::class)]
 final class CreateChatTest extends EngineTestCase
@@ -49,7 +49,7 @@ final class CreateChatTest extends EngineTestCase
 
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), None::create(), None::create(), None::create()));
+        $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data));
 
         $chat = $this->domain(InboxesApi::class)->findOrFail($created->id);
         $agent = Agent::query()->firstOrFail();
@@ -82,7 +82,7 @@ final class CreateChatTest extends EngineTestCase
             'folderMode' => FolderMode::SeparateCopy,
         ]);
 
-        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, new Some('01JPROJECT'), None::create(), None::create(), None::create(), None::create()));
+        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, new Some('01JPROJECT')));
 
         $agentActorId = Agent::query()->firstOrFail()->actor_id;
 
@@ -100,7 +100,7 @@ final class CreateChatTest extends EngineTestCase
 
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), None::create(), None::create(), None::create()));
+        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data));
 
         $this->assertNotRaised(ChatStartedInProject::class);
     }
@@ -111,7 +111,7 @@ final class CreateChatTest extends EngineTestCase
 
         $actor = $this->actor();
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), None::create(), None::create(), None::create())), ModelNotFoundException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data)), ModelNotFoundException::class);
 
         $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
         $this->assertCount(0, $this->domain(InboxesApi::class)->forActor($actor));
@@ -134,7 +134,7 @@ final class CreateChatTest extends EngineTestCase
 
         $profile = $this->domain(ProfilesApi::class)->create($profileData);
 
-        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($profile->id), None::create(), None::create(), None::create()));
+        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($profile->id)));
 
         $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
 
@@ -157,7 +157,7 @@ final class CreateChatTest extends EngineTestCase
         ]);
 
         $hidden = $this->domain(ProfilesApi::class)->createHidden('editor', $profileData);
-        $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id), None::create(), None::create(), None::create());
+        $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id));
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
         $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
@@ -178,7 +178,7 @@ final class CreateChatTest extends EngineTestCase
 
         $subject = new RecordReference('task', $task->id);
 
-        $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), new Some($subject), None::create(), None::create()));
+        $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), new Some($subject)));
 
         $links = $this->app->make(LinkReader::class)->of($subject);
 

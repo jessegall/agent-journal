@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\ActAsDriverRun;
-use PhpOption\None;
 
 #[Tests(ActAsDriverRun::class)]
 final class ActAsDriverRunTest extends EngineTestCase

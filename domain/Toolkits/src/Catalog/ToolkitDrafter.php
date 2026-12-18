@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Catalog;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Data\EntryDefinitionData;
@@ -22,9 +25,6 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
 use Generator;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**

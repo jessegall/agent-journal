@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
@@ -27,7 +28,6 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use PhpOption\Some;
 
 #[CommandTest(DockRecordCommand::class)]
 final class DockRecordTest extends EngineTestCase

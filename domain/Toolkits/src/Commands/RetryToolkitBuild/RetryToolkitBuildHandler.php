@@ -17,6 +17,7 @@ final readonly class RetryToolkitBuildHandler extends CommandHandler
     /**
      * Queues the build again with a worker job, or leaves it with the attempt it already has.
      *
+     * @param  RetryToolkitBuildCommand  $command
      * @param  ToolkitBuild  $build
      * @param  RetryToolkitBuildData  $data
      * @return Generator<int, RunToolkitBuild, mixed, ToolkitBuild>

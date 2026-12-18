@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Setups;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\ProjectChoiceData;
 use App\Http\Support\RoutedSetupOption;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The way to start a new project whose files the journal keeps, with its own Git repository.

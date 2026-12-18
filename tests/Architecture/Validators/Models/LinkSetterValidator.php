@@ -187,6 +187,8 @@ final readonly class LinkSetterValidator extends CodeValidator
      * Each record id written into an id column of $this or of a local the method made with new, with the class of
      * that model.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $class
      * @return list<array{Assign, string}>
      */
     public static function writesIn(ClassMethod $method, string $class): array
@@ -219,6 +221,8 @@ final readonly class LinkSetterValidator extends CodeValidator
      * The setter of each id column the model links, by the column: set<Link> for each belongsTo but its root, and
      * setActor for its actor; none for a model whose relations get no setters.
      *
+     * @param  Class_  $class
+     * @param  string  $name
      * @return array<string, string>
      */
     private static function settersOf(Class_ $class, string $name): array
@@ -241,6 +245,8 @@ final readonly class LinkSetterValidator extends CodeValidator
     /**
      * The class of each local the method makes with new, by its name.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $class
      * @return array<string, string>
      */
     private static function madeLocalsOf(ClassMethod $method, string $class): array
@@ -262,6 +268,8 @@ final readonly class LinkSetterValidator extends CodeValidator
     /**
      * The class of the model an assignment writes an id column of: $this, or a local the method made with new.
      *
+     * @param  Assign  $assign
+     * @param  string  $class
      * @param  array<string, string>  $made
      */
     private static function targetOf(Assign $assign, string $class, array $made): string|null

@@ -7,6 +7,8 @@ namespace Domain\Core\Inboxes\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Resources\InboxMemberResource;
@@ -14,7 +16,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * An actor in an inbox.
@@ -116,7 +117,7 @@ final class InboxMember extends ChildModel
      * @param  Option<self>  $after
      * @param  Option<self>  $before
      */
-    public function moveBetween(Option $after, Option $before): void
+    public function moveBetween(Option $after = new None(), Option $before = new None()): void
     {
         $positionAfter = $after->map(static fn (self $member): float => $member->tab_position);
         $positionBefore = $before->map(static fn (self $member): float => $member->tab_position);

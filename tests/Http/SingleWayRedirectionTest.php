@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\SingleWayRedirection;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[EngineTest(SingleWayRedirection::class)]
 final class SingleWayRedirectionTest extends EngineTestCase
@@ -22,15 +22,15 @@ final class SingleWayRedirectionTest extends EngineTestCase
 
     public function test_a_step_with_one_way_on_goes_there_at_once(): void
     {
-        $redirection = new SingleWayRedirection([$this->way()], None::create(), None::create(), false);
+        $redirection = new SingleWayRedirection([$this->way()], false);
 
         $this->assertSame(self::FOLDER_ADDRESS, $redirection->address()->get());
     }
 
     public function test_coming_back_to_a_step_with_one_way_goes_back_further_or_shows_the_step(): void
     {
-        $withBack = new SingleWayRedirection([$this->way()], None::create(), new Some(self::BACK_ADDRESS), true);
-        $withoutBack = new SingleWayRedirection([$this->way()], None::create(), None::create(), true);
+        $withBack = new SingleWayRedirection([$this->way()], true, None::create(), new Some(self::BACK_ADDRESS));
+        $withoutBack = new SingleWayRedirection([$this->way()], true);
 
         $this->assertSame(SetupActionData::back(self::BACK_ADDRESS)->href, $withBack->address()->get());
         $this->assertTrue($withoutBack->address()->isEmpty());
@@ -38,9 +38,9 @@ final class SingleWayRedirectionTest extends EngineTestCase
 
     public function test_a_step_with_two_ways_or_a_button_of_its_own_shows(): void
     {
-        $twoWays = new SingleWayRedirection([$this->way(), $this->way()], None::create(), None::create(), false);
+        $twoWays = new SingleWayRedirection([$this->way(), $this->way()], false);
         $primary = new Some(SetupActionData::from(['label' => 'Create']));
-        $withPrimary = new SingleWayRedirection([$this->way()], $primary, None::create(), false);
+        $withPrimary = new SingleWayRedirection([$this->way()], false, $primary);
 
         $this->assertTrue($twoWays->address()->isEmpty());
         $this->assertTrue($withPrimary->address()->isEmpty());

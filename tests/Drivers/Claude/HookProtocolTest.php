@@ -8,10 +8,10 @@ use App\Drivers\Claude\HookProtocol;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
@@ -29,7 +29,7 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, Some::create(self::SAMPLE_NO_SHELL_HERE), '', None::create()));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, '', Some::create(self::SAMPLE_NO_SHELL_HERE)));
 
         $this->assertSame(['stdout' => '', 'stderr' => self::SAMPLE_NO_SHELL_HERE, 'exitCode' => 2], $reply);
     }
@@ -39,7 +39,7 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE), '', None::create()));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, '', Some::create(self::SAMPLE_NO_SHELL_HERE)));
 
         $stop = json_encode(['continue' => false, 'stopReason' => self::SAMPLE_NO_SHELL_HERE]);
 
@@ -60,7 +60,7 @@ final class HookProtocolTest extends EngineTestCase
             ],
         ], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, None::create(), self::SAMPLE_READ_THE_NOTE, Some::create(self::SAMPLE_WRAPPED_LS)));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, self::SAMPLE_READ_THE_NOTE, None::create(), Some::create(self::SAMPLE_WRAPPED_LS)));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -251,6 +251,7 @@ final class HookProtocolTest extends EngineTestCase
     /**
      * A hook payload recorded from the program.
      *
+     * @param  string  $name
      * @return array<string, mixed>
      */
     private static function recordedPayload(string $name): array

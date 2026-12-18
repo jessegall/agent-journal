@@ -8,14 +8,14 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\ListenerTest;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Some;
 use Tests\Engine\TestDomainTestCase;
 
 #[ListenerTest(RecordShellCall::class)]
@@ -119,7 +119,7 @@ final class RecordShellCallTest extends TestDomainTestCase
     {
         $hookId = (string) Str::ulid();
         $shell = ShellCall::requested('', self::COMMAND);
-        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), $payload, ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', $payload, ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));
 
@@ -136,7 +136,7 @@ final class RecordShellCallTest extends TestDomainTestCase
     private function finish(string $runId, array $payload): void
     {
         $shell = new ShellCall('', self::COMMAND, new Some(self::OUTPUT));
-        $call = new HookCall('PostToolUse', 'Bash', new Some($shell), $payload, ToolType::Shell, None::create());
+        $call = new HookCall('PostToolUse', 'Bash', $payload, ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
         $hookId = (string) Str::ulid();
 
         $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));

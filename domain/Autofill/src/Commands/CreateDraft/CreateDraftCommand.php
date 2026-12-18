@@ -7,10 +7,11 @@ namespace Domain\Autofill\Commands\CreateDraft;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Autofill\Commands\DraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Data\DrafterChatData;
-use PhpOption\Option;
 
 /**
  * Creates a draft of a creation dialog and writes its drafter the fields and the sentence, in the drafter's chat, made
@@ -28,7 +29,7 @@ final readonly class CreateDraftCommand extends DraftCommand implements Authenti
      */
     public function __construct(
         public CreateDraftData $data,
-        public Option $chatId,
-        public Option $newChat,
+        public Option $chatId = new None(),
+        public Option $newChat = new None(),
     ) {}
 }

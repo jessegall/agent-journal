@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ListenerTest;
@@ -22,7 +23,6 @@ use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\MemoryApi;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsApi;
-use PhpOption\None;
 
 #[ListenerTest(MarkSessionStart::class)]
 final class MarkSessionStartTest extends EngineTestCase

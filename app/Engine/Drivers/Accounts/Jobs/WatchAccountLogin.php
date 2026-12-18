@@ -13,7 +13,6 @@ use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use PhpOption\None;
 
 /**
  * Looks at a running provider login once: shows its challenge once printed, looks again shortly while its program
@@ -107,7 +106,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
 
         $failure = __('core.engine.drivers.accounts.jobs.watch_login.code_refused');
 
-        $commands->dispatch(new FinishAccountLoginCommand($login->id, false, $failure, None::create()));
+        $commands->dispatch(new FinishAccountLoginCommand($login->id, false, $failure));
     }
 
     /**

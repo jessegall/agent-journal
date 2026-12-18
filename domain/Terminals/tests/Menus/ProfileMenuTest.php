@@ -13,7 +13,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ProfileMenu;
-use PhpOption\None;
 
 #[TerminalMenuTest(ProfileMenu::class)]
 final class ProfileMenuTest extends EngineTestCase
@@ -47,6 +46,6 @@ final class ProfileMenuTest extends EngineTestCase
 
         $project = Project::query()->findOrFail($created->id);
 
-        $this->assertSame(__('terminals.menus.profile.none'), ProfileMenu::startLine($project, None::create()));
+        $this->assertSame(__('terminals.menus.profile.none'), ProfileMenu::startLine($project));
     }
 }

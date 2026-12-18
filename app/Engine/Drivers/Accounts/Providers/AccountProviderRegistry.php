@@ -9,10 +9,10 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountProviderMissing;
 use App\Engine\Drivers\ClassesByKey;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Every account provider by the key it is stored under. Each is listed once, and brings its drivers and its hooks.

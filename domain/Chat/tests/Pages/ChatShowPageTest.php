@@ -12,6 +12,8 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
@@ -57,8 +59,6 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[PageTest(ChatShowPage::class)]
 final class ChatShowPageTest extends EngineTestCase
@@ -782,7 +782,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.agent.context', null));
 
         $runId = $this->startChatRun($chat['agent'], $chat['chat']);
-        $call = new HookCall('PreToolUse', '', None::create(), ['journal_context_percent' => 42], ToolType::Other, None::create());
+        $call = new HookCall('PreToolUse', '', ['journal_context_percent' => 42], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 

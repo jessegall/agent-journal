@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
@@ -11,9 +14,6 @@ use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\GlobalScopeNode;
 use Domain\Scripts\Nodes\LocalScopeNode;
 use Domain\Scripts\Nodes\StoreNode;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A script read into its handlers and the lines at its top, with the resolver of the names it writes.
@@ -160,6 +160,6 @@ final readonly class ParsedScript
     {
         $scope = $this->scopeOf($handler)->map(static fn (RegisteredScope $found): string => $found->name());
 
-        return $handler->blocksIn($scope, $this->names->fullNameOf(...));
+        return $handler->blocksIn($this->names->fullNameOf(...), $scope);
     }
 }

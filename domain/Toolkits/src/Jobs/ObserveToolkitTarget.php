@@ -6,11 +6,11 @@ namespace Domain\Toolkits\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Some;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
 use Domain\Toolkits\Images\BuildTargetResolver;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use PhpOption\Some;
 
 /**
  * Observes a driver's target from Docker for a profile whose selection waits for it, and reconciles the selection with

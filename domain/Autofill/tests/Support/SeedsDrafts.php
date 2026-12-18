@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Domain\Autofill\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Resources\DraftResource;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
-use PhpOption\Some;
 
 trait SeedsDrafts
 {
@@ -35,7 +34,7 @@ trait SeedsDrafts
             'sentence' => 'Fix the login page by Friday',
         ]);
 
-        return $this->dispatch(new CreateDraftCommand($data, new Some($chatId), None::create()));
+        return $this->dispatch(new CreateDraftCommand($data, new Some($chatId)));
     }
 
     /**

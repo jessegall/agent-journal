@@ -21,6 +21,7 @@ final readonly class UpdateMemoryHandler extends CommandHandler
     /**
      * Updates the memory with the given changes and marks it in the chat of the run that edited it.
      *
+     * @param  UpdateMemoryCommand  $command
      * @param  Memory  $memory
      * @param  UpdateMemoryData  $data
      * @return Generator<int, MarkMemory, mixed, Memory>
@@ -29,7 +30,7 @@ final readonly class UpdateMemoryHandler extends CommandHandler
     {
         $memory->updateWith($data);
 
-        yield new MarkMemory($this->run->origin(), UpdateMemoryTool::class, [$command->memoryId]);
+        yield new MarkMemory(UpdateMemoryTool::class, [$command->memoryId], $this->run->origin());
 
         return $memory;
     }

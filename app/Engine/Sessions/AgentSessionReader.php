@@ -6,9 +6,9 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\AgentSession;
 use Carbon\CarbonInterface;
-use PhpOption\Option;
 
 /**
  * Reads when an agent worked with which program, from the sessions it has on each.

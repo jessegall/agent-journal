@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Scripting\Contracts;
 
 use App\Engine\Actors\Contracts\ActorType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Enums\ScriptType;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\StoreDeclaration;
-use PhpOption\Option;
 
 /**
  * The check of a script before it is saved: what a node names, and what it refuses, each with its line.
@@ -57,7 +58,7 @@ interface ScriptValidation
      * @param  Option<ScriptType>  $valueType
      * @param  int  $line
      */
-    public function page(string $name, Option $valueType, int $line): void;
+    public function page(string $name, int $line, Option $valueType = new None()): void;
 
     /**
      * Adds a problem when the handler being validated waits for an event, as only a hook can be refused or stopped.
@@ -91,7 +92,7 @@ interface ScriptValidation
      * @param  list<ScriptNode>  $statements
      * @param  Option<string>  $scopeName
      */
-    public function validateBlockInScope(array $statements, Option $scopeName): void;
+    public function validateBlockInScope(array $statements, Option $scopeName = new None()): void;
 
     /**
      * Validates the statements of a branch that runs only for actors outside the scope, when a scope is named.
@@ -99,7 +100,7 @@ interface ScriptValidation
      * @param  list<ScriptNode>  $statements
      * @param  Option<string>  $scopeName
      */
-    public function validateBlockOutsideScope(array $statements, Option $scopeName): void;
+    public function validateBlockOutsideScope(array $statements, Option $scopeName = new None()): void;
 
     /**
      * Adds a problem when the block can run for a type of actor the line has no meaning for.
@@ -117,7 +118,7 @@ interface ScriptValidation
      * @param  Option<ScriptType>  $type
      * @return void
      */
-    public function defineName(string $name, Option $type): void;
+    public function defineName(string $name, Option $type = new None()): void;
 
     /**
      * Gives the script a store, of the type its first value has, which every block reads; refused when its name or the
@@ -143,5 +144,5 @@ interface ScriptValidation
      * @param  int  $line
      * @return void
      */
-    public function setStore(string $name, Option $type, int $line): void;
+    public function setStore(string $name, int $line, Option $type = new None()): void;
 }

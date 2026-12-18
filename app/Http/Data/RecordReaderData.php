@@ -6,10 +6,10 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Support\SafeMarkdown;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;

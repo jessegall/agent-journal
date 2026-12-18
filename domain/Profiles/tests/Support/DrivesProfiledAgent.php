@@ -17,7 +17,6 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Str;
-use PhpOption\None;
 
 /**
  * An agent on a profile, driven through its stack: its profile, the files it changes, the commands it runs, and what its
@@ -76,7 +75,7 @@ trait DrivesProfiledAgent
      */
     private function changeFile(): void
     {
-        $call = new HookCall('PostToolUse', 'Edit', None::create(), [], ToolType::Write, None::create(), ['src/Task.php']);
+        $call = new HookCall('PostToolUse', 'Edit', [], ToolType::Write, ['src/Task.php']);
 
         $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
     }
@@ -109,7 +108,7 @@ trait DrivesProfiledAgent
      */
     private function stop(): HookResponse
     {
-        $call = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall('Stop', '', [], ToolType::Other);
 
         return $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
     }
@@ -124,7 +123,7 @@ trait DrivesProfiledAgent
      */
     private function request(string $toolName, ToolType $type, array $files = []): HookResponse
     {
-        $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, None::create(), $files);
+        $call = new HookCall('PreToolUse', $toolName, [], $type, $files);
 
         return $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
     }

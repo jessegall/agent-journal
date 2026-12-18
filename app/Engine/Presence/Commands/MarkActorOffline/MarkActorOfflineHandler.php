@@ -6,8 +6,8 @@ namespace App\Engine\Presence\Commands\MarkActorOffline;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use App\Engine\Presence\Models\ActorPresence;
-use PhpOption\Option;
 
 #[Handles(MarkActorOfflineCommand::class)]
 final readonly class MarkActorOfflineHandler extends CommandHandler

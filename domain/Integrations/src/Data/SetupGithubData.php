@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Illuminate\Contracts\Session\Session;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Dto;
 
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * One allowed session start as the journal prepared it for delivery: the exact text of the hook reply, the instruction
@@ -25,9 +26,9 @@ final readonly class PreparedStart
         public RunOrigin $origin,
         public string $hookId,
         public string $hook,
-        public Option $file,
         public bool $isFileRead,
         public bool $isAfterCompaction,
+        public Option $file = new None(),
     ) {}
 
     /**

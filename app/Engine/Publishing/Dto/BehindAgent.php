@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Publishing\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Models\AgentPublication;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What one segment of a shell line does: the program it runs, its actions, the tools it is, and why it is not known

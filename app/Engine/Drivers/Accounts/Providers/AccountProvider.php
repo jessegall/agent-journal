@@ -16,10 +16,11 @@ use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Contracts\TerminalProgram;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Override;
-use PhpOption\Option;
 
 /**
  * Whose login an account holds: a provider's program, its login file and where its program reads it. Each provider
@@ -265,7 +266,7 @@ abstract readonly class AccountProvider implements Castable
      * @param  Option<string>  $writtenLogin
      * @return Option<string>
      */
-    abstract public function loginOf(string $output, Option $writtenLogin): Option;
+    abstract public function loginOf(string $output, Option $writtenLogin = new None()): Option;
 
     /**
      * Where the provider's program keeps its sessions' transcripts, which a later run resumes from.

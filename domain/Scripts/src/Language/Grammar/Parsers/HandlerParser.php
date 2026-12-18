@@ -8,7 +8,6 @@ use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
-use PhpOption\None;
 
 /**
  * Parses ON with the name of a trigger, its statements and its END. The script finds the trigger the name stands for
@@ -46,7 +45,6 @@ final readonly class HandlerParser
         return HandlerNode::of(
             $triggerName,
             $valuesName,
-            None::create(),
             $statements,
             $position,
             $endLine,

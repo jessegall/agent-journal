@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Enums\SyntaxPieceType;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\SyntaxPiece;
@@ -13,9 +16,6 @@ use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads the pieces that follow a word of the script language into the values of its node, each under its name.

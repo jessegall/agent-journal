@@ -42,6 +42,7 @@ final readonly class ReplyTriggerResolver
     /**
      * The newest message in each inbox that waits for the actor and starts a reply, read a page at a time.
      *
+     * @param  Actor  $actor
      * @return list<WaitingMessage>
      */
     public function triggersFor(Actor $actor): array

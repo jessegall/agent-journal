@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Pages;
 
+use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
@@ -17,7 +18,6 @@ use Domain\Toolkits\Http\Requests\ToolkitEntryRequest;
 use Domain\Toolkits\Http\Resolvers\ToolkitPositionResolver;
 use Inertia\LiveProp;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

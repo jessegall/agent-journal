@@ -6,15 +6,15 @@ namespace App\Http\Middleware;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Models\SetupRun;
 use App\Engine\Setups\SetupRegistry;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Symfony\Component\HttpFoundation\Response;
 
 /**

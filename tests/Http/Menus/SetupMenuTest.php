@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
@@ -14,7 +15,6 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\SetupMenu;
-use PhpOption\Option;
 
 #[EngineTest(SetupMenu::class)]
 final class SetupMenuTest extends EngineTestCase

@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\JournalTool;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMark;
@@ -15,7 +16,6 @@ use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\Contracts\ToolIndex;
 use App\Mcp\Tools\StartProcessTool;
 use Domain\Chat\Exceptions\ActionMarkConflict;
-use PhpOption\Option;
 
 /**
  * The one action of every tool of the journal: the action its domain names for it, else its domain's default.

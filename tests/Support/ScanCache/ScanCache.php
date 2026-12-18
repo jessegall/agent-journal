@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 use Composer\Autoload\ClassLoader;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The file walker of the architecture scans: each file is read once, fingerprinted by its content, and its facts are

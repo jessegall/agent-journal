@@ -12,11 +12,11 @@ use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
-use PhpOption\None;
-use PhpOption\Some;
 use RuntimeException;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
@@ -32,7 +32,7 @@ final class PrintDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $driver = new PrintDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', self::SESSION, accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), $events);
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
         $run->send('Now reply with exactly the word: banana', PromptDelivery::unfollowed());
@@ -53,7 +53,7 @@ final class PrintDriverTest extends EngineTestCase
 
         $launcher->method('start')->willThrowException(new RuntimeException('The image is gone.'));
 
-        $run = new PrintDriver($launcher)->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), new EventRecorder());
+        $run = new PrintDriver($launcher)->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', self::SESSION, accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), new EventRecorder());
 
         $this->assertThrows(static fn () => $run->send('Reply with exactly the word: apple', $counted->delivery()), RuntimeException::class);
         $this->assertSame([], $counted->moments);
@@ -62,7 +62,7 @@ final class PrintDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_claude(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks-effort.jsonl'));
-        $run = new PrintDriver($launcher)->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new EventRecorder());
+        $run = new PrintDriver($launcher)->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', self::SESSION, accountId: None::create(), effort: new Some(Effort::High), resumedSessionId: None::create()), new EventRecorder());
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 

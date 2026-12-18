@@ -11,6 +11,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -20,7 +21,6 @@ use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Override;
-use PhpOption\None;
 
 /**
  * A test of what runs in an agent's container, against the Docker mock and shared folders under the test storage.
@@ -56,11 +56,11 @@ abstract class AgentContainerTestCase extends EngineTestCase
     protected function workingAgent(): string
     {
         $actorId = $this->actor()->getKey();
-        $runId = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class, None::create()))->id;
+        $runId = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class, workingFolder: None::create()))->id;
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->sole());
 
-        $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
+        $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create());
 
         $this->app->make(ProgramLauncher::class)->start($start);
 

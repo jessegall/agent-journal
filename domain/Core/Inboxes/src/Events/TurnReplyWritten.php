@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Events;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
-use PhpOption\Option;
 
 /**
  * An agent's turn ended with its reply, written as a message in the inbox the turn worked in.
@@ -23,7 +24,7 @@ final readonly class TurnReplyWritten implements MessageEvent
         public string $inboxId,
         public RunOrigin $origin,
         public string $messageId,
-        public Option $turnId,
         public array $coveredIds,
+        public Option $turnId = new None(),
     ) {}
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Scripting;
 
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptPage;
 use Domain\Chat\Dto\ChatPageInput;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
-use PhpOption\Option;
 
 /**
  * A chat, which a script opens with REDIRECT Chat.

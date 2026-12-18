@@ -74,12 +74,13 @@ final class DomainSettingsPageTest extends EngineTestCase
         $names = implode(', ', [
             __('autofill.domain.title'),
             __('chat.domain.title'),
+            __('dispatch.domain.title'),
             __('profiles.domain.title'),
             __('terminals.domain.title'),
             __('toolkits.domain.title'),
         ]);
 
-        $line = trans_choice('core.pages.settings.domain_switch.off_line', 5, ['names' => $names]);
+        $line = trans_choice('core.pages.settings.domain_switch.off_line', 6, ['names' => $names]);
         $title = __('core.pages.settings.domain_switch.confirm_title', ['label' => __('notifications.domain.title')]);
 
         $this->get(route('settings.domains.show', 'notifications'))->assertInertia(fn (AssertableInertia $page) => $page

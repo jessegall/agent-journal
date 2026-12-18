@@ -7,6 +7,9 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Actors\Models;
 use Domain\Profiles\Models\Profile;
 use Domain\Toolkits\Data\ArrangeToolkitSelectionData;
@@ -33,9 +36,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What one profile chose from the catalogue: the version of the choice it applied and the keys that choice reaches, a
@@ -91,11 +91,11 @@ final class ToolkitSelection extends RootModel
     /**
      * @column applied_keys list<string>
      * @column arrangement list<string>
-     * @column draft \PhpOption\Option<\Domain\Toolkits\Data\ToolkitManifestData>
-     * @column draft_actor_id \PhpOption\Option<string>
-     * @column draft_at \PhpOption\Option<string>
-     * @column last_provider \PhpOption\Option<string>
-     * @column retired_at \PhpOption\Option<string>
+     * @column draft \App\Engine\Options\Option<\Domain\Toolkits\Data\ToolkitManifestData>
+     * @column draft_actor_id \App\Engine\Options\Option<string>
+     * @column draft_at \App\Engine\Options\Option<string>
+     * @column last_provider \App\Engine\Options\Option<string>
+     * @column retired_at \App\Engine\Options\Option<string>
      *
      * @return array<string, string>
      */

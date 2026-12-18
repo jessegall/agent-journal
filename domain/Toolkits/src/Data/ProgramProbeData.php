@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\ProgramRun;
 use Domain\Toolkits\Enums\ProbeStatus;
-use PhpOption\Option;
 
 /**
  * How the check of one program ended: which check it is, whether the build needs it, the tool and the name it checked,

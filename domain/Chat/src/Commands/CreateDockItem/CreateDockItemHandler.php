@@ -6,6 +6,7 @@ namespace Domain\Chat\Commands\CreateDockItem;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\RecordCards\Contracts\RecordCardReader;
@@ -14,7 +15,6 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use PhpOption\Option;
 
 #[Handles(CreateDockItemCommand::class)]
 final readonly class CreateDockItemHandler extends CommandHandler
@@ -46,7 +46,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
             ],
         ]);
 
-        return $this->dockedItem($existing, $inbox, $docked);
+        return $this->dockedItem($inbox, $existing, $docked);
     }
 
     /**
@@ -58,7 +58,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
      * @param  CreateDockItemData  $data
      * @return DockItem
      */
-    private function dockedItem(Option $existing, Inbox $inbox, CreateDockItemData $data): DockItem
+    private function dockedItem(Inbox $inbox, Option $existing, CreateDockItemData $data): DockItem
     {
         $record = RecordReference::fromText($data->record);
         $cardedTypes = $this->cardedTypesOf($this->cards);

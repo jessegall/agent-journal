@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Autofill\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
@@ -15,8 +16,6 @@ use Domain\Autofill\Models\Draft;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Validation\ValidationException;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(CreateDraftCommand::class)]
 final class CreateDraftTest extends EngineTestCase
@@ -29,7 +28,7 @@ final class CreateDraftTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $draft = $this->dispatch(new CreateDraftCommand(self::data(self::SENTENCE), new Some($this->chatId($actor)), None::create()));
+        $draft = $this->dispatch(new CreateDraftCommand(self::data(self::SENTENCE), new Some($this->chatId($actor))));
 
         $this->assertSame(DialogDraftStatus::Waiting, $draft->status);
         $this->assertSame(['title', 'brief'], Draft::query()->findOrFail($draft->id)->fieldNames());
@@ -42,7 +41,7 @@ final class CreateDraftTest extends EngineTestCase
 
         $this->actor();
 
-        $draft = $this->dispatch(new CreateDraftCommand(self::data(self::SENTENCE), None::create(), None::create()));
+        $draft = $this->dispatch(new CreateDraftCommand(self::data(self::SENTENCE)));
 
         $this->assertSame(DialogDraftStatus::Refused, $draft->status);
         $this->assertTrue($draft->refusal->isDefined());
@@ -51,7 +50,7 @@ final class CreateDraftTest extends EngineTestCase
     public function test_an_empty_sentence_is_refused(): void
     {
         $actor = $this->actor();
-        $command = new CreateDraftCommand(self::data('  '), new Some($this->chatId($actor)), None::create());
+        $command = new CreateDraftCommand(self::data('  '), new Some($this->chatId($actor)));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('drafts', 0);

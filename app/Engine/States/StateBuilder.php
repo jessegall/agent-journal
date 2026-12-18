@@ -74,6 +74,7 @@ final readonly class StateBuilder
     /**
      * The public properties that hold the state's own values.
      *
+     * @param  ActorState  $state
      * @return list<ReflectedProperty>
      */
     private function valuePropertiesOf(ActorState $state): array

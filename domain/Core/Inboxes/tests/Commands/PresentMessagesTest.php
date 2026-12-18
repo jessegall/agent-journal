@@ -12,7 +12,6 @@ use Domain\Core\Inboxes\Commands\PresentMessages\PresentMessagesCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use PhpOption\None;
 
 #[CommandTest(PresentMessagesCommand::class)]
 final class PresentMessagesTest extends EngineTestCase
@@ -39,7 +38,7 @@ final class PresentMessagesTest extends EngineTestCase
         $asker = $this->actor();
         $agent = $this->newActor();
         $inbox = $this->inboxWith($asker, $agent);
-        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?']), None::create()));
+        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?'])));
         $origin = new RunOrigin(self::RUN, $agent->getKey(), 'inbox:'.$inbox->id);
 
         $shown = $this->asActor($agent, fn () => $this->dispatch(
@@ -62,7 +61,7 @@ final class PresentMessagesTest extends EngineTestCase
     {
         $asker = $this->actor();
         $inbox = $this->inboxWith($asker);
-        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?']), None::create()));
+        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?'])));
         $origin = new RunOrigin(self::RUN, 'someone-else', 'inbox:'.$inbox->id);
 
         $this->expectException(InboxRefused::class);

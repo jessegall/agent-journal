@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -24,7 +25,6 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
 
 #[PageTest(AccountsIndexPage::class)]
 final class AccountsIndexPageTest extends EngineTestCase
@@ -70,9 +70,9 @@ final class AccountsIndexPageTest extends EngineTestCase
 
         $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page->missing('results.items.0.usageBar'));
 
-        $command = new CreateDriverRunCommand($agentActor->getKey(), 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create(), DriverRunType::Turn);
+        $command = new CreateDriverRunCommand($agentActor->getKey(), 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, DriverRunType::Turn, workingFolder: None::create());
         $runId = $this->dispatch($command)->id;
-        $call = new HookCall('PreToolUse', '', None::create(), ['journal_context_percent' => 64], ToolType::Other, None::create());
+        $call = new HookCall('PreToolUse', '', ['journal_context_percent' => 64], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 

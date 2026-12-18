@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use App\Engine\Options\None;
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -18,15 +19,16 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\CallTargetReader;
 use Tests\Architecture\Validators\CodeStyle\NoneArgumentValidator;
 use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
  * Puts each method's Option parameters after its other ones, before a Data it takes last, and gives the Options at the
@@ -37,6 +39,18 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class OptionDefaultWriter extends RefactorTool
 {
+    /**
+     * The project's types and what each stands below, built once per run.
+     */
+    private TypeFamilyIndex $types;
+
+    /**
+     * The word each misplaced method's calls write, by the method a call names.
+     *
+     * @var array<string, string>
+     */
+    private array $callWords = [];
+
     // ----------[ Steps ]----------
 
     /**
@@ -46,25 +60,41 @@ final class OptionDefaultWriter extends RefactorTool
     protected function steps(): array
     {
         return [
-            $this->writeDefaults(...),
+            $this->nameMisplacedMethods(...),
+            $this->moveMisplacedMethods(...),
+            $this->defaultOverrides(...),
         ];
     }
 
     /**
-     * Reorders and defaults every method whose Options are out of place.
+     * Names the methods whose Options are out of place, with the word each one's calls write.
      */
-    private function writeDefaults(CodebaseTree $tree): void
+    private function nameMisplacedMethods(CodebaseTree $tree): void
+    {
+        $this->types = new TypeFamilyIndex($tree);
+        $this->callWords = [];
+
+        foreach ($tree->files(['Option']) as $file) {
+            foreach ($this->misplacedOf($file) as $key => [, $method, $class]) {
+                $this->callWords[$key] = self::wordOfCalls($method, $class);
+            }
+        }
+    }
+
+    /**
+     * Reorders and defaults the named methods with their calls, read in one pass from the files that write their words,
+     * so each file is changed through one copy.
+     */
+    private function moveMisplacedMethods(CodebaseTree $tree): void
     {
         $orders = [];
         $calls = [];
+        $words = array_values(array_unique($this->callWords));
 
-        foreach ($tree->files() as $file) {
-            foreach (OptionParameterValidator::misplacedIn($file->statements) as [$class, $method]) {
-                $key = CallTargetReader::targetOf($class, $method->name->toString());
-                $orders[$key] ??= [$file, $method, $class];
-            }
+        foreach ($words === [] ? [] : $tree->files($words) as $file) {
+            $orders += $this->misplacedOf($file);
 
-            foreach ($file->nodesOf(Class_::class) as $class) {
+            foreach ($file->nodesOf(ClassLike::class) as $class) {
                 foreach (CallTargetReader::callsIn($class) as [$target, $call]) {
                     $calls[$target][] = [$file, $call];
                 }
@@ -74,38 +104,73 @@ final class OptionDefaultWriter extends RefactorTool
         foreach ($orders as $key => [$file, $method, $class]) {
             $this->rewriteMethod($tree, $file, $method, $class, $calls[$key] ?? []);
         }
-
-        $this->defaultOverrides($tree);
     }
 
     /**
-     * Gives each override of a method that got its defaults the same defaults, as PHP refuses an override that asks for
-     * a value its parent lets a caller leave out.
+     * The methods of the file whose Options are out of place, by the method a call names.
+     *
+     * @param  TreeFile  $file
+     * @return array<string, array{TreeFile, ClassMethod, string}>
+     */
+    private function misplacedOf(TreeFile $file): array
+    {
+        $found = [];
+
+        foreach (OptionParameterValidator::misplacedIn($file->statements, $this->isValueClass(...)) as [$class, $method]) {
+            $found[CallTargetReader::targetOf($class, $method->name->toString())] = [$file, $method, $class];
+        }
+
+        return $found;
+    }
+
+    /**
+     * The word a call of the method writes: its name, or the short name of its class for a constructor.
+     */
+    private static function wordOfCalls(ClassMethod $method, string $class): string
+    {
+        $name = $method->name->toString();
+
+        if ($name === CallTargetReader::CONSTRUCTOR) {
+            return new Name($class)->getLast();
+        }
+
+        return $name;
+    }
+
+    /**
+     * Gives each override of a method that has defaults the same defaults, as PHP refuses an override that asks for a
+     * value its parent lets a caller leave out. Only files with a type that extends or implements another and declares
+     * a method of such a name are read.
      */
     private function defaultOverrides(CodebaseTree $tree): void
     {
-        $defaulted = [];
+        $defaultedByName = [];
 
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files(['None']) as $file) {
             foreach (NoneArgumentValidator::defaultsIn($file->statements) as $target => $positions) {
-                [$class, $name] = explode('::', $target);
-                $defaulted[] = [$class, $name, $positions];
+                [$parent, $name] = explode('::', $target);
+                $defaultedByName[$name][] = [$parent, $positions];
             }
         }
 
-        foreach ($tree->files() as $file) {
-            foreach ($file->nodesOf(ClassLike::class) as $class) {
-                $className = $class->namespacedName?->toString();
+        $holdsOverride = static fn (array $statements): bool => self::holdsOverrideOf($statements, $defaultedByName);
+        $parentNames = [];
 
-                if ($className === null) {
-                    continue;
+        foreach ($defaultedByName as $defaults) {
+            foreach ($defaults as [$parent]) {
+                if ($parent !== '') {
+                    $parentNames[] = new Name($parent)->getLast();
                 }
+            }
+        }
+
+        foreach ($parentNames === [] ? [] : $tree->files(array_values(array_unique($parentNames)), $holdsOverride) as $file) {
+            foreach ($file->nodesOf(ClassLike::class) as $class) {
+                $ancestors = $this->types->ancestorsOfDeclaration($class);
 
                 foreach ($class->getMethods() as $method) {
-                    foreach ($defaulted as [$parent, $name, $positions]) {
-                        $isOverride = $method->name->toLowerString() === $name && in_array($parent, $this->ancestorsOf($tree, $className), true);
-
-                        if ($isOverride) {
+                    foreach ($defaultedByName[$method->name->toLowerString()] ?? [] as [$parent, $positions]) {
+                        if (in_array($parent, $ancestors, true)) {
                             $this->defaultPositions($file, $method, $positions);
                         }
                     }
@@ -115,29 +180,31 @@ final class OptionDefaultWriter extends RefactorTool
     }
 
     /**
-     * The classes and interfaces the class extends or implements, read from the tree and never loaded, as a class whose
-     * override does not fit yet cannot be loaded.
+     * Whether the parsed statements hold a type that extends or implements another and declares a method of one of the
+     * names.
      *
-     * @param  CodebaseTree  $tree
-     * @param  string  $className
-     * @return list<string>
+     * @param  array<Node>  $statements
+     * @param  array<string, mixed>  $names
      */
-    private function ancestorsOf(CodebaseTree $tree, string $className): array
+    private static function holdsOverrideOf(array $statements, array $names): bool
     {
-        $declaration = $tree->classDeclaration($className);
-        $parents = match (true) {
-            $declaration instanceof Class_ => [...($declaration->extends === null ? [] : [$declaration->extends]), ...$declaration->implements],
-            $declaration instanceof Interface_ => $declaration->extends,
-            default => [],
-        };
-        $ancestors = [];
+        foreach (NodeIndex::findInstanceOf($statements, Class_::class) as $class) {
+            $isChild = $class->extends !== null || $class->implements !== [];
 
-        foreach ($parents as $parent) {
-            $parentName = $parent->getAttribute('resolvedName', $parent)->toString();
-            $ancestors = [...$ancestors, $parentName, ...$this->ancestorsOf($tree, $parentName)];
+            if ($isChild && array_any($class->getMethods(), static fn (ClassMethod $method): bool => isset($names[$method->name->toLowerString()]))) {
+                return true;
+            }
         }
 
-        return $ancestors;
+        return false;
+    }
+
+    /**
+     * Whether the class is a value built from arrays, read from the index of the tree.
+     */
+    private function isValueClass(string $class): bool
+    {
+        return array_any(OptionParameterValidator::valueBases(), fn (string $base): bool => $this->types->isBelow($class, $base));
     }
 
     /**
@@ -172,7 +239,7 @@ final class OptionDefaultWriter extends RefactorTool
      */
     private function rewriteMethod(CodebaseTree $tree, TreeFile $file, ClassMethod $method, string $class, array $calls): void
     {
-        $order = self::orderOf($method);
+        $order = $this->orderOf($method);
         $needsMove = $order !== array_keys($method->params);
 
         if ($needsMove && ! $this->canReorder($tree, $method, $class, $calls)) {
@@ -191,7 +258,7 @@ final class OptionDefaultWriter extends RefactorTool
 
         $file->markChanged();
 
-        if (! self::endsWithData($method)) {
+        if (! $this->endsWithData($method)) {
             $this->defaultPositions($file, $method, self::lastOptionPositionsOf($method));
         }
     }
@@ -203,10 +270,10 @@ final class OptionDefaultWriter extends RefactorTool
      * @param  ClassMethod  $method
      * @return list<int>
      */
-    private static function orderOf(ClassMethod $method): array
+    private function orderOf(ClassMethod $method): array
     {
         $count = count($method->params);
-        $kept = self::endsWithData($method) ? $count - 1 : $count;
+        $kept = $this->endsWithData($method) ? $count - 1 : $count;
         $positions = $kept > 0 ? range(0, $kept - 1) : [];
         $data = $kept < $count ? [$kept] : [];
         $plain = array_values(array_filter($positions, static fn (int $position): bool => ! OptionParameterValidator::isOption($method->params[$position])));
@@ -218,11 +285,11 @@ final class OptionDefaultWriter extends RefactorTool
     /**
      * Whether the method's last parameter is a Data, which keeps its place.
      */
-    private static function endsWithData(ClassMethod $method): bool
+    private function endsWithData(ClassMethod $method): bool
     {
         $last = end($method->params);
 
-        return $last !== false && ! OptionParameterValidator::isOption($last) && OptionParameterValidator::isValue($last);
+        return $last !== false && ! OptionParameterValidator::isOption($last) && OptionParameterValidator::isValue($last, $this->isValueClass(...));
     }
 
     /**

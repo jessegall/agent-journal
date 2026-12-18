@@ -12,6 +12,7 @@ use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\TransactionLock;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Generator;
 use Illuminate\Contracts\Bus;
@@ -21,7 +22,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Pipeline\Pipeline;
 use Override;
-use PhpOption\Option;
 use Throwable;
 
 /**

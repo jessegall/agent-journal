@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Classifying\Data\ClassificationRuleData;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Parsing\Dto\Argument;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Matches a program's arguments against its rules one after another: it keeps the first rule they fit, and else the
@@ -59,7 +59,7 @@ final class RuleMatch
         $reading = $rule->readingOf($rest);
         $refusal = $reading->refusal();
 
-        $this->keep($rule, $reading, $refusal, $length->get());
+        $this->keep($rule, $reading, $length->get(), $refusal);
 
         return $refusal->isEmpty();
     }
@@ -91,8 +91,12 @@ final class RuleMatch
      * @param  Option<UnresolvedReason>  $refusal
      * @param  int  $length
      */
-    private function keep(ClassificationRuleData $rule, ArgumentReading $reading, Option $refusal, int $length): void
-    {
+    private function keep(
+        ClassificationRuleData $rule,
+        ArgumentReading $reading,
+        int $length,
+        Option $refusal = new None(),
+    ): void {
         if ($refusal->isEmpty()) {
             $this->fit = new Some($rule);
             $this->fitReading = new Some($reading);

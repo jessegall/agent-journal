@@ -8,13 +8,13 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\DiskSpaceReader;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\ProjectStorage;
-use PhpOption\None;
-use PhpOption\Some;
 
 /**
  * Looks at a storage through the agents' Docker and says how it stands; it changes and deletes nothing.

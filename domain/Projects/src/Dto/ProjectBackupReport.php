@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What the backup script printed: the key, location, digest and disk of the backup, or why it refused it.

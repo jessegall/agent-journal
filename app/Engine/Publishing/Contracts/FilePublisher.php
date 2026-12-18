@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Contracts;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * Keeps the versions of an agent's files where its container finds them, and the one its next turn reads.

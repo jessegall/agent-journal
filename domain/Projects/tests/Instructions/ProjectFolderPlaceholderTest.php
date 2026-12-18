@@ -6,12 +6,12 @@ namespace Domain\Projects\Tests\Instructions;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Instructions\ProjectFolderPlaceholder;
-use PhpOption\Some;
 
 #[Tests(ProjectFolderPlaceholder::class)]
 final class ProjectFolderPlaceholderTest extends EngineTestCase
@@ -27,7 +27,7 @@ final class ProjectFolderPlaceholderTest extends EngineTestCase
         $tokenHash = DriverRun::hashOf('terminal-token');
         $folder = Some::create(self::MACHINE_FOLDER);
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), 'chat', $tokenHash, TerminalDriver::class, $folder));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), 'chat', $tokenHash, TerminalDriver::class, workingFolder: $folder));
 
         $this->assertSame(self::MACHINE_FOLDER, $this->app->make(ProjectFolderPlaceholder::class)->valueFor($actor)->get());
     }
@@ -38,7 +38,7 @@ final class ProjectFolderPlaceholderTest extends EngineTestCase
         $tokenHash = DriverRun::hashOf('run-token');
         $folder = Some::create(self::MACHINE_FOLDER);
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), 'chat', $tokenHash, StreamJsonDriver::class, $folder));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), 'chat', $tokenHash, StreamJsonDriver::class, workingFolder: $folder));
 
         $this->assertTrue($this->app->make(ProjectFolderPlaceholder::class)->valueFor($actor)->isEmpty());
     }

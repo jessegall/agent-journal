@@ -31,6 +31,6 @@ final readonly class WriteChatMarkHandler extends CommandHandler
 
         $written = ChatMark::query()->withOccurrence($command->write->occurrence)->option();
 
-        return ChatMark::recordOnce($actor, $inbox, $written, $conditions, $command->write);
+        return ChatMark::recordOnce($actor, $inbox, $conditions, $command->write, $written);
     }
 }

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ScrollListData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
 use Domain\Core\Inboxes\Models\Message;
 use Override;
-use PhpOption\Option;
 
 /**
  * One page of the messages of the inbox the page shows.

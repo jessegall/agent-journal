@@ -8,8 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Override;
-use PhpOption\Option;
 
 /**
  * An image source whose answer a test sets; it answers none until one is set.
@@ -27,7 +28,7 @@ final class FirstImageSource implements AgentImageSource
     public static bool $keepsPins = false;
 
     #[Override]
-    public function imageFor(Actor $actor, AccountProvider $provider, Option $pin): Option
+    public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option
     {
         if ($pin->isDefined() && self::$keepsPins) {
             return $pin;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Dispatch\Tests\Mcp;
 
+use App\Engine\Options\None;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -27,7 +28,6 @@ use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Override;
-use PhpOption\None;
 
 #[ToolTest(DispatchAgentTool::class)]
 final class DispatchAgentToolTest extends EngineTestCase

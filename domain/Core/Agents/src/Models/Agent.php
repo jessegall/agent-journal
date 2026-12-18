@@ -21,6 +21,8 @@ use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Models\DriverRun;
@@ -59,8 +61,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * The named, numbered profile of one actor: the root of the Agents domain.
@@ -461,6 +461,8 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      * The driver the agent works on once it moves to the account: the journal's own on a handover, else the one its
      * driver keeps there; refused when its driver cannot work on that account.
      *
+     * @param  Account  $account
+     * @param  SwitchAgentAccountData  $data
      * @return class-string<Driver>
      */
     private function driverOn(Account $account, SwitchAgentAccountData $data): string

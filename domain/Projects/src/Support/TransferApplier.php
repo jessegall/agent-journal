@@ -7,10 +7,11 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
-use PhpOption\Option;
 
 /**
  * Moves the files of a transfer through the agents' Docker: writes those a machine sent into a volume, or packs those a
@@ -65,7 +66,7 @@ final readonly class TransferApplier
      * @param  Option<UploadedFile>  $archive
      * @return void
      */
-    public function stage(string $transferId, array $paths, Option $archive): void
+    public function stage(string $transferId, array $paths, Option $archive = new None()): void
     {
         $folder = $this->stagedFolder();
         $pathLines = implode("\n", $paths)."\n";
@@ -127,7 +128,7 @@ final readonly class TransferApplier
      * @param  Option<string>  $commit
      * @return bool
      */
-    public function cloneInto(string $volume, Option $remote, Option $commit): bool
+    public function cloneInto(string $volume, Option $remote = new None(), Option $commit = new None()): bool
     {
         return $this->hasWorkedOnVolume('clone', $volume, [
             'REMOTE' => $remote->getOrElse(''),

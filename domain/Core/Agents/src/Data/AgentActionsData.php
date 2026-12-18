@@ -62,6 +62,7 @@ final class AgentActionsData extends RecordActionsData
     /**
      * The Force that deletes the busy agent anyway, asking first with the reason it is busy.
      *
+     * @param  Agent  $agent
      * @return Closure(string): PageActionData
      */
     private static function forceDeleteOf(Agent $agent): Closure

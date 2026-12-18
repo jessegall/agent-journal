@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
 use App\Http\Menus\Contracts\ContextMenu;
@@ -16,7 +17,6 @@ use Domain\Chat\Data\FileActionsData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
 use Override;
-use PhpOption\Option;
 
 /**
  * The menu of one file given in a chat: its actions, the same as on its preview, and copying its name; none for a file

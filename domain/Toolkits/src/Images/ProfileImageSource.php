@@ -8,11 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Override;
-use PhpOption\Option;
 
 /**
  * Gives an agent the checked image of its profile, with the programs of the toolkits the profile has on.
@@ -27,7 +28,7 @@ final readonly class ProfileImageSource implements AgentImageSource
      * A session that ran on an image keeps it, whatever its profile has on now.
      */
     #[Override]
-    public function imageFor(Actor $actor, AccountProvider $provider, Option $pin): Option
+    public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option
     {
         if ($pin->isDefined()) {
             return $pin->filter(self::isMadeHere(...));

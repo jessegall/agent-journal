@@ -17,6 +17,9 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\AgentPublicationRunner;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -27,9 +30,6 @@ use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Sends a prompt to an actor's program: starts the actor's driver, resuming the actor's session on that driver when it
@@ -134,12 +134,12 @@ final readonly class SessionRunner
 
         return new DriverStartOptions(
             $agent->getKey(),
-            new Some($settings->accountId),
             $settings->model,
-            new Some($settings->effort),
             $settings->workingFolder,
-            $resumedSessionId,
             $newSessionId,
+            accountId: new Some($settings->accountId),
+            effort: new Some($settings->effort),
+            resumedSessionId: $resumedSessionId,
             mounts: $settings->mounts,
         );
     }
@@ -158,14 +158,14 @@ final readonly class SessionRunner
         Actor $agent,
         SessionSettings $settings,
         string $token,
-        Option $programImage,
+        Option $programImage = new None(),
     ): DriverRunResource {
         $command = new CreateDriverRunCommand(
             $agent->getKey(),
             $settings->inboxId,
             DriverRun::hashOf($token),
             $settings->driver,
-            new Some($settings->workingFolder),
+            workingFolder: new Some($settings->workingFolder),
             programImage: $programImage,
         );
 

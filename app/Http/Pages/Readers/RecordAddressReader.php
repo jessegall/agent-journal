@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Readers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\AddressedRecord;
 use Illuminate\Database\Eloquent\Model;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads the page a record reference points to, so a record about another one can open it.

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Menus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\TextEditMenuActionData;
 use App\Http\Menus\Contracts\ContextMenu;
@@ -13,9 +16,6 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\Enums\TextEdit;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The menu of a text field or of selected text: cut, copy, paste and select all in a field, and copy for a selection.

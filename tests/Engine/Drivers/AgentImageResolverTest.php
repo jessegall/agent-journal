@@ -11,13 +11,13 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 use Tests\Engine\Fixtures\FirstImageSource;
@@ -29,7 +29,7 @@ final class AgentImageResolverTest extends EngineTestCase
 {
     public function test_with_no_source_offering_a_new_start_runs_on_the_provider_image(): void
     {
-        $receipt = $this->resolve(None::create());
+        $receipt = $this->resolve();
 
         $this->assertSame('', $receipt->selectionDigest);
         $this->assertStringStartsWith('sha256:', $receipt->imageDigest);
@@ -39,7 +39,7 @@ final class AgentImageResolverTest extends EngineTestCase
     {
         FirstImageSource::$offer = $this->selected('selection-1');
 
-        $this->assertSame('selection-1', $this->resolve(None::create())->selectionDigest);
+        $this->assertSame('selection-1', $this->resolve()->selectionDigest);
     }
 
     public function test_two_offers_are_refused(): void
@@ -47,7 +47,7 @@ final class AgentImageResolverTest extends EngineTestCase
         FirstImageSource::$offer = $this->selected('selection-1');
         SecondImageSource::$offer = $this->selected('selection-2');
 
-        $this->assertThrows(fn () => $this->resolve(None::create()), ProgramStartRefused::class);
+        $this->assertThrows(fn () => $this->resolve(), ProgramStartRefused::class);
     }
 
     public function test_a_session_pinned_to_programs_no_source_offers_for_is_refused(): void
@@ -74,7 +74,7 @@ final class AgentImageResolverTest extends EngineTestCase
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-old')));
 
         $this->assertSame('selection-old', $this->resolve(AgentSession::query()->option())->selectionDigest);
-        $this->assertSame('selection-new', $this->resolve(None::create())->selectionDigest);
+        $this->assertSame('selection-new', $this->resolve()->selectionDigest);
     }
 
     /**
@@ -110,7 +110,7 @@ final class AgentImageResolverTest extends EngineTestCase
      * @param  Option<AgentSession>  $session
      * @return ProgramImageData
      */
-    private function resolve(Option $session): ProgramImageData
+    private function resolve(Option $session = new None()): ProgramImageData
     {
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
 

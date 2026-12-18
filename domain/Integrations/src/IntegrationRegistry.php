@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations;
 
+use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\ManifestDiagnosticData;
 use Domain\Integrations\Dto\ManifestReading;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\IntegrationManifestReader;
 use Illuminate\Container\Attributes\Singleton;
-use PhpOption\Option;
 
 /**
  * The services the release's service files offer, read once per worker, and why any file was left out.
@@ -51,6 +51,7 @@ final readonly class IntegrationRegistry
     /**
      * The service with the key; none when no checked file offers it.
      *
+     * @param  string  $key
      * @return Option<IntegrationManifestData>
      */
     public function find(string $key): Option

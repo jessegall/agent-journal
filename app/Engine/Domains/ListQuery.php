@@ -6,11 +6,11 @@ namespace App\Engine\Domains;
 
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\LiveRecord;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
-use PhpOption\Option;
 
 /**
  * The records a list page shows, in their order: its own domain's query, which the page narrows and pages, or one page

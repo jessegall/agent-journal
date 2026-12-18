@@ -6,6 +6,7 @@ namespace Domain\Profiles\States;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -16,7 +17,6 @@ use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Profiles\Models\Profile;
 use Generator;
-use PhpOption\Option;
 
 /**
  * Holds an agent to its profile's access: refuses the tools it does not allow, and starts the checks of its requirements

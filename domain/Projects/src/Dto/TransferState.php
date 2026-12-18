@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Some;
 use Domain\Projects\Data\TransferViewData;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
 use Domain\Projects\Models\ProjectTransfer;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**

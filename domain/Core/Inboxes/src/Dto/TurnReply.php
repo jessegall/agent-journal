@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
-use PhpOption\Option;
 
 /**
  * The turn a reply ends: its run, the hook call that closed it when one did, and whether the reply is written only

@@ -6,6 +6,8 @@ namespace Domain\Notifications\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -14,8 +16,6 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Notifications\Http\Filters\NotificationListFilter;
 use Domain\Notifications\Models\Notification;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 

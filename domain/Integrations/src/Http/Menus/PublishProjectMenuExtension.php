@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
@@ -23,7 +24,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\Option;
 
 /**
  * Adds Publish to GitHub to the menu of a project the journal keeps that has no repository elsewhere yet.
@@ -105,6 +105,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     /**
      * The connected accounts the service's file grants, newest first.
      *
+     * @param  IntegrationManifestData  $service
      * @return list<IntegrationAccount>
      */
     private static function accountsOf(IntegrationManifestData $service): array
@@ -115,6 +116,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     /**
      * The project the reference names; none when it is gone.
      *
+     * @param  RecordReference  $record
      * @return Option<Project>
      */
     private function projectOf(RecordReference $record): Option

@@ -10,11 +10,11 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatMarkData;
-use PhpOption\Option;
 
 /**
  * Draws a mark in a chat about what the actor is doing.

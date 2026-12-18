@@ -13,6 +13,8 @@ use Domain\Integrations\Support\IntegrationClient;
 final class ServiceRequest extends JournalDto
 {
     /**
+     * @param  string  $path
+     * @param  int  $byteLimit
      * @param  array<string, int|string>  $query
      */
     public function __construct(

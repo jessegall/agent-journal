@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Laravel\Mcp\Request;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
@@ -21,6 +21,7 @@ final class CreateIntegrationAccountData extends JournalData
     /**
      * @param  string  $provider
      * @param  Option<string>  $token
+     * @param  string|Optional  $approval
      */
     public function __construct(
         public readonly string $provider,

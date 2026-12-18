@@ -215,6 +215,8 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     /**
      * Whether the node is a call of a method with arguments, static or not, that is no step of a query.
      *
+     * @param  Node  $node
+     *
      * @phpstan-assert-if-true MethodCall|StaticCall $node
      */
     private static function isCallBesideQuery(Node $node): bool
@@ -256,6 +258,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     /**
      * The classes the file imports, by the short name they go by.
      *
+     * @param  ParsedFile  $file
      * @return array<string, string>
      */
     private static function importsOf(ParsedFile $file): array
@@ -334,6 +337,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     /**
      * The part of a checking node that holds what it checks.
      *
+     * @param  Node  $node
      * @return list<Node>
      */
     private static function checkedPartsOf(Node $node): array

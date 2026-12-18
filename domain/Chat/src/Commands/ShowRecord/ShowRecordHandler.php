@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Options\None;
 use App\Engine\Sessions\CurrentRun;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
@@ -15,7 +16,6 @@ use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\InboxesApi;
 use Generator;
-use PhpOption\None;
 
 #[Handles(ShowRecordCommand::class)]
 final readonly class ShowRecordHandler extends CommandHandler
@@ -35,7 +35,7 @@ final readonly class ShowRecordHandler extends CommandHandler
         $data = CreateChatMarkData::from($command->dockable);
         $writer = MarkWriter::from(['runSubject' => $this->run->subject()]);
 
-        $mark = ChatMark::create($actor, $inbox, None::create(), $writer, $data);
+        $mark = ChatMark::create($actor, $inbox, $writer, None::create(), $data);
 
         yield new DockRecordWhenReady($command->inboxId, $command->dockable, 0);
 

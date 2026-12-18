@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Data;
 
 use App\Engine\Data\JournalData;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

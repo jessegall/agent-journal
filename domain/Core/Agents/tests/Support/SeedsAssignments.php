@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -22,7 +23,6 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
 
 /**
  * Seeds a parent agent and its journal subagent with their assignment, and plays their programs' hook calls.
@@ -77,7 +77,7 @@ trait SeedsAssignments
         $token = DriverRun::hashOf('token-'.$inboxId);
         $type = DriverRunType::Terminal;
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), $inboxId, $token, AppServerDriver::class, None::create(), $type));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), $inboxId, $token, AppServerDriver::class, $type));
     }
 
     /**
@@ -85,7 +85,7 @@ trait SeedsAssignments
      */
     private function toolRequestOf(Actor $actor): HookResponse
     {
-        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell);
 
         return $this->asActor($actor, fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->getKey(), $call)));
     }

@@ -86,6 +86,9 @@ final readonly class CheckoutGitRunner
      * Adds the worktree in its empty volume, on its branch at the base commit, and gives where it starts; one added before
      * is only checked.
      *
+     * @param  GitFolder  $worktree
+     * @param  string  $base
+     *
      * @throws ProjectRefused when the base commit is not in the repository or the worktree is not the one asked for
      */
     public function addWorktree(GitFolder $worktree, string $base): CheckoutStart
@@ -97,6 +100,8 @@ final readonly class CheckoutGitRunner
 
     /**
      * Removes the worktree's registration from its repository, which keeps its branch; one removed before is done.
+     *
+     * @param  GitFolder  $worktree
      *
      * @throws ProjectRefused when the worktree is not the one asked for
      */

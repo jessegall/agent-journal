@@ -8,6 +8,8 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
@@ -25,8 +27,6 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[StateTest(WaitingState::class)]
 final class WaitingStateTest extends EngineTestCase
@@ -247,7 +247,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function hookOf(string $actorId, string $event): HookResponse
     {
-        $call = new HookCall($event, '', None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall($event, '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

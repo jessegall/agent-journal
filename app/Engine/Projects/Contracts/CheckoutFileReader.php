@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Projects\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
-use PhpOption\Option;
 
 /**
  * Reads the files of the folder an actor works in on the server, as they are there, never outside that folder.

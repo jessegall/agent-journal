@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Inboxes\Models\Inbox;
-use PhpOption\Option;
 
 /**
  * The subject of an agent's turn about an inbox: the inbox's reference as text. Nothing else writes or reads that text.

@@ -6,10 +6,10 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Exceptions\ActorMissing;
+use App\Engine\Options\Option;
 use Closure;
 use Illuminate\Log\Context\Repository;
 use Override;
-use PhpOption\Option;
 
 /**
  * Keeps who acts in Laravel's context, hidden from the logs: a job or queued listener acts as whoever queued it.

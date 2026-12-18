@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
@@ -13,7 +14,6 @@ use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\ProjectsApi;
-use PhpOption\Option;
 
 #[CommandTest(CreateProjectLinkCommand::class)]
 final class CreateProjectLinkTest extends EngineTestCase

@@ -6,9 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Models\Inbox;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

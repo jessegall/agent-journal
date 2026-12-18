@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection\Contracts;
 
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Exceptions\ClassMissing;
 use App\Engine\Reflection\ReflectedClosure;
 use App\Engine\Reflection\Reflector;
 use Closure;
-use PhpOption\Option;
 
 /**
  * Gives a class the process's one Reflector of a type, so it takes the factory in its constructor instead of calling

@@ -14,7 +14,6 @@ use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\Actions\StartTransfer;
 use Domain\Terminals\Menus\ProjectFilesMenu;
-use PhpOption\None;
 
 #[TerminalMenuTest(ProjectFilesMenu::class)]
 final class ProjectFilesMenuTest extends EngineTestCase
@@ -55,7 +54,7 @@ final class ProjectFilesMenuTest extends EngineTestCase
 
         $project = Project::query()->findOrFail($created->id);
 
-        $this->assertSame(__('projects.project_connection.no_copy'), ProjectFilesMenu::startLine($project, None::create()));
+        $this->assertSame(__('projects.project_connection.no_copy'), ProjectFilesMenu::startLine($project));
     }
 
     /**

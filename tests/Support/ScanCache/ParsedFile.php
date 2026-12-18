@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
-use PhpOption\Option;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;

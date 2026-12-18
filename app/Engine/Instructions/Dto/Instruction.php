@@ -6,9 +6,9 @@ namespace App\Engine\Instructions\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Instructions\Enums\InstructionSection;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
 use Symfony\Component\Finder\SplFileInfo;
 
 /**

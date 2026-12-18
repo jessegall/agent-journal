@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
@@ -21,7 +23,6 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
 use Illuminate\Contracts\Session\Session;
 use Override;
-use PhpOption\Option;
 
 /**
  * Every project, to choose from by its name, with where its files are and the workspaces it offers.
@@ -133,6 +134,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     /**
      * The project the session keeps for its setup, while it exists.
      *
+     * @param  SetupProjectData  $kept
      * @return Option<Project>
      */
     private static function projectOf(SetupProjectData $kept): Option
@@ -193,7 +195,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * @param  Option<string>  $remote
      * @return string
      */
-    private static function lineOf(Project $project, Option $link, Option $remote): string
+    private static function lineOf(Project $project, Option $link = new None(), Option $remote = new None()): string
     {
         foreach ($remote as $address) {
             return __('projects.choices.source.git', ['repository' => self::repositoryOf($address)]);
@@ -218,7 +220,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * @param  Option<string>  $remote
      * @return Icon
      */
-    private static function iconOf(Project $project, Option $link, Option $remote): Icon
+    private static function iconOf(Project $project, Option $link = new None(), Option $remote = new None()): Icon
     {
         if ($remote->isDefined()) {
             return Icon::Branch;
@@ -243,7 +245,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * @param  Option<string>  $remote
      * @return bool
      */
-    private static function isCopyOffered(Option $link, Option $remote): bool
+    private static function isCopyOffered(Option $link = new None(), Option $remote = new None()): bool
     {
         $isLinkedFolder = $link->flatMap(self::folderOf(...))->isDefined();
 
@@ -253,6 +255,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     /**
      * The folder the link reported on the user's machine; none while it waits.
      *
+     * @param  ProjectLink  $link
      * @return Option<string>
      */
     private static function folderOf(ProjectLink $link): Option

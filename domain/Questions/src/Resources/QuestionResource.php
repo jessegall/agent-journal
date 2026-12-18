@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Questions\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
 use Domain\Questions\Enums\QuestionStatus;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

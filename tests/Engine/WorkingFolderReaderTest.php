@@ -28,7 +28,6 @@ use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use PhpOption\None;
 
 #[EngineTest(WorkingFolderReader::class)]
 final class WorkingFolderReaderTest extends EngineTestCase
@@ -152,7 +151,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
     {
         $project = $this->readyProject();
         $data = CreateProjectCheckoutData::from(['mode' => $mode]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 
         return ProjectCheckout::query()->whereKey($created->id)->firstOrFail();
     }

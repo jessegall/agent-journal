@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\PropertyAttribute;
 use App\Engine\Reflection\Enums\AttributeMatch;
 use App\Engine\Reflection\Exceptions\AttributeMissing;
 use Closure;
-use PhpOption\Option;
 use ReflectionAttribute;
 
 /**
@@ -37,7 +38,7 @@ final class DeclarationAttributeCollection
     public function __construct(
         private readonly Closure $readAttributes,
         private readonly string $label,
-        private readonly Option $property,
+        private readonly Option $property = new None(),
     ) {}
 
     /**

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Events;
 
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * A message was written in an inbox.
@@ -24,7 +25,7 @@ final readonly class MessageCreated implements MessageEvent
         public string $messageId,
         public int $number,
         public string $writerId,
-        public Option $deliberateTargetId,
-        public Option $turnId,
+        public Option $deliberateTargetId = new None(),
+        public Option $turnId = new None(),
     ) {}
 }

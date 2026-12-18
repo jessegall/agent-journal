@@ -43,6 +43,27 @@ and nothing else.
 - `rewriteText()` replaces a file's code with text, for a change of layout the tree cannot print; no later step may
   change that file's tree.
 
+## A tool reuses what the tools already have
+
+Owner 87630 to 87637: a tool that walks the tree its own way, slower and with its own faults, while a shared part
+already does the job, is a fault.
+
+- Before a tool reads anything beyond the node in hand, find the shared part that reads it, and use it. Search
+  `tools/refactoring/PHP/Support`, `tools/refactoring/PHP/Steps` and `tests/Architecture/Support` first: the tree's own
+  reads (`files()`, `nodesOf()`, `classDeclaration()`, `methodOf()`), `TypeFamilyIndex` for what a type extends,
+  implements or uses, `CallTargetReader` for the method a call reaches, `RenameMembersStep` for a member's whole family
+  and every place that names it.
+- What a shared part lacks is added to it, never written again inside one tool. A walk or an index that lives private
+  in one step and that a second tool needs moves to `Support` first, and both use it.
+- An index is built once per run, from the whole tree, and read by key: never a loop over every class or file for each
+  node, and never a parent chain walked again for each question.
+- A tool never loads a project class (no reflection, no `class_exists`): it reads the tree, so it still runs while a
+  class it changed does not load yet.
+- A tool is quick: its run on the whole project takes seconds. Time it on the project without `--apply` before the run
+  that writes, and make a slow one fast before it writes anything.
+- A change of a method's parameters goes to the method's whole family and every call it has; a call a tool cannot
+  attribute to the method for sure is left and listed, never guessed.
+
 ## A rule names the tool that fixes it
 
 - A rule whose fault a tool can fix says so in its message: `Move them all with php tools/refactor place-classes

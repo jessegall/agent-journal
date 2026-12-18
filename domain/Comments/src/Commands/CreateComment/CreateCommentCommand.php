@@ -7,10 +7,11 @@ namespace Domain\Comments\Commands\CreateComment;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Comments\Commands\CommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Models\Comment;
-use PhpOption\Option;
 
 /**
  * Creates a comment with the next comment number.
@@ -26,6 +27,6 @@ final readonly class CreateCommentCommand extends CommentCommand implements Auth
     public function __construct(
         public CreateCommentData $data,
         #[Target(Comment::class)]
-        public Option $parentCommentId,
+        public Option $parentCommentId = new None(),
     ) {}
 }

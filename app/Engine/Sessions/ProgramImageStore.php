@@ -14,6 +14,9 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordProgramImage\RecordProgramImageCommand;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Dto\ImageDefinition;
@@ -27,9 +30,6 @@ use Closure;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Cache\Lock;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The built images agents run on, reused by their logical key: an image already published and still holding its bytes
@@ -404,7 +404,7 @@ final readonly class ProgramImageStore
         string $tag,
         string $ownerHash,
         CarbonImmutable $expiresAt,
-        Option $imageDigest,
+        Option $imageDigest = new None(),
     ): ImageChange {
         return ImageChange::from([
             'operation' => $operation,
@@ -433,7 +433,6 @@ final readonly class ProgramImageStore
             '',
             '',
             CarbonImmutable::now(),
-            None::create(),
         );
     }
 

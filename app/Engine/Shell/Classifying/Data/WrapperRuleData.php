@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Classifying\Enums\Action;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**

@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
+use App\Engine\Options\None;
 use App\Engine\Publishing\Jobs\CompareEachPublication;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
@@ -17,7 +18,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
-use PhpOption\None;
 
 #[CommandTest(RecordFileChangesCommand::class)]
 final class RecordFileChangesTest extends EngineTestCase
@@ -25,7 +25,7 @@ final class RecordFileChangesTest extends EngineTestCase
     public function test_each_reported_change_is_kept_under_the_run(): void
     {
         $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create()));
         $entries = [FileChangeEntryData::from(['type' => FileChangeEntryData::ADDED, 'text' => 'new line'])];
 
         $changes = [
@@ -57,7 +57,7 @@ final class RecordFileChangesTest extends EngineTestCase
         Queue::fake([CompareEachPublication::class]);
 
         $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create()));
         $changes = [new FileChangeData('CLAUDE.md', FileChangeType::Update, 1, 1, [])];
 
         $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::from(['changes' => $changes])));

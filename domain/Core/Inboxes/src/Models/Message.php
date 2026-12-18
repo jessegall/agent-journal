@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\NumberAllocator;
+use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
@@ -34,7 +35,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * A message written in an inbox, numbered within it.
@@ -126,8 +126,8 @@ final class Message extends ChildModel
     public static function create(
         Inbox $inbox,
         Actor $actor,
-        Option $repliesTo,
         array $uploads,
+        Option $repliesTo,
         Option $turn,
         CreateMessageData $data,
     ): self {
@@ -397,6 +397,7 @@ final class Message extends ChildModel
     /**
      * The replies the actor wrote to this message.
      *
+     * @param  Actor  $actor
      * @return HasMany<Message, $this>
      */
     public function repliesBy(Actor $actor): HasMany
@@ -405,6 +406,7 @@ final class Message extends ChildModel
     }
 
     /**
+     * @param  Actor  $actor
      * @return HasMany<MessageReceipt, $this>
      */
     public function receiptsOf(Actor $actor): HasMany

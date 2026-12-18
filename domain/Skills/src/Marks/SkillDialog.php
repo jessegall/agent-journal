@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Skills\Marks;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
 use App\Http\Support\SafeMarkdown;
@@ -16,7 +17,6 @@ use Domain\Skills\Data\SkillMarkData;
 use Domain\Skills\Models\Skill;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\Option;
 
 /**
  * Opens the mark of a read skill: the body that was delivered, as safe HTML, and Inspect while the same skill still

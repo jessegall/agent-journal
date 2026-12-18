@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Foundation\Http\FormRequest;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

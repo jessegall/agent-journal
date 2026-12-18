@@ -9,6 +9,8 @@ use App\Drivers\Codex\ExecDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
@@ -18,8 +20,6 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(RecordAgentSessionCommand::class)]
 final class RecordAgentSessionTest extends EngineTestCase
@@ -94,7 +94,7 @@ final class RecordAgentSessionTest extends EngineTestCase
      */
     private function runWith(Actor $actor, string $driver): string
     {
-        $command = new CreateDriverRunCommand($actor->getKey(), 'session', DriverRun::hashOf(Str::random()), $driver, None::create(), programImage: new Some($this->receipt()));
+        $command = new CreateDriverRunCommand($actor->getKey(), 'session', DriverRun::hashOf(Str::random()), $driver, workingFolder: None::create(), programImage: new Some($this->receipt()));
 
         return $this->dispatch($command)->id;
     }

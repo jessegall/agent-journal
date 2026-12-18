@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -15,7 +17,6 @@ use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\Actions\StartTransfer;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\Option;
 
 /**
  * The files of a linked folder on the start screen: the folder, the state of the copy the journal holds, and the
@@ -82,7 +83,7 @@ final class ProjectFilesMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
-    public static function startLine(Project $project, Option $choice): string
+    public static function startLine(Project $project, Option $choice = new None()): string
     {
         return Container::getInstance()->make(ProjectsApi::class)->connectionOf($project->id)->copyState;
     }

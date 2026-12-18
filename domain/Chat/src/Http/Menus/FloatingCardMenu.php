@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -14,7 +15,6 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Models\DockItem;
 use Override;
-use PhpOption\Option;
 
 /**
  * The menu of a floating window's title: Move and Resize, then Open source chat, Dock back and Close card; none for a

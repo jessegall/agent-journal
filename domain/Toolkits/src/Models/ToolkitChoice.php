@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\SelectionReview;
 use Domain\Toolkits\Resources\ToolkitChoiceResource;
@@ -15,7 +16,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * One Save of a profile's choice, kept as it was: the profile's name then, the frozen manifest, its digest, who saved
@@ -48,7 +48,7 @@ final class ToolkitChoice extends ChildModel
 
     /**
      * @column manifest \Domain\Toolkits\Data\ToolkitManifestData
-     * @column restored_from \PhpOption\Option<int>
+     * @column restored_from \App\Engine\Options\Option<int>
      *
      * @return array<string, string>
      */

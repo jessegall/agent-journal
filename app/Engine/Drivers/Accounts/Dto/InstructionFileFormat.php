@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * The instruction files a program reads at a project's root, in order of precedence, how it imports one file into

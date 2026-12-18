@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
@@ -17,7 +19,6 @@ use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
 use Override;
-use PhpOption\Option;
 
 /**
  * A tab of the start screen, which any domain adds by naming it among its child screens: a screen of its own, and an
@@ -45,7 +46,7 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
      * @param  Option<string>  $choice
      * @return string
      */
-    abstract public static function startLine(Project $project, Option $choice): string;
+    abstract public static function startLine(Project $project, Option $choice = new None()): string;
 
     /**
      * What the tab shows under the bar of tabs.

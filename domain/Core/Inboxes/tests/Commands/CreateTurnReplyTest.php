@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
@@ -20,9 +23,6 @@ use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 #[CommandTest(CreateTurnReplyCommand::class)]
 final class CreateTurnReplyTest extends EngineTestCase
@@ -175,7 +175,7 @@ final class CreateTurnReplyTest extends EngineTestCase
         $questionIds = [];
 
         foreach (range(1, $count) as $number) {
-            $questionIds[] = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => "Q{$number}"]), None::create()))->id;
+            $questionIds[] = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => "Q{$number}"])))->id;
         }
 
         $this->asActor($agent, fn () => $this->dispatch(new PresentMessagesCommand($inbox->id, $questionIds, $this->originOf($inbox, $agent), self::TURN)));
@@ -201,10 +201,9 @@ final class CreateTurnReplyTest extends EngineTestCase
             $inbox->id,
             $this->runOf($inbox, $agent)->id,
             CreateMessageData::from(['body' => 'Done']),
+            $answersOnly,
             None::create(),
             new Some(self::TURN),
-            None::create(),
-            $answersOnly,
         );
 
         return $this->asActor($agent, fn () => $this->dispatch($command));
@@ -223,6 +222,9 @@ final class CreateTurnReplyTest extends EngineTestCase
     /**
      * Writes the agent's final words that end the test turn.
      *
+     * @param  InboxResource  $inbox
+     * @param  Actor  $agent
+     * @param  string  $words
      * @return Option<MessageResource>
      */
     private function finishWith(InboxResource $inbox, Actor $agent, string $words): Option
@@ -231,10 +233,9 @@ final class CreateTurnReplyTest extends EngineTestCase
             $inbox->id,
             $this->runOf($inbox, $agent)->id,
             CreateMessageData::from(['body' => $words]),
+            false,
             None::create(),
             new Some(self::TURN),
-            None::create(),
-            false,
         );
 
         return $this->asActor($agent, fn () => $this->dispatch($command));

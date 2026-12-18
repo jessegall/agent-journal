@@ -6,6 +6,7 @@ namespace Domain\Skills;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
@@ -16,7 +17,6 @@ use Domain\Skills\Dto\SkillReading;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\Support\SkillReadingRecorder;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Skills domain.

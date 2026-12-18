@@ -51,6 +51,9 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     /**
      * Records the start or stop on the child the report names; a stop of a child never seen starts nothing.
      *
+     * @param  Agent  $host
+     * @param  DriverRun  $run
+     * @param  NativeSubagentData  $report
      * @return Generator<int, PushRootStatesCommand, mixed, void>
      */
     private function observe(Agent $host, DriverRun $run, NativeSubagentData $report): Generator

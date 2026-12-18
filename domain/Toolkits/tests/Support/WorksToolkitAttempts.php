@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Toolkits\Catalog\InstalledCatalogueReader;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
@@ -11,9 +14,6 @@ use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Models\ToolkitBuild;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reports a build worker's claim, checks and end through the command a worker uses.
@@ -33,7 +33,7 @@ trait WorksToolkitAttempts
      */
     protected function claimAt(ToolkitBuild $build, int $queuedVersion, string $secret): void
     {
-        $this->sendObservation($build, 'claim', $queuedVersion, 0, $secret, None::create(), false);
+        $this->sendObservation($build, 'claim', $queuedVersion, 0, $secret, false);
     }
 
     /**
@@ -62,7 +62,7 @@ trait WorksToolkitAttempts
             'droppedLines' => 0,
         ]));
 
-        $this->sendObservation($build, 'checkpoint', 0, $number, $secret, $probe, false);
+        $this->sendObservation($build, 'checkpoint', 0, $number, $secret, false, $probe);
     }
 
     /**
@@ -70,7 +70,7 @@ trait WorksToolkitAttempts
      */
     protected function finish(ToolkitBuild $build, int $number, string $secret, bool $hasFailedInstall = false): void
     {
-        $this->sendObservation($build, 'finish', 0, $number, $secret, None::create(), $hasFailedInstall);
+        $this->sendObservation($build, 'finish', 0, $number, $secret, $hasFailedInstall);
     }
 
     /**
@@ -101,8 +101,8 @@ trait WorksToolkitAttempts
         int $queuedVersion,
         int $number,
         string $secret,
-        Option $probe,
         bool $hasFailedInstall,
+        Option $probe = new None(),
     ): void {
         $observation = AttemptObservation::from([
             'operation' => $operation,

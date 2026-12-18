@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plans\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Domain\Plans\Dto\PlanCompletedPayload;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Models\Plan;
 use Override;
-use PhpOption\Option;
 
 /**
  * A plan that was completed, for agents and users alike.

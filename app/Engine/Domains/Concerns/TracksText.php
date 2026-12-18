@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Concerns;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Some;
 use Illuminate\Container\Container;
-use PhpOption\Some;
 
 /**
  * Keeps the digest of the text an agent reads of a record, and the actor who wrote it last, in text_digest and

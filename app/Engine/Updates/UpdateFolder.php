@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates;
 
+use App\Engine\Options\Option;
 use App\Engine\Settings\Settings;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
@@ -12,7 +13,6 @@ use App\Engine\Updates\Exceptions\UpdateRefused;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
-use PhpOption\Option;
 
 /**
  * The folder the journal shares with the host updater (scripts/updater.sh): the journal writes whether it updates by

@@ -112,6 +112,7 @@ final class PublishedTextState extends ActorState
     /**
      * The text as the lines the agent is given.
      *
+     * @param  string  $text
      * @return list<ContextLine>
      */
     private static function contextLinesOf(string $text): array

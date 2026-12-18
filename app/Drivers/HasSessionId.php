@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Exceptions\SessionNotStarted;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * A run's session id, which the program gives once it starts it.

@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Enums\Icon;
@@ -28,7 +29,6 @@ use Domain\Core\Agents\Models\Agent;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -127,6 +127,7 @@ abstract class AccountsPageLayout extends ListPageLayout
     /**
      * How full the context is of the newest working agent on the account; none while no agent on it reports one.
      *
+     * @param  Account  $account
      * @return Option<UsageData>
      */
     private function contextUsageOf(Account $account): Option

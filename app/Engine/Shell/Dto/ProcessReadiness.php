@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * Why a process cannot start for the actor now, as the launcher of its run's driver found it; none when it can.

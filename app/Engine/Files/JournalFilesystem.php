@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Files;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Filesystem\Filesystem;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use SplFileObject;
 
 /**

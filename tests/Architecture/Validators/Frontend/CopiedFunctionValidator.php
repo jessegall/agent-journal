@@ -297,6 +297,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
      * The steps of the body with its own names left out: a call, a member and a word of the language stay, every other
      * name and every number becomes one step.
      *
+     * @param  string  $body
      * @return list<string>
      */
     private function stepsOf(string $body): array
@@ -351,6 +352,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
     /**
      * The function a fact names.
      *
+     * @param  string  $fact
      * @return array{place: string, file: string, name: string, isShared: bool, runs: list<string>}
      */
     private static function functionOf(string $fact): array

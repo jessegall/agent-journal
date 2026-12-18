@@ -7,8 +7,9 @@ namespace Domain\Chat\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Chat\Data\NewChatFormData;
-use PhpOption\Option;
 
 /**
  * Builds a NewChatFormData one value at a time; written by data-builder, do not edit by hand.
@@ -125,7 +126,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
      * @param  Option<string>  $defaultProfile
      * @return self
      */
-    public function defaultProfile(Option $defaultProfile): self
+    public function defaultProfile(Option $defaultProfile = new None()): self
     {
         return $this->with('defaultProfile', $defaultProfile);
     }
@@ -180,7 +181,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
      * @param  Option<string>  $defaultProject
      * @return self
      */
-    public function defaultProject(Option $defaultProject): self
+    public function defaultProject(Option $defaultProject = new None()): self
     {
         return $this->with('defaultProject', $defaultProject);
     }
@@ -345,7 +346,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
      * @param  Option<string>  $startedChatHref
      * @return self
      */
-    public function startedChatHref(Option $startedChatHref): self
+    public function startedChatHref(Option $startedChatHref = new None()): self
     {
         return $this->with('startedChatHref', $startedChatHref);
     }

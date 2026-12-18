@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries;
 
 use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordCardData;
 use Domain\Chat\Data\ChatAttachmentData;
@@ -20,7 +21,6 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\MessageReaction;
 use Domain\Core\Inboxes\Models\Upload;
-use PhpOption\Option;
 
 /**
  * The authors of a chat's entries by their actor's id, and the viewer, so each entry is made with its author.

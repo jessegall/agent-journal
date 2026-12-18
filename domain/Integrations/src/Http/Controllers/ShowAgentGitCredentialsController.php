@@ -6,6 +6,8 @@ namespace Domain\Integrations\Http\Controllers;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Integrations\Data\IntegrationManifestData;
@@ -14,8 +16,6 @@ use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\IntegrationCredentials;
 use Illuminate\Http\Response;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Gives Git in an agent's container the login of a connected GitHub account of someone the agent shares a chat with,

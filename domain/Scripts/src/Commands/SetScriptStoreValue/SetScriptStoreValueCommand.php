@@ -6,11 +6,11 @@ namespace Domain\Scripts\Commands\SetScriptStoreValue;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Options\Option;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
-use PhpOption\Option;
 
 /**
  * Gives a store of a script a value: the one it has, or a first one.

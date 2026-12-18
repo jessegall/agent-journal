@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * A declaration's doc comment as PHP's reflection gives it, false when it has none, read as an option.

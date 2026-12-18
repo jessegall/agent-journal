@@ -197,6 +197,8 @@ final readonly class IntegrationClient
     /**
      * The answer's JSON object as an array; refused as a wrong answer for anything else.
      *
+     * @param  IntegrationManifestData  $service
+     * @param  Response  $response
      * @return array<array-key, mixed>
      */
     public function objectOf(IntegrationManifestData $service, Response $response): array
@@ -240,6 +242,8 @@ final readonly class IntegrationClient
      * The record that names the token's identity: the answer to the identity path, or the identity field of a GraphQL
      * answer.
      *
+     * @param  IntegrationManifestData  $service
+     * @param  string  $token
      * @return array<array-key, mixed>
      */
     private function identityRecordOf(IntegrationManifestData $service, #[SensitiveParameter] string $token): array
@@ -259,6 +263,9 @@ final readonly class IntegrationClient
      * The rows of a list as the service answers them: the answer to the read's path, or the nodes of a GraphQL
      * connection asked for its first items with only the title and detail fields.
      *
+     * @param  IntegrationManifestData  $service
+     * @param  IntegrationToolData  $tool
+     * @param  string  $token
      * @return array<array-key, mixed>
      */
     private function rowsOf(
@@ -280,6 +287,9 @@ final readonly class IntegrationClient
     /**
      * The decoded answer to a bearer GET; refused as a refused token when the service turns the token down.
      *
+     * @param  IntegrationManifestData  $service
+     * @param  ServiceRequest  $read
+     * @param  string  $token
      * @return array<array-key, mixed>
      */
     private function bearerAnswerOf(
@@ -300,6 +310,9 @@ final readonly class IntegrationClient
      * The data of a GraphQL query of the selection, sent with the raw key; refused as throttled, as a refused token or
      * as a wrong answer when the answer holds errors, even beside its data.
      *
+     * @param  IntegrationManifestData  $service
+     * @param  string  $selection
+     * @param  string  $token
      * @return array<array-key, mixed>
      */
     private function graphqlDataOf(
@@ -373,6 +386,8 @@ final readonly class IntegrationClient
     /**
      * The value as an array; refused as a wrong answer for anything else.
      *
+     * @param  IntegrationManifestData  $service
+     * @param  mixed  $value
      * @return array<array-key, mixed>
      */
     private function arrayOf(IntegrationManifestData $service, mixed $value): array

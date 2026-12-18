@@ -6,6 +6,7 @@ namespace Domain\Tasks;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -17,7 +18,6 @@ use Domain\Tasks\Dto\TaskSummary;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskLogResource;
 use Domain\Tasks\Resources\TaskResource;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Tasks domain.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Queue;
 
+use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
-use PhpOption\Option;
 
 /**
  * Touches the queue worker's heartbeat file on every loop, so the container's health check sees the worker alive.

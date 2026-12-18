@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Parsing\SourceSpan;
-use PhpOption\Option;
 
 /**
  * A here document a redirect opens: its delimiter, how it is read and, once read, its body.

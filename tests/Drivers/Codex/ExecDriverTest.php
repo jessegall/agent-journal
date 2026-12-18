@@ -13,12 +13,12 @@ use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use PhpOption\None;
-use PhpOption\Some;
 use Tests\Drivers\EventRecorder;
 
 #[Tests(ExecDriver::class)]
@@ -32,7 +32,7 @@ final class ExecDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $driver = new ExecDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), '/work', None::create(), 'unused'), $events);
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), $events);
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
         $run->send('Now reply with exactly the word: banana', PromptDelivery::unfollowed());
@@ -53,7 +53,7 @@ final class ExecDriverTest extends EngineTestCase
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
         $driver = new ExecDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, new Some(Effort::High), '/work', None::create(), 'unused'), new EventRecorder());
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', 'unused', accountId: None::create(), effort: new Some(Effort::High), resumedSessionId: None::create()), new EventRecorder());
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
@@ -64,7 +64,7 @@ final class ExecDriverTest extends EngineTestCase
 
     public function test_published_instructions_leave_the_project_instruction_files_unread(): void
     {
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), '/work', None::create(), 'unused');
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create());
 
         $this->assertSame([], HookProtocol::instructionArguments($start));
         $this->assertContains('project_doc_max_bytes=0', HookProtocol::instructionArguments($start->withInstructions('/srv/journal/instructions/01jactor')));

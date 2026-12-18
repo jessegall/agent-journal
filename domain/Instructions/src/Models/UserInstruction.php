@@ -9,6 +9,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Instructions\Dto\Instruction;
+use App\Engine\Options\Option;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -35,7 +36,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\Option;
 
 /**
  * A piece of instructions a user wrote for every agent, read in the user part under its own key.

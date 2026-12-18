@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A hook of an agent a script can wait for: its values come from the hook call alone.

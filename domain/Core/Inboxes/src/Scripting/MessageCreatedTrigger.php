@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Domain\Core\Inboxes\Dto\MessageCreatedPayload;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Override;
-use PhpOption\Option;
 
 /**
  * A message written in a chat. A script reads it only for a member of that chat.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Contracts;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\ProcessStartOptions;
-use PhpOption\Option;
 
 /**
  * Starts, reads and stops the processes that run in an agent's container beside its turns.

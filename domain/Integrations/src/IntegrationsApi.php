@@ -6,6 +6,7 @@ namespace Domain\Integrations;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
@@ -13,7 +14,6 @@ use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Integrations domain.

@@ -6,6 +6,8 @@ namespace Domain\Comments;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
@@ -13,8 +15,6 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Comments domain.
@@ -51,7 +51,7 @@ final readonly class CommentsApi implements DomainApi
      */
     public function create(CreateCommentData $data): CommentResource
     {
-        return $this->commands->dispatch(new CreateCommentCommand($data, None::create()));
+        return $this->commands->dispatch(new CreateCommentCommand($data));
     }
 
     /**

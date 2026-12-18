@@ -6,6 +6,7 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -18,8 +19,6 @@ use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Jobs\DockNewCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[Tests(DockNewCheckout::class)]
 final class DockNewCheckoutTest extends EngineTestCase
@@ -35,7 +34,7 @@ final class DockNewCheckoutTest extends EngineTestCase
         $chatId = $this->workingChat();
         $secondChatId = $this->secondChat();
 
-        $this->dispatch(new CreateProjectCheckoutCommand($project->id, self::separateCopy(), None::create()));
+        $this->dispatch(new CreateProjectCheckoutCommand($project->id, self::separateCopy()));
 
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
         $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
@@ -62,7 +61,7 @@ final class DockNewCheckoutTest extends EngineTestCase
         $project = $this->readyProject();
         $chatId = $this->dockChat();
 
-        $this->dispatch(new CreateProjectCheckoutCommand($project->id, self::separateCopy(), None::create()));
+        $this->dispatch(new CreateProjectCheckoutCommand($project->id, self::separateCopy()));
 
         $this->assertDatabaseCount('project_checkouts', 1);
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
@@ -77,7 +76,7 @@ final class DockNewCheckoutTest extends EngineTestCase
 
         $this->switchOff(ChatDomain::class);
 
-        $this->dispatch(new CreateProjectCheckoutCommand($project->id, self::separateCopy(), None::create()));
+        $this->dispatch(new CreateProjectCheckoutCommand($project->id, self::separateCopy()));
 
         $this->assertDatabaseCount('project_checkouts', 1);
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());

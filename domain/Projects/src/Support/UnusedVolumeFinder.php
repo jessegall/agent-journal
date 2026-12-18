@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Core\Agents\AgentsApi;
@@ -17,9 +20,6 @@ use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Finds the volumes of this installation that nothing uses now, by comparing them with the journal's storages, their
@@ -87,7 +87,7 @@ final readonly class UnusedVolumeFinder
      * @param  Option<ProjectStorage>  $storage
      * @return Option<UnusedVolumeData>
      */
-    private static function unusedOf(VolumeInspection $volume, Option $storage): Option
+    private static function unusedOf(VolumeInspection $volume, Option $storage = new None()): Option
     {
         foreach (self::faultOf($volume, $storage) as $fault) {
             $copy = $storage->filter(static fn (): bool => $fault->is(VolumeFault::NotCurrent));
@@ -167,7 +167,7 @@ final readonly class UnusedVolumeFinder
      * @param  Option<ProjectStorage>  $storage
      * @return Option<VolumeFault>
      */
-    private static function faultOf(VolumeInspection $volume, Option $storage): Option
+    private static function faultOf(VolumeInspection $volume, Option $storage = new None()): Option
     {
         if ($storage->isEmpty()) {
             $fault = $volume->purpose()->isRemakeable() ? VolumeFault::LeftAfterWork : VolumeFault::NotRecorded;

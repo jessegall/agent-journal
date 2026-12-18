@@ -9,6 +9,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Testing\Attributes\ListenerTest;
@@ -22,8 +24,6 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[ListenerTest(MarkToolUse::class)]
 final class MarkToolUseTest extends EngineTestCase
@@ -72,7 +72,7 @@ final class MarkToolUseTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', None::create(), new Some('npm test'), None::create(), None::create(), None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Neutral, wasStopped: false, isAfterCompaction: false));
+        $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', shell: None::create(), detail: new Some('npm test'), toolUseId: None::create(), response: None::create(), workingFolder: None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Neutral, wasStopped: false, isAfterCompaction: false));
 
         $this->assertDatabaseHas('chat_marks', ['inbox_id' => $this->chatId, 'type' => 'using', 'subject' => 'Bash']);
     }
@@ -82,7 +82,7 @@ final class MarkToolUseTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
         $shell = ShellCall::requested(self::REQUEST_ID, 'npm test');
 
-        $this->hookCalled(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', new Some($shell), new Some('npm test'), new Some('toolu_7'), None::create(), None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Neutral, wasStopped: false, isAfterCompaction: false));
+        $this->hookCalled(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', shell: new Some($shell), detail: new Some('npm test'), toolUseId: new Some('toolu_7'), response: None::create(), workingFolder: None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Neutral, wasStopped: false, isAfterCompaction: false));
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
     }
@@ -137,7 +137,7 @@ final class MarkToolUseTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $this->hookCalled(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'mcp__journal__tasks_create', None::create(), None::create(), None::create(), None::create(), None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Neutral, wasStopped: true, isAfterCompaction: false));
+        $this->hookCalled(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'mcp__journal__tasks_create', shell: None::create(), detail: None::create(), toolUseId: None::create(), response: None::create(), workingFolder: None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Neutral, wasStopped: true, isAfterCompaction: false));
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
     }
@@ -206,7 +206,7 @@ final class MarkToolUseTest extends EngineTestCase
      */
     private function recordCall(string $runId, string $event, array $payload, string $hookId): void
     {
-        $call = new HookCall($event, self::SEARCH, None::create(), $payload, ToolType::Other, None::create());
+        $call = new HookCall($event, self::SEARCH, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));
     }

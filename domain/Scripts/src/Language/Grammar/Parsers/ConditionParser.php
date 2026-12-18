@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptComparison;
 use App\Engine\Scripting\Contracts\ScriptCondition;
 use App\Engine\Scripting\Contracts\ScriptPredicate;
@@ -18,9 +21,6 @@ use Domain\Scripts\Language\Grammar\Nodes\OrNode;
 use Domain\Scripts\Language\Grammar\Nodes\PredicateNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use LogicException;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Parses a condition: comparisons, questions and fields joined by OR, then AND, then NOT, with parentheses around what

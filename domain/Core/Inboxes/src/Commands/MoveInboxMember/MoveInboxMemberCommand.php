@@ -7,9 +7,10 @@ namespace Domain\Core\Inboxes\Commands\MoveInboxMember;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Commands\InboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
-use PhpOption\Option;
 
 /**
  * Moves the actor's tab of an inbox between the tabs of two other inboxes.
@@ -27,8 +28,8 @@ final readonly class MoveInboxMemberCommand extends InboxCommand implements Auth
         #[Target(Inbox::class)]
         public string $inboxId,
         #[Target(Inbox::class)]
-        public Option $afterInboxId,
+        public Option $afterInboxId = new None(),
         #[Target(Inbox::class)]
-        public Option $beforeInboxId,
+        public Option $beforeInboxId = new None(),
     ) {}
 }

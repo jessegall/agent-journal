@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Http;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
@@ -17,7 +18,6 @@ use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Testing\TestResponse;
-use PhpOption\None;
 
 #[Tests(ShowAgentGitCredentialsController::class)]
 final class ShowAgentGitCredentialsControllerTest extends EngineTestCase

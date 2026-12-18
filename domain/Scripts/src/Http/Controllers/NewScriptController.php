@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Bus\CommandBus;
+use App\Engine\Options\None;
 use App\Http\Responses\PageActionResponder;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Illuminate\Http\RedirectResponse;
-use PhpOption\None;
 
 /**
  * Creates an untitled, empty script and opens it in the editor, with the panels every script has beside it.

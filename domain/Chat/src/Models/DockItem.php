@@ -6,6 +6,7 @@ namespace Domain\Chat\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UndockItemData;
@@ -27,7 +28,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * A record docked above a chat's message box, as a card: a root of the Chat domain beside the chat marks.

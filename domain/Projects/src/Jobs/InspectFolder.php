@@ -6,6 +6,7 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
@@ -15,7 +16,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FolderInspector;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use PhpOption\None;
 
 /**
  * Checks a connected folder before anything uses it, and records what it found in plain words.

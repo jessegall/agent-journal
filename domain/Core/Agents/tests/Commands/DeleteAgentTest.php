@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
@@ -20,7 +21,6 @@ use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use PhpOption\None;
 
 #[CommandTest(DeleteAgentCommand::class)]
 final class DeleteAgentTest extends EngineTestCase
@@ -93,7 +93,7 @@ final class DeleteAgentTest extends EngineTestCase
         ]));
 
         $token = DriverRun::hashOf('terminal-token');
-        $run = new CreateDriverRunCommand($participant->getKey(), 'chat', $token, TerminalDriver::class, None::create(), DriverRunType::Terminal);
+        $run = new CreateDriverRunCommand($participant->getKey(), 'chat', $token, TerminalDriver::class, DriverRunType::Terminal, workingFolder: None::create());
 
         $this->dispatch($run);
 

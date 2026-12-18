@@ -7,8 +7,8 @@ namespace App\Engine\Docker\Contracts;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Options\Option;
 use Closure;
-use PhpOption\Option;
 
 /**
  * Runs short-lived containers of an image built from its Dockerfile, and removes each once it ended.

@@ -8,9 +8,10 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Models\ProjectStorage;
-use PhpOption\Option;
 
 /**
  * Lists the files of a project's storage through the agents' Docker, as the agents' user, without changing a file.
@@ -51,7 +52,7 @@ final readonly class FileLister
      * @param  Option<string>  $base
      * @return Option<ListedFolder>
      */
-    public function listOf(ProjectStorage $storage, Option $base): Option
+    public function listOf(ProjectStorage $storage, Option $base = new None()): Option
     {
         $environment = [
             'FOLDER' => self::MOUNTED_FOLDER,

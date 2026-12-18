@@ -7,12 +7,13 @@ namespace Domain\Chat\Commands\CreateChat;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
-use PhpOption\Option;
 
 /**
  * Creates a chat: a new agent on the chosen account, model, effort and project, and an inbox between the actor and
@@ -34,10 +35,10 @@ final readonly class CreateChatCommand extends ChatCommand
         #[Target(Account::class)]
         public string $accountId,
         public CreateChatData $data,
-        public Option $projectId,
-        public Option $profileId,
-        public Option $subject,
-        public Option $hiddenProfile,
-        public Option $message,
+        public Option $projectId = new None(),
+        public Option $profileId = new None(),
+        public Option $subject = new None(),
+        public Option $hiddenProfile = new None(),
+        public Option $message = new None(),
     ) {}
 }

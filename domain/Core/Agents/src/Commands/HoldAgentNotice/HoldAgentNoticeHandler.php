@@ -6,10 +6,10 @@ namespace Domain\Core\Agents\Commands\HoldAgentNotice;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Generator;
-use PhpOption\Option;
 
 #[Handles(HoldAgentNoticeCommand::class)]
 final readonly class HoldAgentNoticeHandler extends CommandHandler

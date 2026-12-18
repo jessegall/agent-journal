@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Publishing;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\AgentEditReader;
 use App\Engine\Publishing\Contracts\AgentFileSource;
 use App\Engine\Publishing\Dto\AgentFile;
@@ -16,8 +18,6 @@ use App\Engine\Publishing\PublishedFileReader;
 use Domain\Skills\Models\Skill;
 use Generator;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use Symfony\Component\Yaml\Yaml;
 
 /**

@@ -6,6 +6,7 @@ namespace Domain\Terminals\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Data\CreateTerminalChatData;
@@ -13,7 +14,6 @@ use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use PhpOption\Option;
 
 /**
  * A new chat started in a linked folder: the program, the chat's name, its model and the hash of the token its hooks

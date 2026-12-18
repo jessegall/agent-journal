@@ -7,6 +7,9 @@ namespace Domain\Memory\Jobs;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\ChatApi;
@@ -18,8 +21,6 @@ use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\Models\Memory;
 use Illuminate\Support\Str;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Marks a saved, edited or weighed memory in the chat of the run that did it: the memory's number or how many were
@@ -57,7 +58,7 @@ final readonly class MarkMemory implements DisplayOnly, Job
      * @param  class-string  $tool
      * @param  list<string>  $memoryIds
      */
-    public function __construct(public Option $origin, public string $tool, public array $memoryIds) {}
+    public function __construct(public string $tool, public array $memoryIds, public Option $origin = new None()) {}
 
     /**
      * Writes the mark in the chat of the run; a saved or edited memory of another actor gets none.

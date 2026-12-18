@@ -53,6 +53,6 @@ final class SetNode extends ScriptNode
 
         $validation->refuseBeforeCommand($this->line, SetKeyword::words());
 
-        $validation->setStore($this->name, $this->value->typeIn($validation), $this->line);
+        $validation->setStore($this->name, $this->line, $this->value->typeIn($validation));
     }
 }

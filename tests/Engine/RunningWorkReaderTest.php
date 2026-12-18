@@ -11,6 +11,8 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
@@ -23,8 +25,6 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[EngineTest(RunningWorkReader::class)]
 final class RunningWorkReaderTest extends EngineTestCase
@@ -80,8 +80,8 @@ final class RunningWorkReaderTest extends EngineTestCase
             '1',
             DriverRun::hashOf(Str::random()),
             $driver,
-            None::create(),
             DriverRunType::Terminal,
+            workingFolder: None::create(),
         );
 
         $runId = $this->dispatch($command)->id;
@@ -95,7 +95,7 @@ final class RunningWorkReaderTest extends EngineTestCase
 
         $inTurn = $reader->lines();
 
-        $this->record($runId, 'Stop', new HookResponse(HookDecision::Deny, new Some('Run the tests first'), '', None::create()));
+        $this->record($runId, 'Stop', new HookResponse(HookDecision::Deny, '', new Some('Run the tests first')));
 
         $afterRefusedStop = $reader->lines();
 
@@ -109,7 +109,7 @@ final class RunningWorkReaderTest extends EngineTestCase
      */
     private function record(string $runId, string $event, HookResponse $response): void
     {
-        $call = new HookCall($event, '', None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall($event, '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, $response));
     }

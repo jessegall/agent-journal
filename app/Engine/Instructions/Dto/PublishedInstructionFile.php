@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Instructions\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * The pieces of a published AGENTS.md by their key, each the text below the line that names it.

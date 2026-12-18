@@ -33,7 +33,7 @@ final readonly class CreateScriptHandler extends CommandHandler
         $binding = $command->binding->map(RecordReference::fromText(...));
         $isRegistered = $binding->map($this->bindings->isRegistered(...))->getOrElse(true);
         $presence = ScriptBindingPresence::from(['isRegistered' => $isRegistered]);
-        $script = Script::create($actor, $binding, $presence, $data);
+        $script = Script::create($actor, $presence, $binding, $data);
 
         yield new RaiseCompiledScriptsVersion();
 

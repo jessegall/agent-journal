@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * A value in a condition or among the values of a command; alone in a condition it holds when its value is truthy.

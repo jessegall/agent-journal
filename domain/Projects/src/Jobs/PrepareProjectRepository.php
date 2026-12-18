@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
+use App\Engine\Options\None;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
@@ -11,7 +12,6 @@ use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\TransferApplier;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\None;
 
 /**
  * Makes the volume of a new project and starts an empty Git repository in it before the volume is ready.

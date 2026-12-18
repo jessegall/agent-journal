@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
@@ -20,7 +21,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Model;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 

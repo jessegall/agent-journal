@@ -6,6 +6,8 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
@@ -25,8 +27,6 @@ use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[Tests(CommandCard::class)]
 final class CommandCardTest extends EngineTestCase

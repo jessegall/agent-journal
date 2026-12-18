@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Requests;
 
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Foundation\Http\FormRequest;
-use PhpOption\Option;
 
 /**
  * What the dialog of a toolkit takes: the mode it opened in, the toolkit it is about, and what is filled in so far.

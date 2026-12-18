@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
@@ -15,8 +17,6 @@ use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[PageTest(ScriptStorePage::class)]
 final class ScriptStorePageTest extends EngineTestCase

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\Concerns;
 
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
@@ -15,7 +17,6 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Generator;
-use PhpOption\Option;
 
 /**
  * The steps that start a chat: its agent's actor, the agent on the account, the inbox between the actor and the agent,
@@ -57,8 +58,8 @@ trait StartsChats
     private function linkChat(
         StartedConversationData $conversation,
         CreateChatData $data,
-        Option $projectId,
-        Option $subject,
+        Option $projectId = new None(),
+        Option $subject = new None(),
     ): Generator {
         $inbox = $this->inboxes->findOrFail($conversation->inboxId)->asResource();
 

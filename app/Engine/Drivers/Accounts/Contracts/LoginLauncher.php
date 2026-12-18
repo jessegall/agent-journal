@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Contracts;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * Runs a provider's own login in a container: starts it, reads what it printed, hands it the pasted code, and keeps

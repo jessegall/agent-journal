@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Parsing\Dto\Argument;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The arguments of a call with a position, the object a call classifier walks them with.

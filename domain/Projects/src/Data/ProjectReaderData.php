@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderNoticeData;
@@ -19,9 +22,6 @@ use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Support\Number;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -159,7 +159,7 @@ final class ProjectReaderData extends RecordReaderData
         $lines = [];
 
         foreach ($storages as $storage) {
-            $lines[] = self::lineOf($storage, $link, $usedId);
+            $lines[] = self::lineOf($storage, $usedId, $link);
         }
 
         $backupLines = array_values([
@@ -290,7 +290,7 @@ final class ProjectReaderData extends RecordReaderData
      * @param  string  $usedId  the id of the storage the project uses now
      * @return ReaderLineData
      */
-    private static function lineOf(ProjectStorage $storage, Option $link, string $usedId): ReaderLineData
+    private static function lineOf(ProjectStorage $storage, string $usedId, Option $link = new None()): ReaderLineData
     {
         $facts = [
             self::machineNameOf($storage, $link),
@@ -323,7 +323,7 @@ final class ProjectReaderData extends RecordReaderData
      * @param  Option<ProjectLink>  $link
      * @return string
      */
-    private static function machineNameOf(ProjectStorage $storage, Option $link): string
+    private static function machineNameOf(ProjectStorage $storage, Option $link = new None()): string
     {
         $machine = $link->filter(static fn (ProjectLink $linked): bool => $linked->folder->getOrElse('') === $storage->location)->flatMap(self::machineOf(...));
 

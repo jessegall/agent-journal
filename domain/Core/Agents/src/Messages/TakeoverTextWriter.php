@@ -6,12 +6,12 @@ namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\AgentSessionReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * Writes what an agent missed in a chat while it worked with another program, for the first turn it is back.
@@ -60,7 +60,7 @@ final readonly class TakeoverTextWriter
     {
         $since = $this->sessions->lastTurnOn($actor, $agent->driver);
 
-        return $this->inboxes->lastReadMessages($inboxId, $actor, $since, self::LIMIT);
+        return $this->inboxes->lastReadMessages($inboxId, $actor, self::LIMIT, $since);
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -22,7 +23,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * The delivery of a batch of an agent's waiting messages to its program: waiting, being handed over, or taken. It never
@@ -70,7 +70,7 @@ final class TurnDelivery extends RootModel
     /**
      * @column status \Domain\Core\Agents\Enums\TurnDeliveryStatus
      * @column message_ids list<string>
-     * @column reason \PhpOption\Option<string>
+     * @column reason \App\Engine\Options\Option<string>
      *
      * @return array<string, string>
      */
@@ -228,9 +228,9 @@ final class TurnDelivery extends RootModel
      * @throws AgentRefused
      */
     public static function record(
-        Option $previous,
         Actor $actor,
         string $inboxId,
+        Option $previous,
         DeliveryObservation $observation,
     ): self {
         foreach ($previous as $delivery) {

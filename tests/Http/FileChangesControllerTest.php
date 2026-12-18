@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\FileChangesController;
-use PhpOption\None;
 
 #[Tests(FileChangesController::class)]
 final class FileChangesControllerTest extends EngineTestCase
@@ -19,7 +19,7 @@ final class FileChangesControllerTest extends EngineTestCase
 
     public function test_a_scan_report_is_recorded_under_the_run_its_token_names(): void
     {
-        $run = $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, workingFolder: None::create()));
 
         $report = [
             'folder' => '/projects/scratch',

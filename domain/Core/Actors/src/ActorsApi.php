@@ -6,13 +6,13 @@ namespace Domain\Core\Actors;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
 use Illuminate\Database\Eloquent\Collection;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Actors domain.

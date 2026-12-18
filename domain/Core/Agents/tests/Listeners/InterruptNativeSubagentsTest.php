@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Listeners;
 
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Listeners\InterruptNativeSubagents;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use PhpOption\None;
 
 #[ListenerTest(InterruptNativeSubagents::class)]
 final class InterruptNativeSubagentsTest extends EngineTestCase

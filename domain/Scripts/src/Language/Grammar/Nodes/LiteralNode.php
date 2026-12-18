@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
@@ -11,7 +12,6 @@ use App\Engine\Scripting\Enums\ScriptType;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\SourcePositionData;
 use Override;
-use PhpOption\Option;
 
 /**
  * An operand that is the value itself: a text, a number, true or false.

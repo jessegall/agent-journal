@@ -6,6 +6,9 @@ namespace Domain\Projects;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
@@ -33,9 +36,6 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Collection;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The reads and writes of the Projects domain.
@@ -220,6 +220,7 @@ final readonly class ProjectsApi implements DomainApi
     /**
      * The checkout of the subagent the assignment in the inbox started; none once it is gone.
      *
+     * @param  string  $inboxId
      * @return Option<ProjectCheckout>
      */
     public function subagentCheckout(string $inboxId): Option

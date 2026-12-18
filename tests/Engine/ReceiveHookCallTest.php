@@ -7,6 +7,7 @@ namespace Tests\Engine;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
@@ -14,7 +15,6 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use PhpOption\None;
 
 #[CommandTest(ReceiveHookCallCommand::class)]
 final class ReceiveHookCallTest extends EngineTestCase

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
@@ -11,7 +12,6 @@ use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use PhpOption\None;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CommandTest(ObserveNativeSubagentCommand::class)]
@@ -112,7 +112,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         $this->play($runId, 'codex', 'subagent stop', 'finished');
         $this->play($runId, 'codex', 'subagent start', 'running');
 
-        $this->dispatch(new ObserveNativeSubagentCommand($runId, None::create()));
+        $this->dispatch(new ObserveNativeSubagentCommand($runId));
 
         $this->assertDatabaseHas('native_occurrences', [
             'occurrence' => 'finished',

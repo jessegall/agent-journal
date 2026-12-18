@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Contracts;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * A stored file a page can preview: its name, its type, its size, whether it is still stored and its text.

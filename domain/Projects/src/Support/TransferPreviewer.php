@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Data\TransferChangeData;
 use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Dto\ListedFile;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\TransferChangeType;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Works out what differs between the linked machine's files and the journal's, per direction, against the commit
@@ -97,7 +97,7 @@ final readonly class TransferPreviewer
      * @param  Option<ListedFile>  $second
      * @return bool
      */
-    private static function isSame(Option $first, Option $second): bool
+    private static function isSame(Option $first = new None(), Option $second = new None()): bool
     {
         $firstIdentity = $first->map(self::identityOf(...))->getOrElse('');
         $secondIdentity = $second->map(self::identityOf(...))->getOrElse('');
@@ -121,8 +121,11 @@ final readonly class TransferPreviewer
      * @param  Option<ListedFile>  $to
      * @return TransferChangeData
      */
-    private static function changeOf(string $path, Option $from, Option $to): TransferChangeData
-    {
+    private static function changeOf(
+        string $path,
+        Option $from = new None(),
+        Option $to = new None(),
+    ): TransferChangeData {
         if ($to->isEmpty()) {
             return TransferChangeData::of($path, TransferChangeType::Added, $from->get(), false);
         }
@@ -144,8 +147,11 @@ final readonly class TransferPreviewer
      * @param  Option<ListedFile>  $to
      * @return TransferChangeData
      */
-    private static function changeOnBothSides(string $path, Option $from, Option $to): TransferChangeData
-    {
+    private static function changeOnBothSides(
+        string $path,
+        Option $from = new None(),
+        Option $to = new None(),
+    ): TransferChangeData {
         $file = $from->orElse($to)->get();
 
         return TransferChangeData::of($path, TransferChangeType::ChangedOnBothSides, $file, false);

@@ -6,6 +6,8 @@ namespace Tests\Drivers;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Publishing\Dto\PublicationPath;
@@ -32,8 +34,6 @@ use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
-use PhpOption\Option;
 use Symfony\Component\Yaml\Yaml;
 
 #[Tests(SkillFileSource::class)]
@@ -211,7 +211,7 @@ final class SkillFileSourceTest extends EngineTestCase
      * @param  Option<string>  $text
      * @return string
      */
-    private function bodyOf(Option $text): string
+    private function bodyOf(Option $text = new None()): string
     {
         return SkillFileSource::bodyIn($text->get());
     }
@@ -285,7 +285,7 @@ final class SkillFileSourceTest extends EngineTestCase
         $this->current()->actAs($agent);
 
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Http\Contracts\DnsHostResolver;
+use App\Engine\Options\None;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\NamedHostResolver;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -31,7 +32,6 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
-use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 
 /**

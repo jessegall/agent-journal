@@ -7,11 +7,12 @@ namespace App\Engine\Publishing;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Dto\EditedText;
 use App\Engine\Publishing\Models\RemovedText;
 use Closure;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads which texts of the agents' files an agent wrote or removed last, which wait for a user's review before they
@@ -27,7 +28,7 @@ final readonly class AgentEditReader
      * @param  Option<string>  $actorId
      * @return bool
      */
-    public function isAgentEdit(Option $actorId): bool
+    public function isAgentEdit(Option $actorId = new None()): bool
     {
         return $actorId->flatMap($this->actors->findActor(...))->filter($this->isNoUser(...))->isDefined();
     }

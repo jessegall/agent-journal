@@ -20,6 +20,7 @@ final class CreateProjectData extends JournalData
      * @param  string  $name
      * @param  string  $folder
      * @param  bool  $startsChat
+     * @param  bool  $startsRepository
      * @param  string|Optional  $remote  the address of the Git repository the project is cloned from; left out for any other
      */
     public function __construct(

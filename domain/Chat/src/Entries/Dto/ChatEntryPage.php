@@ -6,10 +6,10 @@ namespace Domain\Chat\Entries\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Options\Option;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * One page of a chat: its messages and marks in their order, the entry just before it, and whether there are newer ones.

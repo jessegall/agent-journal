@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Options\None;
 use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
@@ -13,7 +14,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\RecordActorSign;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
 
 #[Tests(RecordActorSign::class)]
 final class RecordActorSignTest extends EngineTestCase

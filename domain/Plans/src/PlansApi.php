@@ -6,6 +6,7 @@ namespace Domain\Plans;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
@@ -17,7 +18,6 @@ use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Plans domain.

@@ -8,6 +8,7 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Instructions\InstructionComposer;
+use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\StateTest;
@@ -17,7 +18,6 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use PhpOption\None;
 
 #[StateTest(PublishedTextState::class)]
 final class PublishedTextStateTest extends EngineTestCase
@@ -30,7 +30,7 @@ final class PublishedTextStateTest extends EngineTestCase
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
         $start = $this->dispatch(new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)));
-        $tool = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $tool = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
         $next = $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
 
         $this->assertStringNotContainsString($journalText, $start->context);

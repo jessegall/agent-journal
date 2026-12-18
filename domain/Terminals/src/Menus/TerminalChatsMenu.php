@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Move;
@@ -11,8 +13,6 @@ use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The earlier conversations of a folder's owner in its project, newest first, each with when it was last used or that it

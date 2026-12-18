@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Nodes;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
@@ -13,7 +15,6 @@ use App\Engine\Scripting\StoreDeclaration;
 use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Override;
-use PhpOption\Option;
 
 /**
  * A store a script keeps a value in between its runs: its name, the other name the script calls it AS, and its first
@@ -29,9 +30,9 @@ abstract class StoreNode extends ScriptNode
      */
     final public function __construct(
         public readonly string $name,
-        public readonly Option $alias,
         public readonly OperandNode $start,
         public readonly int $line,
+        public readonly Option $alias = new None(),
     ) {}
 
     /**
@@ -128,7 +129,7 @@ abstract class StoreNode extends ScriptNode
 
         $type = $this->start->typeIn($validation);
 
-        $declaration = new StoreDeclaration($this->keyword(), $this->name, $this->nameInScript(), $type, $this->line);
+        $declaration = new StoreDeclaration($this->keyword(), $this->name, $this->nameInScript(), $this->line, $type);
 
         $validation->defineStore($declaration);
     }

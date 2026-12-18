@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -15,8 +16,6 @@ use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
 use Illuminate\Support\Facades\Queue;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(ReconcileToolkitSelectionCommand::class)]
 final class ReconcileToolkitSelectionTest extends EngineTestCase
@@ -43,7 +42,7 @@ final class ReconcileToolkitSelectionTest extends EngineTestCase
 
         $this->observeTarget('claude');
         $this->saveKits($profile, 0, ['search@1']);
-        $this->dispatch(new ReconcileToolkitSelectionCommand($profile->id, None::create()));
+        $this->dispatch(new ReconcileToolkitSelectionCommand($profile->id));
 
         $builds = $this->buildsOf($profile);
 

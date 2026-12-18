@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Pages;
 
+use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
 use Domain\Profiles\Events\ProfileEvent;
@@ -20,7 +21,6 @@ use Domain\Toolkits\Http\Resolvers\ImageResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
-use PhpOption\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

@@ -8,6 +8,8 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
@@ -35,8 +37,6 @@ use Illuminate\Queue\QueueManager;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use PhpOption\None;
-use PhpOption\Some;
 use RuntimeException;
 
 #[StateTest(MessagesState::class)]
@@ -327,6 +327,8 @@ final class MessagesStateTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $inboxId
+     * @param  string  $body
      * @return string
      */
     private function write(string $inboxId, string $body = self::TEXT): string

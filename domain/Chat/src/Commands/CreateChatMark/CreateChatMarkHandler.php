@@ -7,13 +7,13 @@ namespace Domain\Chat\Commands\CreateChatMark;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\Option;
 
 #[Handles(CreateChatMarkCommand::class)]
 final readonly class CreateChatMarkHandler extends CommandHandler
@@ -38,6 +38,6 @@ final readonly class CreateChatMarkHandler extends CommandHandler
         $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $writer = MarkWriter::from(['runSubject' => $this->run->subject()]);
 
-        return ChatMark::create($actor, $inbox, $toolCall, $writer, $data);
+        return ChatMark::create($actor, $inbox, $writer, $toolCall, $data);
     }
 }

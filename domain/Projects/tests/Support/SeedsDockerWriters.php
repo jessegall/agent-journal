@@ -25,7 +25,6 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\ProjectFolderSource;
 use Illuminate\Support\Facades\File;
-use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 
@@ -50,7 +49,7 @@ trait SeedsDockerWriters
         $agent = $this->dockerAgent($profile);
         $project = $this->readyProject($folder);
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create())));
+        $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
         $prepared = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
         $this->confirmCheckout(Project::query()->findOrFail($project->id)->getCheckout($created->id), $prepared);
@@ -124,7 +123,6 @@ trait SeedsDockerWriters
                 '--print',
             ],
             ProjectFolderSource::FOLDER,
-            None::create(),
             mounts: [
                 $folder,
                 $mask,

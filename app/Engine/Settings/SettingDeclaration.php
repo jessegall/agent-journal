@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A setting a domain reads: its key, its plain name, one line on what it does, the group it shows in, its type, its
@@ -33,8 +33,8 @@ final readonly class SettingDeclaration
         public SettingGroup $group,
         public SettingType $type,
         public string|int|bool|array $default,
-        public Option $unit,
         public bool $isForUsers = false,
+        public Option $unit = new None(),
     ) {}
 
     /**
@@ -55,7 +55,7 @@ final readonly class SettingDeclaration
             $group,
             SettingType::Number,
             $default,
-            new Some($unit),
+            unit: new Some($unit),
         );
     }
 
@@ -77,7 +77,7 @@ final readonly class SettingDeclaration
             $group,
             SettingType::Text,
             $default,
-            new Some($unit),
+            unit: new Some($unit),
         );
     }
 
@@ -107,7 +107,7 @@ final readonly class SettingDeclaration
             $group,
             SettingType::List,
             $default,
-            new Some($unit),
+            unit: new Some($unit),
         );
     }
 
@@ -129,7 +129,6 @@ final readonly class SettingDeclaration
             $group,
             SettingType::Switch,
             $default,
-            None::create(),
             $isForUsers,
         );
     }

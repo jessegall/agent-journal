@@ -8,6 +8,9 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\DialogDraftData;
 use App\Http\Enums\DialogDraftStatus;
 use Carbon\CarbonInterface;
@@ -27,9 +30,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -270,7 +270,7 @@ final class Draft extends RootModel
      * @param  Option<Inbox>  $chat
      * @return Option<string>
      */
-    private static function refusalWithout(Option $chat): Option
+    private static function refusalWithout(Option $chat = new None()): Option
     {
         if ($chat->isDefined()) {
             return None::create();

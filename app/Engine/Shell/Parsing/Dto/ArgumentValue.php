@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One value of a shell argument: plain text, an escape, a quoted range, a parameter or a substitution.

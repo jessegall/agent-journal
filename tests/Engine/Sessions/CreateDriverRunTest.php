@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Engine\Sessions;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\Some;
 
 #[CommandTest(CreateDriverRunCommand::class)]
 final class CreateDriverRunTest extends EngineTestCase
@@ -22,7 +22,7 @@ final class CreateDriverRunTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, new Some('/work'), DriverRunType::Terminal);
+        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, DriverRunType::Terminal, workingFolder: new Some('/work'));
         $created = $this->dispatch($command);
 
         $run = DriverRun::query()->findOrFail($created->id);

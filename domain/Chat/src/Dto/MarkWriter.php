@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * Who writes a chat mark: whether they are a member of its chat, and the chat their run works in when they write from

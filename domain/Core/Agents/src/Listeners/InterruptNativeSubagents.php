@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
-use PhpOption\None;
 
 /**
  * Marks the native children still running in a run as interrupted once the run ends.
@@ -21,6 +20,6 @@ final readonly class InterruptNativeSubagents
      */
     public function handle(DriverRunEnded $event): void
     {
-        $this->commands->dispatch(new ObserveNativeSubagentCommand($event->runId, None::create()));
+        $this->commands->dispatch(new ObserveNativeSubagentCommand($event->runId));
     }
 }

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Dto\StopPayload;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The hook StopRequested.

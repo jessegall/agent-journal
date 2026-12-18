@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Questions\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageNoticeData;
@@ -13,8 +15,6 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Questions\Models\Question;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Every question, newest number first: the list every question page shows.

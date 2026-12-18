@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Publishing\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * A text as it is now, with the actor who changed it last.

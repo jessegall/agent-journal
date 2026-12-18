@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Projects\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Dto\WorkingFolder;
-use PhpOption\Option;
 
 /**
  * Gives the folder an actor works in, such as its folder in a project.

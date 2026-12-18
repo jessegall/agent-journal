@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Options\Option;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
@@ -18,7 +19,6 @@ use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
 use Laravel\Mcp\Server\Tool;
 use Override;
-use PhpOption\Option;
 
 /**
  * The journal's MCP server: every tool the listed domains name.

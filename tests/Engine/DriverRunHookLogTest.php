@@ -9,13 +9,13 @@ use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
 
 #[EngineTest(DriverRunHookLog::class)]
 final class DriverRunHookLogTest extends EngineTestCase
@@ -90,7 +90,7 @@ final class DriverRunHookLogTest extends EngineTestCase
      */
     private function record(string $runId, string $event, array $payload): void
     {
-        $call = new HookCall($event, '', None::create(), $payload, ToolType::Other, None::create());
+        $call = new HookCall($event, '', $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }

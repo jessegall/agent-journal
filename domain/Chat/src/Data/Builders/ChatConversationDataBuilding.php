@@ -7,8 +7,9 @@ namespace Domain\Chat\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Chat\Data\ChatConversationData;
-use PhpOption\Option;
 
 /**
  * Builds a ChatConversationData one value at a time; written by data-builder, do not edit by hand.
@@ -58,7 +59,7 @@ final class ChatConversationDataBuilding extends ValueBuilding
      * @param  Option<string>  $firstUnreadKey
      * @return self
      */
-    public function firstUnreadKey(Option $firstUnreadKey): self
+    public function firstUnreadKey(Option $firstUnreadKey = new None()): self
     {
         return $this->with('firstUnreadKey', $firstUnreadKey);
     }

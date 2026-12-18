@@ -10,10 +10,10 @@ use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 
 /**
@@ -106,7 +106,7 @@ final class RecordedProgram implements ProgramLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session): Option
+    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
     {
         return None::create();
     }

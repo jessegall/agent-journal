@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Support;
 
+use App\Engine\Options\None;
 use Domain\Projects\Commands\CreateProjectTransfer\CreateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\CreateProjectTransferData;
@@ -18,7 +19,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Bus;
-use PhpOption\None;
 
 /**
  * Seeds transfers of files between a project's linked machine and the journal.

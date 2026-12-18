@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Options\None;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
@@ -13,7 +14,6 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
 
 #[CommandTest(UpdateStaleActorPresencesCommand::class)]
 final class UpdateStaleActorPresencesTest extends EngineTestCase
@@ -44,7 +44,7 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
 
         $launcher->shouldNotReceive('agentContainerStartedAt');
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, workingFolder: None::create()));
         $this->dispatch(new RecordActorPresenceCommand($actorId));
 
         $this->travel(16)->minutes();

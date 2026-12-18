@@ -128,6 +128,7 @@ final class PublishRepositoryTest extends EngineTestCase
     /**
      * A publication of a new project to a private repository of the name, waiting for its job.
      *
+     * @param  string  $name
      * @return array{ProjectResource, RepositoryPublication}
      */
     private function publishing(string $name): array

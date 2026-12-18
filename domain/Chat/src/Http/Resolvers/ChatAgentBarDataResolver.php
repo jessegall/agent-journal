@@ -6,6 +6,9 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -23,8 +26,6 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The status in the foot of the chat's message box: what its agent is doing, and the agent as its menu shows it.
@@ -75,7 +76,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * @param  Inbox  $inbox
      * @return bool
      */
-    private function hasUnreadFor(Option $foundAgent, Inbox $inbox): bool
+    private function hasUnreadFor(Inbox $inbox, Option $foundAgent = new None()): bool
     {
         return $foundAgent->filter(fn (Agent $agent): bool => $this->hasUnreadMessagesFor($agent, $inbox))->isDefined();
     }
@@ -87,11 +88,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * @param  Option<Agent>  $foundAgent
      * @return ChatAgentBarData
      */
-    private function barOf(Inbox $inbox, Option $foundAgent): ChatAgentBarData
+    private function barOf(Inbox $inbox, Option $foundAgent = new None()): ChatAgentBarData
     {
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
-        $hasUnread = $this->hasUnreadFor($foundAgent, $inbox);
+        $hasUnread = $this->hasUnreadFor($inbox, $foundAgent);
         $waitingFor = $foundAgent->flatMap(fn (Agent $found): Option => $this->waitingForOf($found, $hasUnread));
         $isAway = $foundAgent->filter($this->chatAgents->isAway(...))->isDefined();
         $isStarting = $hasUnread && ! $isAway;

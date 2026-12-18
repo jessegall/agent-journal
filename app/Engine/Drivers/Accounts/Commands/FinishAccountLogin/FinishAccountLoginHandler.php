@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 #[Handles(FinishAccountLoginCommand::class)]
 final readonly class FinishAccountLoginHandler extends CommandHandler

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Testing\Attributes\ListenerTest;
@@ -20,7 +21,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Override;
-use PhpOption\None;
 
 #[ListenerTest(MarkTurnDone::class)]
 final class MarkTurnDoneTest extends EngineTestCase
@@ -91,7 +91,7 @@ final class MarkTurnDoneTest extends EngineTestCase
         $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
         $messageId = $this->replyOfTurn($runId, $this->chatId, 'Done it');
 
-        $this->app->make(Dispatcher::class)->dispatch(new TurnReplyWritten($this->chatId, $origin, $messageId, None::create(), []));
+        $this->app->make(Dispatcher::class)->dispatch(new TurnReplyWritten($this->chatId, $origin, $messageId, []));
 
         $this->assertSame(1, $this->doneCountIn($this->chatId));
     }

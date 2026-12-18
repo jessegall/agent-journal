@@ -16,6 +16,9 @@ use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Engine\Domains\TransactionLock;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -87,9 +90,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A codebase the journal works in: its name and the folder it lives in on the host. The root of the Projects domain.
@@ -350,7 +350,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * @param  Option<self>  $holder  the project whose link already reported the same folder on the same machine
      * @return void
      */
-    public function linkFolder(LinkProjectFolderData $data, Option $holder): void
+    public function linkFolder(LinkProjectFolderData $data, Option $holder = new None()): void
     {
         $this->assertHasLink();
 

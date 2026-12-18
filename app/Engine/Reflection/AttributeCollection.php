@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Countable;
 use Generator;
 use IteratorAggregate;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The attributes of one declaration that match one class, in declaration order. Counting builds nothing, and iterating

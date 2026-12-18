@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Events;
 
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * Work waits for an agent that runs in a place of its own, to be sent to its program at its next hook.
@@ -21,6 +22,6 @@ final readonly class AgentNoticeHeld implements AgentNoticeEvent
         public string $actorId,
         public string $source,
         public string $text,
-        public Option $inboxId,
+        public Option $inboxId = new None(),
     ) {}
 }

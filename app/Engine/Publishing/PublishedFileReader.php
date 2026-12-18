@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing;
 
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Models\AgentPublication;
-use PhpOption\Option;
 
 /**
  * Reads the files of the version an agent has in use, as its program reads them.

@@ -6,6 +6,8 @@ namespace Domain\Integrations\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\IntegrationManifestData;
@@ -15,8 +17,6 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Makes the GitHub account the setup or the add project dialog connects: at once with a pasted token, or waiting for the
@@ -49,7 +49,7 @@ final readonly class ConnectGithubTokenSetupController
      * @param  Option<string>  $token
      * @return IntegrationAccountResource
      */
-    private function accountFor(Option $token): IntegrationAccountResource
+    private function accountFor(Option $token = new None()): IntegrationAccountResource
     {
         return $this->previousAccount($token)->getOrCall(
             fn (): IntegrationAccountResource => $this->newAccount($token),
@@ -62,7 +62,7 @@ final readonly class ConnectGithubTokenSetupController
      * @param  Option<string>  $token
      * @return Option<IntegrationAccountResource>
      */
-    private function previousAccount(Option $token): Option
+    private function previousAccount(Option $token = new None()): Option
     {
         if ($token->isDefined()) {
             return None::create();
@@ -80,7 +80,7 @@ final readonly class ConnectGithubTokenSetupController
      * @param  Option<string>  $token
      * @return IntegrationAccountResource
      */
-    private function newAccount(Option $token): IntegrationAccountResource
+    private function newAccount(Option $token = new None()): IntegrationAccountResource
     {
         $data = new CreateIntegrationAccountData(IntegrationManifestData::GITHUB, $token);
 

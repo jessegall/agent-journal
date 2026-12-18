@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\ReaderStateData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
@@ -12,9 +15,6 @@ use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Models\ToolkitAttempt;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The image of one profile as it is now: the toolkits on its base, from the top down, with everything they reach, and the

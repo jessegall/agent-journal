@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -17,9 +20,6 @@ use App\Http\Data\RecordCardValueData;
 use App\Http\Enums\RecordCardStatus;
 use Carbon\CarbonInterface;
 use Domain\Chat\Enums\ProcessOutcome;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -53,7 +53,7 @@ final class CommandCardData extends RecordCardData
         public readonly string $output,
         public readonly string $emptyText,
         public readonly bool $isRunning,
-        public readonly Option $stop,
+        public readonly Option $stop = new None(),
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 

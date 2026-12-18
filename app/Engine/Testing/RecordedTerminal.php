@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Testing;
 
 use App\Engine\Drivers\Contracts\TerminalConnection;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use PHPUnit\Framework\Assert;
 
 /**

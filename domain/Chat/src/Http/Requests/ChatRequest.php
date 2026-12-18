@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
@@ -14,7 +15,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Override;
-use PhpOption\Option;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

@@ -6,9 +6,9 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dto\DiskSpace;
+use App\Engine\Options\Option;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\ProjectStorage;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 

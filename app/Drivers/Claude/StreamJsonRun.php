@@ -7,9 +7,9 @@ namespace App\Drivers\Claude;
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\Some;
 use Generator;
 use Override;
-use PhpOption\Some;
 
 /**
  * One running Claude in stream-json mode: it writes user messages and control requests as JSON lines and reads the

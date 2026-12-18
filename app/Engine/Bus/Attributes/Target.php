@@ -10,13 +10,13 @@ use App\Engine\Bus\Attributes\Concerns\AccessesCommandProperty;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Contracts\PropertyAttribute;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
 use Attribute;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Marks a command's property as a target: the id of a root, which the bus loads and locks, or the id of an actor, a list

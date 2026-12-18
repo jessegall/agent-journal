@@ -14,11 +14,10 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(FinishAccountLoginCommand::class)]
 final class FinishAccountLoginTest extends EngineTestCase
@@ -32,13 +31,13 @@ final class FinishAccountLoginTest extends EngineTestCase
     {
         $login = $this->startedLogin(new CodexAccountProvider());
 
-        $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Cancelled.', None::create()));
+        $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Cancelled.'));
 
         $login->refresh();
 
         $this->assertSame([AccountLoginStatus::Failed, 'Cancelled.'], [$login->status, $login->failure->get()]);
         $this->expectException(AccountRefused::class);
-        $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Again.', None::create()));
+        $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Again.'));
     }
 
     public function test_an_account_the_provider_does_not_name_is_named_after_the_provider_with_a_number(): void
@@ -51,8 +50,8 @@ final class FinishAccountLoginTest extends EngineTestCase
         $first = $this->startedLogin($provider);
         $second = $this->startedLogin($provider);
 
-        $this->dispatch(new FinishAccountLoginCommand($first->id, true, '', None::create()));
-        $this->dispatch(new FinishAccountLoginCommand($second->id, true, '', None::create()));
+        $this->dispatch(new FinishAccountLoginCommand($first->id, true, ''));
+        $this->dispatch(new FinishAccountLoginCommand($second->id, true, ''));
 
         $this->assertSame($label, Account::query()->findOrFail($first->id)->label);
         $this->assertSame($numberedLabel, Account::query()->findOrFail($second->id)->label);

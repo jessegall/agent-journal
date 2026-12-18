@@ -7,6 +7,7 @@ namespace Domain\Terminals\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
@@ -34,7 +35,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * A chat started in a linked folder on a user's machine: the agent in it, the inbox the owner and the agent talk in,
@@ -108,10 +108,10 @@ final class TerminalChat extends RootModel
     /**
      * {@inheritDoc}
      *
-     * @column continue_code \PhpOption\Option<string>
-     * @column continue_secret_digest \PhpOption\Option<string>
-     * @column continue_machine \PhpOption\Option<string>
-     * @column continue_until \PhpOption\Option<string>
+     * @column continue_code \App\Engine\Options\Option<string>
+     * @column continue_secret_digest \App\Engine\Options\Option<string>
+     * @column continue_machine \App\Engine\Options\Option<string>
+     * @column continue_until \App\Engine\Options\Option<string>
      */
     #[Override]
     protected function casts(): array

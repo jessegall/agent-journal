@@ -120,6 +120,8 @@ final class UpdateDomainSwitchTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $domain
+     * @param  bool  $isOn
      * @return void
      */
     private function switch(string $domain, bool $isOn): void

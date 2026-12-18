@@ -70,6 +70,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
     /**
      * The group of the agent's menu that opens its chat's panels; none while it has no chat.
      *
+     * @param  string  $agentId
      * @return array<string, mixed>|null
      */
     private function panelsOf(string $agentId): array|null
@@ -80,6 +81,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
     /**
      * The groups of the agent's menu as the signed-in actor opens it.
      *
+     * @param  string  $agentId
      * @return list<array<string, mixed>>
      */
     private function groupsOf(string $agentId): array

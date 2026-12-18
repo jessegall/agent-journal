@@ -9,6 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Drivers\Contracts\AgentNotice;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\KnownFrameReader;
 use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -34,9 +37,6 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The reads and writes of the Agents domain.

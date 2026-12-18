@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Listeners;
 
+use App\Engine\Options\Some;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
@@ -20,8 +21,6 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[ListenerTest(CreateCheckoutOfNewAgent::class)]
 final class CreateCheckoutOfNewAgentTest extends EngineTestCase
@@ -64,7 +63,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
-        $written = $inboxes->messagesBefore($inboxId, None::create(), 1)->sole();
+        $written = $inboxes->messagesBefore($inboxId, 1)->sole();
 
         $this->assertSame(ProjectRefused::folderLockedBy('Ada')->getMessage(), $written->body);
         $this->assertSame($agent->getKey(), $written->actor_id);
@@ -103,7 +102,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
             'folderMode' => FolderMode::SeparateCopy,
         ]);
 
-        $inbox = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id), None::create(), None::create(), None::create(), None::create()));
+        $inbox = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id)));
         $agentActorId = $this->domain(InboxesApi::class)->memberIdsOf($inbox->id);
         $checkout = $project->allCheckouts()->sole();
 

@@ -6,10 +6,10 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Log\Context\Repository;
-use PhpOption\Option;
 
 /**
  * Keeps the run behind the current request in Laravel's context, hidden from the logs, so a job the request queues carries

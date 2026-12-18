@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptStoreItemData;
@@ -11,7 +12,6 @@ use Domain\Scripts\Data\ScriptStorePanelData;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Override;
-use PhpOption\Option;
 
 /**
  * What scripts keep for one actor, for its Store panel, each value with the script behind it.

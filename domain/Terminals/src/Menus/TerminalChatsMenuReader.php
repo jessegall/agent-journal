@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Inboxes\InboxesApi;
@@ -13,7 +15,6 @@ use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Menus\Actions\ContinueChat;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Carbon;
-use PhpOption\Option;
 
 /**
  * Reads the earlier conversations screen of a folder's owner in its project.
@@ -36,7 +37,7 @@ final readonly class TerminalChatsMenuReader
      * @param  Option<string>  $program
      * @return TerminalChatsMenu
      */
-    public function chatsMenuOf(Project $project, string $timeZone, Option $program): TerminalChatsMenu
+    public function chatsMenuOf(Project $project, string $timeZone, Option $program = new None()): TerminalChatsMenu
     {
         $chats = TerminalChat::query()
             ->ofProject($project->id)
@@ -59,7 +60,7 @@ final readonly class TerminalChatsMenuReader
      * @param  Option<string>  $program
      * @return list<TerminalMenuItemData>
      */
-    private function itemsOf(array $chats, string $timeZone, Option $program): array
+    private function itemsOf(array $chats, string $timeZone, Option $program = new None()): array
     {
         $agents = $this->chatAgents->agentsOf($chats);
         $selections = $this->chatAgents->selectionsOf($agents);

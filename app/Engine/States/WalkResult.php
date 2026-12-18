@@ -8,10 +8,10 @@ use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Exceptions\StateRefused;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What a walk of a stack gathered: the answer of the frame that decided, the context lines, the child states to push,
@@ -177,7 +177,7 @@ final class WalkResult
     {
         $context = implode("\n", $this->context);
 
-        return new HookResponse($this->decision, $this->reason, $context, $this->shellCommand);
+        return new HookResponse($this->decision, $context, $this->reason, $this->shellCommand);
     }
 
     /**
@@ -214,6 +214,8 @@ final class WalkResult
     /**
      * The effect a state yielded with the place of its frame; a behavior never yields one.
      *
+     * @param  StateReceiver  $receiver
+     * @param  OnDelivery  $delivery
      * @return array{0: int, 1: OnDelivery}
      */
     private function stateOwnedDelivery(StateReceiver $receiver, OnDelivery $delivery): array

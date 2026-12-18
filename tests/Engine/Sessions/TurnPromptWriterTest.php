@@ -7,10 +7,10 @@ namespace Tests\Engine\Sessions;
 use App\Drivers\Claude\Model;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Options\None;
 use App\Engine\Sessions\TurnPromptWriter;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
 
 #[EngineTest(TurnPromptWriter::class)]
 final class TurnPromptWriterTest extends EngineTestCase
@@ -46,12 +46,12 @@ final class TurnPromptWriterTest extends EngineTestCase
     {
         return new DriverStartOptions(
             'actor-1',
-            None::create(),
             Model::Haiku,
-            None::create(),
             '/projects/scratch',
-            None::create(),
             'session-1',
+            accountId: None::create(),
+            effort: None::create(),
+            resumedSessionId: None::create(),
         );
     }
 

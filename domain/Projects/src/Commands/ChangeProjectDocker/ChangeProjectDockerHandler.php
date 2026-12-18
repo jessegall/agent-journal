@@ -18,6 +18,7 @@ final readonly class ChangeProjectDockerHandler extends CommandHandler
      * Changes whether the project allows Docker; turned off, its folders' daemons stop after the commit and keep their
      * data.
      *
+     * @param  ChangeProjectDockerCommand  $command
      * @param  Project  $project
      * @param  ChangeProjectDockerData  $data
      * @return Generator<int, StopProjectDocker, mixed, Project>

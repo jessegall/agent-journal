@@ -6,9 +6,9 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorDriverSource;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Override;
-use PhpOption\Option;
 
 /**
  * The driver each agent runs its program on, kept on the agent itself.

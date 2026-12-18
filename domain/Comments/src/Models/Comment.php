@@ -12,6 +12,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordActionsData;
@@ -39,7 +41,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * A remark written on a record of any domain, such as a task or a document. The root of the Comments domain.
@@ -110,7 +111,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     {
         $comment = new self();
 
-        self::assertOnRecordOfParent($repliesTo, $data->record);
+        self::assertOnRecordOfParent($data->record, $repliesTo);
 
         $comment->fillFromData($data);
 
@@ -222,7 +223,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      * @param  Option<self>  $repliesTo
      * @param  string  $record
      */
-    private static function assertOnRecordOfParent(Option $repliesTo, string $record): void
+    private static function assertOnRecordOfParent(string $record, Option $repliesTo = new None()): void
     {
         foreach ($repliesTo as $parent) {
             $isOnAnotherRecord = $parent->record !== $record;

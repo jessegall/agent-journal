@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
@@ -36,7 +37,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * A kit or a tool of the catalogue, under a key that never changes: created at version 1, each change a new revision,
@@ -99,7 +99,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * @column definition \Domain\Toolkits\Data\EntryDefinitionData
      * @column type \Domain\Toolkits\Enums\EntryType
      * @column origin \Domain\Toolkits\Enums\EntryOrigin
-     * @column archived_at \PhpOption\Option<string>
+     * @column archived_at \App\Engine\Options\Option<string>
      *
      * @return array<string, string>
      */

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Replies;
 
+use App\Engine\Options\Option;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Dto\TaggedReplyWords;
 use Domain\Core\Inboxes\Replies\TaggedReply;
-use PhpOption\Option;
 
 #[Tests(TaggedReply::class)]
 final class TaggedReplyTest extends EngineTestCase
@@ -78,6 +78,7 @@ final class TaggedReplyTest extends EngineTestCase
     /**
      * What the reader makes of the words.
      *
+     * @param  string  $words
      * @return Option<TaggedReplyWords>
      */
     private function read(string $words): Option

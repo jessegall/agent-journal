@@ -18,14 +18,13 @@ use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[PageTest(AccountsSetupPage::class)]
 final class AccountsSetupPageTest extends EngineTestCase
@@ -102,7 +101,7 @@ final class AccountsSetupPageTest extends EngineTestCase
         $this->actingAs($user)->get("/setup/accounts?login={$login->id}")
             ->assertInertia(fn (AssertableInertia $page) => $page->where('connectedAccounts', []));
 
-        $this->dispatch(new FinishAccountLoginCommand($login->id, true, '', None::create()));
+        $this->dispatch(new FinishAccountLoginCommand($login->id, true, ''));
 
         $renameUrl = ReaderActionAddress::of(UpdateAccountCommand::class, $login->id);
 

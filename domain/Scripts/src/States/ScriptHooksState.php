@@ -125,10 +125,11 @@ final class ScriptHooksState extends ActorState
     }
 
     // ----------[ Internals ]----------
-
     /**
      * Runs the scripts that wait for the hook moment, with what they say given in the answer.
      *
+     * @param  HookType  $hookType
+     * @param  HookCall  $call
      * @return Generator<mixed, mixed>
      */
     private function inReply(HookType $hookType, HookCall $call): Generator

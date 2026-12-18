@@ -7,6 +7,7 @@ namespace Tests\Engine\Sessions;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\ExecDriver;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Data\SessionVersionData;
@@ -14,7 +15,6 @@ use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
 
 #[CommandTest(StartFreshSessionCommand::class)]
 final class StartFreshSessionTest extends EngineTestCase

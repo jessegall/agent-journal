@@ -10,10 +10,10 @@ use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Closure;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Does the given work while the program starts, and then plays the recording: what happens between a start and its prompt.
@@ -71,7 +71,7 @@ final readonly class WorkingLauncher implements ProgramLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session): Option
+    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
     {
         return None::create();
     }

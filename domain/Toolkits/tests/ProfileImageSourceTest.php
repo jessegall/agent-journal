@@ -8,6 +8,9 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -23,9 +26,6 @@ use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Support\Facades\Queue;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(ProfileImageSource::class)]
@@ -71,7 +71,7 @@ final class ProfileImageSourceTest extends EngineTestCase
         $this->saveKits($this->profile, 0, ['both-kit@1']);
 
         $build = $this->buildsOf($this->profile)->sole();
-        $image = $this->imageFor(None::create())->get();
+        $image = $this->imageFor()->get();
 
         $this->assertTrue($build->status->is(BuildStatus::Partial));
         $this->assertSame(['demo'], $image->programs);
@@ -85,7 +85,7 @@ final class ProfileImageSourceTest extends EngineTestCase
 
     public function test_a_profile_without_toolkits_and_an_agent_without_a_profile_get_no_toolkit_image(): void
     {
-        $this->assertTrue($this->imageFor(None::create())->isEmpty());
+        $this->assertTrue($this->imageFor()->isEmpty());
 
         $loose = $this->source()->imageFor($this->newActor(), new ClaudeAccountProvider(), None::create());
 
@@ -99,7 +99,7 @@ final class ProfileImageSourceTest extends EngineTestCase
 
         $this->expectException(ToolkitBuildPending::class);
 
-        $this->imageFor(None::create());
+        $this->imageFor();
     }
 
     public function test_a_start_after_the_agent_image_changed_waits_and_requests_a_build_on_the_new_one(): void
@@ -112,7 +112,7 @@ final class ProfileImageSourceTest extends EngineTestCase
             $this->docker()->heldImages[$tag] = 'sha256:'.hash('sha256', "other {$tag}");
         }
 
-        $this->assertThrows(fn () => $this->imageFor(None::create()), ToolkitBuildPending::class);
+        $this->assertThrows(fn () => $this->imageFor(), ToolkitBuildPending::class);
 
         Queue::assertPushed(ObserveToolkitTarget::class);
     }
@@ -121,13 +121,13 @@ final class ProfileImageSourceTest extends EngineTestCase
     {
         $this->saveKits($this->profile, 0, ['demo-kit@1']);
 
-        $lost = $this->imageFor(None::create())->get();
+        $lost = $this->imageFor()->get();
 
         $this->docker()->heldImages = array_diff($this->docker()->heldImages, [$lost->imageDigest]);
 
-        $this->assertThrows(fn () => $this->imageFor(None::create()), ToolkitBuildPending::class);
+        $this->assertThrows(fn () => $this->imageFor(), ToolkitBuildPending::class);
 
-        $image = $this->imageFor(None::create())->get();
+        $image = $this->imageFor()->get();
 
         $this->assertContains($image->imageDigest, $this->docker()->heldImages);
         $this->assertCount(2, $this->buildsOf($this->profile)->sole()->attempts);
@@ -137,7 +137,7 @@ final class ProfileImageSourceTest extends EngineTestCase
     {
         $this->saveKits($this->profile, 0, ['demo-kit@1']);
 
-        $image = $this->imageFor(None::create())->get();
+        $image = $this->imageFor()->get();
 
         $this->travel(30)->days();
 
@@ -154,19 +154,19 @@ final class ProfileImageSourceTest extends EngineTestCase
 
         $this->expectException(ToolkitRefused::class);
 
-        $this->imageFor(None::create());
+        $this->imageFor();
     }
 
     public function test_an_older_session_keeps_the_image_it_ran_on_after_its_profile_changed(): void
     {
         $this->saveKits($this->profile, 0, ['both-kit@1']);
 
-        $first = $this->imageFor(None::create());
+        $first = $this->imageFor();
 
         $this->saveKits($this->profile, 1, ['demo-kit@1']);
 
         $this->assertEquals($first, $this->imageFor($first));
-        $this->assertSame(['demo'], $this->imageFor(None::create())->get()->programs);
+        $this->assertSame(['demo'], $this->imageFor()->get()->programs);
     }
 
     public function test_a_session_of_an_image_nothing_here_made_is_not_resolved(): void
@@ -174,7 +174,7 @@ final class ProfileImageSourceTest extends EngineTestCase
         $this->saveKits($this->profile, 0, ['demo-kit@1']);
 
         $strange = ProgramImageData::from([
-            ...$this->imageFor(None::create())->get()->toArray(),
+            ...$this->imageFor()->get()->toArray(),
             'proofDigest' => str_repeat('0', 64),
         ]);
 
@@ -187,7 +187,7 @@ final class ProfileImageSourceTest extends EngineTestCase
      * @param  Option<ProgramImageData>  $pin
      * @return Option<ProgramImageData>
      */
-    private function imageFor(Option $pin): Option
+    private function imageFor(Option $pin = new None()): Option
     {
         return $this->source()->imageFor($this->agent, new ClaudeAccountProvider(), $pin);
     }

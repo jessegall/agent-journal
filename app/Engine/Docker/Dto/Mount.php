@@ -6,9 +6,9 @@ namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Enums\MountType;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * What a container sees at one path, read-only or writable: a folder of the daemon's machine (an absolute source), a

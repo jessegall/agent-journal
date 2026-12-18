@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\Option;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateStorageOperation;
@@ -19,7 +20,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * One piece of work on storage, written down before it does anything, so it can go on after a crash: what it does, for which
@@ -61,7 +61,7 @@ final class StorageOperation extends ChildModel
     ];
 
     /**
-     * @column agreed_files \PhpOption\Option<\Domain\Projects\Data\StorageContentsData>
+     * @column agreed_files \App\Engine\Options\Option<\Domain\Projects\Data\StorageContentsData>
      *
      * @return array<string, mixed>
      */

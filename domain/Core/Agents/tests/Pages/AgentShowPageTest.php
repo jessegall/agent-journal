@@ -12,6 +12,7 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Options\None;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Projects\Models\ScratchVolume;
@@ -38,7 +39,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 
@@ -112,7 +112,7 @@ final class AgentShowPageTest extends EngineTestCase
         ]));
 
         $token = DriverRun::hashOf('terminal-token');
-        $run = new CreateDriverRunCommand($participant->getKey(), 'chat', $token, TerminalDriver::class, None::create(), DriverRunType::Terminal);
+        $run = new CreateDriverRunCommand($participant->getKey(), 'chat', $token, TerminalDriver::class, DriverRunType::Terminal, workingFolder: None::create());
 
         $this->dispatch($run);
 

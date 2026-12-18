@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection\Concerns;
 
+use App\Engine\Options\Option;
 use App\Engine\Reflection\AttributeCollection;
 use App\Engine\Reflection\DeclarationAttributeCollection;
 use App\Engine\Reflection\Exceptions\AttributeMissing;
-use PhpOption\Option;
 
 /**
  * The attribute reads every reflected declaration answers, a class, a method, a property or a parameter, through the

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PreviewableFile;
-use PhpOption\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -56,7 +57,7 @@ enum FilePreviewType: string
      * @param  Option<string>  $text
      * @return self
      */
-    public static function of(PreviewableFile $file, Option $text): self
+    public static function of(PreviewableFile $file, Option $text = new None()): self
     {
         $mimeType = $file->mimeType();
         $language = CodeLanguage::ofExtension($file->fileExtension());

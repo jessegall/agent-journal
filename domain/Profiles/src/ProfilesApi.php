@@ -6,6 +6,7 @@ namespace Domain\Profiles;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
@@ -18,7 +19,6 @@ use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Database\Eloquent\Collection;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Profiles domain.

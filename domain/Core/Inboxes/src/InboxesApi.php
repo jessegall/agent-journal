@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Filters\Contracts\ListFilter;
 use Carbon\CarbonInterface;
@@ -46,9 +49,6 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The reads and writes of the Inboxes domain.
@@ -197,8 +197,11 @@ final readonly class InboxesApi implements DomainApi
      * @param  Option<string>  $beforeInboxId
      * @return InboxResource
      */
-    public function moveMember(string $inboxId, Option $afterInboxId, Option $beforeInboxId): InboxResource
-    {
+    public function moveMember(
+        string $inboxId,
+        Option $afterInboxId = new None(),
+        Option $beforeInboxId = new None(),
+    ): InboxResource {
         return $this->commands->dispatch(new MoveInboxMemberCommand($inboxId, $afterInboxId, $beforeInboxId));
     }
 
@@ -240,7 +243,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  int  $limit
      * @return Collection<int, Message>
      */
-    public function lastReadMessages(string $inboxId, Actor $reader, Option $since, int $limit): Collection
+    public function lastReadMessages(string $inboxId, Actor $reader, int $limit, Option $since = new None()): Collection
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
@@ -455,7 +458,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  int  $limit
      * @return Collection<int, Message>
      */
-    public function messagesBefore(string $inboxId, Option $position, int $limit): Collection
+    public function messagesBefore(string $inboxId, int $limit, Option $position = new None()): Collection
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
@@ -474,7 +477,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  int  $limit
      * @return Collection<int, Message>
      */
-    public function messagesAfter(string $inboxId, Option $position, int $limit): Collection
+    public function messagesAfter(string $inboxId, int $limit, Option $position = new None()): Collection
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
@@ -577,7 +580,7 @@ final readonly class InboxesApi implements DomainApi
      */
     public function createMessage(string $inboxId, CreateMessageData $data): MessageResource
     {
-        return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, None::create()));
+        return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data));
     }
 
     /**
@@ -610,7 +613,15 @@ final readonly class InboxesApi implements DomainApi
         CreateMessageData $data,
     ): MessageResource {
         $none = None::create();
-        $command = new CreateTurnReplyCommand($inboxId, $origin->runId, $data, $repliesToMessageId, $none, $none, false);
+        $command = new CreateTurnReplyCommand(
+            $inboxId,
+            $origin->runId,
+            $data,
+            false,
+            $repliesToMessageId,
+            $none,
+            $none,
+        );
 
         return $this->commands->dispatch($command)->get();
     }
@@ -631,8 +642,8 @@ final readonly class InboxesApi implements DomainApi
         string $inboxId,
         RunOrigin $origin,
         string $turnId,
-        Option $closingHookId,
         bool $answersOnly,
+        Option $closingHookId,
         CreateMessageData $data,
     ): Option {
         $turn = Some::create($turnId);
@@ -641,10 +652,10 @@ final readonly class InboxesApi implements DomainApi
             $inboxId,
             $origin->runId,
             $data,
+            $answersOnly,
             None::create(),
             $turn,
             $closingHookId,
-            $answersOnly,
         );
 
         return $this->commands->dispatch($command);

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * The address a setup step goes to at once when its only way on is one card with an address and it has no button.
@@ -22,9 +22,9 @@ final readonly class SingleWayRedirection
      */
     public function __construct(
         private array $options,
-        private Option $primary,
-        private Option $back,
         private bool $isBackVisit,
+        private Option $primary = new None(),
+        private Option $back = new None(),
     ) {}
 
     /**

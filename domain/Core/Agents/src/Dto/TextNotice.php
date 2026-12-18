@@ -6,9 +6,9 @@ namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Contracts\AgentNotice;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**

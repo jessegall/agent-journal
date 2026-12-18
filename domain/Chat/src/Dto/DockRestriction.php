@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Domain\Chat\Models\ChatMark;
 use Illuminate\Database\Eloquent\Collection;
-use PhpOption\Option;
 
 /**
  * The chats a record may be docked in: any chat, only those that hold a mark of it when its card shows only there, or

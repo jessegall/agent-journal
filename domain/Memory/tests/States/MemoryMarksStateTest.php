@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Settings\Settings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
@@ -21,7 +22,6 @@ use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryMarksState;
 use Domain\Memory\States\MemoryRootState;
-use PhpOption\None;
 
 #[StateTest(MemoryMarksState::class)]
 final class MemoryMarksStateTest extends EngineTestCase
@@ -118,7 +118,7 @@ final class MemoryMarksStateTest extends EngineTestCase
      */
     private function hook(Actor $agent, string $event, array $payload = []): HookResponse
     {
-        $call = new HookCall($event, 'Bash', None::create(), $payload, ToolType::Shell, None::create());
+        $call = new HookCall($event, 'Bash', $payload, ToolType::Shell, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }

@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\Choose;
@@ -29,7 +30,6 @@ use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
 use Domain\Terminals\Enums\StartNotice;
 use Illuminate\Container\Attributes\Config;
-use PhpOption\Option;
 
 /**
  * Reads the start screen of a linked folder's project and the lists its items are chosen from: the programs the providers
@@ -605,6 +605,8 @@ final readonly class StartMenuReader
     /**
      * The item that says whether the program requires permission for each tool, for a program that can skip them.
      *
+     * @param  StartSelection  $resolved
+     * @param  string  $address
      * @return list<TerminalMenuItemData>
      */
     private function skipItemsOf(StartSelection $resolved, string $address): array

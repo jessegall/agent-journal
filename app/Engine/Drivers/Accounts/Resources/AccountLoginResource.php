@@ -7,7 +7,7 @@ namespace App\Engine\Drivers\Accounts\Resources;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

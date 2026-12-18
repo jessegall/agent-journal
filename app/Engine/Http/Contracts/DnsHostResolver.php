@@ -16,6 +16,7 @@ interface DnsHostResolver
     /**
      * Every IPv4 and IPv6 address of the host; none for a name that leads nowhere.
      *
+     * @param  string  $host
      * @return list<string>
      */
     public function addressesOf(string $host): array;

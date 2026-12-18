@@ -21,9 +21,9 @@ use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Docker\ExecOutput;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Closure;
-use PhpOption\Option;
 
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.

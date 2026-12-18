@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Dto\CreateMessageRequestedPayload;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The moment before a user's message is written, when a script may refuse it with DENY.

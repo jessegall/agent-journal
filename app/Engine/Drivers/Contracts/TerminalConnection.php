@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * The connection to a program running in a terminal: the journal types into it and reads what it paints, never parsing

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\Attributes\WalkerTest;
 use App\Engine\Testing\EngineTestCase;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;

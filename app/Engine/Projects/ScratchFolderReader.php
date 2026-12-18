@@ -9,11 +9,11 @@ use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Projects\Dto\ScratchFolder;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
 use App\Engine\Settings\Contracts\InstallationId;
-use PhpOption\Option;
 
 /**
  * Reads an agent's own folder as Docker holds it now.

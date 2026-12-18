@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * One release file an install step takes on one platform: where the download comes from and its SHA-256, the file taken

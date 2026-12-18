@@ -141,7 +141,8 @@ final class CodebaseTree
      * Every file of the codebase, the changed ones as they now are. With words given, only the files whose code holds one
      * of them are read, so a step that looks for some names skips the rest without reading their trees.
      *
-     * A test of the file's cached tree, before it is cloned, skips a file the step has nothing to do in.
+     * A test of the file's cached tree, before it is cloned, skips a file the step has nothing to do in. A file is cloned
+     * once per run: a later pass gets the same copy.
      *
      * @param  string|list<string>|null  $mentioning
      * @param  (callable(list<Node>): bool)|null  $holds  a test of the file's tree as parsed: no names resolved, no parents
@@ -171,7 +172,7 @@ final class CodebaseTree
                 continue;
             }
 
-            $file = $known ?? self::fromOriginal($path, $code, $original);
+            $file = $known ?? ($this->lookedUp[$path] = self::fromOriginal($path, $code, $original));
 
             $file->whenTouched(fn () => $this->keepWhenTouched($file));
 

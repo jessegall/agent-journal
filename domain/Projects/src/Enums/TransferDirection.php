@@ -6,11 +6,11 @@ namespace Domain\Projects\Enums;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Jobs\PackProjectTransfer;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Which way a transfer moves files: from the linked machine to the journal, or from the journal to the machine.

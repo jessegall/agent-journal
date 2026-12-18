@@ -139,6 +139,8 @@ final readonly class GithubClient
     /**
      * The repository as GitHub answers it; refused when the token cannot read it.
      *
+     * @param  string  $token
+     * @param  string  $repository
      * @return array<array-key, mixed>
      */
     private function repositoryOf(#[SensitiveParameter] string $token, string $repository): array
@@ -151,6 +153,9 @@ final readonly class GithubClient
     /**
      * GitHub's JSON answer to the read; refused with the refusal given when GitHub does not answer with success.
      *
+     * @param  ServiceRequest  $read
+     * @param  string  $token
+     * @param  RepositoryImportRefused  $refusal
      * @return array<array-key, mixed>
      */
     private function answerTo(

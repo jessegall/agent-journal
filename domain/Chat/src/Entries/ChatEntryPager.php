@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries;
 
 use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Enums\ChatEntryDirection;
 use Domain\Chat\Models\ChatMark;
@@ -12,9 +15,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads a chat a page at a time, its messages and marks as one row in the order they happened; a mark is read without
@@ -39,7 +39,7 @@ final readonly class ChatEntryPager
      */
     public function newest(Inbox $inbox): ChatEntryPage
     {
-        return $this->olderThan($inbox, None::create(), self::PAGE_SIZE, hasNewer: false);
+        return $this->olderThan($inbox, self::PAGE_SIZE, position: None::create(), hasNewer: false);
     }
 
     /**
@@ -50,7 +50,7 @@ final readonly class ChatEntryPager
         $position = new Some($cursor->position);
 
         return match ($cursor->direction) {
-            ChatEntryDirection::Older => $this->olderThan($inbox, $position, self::PAGE_SIZE, hasNewer: true),
+            ChatEntryDirection::Older => $this->olderThan($inbox, self::PAGE_SIZE, position: $position, hasNewer: true),
             ChatEntryDirection::Newer => $this->newerThan($inbox, $position),
             ChatEntryDirection::Around => $this->around($inbox, $cursor->position),
         };
@@ -61,7 +61,7 @@ final readonly class ChatEntryPager
      */
     public function around(Inbox $inbox, ChronologicalPosition $position): ChatEntryPage
     {
-        $above = $this->olderThan($inbox, new Some($position), self::ENTRIES_ABOVE, hasNewer: true);
+        $above = $this->olderThan($inbox, self::ENTRIES_ABOVE, position: new Some($position), hasNewer: true);
         $last = Option::fromValue($above->records->last())->map(ChronologicalPosition::of(...));
         $below = $this->newerThan($inbox, $last);
 
@@ -81,10 +81,10 @@ final readonly class ChatEntryPager
      * @param  bool  $hasNewer
      * @return ChatEntryPage
      */
-    private function olderThan(Inbox $inbox, Option $position, int $size, bool $hasNewer): ChatEntryPage
+    private function olderThan(Inbox $inbox, int $size, bool $hasNewer, Option $position = new None()): ChatEntryPage
     {
-        $messages = $this->inboxes->messagesBefore($inbox->id, $position, $size + 1);
-        $marks = self::marksBefore($inbox, $position, $size + 1);
+        $messages = $this->inboxes->messagesBefore($inbox->id, $size + 1, $position);
+        $marks = self::marksBefore($inbox, $size + 1, $position);
         $nearest = self::inOrder($messages, $marks)->reverse()->values();
 
         return ChatEntryPage::from([
@@ -101,10 +101,10 @@ final readonly class ChatEntryPager
      * @param  Option<ChronologicalPosition>  $position
      * @return ChatEntryPage
      */
-    private function newerThan(Inbox $inbox, Option $position): ChatEntryPage
+    private function newerThan(Inbox $inbox, Option $position = new None()): ChatEntryPage
     {
-        $messages = $this->inboxes->messagesAfter($inbox->id, $position, self::PAGE_SIZE + 1);
-        $marks = self::marksAfter($inbox, $position, self::PAGE_SIZE + 1);
+        $messages = $this->inboxes->messagesAfter($inbox->id, self::PAGE_SIZE + 1, $position);
+        $marks = self::marksAfter($inbox, self::PAGE_SIZE + 1, $position);
         $nearest = self::inOrder($messages, $marks);
 
         return ChatEntryPage::from([
@@ -122,7 +122,7 @@ final readonly class ChatEntryPager
      * @param  int  $limit
      * @return Collection<int, ChatMark>
      */
-    private static function marksBefore(Inbox $inbox, Option $position, int $limit): Collection
+    private static function marksBefore(Inbox $inbox, int $limit, Option $position = new None()): Collection
     {
         $marks = ChatMark::query()->summaries()->inInbox($inbox->id);
 
@@ -141,7 +141,7 @@ final readonly class ChatEntryPager
      * @param  int  $limit
      * @return Collection<int, ChatMark>
      */
-    private static function marksAfter(Inbox $inbox, Option $position, int $limit): Collection
+    private static function marksAfter(Inbox $inbox, int $limit, Option $position = new None()): Collection
     {
         $marks = ChatMark::query()->summaries()->inInbox($inbox->id);
 

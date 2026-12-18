@@ -9,6 +9,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
@@ -19,8 +21,6 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[StateTest(ShellLineState::class)]
 final class ShellLineStateTest extends EngineTestCase
@@ -95,7 +95,7 @@ final class ShellLineStateTest extends EngineTestCase
     public function test_a_tool_that_is_not_the_shell_is_left_as_requested(): void
     {
         $actorId = $this->claudeAgentId();
-        $call = new HookCall('PreToolUse', 'Read', None::create(), [], ToolType::Read, None::create());
+        $call = new HookCall('PreToolUse', 'Read', [], ToolType::Read, shellCall: None::create(), toolSummary: None::create());
 
         $reply = $this->dispatch(new ListenHookCommand($actorId, $call));
 
@@ -106,7 +106,7 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $actorId = $this->claudeAgentId();
         $shell = ShellCall::requested('toolu_6', 'cat /work/app/notes.md');
-        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), ['cwd' => '/work/app'], ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', ['cwd' => '/work/app'], ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
 
         $reply = $this->dispatch(new ListenHookCommand($actorId, $call));
 
@@ -169,7 +169,7 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $shell = ShellCall::requested(self::REUSED_DRIVER_ID, $command);
         $payload = ['tool_use_id' => self::REUSED_DRIVER_ID];
-        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), $payload, ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', $payload, ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call->withHookId($hookId)));
     }
@@ -192,7 +192,7 @@ final class ShellLineStateTest extends EngineTestCase
     private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
-        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), [], ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

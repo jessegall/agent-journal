@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http\Pages;
 
+use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
@@ -17,7 +18,6 @@ use Domain\Questions\Http\Requests\QuestionRequest;
 use Domain\Questions\Http\Resolvers\QuestionCardResolver;
 use Inertia\LiveProp;
 use Override;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

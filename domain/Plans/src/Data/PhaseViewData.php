@@ -6,12 +6,12 @@ namespace Domain\Plans\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use Domain\Plans\Data\Builders\PhaseViewDataBuilder;
 use Domain\Plans\Models\Phase;
 use Domain\Tasks\Dto\TaskSummary;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

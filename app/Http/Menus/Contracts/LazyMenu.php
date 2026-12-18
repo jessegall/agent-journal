@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Menus\Contracts;
 
+use App\Engine\Options\Option;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
-use PhpOption\Option;
 
 /**
  * A menu the server reads only when it is opened.

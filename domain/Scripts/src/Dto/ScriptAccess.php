@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Dto;
 
 use App\Engine\Data\JournalDto;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * What a change of a script needs to know about its writer: the saved text the writer started from, and whether the

@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ArchiveFileData;
 use Domain\Toolkits\Data\ArchiveFindingsData;
 use Domain\Toolkits\Data\InstallStepData;
@@ -21,7 +22,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * A release archive a user wants programs from: checked once by a job, and saved as tools once.
@@ -61,7 +61,7 @@ final class ToolkitArchive extends RootModel
 
     /**
      * @column status \Domain\Toolkits\Enums\ArchiveStatus
-     * @column problem \PhpOption\Option<string>
+     * @column problem \App\Engine\Options\Option<string>
      *
      * @return array<string, string>
      */

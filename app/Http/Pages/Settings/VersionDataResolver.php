@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Updates\CommitFormatter;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\PageActionData;
@@ -12,9 +15,6 @@ use App\Http\Data\VersionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Carbon\CarbonImmutable;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The version of the journal in the Updates section, from the status the host updater last wrote.

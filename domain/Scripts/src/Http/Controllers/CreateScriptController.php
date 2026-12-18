@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use App\Http\Responses\PageActionResponder;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use PhpOption\Option;
 
 /**
  * The Save of a new script: creates it and goes to its editor.

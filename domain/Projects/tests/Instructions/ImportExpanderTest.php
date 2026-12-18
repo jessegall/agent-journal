@@ -18,7 +18,6 @@ use Domain\Projects\Instructions\ImportExpander;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(ImportExpander::class)]
@@ -90,7 +89,7 @@ final class ImportExpanderTest extends EngineTestCase
     {
         $project = $this->readyProject();
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 

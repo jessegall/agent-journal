@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Concerns;
 
+use App\Engine\Options\Option;
 use App\Http\Requests\OptionalInput;
-use PhpOption\Option;
 
 /**
  * Reads input a request may leave out or send empty as an Option.

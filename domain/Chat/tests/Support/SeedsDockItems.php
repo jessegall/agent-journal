@@ -8,6 +8,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Models\Process;
@@ -30,8 +31,6 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
 use Illuminate\Support\Facades\DB;
-use PhpOption\None;
-use PhpOption\Some;
 
 trait SeedsDockItems
 {
@@ -134,7 +133,7 @@ trait SeedsDockItems
      */
     protected function runShellCommand(string $runId, ShellCall $call): Process
     {
-        $hookCall = new HookCall('PreToolUse', 'Bash', new Some($call), [], ToolType::Shell, None::create());
+        $hookCall = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: new Some($call));
 
         $request = $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
 

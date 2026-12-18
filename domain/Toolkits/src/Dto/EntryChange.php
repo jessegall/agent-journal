@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\EntryDefinitionData;
-use PhpOption\Option;
 
 /**
  * The next revision of a local toolkit as it is reviewed: the version it was made from, its name, the definition its

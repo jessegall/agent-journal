@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\KnownFrameReader;
@@ -16,7 +17,6 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackWalk;
 use App\Engine\Testing\Attributes\EngineTest;
 use Override;
-use PhpOption\None;
 use Tests\Engine\Fixtures\BoxPackingState;
 use Tests\Engine\Fixtures\BoxTagState;
 use Tests\Engine\Fixtures\BoxValidationState;
@@ -191,7 +191,7 @@ final class StackWalkTest extends TestDomainTestCase
      */
     private function listen(string $event, string $toolName = ''): HookResponse
     {
-        $call = new HookCall($event, $toolName, None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall($event, $toolName, [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($this->someone->getKey(), $call));
     }

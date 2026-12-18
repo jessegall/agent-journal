@@ -10,9 +10,9 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Enums\DriverRunType;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Opens a run of an actor's program, named by the hash of the token its hooks call with.
@@ -40,9 +40,9 @@ final readonly class CreateDriverRunCommand extends Command implements InternalC
         public string $inboxId,
         public string $tokenHash,
         public string $driver,
-        public Option $workingFolder,
         public DriverRunType $type = DriverRunType::Turn,
         Option|null $programImage = null,
+        public Option $workingFolder = new None(),
     ) {
         $this->programImage = $programImage ?? None::create();
     }

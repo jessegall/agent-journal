@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
@@ -15,7 +17,6 @@ use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\Option;
 
 /**
  * The profiles a new terminal chat can start on, as a tab of the start screen; choosing one goes back to the start screen
@@ -92,7 +93,7 @@ final class ProfileMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
-    public static function startLine(Project $project, Option $choice): string
+    public static function startLine(Project $project, Option $choice = new None()): string
     {
         $profiles = Container::getInstance()->make(ProfilesApi::class);
 

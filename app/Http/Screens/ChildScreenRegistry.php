@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Screens;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use App\Http\Screens\Exceptions\ChildScreenRefused;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The child pages each domain registers, by the page they extend, filled once while the journal boots; it holds class names
@@ -103,7 +104,7 @@ final class ChildScreenRegistry
         string $label,
         array $parameters,
         string $pageRoute,
-        Option $openPage,
+        Option $openPage = new None(),
     ): PagePanelData {
         $tabs = $this->tabsOf($parent, $parameters);
         $closeHref = route($pageRoute, $parameters);

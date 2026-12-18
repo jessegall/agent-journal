@@ -93,7 +93,9 @@ final class IdRelationWriter extends RefactorTool
      * Whether the model has no method of the relation's name and can name the record: by its short name, or else by its
      * namespace, which a record beside the model does not allow.
      *
+     * @param  CodebaseTree  $tree
      * @param  MissingRelation  $missing
+     * @param  bool  $isNameTaken
      */
     private function canWrite(CodebaseTree $tree, array $missing, bool $isNameTaken): bool
     {

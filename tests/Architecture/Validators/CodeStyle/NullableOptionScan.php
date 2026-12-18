@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use Override;
-use PhpOption\None;
-use PhpOption\Some;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\ConstFetch;

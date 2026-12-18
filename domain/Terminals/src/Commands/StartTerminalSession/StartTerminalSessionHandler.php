@@ -11,6 +11,9 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -29,9 +32,6 @@ use Domain\Terminals\Exceptions\TerminalAccountRefused;
 use Domain\Terminals\Jobs\AddAgentToChosenProfile;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 #[Handles(StartTerminalSessionCommand::class)]
 final readonly class StartTerminalSessionHandler extends CommandHandler
@@ -85,8 +85,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     private function startChat(
         StartTerminalSessionCommand $command,
         Actor $actor,
-        Option $local,
-        Option $chosen,
+        Option $local = new None(),
+        Option $chosen = new None(),
     ): Generator {
         $workingFolder = $this->projects->workingFolderOf($command->projectId);
         $isLocalNeeded = $local->isEmpty();
@@ -117,8 +117,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             $inboxId,
             $command->tokenHash,
             $command->data->driver,
-            $workingFolder,
             DriverRunType::Terminal,
+            workingFolder: $workingFolder,
         ));
 
         $agent = RecordReference::to(Models\Actor::class, $agentActorId);

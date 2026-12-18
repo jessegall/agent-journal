@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Data\DeleteScratchVolumeData;
 use App\Engine\Projects\Dto\ScratchFolder;
 use App\Engine\Projects\Events\ScratchVolumeDeleted;
@@ -17,7 +18,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\Option;
 
 /**
  * The lasting volume of an actor without a project, behind its scratch folder, so its files outlive its container.

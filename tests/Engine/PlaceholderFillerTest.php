@@ -8,12 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Instructions\Exceptions\InstructionRefused;
 use App\Engine\Instructions\PlaceholderFiller;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 #[EngineTest(PlaceholderFiller::class)]
 final class PlaceholderFillerTest extends EngineTestCase
@@ -62,7 +62,7 @@ final class PlaceholderFillerTest extends EngineTestCase
     {
         return $this->app->make(PlaceholderFiller::class)->fill($text, $this->actor(), [
             'agent.name' => self::placeholder('agent.name', new Some('Ada')),
-            'project.name' => self::placeholder('project.name', None::create()),
+            'project.name' => self::placeholder('project.name'),
         ]);
     }
 
@@ -73,7 +73,7 @@ final class PlaceholderFillerTest extends EngineTestCase
      * @param  Option<string>  $value
      * @return InstructionPlaceholder
      */
-    private static function placeholder(string $key, Option $value): InstructionPlaceholder
+    private static function placeholder(string $key, Option $value = new None()): InstructionPlaceholder
     {
         return new readonly class($key, $value) implements InstructionPlaceholder
         {

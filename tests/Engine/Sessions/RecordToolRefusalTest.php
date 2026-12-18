@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
@@ -15,7 +16,6 @@ use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
 
 #[CommandTest(RecordToolRefusalCommand::class)]
 final class RecordToolRefusalTest extends EngineTestCase
@@ -56,7 +56,7 @@ final class RecordToolRefusalTest extends EngineTestCase
     private function startRun(): string
     {
         $actorId = $this->actor()->getKey();
-        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create());
+        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create());
 
         return $this->dispatch($command)->id;
     }
@@ -66,7 +66,7 @@ final class RecordToolRefusalTest extends EngineTestCase
      */
     private function request(string $runId, string $toolName): string
     {
-        $call = new HookCall('PreToolUse', $toolName, None::create(), [], ToolType::Journal, None::create());
+        $call = new HookCall('PreToolUse', $toolName, [], ToolType::Journal, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->id;
     }

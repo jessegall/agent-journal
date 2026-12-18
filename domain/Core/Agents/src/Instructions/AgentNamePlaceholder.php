@@ -6,9 +6,9 @@ namespace Domain\Core\Agents\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Override;
-use PhpOption\Option;
 
 /**
  * The name of the agent the instructions are for; none for an actor that is no agent.

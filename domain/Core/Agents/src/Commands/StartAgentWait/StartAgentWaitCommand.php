@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\StartAgentWait;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Commands\AgentAuthenticatedCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
-use PhpOption\Option;
 
 /**
  * Records that the acting agent waits for one of its running commands, so it may stop until the command ends.
@@ -19,6 +20,6 @@ final readonly class StartAgentWaitCommand extends AgentAuthenticatedCommand
      */
     public function __construct(
         public StartAgentWaitData $data,
-        public Option $inboxId,
+        public Option $inboxId = new None(),
     ) {}
 }

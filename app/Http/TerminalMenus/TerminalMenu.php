@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\TerminalMenus\Actions\Choose;
@@ -29,8 +31,6 @@ use App\Http\TerminalMenus\Keys\ControlKey;
 use App\Http\TerminalMenus\Keys\DownKey;
 use App\Http\TerminalMenus\Keys\NamedKey;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * A screen of the terminal, made of ready sections, which the journal sends as data and the shell draws.

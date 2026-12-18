@@ -6,8 +6,8 @@ namespace Domain\Terminals\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
-use PhpOption\Option;
 
 /**
  * What a new chat in a folder starts with as the journal command last showed it: the program, the account, the model

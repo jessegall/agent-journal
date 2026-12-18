@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\HasNextAddress;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;
-use PhpOption\Option;
 
 /**
  * The GitHub account to make: with a pasted personal access token, or without one to wait for the command; and where the

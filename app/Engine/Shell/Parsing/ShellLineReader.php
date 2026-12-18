@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
@@ -12,7 +13,6 @@ use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\Exceptions\LineRefused;
 use App\Engine\Shell\Parsing\Grammar\ShellParser;
 use App\Engine\Shell\Parsing\Lexing\ShellLexer;
-use PhpOption\Option;
 
 /**
  * Reads a shell line into its segments: it lexes the line, parses the tokens and lists the segments of the tree.

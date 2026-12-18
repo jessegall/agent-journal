@@ -6,6 +6,8 @@ namespace App\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -16,8 +18,6 @@ use App\Http\Menus\Data\MenuReplyData;
 use App\Http\Menus\Exceptions\ContextMenuRefused;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Every menu by its key, the core's and those the enabled domains add, with what the domains add to them.

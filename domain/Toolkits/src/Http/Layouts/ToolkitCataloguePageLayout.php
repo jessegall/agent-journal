@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -14,8 +16,6 @@ use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Support\EntryUsageReader;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The Toolkits view: every toolkit and tool, with its filters, and a toolkit's own page beside it.

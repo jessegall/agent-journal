@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Instructions;
 
 use App\Engine\Instructions\Exceptions\InstructionRefused;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * The path an import names, resolved from the folder of the file that holds it to a path from the project's root.

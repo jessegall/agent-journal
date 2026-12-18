@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
@@ -14,7 +15,6 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Rules\In;
-use PhpOption\Option;
 
 /**
  * A new chat: its name, the project it works in, and the account, model and effort its agent runs on.

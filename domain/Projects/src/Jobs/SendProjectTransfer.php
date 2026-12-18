@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
+use App\Engine\Options\None;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -14,7 +15,6 @@ use Domain\Projects\Support\FileLister;
 use Domain\Projects\Support\TransferApplier;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\None;
 
 /**
  * Sends the files a transfer chose into a copy of the project's current files, with the machine's history when the owner

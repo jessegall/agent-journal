@@ -6,6 +6,9 @@ namespace Tests\Architecture\Validators\Tests;
 
 use App\Engine\Bus\Command;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\State;
 use App\Engine\Testing\Attributes\CommandTest;
@@ -20,9 +23,6 @@ use App\Http\Pages\PageObject;
 use App\Http\TerminalMenus\TerminalMenu;
 use App\Mcp\JournalTool;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -383,7 +383,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
      * @param  Option<RebuiltDomain>  $domain
      * @return list<string>
      */
-    private static function findingsOf(array $subject, array $tests, Option $domain): array
+    private static function findingsOf(array $subject, array $tests, Option $domain = new None()): array
     {
         $expected = class_basename($subject['attribute']);
         $start = "{$subject['path']}\t{$subject['class']}\t";

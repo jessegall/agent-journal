@@ -6,9 +6,9 @@ namespace App\Engine\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Option;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Updates\UpdateFolder;
-use PhpOption\Option;
 
 /**
  * Every setting the listed domains declare, by its key.

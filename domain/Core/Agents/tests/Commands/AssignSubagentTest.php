@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
@@ -20,9 +23,6 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 #[CommandTest(AssignSubagentCommand::class)]
 final class AssignSubagentTest extends EngineTestCase
@@ -37,7 +37,7 @@ final class AssignSubagentTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $assignment = $this->assign($parent, $child, 'Read the routes.', None::create());
+        $assignment = $this->assign($parent, $child, 'Read the routes.');
         $linked = $this->domain(AgentsApi::class)->findOrFail($child->id);
 
         $this->assertSame([$parent->id, SubagentType::Journal, self::SUBJECT], [
@@ -55,8 +55,8 @@ final class AssignSubagentTest extends EngineTestCase
     {
         [$parent, $child, $keyedChild] = $this->family();
 
-        $first = $this->assign($parent, $child, 'Read the routes.', None::create());
-        $again = $this->assign($parent, $child, 'Read the routes.', None::create());
+        $first = $this->assign($parent, $child, 'Read the routes.');
+        $again = $this->assign($parent, $child, 'Read the routes.');
         $keyed = $this->assign($parent, $keyedChild, 'Read the routes.', Some::create('routes'));
         $keyedAgain = $this->assign($parent, $keyedChild, 'Read the routes.', Some::create('routes'));
 
@@ -81,7 +81,7 @@ final class AssignSubagentTest extends EngineTestCase
     {
         [$parent, $child] = $this->family();
 
-        $assignment = $this->assign($parent, $child, 'Read the routes.', None::create());
+        $assignment = $this->assign($parent, $child, 'Read the routes.');
         $agents = $this->domain(AgentsApi::class);
 
         $agents->delete($child->id);
@@ -119,7 +119,7 @@ final class AssignSubagentTest extends EngineTestCase
      * @param  Option<string>  $key
      * @return AgentAssignmentResource
      */
-    private function assign(AgentResource $parent, AgentResource $child, string $work, Option $key): AgentAssignmentResource
+    private function assign(AgentResource $parent, AgentResource $child, string $work, Option $key = new None()): AgentAssignmentResource
     {
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Routes']), [$this->actor()]);

@@ -8,13 +8,13 @@ use App\Drivers\Claude;
 use App\Drivers\Codex;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Resources\AgentResource;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Seeds a host agent with a run of Claude Code or Codex, and plays the hook calls those programs were recorded making
@@ -40,11 +40,11 @@ trait RecordsNativeChildren
      * @param  Option<string>  $folder
      * @return string
      */
-    private function runOf(string $hostActorId, string $program, Option $folder): string
+    private function runOf(string $hostActorId, string $program, Option $folder = new None()): string
     {
         $driver = $program === 'claude' ? Claude\StreamJsonDriver::class : Codex\AppServerDriver::class;
         $token = DriverRun::hashOf('token-'.$program);
-        $command = new CreateDriverRunCommand($hostActorId, '7', $token, $driver, $folder, DriverRunType::Terminal);
+        $command = new CreateDriverRunCommand($hostActorId, '7', $token, $driver, DriverRunType::Terminal, workingFolder: $folder);
 
         return $this->dispatch($command)->id;
     }

@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[EngineTest(HookCall::class)]
 final class HookCallTest extends EngineTestCase
@@ -62,8 +62,8 @@ final class HookCallTest extends EngineTestCase
     public function test_a_shell_request_carries_the_journals_id_as_its_tool_call_id_and_a_finish_keeps_the_drivers(): void
     {
         $shellCall = new Some(ShellCall::requested('toolu_1', 'ls'));
-        $request = new HookCall('PreToolUse', 'Bash', $shellCall, [], ToolType::Shell, None::create());
-        $finish = new HookCall('PostToolUse', 'Bash', $shellCall, [], ToolType::Shell, None::create());
+        $request = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: $shellCall, toolSummary: None::create());
+        $finish = new HookCall('PostToolUse', 'Bash', [], ToolType::Shell, shellCall: $shellCall, toolSummary: None::create());
 
         $this->assertSame(self::HOOK_ID, $request->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId);
         $this->assertSame('toolu_1', $finish->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId);
@@ -79,10 +79,10 @@ final class HookCallTest extends EngineTestCase
         return new HookCall(
             'SessionStart',
             '',
-            None::create(),
             $payload,
             ToolType::Other,
-            None::create(),
+            shellCall: None::create(),
+            toolSummary: None::create(),
         );
     }
 }

@@ -7,6 +7,8 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
@@ -21,8 +23,6 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ActionMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Draws a mark in the chat a run works for: the tool the agent is using, and done when it stops.

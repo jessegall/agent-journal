@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Layouts;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Layouts\DialogPageLayout;
 use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\Setups\Data\SetupActionData;
@@ -12,9 +15,6 @@ use App\Http\Pages\Setups\Data\SetupStepLayoutData;
 use App\Http\Pages\Setups\SingleWayRedirection;
 use App\Http\Requests\Setup\SetupStepRequest;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -49,7 +49,12 @@ abstract class AddProjectStepPageLayout extends DialogPageLayout implements Redi
     public function redirection(): Option
     {
         $isBackVisit = $this->stepRequest->isBackVisit();
-        $redirection = new SingleWayRedirection($this->stepOptions(), $this->stepPrimary(), new Some($this->stepBack()), $isBackVisit);
+        $redirection = new SingleWayRedirection(
+            $this->stepOptions(),
+            $isBackVisit,
+            $this->stepPrimary(),
+            new Some($this->stepBack()),
+        );
 
         return $redirection->address();
     }

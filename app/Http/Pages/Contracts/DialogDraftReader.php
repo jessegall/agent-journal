@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DraftingOffData;
-use PhpOption\Option;
 
 /**
  * Reads the drafts an agent made of the creation dialogs.

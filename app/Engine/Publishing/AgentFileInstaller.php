@@ -6,6 +6,7 @@ namespace App\Engine\Publishing;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
@@ -14,7 +15,6 @@ use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Models\AgentPublication;
 use Illuminate\Cache\CacheManager;
-use PhpOption\Option;
 
 /**
  * Builds the files an agent gets now, writes them as a version beside its earlier ones, and points its next turn at the

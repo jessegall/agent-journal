@@ -8,6 +8,7 @@ use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
@@ -18,7 +19,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Collection;
-use PhpOption\Option;
 
 /**
  * Once the words the journal holds changed, compiles again, as its writer, each script whose words it no longer or again

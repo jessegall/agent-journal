@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
@@ -20,9 +23,6 @@ use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Exceptions\ScriptValidatorBroken;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Validates that a parsed script names only triggers, values and commands the journal has: each node hands it what it
@@ -167,7 +167,10 @@ final class ScriptValidator implements ScriptValidation
             ...$validator->problems,
         ];
 
-        usort($problems, static fn (ScriptSyntaxError $first, ScriptSyntaxError $second): int => $first->scriptLine <=> $second->scriptLine);
+        usort(
+            $problems,
+            static fn (ScriptSyntaxError $first, ScriptSyntaxError $second): int => $first->scriptLine <=> $second->scriptLine,
+        );
 
         return $problems;
     }
@@ -381,7 +384,7 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
-    public function page(string $name, Option $valueType, int $line): void
+    public function page(string $name, int $line, Option $valueType = new None()): void
     {
         $registered = $this->names->pageOf($name);
 
@@ -413,7 +416,7 @@ final class ScriptValidator implements ScriptValidation
         $given = self::valueTypesByName($parameters, $valueTypes);
 
         foreach ($given as $valueName => $type) {
-            $this->validateCommandValue($name, $parameters, $valueName, $type, $line);
+            $this->validateCommandValue($name, $parameters, $valueName, $line, $type);
         }
 
         foreach ($parameters as $parameter) {
@@ -446,8 +449,13 @@ final class ScriptValidator implements ScriptValidation
      * @param  Option<ScriptType>  $type
      * @param  int  $line
      */
-    private function validateCommandValue(string $command, array $parameters, string $valueName, Option $type, int $line): void
-    {
+    private function validateCommandValue(
+        string $command,
+        array $parameters,
+        string $valueName,
+        int $line,
+        Option $type = new None(),
+    ): void {
         if (! array_key_exists($valueName, $parameters)) {
             $this->refuse($line, __('scripts.language.validator.command.unknown_value', [
                 'command' => $command,
@@ -512,7 +520,10 @@ final class ScriptValidator implements ScriptValidation
      */
     private static function parametersOf(string $valuesClass): array
     {
-        $parameters = Reflector::of($valuesClass)->constructor()->map(static fn ($constructor): array => $constructor->parameters())->getOrElse([]);
+        $parameters = Reflector::of($valuesClass)
+            ->constructor()
+            ->map(static fn ($constructor): array => $constructor->parameters())
+            ->getOrElse([]);
         $names = array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $parameters);
 
         return array_combine($names, $parameters);
@@ -721,7 +732,7 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
-    public function validateBlockInScope(array $statements, Option $scopeName): void
+    public function validateBlockInScope(array $statements, Option $scopeName = new None()): void
     {
         $types = $scopeName->flatMap($this->typesOfScope(...));
         $held = $this->actorTypes();
@@ -734,7 +745,7 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
-    public function validateBlockOutsideScope(array $statements, Option $scopeName): void
+    public function validateBlockOutsideScope(array $statements, Option $scopeName = new None()): void
     {
         $types = $scopeName->flatMap($this->typesOfScope(...));
         $held = $this->actorTypes();
@@ -870,7 +881,7 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
-    public function defineName(string $name, Option $type): void
+    public function defineName(string $name, Option $type = new None()): void
     {
         $last = count($this->frames) - 1;
 
@@ -932,7 +943,7 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
-    public function setStore(string $name, Option $type, int $line): void
+    public function setStore(string $name, int $line, Option $type = new None()): void
     {
         if (! array_key_exists($name, $this->stores)) {
             $this->refuseSetOfNoStore($name, $line);
@@ -941,7 +952,7 @@ final class ScriptValidator implements ScriptValidation
         }
 
         foreach ($this->stores[$name] as $storeType) {
-            $this->validateStoreType($name, $storeType, $type, $line);
+            $this->validateStoreType($name, $storeType, $line, $type);
         }
     }
 
@@ -953,7 +964,7 @@ final class ScriptValidator implements ScriptValidation
      * @param  Option<ScriptType>  $type
      * @param  int  $line
      */
-    private function validateStoreType(string $name, ScriptType $storeType, Option $type, int $line): void
+    private function validateStoreType(string $name, ScriptType $storeType, int $line, Option $type = new None()): void
     {
         $isWrongType = $type->filter(static fn (ScriptType $given): bool => $given->isNot($storeType))->isDefined();
 

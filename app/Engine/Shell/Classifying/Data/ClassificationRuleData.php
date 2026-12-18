@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\ArgumentReading;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Parsing\Dto\Argument;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**

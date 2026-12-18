@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\GoOn;
@@ -23,9 +26,6 @@ use Domain\Projects\Enums\TransferStep;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Menus\Actions\RunTransfer;
 use Illuminate\Container\Attributes\Config;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads the screen of a transfer of files at the step it is at. The files chosen are kept with the transfer, as the
@@ -53,7 +53,7 @@ final readonly class TransferMenuReader
         $steps = self::stepsOf($transfer, $includesHistory);
         $chosen = [self::HISTORY => $includesHistory ? 'yes' : 'no'];
 
-        return new TransferMenu($heading, $line, $steps, self::refreshAddressOf($transfer), $chosen);
+        return new TransferMenu($heading, $line, $steps, $chosen, self::refreshAddressOf($transfer));
     }
 
     /**

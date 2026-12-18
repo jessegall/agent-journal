@@ -6,6 +6,7 @@ namespace Tests\Engine\Shell;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -13,7 +14,6 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\ListenerTest;
-use PhpOption\None;
 use Tests\Drivers\AgentContainerTestCase;
 
 #[ListenerTest(StopProcessesOfContainer::class)]
@@ -44,7 +44,7 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
         $actorId = $this->workingAgent();
         $inContainer = $this->startProcess();
         $token = DriverRun::hashOf('terminal-token');
-        $terminalRun = new CreateDriverRunCommand($actorId, 'chat', $token, TerminalDriver::class, None::create());
+        $terminalRun = new CreateDriverRunCommand($actorId, 'chat', $token, TerminalDriver::class, workingFolder: None::create());
         $runId = $this->dispatch($terminalRun)->id;
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));

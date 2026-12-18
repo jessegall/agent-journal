@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Menus;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Menus\Contracts\ContextMenu;
@@ -14,7 +15,6 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use Illuminate\Database\Eloquent\Model;
 use Override;
-use PhpOption\Option;
 
 /**
  * The menu of one record: its leading actions, the others, and its delete last, with the forms they open.

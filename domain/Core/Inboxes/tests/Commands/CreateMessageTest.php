@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
@@ -25,8 +24,8 @@ final class CreateMessageTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $first = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'One']), None::create()));
-        $second = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Two']), None::create()));
+        $first = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'One'])));
+        $second = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Two'])));
 
         $this->assertSame([1, 2], [$first->number, $second->number]);
         $this->assertSame($writer->getKey(), $second->actorId);
@@ -38,7 +37,7 @@ final class CreateMessageTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith();
 
-        $message = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Hi']), None::create()));
+        $message = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Hi'])));
 
         $this->assertSame($writer->getKey(), $message->actorId);
     }
@@ -48,7 +47,7 @@ final class CreateMessageTest extends EngineTestCase
         $asker = $this->actor();
         $answerer = $this->newActor();
         $inbox = $this->inboxWith($asker, $answerer);
-        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?']), None::create()));
+        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?'])));
 
         $this->recordEvents();
 

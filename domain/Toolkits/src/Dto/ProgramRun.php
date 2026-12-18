@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * One run of a program in an image: how it exited, none when it was stopped or never ran, how long it took and what it

@@ -6,6 +6,7 @@ namespace Domain\Notifications;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
@@ -13,7 +14,6 @@ use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Models\Notification;
 use Domain\Notifications\Resources\NotificationResource;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Notifications domain.

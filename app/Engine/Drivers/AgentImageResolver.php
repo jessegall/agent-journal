@@ -11,10 +11,10 @@ use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\ProgramImageStore;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Decides the image an agent's start runs on: the provider image alone, unless one running domain offers a checked
@@ -38,7 +38,7 @@ final readonly class AgentImageResolver
      *
      * @throws ProgramStartRefused
      */
-    public function resolve(Actor $actor, AccountProvider $provider, Option $session): ProgramImageData
+    public function resolve(Actor $actor, AccountProvider $provider, Option $session = new None()): ProgramImageData
     {
         foreach ($this->sourceImageFor($actor, $provider, $session) as $image) {
             return $image;
@@ -58,7 +58,7 @@ final readonly class AgentImageResolver
      *
      * @throws ProgramStartRefused
      */
-    public function sourceImageFor(Actor $actor, AccountProvider $provider, Option $session): Option
+    public function sourceImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
     {
         $pin = $session->flatMap(self::pinOf(...));
         $isProviderPin = $pin->filter(self::isProviderOnly(...))->isDefined();

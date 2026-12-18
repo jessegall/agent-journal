@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Publishing;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationRoot;
-use PhpOption\Option;
 
 /**
  * Reads the journal's text an agent is given: from the version it has in use, or as it would be composed now when it

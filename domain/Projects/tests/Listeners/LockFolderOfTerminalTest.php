@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -23,7 +24,6 @@ use Domain\Projects\Listeners\LockFolderOfTerminal;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
-use PhpOption\None;
 
 #[ListenerTest(LockFolderOfTerminal::class)]
 final class LockFolderOfTerminalTest extends EngineTestCase
@@ -41,7 +41,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
             'holder_name' => $terminal->name(),
         ]);
 
-        $call = new HookCall(HookType::SessionEnded->value, '', None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall(HookType::SessionEnded->value, '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
@@ -75,8 +75,8 @@ final class LockFolderOfTerminalTest extends EngineTestCase
             Str::random(),
             DriverRun::hashOf(Str::random()),
             $driver,
-            $project->folderLocation(),
             DriverRunType::Terminal,
+            workingFolder: $project->folderLocation(),
         ))->id;
     }
 }

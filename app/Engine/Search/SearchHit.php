@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Search;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A record that holds the words searched for: the record, its title, a line about it when it has one and the address
@@ -25,8 +25,8 @@ final readonly class SearchHit
     public function __construct(
         public RecordReference $record,
         public string $title,
-        public Option $line,
         public string $address,
+        public Option $line = new None(),
     ) {}
 
     /**
@@ -37,7 +37,7 @@ final readonly class SearchHit
         $reference = RecordReference::of($record);
         $address = route($route, $record->getKey());
 
-        return new self($reference, $title, None::create(), $address);
+        return new self($reference, $title, $address);
     }
 
     /**

@@ -7,9 +7,10 @@ namespace App\Http\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\LocalProjectStartData;
-use PhpOption\Option;
 
 /**
  * Builds a LocalProjectStartData one value at a time; written by data-builder, do not edit by hand.
@@ -77,7 +78,7 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
      * @param  Option<string>  $command
      * @return self
      */
-    public function command(Option $command): self
+    public function command(Option $command = new None()): self
     {
         return $this->with('command', $command);
     }
@@ -88,7 +89,7 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
      * @param  Option<string>  $expiresAt
      * @return self
      */
-    public function expiresAt(Option $expiresAt): self
+    public function expiresAt(Option $expiresAt = new None()): self
     {
         return $this->with('expiresAt', $expiresAt);
     }
@@ -187,7 +188,7 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
      * @param  Option<string>  $project
      * @return self
      */
-    public function project(Option $project): self
+    public function project(Option $project = new None()): self
     {
         return $this->with('project', $project);
     }
@@ -198,7 +199,7 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
      * @param  Option<int>  $startedAt
      * @return self
      */
-    public function startedAt(Option $startedAt): self
+    public function startedAt(Option $startedAt = new None()): self
     {
         return $this->with('startedAt', $startedAt);
     }

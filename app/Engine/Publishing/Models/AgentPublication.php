@@ -8,6 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Data\ComparePublicationData;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
@@ -28,7 +30,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * The files the journal gives one agent, as a list of versions, the newest last.
@@ -236,7 +237,7 @@ final class AgentPublication extends RootModel
      * @param  Option<int>  $numberInUse  What numberInUse() gave, so the version in use is read once.
      * @return Option<int>
      */
-    public function waitingNumber(Option $numberInUse): Option
+    public function waitingNumber(Option $numberInUse = new None()): Option
     {
         $inUse = $numberInUse->getOrElse(0);
 

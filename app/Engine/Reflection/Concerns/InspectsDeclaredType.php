@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection\Concerns;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\DeclaredType;
-use PhpOption\None;
-use PhpOption\Some;
 use ReflectionType;
 
 /**

@@ -7,8 +7,8 @@ namespace Domain\Instructions\Http\Requests;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\InstructionComposer;
+use App\Engine\Options\Option;
 use Illuminate\Foundation\Http\FormRequest;
-use PhpOption\Option;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

@@ -8,14 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\Models\ActorFrame;
 use Closure;
 use Generator;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What every command on an actor's stack shares: walking the stack and saving what the walk changed, pushing the child
@@ -78,7 +78,7 @@ abstract readonly class StateStackHandler extends CommandHandler
     {
         $this->lock->acquire($actor);
 
-        yield from $this->pushFrom($actor, $state, None::create());
+        yield from $this->pushFrom($actor, $state);
     }
 
     /**
@@ -189,7 +189,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Option<string>  $parentId
      * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
-    private function pushFrom(Actor $actor, ActorState $state, Option $parentId): Generator
+    private function pushFrom(Actor $actor, ActorState $state, Option $parentId = new None()): Generator
     {
         if ($this->combineWithTwin($actor, $state, $parentId)) {
             return;
@@ -230,7 +230,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Option<string>  $parentId
      * @return ActorFrame
      */
-    private function pushedOn(Actor $actor, string $type, array $data, Option $parentId): ActorFrame
+    private function pushedOn(Actor $actor, string $type, array $data, Option $parentId = new None()): ActorFrame
     {
         return ActorFrame::pushOn($actor, $this->knownFrames->positionOnTop($actor), $type, $data, $parentId);
     }
@@ -244,7 +244,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Option<string>  $parentId
      * @return bool
      */
-    private function combineWithTwin(Actor $actor, ActorState $state, Option $parentId): bool
+    private function combineWithTwin(Actor $actor, ActorState $state, Option $parentId = new None()): bool
     {
         $key = $this->keyOf($state);
 
@@ -273,6 +273,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * The class and key values that make a keyed child one of its kind under its parent; null for a state without key
      * fields.
      *
+     * @param  ActorState  $state
      * @return list<string>|null
      */
     private function keyOf(ActorState $state): array|null

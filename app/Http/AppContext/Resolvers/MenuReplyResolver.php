@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\AppContext\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Option;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReplyData;
@@ -14,7 +15,6 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\OptionalInput;
 use Illuminate\Http\Request;
 use Override;
-use PhpOption\Option;
 
 /**
  * The menu one opening requests: the mark in menuTarget, answered under the opening's id in menuOpening.

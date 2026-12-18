@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Layouts;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\PageComponentData;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Contracts\ChildScreen;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent with one panel open beside it. Any domain adds a panel by listing its page, which extends this one, among its

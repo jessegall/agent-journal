@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Enums\Icon;
@@ -14,7 +15,6 @@ use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;
-use PhpOption\Option;
 
 /**
  * The menu of one file a chat's agent changed: Copy path, and Show all lines or Show fewer lines when it has more than a

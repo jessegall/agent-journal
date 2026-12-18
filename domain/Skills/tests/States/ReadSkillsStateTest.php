@@ -9,6 +9,9 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
@@ -18,9 +21,6 @@ use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 use Domain\Skills\States\ReadSkillsState;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 #[StateTest(ReadSkillsState::class)]
 final class ReadSkillsStateTest extends EngineTestCase
@@ -133,7 +133,7 @@ final class ReadSkillsStateTest extends EngineTestCase
      */
     private function beginSession(Actor $agent): HookResponse
     {
-        $call = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
+        $call = new HookCall('SessionStart', '', ['source' => 'startup'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }
@@ -170,7 +170,7 @@ final class ReadSkillsStateTest extends EngineTestCase
      */
     private function tool(Actor $agent, ToolType $type): HookDecision
     {
-        $call = new HookCall('PreToolUse', 'Tool', None::create(), [], $type, None::create());
+        $call = new HookCall('PreToolUse', 'Tool', [], $type, shellCall: None::create(), toolSummary: None::create());
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->decision;
     }

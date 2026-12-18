@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
 use App\Engine\Reflection\Concerns\InspectsDeclaredType;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use ReflectionParameter;
 
 /**
@@ -33,7 +33,6 @@ final class ReflectedParameter
         $this->declaredAttributes = new DeclarationAttributeCollection(
             fn () => $parameter->getAttributes(),
             $label,
-            None::create(),
         );
     }
 

@@ -9,6 +9,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
@@ -20,8 +22,6 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Runs an agent's turn in an inbox and writes the reply the turn ends with there.
@@ -59,7 +59,7 @@ final readonly class InboxTurnRunner
      */
     public function refuse(string $inboxId, DomainRefusal $refusal): void
     {
-        $this->reply($inboxId, $refusal->getMessage(), None::create());
+        $this->reply($inboxId, $refusal->getMessage());
     }
 
     /**
@@ -217,7 +217,7 @@ final readonly class InboxTurnRunner
      * @param  string  $text
      * @param  Option<string>  $repliedMessageId
      */
-    private function reply(string $inboxId, string $text, Option $repliedMessageId): void
+    private function reply(string $inboxId, string $text, Option $repliedMessageId = new None()): void
     {
         $data = CreateMessageData::from(['body' => $text]);
 

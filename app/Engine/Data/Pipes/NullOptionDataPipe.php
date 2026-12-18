@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Data\Pipes;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\DataPipes\DataPipe;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataClass;

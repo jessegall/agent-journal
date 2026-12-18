@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Options\None;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -15,7 +16,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\TurnLock;
 use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Support\Facades\DB;
-use PhpOption\None;
 use Tests\Drivers\AgentContainerTestCase;
 
 #[EngineTest(AbandonedTurnCleaner::class)]
@@ -79,12 +79,13 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
     }
 
     /**
+     * @param  DriverRunType  $type
      * @param  class-string<Driver>  $driver
      */
     private function openRun(DriverRunType $type, string $driver = StreamJsonDriver::class): string
     {
         $tokenHash = DriverRun::hashOf(uniqid());
-        $command = new CreateDriverRunCommand($this->newActor()->getKey(), 'chat', $tokenHash, $driver, None::create(), $type);
+        $command = new CreateDriverRunCommand($this->newActor()->getKey(), 'chat', $tokenHash, $driver, $type, workingFolder: None::create());
 
         return $this->dispatch($command)->id;
     }
@@ -98,6 +99,7 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
     }
 
     /**
+     * @param  string  $runId
      * @return bool
      */
     private function isEnded(string $runId): bool

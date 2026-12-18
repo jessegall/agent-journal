@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageDialogData;
@@ -15,8 +17,6 @@ use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Domain\Core\Agents\Models\Agent;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**

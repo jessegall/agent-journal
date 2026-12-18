@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\ListPageItemData;
@@ -46,9 +49,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A place its members write messages in: the root of the Inboxes domain.
@@ -144,7 +144,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
             $uploads[] = $this->createUpload($actor, CreateUploadData::from(['file' => $file]));
         }
 
-        return $this->createMessage($actor, $repliesTo, $uploads, $turn, $data);
+        return $this->createMessage($actor, $uploads, $repliesTo, $turn, $data);
     }
 
     /**
@@ -188,12 +188,12 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
                 return $written;
             }
 
-            return $this->answerTurn($actor, $repliesTo, $reply, $data);
+            return $this->answerTurn($actor, $reply, $repliesTo, $data);
         }
 
         $message = $this->addMessage($actor, $repliesTo, $turn, $data);
 
-        $this->raise(new TurnReplyWritten($this->id, RunOrigin::of($run), $message->id, None::create(), []));
+        $this->raise(new TurnReplyWritten($this->id, RunOrigin::of($run), $message->id, []));
 
         return Some::create($message);
     }
@@ -287,7 +287,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * @param  Option<self>  $after
      * @param  Option<self>  $before
      */
-    public function moveMember(Actor $actor, Option $after, Option $before): void
+    public function moveMember(Actor $actor, Option $after = new None(), Option $before = new None()): void
     {
         $this->assertMember($actor);
 
@@ -663,7 +663,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * @param  CreateMessageData  $data
      * @return Option<Message>
      */
-    private function answerTurn(Actor $actor, Option $repliesTo, TurnReply $reply, CreateMessageData $data): Option
+    private function answerTurn(Actor $actor, TurnReply $reply, Option $repliesTo, CreateMessageData $data): Option
     {
         $presentation = $reply->presentation();
         $covered = $this->getQuestionsShownIn($actor, $presentation);
@@ -683,8 +683,8 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
             $this->id,
             $reply->origin,
             $message->id,
-            Some::create($reply->turnId),
             array_values(array_map(strval(...), $covered->modelKeys())),
+            Some::create($reply->turnId),
         ));
 
         return Some::create($message);

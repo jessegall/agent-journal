@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Events;
 
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * The journal refused what a running program requested in a hook call, such as a command it may not run.
@@ -22,7 +23,7 @@ final readonly class HookCallRefused implements DriverRunEvent
         public string $runId,
         public string $actorId,
         public string $subject,
-        public Option $requestId,
         public string $reason,
+        public Option $requestId = new None(),
     ) {}
 }

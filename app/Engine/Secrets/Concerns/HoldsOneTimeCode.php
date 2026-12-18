@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets\Concerns;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Secrets\Dto\PendingCode;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Gives a model a one-time code made from its id and its code_expires_at time with the application key, so the code

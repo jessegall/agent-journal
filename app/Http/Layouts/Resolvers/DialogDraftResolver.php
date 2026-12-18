@@ -6,6 +6,9 @@ namespace App\Http\Layouts\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DraftingOffData;
 use App\Http\Pages\Contracts\DialogDraftProvider;
@@ -14,9 +17,6 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DialogDraftRequest;
 use Illuminate\Contracts\Container\Container;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The signed-in actor's newest draft of a creation dialog, read from the domain that drafts them; none while no domain

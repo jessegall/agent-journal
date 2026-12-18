@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
@@ -18,8 +20,6 @@ use Domain\Scripts\Nodes\SendNode;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(CreateScriptCommand::class)]
 final class CreateScriptTest extends EngineTestCase

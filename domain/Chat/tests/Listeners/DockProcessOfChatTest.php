@@ -8,6 +8,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -28,8 +30,6 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[ListenerTest(DockProcessOfChat::class)]
 final class DockProcessOfChatTest extends EngineTestCase
@@ -91,7 +91,7 @@ final class DockProcessOfChatTest extends EngineTestCase
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $shell = ShellCall::requested('call-1', 'make');
-        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), [], ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', [], ToolType::Shell, shellCall: new Some($shell), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
 

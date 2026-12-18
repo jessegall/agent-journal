@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine\Fixtures;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An issue created in a connected workspace, for the workspaces.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -11,8 +12,6 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Illuminate\Validation\ValidationException;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[CommandTest(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase
@@ -28,12 +27,12 @@ final class CreateCommentTest extends EngineTestCase
         $first = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
             'text' => self::SAMPLE_CURRENT_NEEDS_A,
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]), None::create()));
+        ])));
 
         $second = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
             'text' => self::SAMPLE_CURRENT_NEEDS_A,
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]), None::create()));
+        ])));
 
         $this->assertSame(self::SAMPLE_CURRENT_NEEDS_A, $first->text);
         $this->assertSame($first->number + 1, $second->number);
@@ -47,7 +46,7 @@ final class CreateCommentTest extends EngineTestCase
         $command = new CreateCommentCommand(CreateCommentData::from([
             'text' => self::SAMPLE_CURRENT_NEEDS_A,
             'record' => 'comment:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]), None::create());
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
     }
@@ -59,7 +58,7 @@ final class CreateCommentTest extends EngineTestCase
         $parent = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
             'text' => self::SAMPLE_CURRENT_NEEDS_A,
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]), None::create()));
+        ])));
 
         $stale = new CreateCommentCommand(CreateCommentData::from([
             'text' => self::SAMPLE_CURRENT_NEEDS_A,
@@ -77,7 +76,7 @@ final class CreateCommentTest extends EngineTestCase
         $command = new CreateCommentCommand(CreateCommentData::from([
             'text' => '  ',
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]), None::create());
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('comments', 0);

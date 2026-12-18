@@ -6,12 +6,12 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use PhpOption\None;
 
 #[Tests(ShowSettingsMenuController::class)]
 final class ShowSettingsMenuControllerTest extends EngineTestCase
@@ -46,8 +46,8 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
 
         $run = $this->startedChat('first-token', 'first');
 
-        $promptCall = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'Go on.'], ToolType::Other, None::create());
-        $stopCall = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $promptCall = new HookCall('UserPromptSubmit', '', ['prompt' => 'Go on.'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $stopCall = new HookCall('Stop', '', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ReceiveHookCallCommand($run->id, $promptCall));
 

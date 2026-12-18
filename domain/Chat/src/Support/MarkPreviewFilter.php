@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Dto\PreviewLine;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Turns what an agent ran into the few safe words a chat shows of it: a known tool's words or a known program's
@@ -114,7 +113,7 @@ final readonly class MarkPreviewFilter
      */
     private function lineOf(string $title): PreviewLine
     {
-        return new PreviewLine($this->title($title), None::create());
+        return new PreviewLine($this->title($title));
     }
 
     /**

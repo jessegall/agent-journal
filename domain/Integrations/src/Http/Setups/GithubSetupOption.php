@@ -6,6 +6,8 @@ namespace Domain\Integrations\Http\Setups;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\ProjectChoiceData;
@@ -15,8 +17,6 @@ use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Connecting a project by cloning its GitHub repository.

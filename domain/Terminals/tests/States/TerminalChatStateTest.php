@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\States;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -20,7 +21,6 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Event;
-use PhpOption\None;
 
 #[StateTest(TerminalChatState::class)]
 final class TerminalChatStateTest extends EngineTestCase
@@ -118,7 +118,7 @@ final class TerminalChatStateTest extends EngineTestCase
      */
     private function messagesOf(TerminalChat $chat): array
     {
-        return $this->domain(InboxesApi::class)->messagesAfter($chat->inbox_id, None::create(), 20)->all();
+        return $this->domain(InboxesApi::class)->messagesAfter($chat->inbox_id, 20)->all();
     }
 
     /**
@@ -128,7 +128,7 @@ final class TerminalChatStateTest extends EngineTestCase
      */
     private function hook(TerminalChat $chat, string $event, array $payload): void
     {
-        $call = new HookCall($event, '', None::create(), $payload, ToolType::Other, None::create());
+        $call = new HookCall($event, '', $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ListenHookCommand($chat->agent_actor_id, $call));
     }
@@ -143,7 +143,7 @@ final class TerminalChatStateTest extends EngineTestCase
      */
     private function receivedHook(string $runId, TerminalChat $chat, string $event, array $payload): void
     {
-        $call = new HookCall($event, '', None::create(), $payload, ToolType::Other, None::create());
+        $call = new HookCall($event, '', $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
         $this->asActor($agent, function () use ($runId, $call): void {

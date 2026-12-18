@@ -50,6 +50,7 @@ final readonly class IdParameterReader
     /**
      * The parameters that hold an id, each with why: "the id <name>" or "<name> as <column>".
      *
+     * @param  ClassMethod  $method
      * @return array<string, string>
      */
     public static function idsOf(ClassMethod $method): array
@@ -126,6 +127,7 @@ final readonly class IdParameterReader
     /**
      * The variable compared with an id column, keyed by its name, from an equality of the two.
      *
+     * @param  BinaryOp  $comparison
      * @return array<string, string>
      */
     private static function idComparedOf(BinaryOp $comparison): array

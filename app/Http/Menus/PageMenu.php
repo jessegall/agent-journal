@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Data\CreationFormData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
@@ -15,7 +16,6 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Pages\PageObject;
 use Illuminate\Http\Request;
 use Override;
-use PhpOption\Option;
 
 /**
  * The menu of the open page, for a place on it that has no menu of its own: what the page has itself, such as its new

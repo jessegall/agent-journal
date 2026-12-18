@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Events;
 
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * An agent declared that it waits for one of its running commands.
@@ -23,6 +24,6 @@ final readonly class AgentWaitStarted implements AgentWaitEvent
         public string $segmentId,
         public string $command,
         public string $title,
-        public Option $inboxId,
+        public Option $inboxId = new None(),
     ) {}
 }

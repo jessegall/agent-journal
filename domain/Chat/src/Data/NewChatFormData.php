@@ -6,11 +6,11 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
 use Domain\Chat\Data\Builders\NewChatFormDataBuilder;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

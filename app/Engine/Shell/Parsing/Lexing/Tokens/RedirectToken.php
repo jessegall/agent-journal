@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Lexing\Tokens;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Dto\HereDocument;
 use App\Engine\Shell\Parsing\Enums\RedirectType;
 use Override;
-use PhpOption\Option;
 
 /**
  * A redirect operator, with the descriptor written before it and the here document it opens.

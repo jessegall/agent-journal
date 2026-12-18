@@ -8,11 +8,11 @@ use App\Engine\Bus\Attributes\Concerns\AccessesCommandProperty;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\DomainModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Contracts\PropertyAttribute;
 use Attribute;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Marks a command's property as the id of a child, which the bus finds and locks under the command's root target, or
@@ -55,7 +55,7 @@ final class Child implements PropertyAttribute
      * @param  Option<string>  $ids
      * @return Option<ChildModel>
      */
-    private function optionalChildIn(Option $roots, Option $ids): Option
+    private function optionalChildIn(Option $roots = new None(), Option $ids = new None()): Option
     {
         foreach ($roots as $root) {
             foreach ($ids as $id) {

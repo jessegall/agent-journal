@@ -6,12 +6,12 @@ namespace App\Drivers;
 
 use App\Drivers\Dto\CheckoutFileOutput;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Projects\WorkingFolderReader;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Reads the files of an agent's folder in a short-lived container that sees the folder read only, as the agent's user.

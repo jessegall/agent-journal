@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Events;
 
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * A question was created.
@@ -16,5 +17,9 @@ final readonly class QuestionCreated implements QuestionEvent
      * @param  int  $number
      * @param  Option<string>  $runSubject  the subject of the run the question was asked in, such as its chat; none outside a run
      */
-    public function __construct(public string $questionId, public int $number, public Option $runSubject) {}
+    public function __construct(
+        public string $questionId,
+        public int $number,
+        public Option $runSubject = new None(),
+    ) {}
 }

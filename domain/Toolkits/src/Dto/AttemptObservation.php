@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Enums\AttemptOperation;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What a worker reports about its attempt: the operation, the build version it was queued at, the attempt's number and

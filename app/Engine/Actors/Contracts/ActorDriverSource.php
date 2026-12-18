@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Actors\Contracts;
 
 use App\Engine\Drivers\Contracts\Driver;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * Gives the driver some actors run their program on, such as an agent's.

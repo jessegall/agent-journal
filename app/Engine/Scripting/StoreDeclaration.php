@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\Enums\ScriptType;
-use PhpOption\Option;
 
 /**
  * A store a script declares, as its validation reads it: the words that declare it, the name its value is kept as, the
@@ -24,8 +25,8 @@ final readonly class StoreDeclaration
         public string $words,
         public string $keptName,
         public string $name,
-        public Option $type,
         public int $line,
+        public Option $type = new None(),
     ) {}
 
     /**

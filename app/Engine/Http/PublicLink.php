@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Http;
 
 use App\Engine\Http\Exceptions\PublicAddressRefused;
-use PhpOption\Option;
+use App\Engine\Options\Option;
 
 /**
  * An https link a user gave, with the one public address its request is sent to, so the name cannot lead to an inner

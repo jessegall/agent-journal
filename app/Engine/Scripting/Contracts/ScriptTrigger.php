@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Scripting\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
-use PhpOption\Option;
 
 /**
  * Something a block of a script can wait for: an event that happened, or a hook called before something happens.

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Nodes\GlobalScopeNode;
 use Domain\Scripts\Nodes\LocalScopeNode;
 use Domain\Scripts\Nodes\UseNode;
-use PhpOption\Option;
 
 /**
  * Validates the order of a script and the blank lines between its sections: the USE lines together at the top, then one
@@ -78,7 +79,7 @@ final readonly class ScriptLayoutValidator
      * @param  Option<ScriptNode>  $next
      * @return list<ScriptSyntaxError>
      */
-    private function problemsBetween(ScriptNode $item, Option $next): array
+    private function problemsBetween(ScriptNode $item, Option $next = new None()): array
     {
         if ($item instanceof LocalScopeNode) {
             return $this->localScopeProblems($item, $next);
@@ -104,7 +105,7 @@ final readonly class ScriptLayoutValidator
      * @param  Option<ScriptNode>  $next
      * @return list<ScriptSyntaxError>
      */
-    private function localScopeProblems(LocalScopeNode $scope, Option $next): array
+    private function localScopeProblems(LocalScopeNode $scope, Option $next = new None()): array
     {
         $isAboveBlock = $next->filter(fn (ScriptNode $following): bool => $this->isBlockDirectlyUnder($scope, $following))->isDefined();
 

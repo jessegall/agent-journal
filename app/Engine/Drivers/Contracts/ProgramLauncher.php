@@ -9,9 +9,10 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\AgentSession;
 use Carbon\CarbonImmutable;
-use PhpOption\Option;
 
 /**
  * Starts a provider's program, such as in its agent container, and hands back the connection to it: its lines, or
@@ -62,5 +63,5 @@ interface ProgramLauncher
      *
      * @throws ProgramStartRefused
      */
-    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session): Option;
+    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option;
 }

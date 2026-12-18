@@ -17,6 +17,9 @@ use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProviderHooksRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRun;
@@ -49,9 +52,6 @@ use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One start of an actor's program, named by the token its hooks call with: the engine's own root.
@@ -143,9 +143,9 @@ final class DriverRun extends RootModel
     ];
 
     /**
-     * @column program_image \PhpOption\Option<\App\Engine\Drivers\Data\ProgramImageData>
+     * @column program_image \App\Engine\Options\Option<\App\Engine\Drivers\Data\ProgramImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
-     * @column context_percent \PhpOption\Option<int>
+     * @column context_percent \App\Engine\Options\Option<int>
      *
      * @return array<string, string>
      */
@@ -251,11 +251,11 @@ final class DriverRun extends RootModel
             $this->subject,
             $call->event,
             $call->toolName,
-            $call->shellCall,
-            $call->toolSummary,
-            $call->toolUseId(),
-            $call->responseText(),
-            $this->working_folder,
+            shell: $call->shellCall,
+            detail: $call->toolSummary,
+            toolUseId: $call->toolUseId(),
+            response: $call->responseText(),
+            workingFolder: $this->working_folder,
             hookId: $hookCall->id,
             decision: $response->decision,
             wasStopped: $this->is_stop_requested,
@@ -275,7 +275,7 @@ final class DriverRun extends RootModel
             $isRequest = $call->isOf(HookType::ToolRequested);
             $requestId = Option::fromValue($hookCall->id)->filter(static fn (): bool => $isRequest);
 
-            $this->raise(new HookCallRefused($this->id, $this->actor_id, $this->subject, $requestId, $reason));
+            $this->raise(new HookCallRefused($this->id, $this->actor_id, $this->subject, $reason, $requestId));
         }
 
         $isTerminalEnd = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);

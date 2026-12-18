@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors\Contracts;
 
+use App\Engine\Options\Option;
 use Closure;
-use PhpOption\Option;
 
 /**
  * The actor the current request or job acts as.

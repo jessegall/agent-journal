@@ -6,6 +6,7 @@ namespace Domain\Memory;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\Option;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -13,7 +14,6 @@ use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Resources\MemoryResource;
-use PhpOption\Option;
 
 /**
  * The reads and writes of the Memory domain.

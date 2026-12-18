@@ -7,8 +7,8 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use PhpOption\None;
-use PhpOption\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * A hook call of a run with the response the states gave it, and whether it is about a tool whose input must never be

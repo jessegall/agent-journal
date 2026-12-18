@@ -886,6 +886,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * class-string of a class; null when the code does not say.
      *
      * @param  Node\Expr  $value
+     * @param  array  $index
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     classStrings: array<string, string>, returns: array<string, string|null>}>  $index
      * @return string|null

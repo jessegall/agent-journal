@@ -22,7 +22,6 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Carbon;
-use PhpOption\None;
 
 #[ListenerTest(StopOfflineAgentContainer::class)]
 final class StopOfflineAgentContainerTest extends EngineTestCase
@@ -47,7 +46,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $actorId = $this->agentWithContainer();
         $tokenHash = DriverRun::hashOf('terminal-token');
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class));
         $this->travel(16)->minutes();
         $this->dispatch(new UpdateStaleActorPresencesCommand(15));
 
@@ -93,11 +92,11 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     {
         $docker = new SeenDocker();
 
+        config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
+
         $this->app->instance(DockerService::class, $docker);
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
         $this->app->instance(ProgramLauncher::class, $this->app->make(DockerProgramLauncher::class));
-
-        config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
 
         return $docker;
     }
@@ -115,9 +114,9 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     {
         $tokenHash = DriverRun::hashOf("run-{$actorId}");
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, StreamJsonDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, StreamJsonDriver::class));
 
-        $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
+        $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch');
 
         $this->app->make(ProgramLauncher::class)->start($start);
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Events\ProcessEvent;
@@ -16,7 +18,6 @@ use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Core\Agents\InboxSubject;
 use Override;
-use PhpOption\Option;
 
 /**
  * The card of a command an agent ran, read with the end of each output at once.
@@ -96,7 +97,7 @@ final readonly class CommandCard implements RecordCard
      * @param  Option<DriverRun>  $run
      * @return string
      */
-    private static function panelOf(Option $run): string
+    private static function panelOf(Option $run = new None()): string
     {
         $inboxId = $run->flatMap(self::inboxIdOf(...));
 

@@ -6,7 +6,6 @@ namespace Domain\Core\Inboxes\Tests\Support;
 
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
-use PhpOption\None;
 
 /**
  * Reads the messages written in an inbox through the Inboxes API.
@@ -26,7 +25,7 @@ trait ResolvesMessages
      */
     protected function messagesIn(string $inboxId): array
     {
-        return $this->domain(InboxesApi::class)->messagesBefore($inboxId, None::create(), self::READ_LIMIT)->all();
+        return $this->domain(InboxesApi::class)->messagesBefore($inboxId, self::READ_LIMIT)->all();
     }
 
     /**

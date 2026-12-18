@@ -6,12 +6,12 @@ namespace Domain\Projects\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProjectFolderSource;
 use Override;
-use PhpOption\Option;
 
 /**
  * The folder the agent finds its project in.
@@ -63,6 +63,7 @@ final readonly class ProjectFolderPlaceholder implements InstructionPlaceholder
     /**
      * The folder the run works in on the user's machine; none when it names none.
      *
+     * @param  DriverRun  $run
      * @return Option<string>
      */
     private static function workingFolderOf(DriverRun $run): Option

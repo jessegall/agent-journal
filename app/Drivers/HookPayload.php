@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The JSON a program sends a hook: the event, the tool, the shell tool's command and what the tool answered.

@@ -275,6 +275,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<array{string, int, bool}> the text of each script, where it starts in the file and whether it is a
      *                                        script setup, which belongs to one component instance
      */

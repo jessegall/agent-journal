@@ -6,15 +6,15 @@ namespace Domain\Autofill\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DraftingOffData;
 use App\Http\Data\PageLinkData;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use Domain\Autofill\Models\Draft;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Reads the actor's newest draft of a creation dialog for the core list pages.

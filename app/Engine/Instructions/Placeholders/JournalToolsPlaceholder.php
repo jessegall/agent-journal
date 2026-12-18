@@ -6,10 +6,10 @@ namespace App\Engine\Instructions\Placeholders;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The journal's tools an agent may use, one name to a line; a domain gives a shorter list with a placeholder of this key.

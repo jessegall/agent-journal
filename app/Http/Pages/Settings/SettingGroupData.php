@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Engine\Settings\Data\SettingData;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

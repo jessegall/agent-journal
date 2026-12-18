@@ -8,6 +8,8 @@ use App\Drivers\ImageKeyCalculator;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\SourceImage;
 use App\Engine\Sessions\ProgramImageStore;
 use Domain\Profiles\ProfilesApi;
@@ -16,7 +18,6 @@ use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Dto\TargetObservation;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Illuminate\Contracts\Cache\Repository;
-use PhpOption\Option;
 
 /**
  * The target a driver's toolkit builds are for: observed from Docker outside any transaction and kept, and a
@@ -102,7 +103,7 @@ final readonly class BuildTargetResolver
      * @param  Option<TargetObservation>  $observation
      * @return Option<BuildTargetData>
      */
-    public function targetOf(string $providerKey, Option $observation): Option
+    public function targetOf(string $providerKey, Option $observation = new None()): Option
     {
         $generation = $this->catalogue->digest();
 

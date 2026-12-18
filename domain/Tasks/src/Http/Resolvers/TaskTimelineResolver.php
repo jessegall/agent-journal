@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Http\Data\TimelineData;
 use App\Http\Data\TimelineDayData;
 use App\Http\Data\TimelineEntryData;
@@ -14,7 +15,6 @@ use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\TaskLog;
 use Illuminate\Database\Eloquent\Collection;
 use Override;
-use PhpOption\Option;
 
 /**
  * Builds the task's log as a timeline: its lines grouped by day, newest first, each with its time and writer.

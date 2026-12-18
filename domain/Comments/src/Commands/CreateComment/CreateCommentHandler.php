@@ -7,9 +7,9 @@ namespace Domain\Comments\Commands\CreateComment;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Models\Comment;
-use PhpOption\Option;
 
 #[Handles(CreateCommentCommand::class)]
 final readonly class CreateCommentHandler extends CommandHandler

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Listeners;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Listeners\RecordRunCheckout;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use PhpOption\None;
-use PhpOption\Some;
 
 #[ListenerTest(RecordRunCheckout::class)]
 final class RecordRunCheckoutTest extends EngineTestCase

@@ -9,6 +9,9 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Enums\FilePreviewType;
 use App\Http\Pages\Contracts\PreviewableFile;
 use App\Http\Support\ShownFileHeaderBuilder;
@@ -28,9 +31,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**

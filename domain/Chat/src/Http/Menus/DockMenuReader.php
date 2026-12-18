@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Models\DockItem;
 use Illuminate\Database\Eloquent\Model;
-use PhpOption\Option;
 
 /**
  * Reads the docked card a menu is opened on, with its record.

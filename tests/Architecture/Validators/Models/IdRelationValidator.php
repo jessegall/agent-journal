@@ -203,6 +203,9 @@ final readonly class IdRelationValidator extends CodeValidator
     /**
      * The fact of a model: its table, the id columns its doc comment declares and the columns its relations cover.
      *
+     * @param  Class_  $class
+     * @param  string  $name
+     * @param  string  $location
      * @return Fact
      */
     private static function modelFactOf(Class_ $class, string $name, string $location): array
@@ -243,6 +246,7 @@ final readonly class IdRelationValidator extends CodeValidator
      * The id columns the model's relations hold: the foreign key of each belongsTo, and actor_id when it uses
      * BelongsToOneActor.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function coveredColumnsOf(Class_ $class): array
@@ -254,6 +258,7 @@ final readonly class IdRelationValidator extends CodeValidator
      * The relation that holds each id column of the model, by the column: the belongsTo whose foreign key it is, and
      * actor for the actor_id of a model that uses BelongsToOneActor.
      *
+     * @param  Class_  $class
      * @return array<string, string>
      */
     public static function linksOf(Class_ $class): array
@@ -314,6 +319,8 @@ final readonly class IdRelationValidator extends CodeValidator
      * The class of the record the column holds: an actor, the model of the table a migration constrains it to, or the
      * one model its last words name; empty when it holds no record of a model.
      *
+     * @param  string  $column
+     * @param  string  $table
      * @param  array<string, string>  $constraints
      * @param  array<string, string>  $classesByTable
      * @param  array<string, list<string>>  $classesByName
@@ -338,6 +345,7 @@ final readonly class IdRelationValidator extends CodeValidator
      * The one model the column's last words name, such as Message for replies_to_message_id; empty when none or more
      * than one model has that name.
      *
+     * @param  string  $column
      * @param  array<string, list<string>>  $classesByName
      */
     private static function recordNamedBy(string $column, array $classesByName): string
@@ -412,6 +420,7 @@ final readonly class IdRelationValidator extends CodeValidator
     /**
      * [column, table] of a ->constrained('table') or ->references(...)->on('table') chain, empty for any other call.
      *
+     * @param  MethodCall  $call
      * @return list<string>
      */
     private static function constrainedColumnOf(MethodCall $call): array

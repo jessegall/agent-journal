@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Catalog;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ShippedEntryData;
 use Domain\Toolkits\Dto\CatalogueChange;
@@ -14,7 +16,6 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Filesystem\Filesystem;
-use PhpOption\Option;
 use Symfony\Component\Finder\SplFileInfo;
 
 /**
@@ -195,7 +196,7 @@ final readonly class InstalledCatalogueReader
      *
      * @throws ToolkitRefused
      */
-    private function assertNotLocal(Option $current): void
+    private function assertNotLocal(Option $current = new None()): void
     {
         $local = $current->filter(static fn (ToolkitEntry $entry): bool => $entry->origin->is(EntryOrigin::Local));
 

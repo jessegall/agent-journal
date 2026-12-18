@@ -16,7 +16,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ConnectionMenu;
-use PhpOption\None;
 
 #[TerminalMenuTest(ConnectionMenu::class)]
 final class ConnectionMenuTest extends EngineTestCase
@@ -63,6 +62,6 @@ final class ConnectionMenuTest extends EngineTestCase
 
         $project = Project::query()->findOrFail($created->id);
 
-        $this->assertSame($project->name, ConnectionMenu::startLine($project, None::create()));
+        $this->assertSame($project->name, ConnectionMenu::startLine($project));
     }
 }

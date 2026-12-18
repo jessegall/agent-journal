@@ -10,7 +10,6 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\CreateMessageInput;
 use Override;
-use PhpOption\None;
 
 /**
  * A script writes a message in a chat, as the actor it runs for.
@@ -45,6 +44,6 @@ final readonly class CreateMessageDispatch implements ScriptCommand
     {
         $data = CreateMessageData::from(['body' => $values->body]);
 
-        return new CreateMessageCommand($values->inboxId, $data, None::create());
+        return new CreateMessageCommand($values->inboxId, $data);
     }
 }

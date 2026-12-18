@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\NumberAllocator;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Dto\AttemptObservation;
@@ -17,7 +18,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * One attempt at a build by one worker: the hash of its lease, the release it ran under, the steps it installed, the
@@ -73,15 +73,15 @@ final class ToolkitAttempt extends ChildModel
     ];
 
     /**
-     * @column lease_hash \PhpOption\Option<string>
-     * @column lease_until \PhpOption\Option<string>
-     * @column observed_target \PhpOption\Option<string>
+     * @column lease_hash \App\Engine\Options\Option<string>
+     * @column lease_until \App\Engine\Options\Option<string>
+     * @column observed_target \App\Engine\Options\Option<string>
      * @column steps list<string>
      * @column artifact_refs list<string>
-     * @column image_digest \PhpOption\Option<string>
-     * @column proof_digest \PhpOption\Option<string>
+     * @column image_digest \App\Engine\Options\Option<string>
+     * @column proof_digest \App\Engine\Options\Option<string>
      * @column status \Domain\Toolkits\Enums\BuildStatus
-     * @column ended_at \PhpOption\Option<string>
+     * @column ended_at \App\Engine\Options\Option<string>
      *
      * @return array<string, string>
      */

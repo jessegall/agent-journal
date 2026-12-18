@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Support;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Options\None;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
 use App\Engine\Testing\FakeSecretStorage;
@@ -39,7 +40,6 @@ use Domain\Projects\ProjectsApi;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
-use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 
 /**
@@ -141,7 +141,7 @@ trait SeedsStorage
         Bus::fake([PrepareProjectCheckout::class]);
 
         $data = CreateProjectCheckoutData::from(['mode' => $mode]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = $project->getCheckout($created->id);
         $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
 
