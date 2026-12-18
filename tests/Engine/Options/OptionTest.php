@@ -65,6 +65,15 @@ final class OptionTest extends EngineTestCase
         $this->assertSame('lamp', Option::fromArraysText(['name' => 'lamp'], 'name')->get());
     }
 
+    public function test_two_options_are_the_same_when_both_hold_one_value_or_both_are_empty(): void
+    {
+        $this->assertTrue(Option::fromText('lamp')->isSameAs(new Some('lamp')));
+        $this->assertTrue(Option::fromText(null)->isSameAs(new None()));
+        $this->assertFalse(Option::fromText('lamp')->isSameAs(new None()));
+        $this->assertFalse(Option::fromText(null)->isSameAs(new Some('lamp')));
+        $this->assertFalse(Option::fromText('lamp')->isSameAs(new Some('desk')));
+    }
+
     public function test_an_option_read_from_a_column_empties_that_column(): void
     {
         $shelf = self::shelf();

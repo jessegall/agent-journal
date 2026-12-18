@@ -57,7 +57,7 @@ final readonly class ProjectCheckoutMenuExtension implements MenuExtension
      */
     private function isCheckout(RecordReference $record): bool
     {
-        return $this->recordTypes->findClassOf($record->type)->getOrElse('') === ProjectCheckout::class;
+        return $this->recordTypes->findClassOf($record->type)->isSameAs(Option::fromText(ProjectCheckout::class));
     }
 
     /**

@@ -58,7 +58,7 @@ final readonly class RecloneMenuExtension implements MenuExtension
      */
     private function isProject(RecordReference $record): bool
     {
-        return $this->recordTypes->findClassOf($record->type)->getOrElse('') === Project::class;
+        return $this->recordTypes->findClassOf($record->type)->isSameAs(Option::fromText(Project::class));
     }
 
     /**

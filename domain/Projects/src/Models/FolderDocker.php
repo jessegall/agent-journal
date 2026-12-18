@@ -136,7 +136,7 @@ final class FolderDocker extends ChildModel
      */
     public function release(ReleaseProjectDockerData $data): void
     {
-        if ($this->writer_id->getOrElse('') !== $data->container) {
+        if (! $this->writer_id->isSameAs(Option::fromText($data->container))) {
             return;
         }
 

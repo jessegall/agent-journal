@@ -66,7 +66,7 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
      */
     private function isAgent(RecordReference $record): bool
     {
-        return $this->types->findClassOf($record->type)->getOrElse('') === Agent::class;
+        return $this->types->findClassOf($record->type)->isSameAs(Option::fromText(Agent::class));
     }
 
     /**

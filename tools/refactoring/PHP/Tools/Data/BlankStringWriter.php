@@ -18,6 +18,7 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BinaryOp\Concat;
+use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\ConstFetch;
@@ -180,6 +181,7 @@ final class BlankStringWriter extends RefactorTool
             $this->writeTextQuestions(...),
             $this->writeTextRemovals(...),
             $this->writeTextOptions(...),
+            $this->writeSameValueQuestions(...),
             $this->dropBlankResponseBodies(...),
             $this->dropJoinGlue(...),
             $this->listHandFixes(...),
@@ -946,6 +948,65 @@ final class BlankStringWriter extends RefactorTool
         $arguments = $call->getArgs();
 
         return array_all($arguments, self::isPlainArgument(...)) && BlankStringReader::isBlank($arguments[1]->value);
+    }
+
+    /**
+     * Puts the question whether two Options hold the same value in place of each comparison of an Option's value or a
+     * blank string with another value.
+     */
+    private function writeSameValueQuestions(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(['getOrElse(']) as $file) {
+            if (! BlankStringReader::isJudged($file->path, $tree->root())) {
+                continue;
+            }
+
+            foreach ($file->findInstances(BinaryOp::class, self::isOrElseValueComparison(...)) as $comparison) {
+                self::writeSameValueQuestion($file, $comparison);
+            }
+        }
+    }
+
+    /**
+     * Whether the node tells identical or not identical with getOrElse('') of an Option on one side.
+     */
+    private static function isOrElseValueComparison(BinaryOp $comparison): bool
+    {
+        $isTest = $comparison instanceof BinaryOp\Identical || $comparison instanceof BinaryOp\NotIdentical;
+
+        return $isTest && (self::isBlankOrElse($comparison->left) || self::isBlankOrElse($comparison->right));
+    }
+
+    /**
+     * Whether the node reads an Option's value with a blank string when it is empty.
+     *
+     * @phpstan-assert-if-true MethodCall $node
+     */
+    private static function isBlankOrElse(Expr $node): bool
+    {
+        $isOrElse = $node instanceof MethodCall && $node->name instanceof Identifier
+            && $node->name->toString() === 'getOrElse' && ! $node->isPartialFunctionApplication();
+
+        return $isOrElse && count($node->getArgs()) === 1 && BlankStringReader::isBlank($node->getArgs()[0]->value);
+    }
+
+    /**
+     * Asks the Option whether the other side, as an Option, holds the same value.
+     */
+    private static function writeSameValueQuestion(TreeFile $file, BinaryOp $comparison): void
+    {
+        $isLeft = self::isBlankOrElse($comparison->left);
+        $option = $isLeft ? $comparison->left : $comparison->right;
+        $other = $isLeft ? $comparison->right : $comparison->left;
+
+        /** @var MethodCall $option */
+        $otherOption = self::isBlankOrElse($other) ? $other->var : OptionNodeBuilder::fromText($other);
+        $question = new MethodCall($option->var, new Identifier('isSameAs'), [new Arg($otherOption)]);
+        $answer = $comparison instanceof BinaryOp\NotIdentical ? new BooleanNot($question) : $question;
+
+        self::replace($file, new NodeReplacement($comparison, $answer));
+
+        $file->import(Option::class);
     }
 
     /**

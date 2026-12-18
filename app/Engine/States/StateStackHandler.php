@@ -286,7 +286,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function isSameParent(ActorFrame $frame, Option $parentId = new None()): bool
     {
-        return $frame->parent_id->getOrElse('') === $parentId->getOrElse('');
+        return $frame->parent_id->isSameAs($parentId);
     }
 
     /**

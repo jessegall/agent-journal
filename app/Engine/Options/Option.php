@@ -115,6 +115,21 @@ abstract class Option extends PhpOption\Option
     }
 
     /**
+     * Whether the other Option holds the same value, or is empty as this one is.
+     *
+     * @param  PhpOption\Option<mixed>  $other
+     * @return bool
+     */
+    public function isSameAs(PhpOption\Option $other): bool
+    {
+        if ($this->isEmpty()) {
+            return $other->isEmpty();
+        }
+
+        return $other->isDefined() && $other->get() === $this->get();
+    }
+
+    /**
      * Whether the value is anything but a text without characters.
      */
     private static function hasCharacters(mixed $value): bool

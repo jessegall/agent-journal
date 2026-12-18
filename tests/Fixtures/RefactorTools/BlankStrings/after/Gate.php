@@ -23,6 +23,18 @@ final class Gate
     }
 
     /**
+     * Whether the visitor's name and the guest's are the same.
+     *
+     * @param  Option<string>  $visitor
+     * @param  Option<string>  $guest
+     * @return bool
+     */
+    public function isGuest(Option $visitor, Option $guest, string $host): bool
+    {
+        return $visitor->isSameAs($guest) && !$visitor->isSameAs(Option::fromText($host));
+    }
+
+    /**
      * The answer to a visitor who may not pass.
      */
     public function refusal(): Response

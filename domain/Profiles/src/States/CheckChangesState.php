@@ -125,7 +125,7 @@ final class CheckChangesState extends ActorState
      */
     public function onShellSegmentStopped(ShellSegmentStopped $event): iterable
     {
-        $isOfActor = $this->segments->actorOf($event->segmentId)->getOrElse('') === $this->actorId;
+        $isOfActor = $this->segments->actorOf($event->segmentId)->isSameAs(Option::fromText($this->actorId));
         $hasPassed = $isOfActor && $event->exitCode === 0;
 
         if ($hasPassed) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
@@ -57,7 +58,7 @@ final class StartMenuRequest extends TerminalRequest
             'skip' => $this->optionalString('skip')->getOrElse(''),
             'name' => $this->optionalString('name')->getOrElse(''),
             'folder' => $this->optionalString('folder')->getOrElse('here'),
-            'isGitRepository' => $this->optionalString('git')->getOrElse('') === 'yes',
+            'isGitRepository' => $this->optionalString('git')->isSameAs(Option::fromText('yes')),
         ]);
     }
 

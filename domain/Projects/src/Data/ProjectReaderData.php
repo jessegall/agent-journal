@@ -325,7 +325,7 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function machineNameOf(ProjectStorage $storage, Option $link = new None()): string
     {
-        $machine = $link->filter(static fn (ProjectLink $linked): bool => $linked->folder->getOrElse('') === $storage->location)->flatMap(self::machineOf(...));
+        $machine = $link->filter(static fn (ProjectLink $linked): bool => $linked->folder->isSameAs(Option::fromText($storage->location)))->flatMap(self::machineOf(...));
 
         return $machine->map(self::onMachine(...))->getOrElse(__('projects.reader.on_server'));
     }

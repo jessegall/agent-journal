@@ -617,7 +617,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function assertOwnIdentity(IntegrationIdentity $identity): void
     {
-        if ($this->remote_id->getOrElse('') !== $identity->remoteId) {
+        if (! $this->remote_id->isSameAs(Option::fromText($identity->remoteId))) {
             throw IntegrationAccountRefused::otherIdentity($this->service_name, $this->login->getOrElse(''));
         }
     }
@@ -694,7 +694,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     private function isGrantedFor(IntegrationManifestData $service): bool
     {
-        return $this->connection_hash->getOrElse('') === $service->connectionHash();
+        return $this->connection_hash->isSameAs(Option::fromText($service->connectionHash()));
     }
 
     /**
