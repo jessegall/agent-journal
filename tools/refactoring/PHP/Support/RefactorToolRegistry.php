@@ -31,6 +31,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LongStringSplitter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\MethodDocumentationWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NegatedConditionWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\NoneArgumentDropper;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OptionComparisonWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OptionDefaultWriter;
@@ -157,6 +158,7 @@ final class RefactorToolRegistry
         'option-imports' => OptionImportSwitcher::class,
         'option-comparisons' => OptionComparisonWriter::class,
         'option-defaults' => OptionDefaultWriter::class,
+        'none-arguments' => NoneArgumentDropper::class,
         'inline-locals' => LocalInliner::class,
         'tested-fallbacks' => TestedFallbackRemover::class,
         'language-files' => LanguageFileFormatter::class,

@@ -73,20 +73,7 @@ final readonly class FilledOptionValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            ...self::domainCode(),
-            ...array_values(array_filter(self::pathsMatching('tests/*'), self::isOutsideFixtures(...))),
-            ...self::domainFolders('tests'),
-        ];
-    }
-
-    /**
-     * Whether a path of the tests folder lies outside its fixtures, which keep their own faults.
-     */
-    private static function isOutsideFixtures(string $path): bool
-    {
-        return basename(rtrim($path, '/')) !== 'Fixtures';
+        return self::codeWithTests();
     }
 
     /**

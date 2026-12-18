@@ -140,6 +140,11 @@ code. Read it before writing or changing a domain.
 - An `Option` parameter that every call fills with `new Some(...)` is the plain value; calls in the tests
   count, so a test that passes `None` keeps it an `Option`. `FilledOptionValidator` lists each, and
   `php tools/refactor filled-options --apply` makes it plain at its declaration, its calls and its reads.
+- `Option` parameters stand after every other parameter and default to `new None()`, so a caller with nothing to give
+  leaves them out; a Data a method takes last keeps its place after them (`OptionParameterValidator`,
+  `php tools/refactor option-defaults --apply`, which leaves a method a subclass may override for a hand fix). A call
+  never passes a last `new None()` its parameter already defaults to (`NoneArgumentValidator`,
+  `php tools/refactor none-arguments --apply`).
 - A model makes its Resource with `asResource()`, which is `XResource::from($this)`; every Resource extends Spatie's
   `Resource` and maps its input from snake case.
 - A root's `delete()` removes its children in the same transaction, through cascading foreign keys.

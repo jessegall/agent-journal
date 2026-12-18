@@ -70,6 +70,24 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
     }
 
     /**
+     * The code of the app and the domains with their tests, fixtures left out: what a rule names in paths() when the
+     * calls in tests count too.
+     *
+     * @return list<string>
+     */
+    protected static function codeWithTests(): array
+    {
+        $tests = array_filter(self::pathsMatching('tests/*'), static fn (string $path): bool => basename(rtrim($path, '/')) !== 'Fixtures');
+
+        return [
+            base_path('app'),
+            ...self::domainCode(),
+            ...array_values($tests),
+            ...self::domainFolders('tests'),
+        ];
+    }
+
+    /**
      * The files and folders that match the pattern, as glob reads it: what a rule names in paths().
      *
      * @param  string  $pattern

@@ -6,20 +6,17 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use App\Engine\Options\None;
 use Override;
-use PhpParser\Node;
 use PhpParser\Node\Arg;
-use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
-use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Support\CallTargetReader;
 use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -33,11 +30,6 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class OptionDefaultWriter extends RefactorTool
 {
-    /**
-     * The name of a constructor.
-     */
-    private const string CONSTRUCTOR = '__construct';
-
     // ----------[ Steps ]----------
 
     /**
@@ -61,14 +53,12 @@ final class OptionDefaultWriter extends RefactorTool
 
         foreach ($tree->files() as $file) {
             foreach (OptionParameterValidator::misplacedIn($file->statements) as [$class, $method]) {
-                $key = $class.'::'.strtolower($method->name->toString());
+                $key = CallTargetReader::targetOf($class, $method->name->toString());
                 $orders[$key] ??= [$file, $method, $class];
             }
 
             foreach ($file->nodesOf(Class_::class) as $class) {
-                $className = $class->namespacedName?->toString() ?? '';
-
-                foreach ($this->callsIn($class, $className) as [$target, $call]) {
+                foreach (CallTargetReader::callsIn($class) as [$target, $call]) {
                     $calls[$target][] = [$file, $call];
                 }
             }
@@ -82,7 +72,7 @@ final class OptionDefaultWriter extends RefactorTool
     /**
      * Reorders one method and its calls, or only gives its last Options their default when no move is needed.
      *
-     * @param  list<array{TreeFile, CallLike}>  $calls
+     * @param  list<array{TreeFile, New_|StaticCall|MethodCall}>  $calls
      */
     private function rewriteMethod(CodebaseTree $tree, TreeFile $file, ClassMethod $method, string $class, array $calls): void
     {
@@ -97,7 +87,7 @@ final class OptionDefaultWriter extends RefactorTool
             $method->params = array_map(static fn (int $position): Param => $method->params[$position], $order);
 
             foreach ($calls as [$callFile, $call]) {
-                self::reorderCall($call, $order);
+                self::reorderArguments($call, $order);
 
                 $callFile->markChanged();
             }
@@ -142,13 +132,13 @@ final class OptionDefaultWriter extends RefactorTool
      * Whether every call of the method is known and plain: a final class's constructor or static method, or a private
      * method, never passed on as a callable or called with spread arguments.
      *
-     * @param  list<array{TreeFile, CallLike}>  $calls
+     * @param  list<array{TreeFile, New_|StaticCall|MethodCall}>  $calls
      */
     private function canReorder(CodebaseTree $tree, ClassMethod $method, string $class, array $calls): bool
     {
         $declaration = $tree->classDeclaration($class);
         $isFinal = $declaration instanceof Class_ && $declaration->isFinal();
-        $isReachable = $method->isPrivate() || ($isFinal && ($method->isStatic() || $method->name->toString() === self::CONSTRUCTOR));
+        $isReachable = $method->isPrivate() || ($isFinal && ($method->isStatic() || $method->name->toString() === CallTargetReader::CONSTRUCTOR));
 
         foreach ($calls as [, $call]) {
             if ($call->isFirstClassCallable() || array_any($call->getArgs(), static fn (Arg $argument): bool => $argument->unpack)) {
@@ -174,18 +164,6 @@ final class OptionDefaultWriter extends RefactorTool
 
                 $file->import(None::class);
             }
-        }
-    }
-
-    /**
-     * Puts the arguments of a call that names its method in the new order.
-     *
-     * @param  list<int>  $order
-     */
-    private static function reorderCall(CallLike $call, array $order): void
-    {
-        if ($call instanceof New_ || $call instanceof StaticCall || $call instanceof MethodCall) {
-            self::reorderArguments($call, $order);
         }
     }
 
@@ -221,88 +199,6 @@ final class OptionDefaultWriter extends RefactorTool
     private static function keptPrefix(array $moved, array $positional): array
     {
         return count($moved) === count($positional) ? $moved : $positional;
-    }
-
-    /**
-     * The calls inside one class, each with the method it reaches.
-     *
-     * @return list<array{string, CallLike}>
-     */
-    private function callsIn(Class_ $class, string $className): array
-    {
-        $found = [];
-
-        foreach ($class->getMethods() as $method) {
-            foreach ($method->stmts ?? [] as $statement) {
-                foreach ([$statement, ...self::descendantsOf($statement)] as $node) {
-                    $target = self::targetOf($node, $className);
-
-                    if ($target !== null && $node instanceof CallLike) {
-                        $found[] = [$target, $node];
-                    }
-                }
-            }
-        }
-
-        return $found;
-    }
-
-    /**
-     * Every node below the node.
-     *
-     * @return list<Node>
-     */
-    private static function descendantsOf(Node $node): array
-    {
-        $found = [];
-
-        foreach ($node->getSubNodeNames() as $name) {
-            $children = is_array($node->$name) ? $node->$name : [$node->$name];
-
-            foreach ($children as $child) {
-                if ($child instanceof Node) {
-                    $found = [...$found, $child, ...self::descendantsOf($child)];
-                }
-            }
-        }
-
-        return $found;
-    }
-
-    /**
-     * The method a node calls, as Class::method; none for a node that calls nothing it can name.
-     */
-    private static function targetOf(Node $node, string $className): string|null
-    {
-        if ($node instanceof New_ && $node->class instanceof Name) {
-            return self::classOf($node->class, $className).'::'.self::CONSTRUCTOR;
-        }
-
-        if ($node instanceof StaticCall && $node->class instanceof Name && $node->name instanceof Identifier) {
-            return self::classOf($node->class, $className).'::'.strtolower($node->name->toString());
-        }
-
-        $isOwnCall = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
-
-        if ($isOwnCall && $node->name instanceof Identifier) {
-            return $className.'::'.strtolower($node->name->toString());
-        }
-
-        return null;
-    }
-
-    /**
-     * The class a name stands for, self and static for the class it is written in.
-     */
-    private static function classOf(Name $name, string $className): string
-    {
-        $written = strtolower($name->toString());
-
-        if (in_array($written, ['self', 'static'], true)) {
-            return $className;
-        }
-
-        return $name->getAttribute('resolvedName', $name)->toString();
     }
 
     // ----------[ Tests ]----------

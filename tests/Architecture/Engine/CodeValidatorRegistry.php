@@ -65,6 +65,7 @@ use Tests\Architecture\Validators\CodeStyle\NegatedConditionScan;
 use Tests\Architecture\Validators\CodeStyle\NegatedFilterScan;
 use Tests\Architecture\Validators\CodeStyle\NestedCallScan;
 use Tests\Architecture\Validators\CodeStyle\NestedClosureScan;
+use Tests\Architecture\Validators\CodeStyle\NoneArgumentValidator;
 use Tests\Architecture\Validators\CodeStyle\NullableOptionScan;
 use Tests\Architecture\Validators\CodeStyle\OptionalInterfaceScan;
 use Tests\Architecture\Validators\CodeStyle\OptionComparisonValidator;
@@ -597,6 +598,7 @@ final class CodeValidatorRegistry
         OptionImportValidator::class,
         OptionComparisonValidator::class,
         OptionParameterValidator::class,
+        NoneArgumentValidator::class,
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,
