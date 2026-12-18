@@ -16,6 +16,7 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\States\Concerns\EndsWhenAnswered;
+use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Generator;
 use Override;
@@ -26,7 +27,7 @@ use Override;
  * withdraws the work.
  */
 #[State(Actor::class, 'agents.subagent', besideParent: true, uniqueBy: ['inboxId'])]
-final class SubagentState extends ActorState
+final class SubagentState extends ActorState implements ReplyOwingState
 {
     use EndsWhenAnswered;
 

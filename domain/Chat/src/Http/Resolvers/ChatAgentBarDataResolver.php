@@ -13,6 +13,7 @@ use App\Engine\Presence\PresenceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\AwaitingState;
 use App\Engine\States\KnownFrameReader;
 use App\Http\Data\UsageData;
@@ -21,13 +22,14 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatStopData;
+use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Override;
 
@@ -46,7 +48,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private ActorResolver $actors,
         private KnownFrameReader $frames,
         private ChatAgentReader $chatAgents,
-        private InboxesApi $inboxes,
         private AgentsApi $agents,
     ) {}
 
@@ -75,18 +76,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * Whether the chat's agent, when it has one, has messages it has not read yet.
-     *
-     * @param  Option<AgentResource>  $foundAgent
-     * @param  InboxResource  $inbox
-     * @return bool
-     */
-    private function hasUnreadFor(InboxResource $inbox, Option $foundAgent = new None()): bool
-    {
-        return $foundAgent->filter($this->hasUnreadMessagesFor(?, $inbox))->isDefined();
-    }
-
-    /**
      * The bar of the chat for its agent, when it has one.
      *
      * @param  InboxResource  $inbox
@@ -95,95 +84,49 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private function barOf(InboxResource $inbox, Option $foundAgent = new None()): ChatAgentBarData
     {
-        $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
-
-        $waitingFor = $foundAgent->flatMap(
-            fn (AgentResource $found): Option => $this->waitingForOf($found, $this->hasUnreadFor($inbox, $foundAgent)),
-        );
-
-        $isWorking = $stop->isDefined();
-
-        $restingLabel = self::restingLabelOf(
-            $this->isStarting($inbox, $foundAgent),
-            $this->isOffline($inbox, $foundAgent),
-        );
+        $status = $foundAgent->map($this->restingStatusOf(?, $inbox))->getOrElse(RestingStatus::Idle);
 
         return ChatAgentBarData::builder()
-            ->isWorking($isWorking)
-            ->restingLabel($restingLabel)
-            ->agent($agent)
+            ->isWorking($stop->isDefined())
+            ->restingLabel($status->label())
+            ->agent($foundAgent->map($this->chatAgentOf(...)))
             ->workingLabel(__('chat.agent_bar.working_label'))
             ->thinkingLabel(__('chat.agent_bar.thinking_label'))
             ->stop($stop)
             ->waitingLabel(__('chat.agent_bar.waiting_label'))
-            ->waitingFor($waitingFor)
+            ->waitingFor($foundAgent->flatMap($this->waitingForOf(?, $inbox)))
             ->stoppingLabel(__('chat.agent_bar.stopping_label'))
-            ->isOffline($this->isOffline($inbox, $foundAgent))
+            ->isOffline($status->is(RestingStatus::Offline))
             ->build();
     }
 
     /**
-     * Whether it is offline.
-     *
-     * @param  InboxResource  $inbox
-     * @param  Option<AgentResource>  $foundAgent
-     * @return bool
+     * How the agent is while it runs no turn: starting once it owes the chat a reply it has not begun, which an agent
+     * away in a place of its own never does.
      */
-    private function isOffline(InboxResource $inbox, Option $foundAgent = new None()): bool
+    private function restingStatusOf(AgentResource $agent, InboxResource $inbox): RestingStatus
     {
-        return ! $this->isStarting($inbox, $foundAgent) && $foundAgent->filterNot($this->isOnline(...))->isDefined();
-    }
-
-    /**
-     * Whether it is starting.
-     *
-     * @param  InboxResource  $inbox
-     * @param  Option<AgentResource>  $foundAgent
-     * @return bool
-     */
-    private function isStarting(InboxResource $inbox, Option $foundAgent = new None()): bool
-    {
-        return $this->hasUnreadFor($inbox, $foundAgent) && ! $this->isAway($foundAgent);
-    }
-
-    /**
-     * Whether it is away.
-     *
-     * @param  Option<AgentResource>  $foundAgent
-     * @return bool
-     */
-    private function isAway(Option $foundAgent = new None()): bool
-    {
-        return $foundAgent->filter($this->chatAgents->isAway(...))->isDefined();
-    }
-
-    /**
-     * What the bar says of an agent that runs no turn now: that it is starting on a message it has not read yet, which
-     * an agent away in a place of its own never does, that it is offline, or that it is idle.
-     */
-    private static function restingLabelOf(bool $isStarting, bool $isOffline): string
-    {
-        if ($isStarting) {
-            return __('chat.agent_bar.starting');
+        if ($this->chatAgents->isAway($agent)) {
+            return RestingStatus::Offline;
         }
 
-        if ($isOffline) {
-            return __('chat.agent_bar.offline');
+        if ($this->owesReplyIn($inbox, $agent)) {
+            return RestingStatus::Starting;
         }
 
-        return __('chat.agent_bar.idle');
+        return $this->presence->isOnline($agent->actorId) ? RestingStatus::Idle : RestingStatus::Offline;
     }
 
     /**
-     * What the agent waits for: what it says it waits for, or its return while it is away with messages to read; none
+     * What the agent waits for: what it says it waits for, or its return while it is away and owes the chat a reply; none
      * while it waits for nothing.
      *
      * @param  AgentResource  $agent
-     * @param  bool  $hasUnread
+     * @param  InboxResource  $inbox
      * @return Option<string>
      */
-    private function waitingForOf(AgentResource $agent, bool $hasUnread): Option
+    private function waitingForOf(AgentResource $agent, InboxResource $inbox): Option
     {
         $actor = $this->actors->actorOf($agent->actorId);
 
@@ -191,29 +134,23 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             return new Some($wait->title);
         }
 
-        if ($this->isAwaited($agent, $hasUnread)) {
-            return new Some(__('chat.agent_bar.until_back'));
-        }
-
-        return new None();
+        return $this->chatAgents->awayAgentOf($inbox)
+            ->filter($this->owesReplyIn($inbox, ?))
+            ->map(static fn (): string => __('chat.agent_bar.until_back'));
     }
 
     /**
-     * Whether it is awaited.
+     * Whether the agent owes the chat a reply it has not begun.
      */
-    private function isAwaited(AgentResource $agent, bool $hasUnread): bool
+    private function owesReplyIn(InboxResource $inbox, AgentResource $agent): bool
     {
-        return $this->chatAgents->isAway($agent) && $hasUnread;
-    }
+        $states = $this->frames->statesOf($this->actors->actorOf($agent->actorId));
 
-    /**
-     * Whether the chat holds a message the agent has not read.
-     */
-    private function hasUnreadMessagesFor(AgentResource $agent, InboxResource $inbox): bool
-    {
-        $actor = $this->actors->actorOf($agent->actorId);
-
-        return $this->inboxes->hasUnreadMessages($inbox->id, $actor);
+        return array_any(
+            $states,
+            static fn (ActorState $state): bool => $state instanceof ReplyOwingState
+                && $state->awaitsTurnIn($inbox->id),
+        );
     }
 
     /**
@@ -229,14 +166,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         return $this->runs->workingRunOf($subject)->map(
             static fn (DriverRun $run): ChatStopData => ChatStopData::ofRun($run->id, $run->is_stop_requested),
         );
-    }
-
-    /**
-     * Whether the agent's actor is online, giving signs such as hook calls.
-     */
-    private function isOnline(AgentResource $agent): bool
-    {
-        return $this->presence->isOnline($agent->actorId);
     }
 
     /**

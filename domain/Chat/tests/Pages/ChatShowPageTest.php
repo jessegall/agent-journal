@@ -320,11 +320,17 @@ final class ChatShowPageTest extends EngineTestCase
 
         $chat = $inboxes->create(label: 'Talk', members: [$actor, $participant]);
 
-        $inboxes->createMessage($chat->id, body: 'Run the tests');
+        $message = $inboxes->createMessage($chat->id, body: 'Run the tests');
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.restingLabel', __('chat.agent_bar.starting'))
             ->where('agentBar.isOffline', false));
+
+        $this->asActor($participant, fn () => $inboxes->readMessages($chat->id, [$message->id]));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentBar.restingLabel', __('chat.agent_bar.offline'))
+            ->where('agentBar.isOffline', true));
     }
 
     public function test_your_message_is_read_once_every_different_member_reads_it(): void

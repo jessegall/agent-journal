@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States\Concerns;
 
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageRead;
+use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 
 /**
@@ -14,6 +16,19 @@ use Domain\Core\Inboxes\Events\TurnReplyWritten;
 trait EndsWhenAnswered
 {
     use ForgetsLeftInboxes;
+
+    /**
+     * Whether the agent took the owed message.
+     */
+    public bool $isTaken = false;
+
+    /**
+     * Whether the agent still has to take the owed message, in that inbox.
+     */
+    public function awaitsTurnIn(string $inboxId): bool
+    {
+        return $this->inboxId === $inboxId && ! $this->isTaken;
+    }
 
     /**
      * The id of the message the agent owes an answer.
@@ -60,6 +75,40 @@ trait EndsWhenAnswered
         }
 
         return [];
+    }
+
+    /**
+     * Notes that the agent took the owed message.
+     *
+     * @param  MessageRead  $event
+     * @return list<never>
+     */
+    public function onMessageRead(MessageRead $event): array
+    {
+        $this->isTaken = $this->isTaken || $this->owesAs($event->readerId, $event->messageId);
+
+        return [];
+    }
+
+    /**
+     * Notes that the owed message waits for the agent again.
+     *
+     * @param  MessageReaderRemoved  $event
+     * @return list<never>
+     */
+    public function onMessageReaderRemoved(MessageReaderRemoved $event): array
+    {
+        $this->isTaken = $this->isTaken && ! $this->owesAs($event->readerId, $event->messageId);
+
+        return [];
+    }
+
+    /**
+     * Whether the reader is this agent and the message the one it owes an answer.
+     */
+    private function owesAs(string $readerId, string $messageId): bool
+    {
+        return $readerId === $this->actorId && $this->isOwedMessage($messageId);
     }
 
     /**
