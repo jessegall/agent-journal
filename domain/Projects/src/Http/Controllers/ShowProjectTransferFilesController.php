@@ -32,7 +32,7 @@ final readonly class ShowProjectTransferFilesController
         }
 
         if (! $this->applier->hasPacked($transfer)) {
-            return new Response('', 204);
+            return new Response(status: 204);
         }
 
         return new BinaryFileResponse($this->applier->archiveOf($transfer), 200, [

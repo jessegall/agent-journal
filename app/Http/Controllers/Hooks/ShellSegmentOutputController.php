@@ -22,11 +22,11 @@ final readonly class ShellSegmentOutputController
         $token = (string) $request->bearerToken();
 
         if (! $this->segments->acceptsToken($segment, $token)) {
-            return new Response('', Response::HTTP_UNAUTHORIZED);
+            return new Response(status: Response::HTTP_UNAUTHORIZED);
         }
 
         $this->queue->reportOutput($segment, $request->getContent());
 
-        return new Response('', Response::HTTP_NO_CONTENT);
+        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 }

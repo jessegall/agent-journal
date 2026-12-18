@@ -179,6 +179,8 @@ final class BlankStringWriter extends RefactorTool
             $this->writeOptionQuestions(...),
             $this->writeTextQuestions(...),
             $this->writeTextRemovals(...),
+            $this->writeTextOptions(...),
+            $this->dropBlankResponseBodies(...),
             $this->dropJoinGlue(...),
             $this->listHandFixes(...),
         ];
@@ -910,6 +912,81 @@ final class BlankStringWriter extends RefactorTool
     }
 
     /**
+     * Makes every Option::fromValue() whose empty value is a blank string Option::fromText(), which is empty for it too.
+     */
+    private function writeTextOptions(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(['fromValue(']) as $file) {
+            if (! BlankStringReader::isJudged($file->path, $tree->root())) {
+                continue;
+            }
+
+            foreach ($file->findInstances(StaticCall::class, self::isBlankEmptyValue(...)) as $call) {
+                $text = OptionNodeBuilder::fromText($call->getArgs()[0]->value);
+
+                self::replace($file, new NodeReplacement($call, $text));
+
+                $file->import(Option::class);
+            }
+        }
+    }
+
+    /**
+     * Whether the call is Option::fromValue() of a value with a blank string as the value that means none.
+     */
+    private static function isBlankEmptyValue(StaticCall $call): bool
+    {
+        $isFromValue = $call->name instanceof Identifier && $call->name->toString() === 'fromValue'
+            && $call->class instanceof Name && $call->class->getLast() === 'Option';
+
+        if (! $isFromValue || $call->isPartialFunctionApplication() || count($call->args) !== 2) {
+            return false;
+        }
+
+        $arguments = $call->getArgs();
+
+        return array_all($arguments, self::isPlainArgument(...)) && BlankStringReader::isBlank($arguments[1]->value);
+    }
+
+    /**
+     * Leaves out the blank body of every new Response, as a response has none unless it is given one.
+     */
+    private function dropBlankResponseBodies(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(['new Response(']) as $file) {
+            if (! BlankStringReader::isJudged($file->path, $tree->root())) {
+                continue;
+            }
+
+            foreach ($file->findInstances(New_::class, self::isBlankResponse(...)) as $response) {
+                $status = $response->getArgs()[1]->value;
+
+                $response->args = [
+                    new Arg($status, name: new Identifier('status')),
+                ];
+
+                $file->markChanged();
+            }
+        }
+    }
+
+    /**
+     * Whether the node makes a Response of a blank body and a status, given by their places.
+     */
+    private static function isBlankResponse(New_ $response): bool
+    {
+        $isResponse = $response->class instanceof Name && $response->class->getLast() === 'Response';
+
+        if (! $isResponse || $response->isPartialFunctionApplication() || count($response->args) !== 2) {
+            return false;
+        }
+
+        $arguments = $response->getArgs();
+
+        return array_all($arguments, self::isPlainArgument(...)) && BlankStringReader::isBlank($arguments[0]->value);
+    }
+
+    /**
      * Whether the argument is given by its place, not by name or spread.
      */
     private static function isPlainArgument(Arg $argument): bool
@@ -1158,6 +1235,13 @@ final class BlankStringWriter extends RefactorTool
                         new BlankStringWriter(),
                         [
                             'tests/Fixtures/RefactorTools/BlankStrings/Ledger.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'an Option of a value whose empty value is a blank string is an Option of a text, and a response leaves its blank body out',
+                        new BlankStringWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/BlankStrings/Gate.php',
                         ],
                     ),
                 ];

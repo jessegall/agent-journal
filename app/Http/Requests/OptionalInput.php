@@ -23,6 +23,6 @@ final readonly class OptionalInput
     {
         $text = $request->string($key)->toString();
 
-        return Option::fromValue($text, '');
+        return Option::fromText($text);
     }
 }

@@ -93,6 +93,6 @@ final class ScriptTestCaseData extends JournalData
             return None::create();
         }
 
-        return Option::fromValue($value, '');
+        return Option::fromText($value);
     }
 }

@@ -32,7 +32,7 @@ final readonly class ShellSegmentController
         $token = (string) $request->bearerToken();
 
         if (! $this->isAllowedToReport($segment, $token)) {
-            return new Response('', Response::HTTP_UNAUTHORIZED);
+            return new Response(status: Response::HTTP_UNAUTHORIZED);
         }
 
         $values = [
@@ -44,7 +44,7 @@ final readonly class ShellSegmentController
 
         $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment, $data));
 
-        return new Response('', Response::HTTP_NO_CONTENT);
+        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 
     /**

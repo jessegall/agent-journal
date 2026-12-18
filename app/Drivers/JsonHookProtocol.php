@@ -316,7 +316,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             return None::create();
         }
 
-        $output = Option::fromValue($this->outputOf($hook), '');
+        $output = Option::fromText($this->outputOf($hook));
 
         $toolCallId = $hook->toolCallId()->getOrElse('');
 

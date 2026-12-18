@@ -28,6 +28,6 @@ final readonly class FileChangesController
 
         $this->commands->dispatch(new RecordFileChangesCommand($run->id, $data));
 
-        return new Response('', Response::HTTP_NO_CONTENT);
+        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 }

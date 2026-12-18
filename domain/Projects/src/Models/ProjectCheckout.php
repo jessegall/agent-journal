@@ -296,7 +296,7 @@ final class ProjectCheckout extends RootModel
     {
         $outcome = $this->project->getOperation($this->operation_id)->outcome;
 
-        return Option::fromValue($outcome, '');
+        return Option::fromText($outcome);
     }
 
     /**
