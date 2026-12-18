@@ -8,6 +8,8 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Carbon;
 
@@ -28,6 +30,8 @@ final class MessageReceiptResource extends JournalResource
      * @param  Option<string>  $answeredAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<MessageResource>  $answer
+     * @param  Option<DriverRunResource>  $lastRun
      * @param  Option<MessageResource>  $root
      */
     public function __construct(
@@ -41,6 +45,10 @@ final class MessageReceiptResource extends JournalResource
         public readonly Option $answeredAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(Message::class)]
+        public readonly Option $answer,
+        #[RelatedResourceOf(DriverRun::class)]
+        public readonly Option $lastRun,
         #[RelatedResourceOf(Message::class)]
         public readonly Option $root,
     ) {}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models;
 
+use App\Engine\Actors\Contracts;
 use App\Engine\Domains\RootModel;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -38,9 +39,11 @@ use Override;
  * @property string $message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Agent $child
  * @property-read Actor $childActor
  * @property-read Inbox $inbox
  * @property-read Message $message
+ * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forChildActor(string $actorId)
@@ -65,22 +68,23 @@ final class AgentAssignment extends RootModel
      */
     public static function create(
         Agent $parent,
+        Contracts\Actor $parentActor,
         Agent $child,
+        Contracts\Actor $childActor,
         InboxResource $inbox,
         MessageResource $message,
         AssignmentReceiptData $data,
     ): self {
         $assignment = new self();
 
+        $assignment->setParent($parent);
+        $assignment->setParentActor($parentActor);
+        $assignment->setChild($child);
+        $assignment->setChildActor($childActor);
         $assignment->setInbox($inbox);
         $assignment->setMessage($message);
 
         $assignment->fillFromData($data);
-
-        $assignment->parent_id = $parent->id;
-        $assignment->parent_actor_id = $parent->actor_id;
-        $assignment->child_id = $child->id;
-        $assignment->child_actor_id = $child->actor_id;
 
         $assignment->save();
 
@@ -98,6 +102,26 @@ final class AgentAssignment extends RootModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The agent that gave the work.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'parent_id');
+    }
+
+    /**
+     * The agent that does the work.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function child(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'child_id');
+    }
 
     /**
      * The parent actor of the agent assignment.

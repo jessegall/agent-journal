@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models;
 
+use App\Engine\Actors\Contracts;
 use App\Engine\Domains\RootModel;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Actors\Models\Actor;
@@ -65,16 +66,20 @@ final class NativeOccurrence extends RootModel
     /**
      * The first start of the child the host's run reported.
      */
-    public static function create(Agent $child, Agent $host, DriverRun $run, OccurrenceChange $data): self
-    {
+    public static function create(
+        Agent $child,
+        Contracts\Actor $childActor,
+        Contracts\Actor $hostActor,
+        DriverRun $run,
+        OccurrenceChange $data,
+    ): self {
         $entry = new self();
 
+        $entry->setChildActor($childActor);
+        $entry->setHostActor($hostActor);
         $entry->setDriverRun($run);
 
         $entry->fillFromData($data);
-
-        $entry->child_actor_id = $child->actor_id;
-        $entry->host_actor_id = $host->actor_id;
 
         $entry->save();
 

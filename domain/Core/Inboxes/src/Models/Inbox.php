@@ -133,17 +133,18 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * Records that the actor was shown the messages in the turn, as a read of each.
      *
      * @param  Actor  $actor
+     * @param  DriverRun  $run
      * @param  iterable<Message>  $messages
      * @param  TurnPresentation  $presentation
      */
-    public function present(Actor $actor, iterable $messages, TurnPresentation $presentation): void
+    public function present(Actor $actor, DriverRun $run, iterable $messages, TurnPresentation $presentation): void
     {
         $this->assertPresentedTo($actor, $presentation);
 
         foreach ($messages as $message) {
             $message->read($actor);
 
-            $message->receiptOf($actor)->present($presentation);
+            $message->receiptOf($actor)->present($run, $presentation);
         }
     }
 

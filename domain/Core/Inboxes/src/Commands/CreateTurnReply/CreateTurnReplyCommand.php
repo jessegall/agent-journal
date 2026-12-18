@@ -59,7 +59,9 @@ final readonly class CreateTurnReplyCommand extends MessageCommand implements Au
     public function turnReplyIn(DriverRun $run): Option
     {
         foreach ($this->turnId as $turnId) {
-            return new Some(new TurnReply(RunOrigin::of($run), $turnId, $this->closingHookId, $this->answersOnly));
+            $closingHook = $this->closingHookId->map($run->getHookCall(...));
+
+            return new Some(new TurnReply(RunOrigin::of($run), $turnId, $closingHook, $this->answersOnly));
         }
 
         return None::create();

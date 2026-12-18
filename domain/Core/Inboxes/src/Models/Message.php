@@ -11,6 +11,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
@@ -52,6 +53,7 @@ use Override;
  * @property-write string|Option<string> $turn_id
  * @property-read ClearableOption<string> $closing_hook_id
  * @property-write string|Option<string> $closing_hook_id
+ * @property-read DriverRunHookCall|null $closingHook
  * @property-read Collection<int, MessageReaction> $reactions
  * @property-read int|null $reactions_count
  * @property-read Collection<int, MessageReader> $readers
@@ -137,12 +139,12 @@ final class Message extends ChildModel
         $message->setActor($actor);
 
         $message->setInbox($inbox);
+        $message->setRepliesToMessage($repliesTo);
+        $message->setClosingHook($turn->flatMap(self::closingHookOf(...)));
 
         $message->fillFromData($data);
 
-        $message->replies_to_message_id = $repliesTo->map(self::idOf(...));
         $message->turn_id = $turn->map(self::turnIdOf(...));
-        $message->closing_hook_id = $turn->flatMap(self::closingHookIdOf(...));
 
         $message->save();
 
@@ -373,6 +375,16 @@ final class Message extends ChildModel
         return $this->belongsTo(Message::class);
     }
 
+    /**
+     * The hook call that closed the turn the message ends, when one did.
+     *
+     * @return BelongsTo<DriverRunHookCall, $this>
+     */
+    public function closingHook(): BelongsTo
+    {
+        return $this->belongsTo(DriverRunHookCall::class, 'closing_hook_id');
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -444,11 +456,11 @@ final class Message extends ChildModel
      * The hook call that closed the turn, when one did.
      *
      * @param  TurnReply  $turn
-     * @return Option<string>
+     * @return Option<DriverRunHookCall>
      */
-    private static function closingHookIdOf(TurnReply $turn): Option
+    private static function closingHookOf(TurnReply $turn): Option
     {
-        return $turn->closingHookId;
+        return $turn->closingHook;
     }
 
     /**

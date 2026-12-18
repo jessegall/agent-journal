@@ -10,6 +10,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -39,9 +40,11 @@ final class AgentAssignmentResource extends JournalResource
      * @param  string  $inputDigest
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<AgentResource>  $child
      * @param  Option<ActorResource>  $childActor
      * @param  Option<InboxResource>  $inbox
      * @param  Option<MessageResource>  $message
+     * @param  Option<AgentResource>  $parent
      * @param  Option<ActorResource>  $parentActor
      */
     public function __construct(
@@ -58,12 +61,16 @@ final class AgentAssignmentResource extends JournalResource
         public readonly string $inputDigest,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(Agent::class)]
+        public readonly Option $child,
         #[RelatedResourceOf(Actor::class)]
         public readonly Option $childActor,
         #[RelatedResourceOf(Inbox::class)]
         public readonly Option $inbox,
         #[RelatedResourceOf(Message::class)]
         public readonly Option $message,
+        #[RelatedResourceOf(Agent::class)]
+        public readonly Option $parent,
         #[RelatedResourceOf(Actor::class)]
         public readonly Option $parentActor,
     ) {}

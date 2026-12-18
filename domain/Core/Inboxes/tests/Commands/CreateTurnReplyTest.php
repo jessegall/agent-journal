@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
@@ -23,6 +27,7 @@ use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 #[CommandTest(CreateTurnReplyCommand::class)]
 final class CreateTurnReplyTest extends EngineTestCase
@@ -160,6 +165,22 @@ final class CreateTurnReplyTest extends EngineTestCase
         $this->assertSame($words, $reply->body);
     }
 
+    public function test_the_reply_keeps_the_hook_call_that_closed_its_turn_and_takes_none_of_another_run(): void
+    {
+        [$inbox, $agent] = $this->agentShownQuestions(1);
+
+        $run = $this->runOf($inbox, $agent);
+        $otherRun = $this->workInRun($agent, $inbox->id);
+        $stop = $this->recordedStop($run);
+        $otherStop = $this->recordedStop($otherRun);
+
+        $this->assertThrows(fn () => $this->closeWith($inbox, $agent, $run, $otherStop), ModelNotFoundException::class);
+
+        $reply = $this->closeWith($inbox, $agent, $run, $stop)->get();
+
+        $this->assertSame($stop, $this->messageOf($inbox->id, $reply->id)->closing_hook_id->get());
+    }
+
     /**
      * An inbox where the agent was shown questions of another member in the test turn, with their ids, oldest first.
      *
@@ -178,7 +199,7 @@ final class CreateTurnReplyTest extends EngineTestCase
             $questionIds[] = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => "Q{$number}"])))->id;
         }
 
-        $this->asActor($agent, fn () => $this->dispatch(new PresentMessagesCommand($inbox->id, $questionIds, $this->originOf($inbox, $agent), self::TURN)));
+        $this->asActor($agent, fn () => $this->dispatch(new PresentMessagesCommand($inbox->id, $this->runOf($inbox, $agent)->id, $questionIds, self::TURN)));
 
         return [
             $inbox,
@@ -249,6 +270,39 @@ final class CreateTurnReplyTest extends EngineTestCase
         $inbox = Inbox::query()->findOrFail($inboxId);
 
         return $inbox->getMessage($messageId);
+    }
+
+    /**
+     * Records that the run's program wants to stop, and gives the id of the hook call.
+     */
+    private function recordedStop(DriverRun $run): string
+    {
+        $call = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+
+        return $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()))->id;
+    }
+
+    /**
+     * Writes the agent's reply that ends the test turn, closed by the hook call.
+     *
+     * @param  InboxResource  $inbox
+     * @param  Actor  $agent
+     * @param  DriverRun  $run
+     * @param  string  $hookId
+     * @return Option<MessageResource>
+     */
+    private function closeWith(InboxResource $inbox, Actor $agent, DriverRun $run, string $hookId): Option
+    {
+        $command = new CreateTurnReplyCommand(
+            $inbox->id,
+            $run->id,
+            CreateMessageData::from(['body' => 'Done']),
+            false,
+            turnId: new Some(self::TURN),
+            closingHookId: new Some($hookId),
+        );
+
+        return $this->asActor($agent, fn () => $this->dispatch($command));
     }
 
     /**

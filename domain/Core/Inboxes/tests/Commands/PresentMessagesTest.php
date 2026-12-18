@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -17,11 +16,6 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 final class PresentMessagesTest extends EngineTestCase
 {
     use SeedsInbox;
-
-    /**
-     * The run the agent was shown the messages in.
-     */
-    private const string RUN = '01J0000000000000000000RUN0';
 
     /**
      * The turn the agent was shown the messages in.
@@ -39,10 +33,10 @@ final class PresentMessagesTest extends EngineTestCase
         $agent = $this->newActor();
         $inbox = $this->inboxWith($asker, $agent);
         $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?'])));
-        $origin = new RunOrigin(self::RUN, $agent->getKey(), 'inbox:'.$inbox->id);
+        $runId = $this->workInRun($agent, $inbox->id)->id;
 
         $shown = $this->asActor($agent, fn () => $this->dispatch(
-            new PresentMessagesCommand($inbox->id, [$question->id, self::GONE], $origin, self::TURN),
+            new PresentMessagesCommand($inbox->id, $runId, [$question->id, self::GONE], self::TURN),
         ));
 
         $this->assertSame([$question->id], array_column($shown, 'id'));
@@ -50,7 +44,7 @@ final class PresentMessagesTest extends EngineTestCase
         $this->assertDatabaseHas('message_receipts', [
             'message_id' => $question->id,
             'actor_id' => $agent->getKey(),
-            'last_run_id' => $origin->runId,
+            'last_run_id' => $runId,
             'last_turn_id' => self::TURN,
         ]);
 
@@ -62,10 +56,10 @@ final class PresentMessagesTest extends EngineTestCase
         $asker = $this->actor();
         $inbox = $this->inboxWith($asker);
         $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?'])));
-        $origin = new RunOrigin(self::RUN, 'someone-else', 'inbox:'.$inbox->id);
+        $runId = $this->workInRun($this->newActor(), $inbox->id)->id;
 
         $this->expectException(InboxRefused::class);
 
-        $this->dispatch(new PresentMessagesCommand($inbox->id, [$question->id], $origin, self::TURN));
+        $this->dispatch(new PresentMessagesCommand($inbox->id, $runId, [$question->id], self::TURN));
     }
 }

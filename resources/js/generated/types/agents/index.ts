@@ -162,9 +162,11 @@ readonly requestDigest: string,
 readonly inputDigest: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly child: AgentResource | null,
 readonly childActor: ActorResource | null,
 readonly inbox: InboxResource | null,
 readonly message: MessageResource | null,
+readonly parent: AgentResource | null,
 readonly parentActor: ActorResource | null,
 };
 export type AgentListFilter = 'all' | 'journal' | 'terminal';

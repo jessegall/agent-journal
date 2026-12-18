@@ -787,7 +787,7 @@ final readonly class InboxesApi implements DomainApi
      */
     public function presentMessages(string $inboxId, array $messageIds, RunOrigin $origin, string $turnId): array
     {
-        return $this->commands->dispatch(new PresentMessagesCommand($inboxId, $messageIds, $origin, $turnId));
+        return $this->commands->dispatch(new PresentMessagesCommand($inboxId, $origin->runId, $messageIds, $turnId));
     }
 
     /**

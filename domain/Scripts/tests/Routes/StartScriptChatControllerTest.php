@@ -11,7 +11,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Profiles\ProfilesApi;
 use Domain\Scripts\Http\Controllers\StartScriptChatController;
@@ -43,7 +43,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
 
         $response->assertRedirect(route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chat->id]));
-        $this->assertContains(self::MESSAGE, array_map(static fn (Message $message): string => $message->body, $this->messagesIn($chat->id)));
+        $this->assertContains(self::MESSAGE, array_map(static fn (MessageResource $message): string => $message->body, $this->messagesIn($chat->id)));
 
         $links = $this->app->make(LinkReader::class)->of(RecordReference::to(Script::class, $script->id));
 

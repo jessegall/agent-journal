@@ -8,6 +8,8 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -41,6 +43,7 @@ final class MessageResource extends JournalResource implements ActionNotice
      * @param  string  $body
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<DriverRunHookCallResource>  $closingHook
      * @param  Collection<int, MessageReactionResource>  $reactions
      * @param  Collection<int, MessageReaderResource>  $readers
      * @param  Collection<int, MessageReceiptResource>  $receipts
@@ -62,6 +65,8 @@ final class MessageResource extends JournalResource implements ActionNotice
         public readonly string $body,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(DriverRunHookCall::class)]
+        public readonly Option $closingHook,
         #[RelatedResourceOf(MessageReaction::class)]
         #[DataCollectionOf(MessageReactionResource::class)]
         public readonly Collection $reactions,

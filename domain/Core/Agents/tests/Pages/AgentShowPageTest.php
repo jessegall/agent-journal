@@ -34,6 +34,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -215,7 +216,9 @@ final class AgentShowPageTest extends EngineTestCase
             'reason' => 'The folder is not ready.',
         ]);
 
-        $this->dispatch(new RecordTurnDeliveryCommand($participant->getKey(), 'inbox-1', $observation));
+        $inboxId = $this->domain(InboxesApi::class)->create('Deliveries')->id;
+
+        $this->dispatch(new RecordTurnDeliveryCommand($participant->getKey(), $inboxId, $observation));
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.waiting'))

@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 
 /**
  * The turn a reply ends: its run, the hook call that closed it when one did, and whether the reply is written only
@@ -17,13 +18,13 @@ final class TurnReply extends JournalDto
     /**
      * @param  RunOrigin  $origin
      * @param  string  $turnId
-     * @param  Option<string>  $closingHookId
+     * @param  Option<DriverRunHookCall>  $closingHook
      * @param  bool  $answersOnly  whether no reply is written when the turn was shown no question
      */
     public function __construct(
         public readonly RunOrigin $origin,
         public readonly string $turnId,
-        public readonly Option $closingHookId,
+        public readonly Option $closingHook,
         public readonly bool $answersOnly,
     ) {}
 

@@ -22,4 +22,5 @@ trait MessageRelationApi
     use MessageReceiptsOfApi;
     use MessageUploadsApi;
     use MessageRepliesToMessageApi;
+    use MessageClosingHookApi;
 }

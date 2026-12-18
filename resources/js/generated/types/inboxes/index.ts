@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, DriverRunResource, DriverRunHookCallResource } from '../core';
 export type CreateInboxData = {
 readonly label: string,
 };
@@ -164,6 +164,8 @@ readonly firstReadAt: string,
 readonly answeredAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly answer: MessageResource | null,
+readonly lastRun: DriverRunResource | null,
 readonly root: MessageResource | null,
 };
 export type MessageResource = {
@@ -177,6 +179,7 @@ readonly number: number,
 readonly body: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly closingHook: DriverRunHookCallResource | null,
 readonly reactions: MessageReactionResource[],
 readonly readers: MessageReaderResource[],
 readonly receipts: MessageReceiptResource[],
@@ -212,7 +215,7 @@ readonly turnId: string,
 export type TurnReply = {
 readonly origin: undefined,
 readonly turnId: string,
-readonly closingHookId: string | null,
+readonly closingHook: undefined | null,
 readonly answersOnly: boolean,
 };
 export type UpdateInboxData = {

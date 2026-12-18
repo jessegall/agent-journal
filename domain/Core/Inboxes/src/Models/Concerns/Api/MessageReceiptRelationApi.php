@@ -13,4 +13,6 @@ use App\Engine\Attributes\Generated;
 trait MessageReceiptRelationApi
 {
     use MessageReceiptRootApi;
+    use MessageReceiptLastRunApi;
+    use MessageReceiptAnswerApi;
 }

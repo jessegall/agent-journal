@@ -14,12 +14,18 @@ use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(ResumeTurnDeliveryCommand::class)]
 final class ResumeTurnDeliveryTest extends EngineTestCase
 {
+    /**
+     * The inbox the messages were sent to, once it is made.
+     */
+    private string $inboxId;
+
     public function test_pressing_resume_twice_queues_the_reply_of_the_waiting_messages_once(): void
     {
         Queue::fake();
@@ -49,7 +55,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
             'status' => TurnDeliveryStatus::Accepted,
         ]);
 
-        $this->dispatch(new RecordTurnDeliveryCommand($delivery->actor_id, 'inbox-1', $observation));
+        $this->dispatch(new RecordTurnDeliveryCommand($delivery->actor_id, $this->inboxId(), $observation));
 
         $this->assertTrue(TurnDelivery::query()->whereKey($delivery->id)->option()->isEmpty());
 
@@ -74,8 +80,16 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
             'reason' => 'The folder is not ready.',
         ]);
 
-        $id = $this->dispatch(new RecordTurnDeliveryCommand($this->actor()->getKey(), 'inbox-1', $observation))->id;
+        $id = $this->dispatch(new RecordTurnDeliveryCommand($this->actor()->getKey(), $this->inboxId(), $observation))->id;
 
         return TurnDelivery::query()->findOrFail($id);
+    }
+
+    /**
+     * The inbox the messages were sent to, made the first time it is asked for.
+     */
+    private function inboxId(): string
+    {
+        return $this->inboxId ??= $this->domain(InboxesApi::class)->create('Deliveries')->id;
     }
 }

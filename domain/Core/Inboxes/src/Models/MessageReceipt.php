@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Dto\TurnPresentation;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageReceiptRelationApi;
 use Domain\Core\Inboxes\Resources\MessageReceiptResource;
@@ -37,6 +38,8 @@ use Override;
  * @property-write string|Option<string> $answer_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Message|null $answer
+ * @property-read DriverRun|null $lastRun
  * @property-read Message $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -94,13 +97,14 @@ final class MessageReceipt extends ChildModel
     /**
      * Records the turn the message was shown in; an answered message keeps the turn that answered it.
      */
-    public function present(TurnPresentation $presentation): void
+    public function present(DriverRun $run, TurnPresentation $presentation): void
     {
         if ($this->isAnswered()) {
             return;
         }
 
-        $this->last_run_id = $presentation->origin->runId;
+        $this->setLastRun($run);
+
         $this->last_turn_id = $presentation->turnId;
 
         $this->save();
@@ -115,7 +119,8 @@ final class MessageReceipt extends ChildModel
             return;
         }
 
-        $this->answer_id = $reply->id;
+        $this->setAnswer($reply);
+
         $this->answered_at = Date::now();
 
         $this->save();
@@ -144,6 +149,26 @@ final class MessageReceipt extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Message::class, 'message_id');
+    }
+
+    /**
+     * The run the actor was last shown the message in.
+     *
+     * @return BelongsTo<DriverRun, $this>
+     */
+    public function lastRun(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class, 'last_run_id');
+    }
+
+    /**
+     * The message that answered this one; none for a message only acknowledged.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function answer(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'answer_id');
     }
 
     // ----------[ Predicates ]----------

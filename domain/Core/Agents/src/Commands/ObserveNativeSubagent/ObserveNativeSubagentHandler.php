@@ -72,7 +72,10 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
 
             $child->linkTo($host, FamilyLink::native($run, $report));
 
-            NativeOccurrence::create($child, $host, $run, $change);
+            $childActor = $this->actors->findOrFail($child->actor_id);
+            $hostActor = $this->actors->findOrFail($host->actor_id);
+
+            NativeOccurrence::create($child, $childActor, $hostActor, $run, $change);
 
             yield new PushRootStatesCommand($child->actor_id);
         }

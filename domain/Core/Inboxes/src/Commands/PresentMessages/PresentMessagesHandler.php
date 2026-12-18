@@ -7,6 +7,8 @@ namespace Domain\Core\Inboxes\Commands\PresentMessages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Dto\TurnPresentation;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -22,15 +24,16 @@ final readonly class PresentMessagesHandler extends CommandHandler
      *
      * @param  PresentMessagesCommand  $command
      * @param  Inbox  $inbox
+     * @param  DriverRun  $run
      * @param  Actor  $actor
      * @return list<Message>
      */
-    public function handle(PresentMessagesCommand $command, Inbox $inbox, Actor $actor): array
+    public function handle(PresentMessagesCommand $command, Inbox $inbox, DriverRun $run, Actor $actor): array
     {
         $messages = $inbox->getMessages($command->messageIds);
-        $presentation = new TurnPresentation($command->origin, $command->turnId);
+        $presentation = new TurnPresentation(RunOrigin::of($run), $command->turnId);
 
-        $inbox->present($actor, $messages, $presentation);
+        $inbox->present($actor, $run, $messages, $presentation);
 
         return array_values($messages->all());
     }

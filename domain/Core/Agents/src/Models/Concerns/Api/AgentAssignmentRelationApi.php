@@ -12,6 +12,8 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait AgentAssignmentRelationApi
 {
+    use AgentAssignmentParentApi;
+    use AgentAssignmentChildApi;
     use AgentAssignmentParentActorApi;
     use AgentAssignmentChildActorApi;
     use AgentAssignmentInboxApi;

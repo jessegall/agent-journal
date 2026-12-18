@@ -17,6 +17,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Concerns\Api\TurnDeliveryRelationApi;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -92,7 +93,7 @@ final class TurnDelivery extends RootModel
      * and refused when it would go back.
      *
      * @param  Actor  $actor
-     * @param  string  $inboxId
+     * @param  InboxResource  $inbox
      * @param  DeliveryObservation  $observation
      * @return self
      *
@@ -100,7 +101,7 @@ final class TurnDelivery extends RootModel
      */
     public static function record(
         Actor $actor,
-        string $inboxId,
+        InboxResource $inbox,
         DeliveryObservation $observation,
     ): self {
         $previous = self::query()->forActor($actor)->forCause($observation->causeKey)->lockForUpdate()->option();
@@ -115,9 +116,9 @@ final class TurnDelivery extends RootModel
 
         $delivery->setActor($actor);
 
-        $delivery->fillFromData($observation);
+        $delivery->setInbox($inbox);
 
-        $delivery->inbox_id = $inboxId;
+        $delivery->fillFromData($observation);
 
         $delivery->save();
 
