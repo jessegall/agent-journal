@@ -458,8 +458,10 @@ final class ToolkitBuild extends RootModel
     private function queueAgain(): void
     {
         $this->recoveries = 0;
+
         $this->active_attempt->clear();
         $this->published_attempt->clear();
+
         $this->availability = 'absent';
         $this->queued_at = now()->toIso8601String();
 

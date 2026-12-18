@@ -7,6 +7,7 @@ namespace Domain\Skills\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use Domain\Skills\Models\Concerns\Api\SkillReaderRelationApi;
 use Domain\Skills\Resources\SkillReaderResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -24,10 +25,10 @@ use Override;
  * @property Carbon $read_at
  * @property-read Skill $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -36,6 +37,7 @@ use Override;
 final class SkillReader extends ChildModel
 {
     use BelongsToOneActor;
+    use SkillReaderRelationApi;
 
     /**
      * The created at.
@@ -58,7 +60,7 @@ final class SkillReader extends ChildModel
 
         $reader->setActor($actor);
 
-        $reader->skill_id = $skill->id;
+        $reader->setSkill($skill);
 
         $reader->save();
 

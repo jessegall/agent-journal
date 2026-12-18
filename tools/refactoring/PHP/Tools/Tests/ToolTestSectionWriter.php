@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
-use Illuminate\Container\Container;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
-use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\Committer;
+use Tests\Architecture\Support\TestSectionWriterTestCase;
 use Tools\Refactoring\PHP\Support\TestHome;
 
 /**
@@ -30,89 +28,63 @@ final class ToolTestSectionWriter extends TestSectionWriter
     #[Override]
     public static function tests(): RefactorToolTestCase
     {
-        return new class extends RefactorToolTestCase
+        return new class extends TestSectionWriterTestCase
         {
-            /**
-             * The tools.
-             */
-            private const string TOOLS = 'tools/refactoring/PHP/Tools/';
-
-            /**
-             * The empty tests.
-             */
-            private const string EMPTY_TESTS = "    // ----------[ Tests ]----------\n\n"
-                ."    /**\n"
-                ."     * Its own tests, for what its fixtures cannot say: none written yet.\n"
-                ."     */\n"
-                ."    public static function tests(): RefactorToolTestCase\n"
-                ."    {\n"
-                ."        return new class extends RefactorToolTestCase {};\n"
-                ."    }\n"
-                ."}\n";
-
-            public function test_a_listed_tool_without_tests_gets_a_steps_divider_and_empty_tests(): void
+            #[Override]
+            protected function tool(): TestSectionWriter
             {
-                $codes = $this->codesAfterRun();
-
-                $code = $codes['SampleTool.php'];
-
-                $this->assertStringContainsString(
-                    "use Tools\\Refactoring\\PHP\\Support\\RefactorTool;\nuse Tests\\Architecture\\Engine\\RefactorToolTestCase;\n",
-                    $code,
-                );
-
-                $this->assertStringContainsString("{\n    // ----------[ Steps ]----------\n\n    protected function steps(): array", $code);
-                $this->assertStringEndsWith("    }\n\n".self::EMPTY_TESTS, $code);
-                $this->assertStringNotContainsString('[ Fixtures ]', $code);
+                return new ToolTestSectionWriter();
             }
 
-            public function test_an_unlisted_tool_gets_empty_tests_without_a_steps_divider(): void
+            #[Override]
+            protected function fixtureRoot(): string
             {
-                $codes = $this->codesAfterRun();
-
-                $code = $codes['UnlistedTool.php'];
-
-                $this->assertStringNotContainsString('[ Steps ]', $code);
-                $this->assertStringEndsWith("    }\n\n".self::EMPTY_TESTS, $code);
+                return 'tests/Fixtures/RefactorTools/ToolTestSections/project';
             }
 
-            public function test_an_abstract_tool_and_a_class_that_is_no_tool_are_left_alone(): void
+            #[Override]
+            protected function classFolder(): string
             {
-                $codes = $this->codesAfterRun();
-
-                $this->assertSame(['SampleTool.php', 'UnlistedTool.php'], array_keys($codes));
+                return 'tools/refactoring/PHP/Tools/';
             }
 
-            /**
-             * The code of each file the tool changed, by file name, sorted.
-             *
-             * @return array<string, string>
-             */
-            private function codesAfterRun(): array
+            #[Override]
+            protected function classNoun(): string
             {
-                $root = (string) realpath(base_path('tests/Fixtures/RefactorTools/ToolTestSections/project'));
+                return 'Tool';
+            }
 
-                $names = [
-                    'SampleTool',
-                    'UnlistedTool',
-                    'BaseTool',
-                    'PlainHelper',
-                ];
+            #[Override]
+            protected function expectedImports(): string
+            {
+                return "use Tools\\Refactoring\\PHP\\Support\\RefactorTool;\n"
+                    ."use Tests\\Architecture\\Engine\\RefactorToolTestCase;\n";
+            }
 
-                $paths = array_map(fn (string $name): string => (string) realpath("{$root}/".self::TOOLS."{$name}.php"), $names);
-                $tree = new CodebaseTree($paths, $root);
+            #[Override]
+            protected function expectedOpening(): string
+            {
+                return "{\n    // ----------[ Steps ]----------\n\n    protected function steps(): array";
+            }
 
-                new ToolTestSectionWriter()->run($tree, new Committer(false), new Container());
+            #[Override]
+            protected function bodyDivider(): string
+            {
+                return '[ Steps ]';
+            }
 
-                $codes = [];
-
-                foreach ($tree->touchedFiles() as $file) {
-                    $codes[basename($file->path)] = $file->committedCode();
-                }
-
-                ksort($codes);
-
-                return $codes;
+            #[Override]
+            protected function emptyTests(): string
+            {
+                return "    // ----------[ Tests ]----------\n\n"
+                    ."    /**\n"
+                    ."     * Its own tests, for what its fixtures cannot say: none written yet.\n"
+                    ."     */\n"
+                    ."    public static function tests(): RefactorToolTestCase\n"
+                    ."    {\n"
+                    ."        return new class extends RefactorToolTestCase {};\n"
+                    ."    }\n"
+                    ."}\n";
             }
         };
     }

@@ -65,15 +65,15 @@ use Override;
  * @property int $number
  * @property string $provider
  * @property IntegrationAccountStatus $status
- * @property Option<string> $code_digest
+ * @property ClearableOption<string> $code_digest
  * @property Carbon $code_expires_at
- * @property Option<string> $login
- * @property Option<string> $remote_id
- * @property Option<string> $secret_ref
+ * @property ClearableOption<string> $login
+ * @property ClearableOption<string> $remote_id
+ * @property ClearableOption<string> $secret_ref
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $connection_hash
- * @property Option<string> $reads_hash
+ * @property ClearableOption<string> $connection_hash
+ * @property ClearableOption<string> $reads_hash
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
@@ -86,13 +86,13 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approvedFor(\Domain\Integrations\Data\IntegrationManifestData $service)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAnyActor(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofAnyActor(list<string> $actorIds)
- * @method static \App\Engine\Domains\ModelQuery<static> ofProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -239,6 +239,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->login = $sealed->identity->login;
         $this->remote_id = $sealed->identity->remoteId;
         $this->secret_ref = $sealed->reference;
+
         $this->code_digest->clear();
 
         foreach ($data->approvedReads() as $approval) {

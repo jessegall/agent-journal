@@ -41,13 +41,13 @@ use Override;
  * @property-read Message $message
  * @property-read Actor $parentActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forChildActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forParent(Agent $parent)
+ * @method static \App\Engine\Domains\ModelQuery<static> forParentActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRequest(string $requestDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofChildActor(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofInbox(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofParent(Agent $parent)
- * @method static \App\Engine\Domains\ModelQuery<static> ofParentActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent

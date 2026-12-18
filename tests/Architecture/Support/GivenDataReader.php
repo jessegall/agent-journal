@@ -129,7 +129,9 @@ final readonly class GivenDataReader
 
             if ($isDataColumn) {
                 $before ??= $statement;
+
                 $setColumns[] = $set['column'];
+
                 $models[] = $set['model'];
             }
         }

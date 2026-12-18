@@ -39,20 +39,20 @@ use Override;
  * @property string $name
  * @property RepositoryVisibility $visibility
  * @property RepositoryPublicationStatus $status
- * @property Option<string> $repository
+ * @property ClearableOption<string> $repository
  * @property string $note
  * @property int $attempt
- * @property Option<string> $token_digest
+ * @property ClearableOption<string> $token_digest
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount $account
  * @property-read Project $project
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> goingOnFor(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pushingWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *

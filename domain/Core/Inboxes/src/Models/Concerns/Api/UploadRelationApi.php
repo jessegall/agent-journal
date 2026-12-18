@@ -12,5 +12,6 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait UploadRelationApi
 {
+    use UploadRootApi;
     use UploadMessageApi;
 }

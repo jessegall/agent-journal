@@ -36,9 +36,9 @@ use Override;
  * @property-read DriverRun $driverRun
  * @property-read Actor $hostActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forChild(Agent $child, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofChild(Agent $child, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runningIn(string $runId)
  *

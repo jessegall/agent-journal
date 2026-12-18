@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
+use Domain\Core\Inboxes\Models\Concerns\Api\InboxMemberRelationApi;
 use Domain\Core\Inboxes\Resources\InboxMemberResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,10 +30,10 @@ use Override;
  * @property float $tab_position
  * @property-read Inbox $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -41,6 +42,7 @@ use Override;
 final class InboxMember extends ChildModel
 {
     use BelongsToOneActor;
+    use InboxMemberRelationApi;
 
     /**
      * The updated at.
@@ -78,7 +80,7 @@ final class InboxMember extends ChildModel
 
         $member->setActor($actor);
 
-        $member->inbox_id = $inbox->id;
+        $member->setInbox($inbox);
 
         $member->opened_at = now();
         $member->tab_position = (float) now()->format('U.u');

@@ -64,10 +64,10 @@ use Override;
  * @property bool $is_ended
  * @property class-string<Driver> $driver
  * @property DriverRunType $type
- * @property Option<string> $working_folder
+ * @property ClearableOption<string> $working_folder
  * @property bool $is_stop_requested
  * @property Option<ProgramImageData> $program_image
- * @property Option<string> $current_turn_id
+ * @property ClearableOption<string> $current_turn_id
  * @property Option<int> $context_percent
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
@@ -83,6 +83,9 @@ use Override;
  * @property-read int|null $refused_stops_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurn()
  * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -90,9 +93,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notStopRequested()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)

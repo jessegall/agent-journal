@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
+use App\Engine\Publishing\Models\Concerns\Api\PublicationVersionRelationApi;
 use App\Engine\Publishing\Resources\PublicationVersionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -33,6 +34,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withDigest(string $digest)
  *
  * @mixin \Eloquent
  */
@@ -40,6 +42,8 @@ use Override;
 #[SequenceNumber('number')]
 final class PublicationVersion extends ChildModel
 {
+    use PublicationVersionRelationApi;
+
     /**
      * @return array<string, string>
      */
@@ -62,7 +66,7 @@ final class PublicationVersion extends ChildModel
 
         $version->fillFromData($data);
 
-        $version->publication_id = $publication->id;
+        $version->setAgentPublication($publication);
         $version->digest = $data->digest();
 
         $version->save();

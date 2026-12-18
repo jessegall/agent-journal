@@ -11,7 +11,6 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
@@ -41,26 +40,26 @@ use Override;
  * @property string $repository
  * @property string $folder
  * @property RepositoryImportStatus $status
- * @property Option<string> $project_id
+ * @property ClearableOption<string> $project_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string $branch
  * @property string $commit
  * @property int $attempt
- * @property Option<string> $token_digest
+ * @property ClearableOption<string> $token_digest
  * @property string $note
- * @property Option<string> $fill_operation_id
+ * @property ClearableOption<string> $fill_operation_id
  * @property-read IntegrationAccount $account
  * @property-read Project|null $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> cloningWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, string $repository, string $commit)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)

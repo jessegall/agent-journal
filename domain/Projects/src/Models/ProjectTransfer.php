@@ -23,6 +23,7 @@ use Domain\Projects\Events\ProjectTransferCreated;
 use Domain\Projects\Events\ProjectTransferFailed;
 use Domain\Projects\Events\ProjectTransferUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\Concerns\Api\ProjectTransferRelationApi;
 use Domain\Projects\Resources\ProjectTransferResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -42,27 +43,31 @@ use Override;
  * @property ProjectTransferStatus $status
  * @property string $machine_list
  * @property string $machine_list_digest
- * @property Option<string> $server_list_digest
- * @property Option<string> $base
+ * @property ClearableOption<string> $server_list_digest
+ * @property ClearableOption<string> $base
  * @property bool $includes_history
  * @property Option<TransferPreviewData> $preview
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $chosen_paths
- * @property Option<string> $operation_id
+ * @property ClearableOption<string> $operation_id
  * @property bool $is_separate_copy
  * @property list<string> $left_paths
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withDirection(\Domain\Projects\Enums\TransferDirection $direction)
  *
  * @mixin \Eloquent
  */
 #[Table('project_transfers')]
 final class ProjectTransfer extends ChildModel
 {
+    use ProjectTransferRelationApi;
+
     /**
      * The values a new row starts with.
      *
@@ -110,7 +115,7 @@ final class ProjectTransfer extends ChildModel
 
         $transfer->fillFromData($data);
 
-        $transfer->project_id = $project->id;
+        $transfer->setProject($project);
         $transfer->machine_list_digest = ListedFolder::fromPrinted($data->machineList)->digest;
 
         $transfer->save();

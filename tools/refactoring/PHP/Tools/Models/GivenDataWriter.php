@@ -23,7 +23,10 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * Turns the plain sets of a model's method that takes a Data, each alone or behind a check on Optional, into one
- * $this->fillFromData($data), and moves that call before the columns the method sets itself. A method that leaves a value out, changes one or asserts one stays. Takes no arguments.
+ * $this->fillFromData($data) before the first column of the Data the method sets, when the method sets the column of
+ * every value of the Data, by hand or worked out; a value worked out is set again after the call. Then moves that call
+ * before the columns the method sets itself. A method that leaves a value out, changes one or asserts one stays. Takes
+ * no arguments.
  */
 final class GivenDataWriter extends RefactorTool
 {
@@ -44,16 +47,16 @@ final class GivenDataWriter extends RefactorTool
     }
 
     /**
-     * Puts one call in place of the sets of every method that sets each value of its Data.
+     * Puts one call in place of the sets of every method that sets the column of each value of its Data.
      */
     private function setWholeData(CodebaseTree $tree): void
     {
         foreach ($tree->files(['extends RootModel', 'extends ChildModel']) as $file) {
             foreach (GivenDataReader::methodsIn($file->statements) as ['method' => $method, 'variable' => $variable, 'data' => $data]) {
-                $sets = GivenDataReader::plainSetsOf($method, $variable, $data);
+                $fillable = GivenDataReader::fillableSetsOf($method, $variable, $data);
 
-                if ($sets !== []) {
-                    $method->stmts = self::withoutSets($method, $sets, $variable);
+                if ($fillable !== null) {
+                    $method->stmts = self::withoutSets($method, $fillable['before'], $fillable['sets'], $variable);
 
                     $file->markChanged();
                 }
@@ -108,23 +111,27 @@ final class GivenDataWriter extends RefactorTool
     }
 
     /**
-     * The statements of the method with one call at the first set and without the sets.
+     * The statements of the method with one call before the first set of a column of the Data and without the sets by
+     * hand.
      *
      * @param  ClassMethod  $method
+     * @param  Stmt  $before
      * @param  non-empty-list<Stmt>  $sets
      * @param  string  $variable
      * @return list<Stmt>
      */
-    private static function withoutSets(ClassMethod $method, array $sets, string $variable): array
+    private static function withoutSets(ClassMethod $method, Stmt $before, array $sets, string $variable): array
     {
         $model = new Variable(GivenDataReader::modelSetBy($sets[0]));
         $call = new Expression(new MethodCall($model, 'fillFromData', [new Arg(new Variable($variable))]));
         $statements = [];
 
         foreach ($method->stmts ?? [] as $statement) {
-            if ($statement === $sets[0]) {
+            if ($statement === $before) {
                 $statements[] = $call;
-            } elseif (! in_array($statement, $sets, true)) {
+            }
+
+            if (! in_array($statement, $sets, true)) {
                 $statements[] = $statement;
             }
         }
@@ -135,7 +142,7 @@ final class GivenDataWriter extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * The sets of a whole Data become one call; a set of a part of it stays.
+     * The sets of a whole Data become one call, also beside a value worked out; a set of a part of it stays.
      */
     #[Override]
     public static function tests(): RefactorToolTestCase
@@ -161,6 +168,13 @@ final class GivenDataWriter extends RefactorTool
                         new GivenDataWriter(),
                         [
                             'tests/Fixtures/RefactorTools/GivenData/Bookcase.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'A value set by hand beside a value worked out becomes one fillFromData before them; a set of only some values stays.',
+                        new GivenDataWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/GivenData/Ledger.php',
                         ],
                     ),
                 ];

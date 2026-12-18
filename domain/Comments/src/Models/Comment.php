@@ -53,18 +53,18 @@ use Override;
  * @property string $record
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $replies_to_comment_id
+ * @property ClearableOption<string> $replies_to_comment_id
  * @property-read Collection<int, Comment> $replies
  * @property-read int|null $replies_count
  * @property-read Comment|null $repliesToComment
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> lastNumbers(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onRecord(string $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()

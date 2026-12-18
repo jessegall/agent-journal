@@ -11,6 +11,8 @@ use PhpParser\Node;
 use PhpParser\NodeFinder;
 use RuntimeException;
 use Tests\Architecture\Support\PromotedParameterReader;
+use Tests\Architecture\Support\RelationConditionReader;
+use Tests\Architecture\Support\ScopeMethodReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\RenamePositionMissing;
 use Tools\Refactoring\PHP\Support\ReadsEveryFile;
@@ -40,6 +42,40 @@ final readonly class RenameMembersStep implements RefactorStep
      * The unknown.
      */
     private const string UNKNOWN = 'unknown';
+
+    /**
+     * The first words of the builder's own steps, which give back the query they are called on.
+     */
+    private const array QUERY_STEPS = [
+        'where',
+        'orWhere',
+        'orderBy',
+        'latest',
+        'oldest',
+        'with',
+        'limit',
+        'take',
+        'skip',
+        'offset',
+        'select',
+        'distinct',
+        'lockForUpdate',
+        'sharedLock',
+    ];
+
+    /**
+     * The namespaces of Eloquent's queries and relations, whose model a call of a scope must be read from.
+     */
+    private const array QUERY_TYPES = [
+        'Illuminate\\Database\\Eloquent\\Builder',
+        'Illuminate\\Database\\Eloquent\\Relations\\',
+        'App\\Engine\\Domains\\ModelQuery',
+    ];
+
+    /**
+     * The word before a scope's name in a method Eloquent finds as a scope by its name, such as scopeOpen for open.
+     */
+    private const string SCOPE_PREFIX = 'scope';
 
     /**
      * The folders whose files a member rename searches.
@@ -224,8 +260,9 @@ final readonly class RenameMembersStep implements RefactorStep
     private function renamedNames(): array
     {
         $names = array_map(static fn (array $rename): string => $rename[2] ?? '', $this->renames);
+        $callNames = array_map(self::scopeCallName(...), $names);
 
-        return array_values(array_unique(array_filter($names)));
+        return array_values(array_unique(array_filter([...$names, ...$callNames])));
     }
 
     /**
@@ -348,7 +385,9 @@ final readonly class RenameMembersStep implements RefactorStep
         }
 
         $files = $what === 'variable' ? self::under($all, $path) : $searched;
-        $named = $what === 'variable' ? self::nameIndex($files)[$old] ?? [] : $namedIndex[$old] ?? [];
+        $callOld = $what === 'method' ? self::scopeCallName($old) : $old;
+        $memberNamed = self::withNodesOf($namedIndex[$old] ?? [], $callOld === $old ? [] : $namedIndex[$callOld] ?? []);
+        $named = $what === 'variable' ? self::nameIndex($files)[$old] ?? [] : $memberNamed;
 
         $changes = $what === 'variable'
             ? [
@@ -550,6 +589,8 @@ final readonly class RenameMembersStep implements RefactorStep
                     'classStrings' => $classStrings,
                     'returns' => $returns,
                     'constant' => $constants,
+                    'scopes' => self::scopesOf($type),
+                    'relations' => self::relationsOf($type),
                 ];
             }
         }
@@ -694,6 +735,21 @@ final readonly class RenameMembersStep implements RefactorStep
             default => static fn (Node\Expr $receiver): string => self::receiverIn(self::receiverType($receiver, $index), $family),
         };
 
+        // a scope is called on a query, a relation or a builder of its model, so the model is read from the chain first
+        $callOld = self::scopeCallName($old);
+        $callNew = self::scopeCallName($new);
+        $isScope = $what === 'method' && ! $static && self::isScopeOfFamily($index, $family, $callOld);
+
+        if ($isScope) {
+            $plainReceiverOf = $receiverOf;
+            $receiverOf = static fn (Node\Expr $receiver): string => self::scopeReceiverIn($receiver, $index, $family) ?? $plainReceiverOf($receiver);
+        }
+
+        if ($callOld === $old || $callNew === $new) {
+            $callOld = '';
+            $callNew = '';
+        }
+
         $holdsFamilyClass = static fn (Node\Expr $class): bool => isset($family[self::classStringType($class, $index) ?? '']);
 
         foreach (array_keys($family) as $type) {
@@ -709,9 +765,11 @@ final readonly class RenameMembersStep implements RefactorStep
             $found = [];
 
             foreach ($nodes as $node) {
-                array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $holdsFamilyClass, $static));
+                array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $holdsFamilyClass, $static, $callOld, $callNew));
 
-                if (self::isInstanceUse($node, $what, $old) && $receiverOf($node->var) === self::UNKNOWN) {
+                $isUse = self::isInstanceUse($node, $what, $old) || ($callOld !== '' && self::isInstanceUse($node, $what, $callOld));
+
+                if ($isUse && $receiverOf($node->var) === self::UNKNOWN) {
                     $unresolved[] = $path.':'.$node->getStartLine();
                 }
             }
@@ -1225,6 +1283,8 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  Closure(Node\Expr): string  $receiverOf
      * @param  Closure(Node\Expr): bool  $holdsFamilyClass
      * @param  bool  $isStatic
+     * @param  string  $callOld  the name a scope declared as scopeOpen is called by, open; empty for any other member
+     * @param  string  $callNew  the name its calls take
      * @return list<array{int, int, string}>
      */
     private static function memberSites(
@@ -1236,6 +1296,8 @@ final readonly class RenameMembersStep implements RefactorStep
         Closure $receiverOf,
         Closure $holdsFamilyClass,
         bool $isStatic = false,
+        string $callOld = '',
+        string $callNew = '',
     ): array {
         $sites = [];
 
@@ -1283,15 +1345,300 @@ final readonly class RenameMembersStep implements RefactorStep
             };
         }
 
-        if (($named instanceof Node\Identifier || $named instanceof Node\VarLikeIdentifier) && $named->toString() === $old) {
+        $isNamed = $named instanceof Node\Identifier || $named instanceof Node\VarLikeIdentifier;
+        $isScopeCall = $isNamed && $callOld !== '' && ! $node instanceof Node\Stmt\ClassMethod && $named->toString() === $callOld;
+
+        if ($isNamed && ($named->toString() === $old || $isScopeCall)) {
             $sites[] = [
                 $named->getStartFilePos(),
                 $named->getEndFilePos(),
-                $new,
+                $isScopeCall ? $callNew : $new,
             ];
         }
 
         return $sites;
+    }
+
+    /**
+     * The name a method is called by as a scope: open for scopeOpen, which Eloquent finds by its name; the name itself
+     * for any other method.
+     */
+    private static function scopeCallName(string $name): string
+    {
+        $isNamedScope = strlen($name) > strlen(self::SCOPE_PREFIX)
+            && str_starts_with($name, self::SCOPE_PREFIX)
+            && ctype_upper($name[strlen(self::SCOPE_PREFIX)]);
+
+        return $isNamedScope ? lcfirst(substr($name, strlen(self::SCOPE_PREFIX))) : $name;
+    }
+
+    /**
+     * The nodes of both lists, by file.
+     *
+     * @param  array<string, list<Node>>  $first
+     * @param  array<string, list<Node>>  $second
+     * @return array<string, list<Node>>
+     */
+    private static function withNodesOf(array $first, array $second): array
+    {
+        foreach ($second as $path => $nodes) {
+            $first[$path] = [
+                ...$first[$path] ?? [],
+                ...$nodes,
+            ];
+        }
+
+        return $first;
+    }
+
+    /**
+     * The scopes a type declares, by the name they are called by: a method marked #[Scope], or one named scopeOpen.
+     *
+     * @return list<string>
+     */
+    private static function scopesOf(Node\Stmt\ClassLike $type): array
+    {
+        $scopes = [];
+
+        foreach ($type->getMethods() as $method) {
+            $name = $method->name->toString();
+            $callName = self::scopeCallName($name);
+
+            if ($callName !== $name || ScopeMethodReader::isMarkedScope($method)) {
+                $scopes[] = $callName;
+            }
+        }
+
+        return $scopes;
+    }
+
+    /**
+     * The related class of each relation the type declares, by the relation's name.
+     *
+     * @return array<string, string>
+     */
+    private static function relationsOf(Node\Stmt\ClassLike $type): array
+    {
+        $relations = [];
+
+        foreach ($type->getMethods() as $method) {
+            $related = RelationConditionReader::relatedOf($method);
+
+            if ($related !== '') {
+                $relations[$method->name->toString()] = $related;
+            }
+        }
+
+        return $relations;
+    }
+
+    /**
+     * Whether a type of the family declares a scope called by the name.
+     *
+     * @param  array<string, array{scopes?: list<string>}>  $index
+     * @param  array<string, true>  $family
+     * @param  string  $name
+     * @return bool
+     */
+    private static function isScopeOfFamily(array $index, array $family, string $name): bool
+    {
+        foreach (array_keys($family) as $type) {
+            if (in_array($name, $index[$type]['scopes'] ?? [], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Where a scope's receiver lies when it is a query, a relation or a builder: by the model it reads, or unknown when
+     * it is one whose model the code does not say. Null for any other receiver.
+     *
+     * @param  Node\Expr  $receiver
+     * @param  array  $index
+     * @param  array<string, true>  $family
+     * @return string|null
+     */
+    private static function scopeReceiverIn(Node\Expr $receiver, array $index, array $family): string|null
+    {
+        $model = self::queryModelOf($receiver, $index);
+
+        if ($model !== null) {
+            return self::receiverIn($model, $family);
+        }
+
+        $type = self::receiverType($receiver, $index);
+
+        return $type !== null && self::isQueryType($type) ? self::UNKNOWN : null;
+    }
+
+    /**
+     * The model whose records the expression queries: Model::query() or a scope or builder step called on its class, a
+     * relation of a record, $this->hasMany(Model::class), a step of any of these, or a variable given one or documented
+     * as a builder or relation of the model. Null when the code does not say.
+     *
+     * @param  Node\Expr  $expression
+     * @param  array  $index
+     * @return string|null
+     */
+    private static function queryModelOf(Node\Expr $expression, array $index): string|null
+    {
+        return match (true) {
+            $expression instanceof Node\Expr\StaticCall && $expression->class instanceof Node\Name => self::staticQueryModelOf($expression, $expression->class, $index),
+            $expression instanceof Node\Expr\MethodCall, $expression instanceof Node\Expr\NullsafeMethodCall => self::chainedQueryModelOf($expression, $index),
+            $expression instanceof Node\Expr\Variable && is_string($expression->name) && $expression->name !== 'this' => self::variableQueryModelOf($expression, $expression->name, $index),
+            default => null,
+        };
+    }
+
+    /**
+     * The model a static call on its class starts a query of: query() itself, a builder step or one of its scopes.
+     *
+     * @param  Node\Expr\StaticCall  $call
+     * @param  Node\Name  $class
+     * @param  array  $index
+     * @return string|null
+     */
+    private static function staticQueryModelOf(Node\Expr\StaticCall $call, Node\Name $class, array $index): string|null
+    {
+        $model = self::staticClass($class);
+        $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+        $isQuery = $model !== null && ($name === 'query' || self::isQueryStep($name) || self::hasScope($index, $model, $name));
+
+        return $isQuery ? $model : null;
+    }
+
+    /**
+     * The model a call in a chain queries: the related model of a relation, or the model of the query it is a builder
+     * step or a scope of.
+     *
+     * @param  Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall  $call
+     * @param  array  $index
+     * @return string|null
+     */
+    private static function chainedQueryModelOf(Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall $call, array $index): string|null
+    {
+        $made = $call instanceof Node\Expr\MethodCall ? RelationConditionReader::relatedOfChain($call) : '';
+
+        if ($made !== '') {
+            return $made;
+        }
+
+        $owner = self::receiverType($call->var, $index);
+        $related = $owner !== null && isset($index[$owner]) ? self::memberType($owner, $call->name, 'relations', $index) : null;
+
+        if ($related !== null) {
+            return $related;
+        }
+
+        $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+        $query = self::queryModelOf($call->var, $index);
+        $isStep = $query !== null && (self::isQueryStep($name) || self::hasScope($index, $query, $name));
+
+        return $isStep ? $query : null;
+    }
+
+    /**
+     * The model a variable queries: the one its @param doc comment names, such as Builder<InboxMember> or
+     * Builder<self>, or the one the query it is given once reads.
+     *
+     * @param  Node  $at
+     * @param  string  $name
+     * @param  array  $index
+     * @return string|null
+     */
+    private static function variableQueryModelOf(Node $at, string $name, array $index): string|null
+    {
+        $function = self::enclosing($at, Node\FunctionLike::class);
+
+        if ($function === null) {
+            return null;
+        }
+
+        foreach ($function->getParams() as $parameter) {
+            if (self::isVariableNamed($parameter->var, $name)) {
+                return self::documentedModelOf($function, $name);
+            }
+        }
+
+        $given = new NodeFinder()->find(
+            $function->getStmts() ?? [],
+            static fn (Node $node) => $node instanceof Node\Expr\Assign && self::isVariableNamed($node->var, $name),
+        );
+
+        return count($given) === 1 && $given[0] instanceof Node\Expr\Assign ? self::queryModelOf($given[0]->expr, $index) : null;
+    }
+
+    /**
+     * The model the function's @param line gives the parameter's query or relation, as Builder<Model>; self and static
+     * read as the class written around it.
+     */
+    private static function documentedModelOf(Node\FunctionLike $function, string $name): string|null
+    {
+        $documentation = $function->getDocComment()?->getText() ?? '';
+        $pattern = '/@param\s+\\\\?[\\\\\w]+<([\\\\\w]+)[,>][^\n]*?\$'.preg_quote($name, '/').'\b/';
+
+        if (preg_match($pattern, $documentation, $match) !== 1) {
+            return null;
+        }
+
+        if (in_array(strtolower($match[1]), ['self', 'static'], true)) {
+            return self::enclosingClass($function);
+        }
+
+        $namespace = self::enclosing($function, Node\Stmt\Namespace_::class);
+        $imports = $namespace === null ? [] : self::importsOf([$namespace]);
+        $namespaceName = $namespace?->name?->toString() ?? '';
+
+        return self::docClassName($match[1], $imports, $namespaceName);
+    }
+
+    /**
+     * Whether a type of the model, or one above it, declares a scope called by the name.
+     *
+     * @param  array  $index
+     * @param  string  $model
+     * @param  string  $name
+     * @return bool
+     */
+    private static function hasScope(array $index, string $model, string $name): bool
+    {
+        foreach ([$model, ...self::ancestorsOf($index, $model)] as $type) {
+            if (in_array($name, $index[$type]['scopes'] ?? [], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the method is a step of the builder that gives back the query it is called on.
+     */
+    private static function isQueryStep(string $name): bool
+    {
+        foreach (self::QUERY_STEPS as $word) {
+            if (str_starts_with($name, $word)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the class is one of Eloquent's queries or relations.
+     */
+    private static function isQueryType(string $type): bool
+    {
+        foreach (self::QUERY_TYPES as $prefix) {
+            if (str_starts_with($type, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

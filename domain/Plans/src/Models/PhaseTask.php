@@ -29,11 +29,11 @@ use Override;
  * @property-read Plan $root
  * @property-read Task $task
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forTask(string $taskId)
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofTask(string $taskId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent

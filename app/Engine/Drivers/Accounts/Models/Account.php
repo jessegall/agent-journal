@@ -40,11 +40,13 @@ use Override;
  * @property string $label
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $actor_id
+ * @property ClearableOption<string> $actor_id
  * @property Option<DeliveryMethod> $delivery_method
- * @property Option<string> $usage_week
+ * @property ClearableOption<string> $usage_week
  * @property int $used_tokens
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> held()
  * @method static \App\Engine\Domains\ModelQuery<static> heldFor(\App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> labelledLike(string $label)
@@ -53,8 +55,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usableBy(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  *

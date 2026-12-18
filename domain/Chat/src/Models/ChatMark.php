@@ -51,33 +51,34 @@ use Override;
  * @property string $subject
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $icon
+ * @property ClearableOption<string> $icon
  * @property DataCollection<int, ChatMarkDetailData> $details
- * @property Option<string> $tool_call_id
- * @property Option<string> $answer_message_id
- * @property Option<string> $owner
- * @property Option<string> $mark_key
+ * @property ClearableOption<string> $tool_call_id
+ * @property ClearableOption<string> $answer_message_id
+ * @property ClearableOption<string> $owner
+ * @property ClearableOption<string> $mark_key
  * @property int $version
- * @property Option<string> $run_id
- * @property Option<string> $occurrence
- * @property Option<string> $process_id
+ * @property ClearableOption<string> $run_id
+ * @property ClearableOption<string> $occurrence
+ * @property ClearableOption<string> $process_id
  * @property string $preview
- * @property Option<string> $snapshot
+ * @property ClearableOption<string> $snapshot
  * @property-read Message|null $answerMessage
  * @property-read Inbox $inbox
  * @property-read Process|null $process
+ * @property-read DriverRunHookCall|null $toolCall
  *
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> forToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
- * @method static \App\Engine\Domains\ModelQuery<static> ofToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> summaries()
  * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)

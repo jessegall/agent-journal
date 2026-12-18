@@ -8,6 +8,7 @@ use App\Engine\Domains\ChildModel;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\EntryReview;
+use Domain\Toolkits\Models\Concerns\Api\ToolkitRevisionRelationApi;
 use Domain\Toolkits\Resources\ToolkitRevisionResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -38,6 +39,8 @@ use Override;
 #[Table('toolkit_revisions')]
 final class ToolkitRevision extends ChildModel
 {
+    use ToolkitRevisionRelationApi;
+
     /**
      * @column definition \Domain\Toolkits\Data\EntryDefinitionData
      * @column reachable_keys list<string>
@@ -63,7 +66,7 @@ final class ToolkitRevision extends ChildModel
     {
         $revision = new self();
 
-        $revision->toolkit_entry_id = $entry->id;
+        $revision->setToolkitEntry($entry);
         $revision->number = $entry->version;
         $revision->name = $entry->name;
         $revision->definition = $entry->definition;

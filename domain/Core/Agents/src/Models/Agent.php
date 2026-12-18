@@ -76,10 +76,10 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
- * @property Option<string> $parent_id
+ * @property ClearableOption<string> $parent_id
  * @property Option<SubagentType> $subagent_type
- * @property Option<string> $origin_subject
- * @property Option<string> $native_key
+ * @property ClearableOption<string> $origin_subject
+ * @property ClearableOption<string> $native_key
  * @property-read Account $account
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count
@@ -89,14 +89,14 @@ use Override;
  * @property-read AgentPublication|null $publication
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> nativeChildOf(Agent $parent, string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> onDrivers(list<string> $driverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)

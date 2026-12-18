@@ -14,6 +14,7 @@ trait MessageRelationApi
 {
     use MessageReactionsApi;
     use MessageReactionsFromApi;
+    use MessageRootApi;
     use MessageReadersApi;
     use MessageReadingsByApi;
     use MessageReceiptsApi;

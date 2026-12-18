@@ -10,6 +10,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskLogCreated;
+use Domain\Tasks\Models\Concerns\Api\TaskLogRelationApi;
 use Domain\Tasks\Resources\TaskLogResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -31,11 +32,11 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Task $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -45,6 +46,7 @@ use Override;
 final class TaskLog extends ChildModel
 {
     use BelongsToOneActor;
+    use TaskLogRelationApi;
 
     /**
      * {@inheritDoc}
@@ -70,7 +72,7 @@ final class TaskLog extends ChildModel
 
         $log->fillFromData($data);
 
-        $log->task_id = $task->id;
+        $log->setTask($task);
 
         $log->save();
 

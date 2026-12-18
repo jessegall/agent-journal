@@ -61,7 +61,9 @@ final class TimeTextReader
             $column = $assign->var instanceof PropertyFetch && $assign->var->name instanceof Identifier
                 ? $assign->var->name->toString()
                 : '';
+
             $value = $assign->expr;
+
             $isText = $value instanceof MethodCall && $value->name instanceof Identifier
                 && in_array($value->name->toString(), self::TEXT_CALLS, true);
 

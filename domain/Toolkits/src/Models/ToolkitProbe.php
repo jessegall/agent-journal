@@ -9,6 +9,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Enums\ProbeStatus;
+use Domain\Toolkits\Models\Concerns\Api\ToolkitProbeRelationApi;
 use Domain\Toolkits\Resources\ToolkitProbeResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,8 @@ use Override;
 #[Table('toolkit_probes')]
 final class ToolkitProbe extends ChildModel
 {
+    use ToolkitProbeRelationApi;
+
     /**
      * @var array<string, int|string>
      */
@@ -88,7 +91,7 @@ final class ToolkitProbe extends ChildModel
     {
         $record = new self();
 
-        $record->toolkit_build_id = $build->id;
+        $record->setToolkitBuild($build);
         $record->attempt_number = $attempt->number;
         $record->probe_key = $probe->key;
         $record->essential = $probe->isEssential;

@@ -15,6 +15,7 @@ use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Events\StorageOperationUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\StorageJob;
+use Domain\Projects\Models\Concerns\Api\StorageOperationRelationApi;
 use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -39,18 +40,26 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<StorageContentsData> $agreed_files
- * @property Option<string> $source_id
+ * @property ClearableOption<string> $source_id
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> backup()
+ * @method static \App\Engine\Domains\ModelQuery<static> filling()
+ * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notFailed()
+ * @method static \App\Engine\Domains\ModelQuery<static> prepareVolume()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> running()
  *
  * @mixin \Eloquent
  */
 #[Table('storage_operations')]
 final class StorageOperation extends ChildModel
 {
+    use StorageOperationRelationApi;
+
     /**
      * The values a new row starts with.
      *
@@ -89,7 +98,7 @@ final class StorageOperation extends ChildModel
 
         $operation->fillFromData($data);
 
-        $operation->project_id = $project->id;
+        $operation->setProject($project);
         $operation->storage_id = $storage->id;
         $operation->generation = $storage->generation;
 

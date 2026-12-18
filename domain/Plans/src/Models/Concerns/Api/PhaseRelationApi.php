@@ -12,6 +12,7 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait PhaseRelationApi
 {
+    use PhaseRootApi;
     use PhasePhaseTasksApi;
     use PhasePhaseTasksInOrderApi;
     use PhasePhaseTasksFromLastApi;

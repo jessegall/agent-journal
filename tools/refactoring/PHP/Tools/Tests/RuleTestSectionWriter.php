@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
-use Illuminate\Container\Container;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
-use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\Committer;
+use Tests\Architecture\Support\TestSectionWriterTestCase;
 use Tools\Refactoring\PHP\Support\TestHome;
 
 /**
@@ -30,89 +28,63 @@ final class RuleTestSectionWriter extends TestSectionWriter
     #[Override]
     public static function tests(): RefactorToolTestCase
     {
-        return new class extends RefactorToolTestCase
+        return new class extends TestSectionWriterTestCase
         {
-            /**
-             * The rules.
-             */
-            private const string RULES = 'tests/Architecture/Validators/';
-
-            /**
-             * The empty tests.
-             */
-            private const string EMPTY_TESTS = "    // ----------[ Tests ]----------\n\n"
-                ."    /**\n"
-                ."     * Its own tests, for what its fixtures cannot say: none written yet.\n"
-                ."     */\n"
-                ."    public function tests(): CodeValidatorTestCase\n"
-                ."    {\n"
-                ."        return new class(\$this) extends CodeValidatorTestCase {};\n"
-                ."    }\n"
-                ."}\n";
-
-            public function test_a_listed_rule_without_tests_gets_a_rule_divider_and_empty_tests(): void
+            #[Override]
+            protected function tool(): TestSectionWriter
             {
-                $codes = $this->codesAfterRun();
-
-                $code = $codes['SampleRule.php'];
-
-                $this->assertStringContainsString(
-                    "use Tests\\Architecture\\Engine\\CodeValidator;\nuse Tests\\Architecture\\Engine\\CodeValidatorTestCase;\n",
-                    $code,
-                );
-
-                $this->assertStringContainsString("{\n    // ----------[ Rule ]----------\n\n    public function key(): string", $code);
-                $this->assertStringEndsWith("    }\n\n".self::EMPTY_TESTS, $code);
-                $this->assertStringNotContainsString('[ Fixtures ]', $code);
+                return new RuleTestSectionWriter();
             }
 
-            public function test_an_unlisted_rule_gets_empty_tests_without_a_rule_divider(): void
+            #[Override]
+            protected function fixtureRoot(): string
             {
-                $codes = $this->codesAfterRun();
-
-                $code = $codes['UnlistedRule.php'];
-
-                $this->assertStringNotContainsString('[ Rule ]', $code);
-                $this->assertStringEndsWith("    }\n\n".self::EMPTY_TESTS, $code);
+                return 'tests/Fixtures/RefactorTools/RuleTestSections/project';
             }
 
-            public function test_an_abstract_rule_and_a_class_that_is_no_rule_are_left_alone(): void
+            #[Override]
+            protected function classFolder(): string
             {
-                $codes = $this->codesAfterRun();
-
-                $this->assertSame(['SampleRule.php', 'UnlistedRule.php'], array_keys($codes));
+                return 'tests/Architecture/Validators/';
             }
 
-            /**
-             * The code of each file the tool changed, by file name, sorted.
-             *
-             * @return array<string, string>
-             */
-            private function codesAfterRun(): array
+            #[Override]
+            protected function classNoun(): string
             {
-                $root = (string) realpath(base_path('tests/Fixtures/RefactorTools/RuleTestSections/project'));
+                return 'Rule';
+            }
 
-                $names = [
-                    'SampleRule',
-                    'UnlistedRule',
-                    'BaseRule',
-                    'PlainHelper',
-                ];
+            #[Override]
+            protected function expectedImports(): string
+            {
+                return "use Tests\\Architecture\\Engine\\CodeValidator;\n"
+                    ."use Tests\\Architecture\\Engine\\CodeValidatorTestCase;\n";
+            }
 
-                $paths = array_map(fn (string $name): string => (string) realpath("{$root}/".self::RULES."{$name}.php"), $names);
-                $tree = new CodebaseTree($paths, $root);
+            #[Override]
+            protected function expectedOpening(): string
+            {
+                return "{\n    // ----------[ Rule ]----------\n\n    public function key(): string";
+            }
 
-                new RuleTestSectionWriter()->run($tree, new Committer(false), new Container());
+            #[Override]
+            protected function bodyDivider(): string
+            {
+                return '[ Rule ]';
+            }
 
-                $codes = [];
-
-                foreach ($tree->touchedFiles() as $file) {
-                    $codes[basename($file->path)] = $file->committedCode();
-                }
-
-                ksort($codes);
-
-                return $codes;
+            #[Override]
+            protected function emptyTests(): string
+            {
+                return "    // ----------[ Tests ]----------\n\n"
+                    ."    /**\n"
+                    ."     * Its own tests, for what its fixtures cannot say: none written yet.\n"
+                    ."     */\n"
+                    ."    public function tests(): CodeValidatorTestCase\n"
+                    ."    {\n"
+                    ."        return new class(\$this) extends CodeValidatorTestCase {};\n"
+                    ."    }\n"
+                    ."}\n";
             }
         };
     }

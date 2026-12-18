@@ -7,13 +7,13 @@ namespace Domain\Projects\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
+use Domain\Projects\Models\Concerns\Api\FolderDockerRelationApi;
 use Domain\Projects\Resources\FolderDockerResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -31,21 +31,23 @@ use Override;
  * @property string $storage_id
  * @property string $generation
  * @property ProjectDockerStatus $state
- * @property Option<string> $writer_id
- * @property Option<string> $actor_id
+ * @property ClearableOption<string> $writer_id
+ * @property ClearableOption<string> $actor_id
  * @property CarbonImmutable $used_at
  * @property int $grant_version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldAndUnusedSince(\Carbon\CarbonImmutable $time)
  * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string $containerId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withGeneration(string $generation)
  *
  * @mixin \Eloquent
  */
@@ -53,6 +55,7 @@ use Override;
 final class FolderDocker extends ChildModel
 {
     use BelongsToOneActor;
+    use FolderDockerRelationApi;
 
     /**
      * @var array<string, mixed>
@@ -87,7 +90,7 @@ final class FolderDocker extends ChildModel
     {
         $store = new self();
 
-        $store->project_id = $project->id;
+        $store->setProject($project);
         $store->storage_id = $storage->id;
         $store->generation = $storage->generation;
         $store->used_at = CarbonImmutable::now();

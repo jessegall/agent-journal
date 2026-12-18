@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\ModelDocs;
 
-use App\Casts\OptionCast;
-use App\Engine\Options\Option;
+use App\Engine\Data\DataCollection;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Override;
-use Spatie\LaravelData\DataCollection;
 
 /**
  * Types the model properties the IDE generator reads too loosely: Option and Data collection columns, count aliases
@@ -27,6 +26,11 @@ final class ModelPropertyTypeHook implements ModelHookInterface
      * The collection prefix.
      */
     private const string COLLECTION_PREFIX = DataCollection::class.':';
+
+    /**
+     * The start of a cast to a clearable Option of a Data or enum class, whose class follows.
+     */
+    private const string CLEARABLE_PREFIX = ClearableOption::class.':';
 
     /**
      * The builtin types of the casts a count alias may carry.
@@ -117,8 +121,14 @@ final class ModelPropertyTypeHook implements ModelHookInterface
             return;
         }
 
-        if ($cast === OptionCast::class) {
-            $command->setProperty($name, '\\'.Option::class."<{$columns[$name]}>", true, true);
+        if ($cast === ClearableOption::class) {
+            $command->setProperty($name, '\\'.ClearableOption::class."<{$columns[$name]}>", true, true);
+        }
+
+        if (str_starts_with($cast, self::CLEARABLE_PREFIX)) {
+            $heldClass = substr($cast, strlen(self::CLEARABLE_PREFIX));
+
+            $command->setProperty($name, '\\'.ClearableOption::class."<\\{$heldClass}>", true, true);
         }
 
         if (str_starts_with($cast, self::COLLECTION_PREFIX)) {

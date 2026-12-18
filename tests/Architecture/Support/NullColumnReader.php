@@ -45,6 +45,7 @@ final class NullColumnReader
 
         foreach (NodeIndex::findInstanceOf($model->stmts, Expression::class) as $statement) {
             $assign = $statement->expr;
+
             $isNullWrite = $assign instanceof Assign && $assign->var instanceof PropertyFetch && $assign->var->name instanceof Identifier
                 && $assign->expr instanceof ConstFetch && $assign->expr->name->toLowerString() === 'null';
 

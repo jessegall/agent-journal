@@ -11,6 +11,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\SelectionReview;
+use Domain\Toolkits\Models\Concerns\Api\ToolkitChoiceRelationApi;
 use Domain\Toolkits\Resources\ToolkitChoiceResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,10 +34,10 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read ToolkitSelection $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -45,6 +46,7 @@ use Override;
 final class ToolkitChoice extends ChildModel
 {
     use BelongsToOneActor;
+    use ToolkitChoiceRelationApi;
 
     /**
      * @column manifest \Domain\Toolkits\Data\ToolkitManifestData
@@ -73,7 +75,7 @@ final class ToolkitChoice extends ChildModel
 
         $choice->setActor($actor);
 
-        $choice->toolkit_selection_id = $selection->id;
+        $choice->setToolkitSelection($selection);
         $choice->number = $selection->version;
 
         $choice->manifest = $review->manifest;

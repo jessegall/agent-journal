@@ -37,21 +37,21 @@ trait ChatMarkAnswerMessageApi
     /**
      * Links the record's answer message, without saving.
      *
-     * @param  Message|Option<Message>  $message
+     * @param  Message  $message
      * @return void
      */
-    protected function setAnswerMessage(Message|Option $message): void
+    protected function setAnswerMessage(Message $message): void
     {
-        $this->answerMessage()->associate(Option::ensure($message)->getOrElse(null));
+        $this->answerMessage()->associate($message);
     }
 
     /**
      * Links the record's answer message and saves the record.
      *
-     * @param  Message|Option<Message>  $message
+     * @param  Message  $message
      * @return void
      */
-    public function assignAnswerMessage(Message|Option $message): void
+    public function assignAnswerMessage(Message $message): void
     {
         $this->setAnswerMessage($message);
 

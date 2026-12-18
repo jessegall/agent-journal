@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use Domain\Core\Inboxes\Models\Concerns\Api\MessageReaderRelationApi;
 use Domain\Core\Inboxes\Resources\MessageReaderResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,10 +23,10 @@ use Override;
  * @property Carbon $created_at
  * @property-read Message $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -34,6 +35,7 @@ use Override;
 final class MessageReader extends ChildModel
 {
     use BelongsToOneActor;
+    use MessageReaderRelationApi;
 
     /**
      * The updated at.
@@ -51,7 +53,7 @@ final class MessageReader extends ChildModel
 
         $reader->setActor($actor);
 
-        $reader->message_id = $message->id;
+        $reader->setMessage($message);
 
         $reader->save();
 

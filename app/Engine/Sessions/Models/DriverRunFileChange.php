@@ -10,7 +10,7 @@ use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\Concerns\Api\DriverRunFileChangeRelationApi;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -25,7 +25,7 @@ use Override;
  * @property string $id
  * @property string $driver_run_id
  * @property string $path
- * @property Option<string> $moved_from
+ * @property ClearableOption<string> $moved_from
  * @property FileChangeType $type
  * @property int $added
  * @property int $removed
@@ -45,6 +45,8 @@ use Override;
 #[Table('driver_run_file_changes')]
 final class DriverRunFileChange extends ChildModel
 {
+    use DriverRunFileChangeRelationApi;
+
     /**
      * {@inheritDoc}
      */
@@ -67,7 +69,7 @@ final class DriverRunFileChange extends ChildModel
     {
         $fileChange = new self();
 
-        $fileChange->driver_run_id = $run->id;
+        $fileChange->setDriverRun($run);
         $fileChange->path = $change->path;
         $fileChange->type = $change->type;
         $fileChange->added = $change->added;

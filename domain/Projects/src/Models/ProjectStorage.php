@@ -24,6 +24,7 @@ use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectStorageUnlinked;
 use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\Concerns\Api\ProjectStorageRelationApi;
 use Domain\Projects\Resources\ProjectStorageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -43,27 +44,35 @@ use Override;
  * @property string $location
  * @property string $generation
  * @property ProjectStorageStatus $status
- * @property Option<int> $free_bytes
- * @property Option<int> $total_bytes
- * @property Option<string> $checked_at
+ * @property ClearableOption<int> $free_bytes
+ * @property ClearableOption<int> $total_bytes
+ * @property ClearableOption<string> $checked_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<VolumeInspectionData> $volume
  * @property string $note
- * @property Option<string> $identity
+ * @property ClearableOption<string> $identity
  * @property VolumePurpose $purpose
  * @property int $format
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> folder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> ready()
+ * @method static \App\Engine\Domains\ModelQuery<static> repository()
+ * @method static \App\Engine\Domains\ModelQuery<static> volume()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForAccess()
+ * @method static \App\Engine\Domains\ModelQuery<static> withLocation(string $location)
  *
  * @mixin \Eloquent
  */
 #[Table('project_storage')]
 final class ProjectStorage extends ChildModel
 {
+    use ProjectStorageRelationApi;
+
     /**
      * {@inheritDoc}
      */
@@ -108,7 +117,7 @@ final class ProjectStorage extends ChildModel
 
         $storage->fillFromData($data);
 
-        $storage->project_id = $project->id;
+        $storage->setProject($project);
         $storage->volume->clear();
         $storage->generation = Str::lower((string) Str::ulid());
 

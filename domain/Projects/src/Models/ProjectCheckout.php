@@ -47,19 +47,22 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property CheckoutRole $role
- * @property Option<string> $shared_from_id
- * @property Option<string> $occurrence
- * @property Option<string> $assignment_inbox_id
+ * @property ClearableOption<string> $shared_from_id
+ * @property ClearableOption<string> $occurrence
+ * @property ClearableOption<string> $assignment_inbox_id
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notShared()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Projects\Enums\ProjectCheckoutStatus $status)

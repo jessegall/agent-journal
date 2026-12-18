@@ -16,6 +16,7 @@ use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\Concerns\Api\ProjectLinkRelationApi;
 use Domain\Projects\Resources\ProjectLinkResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,15 +30,15 @@ use Override;
  * @property string $id
  * @property string $project_id
  * @property ProjectLinkStatus $status
- * @property Option<string> $code_digest
+ * @property ClearableOption<string> $code_digest
  * @property Carbon $code_expires_at
- * @property Option<string> $folder
- * @property Option<string> $remote
+ * @property ClearableOption<string> $folder
+ * @property ClearableOption<string> $remote
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $key_digest
- * @property Option<string> $key_issued_at
- * @property Option<string> $machine
+ * @property ClearableOption<string> $key_digest
+ * @property ClearableOption<string> $key_issued_at
+ * @property ClearableOption<string> $machine
  * @property bool $keeps_files
  * @property bool $starts_chat
  * @property-read Project $root
@@ -52,6 +53,7 @@ use Override;
 final class ProjectLink extends ChildModel
 {
     use HoldsOneTimeCode;
+    use ProjectLinkRelationApi;
 
     /**
      * The code minutes.
@@ -101,7 +103,7 @@ final class ProjectLink extends ChildModel
     {
         $link = new self();
 
-        $link->project_id = $project->id;
+        $link->setProject($project);
         $link->code_expires_at = now();
 
         $link->save();

@@ -37,21 +37,21 @@ trait UnusedVolumeScratchVolumeApi
     /**
      * Links the record's scratch volume, without saving.
      *
-     * @param  ScratchVolume|Option<ScratchVolume>  $scratchVolume
+     * @param  ScratchVolume  $scratchVolume
      * @return void
      */
-    protected function setScratchVolume(ScratchVolume|Option $scratchVolume): void
+    protected function setScratchVolume(ScratchVolume $scratchVolume): void
     {
-        $this->scratchVolume()->associate(Option::ensure($scratchVolume)->getOrElse(null));
+        $this->scratchVolume()->associate($scratchVolume);
     }
 
     /**
      * Links the record's scratch volume and saves the record.
      *
-     * @param  ScratchVolume|Option<ScratchVolume>  $scratchVolume
+     * @param  ScratchVolume  $scratchVolume
      * @return void
      */
-    public function assignScratchVolume(ScratchVolume|Option $scratchVolume): void
+    public function assignScratchVolume(ScratchVolume $scratchVolume): void
     {
         $this->setScratchVolume($scratchVolume);
 

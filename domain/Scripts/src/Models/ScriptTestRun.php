@@ -12,6 +12,7 @@ use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Dto\TestedSource;
 use Domain\Scripts\Events\ScriptTestRunCreated;
+use Domain\Scripts\Models\Concerns\Api\ScriptTestRunRelationApi;
 use Domain\Scripts\Resources\ScriptTestRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -33,11 +34,11 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Script $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -46,6 +47,7 @@ use Override;
 final class ScriptTestRun extends ChildModel
 {
     use BelongsToOneActor;
+    use ScriptTestRunRelationApi;
 
     /**
      * @return array<string, string>
@@ -73,7 +75,7 @@ final class ScriptTestRun extends ChildModel
     {
         $run = new self();
 
-        $run->script_id = $script->id;
+        $run->setScript($script);
 
         $run->setActor($actor);
 

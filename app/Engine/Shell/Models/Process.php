@@ -10,7 +10,6 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
@@ -38,22 +37,22 @@ use Override;
  * @property string $run_id
  * @property string $tool_call_id
  * @property string $command
- * @property Option<string> $output
+ * @property ClearableOption<string> $output
  * @property ProcessStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $name
- * @property Option<int> $exit_code
- * @property Option<string> $working_folder
+ * @property ClearableOption<string> $name
+ * @property ClearableOption<int> $exit_code
+ * @property ClearableOption<string> $working_folder
  * @property class-string<Driver> $driver
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()

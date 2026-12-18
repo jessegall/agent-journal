@@ -65,7 +65,7 @@ final class Phase extends ChildModel
 
         $phase->fillFromData($data);
 
-        $phase->plan_id = $plan->id;
+        $phase->setPlan($plan);
 
         $phase->save();
 

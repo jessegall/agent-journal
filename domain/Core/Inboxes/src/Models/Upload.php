@@ -38,7 +38,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * @property string $id
  * @property string $inbox_id
- * @property Option<string> $message_id
+ * @property ClearableOption<string> $message_id
  * @property string $actor_id
  * @property string $name
  * @property string $mime_type
@@ -49,11 +49,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read Inbox $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withExtensions(list<string> $extensions)
  * @method static \App\Engine\Domains\ModelQuery<static> withMimeTypePrefix(string $prefix)
@@ -141,7 +141,7 @@ final class Upload extends ChildModel implements PreviewableFile
         $file = $data->file;
         $upload = new self();
 
-        $upload->inbox_id = $inbox->id;
+        $upload->setInbox($inbox);
 
         $upload->setActor($actor);
 

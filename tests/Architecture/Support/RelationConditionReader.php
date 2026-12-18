@@ -47,8 +47,7 @@ final class RelationConditionReader
         $found = [];
 
         foreach ($class->getMethods() as $method) {
-            $only = count($method->stmts ?? []) === 1 ? $method->stmts[0] : null;
-            $chain = $only instanceof Return_ ? $only->expr : null;
+            $chain = self::returnedChainOf($method);
             $conditions = [];
 
             while ($chain instanceof MethodCall && ! self::isRelationMaker($chain)) {
@@ -69,6 +68,27 @@ final class RelationConditionReader
         }
 
         return $found;
+    }
+
+    /**
+     * The full name of the class a relation method relates to, read from its one return; empty for any other method.
+     */
+    public static function relatedOf(ClassMethod $method): string
+    {
+        return self::relatedOfChain(self::returnedChainOf($method));
+    }
+
+    /**
+     * The full name of the class a chain relates to when it starts at $this->hasMany(...) or another relation maker;
+     * empty when it starts elsewhere.
+     */
+    public static function relatedOfChain(Expr|null $chain): string
+    {
+        while ($chain instanceof MethodCall && ! self::isRelationMaker($chain)) {
+            $chain = $chain->var;
+        }
+
+        return $chain instanceof MethodCall ? self::relatedClassOf($chain) : '';
     }
 
     /**
@@ -167,6 +187,16 @@ final class RelationConditionReader
         }
 
         return '';
+    }
+
+    /**
+     * The value the method's one statement returns; null for a method that does more.
+     */
+    private static function returnedChainOf(ClassMethod $method): Expr|null
+    {
+        $only = count($method->stmts ?? []) === 1 ? $method->stmts[0] : null;
+
+        return $only instanceof Return_ ? $only->expr : null;
     }
 
     /**

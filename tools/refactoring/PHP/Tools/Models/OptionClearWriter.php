@@ -80,6 +80,7 @@ final class OptionClearWriter extends RefactorTool
 
                     if ($isCleared && self::castToClearable($item)) {
                         $file->import(ClearableOption::class);
+
                         $file->markChanged();
                     }
                 }

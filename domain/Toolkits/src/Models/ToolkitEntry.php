@@ -61,11 +61,11 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> available()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
+ * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Toolkits\Enums\EntryType $type)
+ * @method static \App\Engine\Domains\ModelQuery<static> forTypes(list<\Domain\Toolkits\Enums\EntryType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
- * @method static \App\Engine\Domains\ModelQuery<static> ofType(\Domain\Toolkits\Enums\EntryType $type)
- * @method static \App\Engine\Domains\ModelQuery<static> ofTypes(list<\Domain\Toolkits\Enums\EntryType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> offeringAnyProgram(list<string> $programs)
  * @method static \App\Engine\Domains\ModelQuery<static> onAnyStep(list<string> $stepKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByKey()
@@ -173,6 +173,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         $this->assertReleasable($review);
 
         $this->archived_at->clear();
+
         $this->version++;
 
         $this->appendRevision($review);

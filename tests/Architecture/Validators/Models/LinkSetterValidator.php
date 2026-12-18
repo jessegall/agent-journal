@@ -11,6 +11,7 @@ use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -226,8 +227,20 @@ final readonly class LinkSetterValidator extends CodeValidator
     }
 
     /**
-     * The setter of each id column the model links, by the column: set<Link> for each belongsTo but its root, and
-     * setActor for its actor; none for a model whose relations get no setters.
+     * The short name of the model a child's root() links to; empty when it names none.
+     */
+    private static function rootModelOf(Class_ $class): string
+    {
+        $root = $class->getMethod(self::ROOT_RELATION);
+        $makers = $root === null ? [] : NodeIndex::findInstanceOf($root->stmts ?? [], ClassConstFetch::class);
+        $first = $makers[0] ?? null;
+
+        return $first instanceof ClassConstFetch && $first->class instanceof Name ? $first->class->getLast() : '';
+    }
+
+    /**
+     * The setter of each id column the model links, by the column: set<Link> for each belongsTo, set<Model> for a
+     * child's root, and setActor for its actor; none for a model whose relations get no setters.
      *
      * @param  Class_  $class
      * @param  string  $name
@@ -240,10 +253,11 @@ final readonly class LinkSetterValidator extends CodeValidator
 
         foreach (IdRelationValidator::linksOf($class) as $column => $relation) {
             $isActor = $column === IdRelationValidator::ACTOR_COLUMN && IdRelationValidator::usesActorTrait($class);
-            $hasSetter = $isActor || ($isGenerated && $relation !== self::ROOT_RELATION);
+            $hasSetter = $isActor || $isGenerated;
+            $record = $relation === self::ROOT_RELATION ? self::rootModelOf($class) : Str::studly($relation);
 
-            if ($hasSetter) {
-                $setters[$column] = 'set'.Str::studly($relation);
+            if ($hasSetter && $record !== '') {
+                $setters[$column] = 'set'.$record;
             }
         }
 

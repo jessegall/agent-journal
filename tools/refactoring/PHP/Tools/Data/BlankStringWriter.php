@@ -270,6 +270,7 @@ final class BlankStringWriter extends RefactorTool
 
         foreach ($defaults as $default) {
             $targets[$default->target()] = true;
+
             $byWord[strtolower($default->word())][] = $default;
         }
 
@@ -817,6 +818,7 @@ final class BlankStringWriter extends RefactorTool
 
         if ($edit->change->is(ArgumentChange::Dropped)) {
             $call = $argument->getAttribute('parent');
+
             $call->args = array_values(array_filter($call->args, static fn (Node $kept): bool => $kept !== $argument));
         } elseif ($edit->change->is(ArgumentChange::ReplacedByNone)) {
             $argument->value = self::none();

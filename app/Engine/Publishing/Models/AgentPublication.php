@@ -38,22 +38,22 @@ use Override;
  * @property string $actor_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $selected_digest
+ * @property ClearableOption<string> $selected_digest
  * @property int $requested_number
- * @property Option<string> $delivery_failure
- * @property Option<string> $current_digest
+ * @property ClearableOption<string> $delivery_failure
+ * @property ClearableOption<string> $current_digest
  * @property-read Collection<int, PublicationVersion> $newestVersion
  * @property-read int|null $newest_version_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> amongActors(\App\Engine\Options\Option<list<string>> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> behind()
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFile(string $destination)
  * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -119,6 +119,7 @@ final class AgentPublication extends RootModel
         $version = $existing->getOrCall(fn (): PublicationVersion => $this->createNewVersion($data));
 
         $this->selected_digest = $version->digest;
+
         $this->delivery_failure->clear();
 
         // A version published by itself leaves out what waits for review, so only one by hand is all there is.

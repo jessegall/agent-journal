@@ -38,23 +38,21 @@ trait ToolkitSelectionDraftActorApi
     /**
      * Links the record's draft actor, without saving.
      *
-     * @param  Contracts\Actor|Option<Contracts\Actor>  $actor
+     * @param  Contracts\Actor  $actor
      * @return void
      */
-    protected function setDraftActor(Contracts\Actor|Option $actor): void
+    protected function setDraftActor(Contracts\Actor $actor): void
     {
-        $this->draft_actor_id = Option::ensure($actor)
-            ->map(static fn (Contracts\Actor $given): string => $given->getKey())
-            ->getOrElse(null);
+        $this->draft_actor_id = $actor->getKey();
     }
 
     /**
      * Links the record's draft actor and saves the record.
      *
-     * @param  Contracts\Actor|Option<Contracts\Actor>  $actor
+     * @param  Contracts\Actor  $actor
      * @return void
      */
-    public function assignDraftActor(Contracts\Actor|Option $actor): void
+    public function assignDraftActor(Contracts\Actor $actor): void
     {
         $this->setDraftActor($actor);
 

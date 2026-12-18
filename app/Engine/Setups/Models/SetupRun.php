@@ -36,11 +36,11 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorAndSetup(string $actorId, string $setup)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorAndSetup(string $actorId, string $setup)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -108,7 +108,9 @@ final class SetupRun extends RootModel
         $run->setup = $setup;
         $run->status = SetupRunStatus::NotStarted;
         $run->stage = 1;
+
         $run->completed_at->clear();
+
         $run->status_changed_at = Carbon::now()->toImmutable();
 
         return $run;

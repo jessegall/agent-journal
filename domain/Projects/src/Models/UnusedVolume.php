@@ -37,10 +37,10 @@ use Override;
  * @property string $made_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $project_id
+ * @property ClearableOption<string> $project_id
  * @property Option<VolumeInspectionData> $inspection
- * @property Option<string> $scratch_volume_id
- * @property Option<string> $agent_name
+ * @property ClearableOption<string> $scratch_volume_id
+ * @property ClearableOption<string> $agent_name
  * @property-read Project|null $project
  * @property-read ScratchVolume|null $scratchVolume
  * @property-read ProjectStorage|null $storage

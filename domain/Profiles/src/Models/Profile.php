@@ -15,7 +15,6 @@ use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -65,16 +64,19 @@ use Override;
  * @property bool $is_main_agent
  * @property ProfileAccessData $access
  * @property DataCollection<int, ProfileRequirementData> $requirements
- * @property Option<string> $key
+ * @property ClearableOption<string> $key
  * @property string $effort
  * @property string|null $text_digest
- * @property Option<string> $text_actor_id
+ * @property ClearableOption<string> $text_actor_id
  * @property list<string> $excluded_instructions
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  * @property-read Models\Actor|null $textActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forMainAgent()
  * @method static \App\Engine\Domains\ModelQuery<static> hidden()
  * @method static \App\Engine\Domains\ModelQuery<static> hiddenAs(string $key)
@@ -83,9 +85,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> offered()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)

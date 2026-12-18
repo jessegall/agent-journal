@@ -63,6 +63,7 @@ final class OptionCastNameWriter extends RefactorTool
                     $fetch->class = new Name('ClearableOption');
 
                     $file->import(ClearableOption::class);
+
                     $file->markChanged();
                 }
             }

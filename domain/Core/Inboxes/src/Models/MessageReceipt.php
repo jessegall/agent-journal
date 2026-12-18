@@ -8,8 +8,8 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Dto\TurnPresentation;
+use Domain\Core\Inboxes\Models\Concerns\Api\MessageReceiptRelationApi;
 use Domain\Core\Inboxes\Resources\MessageReceiptResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -26,18 +26,18 @@ use Override;
  * @property string $message_id
  * @property string $actor_id
  * @property Carbon $first_read_at
- * @property Option<string> $last_run_id
- * @property Option<string> $last_turn_id
- * @property Option<string> $answered_at
- * @property Option<string> $answer_id
+ * @property ClearableOption<string> $last_run_id
+ * @property ClearableOption<string> $last_turn_id
+ * @property ClearableOption<string> $answered_at
+ * @property ClearableOption<string> $answer_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Message $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> unansweredShownIn(\Domain\Core\Inboxes\Dto\TurnPresentation $presentation)
  *
@@ -47,6 +47,7 @@ use Override;
 final class MessageReceipt extends ChildModel
 {
     use BelongsToOneActor;
+    use MessageReceiptRelationApi;
 
     /**
      * @return array<string, string>
@@ -74,7 +75,7 @@ final class MessageReceipt extends ChildModel
 
         $receipt->setActor($actor);
 
-        $receipt->message_id = $message->id;
+        $receipt->setMessage($message);
 
         $receipt->first_read_at = Date::now();
 

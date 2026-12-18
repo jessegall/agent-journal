@@ -13,6 +13,7 @@ use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
 use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Models\Concerns\Api\ToolkitAttemptRelationApi;
 use Domain\Toolkits\Resources\ToolkitAttemptResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -55,6 +56,8 @@ use Override;
 #[SequenceNumber('number')]
 final class ToolkitAttempt extends ChildModel
 {
+    use ToolkitAttemptRelationApi;
+
     /**
      * The lease seconds.
      */
@@ -116,7 +119,7 @@ final class ToolkitAttempt extends ChildModel
     {
         $attempt = new self();
 
-        $attempt->toolkit_build_id = $build->id;
+        $attempt->setToolkitBuild($build);
         $attempt->release = $claim->release;
         $attempt->lease_hash = $claim->secretHash();
         $attempt->lease_until = now()->addSeconds(self::LEASE_SECONDS)->toIso8601String();

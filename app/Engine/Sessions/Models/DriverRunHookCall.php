@@ -14,6 +14,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
+use App\Engine\Sessions\Models\Concerns\Api\DriverRunHookCallRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,22 +34,22 @@ use Override;
  * @property array<array-key, mixed> $payload
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $tool_name
+ * @property ClearableOption<string> $tool_name
  * @property ToolType $tool_type
- * @property Option<string> $detail
- * @property Option<string> $refusal
- * @property Option<string> $driver_call_id
+ * @property ClearableOption<string> $detail
+ * @property ClearableOption<string> $refusal
+ * @property ClearableOption<string> $driver_call_id
  * @property HookDecision|null $decision
- * @property Option<string> $turn_id
- * @property Option<string> $native_subagent_key
+ * @property ClearableOption<string> $turn_id
+ * @property ClearableOption<string> $native_subagent_key
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> forJournalTool(string $toolName)
+ * @method static \App\Engine\Domains\ModelQuery<static> forToolTypes(list<\App\Engine\Drivers\Enums\ToolType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofJournalTool(string $toolName)
- * @method static \App\Engine\Domains\ModelQuery<static> ofToolTypes(list<\App\Engine\Drivers\Enums\ToolType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
@@ -66,6 +67,7 @@ use Override;
 #[SequenceNumber('number')]
 final class DriverRunHookCall extends ChildModel
 {
+    use DriverRunHookCallRelationApi;
     use MatchesNumber;
 
     /**
@@ -99,7 +101,7 @@ final class DriverRunHookCall extends ChildModel
 
         $hookCall->fillFromData($data);
 
-        $hookCall->driver_run_id = $run->id;
+        $hookCall->setDriverRun($run);
 
         $hookCall->save();
 

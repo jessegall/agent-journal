@@ -14,6 +14,7 @@ use App\Engine\Options\Option;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
+use Domain\Scripts\Models\Concerns\Api\ScriptRevisionRelationApi;
 use Domain\Scripts\Resources\ScriptRevisionResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,11 +34,11 @@ use Override;
  * @property Option<CompiledScriptData> $compiled
  * @property-read Script $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
@@ -49,6 +50,7 @@ final class ScriptRevision extends ChildModel
 {
     use BelongsToOneActor;
     use MatchesNumber;
+    use ScriptRevisionRelationApi;
 
     /**
      * {@inheritDoc}
@@ -74,7 +76,7 @@ final class ScriptRevision extends ChildModel
 
         $revision->setActor($actor);
 
-        $revision->script_id = $script->id;
+        $revision->setScript($script);
         $revision->source = $script->source;
         $revision->compiled = $compiled;
 

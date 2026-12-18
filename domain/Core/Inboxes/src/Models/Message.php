@@ -44,11 +44,11 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $body
- * @property Option<string> $replies_to_message_id
+ * @property ClearableOption<string> $replies_to_message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $turn_id
- * @property Option<string> $closing_hook_id
+ * @property ClearableOption<string> $turn_id
+ * @property ClearableOption<string> $closing_hook_id
  * @property-read Collection<int, MessageReaction> $reactions
  * @property-read int|null $reactions_count
  * @property-read Collection<int, MessageReader> $readers
@@ -61,6 +61,9 @@ use Override;
  * @property-read int|null $uploads_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forTurn(string $turnId)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
@@ -69,9 +72,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> numbered(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> numberedAbove(int $number)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofTurn(string $turnId)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
@@ -135,7 +135,7 @@ final class Message extends ChildModel
 
         $message->fillFromData($data);
 
-        $message->inbox_id = $inbox->id;
+        $message->setInbox($inbox);
         $message->replies_to_message_id = $repliesTo->map(self::idOf(...));
         $message->turn_id = $turn->map(self::turnIdOf(...));
         $message->closing_hook_id = $turn->flatMap(self::closingHookIdOf(...));

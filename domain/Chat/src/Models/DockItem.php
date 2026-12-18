@@ -38,17 +38,17 @@ use Override;
  * @property bool $is_pinned
  * @property bool $is_waiting
  * @property Carbon $shown_at
- * @property Option<string> $closed_at
+ * @property ClearableOption<string> $closed_at
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forCardedTypes(list<string> $types)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofCardedTypes(list<string> $types)
- * @method static \App\Engine\Domains\ModelQuery<static> ofRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> openIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfRecord(\App\Engine\Records\RecordReference $record)
@@ -178,6 +178,7 @@ final class DockItem extends RootModel
         $this->fillFromData($data->state);
 
         $this->closed_at->clear();
+
         $this->shown_at = now();
         $this->version++;
 

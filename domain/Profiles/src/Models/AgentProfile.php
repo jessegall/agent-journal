@@ -7,6 +7,7 @@ namespace Domain\Profiles\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use Domain\Profiles\Models\Concerns\Api\AgentProfileRelationApi;
 use Domain\Profiles\Resources\AgentProfileResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,10 +24,10 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Profile $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -34,6 +35,7 @@ use Override;
 #[Table('agent_profiles')]
 final class AgentProfile extends ChildModel
 {
+    use AgentProfileRelationApi;
     use BelongsToOneActor;
 
     // ----------[ Constructors ]----------
@@ -47,7 +49,7 @@ final class AgentProfile extends ChildModel
 
         $agentProfile->setActor($actor);
 
-        $agentProfile->profile_id = $profile->id;
+        $agentProfile->setProfile($profile);
 
         $agentProfile->save();
 

@@ -64,13 +64,13 @@ use Override;
  * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
+ * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forOwner(string $ownerId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> latestUsed(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofOwner(string $ownerId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> quietConnectedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
@@ -236,10 +236,12 @@ final class TerminalChat extends RootModel
         $this->is_connected = true;
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
+
         $this->continue_code->clear();
         $this->continue_secret_digest->clear();
         $this->continue_machine->clear();
         $this->continue_until->clear();
+
         $this->is_continue_allowed = false;
 
         $this->save();

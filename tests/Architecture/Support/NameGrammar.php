@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Generator;
+
 /**
  * The naming rules, judged from the grammar of each name with the code's own action words, so no list of names is kept: an
  * object is a noun, an action starts with its action word, an event says what happened, and a yes-or-no answer reads as a
@@ -877,12 +879,8 @@ final class NameGrammar
     {
         $folders = [];
 
-        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-            if (str_starts_with($line, 'allow:')) {
-                [$word, $folder] = explode(' ', substr($line, strlen('allow:')), 2) + [1 => ''];
-
-                $folders[strtolower(trim($word))][] = trim($folder);
-            }
+        foreach (self::prefixedLines($file, 'allow:', ' ') as $word => $folder) {
+            $folders[strtolower($word)][] = trim($folder);
         }
 
         return $folders;
@@ -897,17 +895,7 @@ final class NameGrammar
      */
     private static function forbiddenTypeWords(string $file): array
     {
-        $words = [];
-
-        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-            if (str_starts_with($line, 'type:')) {
-                [$word, $why] = explode("\t", substr($line, strlen('type:')), 2) + [1 => ''];
-
-                $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
-            }
-        }
-
-        return $words;
+        return self::wordsWithReasons($file, 'type:');
     }
 
     /**
@@ -919,17 +907,7 @@ final class NameGrammar
      */
     private static function segmentWords(string $file): array
     {
-        $words = [];
-
-        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-            if (str_starts_with($line, 'part:')) {
-                [$word, $why] = explode("\t", substr($line, strlen('part:')), 2) + [1 => ''];
-
-                $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
-            }
-        }
-
-        return $words;
+        return self::wordsWithReasons($file, 'part:');
     }
 
     /**
@@ -942,14 +920,50 @@ final class NameGrammar
     {
         $verbs = [];
 
-        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-            if (str_starts_with($line, 'verb:')) {
-                [$verb, $why] = explode("\t", substr($line, strlen('verb:')), 2) + [1 => ''];
-
-                $verbs[strtolower(trim($verb))] = trim($why);
-            }
+        foreach (self::prefixedLines($file, 'verb:', "\t") as $verb => $why) {
+            $verbs[strtolower($verb)] = trim($why);
         }
 
         return $verbs;
+    }
+
+    /**
+     * The words on the lines of the file that start with the prefix, each with why, after a tab, in brackets.
+     *
+     * @param  string  $file
+     * @param  string  $prefix
+     * @return array<string, string> word => the word with why
+     */
+    private static function wordsWithReasons(string $file, string $prefix): array
+    {
+        $words = [];
+
+        foreach (self::prefixedLines($file, $prefix, "\t") as $word => $why) {
+            $reason = $why === '' ? '' : " ({$why})";
+
+            $words[strtolower($word)] = $word.$reason;
+        }
+
+        return $words;
+    }
+
+    /**
+     * The lines of the file that start with the prefix, each as its trimmed word and what follows the separator.
+     *
+     * @param  string  $file
+     * @param  string  $prefix
+     * @param  string  $separator
+     * @return Generator<string, string> word => the rest of its line
+     */
+    private static function prefixedLines(string $file, string $prefix, string $separator): Generator
+    {
+        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            if (str_starts_with($line, $prefix)) {
+                $entry = substr($line, strlen($prefix));
+                [$word, $rest] = explode($separator, $entry, 2) + [1 => ''];
+
+                yield trim($word) => $rest;
+            }
+        }
     }
 }

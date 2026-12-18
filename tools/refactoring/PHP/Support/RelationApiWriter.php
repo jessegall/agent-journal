@@ -75,7 +75,7 @@ final class RelationApiWriter
     private const string ACTOR_CONTRACTS = 'App\Engine\Actors\Contracts';
 
     /**
-     * The relation of a child to its root, which only the root sets when it creates the child.
+     * The relation of a child to its root, whose setter is named after the root's model.
      */
     private const string ROOT_RELATION = 'root';
 
@@ -327,11 +327,12 @@ final class RelationApiWriter
 
         $methods = match (true) {
             in_array($type, self::ONE_TYPES, true) && $signature === [] => $this->oneMethods($relation, $relatedName),
-            $type === self::LINK_TYPE && $signature === [] && $relation !== self::ROOT_RELATION => $this->linkMethods(
+            $type === self::LINK_TYPE && $signature === [] && $relation === self::ROOT_RELATION => $this->rootLinkMethods(
                 $model,
                 $method,
                 $related,
             ),
+            $type === self::LINK_TYPE && $signature === [] => $this->linkMethods($model, $method, $related),
             ! in_array($type, [...self::ONE_TYPES, ...self::MANY_TYPES], true) => [],
             $signature === [] => [
                 ...$this->manyMethods($relation, $relatedName),
@@ -507,6 +508,20 @@ final class RelationApiWriter
     }
 
     /**
+     * The setter of a child's link to its root, named after the root's model, such as setProject: only the child's own
+     * constructor fills that column.
+     *
+     * @return array<string, string>
+     */
+    private function rootLinkMethods(Class_ $model, ClassMethod $method, string $relatedClass): array
+    {
+        $related = Str::afterLast($relatedClass, '\\');
+        $methods = $this->linkMethods($model, $method, $relatedClass, $related);
+
+        return array_intersect_key($methods, ["set{$related}" => true]);
+    }
+
+    /**
      * The methods of a record the model holds the id of: its reads, and set and assign, which link another record
      * without and with saving; a column that may be empty is set from the record or an Option of it.
      *
@@ -517,11 +532,11 @@ final class RelationApiWriter
      * @param  string  $relatedClass  the full name of the related model
      * @return array<string, string>
      */
-    private function linkMethods(Class_ $model, ClassMethod $method, string $relatedClass): array
+    private function linkMethods(Class_ $model, ClassMethod $method, string $relatedClass, string $record = ''): array
     {
         $related = Str::afterLast($relatedClass, '\\');
         $relation = $method->name->toString();
-        $record = Str::studly($relation);
+        $record = $record === '' ? Str::studly($relation) : $record;
         $words = Str::lower(Str::snake($record, ' '));
         $variable = Str::camel($related);
         $query = "\$this->{$relation}()";

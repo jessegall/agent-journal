@@ -229,7 +229,8 @@ final class LinkSetterWriter extends RefactorTool
 
         $related = $this->setterTypeOf($tree, $target, $setter)
             ?? self::actorTypeOf($class, $setter)
-            ?? $this->relatedClassOf($tree, $target, lcfirst(substr($setter, strlen(self::SETTER))));
+            ?? $this->relatedClassOf($tree, $target, lcfirst(substr($setter, strlen(self::SETTER))))
+            ?? $this->rootClassOf($tree, $target, $setter);
 
         return $recordType !== null && $related !== null
             && ($recordType === $related || $this->types->isBelow($recordType, $related));
@@ -275,6 +276,17 @@ final class LinkSetterWriter extends RefactorTool
         }
 
         return null;
+    }
+
+    /**
+     * The model a child's root() links, when the setter is named after it, such as setProject; none otherwise.
+     */
+    private function rootClassOf(CodebaseTree $tree, string $target, string $setter): string|null
+    {
+        $root = $this->relatedClassOf($tree, $target, 'root');
+        $isRootSetter = $root !== null && str_ends_with($root, '\\'.substr($setter, strlen(self::SETTER)));
+
+        return $isRootSetter ? $root : null;
     }
 
     /**

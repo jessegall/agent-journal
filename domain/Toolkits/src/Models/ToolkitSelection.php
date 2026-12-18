@@ -147,6 +147,7 @@ final class ToolkitSelection extends RootModel
         $this->assertCurrent($review);
 
         $this->version++;
+
         $this->draft->clear();
         $this->draft_actor_id->clear();
         $this->draft_at->clear();
@@ -217,6 +218,7 @@ final class ToolkitSelection extends RootModel
         $this->version++;
         $this->retired_at = now()->toIso8601String();
         $this->applied_keys = [];
+
         $this->draft->clear();
         $this->draft_actor_id->clear();
         $this->draft_at->clear();

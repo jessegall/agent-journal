@@ -6,7 +6,6 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Enums\BackupDisk;
@@ -32,20 +31,25 @@ use Override;
  * @property string $storage_id
  * @property string $operation_id
  * @property string $generation
- * @property Option<string> $location
- * @property Option<string> $digest
- * @property Option<string> $key_reference
+ * @property ClearableOption<string> $location
+ * @property ClearableOption<string> $digest
+ * @property ClearableOption<string> $key_reference
  * @property BackupDisk $disk
  * @property bool $is_restore_tested
- * @property Option<string> $restore_fault
- * @property Option<string> $restore_operation_id
+ * @property ClearableOption<string> $restore_fault
+ * @property ClearableOption<string> $restore_operation_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Project $project
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRestoreOperation(string $restoreOperationId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> restoreTested()
+ * @method static \App\Engine\Domains\ModelQuery<static> withLocation()
  *
  * @mixin \Eloquent
  */

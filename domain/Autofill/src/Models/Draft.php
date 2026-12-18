@@ -43,18 +43,18 @@ use Override;
  * @property string $sentence
  * @property DialogDraftStatus $status
  * @property DataCollection<int, DraftValueData> $values
- * @property Option<string> $refusal
- * @property Option<string> $inbox_id
+ * @property ClearableOption<string> $refusal
+ * @property ClearableOption<string> $inbox_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> createdBefore(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingInChat(string $inboxId)

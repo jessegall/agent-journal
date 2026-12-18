@@ -37,21 +37,21 @@ trait UploadMessageApi
     /**
      * Links the record's message, without saving.
      *
-     * @param  Message|Option<Message>  $message
+     * @param  Message  $message
      * @return void
      */
-    protected function setMessage(Message|Option $message): void
+    protected function setMessage(Message $message): void
     {
-        $this->message()->associate(Option::ensure($message)->getOrElse(null));
+        $this->message()->associate($message);
     }
 
     /**
      * Links the record's message and saves the record.
      *
-     * @param  Message|Option<Message>  $message
+     * @param  Message  $message
      * @return void
      */
-    public function assignMessage(Message|Option $message): void
+    public function assignMessage(Message $message): void
     {
         $this->setMessage($message);
 

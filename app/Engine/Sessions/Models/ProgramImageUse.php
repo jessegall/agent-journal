@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Models;
 
 use App\Engine\Domains\ChildModel;
 use App\Engine\Sessions\Dto\ImageChange;
+use App\Engine\Sessions\Models\Concerns\Api\ProgramImageUseRelationApi;
 use App\Engine\Sessions\Resources\ProgramImageUseResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -26,9 +27,9 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read ProgramImage $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forKey(string $reservationKey)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofKey(string $reservationKey)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -36,6 +37,8 @@ use Override;
 #[Table('program_image_uses')]
 final class ProgramImageUse extends ChildModel
 {
+    use ProgramImageUseRelationApi;
+
     /**
      * {@inheritDoc}
      */
@@ -56,7 +59,7 @@ final class ProgramImageUse extends ChildModel
     {
         $use = new self();
 
-        $use->program_image_id = $image->id;
+        $use->setProgramImage($image);
         $use->expires_at = $change->expiresAt;
         $use->reservation_key = $change->useKey->get();
 
