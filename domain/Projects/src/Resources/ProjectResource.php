@@ -16,6 +16,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Models\StorageLock;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -58,6 +59,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice
      * @param  Collection<int, ProjectStorageResource>  $readySources
      * @param  Option<StorageOperationResource>  $runningBackup
      * @param  Collection<int, StorageOperationResource>  $runningOperations
+     * @param  Collection<int, StorageLockResource>  $storageLocks
      * @param  Collection<int, ProjectStorageResource>  $storages
      * @param  Collection<int, ProjectTransferResource>  $transfers
      * @param  Collection<int, ProjectStorageResource>  $volumeStorages
@@ -117,6 +119,9 @@ final class ProjectResource extends JournalResource implements CreatedNotice
         #[RelatedResourceOf(StorageOperation::class)]
         #[DataCollectionOf(StorageOperationResource::class)]
         public readonly Collection $runningOperations,
+        #[RelatedResourceOf(StorageLock::class)]
+        #[DataCollectionOf(StorageLockResource::class)]
+        public readonly Collection $storageLocks,
         #[RelatedResourceOf(ProjectStorage::class)]
         #[DataCollectionOf(ProjectStorageResource::class)]
         public readonly Collection $storages,

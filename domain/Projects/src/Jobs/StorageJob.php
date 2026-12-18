@@ -52,7 +52,7 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     protected function waitForWriters(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $storage = $project->getStorage($operation->storage_id);
-        $writer = StorageLock::query()->heldNear($storage->location, $storage->identity)->option();
+        $writer = StorageLock::queryUnder(Project::query())->heldNear($storage)->option();
 
         foreach ($writer as $lock) {
             throw StorageWorkWaiting::forWriter($lock->holder_name);

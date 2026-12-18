@@ -7,6 +7,8 @@ namespace Domain\Projects\Models\Concerns\Api;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use Domain\Projects\Models\ProjectBackup;
+use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -94,5 +96,15 @@ trait ProjectBackupsApi
     public function countBackups(): int
     {
         return $this->backups()->count();
+    }
+
+    /**
+     * Creates a backup of the record, with the record as its parent.
+     *
+     * @return ProjectBackup
+     */
+    protected function createBackup(ProjectStorage $storage, StorageOperation $operation): ProjectBackup
+    {
+        return ProjectBackup::create($this, $storage, $operation);
     }
 }

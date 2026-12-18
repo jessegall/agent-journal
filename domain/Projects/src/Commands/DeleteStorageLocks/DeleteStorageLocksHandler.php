@@ -6,6 +6,7 @@ namespace Domain\Projects\Commands\DeleteStorageLocks;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageLock;
 
 #[Handles(DeleteStorageLocksCommand::class)]
@@ -15,16 +16,15 @@ final readonly class DeleteStorageLocksHandler extends CommandHandler
      * Deletes the actor's locks and gives them back.
      *
      * @param  DeleteStorageLocksCommand  $command
-     * @return array<int, StorageLock>
+     * @return list<StorageLock>
      */
     public function handle(DeleteStorageLocksCommand $command): array
     {
-        $locks = StorageLock::query()->forActor($command->actorId)->get()->all();
+        $projects = Project::query()->lockedByActor($command->actorId)->get();
 
-        foreach ($locks as $lock) {
-            $lock->delete();
-        }
-
-        return $locks;
+        return $projects
+            ->flatMap(static fn (Project $project): array => $project->releaseLocksOf($command->actorId))
+            ->values()
+            ->all();
     }
 }

@@ -37,7 +37,7 @@ final class ProjectBackupResource extends JournalResource
      * @param  Option<string>  $restoreFault
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<ProjectResource>  $project
+     * @param  Option<ProjectResource>  $root
      */
     public function __construct(
         #[Ulid]
@@ -58,6 +58,6 @@ final class ProjectBackupResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(Project::class)]
-        public readonly Option $project,
+        public readonly Option $root,
     ) {}
 }

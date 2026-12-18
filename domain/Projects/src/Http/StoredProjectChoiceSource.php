@@ -349,10 +349,8 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private function isWrittenInByOthers(Project $project, Actor $actor): bool
     {
-        $source = $project->checkoutSource();
-
-        return StorageLock::query()
-            ->heldNear($source->location, $source->identity)
+        return StorageLock::queryUnder(Project::query())
+            ->heldNear($project->checkoutSource())
             ->heldByOthersThan($actor->getKey())
             ->exists();
     }

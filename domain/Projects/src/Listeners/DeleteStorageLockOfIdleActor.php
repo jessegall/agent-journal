@@ -10,7 +10,7 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\ProcessReader;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
-use Domain\Projects\Models\StorageLock;
+use Domain\Projects\Models\Project;
 
 /**
  * Gives back the folders an actor wrote in once its turn and its commands in the background have really ended.
@@ -46,7 +46,7 @@ final readonly class DeleteStorageLockOfIdleActor
      */
     private function holdsLocks(string $actorId): bool
     {
-        return StorageLock::query()->forActor($actorId)->exists();
+        return Project::query()->lockedByActor($actorId)->exists();
     }
 
     /**

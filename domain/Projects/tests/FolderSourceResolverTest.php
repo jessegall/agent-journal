@@ -21,11 +21,13 @@ final class FolderSourceResolverTest extends EngineTestCase
     {
         $this->actor();
 
-        $volume = $this->volumeStorage($this->projectIn(''), 'journal-atlas');
+        $this->agentsDocker();
+
+        $volume = $this->volumeStorage($this->projectIn(''));
 
         config(['journal.projects.host_folders' => false]);
 
-        $this->assertSame('journal-atlas', $this->app->make(FolderSourceResolver::class)->sourceOf($volume));
+        $this->assertSame($volume->location, $this->app->make(FolderSourceResolver::class)->sourceOf($volume));
     }
 
     public function test_a_folder_is_refused_where_the_installation_has_no_host_folders(): void

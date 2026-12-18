@@ -36,16 +36,15 @@ final class InspectInstallationStorageTest extends EngineTestCase
 
         $docker = $this->agentsDocker();
         $project = $this->projectIn('/projects/atlas');
-        $known = $this->volumeStorage($project, 'journal-known');
-
-        $this->volumeStorage($project, 'journal-changed');
+        $known = $this->volumeStorage($project);
+        $changed = $this->volumeStorage($project);
 
         $docker->volumes = [
-            $this->volumeOfInstallation('journal-known', [
+            $this->volumeOfInstallation($known->location, [
                 'journal.storage' => $known->id,
                 'journal.generation' => $known->generation,
             ]),
-            $this->volumeOfInstallation('journal-changed', ['journal.storage' => 'another']),
+            $this->volumeOfInstallation($changed->location, ['journal.storage' => 'another']),
             $this->volumeOfInstallation('journal-left'),
             new VolumeInspection('journal-elsewhere', '2026-12-09T09:24:16Z', ['journal.installation' => 'another']),
         ];
@@ -54,9 +53,9 @@ final class InspectInstallationStorageTest extends EngineTestCase
 
         $faults = UnusedVolume::query()->byName()->get()->pluck('fault', 'name')->all();
 
-        $this->assertSame([
-            'journal-changed' => VolumeFault::WrongLabels,
-            'journal-known' => VolumeFault::LeftAfterWork,
+        $this->assertEquals([
+            $changed->location => VolumeFault::WrongLabels,
+            $known->location => VolumeFault::LeftAfterWork,
             'journal-left' => VolumeFault::NotRecorded,
         ], $faults);
 

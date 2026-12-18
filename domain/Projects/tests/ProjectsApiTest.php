@@ -20,12 +20,14 @@ final class ProjectsApiTest extends EngineTestCase
     {
         $this->actor();
 
+        $this->agentsDocker();
+
         $projects = $this->domain(ProjectsApi::class);
         $created = $projects->create(name: 'Atlas');
         $project = Project::query()->findOrFail($created->id);
-        $older = $this->volumeStorage($project, 'journal-older-copy');
+        $older = $this->volumeStorage($project);
 
-        $this->volumeStorage($project, 'journal-newer-copy');
+        $this->volumeStorage($project);
 
         $this->recordReady($older);
 

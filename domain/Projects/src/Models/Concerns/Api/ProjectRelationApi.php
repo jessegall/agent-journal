@@ -29,6 +29,9 @@ trait ProjectRelationApi
     use ProjectTransfersApi;
     use ProjectTransfersTowardApi;
     use ProjectTransfersOfOperationApi;
+    use ProjectStorageLocksApi;
+    use ProjectStorageLocksOfActorApi;
+    use ProjectStorageLocksHeldOnApi;
     use ProjectBackupsApi;
     use ProjectWrittenBackupsApi;
     use ProjectBackupsOfOperationApi;

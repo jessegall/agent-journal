@@ -14,6 +14,7 @@ use App\Engine\Settings\InstallationId;
 use App\Engine\Testing\FakeSecretStorage;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -22,16 +23,15 @@ use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\WrittenBackupData;
-use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
-use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\InspectStorage;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -74,13 +74,19 @@ trait SeedsStorage
     }
 
     /**
-     * A volume of the project with the name, not checked yet.
+     * A volume of the project whose work failed, so it was never checked and nothing goes on in it.
      */
-    private function volumeStorage(Project $project, string $name): ProjectStorage
+    private function volumeStorage(Project $project): ProjectStorage
     {
-        $data = CreateProjectStorage::of(StorageType::Volume, $name);
+        Bus::fake([PrepareProjectVolume::class]);
 
-        return $this->seedAsCommand(static fn (): ProjectStorage => ProjectStorage::create($project, $data));
+        $this->dispatch(new CreateProjectStorageCommand($project->id));
+
+        $work = $project->getPreparingOperation();
+
+        $this->recordWork($project->id, $work->id, StorageOperationStatus::Failed, StorageStepResultData::nothing());
+
+        return $project->getStorage($work->storage_id);
     }
 
     /**
@@ -182,14 +188,14 @@ trait SeedsStorage
             'disk' => BackupDisk::Other,
         ]);
 
-        $backup = ProjectBackup::query()->findOrFail($created->id);
+        $backup = $project->getBackup($created->id);
         $writing = StorageStepResultData::ofWrittenBackup($written);
         $ending = $lastResult ?? StorageStepResultData::nothing();
 
         $this->recordWork($project->id, $backup->operation_id, StorageOperationStatus::Running, $writing, 2);
         $this->recordWork($project->id, $backup->operation_id, StorageOperationStatus::Done, $ending, 3);
 
-        return ProjectBackup::query()->findOrFail($created->id);
+        return $project->getBackup($created->id);
     }
 
     /**

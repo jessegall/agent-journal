@@ -62,7 +62,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $this->runJob($project, $backup);
 
-        $stored = ProjectBackup::query()->findOrFail($backup->id);
+        $stored = $project->getBackup($backup->id);
         $container = $docker->startedContainers[0];
 
         $this->assertSame("{$backup->id}.tar.age", $stored->location->get());
@@ -90,7 +90,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $this->runJob($project, $backup);
 
-        $stored = ProjectBackup::query()->findOrFail($backup->id);
+        $stored = $project->getBackup($backup->id);
         $restore = $docker->startedContainers[1];
 
         $this->assertTrue($stored->is_restore_tested);
@@ -118,7 +118,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $this->runJob($project, $backup);
 
-        $stored = ProjectBackup::query()->findOrFail($backup->id);
+        $stored = $project->getBackup($backup->id);
         $differs = ProjectBackupReport::fromPrinted('restore differs src/app.php')->restoreFault()->get();
         $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
 
@@ -143,7 +143,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $this->runJobStoppedAtRestore($project, $backup, $docker);
 
-        $stored = ProjectBackup::query()->findOrFail($backup->id);
+        $stored = $project->getBackup($backup->id);
 
         $secrets->erase($stored->key_reference->get());
 
@@ -173,7 +173,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $this->runJob($project, $backup);
 
-        $stored = ProjectBackup::query()->findOrFail($backup->id);
+        $stored = $project->getBackup($backup->id);
 
         $this->assertTrue($stored->is_restore_tested);
         $this->assertTrue($stored->restore_fault->isEmpty());
@@ -289,7 +289,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
         $this->assertSame(ProjectRefused::backupLfs('assets/video.mp4')->getMessage(), $operation->outcome->get());
-        $this->assertTrue(ProjectBackup::query()->findOrFail($backup->id)->location->isEmpty());
+        $this->assertTrue($project->getBackup($backup->id)->location->isEmpty());
     }
 
     public function test_a_backups_folder_the_journal_cannot_write_says_so(): void
@@ -382,7 +382,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         return [
             $project,
-            ProjectBackup::query()->findOrFail($created->id),
+            $project->getBackup($created->id),
         ];
     }
 

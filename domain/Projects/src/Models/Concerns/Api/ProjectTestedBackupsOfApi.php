@@ -7,6 +7,8 @@ namespace Domain\Projects\Models\Concerns\Api;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use Domain\Projects\Models\ProjectBackup;
+use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -68,5 +70,15 @@ trait ProjectTestedBackupsOfApi
     public function countTestedBackupsOf(string $storageId): int
     {
         return $this->testedBackupsOf($storageId)->count();
+    }
+
+    /**
+     * Creates a tested backups of of the record, with the record as its parent.
+     *
+     * @return ProjectBackup
+     */
+    protected function createTestedBackupsOf(ProjectStorage $storage, StorageOperation $operation): ProjectBackup
+    {
+        return ProjectBackup::create($this, $storage, $operation);
     }
 }

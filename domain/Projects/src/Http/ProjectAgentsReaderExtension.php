@@ -84,7 +84,7 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
         $actorIds = array_values(array_map(self::actorIdOf(...), $checkouts));
         $names = $this->names->namesOf($actorIds);
 
-        $writerIds = StorageLock::query()->forProject($projectId)->get()->pluck('actor_id')->all();
+        $writerIds = StorageLock::queryUnder(Project::query()->whereKey($projectId))->pluck('actor_id')->all();
         $lines = [];
 
         foreach ($checkouts as $checkout) {

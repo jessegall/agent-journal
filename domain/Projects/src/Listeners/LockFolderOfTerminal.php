@@ -69,6 +69,6 @@ final readonly class LockFolderOfTerminal
      */
     private static function isFree(ProjectStorage $storage): bool
     {
-        return StorageLock::query()->heldNear($storage->location, $storage->identity)->doesntExist();
+        return StorageLock::queryUnder(Project::query())->heldNear($storage)->doesntExist();
     }
 }

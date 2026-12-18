@@ -12,5 +12,5 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait ProjectBackupRelationApi
 {
-    use ProjectBackupProjectApi;
+    use ProjectBackupRootApi;
 }

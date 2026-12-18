@@ -25,7 +25,7 @@ final readonly class CreateProjectBackupHandler extends CommandHandler
     {
         $source = $project->checkoutSource();
         $operation = $project->startBackupOf($source);
-        $backup = ProjectBackup::create($project, $source, $operation);
+        $backup = $project->addBackup($source, $operation);
 
         yield new BackUpProjectStorage($command->projectId, $operation->id);
 

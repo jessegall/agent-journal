@@ -6,14 +6,12 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\RootModel;
+use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Events\StorageLockCreated;
 use Domain\Projects\Events\StorageLockDeleted;
-use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\StorageLockRelationApi;
 use Domain\Projects\Resources\StorageLockResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -36,13 +34,12 @@ use Override;
  * @property-write string|Option<string> $identity
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Project $project
+ * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldByOthersThan(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> heldNear(string $location, \App\Engine\Options\Option<string> $identity)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldNear(ProjectStorage $storage)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> onStorage(string $storageId)
@@ -51,7 +48,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('storage_locks')]
-final class StorageLock extends RootModel
+final class StorageLock extends ChildModel
 {
     use BelongsToOneActor;
     use StorageLockRelationApi;
@@ -70,7 +67,7 @@ final class StorageLock extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The actor's lock on the folder, refused while another actor holds one of these.
+     * The actor's lock on the folder, made only by its project.
      *
      * @param  Project  $project
      * @param  ProjectStorage  $storage
@@ -84,17 +81,13 @@ final class StorageLock extends RootModel
         Actor $actor,
         CreateStorageLockData $data,
     ): self {
-        $project->assertNoBackupRunningOn($storage);
-
-        self::assertNotHeldByOthersNear($storage, $actor->getKey());
-
         $lock = new self();
 
+        $lock->setProject($project);
         $lock->setActor($actor);
 
         $lock->fillFromData($data);
 
-        $lock->project_id = $storage->project_id;
         $lock->storage_id = $storage->id;
 
         $lock->location = $storage->location;
@@ -129,9 +122,10 @@ final class StorageLock extends RootModel
      *
      * @return BelongsTo<Project, $this>
      */
-    public function project(): BelongsTo
+    #[Override]
+    public function root(): BelongsTo
     {
-        return $this->belongsTo(Project::class);
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Getters ]----------
@@ -143,33 +137,6 @@ final class StorageLock extends RootModel
     public function asResource(): StorageLockResource
     {
         return StorageLockResource::from($this);
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses the folder while another actor holds a lock on it, a folder around it or one inside it, naming who writes
-     * there.
-     */
-    public static function assertNotHeldByOthersNear(ProjectStorage $storage, string $actorId): void
-    {
-        foreach (self::query()->heldNear($storage->location, $storage->identity)->get() as $lock) {
-            $isHeldByAnother = $lock->actor_id !== $actorId;
-
-            if ($isHeldByAnother) {
-                throw ProjectRefused::folderLockedBy($lock->holder_name);
-            }
-        }
-    }
-
-    /**
-     * Refuses while any agent writes in the folder, a folder around it or one inside it, naming the first that does.
-     */
-    public static function assertNoneHeldNear(ProjectStorage $storage): void
-    {
-        foreach (self::query()->heldNear($storage->location, $storage->identity)->get() as $lock) {
-            throw ProjectRefused::folderLockedBy($lock->holder_name);
-        }
     }
 
     // ----------[ Internals ]----------
@@ -225,18 +192,6 @@ final class StorageLock extends RootModel
     }
 
     /**
-     * Keeps the locks on the project's folders.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $projectId
-     */
-    #[Scope]
-    protected function forProject(Builder $query, string $projectId): void
-    {
-        $query->where('project_id', $projectId);
-    }
-
-    /**
      * Keeps the locks on the storage.
      *
      * @param  Builder<self>  $query
@@ -249,27 +204,26 @@ final class StorageLock extends RootModel
     }
 
     /**
-     * Keeps the locks on the folder at the path, on a folder around it or inside it, and on a folder with the same
+     * Keeps the locks on the storage's folder, on a folder around it or inside it, and on a folder with the same
      * identity, which is the same folder reached by another path.
      *
      * @param  Builder<self>  $query
-     * @param  string  $location
-     * @param  Option<string>  $identity
+     * @param  ProjectStorage  $storage
      */
     #[Scope]
-    protected function heldNear(Builder $query, string $location, Option $identity = new None()): void
+    protected function heldNear(Builder $query, ProjectStorage $storage): void
     {
         $paths = [
-            $location,
-            ...self::foldersAround($location),
+            $storage->location,
+            ...self::foldersAround($storage->location),
         ];
 
-        $insidePattern = addcslashes($location, '\\%_').'/%';
+        $insidePattern = addcslashes($storage->location, '\\%_').'/%';
 
-        $query->where(static function (Builder $near) use ($paths, $insidePattern, $identity): void {
+        $query->where(static function (Builder $near) use ($paths, $insidePattern, $storage): void {
             $near->whereIn('location', $paths)->orWhereLike('location', $insidePattern);
 
-            foreach ($identity as $known) {
+            foreach ($storage->identity as $known) {
                 $near->orWhere('identity', $known);
             }
         });

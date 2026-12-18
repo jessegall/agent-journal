@@ -21,7 +21,6 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\DockNewProject;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\BackupKeyReader;
@@ -90,7 +89,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
         string $key,
     ): void {
         $storage = $project->getStorage($operation->storage_id);
-        $backup = ProjectBackup::create($project, $storage, $operation);
+        $backup = $project->addBackup($storage, $operation);
         $keyReference = $this->secrets->seal($key, RecordReference::of($project)->toText());
 
         $written = WrittenBackupData::from([

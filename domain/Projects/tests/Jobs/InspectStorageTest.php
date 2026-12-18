@@ -101,11 +101,11 @@ final class InspectStorageTest extends EngineTestCase
 
         $docker = $this->agentsDocker();
         $project = $this->projectIn('/projects/atlas');
-        $volume = $this->volumeStorage($project, 'journal-atlas');
+        $volume = $this->volumeStorage($project);
 
         $this->assertSame(ProjectStorageStatus::Missing, $this->statusOfVolume($project));
 
-        $docker->volumes = [$this->volumeOfInstallation('journal-atlas', ['journal.storage' => 'another'])];
+        $docker->volumes = [$this->volumeOfInstallation($volume->location, ['journal.storage' => 'another'])];
 
         $this->assertSame(ProjectStorageStatus::Changed, $this->statusOfVolume($project));
 
@@ -114,7 +114,7 @@ final class InspectStorageTest extends EngineTestCase
             'journal.generation' => $volume->generation,
         ];
 
-        $docker->volumes = [$this->volumeOfInstallation('journal-atlas', $labels)];
+        $docker->volumes = [$this->volumeOfInstallation($volume->location, $labels)];
 
         $this->assertSame(ProjectStorageStatus::Ready, $this->statusOfVolume($project));
     }

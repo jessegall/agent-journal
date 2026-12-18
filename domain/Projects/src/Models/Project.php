@@ -37,6 +37,7 @@ use Domain\Projects\Data\ConnectProjectFolderData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateProjectTransferData;
+use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Data\DockerStoreFolderData;
@@ -126,6 +127,8 @@ use Override;
  * @property-read StorageOperation|null $runningBackup
  * @property-read Collection<int, StorageOperation> $runningOperations
  * @property-read int|null $running_operations_count
+ * @property-read Collection<int, StorageLock> $storageLocks
+ * @property-read int|null $storage_locks_count
  * @property-read Collection<int, ProjectStorage> $storages
  * @property-read int|null $storages_count
  * @property-read Collection<int, ProjectTransfer> $transfers
@@ -144,6 +147,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedWithoutReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> listable()
+ * @method static \App\Engine\Domains\ModelQuery<static> lockedByActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -524,6 +528,48 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $this->cancelUnusedLink();
 
         return $fill;
+    }
+
+    /**
+     * Writes down the backup of the storage that the operation makes or restores.
+     */
+    public function addBackup(ProjectStorage $storage, StorageOperation $operation): ProjectBackup
+    {
+        return $this->createBackup($storage, $operation);
+    }
+
+    /**
+     * Lets the actor write in the storage, giving the lock it has there already; refused while a backup of it is made and
+     * while another actor writes in it, in a folder around it or in one inside it.
+     */
+    public function lockStorage(ProjectStorage $storage, Actor $actor, CreateStorageLockData $data): StorageLock
+    {
+        foreach ($this->firstStorageLocksHeldOn($storage->id, $actor->getKey()) as $held) {
+            return $held;
+        }
+
+        $this->assertNoBackupRunningOn($storage);
+
+        self::assertNotHeldByOthers($storage, $actor->getKey());
+
+        return $this->createStorageLock($storage, $actor, $data);
+    }
+
+    /**
+     * Gives back every folder of the project the actor writes in.
+     *
+     * @param  string  $actorId
+     * @return list<StorageLock>
+     */
+    public function releaseLocksOf(string $actorId): array
+    {
+        $locks = $this->getStorageLocksOfActor($actorId)->values()->all();
+
+        foreach ($locks as $lock) {
+            $lock->delete();
+        }
+
+        return $locks;
     }
 
     /**
@@ -936,6 +982,39 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * The locks on the project's folders.
+     *
+     * @return HasMany<StorageLock, $this>
+     */
+    public function storageLocks(): HasMany
+    {
+        return $this->hasMany(StorageLock::class, 'project_id');
+    }
+
+    /**
+     * The locks the actor holds on the project's folders.
+     *
+     * @param  string  $actorId
+     * @return HasMany<StorageLock, $this>
+     */
+    public function storageLocksOfActor(string $actorId): HasMany
+    {
+        return $this->hasMany(StorageLock::class, 'project_id')->forActor($actorId);
+    }
+
+    /**
+     * The locks the actor holds on the storage itself.
+     *
+     * @param  string  $storageId
+     * @param  string  $actorId
+     * @return HasMany<StorageLock, $this>
+     */
+    public function storageLocksHeldOn(string $storageId, string $actorId): HasMany
+    {
+        return $this->hasMany(StorageLock::class, 'project_id')->onStorage($storageId)->forActor($actorId);
+    }
+
+    /**
      * Every backup of the project's files, the oldest first.
      *
      * @return HasMany<ProjectBackup, $this>
@@ -1205,7 +1284,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function startCopyOfSource(Installation $installation, DiskSpace $space, int $neededBytes): StorageOperation
     {
-        StorageLock::assertNoneHeldNear($this->checkoutSource());
+        self::assertNotHeld($this->checkoutSource());
 
         return $this->startCopyWork($installation, $space, $neededBytes, StorageOperationType::Copy);
     }
@@ -1221,7 +1300,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         $storage->assertSwitchable();
 
-        $this->firstReadySource()->forAll(StorageLock::assertNoneHeldNear(...));
+        $this->firstReadySource()->forAll(self::assertNotHeld(...));
 
         $this->useStorage($storage);
 
@@ -1469,12 +1548,34 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     /**
      * Refuses an agent the folder while a backup of it is made, so nothing writes in it then.
      */
-    public function assertNoBackupRunningOn(ProjectStorage $storage): void
+    private function assertNoBackupRunningOn(ProjectStorage $storage): void
     {
         $isBackingUp = $this->getRunningOperationsOn($storage->id)->contains(self::isBackup(...));
 
         if ($isBackingUp) {
             throw ProjectRefused::backupRunning();
+        }
+    }
+
+    /**
+     * Refuses while any agent writes in the storage, in a folder around it or in one inside it, naming one that does.
+     */
+    private static function assertNotHeld(ProjectStorage $storage): void
+    {
+        foreach (StorageLock::queryUnder(self::query())->heldNear($storage)->option() as $lock) {
+            throw ProjectRefused::folderLockedBy($lock->holder_name);
+        }
+    }
+
+    /**
+     * Refuses while another actor writes in the storage, in a folder around it or in one inside it, naming one that does.
+     */
+    private static function assertNotHeldByOthers(ProjectStorage $storage, string $actorId): void
+    {
+        $locks = StorageLock::queryUnder(self::query())->heldNear($storage)->heldByOthersThan($actorId);
+
+        foreach ($locks->option() as $lock) {
+            throw ProjectRefused::folderLockedBy($lock->holder_name);
         }
     }
 
@@ -1750,7 +1851,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     private function folderCheckoutFor(string $actorId, ProjectStorage $source): StorageOperation
     {
-        StorageLock::assertNotHeldByOthersNear($source, $actorId);
+        self::assertNotHeldByOthers($source, $actorId);
 
         return $this->createOperation($source, CreateStorageOperation::of(StorageOperationType::PrepareCheckout));
     }
@@ -2041,5 +2142,17 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     protected function listable(Builder $query): void
     {
         $query->whereNull('joined_project_id')->with(['link', 'folderStorage']);
+    }
+
+    /**
+     * Keeps the projects in whose folders the actor writes.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function lockedByActor(Builder $query, string $actorId): void
+    {
+        $query->whereHas('storageLocks', static fn (Builder $locks): Builder => $locks->forActor($actorId));
     }
 }

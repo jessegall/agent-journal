@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Engine\Domains\RootModel;
+use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\TestedRestoreData;
@@ -47,7 +47,7 @@ use Override;
  * @property-write string|Option<string> $restore_operation_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Project $project
+ * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRestoreOperation(string $restoreOperationId)
@@ -61,7 +61,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('project_backups')]
-final class ProjectBackup extends RootModel
+final class ProjectBackup extends ChildModel
 {
     use ProjectBackupRelationApi;
 
@@ -95,7 +95,7 @@ final class ProjectBackup extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The backup of the storage that the operation writes.
+     * The backup of the storage that the operation writes, made only by its project.
      */
     public static function create(Project $project, ProjectStorage $storage, StorageOperation $operation): self
     {
@@ -158,9 +158,10 @@ final class ProjectBackup extends RootModel
      *
      * @return BelongsTo<Project, $this>
      */
-    public function project(): BelongsTo
+    #[Override]
+    public function root(): BelongsTo
     {
-        return $this->belongsTo(Project::class);
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Getters ]----------
