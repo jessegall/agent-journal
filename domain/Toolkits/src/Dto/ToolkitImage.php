@@ -106,6 +106,7 @@ final class ToolkitImage extends JournalDto
     /**
      * What can be done about a build that ended without the whole image, of the Save with the number.
      *
+     * @param  int  $appliedVersion
      * @return Option<ImageRepairData>
      */
     public function repair(int $appliedVersion): Option

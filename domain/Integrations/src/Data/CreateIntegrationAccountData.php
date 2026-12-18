@@ -26,7 +26,7 @@ final class CreateIntegrationAccountData extends JournalData
     public function __construct(
         public readonly string $provider,
         #[SensitiveParameter]
-        public readonly Option $token,
+        public readonly Option $token = new None(),
         #[Max(64)]
         public readonly string|Optional $approval = new Optional(),
     ) {}

@@ -239,7 +239,11 @@ final class StateQuestionWriter extends RefactorTool
         $assigned = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Assign
             && $node->var instanceof Variable && $node->var->name === $name);
 
-        return count($statements) === 1 && count($assigned) === 1 && $statements[0] instanceof Expression ? $statements[0] : null;
+        if (count($statements) === 1 && count($assigned) === 1 && $statements[0] instanceof Expression) {
+            return $statements[0];
+        }
+
+        return null;
     }
 
     /**
@@ -507,7 +511,11 @@ final class StateQuestionWriter extends RefactorTool
             return '$this->'.$value->name->toString();
         }
 
-        return $value instanceof Variable && is_string($value->name) ? '$'.$value->name : null;
+        if ($value instanceof Variable && is_string($value->name)) {
+            return '$'.$value->name;
+        }
+
+        return null;
     }
 
     /**

@@ -58,7 +58,11 @@ final readonly class EloquentTypeBridge implements TypeBridge
     #[Override]
     public function typeOf(Expr $value, TypeFamilyIndex $types): string|null
     {
-        return self::queriedModelOf($value, $types) === null ? null : self::BUILDER;
+        if (self::queriedModelOf($value, $types) === null) {
+            return null;
+        }
+
+        return self::BUILDER;
     }
 
     /**
@@ -73,7 +77,11 @@ final readonly class EloquentTypeBridge implements TypeBridge
             $current = $current->var;
         }
 
-        return $current === $value ? null : self::queriedModelOf($current, $types);
+        if ($current === $value) {
+            return null;
+        }
+
+        return self::queriedModelOf($current, $types);
     }
 
     /**
@@ -84,6 +92,10 @@ final readonly class EloquentTypeBridge implements TypeBridge
         $isMaker = $value instanceof StaticCall && $value->name instanceof Identifier && $value->name->toString() === self::QUERY_MAKER;
         $className = $isMaker && $value->class instanceof Name && ! $value->class->isSpecialClassName() ? CodebaseTree::resolvedNameOf($value->class) : null;
 
-        return $className !== null && $types->isBelow($className, self::MODEL_BASE) ? $className : null;
+        if ($className !== null && $types->isBelow($className, self::MODEL_BASE)) {
+            return $className;
+        }
+
+        return null;
     }
 }

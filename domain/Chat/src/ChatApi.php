@@ -128,6 +128,7 @@ final readonly class ChatApi implements DomainApi
                 'driver' => $driver,
             ],
         );
+
         $command = new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject);
 
         return $this->commands->dispatch($command)->id;
@@ -161,10 +162,10 @@ final readonly class ChatApi implements DomainApi
      */
     public function writeReply(RecordReference $record, string $body): void
     {
-        $message = CreateMarkReplyData::from(['body' => $body]);
+        $data = CreateMarkReplyData::from(['body' => $body]);
 
         foreach (ChatMark::query()->forRecord($record)->option() as $mark) {
-            $this->commands->dispatch(new CreateMarkReplyCommand($mark->id, $message));
+            $this->commands->dispatch(new CreateMarkReplyCommand($mark->id, $data));
         }
     }
 

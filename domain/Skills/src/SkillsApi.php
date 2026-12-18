@@ -27,6 +27,7 @@ final readonly class SkillsApi implements DomainApi
     public function __construct(private CommandBus $commands, private SkillReadingRecorder $readings) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The skill with the id, if there is one.
      *
@@ -47,13 +48,19 @@ final readonly class SkillsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a skill for the actor and gives back its resource.
      */
     public function create(string $name, string $description, string $body, bool $isRequired = false): SkillResource
     {
         $data = CreateSkillData::from(
-            ['name' => $name, 'description' => $description, 'body' => $body, 'isRequired' => $isRequired],
+            [
+                'name' => $name,
+                'description' => $description,
+                'body' => $body,
+                'isRequired' => $isRequired,
+            ],
         );
 
         return $this->commands->dispatch(new CreateSkillCommand($data));
@@ -70,7 +77,12 @@ final readonly class SkillsApi implements DomainApi
         bool|Optional $isRequired = new Optional(),
     ): SkillResource {
         $data = UpdateSkillData::from(
-            ['name' => $name, 'description' => $description, 'body' => $body, 'isRequired' => $isRequired],
+            [
+                'name' => $name,
+                'description' => $description,
+                'body' => $body,
+                'isRequired' => $isRequired,
+            ],
         );
 
         return $this->commands->dispatch(new UpdateSkillCommand($skillId, $data));

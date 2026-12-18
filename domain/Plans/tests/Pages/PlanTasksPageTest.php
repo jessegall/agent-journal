@@ -44,6 +44,7 @@ final class PlanTasksPageTest extends EngineTestCase
     public function test_a_plan_without_tasks_lists_none(): void
     {
         $this->actor();
+
         $plan = $this->domain(PlansApi::class)->create(title: 'Ship it', brief: new Some('Release 6.'));
 
         $this->task('Fix the socket');

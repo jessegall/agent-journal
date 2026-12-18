@@ -27,9 +27,11 @@ final class DockMenuExtensionTest extends EngineTestCase
     public function test_a_task_offers_dock_in_chat_with_the_viewers_chats(): void
     {
         $firstChatId = $this->dockChat();
+
         $secondChatId = $this->domain(InboxesApi::class)
             ->create(label: 'Second', members: [$this->current()->actor()])
             ->id;
+
         $record = $this->taskRecord();
 
         $form = $this->dockFormsOf($this->menuOf($record))[0];

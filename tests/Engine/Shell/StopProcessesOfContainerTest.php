@@ -43,8 +43,8 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
     {
         $actorId = $this->workingAgent();
         $inContainer = $this->startProcess();
-        $token = DriverRun::hashOf('terminal-token');
-        $terminalRun = new CreateDriverRunCommand($actorId, 'chat', $token, TerminalDriver::class, workingFolder: None::create());
+        $tokenHash = DriverRun::hashOf('terminal-token');
+        $terminalRun = new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, workingFolder: None::create());
         $runId = $this->dispatch($terminalRun)->id;
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));

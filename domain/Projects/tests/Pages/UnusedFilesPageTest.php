@@ -132,17 +132,17 @@ final class UnusedFilesPageTest extends EngineTestCase
     public function test_volumes_made_for_a_project_are_named_after_it_with_one_read_of_its_files(): void
     {
         $this->actor();
+
         $this->agentsDocker();
 
         $project = $this->projectIn('');
+
         $volumes = [
             $this->volumeStorage($project),
             $this->volumeStorage($project),
         ];
 
-        $data = RecordUnusedVolumesData::from([
-            'volumes' => array_map(self::leftVolumeOf(...), $volumes),
-        ]);
+        $data = RecordUnusedVolumesData::from(['volumes' => array_map(self::leftVolumeOf(...), $volumes)]);
 
         $this->dispatch(new RecordUnusedVolumesCommand($data));
 
@@ -210,6 +210,7 @@ final class UnusedFilesPageTest extends EngineTestCase
     /**
      * The volume of the storage as the inspection writes it down, left after work.
      *
+     * @param  ProjectStorage  $storage
      * @return array<string, mixed>
      */
     private static function leftVolumeOf(ProjectStorage $storage): array

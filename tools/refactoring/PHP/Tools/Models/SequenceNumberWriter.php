@@ -170,7 +170,11 @@ final class SequenceNumberWriter extends RefactorTool
     {
         $isChild = $class->extends !== null && CodebaseTree::resolvedNameOf($class->extends) === ChildModel::class;
 
-        return $isChild ? new Some('root') : new None();
+        if ($isChild) {
+            return new Some('root');
+        }
+
+        return new None();
     }
 
     /**
@@ -181,7 +185,7 @@ final class SequenceNumberWriter extends RefactorTool
      * @param  Option<Option<string>>  $among
      * @return string|null
      */
-    private static function refusalOf(SequenceNumberAssignment $assignment, Class_ $class, Option $among): string|null
+    private static function refusalOf(SequenceNumberAssignment $assignment, Class_ $class, Option $among = new None()): string|null
     {
         if ($among->isEmpty()) {
             return 'the records it counts under belong to no one belongsTo relation of the model';

@@ -47,6 +47,7 @@ final class ClearAgentActivityTest extends EngineTestCase
             new RunOrigin($agentRunId, $agent->getKey(), $subject),
             ChatAgentActivityData::ofLine('call-1', $agent->getKey(), $line),
         );
+
         $feed->add($secondOrigin, ChatAgentActivityData::ofLine('call-2', $other->getKey(), $line));
 
         $this->startChatRun($agent, $chatId, 'next');

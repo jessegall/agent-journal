@@ -99,6 +99,7 @@ final readonly class ProfileToolkitChoices implements ToolkitChoiceSource
     /**
      * The profile's selection in use, when it has programs.
      *
+     * @param  Profile  $profile
      * @return Option<ToolkitSelection>
      */
     private static function selectionOf(Profile $profile): Option
@@ -109,6 +110,7 @@ final readonly class ProfileToolkitChoices implements ToolkitChoiceSource
     /**
      * The choice the selection applied.
      *
+     * @param  ToolkitSelection  $selection
      * @return Option<ToolkitChoice>
      */
     private static function appliedChoiceOf(ToolkitSelection $selection): Option
@@ -119,6 +121,7 @@ final readonly class ProfileToolkitChoices implements ToolkitChoiceSource
     /**
      * The pins of the choice's toolkits.
      *
+     * @param  ToolkitChoice  $choice
      * @return list<string>
      */
     private static function pinsOf(ToolkitChoice $choice): array

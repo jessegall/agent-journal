@@ -120,7 +120,11 @@ final class Link extends RootModel
      */
     public function endBeside(RecordReference $record): RecordReference
     {
-        return $this->source()->is($record) ? $this->target() : $this->source();
+        if ($this->source()->is($record)) {
+            return $this->target();
+        }
+
+        return $this->source();
     }
 
     // ----------[ Asserts ]----------

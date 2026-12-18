@@ -166,6 +166,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
                 $folder = base_path('tests/Fixtures/RefactorTools/UnreadLoads/usage');
 
                 new ReflectionProperty(UnreadLoadRemover::class, 'folder')->setValue($tool, $folder);
+
                 new ReflectionProperty(UnreadLoadRemover::class, 'isClearing')->setValue($tool, $isClearing);
 
                 return $tool;

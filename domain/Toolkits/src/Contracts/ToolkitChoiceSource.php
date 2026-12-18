@@ -23,6 +23,8 @@ interface ToolkitChoiceSource
     /**
      * The names of the first records that use the entry, at most the limit.
      *
+     * @param  string  $key
+     * @param  int  $limit
      * @return list<string>
      */
     public function usersOf(string $key, int $limit): array;
@@ -37,6 +39,7 @@ interface ToolkitChoiceSource
     /**
      * The toolkits the actor's record has applied, each as key@version; none for an actor without toolkits.
      *
+     * @param  string  $actorId
      * @return Option<list<string>>
      */
     public function pinsOfActor(string $actorId): Option;

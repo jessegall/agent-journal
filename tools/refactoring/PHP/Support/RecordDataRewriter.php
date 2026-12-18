@@ -114,10 +114,7 @@ final class RecordDataRewriter extends NodeVisitorAbstract
         $class = $call->class->toString();
         $isModelMethod = self::isNamedIn($call->name, $this->context->methods);
 
-        if (in_array(strtolower($class), [
-            'self',
-            'static',
-        ], true) && ! $isModelMethod) {
+        if (in_array(strtolower($class), ['self', 'static'], true) && ! $isModelMethod) {
             $call->class = new FullyQualified($this->context->model);
 
             return $call;

@@ -63,9 +63,7 @@ final readonly class ContextMenuRegistry
     {
         foreach ($this->get($request->key) as $menu) {
             if ($menu instanceof LazyMenu) {
-                return $menu->open($request)->map(
-                    $this->withExtensions(?, $request),
-                );
+                return $menu->open($request)->map($this->withExtensions(?, $request));
             }
         }
 
@@ -93,9 +91,8 @@ final readonly class ContextMenuRegistry
     public function replyTo(string $opening, string $mark, Actor $actor): MenuReplyData
     {
         $request = self::requestOf($mark, $actor);
-        $menu = $this->menuFor($request);
 
-        return $menu->map(MenuReplyData::ready($opening, $request->key, $request->subject, ?))
+        return $this->menuFor($request)->map(MenuReplyData::ready($opening, $request->key, $request->subject, ?))
             ->getOrCall(static fn (): MenuReplyData => MenuReplyData::unavailable($opening, $request->key, $request->subject));
     }
 
@@ -128,6 +125,10 @@ final readonly class ContextMenuRegistry
     /**
      * The request a mark makes: its key before the first slash, its subject after it, decoded once.
      *
+     * @param  string  $mark
+     * @param  Actor  $actor
+     * @return MenuRequest
+     *
      * @throws MenuRefused for a mark without a slash
      */
     private static function requestOf(string $mark, Actor $actor): MenuRequest
@@ -157,6 +158,9 @@ final readonly class ContextMenuRegistry
 
     /**
      * The subject of a mark after its first slash, decoded once; a mark without a slash is refused.
+     *
+     * @param  string  $mark
+     * @return string
      *
      * @throws MenuRefused
      */

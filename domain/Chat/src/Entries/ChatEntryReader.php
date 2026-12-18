@@ -111,7 +111,11 @@ final readonly class ChatEntryReader
      */
     private static function actorIdOf(MessageResource|ChatMark $record): string
     {
-        return $record instanceof ChatMark ? $record->actor_id : $record->actorId;
+        if ($record instanceof ChatMark) {
+            return $record->actor_id;
+        }
+
+        return $record->actorId;
     }
 
     /**

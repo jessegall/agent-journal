@@ -26,6 +26,7 @@ use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Override;
 
 #[CommandTest(SaveToolkitSelectionCommand::class)]
 final class SaveToolkitSelectionTest extends EngineTestCase
@@ -40,6 +41,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -167,10 +169,10 @@ final class SaveToolkitSelectionTest extends EngineTestCase
             brief: 'Merge the work.',
         );
 
-        $save = SaveToolkitSelectionData::from(['version' => 0, 'mode' => 'save', 'chosen' => [], 'preview' => '']);
+        $data = SaveToolkitSelectionData::from(['version' => 0, 'mode' => 'save', 'chosen' => [], 'preview' => '']);
 
         $this->assertThrows(
-            fn () => $this->dispatch(new SaveToolkitSelectionCommand($hidden->id, $save)),
+            fn () => $this->dispatch(new SaveToolkitSelectionCommand($hidden->id, $data)),
             ProfileRefused::class,
             ProfileRefused::toolkitsUnavailable()->getMessage(),
         );

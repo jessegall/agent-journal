@@ -23,6 +23,7 @@ use Tools\Refactoring\PHP\Tools\Models\RepeatedCheckWriter;
  */
 final readonly class RepeatedCheckValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**
@@ -73,6 +74,7 @@ final readonly class RepeatedCheckValidator extends CodeValidator
     /**
      * The faults of one class: each scope against every scope whose whole condition it writes out again.
      *
+     * @param  ClassLike  $type
      * @return list<string>
      */
     private static function faultsOf(ClassLike $type): array

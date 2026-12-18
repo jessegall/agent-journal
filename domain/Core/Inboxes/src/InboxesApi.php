@@ -63,6 +63,7 @@ final readonly class InboxesApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The inbox with the id, or none.
      *
@@ -268,9 +269,7 @@ final readonly class InboxesApi implements DomainApi
 
         $filter->filter($uploads);
 
-        $page = $uploads->latest()->latest('id')->paginate($size);
-
-        return $page->through(self::previewable(...));
+        return $uploads->latest()->latest('id')->paginate($size)->through(self::previewable(...));
     }
 
     /**
@@ -312,10 +311,7 @@ final readonly class InboxesApi implements DomainApi
         $withUploads = Inbox::query()->withMember($member)->holdingUploads()->get();
         $chatFolders = $withUploads->map(static fn (Inbox $inbox): string => $inbox->uploadFolder());
 
-        return array_map(Upload::storedFolder(...), [
-            Upload::SHARED_FOLDER,
-            ...$chatFolders->values()->all(),
-        ]);
+        return array_map(Upload::storedFolder(...), [Upload::SHARED_FOLDER, ...$chatFolders->values()->all()]);
     }
 
     /**
@@ -627,6 +623,7 @@ final readonly class InboxesApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates an inbox with the actor and the given members.
      *
@@ -682,6 +679,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  string  $inboxId
      * @param  string  $body
      * @param  list<UploadedFile>  $files
+     * @return MessageResource
      */
     public function createMessage(string $inboxId, string $body, array $files = []): MessageResource
     {
@@ -728,12 +726,12 @@ final readonly class InboxesApi implements DomainApi
         string $body,
         array $files = [],
     ): MessageResource {
-        $data = CreateMessageData::from(['body' => $body, 'files' => $files]);
         $none = None::create();
+
         $command = new CreateTurnReplyCommand(
             $inboxId,
             $origin->runId,
-            $data,
+            CreateMessageData::from(['body' => $body, 'files' => $files]),
             false,
             $repliesToMessageId,
             $none,
@@ -765,15 +763,13 @@ final readonly class InboxesApi implements DomainApi
         string $body,
         array $files = [],
     ): Option {
-        $data = CreateMessageData::from(['body' => $body, 'files' => $files]);
-        $turn = Some::create($turnId);
         $command = new CreateTurnReplyCommand(
             $inboxId,
             $origin->runId,
-            $data,
+            CreateMessageData::from(['body' => $body, 'files' => $files]),
             $answersOnly,
             None::create(),
-            $turn,
+            Some::create($turnId),
             $closingHookId,
         );
 

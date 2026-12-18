@@ -122,7 +122,9 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->post(
             ReaderActionAddress::of(RequestFolderAccessCommand::class, $project->id),
-            ['folder' => '/srv/work/atlas'],
+            [
+                'folder' => '/srv/work/atlas',
+            ],
         );
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -551,14 +553,17 @@ final class ProjectShowPageTest extends EngineTestCase
         $actors->update($reader->getKey(), name: 'Grace');
 
         $checkoutData = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+
         $checkout = $this->asActor(
             $writer,
             fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)),
         );
+
         $readerCheckout = $this->asActor(
             $reader,
             fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)),
         );
+
         $stored = ProjectCheckout::query()->findOrFail($checkout->id);
         $readerStored = ProjectCheckout::query()->findOrFail($readerCheckout->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);

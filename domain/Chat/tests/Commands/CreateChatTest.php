@@ -54,8 +54,12 @@ final class CreateChatTest extends EngineTestCase
         $agent = Agent::query()->firstOrFail();
 
         $this->assertSame(self::LABEL, $chat->label);
+
         $this->assertEqualsCanonicalizing(
-            [$viewer->getKey(), $agent->actor_id],
+            [
+                $viewer->getKey(),
+                $agent->actor_id,
+            ],
             $this->domain(InboxesApi::class)->memberIdsOf($chat->id),
         );
 
@@ -161,6 +165,7 @@ final class CreateChatTest extends EngineTestCase
             model: 'gpt-6-luna',
             brief: 'Edit the script.',
         );
+
         $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id));
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
@@ -211,6 +216,7 @@ final class CreateChatTest extends EngineTestCase
         $read = $this->app->make(MessageTextWriter::class)->textsOf($created->id, $messages, $this->actor());
 
         $agentActorIds = $this->domain(AgentsApi::class)->actorIds();
+
         $profileIds = array_unique(
             array_map(
                 fn (string $actorId): string => $this->domain(ProfilesApi::class)->forAgent($actorId)->get()->id,

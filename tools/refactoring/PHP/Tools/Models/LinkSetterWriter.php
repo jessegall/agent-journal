@@ -189,7 +189,11 @@ final class LinkSetterWriter extends RefactorTool
         $reference = $map->getArgs()[0]->value;
         $name = $reference instanceof StaticCall || $reference instanceof MethodCall ? $reference->name : null;
 
-        return $name instanceof Identifier ? $class->getMethod($name->toString()) : null;
+        if ($name instanceof Identifier) {
+            return $class->getMethod($name->toString());
+        }
+
+        return null;
     }
 
     /**
@@ -247,7 +251,11 @@ final class LinkSetterWriter extends RefactorTool
         $type = $type instanceof UnionType ? $type->types[0] : $type;
         $class = $type instanceof Name ? CodebaseTree::resolvedNameOf($type) : null;
 
-        return $class === Option::class ? null : $class;
+        if ($class === Option::class) {
+            return null;
+        }
+
+        return $class;
     }
 
     /**
@@ -257,7 +265,11 @@ final class LinkSetterWriter extends RefactorTool
     {
         $isActorSetter = $setter === self::SETTER.ucfirst(IdRelationValidator::ACTOR_RELATION);
 
-        return $isActorSetter && IdRelationValidator::usesActorTrait($class) ? Actor::class : null;
+        if ($isActorSetter && IdRelationValidator::usesActorTrait($class)) {
+            return Actor::class;
+        }
+
+        return null;
     }
 
     /**
@@ -288,7 +300,11 @@ final class LinkSetterWriter extends RefactorTool
         $root = $this->relatedClassOf($tree, $target, 'root');
         $isRootSetter = $root !== null && str_ends_with($root, '\\'.substr($setter, strlen(self::SETTER)));
 
-        return $isRootSetter ? $root : null;
+        if ($isRootSetter) {
+            return $root;
+        }
+
+        return null;
     }
 
     /**

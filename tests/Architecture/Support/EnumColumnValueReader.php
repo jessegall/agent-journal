@@ -55,7 +55,11 @@ final class EnumColumnValueReader
      */
     public static function caseOf(Expr $value): ClassConstFetch|null
     {
-        return $value instanceof PropertyFetch && $value->var instanceof ClassConstFetch ? $value->var : null;
+        if ($value instanceof PropertyFetch && $value->var instanceof ClassConstFetch) {
+            return $value->var;
+        }
+
+        return null;
     }
 
     /**

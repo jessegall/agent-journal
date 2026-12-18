@@ -60,7 +60,7 @@ final class ReturnTagWriter extends RefactorTool
             return;
         }
 
-        $type = DocumentedType::of($file, $method->returnType);
+        $type = DocumentedType::of($method->returnType);
         $lines = explode("\n", $comment->getText());
         $position = $this->returnLinePosition($lines);
         $indent = $this->indentOf($lines[count($lines) - 1]);

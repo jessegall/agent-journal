@@ -86,7 +86,9 @@ final class AccountsIndexPageTest extends EngineTestCase
 
         $call = new HookCall(
             'PreToolUse',
-            ['journal_context_percent' => 64],
+            [
+                'journal_context_percent' => 64,
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

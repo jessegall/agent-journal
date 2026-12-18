@@ -324,7 +324,11 @@ final readonly class GivenDataReader
 
         $set = $statement instanceof Expression && $statement->expr instanceof Assign ? $statement->expr : null;
 
-        return $set === null ? null : self::valueSetBy($set, $variable);
+        if ($set === null) {
+            return null;
+        }
+
+        return self::valueSetBy($set, $variable);
     }
 
     /**

@@ -420,7 +420,9 @@ final class Message extends ChildModel
      */
     public function repliedMessageIds(): array
     {
-        return [...$this->replies_to_message_id];
+        return [
+            ...$this->replies_to_message_id,
+        ];
     }
 
     /**

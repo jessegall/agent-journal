@@ -154,6 +154,7 @@ final readonly class ToolkitsApi implements DomainApi
      * Makes or finds the build of the toolkits for the provider's target, and queues a new one.
      *
      * @param  list<string>  $pins
+     * @param  string  $providerKey
      * @return Option<ToolkitBuildResource>
      */
     public function requestBuild(array $pins, string $providerKey): Option
@@ -164,6 +165,7 @@ final readonly class ToolkitsApi implements DomainApi
     /**
      * The newest build of the toolkits with the digest, on any target.
      *
+     * @param  string  $selectionDigest
      * @return Option<ToolkitBuildResource>
      */
     public function newestBuildOf(string $selectionDigest): Option

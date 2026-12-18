@@ -17,7 +17,6 @@ use Tests\Architecture\Validators\CodeStyle\OverrideAttributeValidator;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\DocumentedType;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Fixes what MixedDocumentationValidator finds. Where every method of a class fills in a contract and the few doc blocks say nothing the
@@ -59,7 +58,7 @@ final class MethodDocumentationWriter extends RefactorTool
             $lines = explode("\n", $file->code);
 
             foreach ($mixed as $class) {
-                $lines = self::canDropBlocks($class) ? self::withoutBlocks($lines, $class) : self::withBlocks($lines, $file, $class);
+                $lines = self::canDropBlocks($class) ? self::withoutBlocks($lines, $class) : self::withBlocks($lines, $class);
             }
 
             $file->rewriteText(implode("\n", array_filter($lines, is_string(...))));
@@ -135,18 +134,17 @@ final class MethodDocumentationWriter extends RefactorTool
      * The lines of the file, with a doc block above each method of the class that has none.
      *
      * @param  array<int, string|null>  $lines
-     * @param  TreeFile  $file
      * @param  ClassLike  $class
      * @return array<int, string|null>
      */
-    private static function withBlocks(array $lines, TreeFile $file, ClassLike $class): array
+    private static function withBlocks(array $lines, ClassLike $class): array
     {
         foreach (MixedDocumentationValidator::bareMethodsOf($class) as $method) {
             $index = $method->getStartLine() - 1;
             $line = (string) $lines[$index];
             $indent = substr($line, 0, strspn($line, ' '));
 
-            foreach (self::textFor($file, $method) as $text) {
+            foreach (self::textFor($method) as $text) {
                 $lines[$index] = "{$indent}/**\n{$indent} * {$text}\n{$indent} */\n{$line}";
             }
         }
@@ -157,11 +155,10 @@ final class MethodDocumentationWriter extends RefactorTool
     /**
      * What a method's new doc block says; none for a method that declares no return type and overrides none.
      *
-     * @param  TreeFile  $file
      * @param  ClassMethod  $method
      * @return Option<string>
      */
-    private static function textFor(TreeFile $file, ClassMethod $method): Option
+    private static function textFor(ClassMethod $method): Option
     {
         if (OverrideAttributeValidator::isMarked($method)) {
             return new Some('{@inheritDoc}');
@@ -171,7 +168,7 @@ final class MethodDocumentationWriter extends RefactorTool
             return new None();
         }
 
-        $type = DocumentedType::of($file, $method->returnType);
+        $type = DocumentedType::of($method->returnType);
 
         return new Some("@return {$type}");
     }

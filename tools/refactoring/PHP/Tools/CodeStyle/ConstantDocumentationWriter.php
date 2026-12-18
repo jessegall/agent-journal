@@ -78,6 +78,7 @@ final class ConstantDocumentationWriter extends RefactorTool
         }
 
         $pieces[] = "{$indent}/**\n{$indent} * {$text}\n{$indent} */\n{$line}";
+
         $lines[$index] = implode($pieces);
 
         return $lines;

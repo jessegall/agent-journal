@@ -45,6 +45,7 @@ final class PackProjectTransferTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
+
         $transfer = $this->previewedTransferOf(
             $project,
             self::MACHINE_LIST,

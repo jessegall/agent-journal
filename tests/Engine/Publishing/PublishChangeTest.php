@@ -36,6 +36,7 @@ final class PublishChangeTest extends EngineTestCase
         $this->skill('Review');
 
         $this->assertSame(0, $deliveriesWhileOff);
+
         Bus::assertDispatched(
             InstallAgentPublication::class,
             static fn (InstallAgentPublication $job): bool => $job->actorId === $actorId,

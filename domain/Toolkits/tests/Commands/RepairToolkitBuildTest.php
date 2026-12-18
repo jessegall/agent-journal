@@ -13,6 +13,7 @@ use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Support\Facades\Queue;
+use Override;
 
 #[CommandTest(RepairToolkitBuildCommand::class)]
 final class RepairToolkitBuildTest extends EngineTestCase
@@ -22,6 +23,7 @@ final class RepairToolkitBuildTest extends EngineTestCase
 
     private ToolkitBuild $build;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

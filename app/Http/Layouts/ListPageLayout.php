@@ -799,7 +799,7 @@ abstract class ListPageLayout extends PageObject implements Screen
         $choices = $this->filterChoices();
         $search = $this->listSearch();
 
-        return new ListFiltersData($listHref, $choices, $search);
+        return ListFiltersData::from(['listHref' => $listHref, 'choices' => $choices, 'search' => $search]);
     }
 
     /**

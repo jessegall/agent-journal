@@ -91,6 +91,7 @@ final class LongConditionBreaker extends RefactorTool
         foreach ($tokens as $index => $token) {
             if (isset($breaks[$index])) {
                 $written = implode($pieces);
+
                 $pieces = [
                     rtrim($written, ' '),
                     "\n",

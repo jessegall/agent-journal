@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -33,11 +34,11 @@ final class ClassNameText
      * @param  string  $text
      * @param  array<string, string>  $shortRenames  old short name, lowercase, to new short name, for the file's imports
      * @param  array<string, string>  $renames
-     * @param  Option<string>  $namespace  none for the global namespace
      * @param  array<string, string>  $imported  alias, lowercase, to the class it names
+     * @param  Option<string>  $namespace  none for the global namespace
      * @return string
      */
-    public static function renamedBareNames(string $text, array $shortRenames, array $renames, Option $namespace, array $imported): string
+    public static function renamedBareNames(string $text, array $shortRenames, array $renames, array $imported, Option $namespace = new None()): string
     {
         return (string) preg_replace_callback('/(?<![\\\\\\w$])[A-Z][A-Za-z0-9]*\\b/', function (array $match) use ($shortRenames, $renames, $namespace, $imported): string {
             $written = $match[0];
@@ -47,7 +48,7 @@ final class ClassNameText
                 return $shortRenames[$local];
             }
 
-            $sibling = $renames[self::nameIn($namespace, $written)] ?? null;
+            $sibling = $renames[self::nameIn($written, $namespace)] ?? null;
 
             if ($sibling === null || isset($imported[$local])) {
                 return $written;
@@ -60,11 +61,11 @@ final class ClassNameText
     /**
      * The full name of a class written bare in the namespace, or in the global namespace when none is given.
      *
-     * @param  Option<string>  $namespace
      * @param  string  $written
+     * @param  Option<string>  $namespace
      * @return string
      */
-    private static function nameIn(Option $namespace, string $written): string
+    private static function nameIn(string $written, Option $namespace = new None()): string
     {
         foreach ($namespace as $name) {
             return "{$name}\\{$written}";

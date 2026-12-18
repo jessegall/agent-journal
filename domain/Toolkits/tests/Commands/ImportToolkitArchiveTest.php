@@ -13,6 +13,7 @@ use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\VerifiesArchives;
+use Override;
 
 #[CommandTest(ImportToolkitArchiveCommand::class)]
 final class ImportToolkitArchiveTest extends EngineTestCase
@@ -20,6 +21,7 @@ final class ImportToolkitArchiveTest extends EngineTestCase
     use SeedsToolkitEntries;
     use VerifiesArchives;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

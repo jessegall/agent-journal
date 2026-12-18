@@ -231,6 +231,7 @@ final readonly class PieceComponent
         foreach ($this->draft->models as $name => $type) {
             $codePieces[] = "const {$name} = defineModel<{$type->written}>(\"{$name}\", { required: true });\n";
         }
+
         $code = implode($codePieces);
 
         $events = [];

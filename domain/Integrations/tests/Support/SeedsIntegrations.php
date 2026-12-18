@@ -124,7 +124,9 @@ trait SeedsIntegrations
                 ],
             ]),
             'api.github.com/repos/'.self::READABLE_REPOSITORY.'/commits/'.self::READABLE_BRANCH => Http::response(
-                ['sha' => self::READABLE_COMMIT],
+                [
+                    'sha' => self::READABLE_COMMIT,
+                ],
             ),
             'api.github.com/repos/'.self::READABLE_REPOSITORY => Http::response([
                 'full_name' => self::READABLE_REPOSITORY,

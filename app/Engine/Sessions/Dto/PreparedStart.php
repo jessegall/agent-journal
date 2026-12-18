@@ -17,17 +17,17 @@ final readonly class PreparedStart
     /**
      * @param  RunOrigin  $origin
      * @param  string  $hookId
-     * @param  Option<string>  $hook  the reply's text exactly as it was sent; none when it held nothing
-     * @param  Option<string>  $file  the instruction file in use; none for an agent without one
      * @param  bool  $isFileRead  whether the instruction file could be read when the call came in
      * @param  bool  $isAfterCompaction
+     * @param  Option<string>  $hook  the reply's text exactly as it was sent; none when it held nothing
+     * @param  Option<string>  $file  the instruction file in use; none for an agent without one
      */
     public function __construct(
         public RunOrigin $origin,
         public string $hookId,
-        public Option $hook,
         public bool $isFileRead,
         public bool $isAfterCompaction,
+        public Option $hook = new None(),
         public Option $file = new None(),
     ) {}
 

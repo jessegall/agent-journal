@@ -9,6 +9,7 @@ use App\Engine\Bus\DisplayDelivery;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProviderHooksRegistry;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -90,7 +91,7 @@ final readonly class HookController
         string $hookId,
         HookCall $call,
         HookResponse $response,
-        Option $stdout,
+        Option $stdout = new None(),
     ): void {
         if ($response->decision->isRefusal()) {
             $this->starts->forget($hookId);
@@ -117,7 +118,7 @@ final readonly class HookController
         RunOrigin $origin,
         string $hookId,
         HookCall $call,
-        Option $stdout,
+        Option $stdout = new None(),
     ): void {
         try {
             $this->starts->keep($origin, $hookId, $stdout, $call->isAfterCompaction());

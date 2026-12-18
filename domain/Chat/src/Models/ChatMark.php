@@ -147,6 +147,7 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one.
      *
@@ -434,6 +435,7 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Asserts ]----------
+
     /**
      * Refuses an occurrence another source wrote first, or a new mark its writer may not write.
      *

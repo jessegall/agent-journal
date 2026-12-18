@@ -22,9 +22,7 @@ final readonly class DriverRunHookLog implements HookLog
     #[Override]
     public function callsAfter(string $token, int $number): array
     {
-        $run = $this->runs->openRunWithToken($token);
-
-        return $run->map(self::callsOf(?, $number))->getOrElse([]);
+        return $this->runs->openRunWithToken($token)->map(self::callsOf(?, $number))->getOrElse([]);
     }
 
     /**

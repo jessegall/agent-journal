@@ -125,6 +125,7 @@ final class FileShowPageTest extends EngineTestCase
         $notes = $this->upload($chat, UploadedFile::fake()->createWithContent('notes.md', 'Hello'));
         $delete = route('chats.uploads.delete', [$chat->id, $notes->id]);
         $menu = $this->get(route('files.show', $notes->id))->inertiaProps('reader.menu.groups');
+
         $deleteItem = array_find(
             array_merge(...array_column($menu, 'items')),
             static fn (array $item): bool => ($item['action']['page']['href'] ?? null) === $delete,

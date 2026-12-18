@@ -42,7 +42,7 @@ trait SeedsAssignments
         $child = $actors->findOrFail($this->agentOn($accountId)->actorId);
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
-        $briefId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
+        $messageId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
 
         $data = AssignmentReceiptData::from([
             'subject' => InboxSubject::of('7'),
@@ -50,13 +50,13 @@ trait SeedsAssignments
             'inputDigest' => hash('sha256', 'Read the routes.'),
         ]);
 
-        $this->dispatch(new AssignSubagentCommand($parent->getKey(), $child->getKey(), $inbox->id, $briefId, $data));
+        $this->dispatch(new AssignSubagentCommand($parent->getKey(), $child->getKey(), $inbox->id, $messageId, $data));
 
         return [
             $parent,
             $child,
             $inbox->id,
-            $briefId,
+            $messageId,
         ];
     }
 
@@ -73,10 +73,10 @@ trait SeedsAssignments
      */
     private function openRun(Actor $actor, string $inboxId): void
     {
-        $token = DriverRun::hashOf('token-'.$inboxId);
+        $tokenHash = DriverRun::hashOf('token-'.$inboxId);
         $type = DriverRunType::Terminal;
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), $inboxId, $token, AppServerDriver::class, $type));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), $inboxId, $tokenHash, AppServerDriver::class, $type));
     }
 
     /**

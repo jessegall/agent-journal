@@ -33,6 +33,7 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
+use Override;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(ProfileToolkitChoices::class)]
@@ -50,6 +51,7 @@ final class ProfileToolkitChoicesTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

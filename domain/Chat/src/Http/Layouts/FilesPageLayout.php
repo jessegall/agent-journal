@@ -63,9 +63,9 @@ abstract class FilesPageLayout extends GalleryPageLayout
         $member = $this->current->actor();
         $words = $this->searchWords();
         $filter = $this->filterIn(FileFilter::class);
-        $records = $this->inboxes->uploadPaginator($member, self::PAGE_SIZE, $words, $filter);
+        $page = $this->inboxes->uploadPaginator($member, self::PAGE_SIZE, $words, $filter);
 
-        return new FinishedPage($records);
+        return new FinishedPage($page);
     }
 
     /**

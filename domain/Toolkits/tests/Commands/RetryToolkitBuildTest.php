@@ -14,6 +14,7 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
+use Override;
 
 #[CommandTest(RetryToolkitBuildCommand::class)]
 final class RetryToolkitBuildTest extends EngineTestCase
@@ -23,6 +24,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
     private ToolkitBuild $build;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

@@ -345,7 +345,12 @@ final readonly class ComponentDrafter
 
         $value = new ComponentValue(ComponentValue::CLASSES, [self::wordOf($first).'Class'], 'string', $given);
         $boundClass = ":class=\"{$draft->nextValueMark()}\"";
-        $attributes = $shared === [] ? [$boundClass] : [self::classAttribute($shared), $boundClass];
+
+        $attributes = $shared === [] ? [$boundClass] : [
+            self::classAttribute($shared),
+            $boundClass,
+        ];
+
         $written = implode(' ', $attributes);
 
         return $draft->withValue($value, SourceEdit::between($static->start, $static->end, $written));
@@ -660,10 +665,12 @@ final readonly class ComponentDrafter
         }
 
         $sharedName = $isEveryValueBound ? self::sharedLastName($given) : null;
+
         $names = $sharedName === null || $sharedName === $name ? [$name] : [
             $sharedName,
             $name,
         ];
+
         $isNumber = preg_match('/^(?:count|total|percent)$/', $names[0]) === 1;
         [$start, $end] = $this->rangeOf($texts[0], $texts[0]);
 

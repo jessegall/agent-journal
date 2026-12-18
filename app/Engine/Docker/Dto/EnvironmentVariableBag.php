@@ -64,6 +64,7 @@ final class EnvironmentVariableBag extends JournalDto
     /**
      * The value of the variable of the name, or none when it is not set.
      *
+     * @param  string  $name
      * @return Option<string>
      */
     public function valueOf(string $name): Option
@@ -110,6 +111,7 @@ final class EnvironmentVariableBag extends JournalDto
     /**
      * The variables but the one of the name.
      *
+     * @param  string  $name
      * @return list<EnvironmentVariable>
      */
     private function without(string $name): array

@@ -11,6 +11,7 @@ use App\Engine\Testing\NamedHostResolver;
 use Domain\Toolkits\Archives\PublicFileDownloader;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Illuminate\Support\Facades\Http;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[Tests(PublicFileDownloader::class)]
@@ -24,6 +25,7 @@ final class PublicFileDownloaderTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

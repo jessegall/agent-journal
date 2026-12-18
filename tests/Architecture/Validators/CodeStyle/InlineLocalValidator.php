@@ -32,6 +32,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
@@ -81,7 +82,7 @@ final readonly class InlineLocalValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'inline-local:3';
+        return 'inline-local:4';
     }
 
     /**
@@ -355,9 +356,38 @@ final readonly class InlineLocalValidator extends CodeValidator
         $arguments = $handed instanceof CallLike && ! $handed->isPartialFunctionApplication() ? $handed->getArgs() : [];
 
         $isArrayArgument = $value instanceof Array_
-            && array_any($arguments, static fn (Arg $argument): bool => self::isVariable($argument->value, $name));
+            && array_any($arguments, self::takesValueOf(?, ?, $handed, $name));
 
         return $isChainStart || $isArrayArgument;
+    }
+
+    /**
+     * Whether the argument is the variable and takes its value: never one the call spreads, nor one its method writes to.
+     */
+    private static function takesValueOf(Arg $argument, int $position, Expr $call, string $name): bool
+    {
+        if ($argument->unpack || ! self::isVariable($argument->value, $name)) {
+            return false;
+        }
+
+        return ! self::writesTo($call, $position);
+    }
+
+    /**
+     * Whether the call is of a method of its own class that takes the argument at the position by reference.
+     */
+    private static function writesTo(Expr $call, int $position): bool
+    {
+        $class = $call->getAttribute('parent');
+
+        while ($class instanceof Node && ! $class instanceof ClassLike) {
+            $class = $class->getAttribute('parent');
+        }
+
+        $isMethodCall = ($call instanceof MethodCall || $call instanceof StaticCall) && $call->name instanceof Identifier;
+        $method = $class instanceof ClassLike && $isMethodCall ? $class->getMethod($call->name->name) : null;
+
+        return $method?->params[$position]->byRef ?? false;
     }
 
     /**

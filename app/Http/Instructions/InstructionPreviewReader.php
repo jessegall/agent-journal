@@ -49,9 +49,7 @@ final readonly class InstructionPreviewReader
      */
     public function previewAmong(array $actorIds): Option
     {
-        $chosenId = $this->chosenAmong($actorIds);
-
-        return $chosenId->map($this->previewOf(?, $actorIds));
+        return $this->chosenAmong($actorIds)->map($this->previewOf(?, $actorIds));
     }
 
     /**

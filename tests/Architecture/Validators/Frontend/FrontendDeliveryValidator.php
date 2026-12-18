@@ -258,11 +258,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
      */
     private static function masked(string $script, bool $hasBlankStrings): string
     {
-        return self::regexReplaceCallback(
-            self::MASKED,
-            self::maskOf(?, $hasBlankStrings),
-            $script,
-        );
+        return self::regexReplaceCallback(self::MASKED, self::maskOf(?, $hasBlankStrings), $script);
     }
 
     /**

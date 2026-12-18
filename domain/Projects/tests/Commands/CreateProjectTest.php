@@ -118,6 +118,7 @@ final class CreateProjectTest extends EngineTestCase
 
         $this->assertSame(StorageOperationType::PrepareRepository, $operation->type);
         $this->assertSame($operation->storage_id, $project->allVolumeStorages()->sole()->id);
+
         Queue::assertPushed(
             PrepareProjectRepository::class,
             static fn (PrepareProjectRepository $job): bool => $job->operationId === $operation->id,

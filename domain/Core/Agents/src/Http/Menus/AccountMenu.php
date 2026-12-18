@@ -102,7 +102,9 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
         $url = ReaderActionAddress::of(
             UpdateAccountCommand::class,
             $account->id,
-            ['notice' => __('agents.account.renamed')],
+            [
+                'notice' => __('agents.account.renamed'),
+            ],
         );
 
         $label = __('agents.account.rename');
@@ -121,7 +123,9 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
         $href = ReaderActionAddress::of(
             DeleteAccountCommand::class,
             $account->id,
-            ['notice' => __('agents.account.removed')],
+            [
+                'notice' => __('agents.account.removed'),
+            ],
         );
 
         return PageActionData::post(__('agents.account.remove'), $href)->withConfirm(

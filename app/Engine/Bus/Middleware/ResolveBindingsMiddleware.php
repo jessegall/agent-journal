@@ -170,7 +170,11 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
         $refusesModel = $parameter->type()->filterNot(static fn (DeclaredType $type): bool => $type->accepts($value))->isDefined();
 
-        return $refusesModel ? $value->asResource() : $value;
+        if ($refusesModel) {
+            return $value->asResource();
+        }
+
+        return $value;
     }
 
     /**

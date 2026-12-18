@@ -51,6 +51,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertFileExists("{$folder}/ran");
         $this->assertFileDoesNotExist("{$folder}/storage/installation/updates/request");
+
         $this->assertStringContainsString(
             'result=updated',
             (string) file_get_contents("{$folder}/storage/installation/updates/status"),
@@ -241,6 +242,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->round();
 
         $this->assertFileDoesNotExist("{$folder}/ran");
+
         $this->assertStringContainsString(
             'newest='.self::NEWEST,
             (string) file_get_contents("{$folder}/storage/installation/updates/status"),
@@ -260,10 +262,12 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertSame(['/journal-fake-app-1', '/journal-fake-web-1'], $this->containerNames("{$updates}/services"));
         $this->assertStringContainsString('/up', (string) file_get_contents("{$updates}/logs/journal-fake-app-1"));
         $this->assertFileExists("{$updates}/logs/journal-fake-web-1");
+
         $this->assertStringContainsString(
             "journal-fake-app-1\t13.02%\t356MiB / 13.7GiB",
             (string) file_get_contents("{$updates}/usage"),
         );
+
         $this->assertFileExists("{$updates}/reported");
     }
 

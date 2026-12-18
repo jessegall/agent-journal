@@ -33,9 +33,7 @@ final readonly class ConnectedAccountsResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $accounts = $this->request->loginId()->flatMap($this->accountOf(...));
-
-        return $accounts->map(self::listedDataOf(...))->getOrElse([]);
+        return $this->request->loginId()->flatMap($this->accountOf(...))->map(self::listedDataOf(...))->getOrElse([]);
     }
 
     /**

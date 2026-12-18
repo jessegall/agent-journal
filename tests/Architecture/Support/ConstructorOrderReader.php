@@ -168,7 +168,11 @@ final class ConstructorOrderReader
             return 'id';
         }
 
-        return self::isPlain($expression->expr) ? 'copy' : 'worked';
+        if (self::isPlain($expression->expr)) {
+            return 'copy';
+        }
+
+        return 'worked';
     }
 
     /**

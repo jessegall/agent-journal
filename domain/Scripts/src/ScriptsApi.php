@@ -26,6 +26,7 @@ final readonly class ScriptsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The script with the id, or none.
      *
@@ -46,6 +47,7 @@ final readonly class ScriptsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * The scripts that belong to the record, newest first.
      *

@@ -74,8 +74,6 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
      */
     private function finish(string $processId, int $exitCode): void
     {
-        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
-            'exitCode' => $exitCode,
-        ])));
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from(['exitCode' => $exitCode])));
     }
 }

@@ -30,9 +30,11 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
                 self::valueOf('stops'),
             ),
         );
+
         $this->dispatch(
             new SetScriptStoreValueCommand(new Some($scriptId), None::create(), None::create(), self::valueOf('runs')),
         );
+
         $this->dispatch(
             new SetScriptStoreValueCommand(new Some($kept), None::create(), None::create(), self::valueOf('runs')),
         );

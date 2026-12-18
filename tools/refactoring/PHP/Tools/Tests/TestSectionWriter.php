@@ -752,7 +752,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $modifiers = $home->isStatic ? 'public static' : 'public';
         $made = $home->isStatic ? 'new class' : 'new class($this)';
 
-        $pieces = [
+        return implode([
             $comment,
             "    {$modifiers} function tests(): {$testCase}\n",
             "    {\n",
@@ -761,9 +761,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             ...$members,
             "        };\n",
             "    }\n",
-        ];
-
-        return implode($pieces);
+        ]);
     }
 
     /**

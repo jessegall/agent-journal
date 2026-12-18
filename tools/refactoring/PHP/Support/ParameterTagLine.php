@@ -109,7 +109,10 @@ final class ParameterTagLine
             return implode("\n", $lines);
         }
 
-        $added = self::hasTag($lines) ? [$line] : ["{$indent}*", $line];
+        $added = self::hasTag($lines) ? [$line] : [
+            "{$indent}*",
+            $line,
+        ];
 
         array_splice($lines, $position($lines), 0, $added);
 

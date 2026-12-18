@@ -63,6 +63,7 @@ final class WriteChatMarkTest extends EngineTestCase
             MarkStep::Lifecycle,
             $origin->runId,
         );
+
         $command = $this->app->make(MarkRegistry::class)
             ->commandOf($source, MarkRegistry::STOPPED, new MarkContent())
             ->get();

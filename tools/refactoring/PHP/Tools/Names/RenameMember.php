@@ -55,6 +55,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
                 ];
             } elseif (str_contains($line, ' ')) {
                 $parts = explode(' ', $line);
+
                 $renames[] = array_values(array_filter($parts, static fn (string $part): bool => strlen($part) > 0));
             } else {
                 $words[] = $line;
@@ -161,6 +162,11 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
                 $this->assertSame(['App\Plan', 'App\Phase'], $this->property($tool, 'with'));
             }
 
+            /**
+             * @param  RenameMember  $tool
+             * @param  string  $name
+             * @return mixed
+             */
             private function property(RenameMember $tool, string $name): mixed
             {
                 return new ReflectionProperty(RenameMember::class, $name)->getValue($tool);

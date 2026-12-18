@@ -52,6 +52,7 @@ final class IntegrationTokenPageTest extends EngineTestCase
         $this->fakeLinear();
 
         $agent = $this->newActor();
+
         $waiting = $this->asActor(
             $agent,
             fn () => $this->domain(IntegrationsApi::class)->create('linear', None::create()),

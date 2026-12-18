@@ -100,6 +100,7 @@ final class TarHeader extends JournalDto
     /**
      * The path the entry's own bytes give the next entry; none when they give none.
      *
+     * @param  string  $bytes
      * @return Option<string>
      */
     public function pathIn(string $bytes): Option

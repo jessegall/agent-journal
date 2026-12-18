@@ -59,8 +59,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('toolkit_attempts')]
 #[SequenceNumber('number')]
+#[Table('toolkit_attempts')]
 final class ToolkitAttempt extends ChildModel
 {
     use ToolkitAttemptRelationApi;

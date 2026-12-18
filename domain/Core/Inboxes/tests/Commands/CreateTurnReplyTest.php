@@ -119,9 +119,9 @@ final class CreateTurnReplyTest extends EngineTestCase
         [$inbox, $agent, $questionIds] = $this->agentShownQuestions(1);
 
         $target = $this->messageOf($inbox->id, $questionIds[0]);
-        $toolReply = CreateMessageData::from(['body' => 'Done']);
+        $data = CreateMessageData::from(['body' => 'Done']);
 
-        $earlier = $this->asActor($agent, fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $toolReply, new Some($target->id))));
+        $earlier = $this->asActor($agent, fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $data, new Some($target->id))));
 
         $this->recordEvents();
 
@@ -193,18 +193,18 @@ final class CreateTurnReplyTest extends EngineTestCase
         $asker = $this->actor();
         $agent ??= $this->newActor();
         $inbox = $this->inboxWith($asker, $agent);
-        $questionIds = [];
+        $messageIds = [];
 
         foreach (range(1, $count) as $number) {
-            $questionIds[] = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => "Q{$number}"])))->id;
+            $messageIds[] = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => "Q{$number}"])))->id;
         }
 
-        $this->asActor($agent, fn () => $this->dispatch(new PresentMessagesCommand($inbox->id, $this->runOf($inbox, $agent)->id, $questionIds, self::TURN)));
+        $this->asActor($agent, fn () => $this->dispatch(new PresentMessagesCommand($inbox->id, $this->runOf($inbox, $agent)->id, $messageIds, self::TURN)));
 
         return [
             $inbox,
             $agent,
-            $questionIds,
+            $messageIds,
         ];
     }
 

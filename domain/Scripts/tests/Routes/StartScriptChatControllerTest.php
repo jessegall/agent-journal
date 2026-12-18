@@ -57,9 +57,18 @@ final class StartScriptChatControllerTest extends EngineTestCase
 
         $this->assertSame('scripts.script-editor', $profile->key->get());
         $this->assertSame(new CodexAccountProvider()->everydayModel()->key(), $profile->model);
+
         $this->assertSame(
-            [$agent->driver::provider(), $agent->model->key(), $agent->effort->key()],
-            [$profile->program::class, $profile->model, $profile->effort],
+            [
+                $agent->driver::provider(),
+                $agent->model->key(),
+                $agent->effort->key(),
+            ],
+            [
+                $profile->program::class,
+                $profile->model,
+                $profile->effort,
+            ],
         );
     }
 

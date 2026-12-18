@@ -15,6 +15,7 @@ use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
+use Override;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(ProjectDockerRunner::class)]
@@ -25,6 +26,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

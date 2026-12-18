@@ -62,6 +62,10 @@ final class JoinedCastReader
         $isClassName = $node instanceof ClassConstFetch && $node->class instanceof Name
             && $node->name instanceof Identifier && $node->name->toString() === 'class';
 
-        return $isClassName ? $node->class->getLast() : '';
+        if ($isClassName) {
+            return $node->class->getLast();
+        }
+
+        return '';
     }
 }

@@ -191,6 +191,7 @@ final class LongCallBreaker extends RefactorTool
 
             if (isset($closings[$index])) {
                 $pieces[] = "\n";
+
                 $pieces = [
                     ...$pieces,
                     ...$closings[$index],
@@ -199,6 +200,7 @@ final class LongCallBreaker extends RefactorTool
 
             if (isset($chainBreaks[$index])) {
                 $written = implode($pieces);
+
                 $pieces = [
                     rtrim($written, ' '),
                     "\n",
@@ -218,6 +220,7 @@ final class LongCallBreaker extends RefactorTool
                     ...$argumentIndent,
                     '    ',
                 ];
+
                 $isAfterBreak = true;
             }
         }

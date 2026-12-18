@@ -16,6 +16,7 @@ use Domain\Toolkits\Images\ReleaseFileDownloader;
 use Domain\Toolkits\Tests\Support\ServedArchive;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Override;
 use PharData;
 
 #[Tests(ReleaseFileDownloader::class)]
@@ -33,6 +34,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -52,6 +54,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function tearDown(): void
     {
         $this->files->deleteDirectory($this->folder);

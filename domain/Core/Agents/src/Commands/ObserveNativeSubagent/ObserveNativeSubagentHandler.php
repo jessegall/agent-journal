@@ -45,7 +45,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
             return;
         }
 
-        yield from $this->interruptRunningIn($run);
+        yield from $this->interruptRunningIn($command->runId);
     }
 
     /**
@@ -100,13 +100,13 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     /**
      * Marks the children still running in the run as interrupted, and goes on in a next command after a full page.
      *
-     * @param  DriverRun  $run
+     * @param  string  $runId
      * @return Generator<int, ObserveNativeSubagentCommand, mixed, void>
      */
-    private function interruptRunningIn(DriverRun $run): Generator
+    private function interruptRunningIn(string $runId): Generator
     {
         $children = Agent::query()
-            ->runningInHostRun($run->id)
+            ->runningInHostRun($runId)
             ->newestNumberFirst()
             ->limit(self::INTERRUPTED_LIMIT)
             ->lockForUpdate()
@@ -115,7 +115,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
         $children->each(static fn (Agent $child) => $child->interruptNativeOccurrence());
 
         if ($children->count() === self::INTERRUPTED_LIMIT) {
-            yield new ObserveNativeSubagentCommand($run->id);
+            yield new ObserveNativeSubagentCommand($runId);
         }
     }
 

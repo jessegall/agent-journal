@@ -14,6 +14,7 @@ use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Images\ToolkitProbeRunner;
+use Override;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(ToolkitProbeRunner::class)]
@@ -24,6 +25,7 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

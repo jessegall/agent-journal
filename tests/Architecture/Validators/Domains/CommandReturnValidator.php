@@ -273,13 +273,19 @@ final readonly class CommandReturnValidator extends CodeValidator
         $given = self::receiptOf($handlers[$command], $resources);
         $isSame = ($declared ?? null) === $given;
 
-        return $isSame ? null : "{$line}\t{$short} returns ".($declared ?? 'nothing').', its handler gives '.($given ?? 'nothing');
+        if ($isSame) {
+            return null;
+        }
+
+        return "{$line}\t{$short} returns ".($declared ?? 'nothing').', its handler gives '.($given ?? 'nothing');
     }
 
     /**
      * The classes the bus hands back for a handler's classes: each model as its resource.
      *
+     * @param  string|null  $classes
      * @param  array<string, string>  $resources
+     * @return string|null
      */
     private static function receiptOf(string|null $classes, array $resources): string|null
     {

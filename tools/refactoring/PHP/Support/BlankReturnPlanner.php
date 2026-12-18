@@ -186,9 +186,9 @@ final class BlankReturnPlanner
      */
     private function planReturn(TreeMethod $method, Return_ $return, int $depth): void
     {
-        /** @var Expr $value */
-        $value = $return->expr;
-        $called = $this->optionMethodCalledBy($value);
+        /** @var Expr $old */
+        $old = $return->expr;
+        $called = $this->optionMethodCalledBy($old);
 
         if ($called !== null) {
             $this->add($called, $depth);
@@ -196,15 +196,15 @@ final class BlankReturnPlanner
             return;
         }
 
-        $option = OptionNodeBuilder::optionOf($value);
+        $new = OptionNodeBuilder::optionOf($old);
 
-        if (OptionNodeBuilder::leavesBlank($option)) {
+        if (OptionNodeBuilder::leavesBlank($new)) {
             $line = $return->getStartLine();
 
             throw BlankDefaultLeft::because("{$method->target()} returns a text whose blank fallback the tool cannot make an Option at line {$line}");
         }
 
-        $this->returns[] = new FileReplacement($method->file, new NodeReplacement($value, $option));
+        $this->returns[] = new FileReplacement($method->file, new NodeReplacement($old, $new));
     }
 
     /**
@@ -221,7 +221,11 @@ final class BlankReturnPlanner
 
         $isOption = isset($this->planned[$target]) || $this->isConverted($called) || self::hasBlankReturn($called);
 
-        return $isOption ? $called : null;
+        if ($isOption) {
+            return $called;
+        }
+
+        return null;
     }
 
     /**
@@ -239,35 +243,35 @@ final class BlankReturnPlanner
     {
         $line = $call->getStartLine();
         $place = "{$file->path}:{$line}";
-        $parent = $call->getAttribute('parent');
+        $old = $call->getAttribute('parent');
 
         if ($call->isPartialFunctionApplication()) {
             throw BlankDefaultLeft::because("passed on as a callable at {$place}");
         }
 
-        if ($parent instanceof Expr && BlankComparison::subjectOf($parent) === $call) {
-            $question = BlankComparison::questionOf($call, $parent);
+        if ($old instanceof Expr && BlankComparison::subjectOf($old) === $call) {
+            $new = BlankComparison::questionOf($call, $old);
 
-            $this->reads[] = new FileReplacement($file, new NodeReplacement($parent, $question));
-
-            return;
-        }
-
-        if ($parent instanceof Assign && $parent->expr === $call) {
-            $this->planLocal($file, $parent);
+            $this->reads[] = new FileReplacement($file, new NodeReplacement($old, $new));
 
             return;
         }
 
-        if ($parent instanceof Return_) {
-            $this->planCarry($parent, $depth, $place);
+        if ($old instanceof Assign && $old->expr === $call) {
+            $this->planLocal($file, $old);
 
             return;
         }
 
-        $isHandOn = $parent instanceof Arg || $parent instanceof ArrayItem || $parent instanceof PropertyHook;
+        if ($old instanceof Return_) {
+            $this->planCarry($old, $depth, $place);
 
-        if ($isHandOn && ($this->followHandOn)($parent)) {
+            return;
+        }
+
+        $isHandOn = $old instanceof Arg || $old instanceof ArrayItem || $old instanceof PropertyHook;
+
+        if ($isHandOn && ($this->followHandOn)($old)) {
             return;
         }
 
@@ -284,9 +288,9 @@ final class BlankReturnPlanner
      */
     private function planLocal(TreeFile $file, Assign $assignment): void
     {
-        $local = BlankTextVariable::ofLocal($assignment);
+        $variable = BlankTextVariable::ofLocal($assignment);
 
-        foreach (new BlankDefaultReadFinder($local, $this->followHandOn)->replacements() as $replacement) {
+        foreach (new BlankDefaultReadFinder($variable, $this->followHandOn)->replacements() as $replacement) {
             $this->reads[] = new FileReplacement($file, $replacement);
         }
     }
@@ -326,7 +330,11 @@ final class BlankReturnPlanner
         $target = CallTargetReader::targetOf($className, $declaration->name->toString());
         $method = $this->methods[$target] ?? null;
 
-        return $method?->method === $declaration ? $method : null;
+        if ($method?->method === $declaration) {
+            return $method;
+        }
+
+        return null;
     }
 
     /**

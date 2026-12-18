@@ -46,13 +46,12 @@ final class ChatActivityData extends JournalData
     public static function ofToolCall(DriverRunToolCall $call, string $label): self
     {
         $request = $call->request;
-        $icon = self::iconOf($request->toolType);
 
         return new self(
             $request->id,
             $label,
             $request->detail,
-            $icon,
+            self::iconOf($request->toolType),
             $call->input,
             $call->output,
             $request->refusal,

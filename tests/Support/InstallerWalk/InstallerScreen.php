@@ -353,7 +353,11 @@ final readonly class InstallerScreen
      */
     private static function keyLabelOf(array $binding): string
     {
-        return str_contains($binding['label'], '{state.') ? $binding['key'] : "{$binding['key']} ({$binding['label']})";
+        if (str_contains($binding['label'], '{state.')) {
+            return $binding['key'];
+        }
+
+        return "{$binding['key']} ({$binding['label']})";
     }
 
     /**
@@ -412,7 +416,11 @@ final readonly class InstallerScreen
      */
     private static function pressOf(string $input): string
     {
-        return str_starts_with($input, 'text:') ? substr($input, 5) : $input;
+        if (str_starts_with($input, 'text:')) {
+            return substr($input, 5);
+        }
+
+        return $input;
     }
 
     /**

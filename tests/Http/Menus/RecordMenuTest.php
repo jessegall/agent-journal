@@ -78,6 +78,7 @@ final class RecordMenuTest extends EngineTestCase
     /**
      * The values of a profile of the name.
      *
+     * @param  string  $name
      * @return array<string, string>
      */
     private function profileData(string $name): array

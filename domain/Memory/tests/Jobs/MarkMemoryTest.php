@@ -143,6 +143,7 @@ final class MarkMemoryTest extends EngineTestCase
             fn () => $this->asActor($this->agent, fn () => $this->dispatch($command)),
             ValidationException::class,
         );
+
         $this->assertCount(0, $this->marksOf(MarkMemory::WEIGHED));
     }
 

@@ -9,6 +9,7 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -62,7 +63,7 @@ final readonly class RedundantScopeValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'redundant-scope:1';
+        return 'redundant-scope:2';
     }
 
     /**
@@ -125,9 +126,9 @@ final readonly class RedundantScopeValidator extends CodeValidator
         $arguments = $call->getArgs();
         $column = self::REPEATED_COLUMNS[$name] ?? null;
         $namesColumn = $column === null || self::isColumn($arguments[0] ?? null, $column);
-        $hasNoExtra = count($arguments) <= ($column === null ? 1 : 2);
+        $values = $column === null ? $arguments : array_slice($arguments, 1);
 
-        if ($namesColumn && $hasNoExtra) {
+        if ($namesColumn && count($values) <= 1 && array_all($values, self::isParameterOf(?, $method))) {
             return self::KEY_CALLS[$name];
         }
 
@@ -149,6 +150,19 @@ final readonly class RedundantScopeValidator extends CodeValidator
         }
 
         return null;
+    }
+
+    /**
+     * Whether the argument is a parameter of the scope, handed on as it came.
+     */
+    private static function isParameterOf(Arg $argument, ClassMethod $method): bool
+    {
+        $value = $argument->value;
+
+        return $value instanceof Variable && array_any(
+            $method->params,
+            static fn (Param $parameter): bool => $parameter->var instanceof Variable && $parameter->var->name === $value->name,
+        );
     }
 
     /**

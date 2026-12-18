@@ -141,6 +141,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $job->handle($this->app->make(CommandBus::class));
 
         $stored = $project->fresh();
+
         $clones = array_filter(
             $docker->startedContainers,
             static fn (ContainerStart $start): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'clone',

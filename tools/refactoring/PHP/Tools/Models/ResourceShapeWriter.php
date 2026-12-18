@@ -134,6 +134,7 @@ final class ResourceShapeWriter extends CodeGenerator
             $this->resourceFiles[] = $resourceFile;
 
             $this->writeConstructor($resourceFile, $resource, $resourceName, $properties);
+
             $this->markGenerated($resourceFile, $resource);
         }
     }
@@ -141,6 +142,7 @@ final class ResourceShapeWriter extends CodeGenerator
     /**
      * Every model's Resource: its file, its class, its name and the properties the model gives it.
      *
+     * @param  CodebaseTree  $tree
      * @return list<array{TreeFile, ClassLike, string, list<ResourceProperty>}>
      */
     private function resourcesOf(CodebaseTree $tree): array
@@ -161,7 +163,13 @@ final class ResourceShapeWriter extends CodeGenerator
 
             if ($resourceFile instanceof TreeFile && $resource instanceof ClassLike) {
                 $properties = ResourceShapeReader::propertiesOf($model, $file->statements);
-                $resources[] = [$resourceFile, $resource, $resourceName, $properties];
+
+                $resources[] = [
+                    $resourceFile,
+                    $resource,
+                    $resourceName,
+                    $properties,
+                ];
             }
         }
 
@@ -184,6 +192,7 @@ final class ResourceShapeWriter extends CodeGenerator
         array_unshift($resource->attrGroups, new AttributeGroup([new Attribute(new Name('Generated'), [$key])]));
 
         $file->import(self::ATTRIBUTE);
+
         $file->markChanged();
     }
 
@@ -225,8 +234,14 @@ final class ResourceShapeWriter extends CodeGenerator
             }
         }
 
-        $parameters = [...$columns, ...$relations, ...$extras];
+        $parameters = [
+            ...$columns,
+            ...$relations,
+            ...$extras,
+        ];
+
         $documentation = self::documentationOf($parameters, $properties, $constructor->getDocComment()?->getText());
+
         $isChanged = self::printed($parameters) !== self::printed(array_values($constructor->params))
             || $documentation !== $constructor->getDocComment()?->getText();
 
@@ -308,7 +323,11 @@ final class ResourceShapeWriter extends CodeGenerator
         $parts = explode('|', $type);
         $nodes = array_map(self::singleTypeNodeOf(...), $parts);
 
-        return count($nodes) === 1 ? $nodes[0] : new UnionType($nodes);
+        if (count($nodes) === 1) {
+            return $nodes[0];
+        }
+
+        return new UnionType($nodes);
     }
 
     /**
@@ -316,7 +335,11 @@ final class ResourceShapeWriter extends CodeGenerator
      */
     private static function singleTypeNodeOf(string $type): Identifier|Name
     {
-        return in_array(strtolower($type), self::BUILT_IN_TYPES, true) ? new Identifier($type) : new Name($type);
+        if (in_array(strtolower($type), self::BUILT_IN_TYPES, true)) {
+            return new Identifier($type);
+        }
+
+        return new Name($type);
     }
 
     /**
@@ -387,7 +410,11 @@ final class ResourceShapeWriter extends CodeGenerator
      */
     private static function nameOf(Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : 'parameter';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return 'parameter';
     }
 
     /**
@@ -409,7 +436,11 @@ final class ResourceShapeWriter extends CodeGenerator
      */
     private static function partTextOf(Node $part): string
     {
-        return $part instanceof Identifier || $part instanceof Name ? $part->toString() : 'mixed';
+        if ($part instanceof Identifier || $part instanceof Name) {
+            return $part->toString();
+        }
+
+        return 'mixed';
     }
 
     /**

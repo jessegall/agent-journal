@@ -102,14 +102,13 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
      */
     private function panelOf(): PagePanelData
     {
-        $parameters = ['agent' => $this->request->recordId()];
-        $label = __('agents.panel_of.label');
-
         return $this->childScreens->panelOf(
             AgentPanelPageLayout::class,
             'agent',
-            $label,
-            $parameters,
+            __('agents.panel_of.label'),
+            [
+                'agent' => $this->request->recordId(),
+            ],
             'agents.show',
             $this->openPanelPage(),
         );

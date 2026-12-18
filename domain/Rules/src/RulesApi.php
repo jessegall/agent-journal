@@ -25,6 +25,7 @@ final readonly class RulesApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The rule with the id, if there is one.
      *
@@ -45,6 +46,7 @@ final readonly class RulesApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a rule for the actor and gives back its resource.
      */

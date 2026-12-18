@@ -39,9 +39,9 @@ final class CommandCardData extends RecordCardData
      * @param  ReaderStateData  $badge
      * @param  RecordCardStatus  $status
      * @param  string  $href
-     * @param  Option<string>  $output  none while it printed nothing
      * @param  string  $emptyText
      * @param  bool  $isRunning
+     * @param  Option<string>  $output  none while it printed nothing
      * @param  Option<PageActionData>  $stop  Stop, for a background command that runs; none for any other
      */
     public function __construct(
@@ -50,9 +50,9 @@ final class CommandCardData extends RecordCardData
         ReaderStateData $badge,
         RecordCardStatus $status,
         string $href,
-        public readonly Option $output,
         public readonly string $emptyText,
         public readonly bool $isRunning,
+        public readonly Option $output = new None(),
         public readonly Option $stop = new None(),
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
@@ -76,9 +76,9 @@ final class CommandCardData extends RecordCardData
             ReaderStateData::from(['label' => $outcome->label(), 'tone' => $outcome->tone()]),
             self::cardStatusOf($process->status),
             $href,
-            $process->output,
             self::emptyTextOf($process),
             $process->status->is(ProcessStatus::Running),
+            $process->output,
             self::stopOf($process),
         );
 

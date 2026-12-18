@@ -43,8 +43,11 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         $actor = $this->actor();
         $memory = $this->memory($actor, 5);
+
         $command = new WeighMemoriesCommand(
-            [$memory->id],
+            [
+                $memory->id,
+            ],
             WeighMemoriesData::from(['weights' => [$memory->number => 10]]),
         );
 
@@ -56,8 +59,11 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         $owner = $this->actor();
         $memory = $this->memory($owner, 5);
+
         $command = new WeighMemoriesCommand(
-            [$memory->id],
+            [
+                $memory->id,
+            ],
             WeighMemoriesData::from(['weights' => [$memory->number => 1]]),
         );
 

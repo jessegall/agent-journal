@@ -7,6 +7,7 @@ namespace App\Http\Requests;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Override;
 
 /**
  * The uninstall dialog's answer: the journal's name typed to confirm, and whether Docker goes too.
@@ -38,6 +39,7 @@ final class UninstallJournalRequest extends FormRequest
      *
      * @return array<string, string>
      */
+    #[Override]
     public function messages(): array
     {
         $wrongName = __('core.requests.uninstall_journal.wrong_name');

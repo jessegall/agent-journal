@@ -31,6 +31,7 @@ final readonly class ScriptText
         $sections = [
             [],
         ];
+
         $depth = 0;
 
         foreach (self::pieces($code) as $piece) {

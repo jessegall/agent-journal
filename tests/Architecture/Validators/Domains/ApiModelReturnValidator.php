@@ -27,6 +27,7 @@ use Tools\Refactoring\PHP\Tools\Domains\ApiResourceWriter;
  */
 final readonly class ApiModelReturnValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

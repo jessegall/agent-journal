@@ -104,6 +104,7 @@ final class HookControllerTest extends EngineTestCase
             $this->withToken($token)
                 ->postJson("/hooks/{$provider}", $this->recorded('shell command', $provider))
                 ->assertOk();
+
             $this->withToken($token)
                 ->postJson("/hooks/{$provider}", $this->recorded('tool finished', $provider))
                 ->assertOk();
@@ -141,6 +142,7 @@ final class HookControllerTest extends EngineTestCase
                 workingFolder: None::create(),
             ),
         );
+
         $this->recordEvents();
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('stop'))->assertOk();
@@ -208,6 +210,7 @@ final class HookControllerTest extends EngineTestCase
     public function test_a_shell_command_requested_after_its_run_was_stopped_starts_nothing_while_another_run_goes_on(): void
     {
         $actorId = $this->actor()->getKey();
+
         $stopped = $this->dispatch(
             new CreateDriverRunCommand(
                 $actorId,
@@ -217,6 +220,7 @@ final class HookControllerTest extends EngineTestCase
                 workingFolder: None::create(),
             ),
         );
+
         $working = $this->dispatch(
             new CreateDriverRunCommand(
                 $actorId,

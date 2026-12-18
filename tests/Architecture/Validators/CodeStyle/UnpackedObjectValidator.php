@@ -15,6 +15,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -40,7 +41,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'unpacked-object:1';
+        return 'unpacked-object:2';
     }
 
     /**
@@ -81,7 +82,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
 
     /**
      * Each private method of the class that every call hands properties of one object, with the places those fill
-     * and the calls.
+     * and the calls; none for a trait, whose private methods the classes using it call too.
      *
      * @param  ClassLike  $class
      * @return list<array{method: ClassMethod, positions: list<int>, calls: list<MethodCall|StaticCall>}>
@@ -90,7 +91,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
     {
         $unpackings = [];
 
-        foreach ($class->getMethods() as $method) {
+        foreach ($class instanceof Trait_ ? [] : $class->getMethods() as $method) {
             if (! $method->isPrivate()) {
                 continue;
             }
@@ -228,7 +229,9 @@ final readonly class UnpackedObjectValidator extends CodeValidator
                 $roots[] = $argument === null ? null : self::rootOf($argument->value);
             }
 
-            if (in_array(null, $roots, true) || count(array_unique($roots)) !== 1) {
+            $isOneObject = ! in_array(null, $roots, true) && count(array_unique($roots)) === 1;
+
+            if (! $isOneObject || ! self::readsSameProperties($calls[0], $call, $positions)) {
                 return false;
             }
 
@@ -236,6 +239,44 @@ final readonly class UnpackedObjectValidator extends CodeValidator
         }
 
         return ! in_array(null, $types, true) && count(array_unique($types)) === 1;
+    }
+
+    /**
+     * Whether both calls fill each of the places with the same property of their object.
+     *
+     * @param  MethodCall|StaticCall  $first
+     * @param  MethodCall|StaticCall  $second
+     * @param  list<int>  $positions
+     * @return bool
+     */
+    private static function readsSameProperties(MethodCall|StaticCall $first, MethodCall|StaticCall $second, array $positions): bool
+    {
+        foreach ($positions as $position) {
+            if (self::propertiesOf($first->getArgs()[$position]->value) !== self::propertiesOf($second->getArgs()[$position]->value)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The names of the properties a read goes through, the last one first.
+     *
+     * @param  Expr  $read
+     * @return list<string|null>
+     */
+    private static function propertiesOf(Expr $read): array
+    {
+        $names = [];
+
+        while ($read instanceof PropertyFetch || $read instanceof NullsafePropertyFetch) {
+            $names[] = $read->name instanceof Node\Identifier ? $read->name->toString() : null;
+
+            $read = $read->var;
+        }
+
+        return $names;
     }
 
     /**

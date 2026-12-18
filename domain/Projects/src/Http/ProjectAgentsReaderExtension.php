@@ -111,10 +111,7 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
             $place[] = $branch;
         }
 
-        return __('projects.agents_reader_extension.line', [
-            'place' => implode(' ', $place),
-            'state' => $state,
-        ]);
+        return __('projects.agents_reader_extension.line', ['place' => implode(' ', $place), 'state' => $state]);
     }
 
     /**

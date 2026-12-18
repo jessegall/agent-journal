@@ -528,7 +528,7 @@ final class PieceDrafter
      * @param  Option<string>  $given
      * @return string
      */
-    private static function emitting(string $event, Option $given): string
+    private static function emitting(string $event, Option $given = new None()): string
     {
         foreach ($given as $code) {
             return "emit('{$event}', {$code})";

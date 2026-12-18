@@ -28,6 +28,7 @@ final readonly class ToolkitsTabReader
     /**
      * The tab classes the domain adds.
      *
+     * @param  ToolkitsTabProvider  $domain
      * @return list<class-string<ToolkitsTab>>
      */
     private static function tabsOf(ToolkitsTabProvider $domain): array

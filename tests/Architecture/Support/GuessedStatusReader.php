@@ -217,7 +217,11 @@ final class GuessedStatusReader
 
         sort($sources);
 
-        return count($reading) >= 2 && count($sources) >= 2 ? $sources : [];
+        if (count($reading) >= 2 && count($sources) >= 2) {
+            return $sources;
+        }
+
+        return [];
     }
 
     /**
@@ -241,7 +245,9 @@ final class GuessedStatusReader
         }
 
         if (! $expression instanceof Expr\BinaryOp || ! self::isJoin($expression)) {
-            return [$expression];
+            return [
+                $expression,
+            ];
         }
 
         return [
@@ -295,7 +301,11 @@ final class GuessedStatusReader
     {
         $name = property_exists($node, 'name') ? $node->name : null;
 
-        return $name instanceof Identifier ? $name->toString() : '';
+        if ($name instanceof Identifier) {
+            return $name->toString();
+        }
+
+        return '';
     }
 
     /**
@@ -458,6 +468,10 @@ final class GuessedStatusReader
         $parameter = $position === false ? null : ($method->params[$position] ?? null);
         $variable = $parameter?->var;
 
-        return $variable instanceof Variable && is_string($variable->name) ? $variable->name : null;
+        if ($variable instanceof Variable && is_string($variable->name)) {
+            return $variable->name;
+        }
+
+        return null;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
 use PHPStan\PhpDocParser\Ast\NodeTraverser;
@@ -55,19 +56,19 @@ final class DocumentationComment
     /**
      * The comment with a @var line of the generic type added, or a comment of that line alone when there is none.
      *
-     * @param  Option<string>  $comment
      * @param  string  $type  the generic type's name, such as Option
      * @param  string  $argument  the type it holds, such as string
+     * @param  Option<string>  $comment
      * @return string
      */
-    public static function withVar(Option $comment, string $type, string $argument): string
+    public static function withVar(string $type, string $argument, Option $comment = new None()): string
     {
-        $generic = new GenericTypeNode(new IdentifierTypeNode($type), [
-            new IdentifierTypeNode($argument),
-        ]);
+        $generic = new GenericTypeNode(new IdentifierTypeNode($type), [new IdentifierTypeNode($argument)]);
+
         $varComment = new Printer()->print(
             new PhpDocNode([new PhpDocTagNode('@var', new GenericTagValueNode((string) $generic))]),
         );
+
         [$tag] = self::parse($varComment)->children;
 
         if ($comment->isEmpty()) {
@@ -92,12 +93,12 @@ final class DocumentationComment
      * The comment with its line of the tag set to the value, such as @extends Command<null>, in place of any it had, or a
      * comment of that line alone when there is none.
      *
-     * @param  Option<string>  $comment
      * @param  string  $name  the tag, such as @extends
      * @param  string  $value
+     * @param  Option<string>  $comment
      * @return string
      */
-    public static function withTag(Option $comment, string $name, string $value): string
+    public static function withTag(string $name, string $value, Option $comment = new None()): string
     {
         $tag = new PhpDocTagNode($name, new GenericTagValueNode($value));
 
@@ -118,6 +119,7 @@ final class DocumentationComment
             $changed->children,
             static fn (PhpDocChildNode $child): bool => ! self::isTagNamed($child, $name),
         ));
+
         $last = $kept === [] ? null : $kept[array_key_last($kept)];
 
         if ($last instanceof PhpDocTextNode && $changed->getTags() === []) {
@@ -175,7 +177,11 @@ final class DocumentationComment
     {
         $tags = array_values(self::parse($comment)->getTagsByName($name));
 
-        return $tags === [] ? null : (string) $tags[0]->value;
+        if ($tags === []) {
+            return null;
+        }
+
+        return (string) $tags[0]->value;
     }
 
     /**
@@ -185,7 +191,11 @@ final class DocumentationComment
     {
         $extended = self::parse($comment)->getExtendsTagValues();
 
-        return $extended === [] ? null : $extended[0]->type;
+        if ($extended === []) {
+            return null;
+        }
+
+        return $extended[0]->type;
     }
 
     /**
@@ -195,7 +205,11 @@ final class DocumentationComment
     {
         $returns = self::parse($comment)->getReturnTagValues();
 
-        return $returns === [] ? null : $returns[0]->type;
+        if ($returns === []) {
+            return null;
+        }
+
+        return $returns[0]->type;
     }
 
     /**

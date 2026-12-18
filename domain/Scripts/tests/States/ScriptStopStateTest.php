@@ -157,13 +157,12 @@ final class ScriptStopStateTest extends EngineTestCase
      */
     private function openRunOf(ActorResource $agent): string
     {
-        $workingFolder = new Some(self::RUN_FOLDER);
         $command = new CreateDriverRunCommand(
             $agent->getKey(),
             'stop',
             DriverRun::hashOf('token'),
             StreamJsonDriver::class,
-            workingFolder: $workingFolder,
+            workingFolder: new Some(self::RUN_FOLDER),
         );
 
         return $this->dispatch($command)->id;
@@ -182,12 +181,6 @@ final class ScriptStopStateTest extends EngineTestCase
      */
     private function stopCall(): HookCall
     {
-        return new HookCall(
-            'Stop',
-            [],
-            ToolType::Other,
-            shellCall: None::create(),
-            toolSummary: None::create(),
-        );
+        return new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
     }
 }

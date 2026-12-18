@@ -25,7 +25,11 @@ Artisan::command('journal:check-release', function (ReleaseCheckReader $checks):
         $this->line($problem);
     }
 
-    return $problems === [] ? 0 : 1;
+    if ($problems === []) {
+        return 0;
+    }
+
+    return 1;
 })->purpose('Print each fault the release ships, one line each, and fail when there is one');
 
 Artisan::command('journal:hand-over', function (UpdateHold $hold): void {

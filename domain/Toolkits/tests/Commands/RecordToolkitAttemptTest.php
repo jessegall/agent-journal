@@ -12,6 +12,7 @@ use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
+use Override;
 
 #[CommandTest(RecordToolkitAttemptCommand::class)]
 final class RecordToolkitAttemptTest extends EngineTestCase
@@ -21,6 +22,7 @@ final class RecordToolkitAttemptTest extends EngineTestCase
 
     private ToolkitBuild $build;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

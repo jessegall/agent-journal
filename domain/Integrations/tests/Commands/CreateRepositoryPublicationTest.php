@@ -38,6 +38,7 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
 
         $this->assertSame(RepositoryPublicationStatus::Creating, $publication->status);
         $this->assertSame(RepositoryVisibility::Private, $publication->visibility);
+
         Queue::assertPushed(
             PublishRepository::class,
             static fn (PublishRepository $job): bool => $job->publicationId === $publication->id,

@@ -799,16 +799,14 @@ final class DriverRun extends RootModel
      */
     private function reportOf(NativeSubagentSighting $seen, DriverRunHookCall $hookCall): NativeSubagentData
     {
-        $values = [
+        return NativeSubagentData::from([
             'key' => $this->nativeSubagentKeyOf($seen),
             'name' => $seen->name,
             'sessionDigest' => $seen->sessionDigest(),
             'occurrence' => $seen->occurrence,
             'sequence' => $hookCall->number,
             'started' => $seen->started,
-        ];
-
-        return NativeSubagentData::from($values);
+        ]);
     }
 
     /**
@@ -827,9 +825,7 @@ final class DriverRun extends RootModel
         $event = HookType::from($call->event);
         $isRefusedStop = $event->is(HookType::StopRequested) && $call->refusal->isDefined();
 
-        $isTurnEvent = $event->isOneOf(...self::TURN_EVENTS);
-
-        return $isRefusedStop || $isTurnEvent;
+        return $isRefusedStop || $event->isOneOf(...self::TURN_EVENTS);
     }
 
     // ----------[ Scopes ]----------

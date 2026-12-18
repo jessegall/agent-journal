@@ -89,6 +89,7 @@ final class JournalReferenceRemover extends RefactorTool
         foreach ($matches as $match) {
             [$bracket, $start] = $match[0];
             $length = $start - $position;
+
             $pieces[] = substr($text, $position, $length);
 
             foreach (self::bracketWithoutReferences($bracket, $match[1][0]) as $kept) {

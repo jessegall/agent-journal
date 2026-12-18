@@ -141,7 +141,7 @@ final class AppServerRun extends JsonLinesRun
      * @param  Option<string>  $lastText
      * @return void
      */
-    private function endTurn(AppServerMessage $message, Option $lastText): void
+    private function endTurn(AppServerMessage $message, Option $lastText = new None()): void
     {
         $type = $message->isTurnSuccessful() ? DriverOutputType::TurnCompleted : DriverOutputType::TurnFailed;
 

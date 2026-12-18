@@ -40,10 +40,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $agent = $this->agent();
         $participant = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [
-            $actor,
-            $participant,
-        ]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
         $panels = array_column(array_column($this->panelsOf($agent->id)['items'] ?? [], 'action'), 'page');
 

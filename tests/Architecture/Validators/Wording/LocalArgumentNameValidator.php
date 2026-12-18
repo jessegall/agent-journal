@@ -120,7 +120,7 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
                             'tests/Fixtures/LocalArgumentNames',
                         ],
                         [
-                            "11\t\$read is \$text",
+                            "14\t\$read is \$text",
                         ],
                         leftAfterTool: [],
                     ),

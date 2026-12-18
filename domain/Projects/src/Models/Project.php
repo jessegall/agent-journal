@@ -163,8 +163,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('projects')]
-#[ReloadSignal(ProjectEvent::class, StorageLockEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(ProjectEvent::class, StorageLockEvent::class)]
 final class Project extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, DockTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
@@ -456,56 +456,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
-     * space; the volume it has already when it is requested again.
-     */
-    public function prepareVolume(
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $data,
-    ): StorageOperation {
-        $preparing = $this->findPreparingOperation();
-
-        if ($preparing->isDefined()) {
-            return $preparing->get();
-        }
-
-        $operation = $this->startVolumeWork(
-            $installation,
-            $space,
-            $data->neededBytes,
-            StorageOperationType::PrepareVolume,
-            VolumePurpose::Repository,
-        );
-
-        $this->cancelUnusedLink();
-
-        return $operation;
-    }
-
-    /**
-     * Makes a volume for the project's files with an empty Git repository in it; the project's files are there from then
-     * on.
-     */
-    public function startRepository(
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $data,
-    ): StorageOperation {
-        $operation = $this->startVolumeWork(
-            $installation,
-            $space,
-            $data->neededBytes,
-            StorageOperationType::PrepareRepository,
-            VolumePurpose::Repository,
-        );
-
-        $this->cancelUnusedLink();
-
-        return $operation;
-    }
-
-    /**
      * Reserves a new volume of its own for one try of an import, with the work that makes it, and gives back the work of
      * filling it; an earlier try's volume, whatever it holds, is left as it is.
      */
@@ -595,33 +545,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * The work that restores the backup into a new volume beside the current files, keeping the room it needs on a disk
-     * with that space; the same work while it still goes on.
-     */
-    public function startRestoreOf(
-        ProjectBackup $backup,
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $data,
-    ): StorageOperation {
-        $backup->assertRestorable();
-
-        foreach ($backup->restore_operation_id->filter($this->hasRunningOperation(...)) as $runningId) {
-            return $this->getRunningOperation($runningId);
-        }
-
-        $operation = $this->startVolumeWork(
-            $installation,
-            $space,
-            $data->neededBytes,
-            StorageOperationType::Restore,
-            VolumePurpose::Restore,
-        );
-
-        return $operation;
-    }
-
-    /**
      * The work that deletes the copy or volume with the contents its owner agreed to lose; refused when they are not the
      * contents it holds now. Run again while it goes on, the same work.
      */
@@ -643,24 +566,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $operation->agreeTo($this, $contents);
 
         return $operation;
-    }
-
-    /**
-     * The work that restores a backup into a new volume that is the project's files from the start, keeping the room it
-     * needs on a disk with that space.
-     */
-    public function startRestoreAsFiles(
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $data,
-    ): StorageOperation {
-        return $this->startVolumeWork(
-            $installation,
-            $space,
-            $data->neededBytes,
-            StorageOperationType::Restore,
-            VolumePurpose::Repository,
-        );
     }
 
     /**
@@ -692,30 +597,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function addTransfer(CreateProjectTransferData $data): ProjectTransfer
     {
         return $this->createTransfer($data);
-    }
-
-    /**
-     * Gives the folder's own Docker store, made the first time it is requested, to the container as its live writer.
-     */
-    public function grantDocker(ProjectStorage $storage, DockerWriter $writer): FolderDocker
-    {
-        $store = $this->requestedDockerStoreOf($storage);
-
-        $store->grantTo($writer);
-
-        return $store;
-    }
-
-    /**
-     * Refuses the folder's own Docker store, made the first time it is requested, while the folder holds a link key.
-     */
-    public function refuseDocker(ProjectStorage $storage): FolderDocker
-    {
-        $store = $this->requestedDockerStoreOf($storage);
-
-        $store->refuse();
-
-        return $store;
     }
 
     /**
@@ -1268,6 +1149,125 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
+     * space; the volume it has already when it is requested again.
+     */
+    public function prepareVolume(
+        Installation $installation,
+        DiskSpace $space,
+        ReserveVolumeData $data,
+    ): StorageOperation {
+        $preparing = $this->findPreparingOperation();
+
+        if ($preparing->isDefined()) {
+            return $preparing->get();
+        }
+
+        $operation = $this->startVolumeWork(
+            $installation,
+            $space,
+            $data->neededBytes,
+            StorageOperationType::PrepareVolume,
+            VolumePurpose::Repository,
+        );
+
+        $this->cancelUnusedLink();
+
+        return $operation;
+    }
+
+    /**
+     * Makes a volume for the project's files with an empty Git repository in it; the project's files are there from then
+     * on.
+     */
+    public function startRepository(
+        Installation $installation,
+        DiskSpace $space,
+        ReserveVolumeData $data,
+    ): StorageOperation {
+        $operation = $this->startVolumeWork(
+            $installation,
+            $space,
+            $data->neededBytes,
+            StorageOperationType::PrepareRepository,
+            VolumePurpose::Repository,
+        );
+
+        $this->cancelUnusedLink();
+
+        return $operation;
+    }
+
+    /**
+     * The work that restores the backup into a new volume beside the current files, keeping the room it needs on a disk
+     * with that space; the same work while it still goes on.
+     */
+    public function startRestoreOf(
+        ProjectBackup $backup,
+        Installation $installation,
+        DiskSpace $space,
+        ReserveVolumeData $data,
+    ): StorageOperation {
+        $backup->assertRestorable();
+
+        foreach ($backup->restore_operation_id->filter($this->hasRunningOperation(...)) as $runningId) {
+            return $this->getRunningOperation($runningId);
+        }
+
+        $operation = $this->startVolumeWork(
+            $installation,
+            $space,
+            $data->neededBytes,
+            StorageOperationType::Restore,
+            VolumePurpose::Restore,
+        );
+
+        return $operation;
+    }
+
+    /**
+     * The work that restores a backup into a new volume that is the project's files from the start, keeping the room it
+     * needs on a disk with that space.
+     */
+    public function startRestoreAsFiles(
+        Installation $installation,
+        DiskSpace $space,
+        ReserveVolumeData $data,
+    ): StorageOperation {
+        return $this->startVolumeWork(
+            $installation,
+            $space,
+            $data->neededBytes,
+            StorageOperationType::Restore,
+            VolumePurpose::Repository,
+        );
+    }
+
+    /**
+     * Gives the folder's own Docker store, made the first time it is requested, to the container as its live writer.
+     */
+    public function grantDocker(ProjectStorage $storage, DockerWriter $writer): FolderDocker
+    {
+        $store = $this->requestedDockerStoreOf($storage);
+
+        $store->grantTo($writer);
+
+        return $store;
+    }
+
+    /**
+     * Refuses the folder's own Docker store, made the first time it is requested, while the folder holds a link key.
+     */
+    public function refuseDocker(ProjectStorage $storage): FolderDocker
+    {
+        $store = $this->requestedDockerStoreOf($storage);
+
+        $store->refuse();
+
+        return $store;
+    }
 
     /**
      * Every folder generation of the project that kept its own Docker.

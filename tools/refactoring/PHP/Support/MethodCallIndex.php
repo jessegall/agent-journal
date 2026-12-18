@@ -146,7 +146,9 @@ final class MethodCallIndex
             $lower = strtolower($word);
 
             $index->methods[$method->target()] = $method;
+
             $index->methodsByWord[$lower][$method->target()] = $method;
+
             $index->spellings[$lower][] = $word;
         }
 
@@ -213,6 +215,7 @@ final class MethodCallIndex
         }
 
         $this->readWords[$word] = true;
+
         $this->sites ??= $this->sitesByWord();
 
         foreach ($this->sites[$word] ?? [] as [$file, $site]) {
@@ -309,7 +312,11 @@ final class MethodCallIndex
             return CallTargetReader::targetOf($calledClass, CallTargetReader::CONSTRUCTOR);
         }
 
-        return $site->name instanceof Identifier ? CallTargetReader::targetOf($calledClass, $site->name->toString()) : null;
+        if ($site->name instanceof Identifier) {
+            return CallTargetReader::targetOf($calledClass, $site->name->toString());
+        }
+
+        return null;
     }
 
     /**
@@ -323,13 +330,21 @@ final class MethodCallIndex
         $isOnThis = $site->var instanceof Variable && $site->var->name === 'this';
 
         if ($isOnThis) {
-            return $class instanceof Trait_ ? null : CallTargetReader::targetOf($className, $name->toString());
+            if ($class instanceof Trait_) {
+                return null;
+            }
+
+            return CallTargetReader::targetOf($className, $name->toString());
         }
 
         $type = $this->valueTypes->typeOf($site->var);
         $declaring = $type === null ? null : $this->declaringClassOf($type, $name->toString()) ?? $type;
 
-        return $declaring === null ? null : CallTargetReader::targetOf($declaring, $name->toString());
+        if ($declaring === null) {
+            return null;
+        }
+
+        return CallTargetReader::targetOf($declaring, $name->toString());
     }
 
     /**
@@ -435,7 +450,11 @@ final class MethodCallIndex
             return CallTargetReader::targetOf($className, CallTargetReader::CONSTRUCTOR);
         }
 
-        return $site->name instanceof Identifier ? CallTargetReader::targetOf($className, $site->name->toString()) : null;
+        if ($site->name instanceof Identifier) {
+            return CallTargetReader::targetOf($className, $site->name->toString());
+        }
+
+        return null;
     }
 
     /**
@@ -468,7 +487,11 @@ final class MethodCallIndex
         $isOwnClass = in_array($site->class->toLowerString(), ['self', 'static'], true);
         $ownName = $isOwnClass ? TreeMethod::classOf($site)?->name?->toLowerString() : null;
 
-        return $isOwnClass ? $ownName : strtolower($site->class->getLast());
+        if ($isOwnClass) {
+            return $ownName;
+        }
+
+        return strtolower($site->class->getLast());
     }
 
     /**

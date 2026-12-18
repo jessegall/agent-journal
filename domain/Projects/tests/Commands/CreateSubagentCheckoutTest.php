@@ -165,9 +165,11 @@ final class CreateSubagentCheckoutTest extends EngineTestCase
     private function worktreeOf(AgentResource $host, SeenDocker $docker): ProjectCheckout
     {
         $child = $this->childActor();
+
         $docker->output = $this->agentsDocker()->output;
 
         $this->app->instance(DockerService::class, $docker);
+
         $this->printCommit($docker, self::COMMIT);
 
         $this->createCheckout($this->mountedRunOf($host, 'claude'), $child, $this->assignmentInbox($child), DispatchMode::Worktree);

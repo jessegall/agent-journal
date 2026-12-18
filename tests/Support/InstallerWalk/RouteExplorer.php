@@ -129,7 +129,11 @@ final class RouteExplorer
 
         $move = InstallerScreenRegistry::of($last->screen)->move($last->move);
 
-        return $move->isScreenAction() ? 1 : 2;
+        if ($move->isScreenAction()) {
+            return 1;
+        }
+
+        return 2;
     }
 
     /**

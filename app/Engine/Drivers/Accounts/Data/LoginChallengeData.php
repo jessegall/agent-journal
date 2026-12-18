@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +21,6 @@ final class LoginChallengeData extends JournalData
      */
     public function __construct(
         public readonly string $url,
-        public readonly Option $code,
+        public readonly Option $code = new None(),
     ) {}
 }

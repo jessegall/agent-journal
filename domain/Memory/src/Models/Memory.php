@@ -68,8 +68,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('memories')]
-#[ReloadSignal(MemoryEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(MemoryEvent::class)]
 final class Memory extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;

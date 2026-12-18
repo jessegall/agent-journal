@@ -9,7 +9,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Drivers\Contracts\AgentNotice;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderSettingData;
@@ -156,6 +155,7 @@ final readonly class AgentsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates the agent for an actor.
      *
@@ -165,6 +165,7 @@ final readonly class AgentsApi implements DomainApi
      * @param  string  $model
      * @param  string  $effort
      * @param  string|Optional  $name
+     * @return AgentResource
      */
     public function create(
         Actor $participant,
@@ -329,8 +330,8 @@ final readonly class AgentsApi implements DomainApi
         string $requestDigest,
         string $inputDigest,
     ): AgentAssignmentResource {
-        $receipt = self::receiptOf($subject, $requestDigest, $inputDigest);
-        $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $receipt);
+        $data = self::receiptOf($subject, $requestDigest, $inputDigest);
+        $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $data);
 
         return $this->commands->dispatch($command);
     }

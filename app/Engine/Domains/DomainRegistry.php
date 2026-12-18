@@ -294,10 +294,7 @@ final class DomainRegistry implements Contracts\DomainRegistry
             if (str_starts_with($class, "{$namespace}\\")) {
                 $optional = $domain->dependencies()->optional;
 
-                return array_any(
-                    $optional,
-                    self::isDeletedOwnerOf(?, $missing),
-                );
+                return array_any($optional, self::isDeletedOwnerOf(?, $missing));
             }
         }
 

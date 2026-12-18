@@ -40,7 +40,9 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'review'],
+            [
+                'prompt' => 'review',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -56,6 +58,7 @@ final class ScriptHooksStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
+
         $programHooks = array_filter(
             HookType::cases(),
             static fn (HookType $hookType): bool => $hookType->isNot(HookType::WakeRequested),
@@ -78,6 +81,7 @@ final class ScriptHooksStateTest extends EngineTestCase
                 shellCall: None::create(),
                 toolSummary: None::create(),
             );
+
             $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $callCall));
             $given .= $response->context->getOrElse('').$response->reason->getOrElse('');
         }
@@ -90,6 +94,7 @@ final class ScriptHooksStateTest extends EngineTestCase
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context->getOrElse('');
 
         foreach ($programHooks as $hookType) {

@@ -175,7 +175,11 @@ final class ChoiceChainReader
     {
         $statement = count($statements) === 1 ? reset($statements) : null;
 
-        return $statement instanceof Return_ ? $statement->expr : null;
+        if ($statement instanceof Return_) {
+            return $statement->expr;
+        }
+
+        return null;
     }
 
     /**
@@ -233,7 +237,11 @@ final class ChoiceChainReader
             && self::isEachOwn($values)
             && ! self::asksOneSubject($answers);
 
-        return $isState ? new ChoiceChain($start, count($values)) : null;
+        if ($isState) {
+            return new ChoiceChain($start, count($values));
+        }
+
+        return null;
     }
 
     /**

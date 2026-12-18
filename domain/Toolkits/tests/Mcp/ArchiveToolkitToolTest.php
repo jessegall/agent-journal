@@ -12,6 +12,7 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Override;
 
 #[ToolTest(ArchiveToolkitTool::class)]
 final class ArchiveToolkitToolTest extends EngineTestCase
@@ -20,6 +21,7 @@ final class ArchiveToolkitToolTest extends EngineTestCase
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

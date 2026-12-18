@@ -19,6 +19,20 @@ final class Lantern extends Model
      */
     protected $guarded = [];
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The wicks the lantern burns.
+     *
+     * @return HasMany<Book, $this>
+     */
+    public function wicks(): HasMany
+    {
+        return $this->hasMany(Book::class);
+    }
+
+    // ----------[ Predicates ]----------
+
     /**
      * Whether the lantern burns.
      */
@@ -33,15 +47,5 @@ final class Lantern extends Model
     public function isBrighterThan(self $other): bool
     {
         return $this->label > $other->label;
-    }
-
-    /**
-     * The wicks the lantern burns.
-     *
-     * @return HasMany<Book, $this>
-     */
-    public function wicks(): HasMany
-    {
-        return $this->hasMany(Book::class);
     }
 }

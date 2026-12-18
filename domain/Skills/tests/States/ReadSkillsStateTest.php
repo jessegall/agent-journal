@@ -134,7 +134,9 @@ final class ReadSkillsStateTest extends EngineTestCase
     {
         $call = new HookCall(
             'SessionStart',
-            ['source' => 'startup'],
+            [
+                'source' => 'startup',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

@@ -82,14 +82,16 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
 
         $url = ReaderActionAddress::withoutRecord(
             CreateRepositoryPublicationCommand::class,
-            ['project' => $project->id],
+            [
+                'project' => $project->id,
+            ],
         );
 
         $accountOptions = array_map(self::accountOptionOf(...), $accounts);
         $visibilityOptions = array_map(self::visibilityOptionOf(...), RepositoryVisibility::cases());
         $name = Str::slug($project->name);
 
-        $fields = [
+        return CreationFormData::of(self::DIALOG, $label, [
             CreationFieldData::choice(
                 'account',
                 __('integrations.publish_form.account_label'),
@@ -103,9 +105,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
                 $visibilityOptions,
                 Option::fromText(RepositoryVisibility::Private->value),
             ),
-        ];
-
-        return CreationFormData::of(self::DIALOG, $label, $fields, __('integrations.publish_form.submit_label'), $url);
+        ], __('integrations.publish_form.submit_label'), $url);
     }
 
     /**

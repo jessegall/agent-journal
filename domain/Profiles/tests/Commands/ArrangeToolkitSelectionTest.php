@@ -14,6 +14,7 @@ use Domain\Profiles\Tests\Support\SavesToolkitChoices;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Override;
 
 #[CommandTest(ArrangeToolkitSelectionCommand::class)]
 final class ArrangeToolkitSelectionTest extends EngineTestCase
@@ -27,6 +28,7 @@ final class ArrangeToolkitSelectionTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

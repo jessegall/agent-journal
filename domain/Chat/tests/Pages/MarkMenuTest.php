@@ -40,7 +40,9 @@ final class MarkMenuTest extends EngineTestCase
         $copy = $this->open($mark->id, $actor)->get()->toArray()['groups'][0]['items'][0];
 
         $this->assertSame('copy-text', $copy['action']['type']);
+
         $chatMark = ChatMark::query()->findOrFail($mark->id);
+
         $this->assertSame($chatMark->text(), $copy['action']['text']);
     }
 

@@ -86,6 +86,7 @@ final class ProgramRun extends JournalDto
     /**
      * The first line of the printed text; none when it is empty.
      *
+     * @param  string  $printed
      * @return Option<string>
      */
     private static function firstLineOf(string $printed): Option

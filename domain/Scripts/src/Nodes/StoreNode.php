@@ -55,6 +55,7 @@ abstract class StoreNode extends ScriptNode
      * The id of the actor the store keeps its value for when the script runs for the actor; none for a store of the
      * script alone.
      *
+     * @param  Actor  $actor
      * @return Option<string>
      */
     abstract public function actorIdFor(Actor $actor): Option;
@@ -62,6 +63,7 @@ abstract class StoreNode extends ScriptNode
     /**
      * The id of the script the store keeps its value for; none for a store every script that names it shares.
      *
+     * @param  string  $scriptId
      * @return Option<string>
      */
     abstract public function scriptIdFor(string $scriptId): Option;

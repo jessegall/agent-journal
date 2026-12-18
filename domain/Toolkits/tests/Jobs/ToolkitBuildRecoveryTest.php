@@ -16,6 +16,7 @@ use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Facades\Queue;
+use Override;
 
 #[Tests(ToolkitBuildRecovery::class)]
 final class ToolkitBuildRecoveryTest extends EngineTestCase
@@ -28,6 +29,7 @@ final class ToolkitBuildRecoveryTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

@@ -105,9 +105,7 @@ final readonly class ProgramImageStore
         $definition = $this->describer->definition($provider);
         $winner = $this->verifiedWinner($this->wantedChangeOf($definition, $this->docker->imageMachine()));
 
-        return $winner->map(
-            self::sourceOf($definition, ?),
-        );
+        return $winner->map(self::sourceOf($definition, ?));
     }
 
     /**
@@ -264,15 +262,13 @@ final readonly class ProgramImageStore
             throw ProgramImageInterrupted::lockLost($definition->key);
         }
 
-        $builtId = new Some($built->id);
-
         $publicationChange = $this->changeOf(
             $definition,
             $machine,
             ImageOperation::Publish,
             $deadline,
             $ownerHash,
-            $builtId,
+            new Some($built->id),
             new Some($name),
         );
 

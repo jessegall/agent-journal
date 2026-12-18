@@ -47,8 +47,8 @@ trait RecordsNativeChildren
     private function runOf(string $hostActorId, string $program, Option $folder = new None(), Option $folderKey = new None()): string
     {
         $driver = $program === 'claude' ? Claude\StreamJsonDriver::class : Codex\AppServerDriver::class;
-        $token = DriverRun::hashOf('token-'.$program);
-        $command = new CreateDriverRunCommand($hostActorId, '7', $token, $driver, DriverRunType::Terminal, workingFolder: $folder, folderKey: $folderKey);
+        $tokenHash = DriverRun::hashOf('token-'.$program);
+        $command = new CreateDriverRunCommand($hostActorId, '7', $tokenHash, $driver, DriverRunType::Terminal, workingFolder: $folder, folderKey: $folderKey);
 
         return $this->dispatch($command)->id;
     }

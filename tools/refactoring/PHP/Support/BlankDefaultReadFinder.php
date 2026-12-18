@@ -178,49 +178,49 @@ final readonly class BlankDefaultReadFinder
      */
     private function replacementOf(Expr $read): NodeReplacement|null
     {
-        $parent = $read->getAttribute('parent');
+        $parentOld = $read->getAttribute('parent');
         $line = $read->getStartLine();
 
         if ($this->variable->isDefinition($read)) {
             return null;
         }
 
-        if ($parent instanceof ClosureUse) {
-            self::assertTakenByValue($parent, $line);
+        if ($parentOld instanceof ClosureUse) {
+            self::assertTakenByValue($parentOld, $line);
 
             return null;
         }
 
-        if ($this->isWritten($read, $parent)) {
+        if ($this->isWritten($read, $parentOld)) {
             throw BlankDefaultLeft::because("written at line {$line}");
         }
 
-        if ($parent instanceof BinaryOp && BlankComparison::subjectOf($parent) === $read) {
-            return new NodeReplacement($parent, BlankComparison::questionOf($read, $parent));
+        if ($parentOld instanceof BinaryOp && BlankComparison::subjectOf($parentOld) === $read) {
+            return new NodeReplacement($parentOld, BlankComparison::questionOf($read, $parentOld));
         }
 
-        if ($parent instanceof Arg && $this->isBlankFallback($parent)) {
-            return new NodeReplacement($parent->getAttribute('parent'), $read);
+        if ($parentOld instanceof Arg && $this->isBlankFallback($parentOld)) {
+            return new NodeReplacement($parentOld->getAttribute('parent'), $read);
         }
 
         if ($this->isGuarded($read)) {
             return new NodeReplacement($read, new MethodCall($read, new Identifier('get')));
         }
 
-        if ($parent instanceof Match_ && $parent->cond === $read && self::matchesValues($parent)) {
-            return new NodeReplacement($parent, self::optionMatchOf($read, $parent));
+        if ($parentOld instanceof Match_ && $parentOld->cond === $read && self::matchesValues($parentOld)) {
+            return new NodeReplacement($parentOld, self::optionMatchOf($read, $parentOld));
         }
 
-        $maker = $parent instanceof Arg ? $parent->getAttribute('parent') : null;
+        $makerOld = $parentOld instanceof Arg ? $parentOld->getAttribute('parent') : null;
 
-        if ($maker instanceof StaticCall && self::isOptionMakerOf($maker, $parent)) {
-            return new NodeReplacement($maker, $read);
+        if ($makerOld instanceof StaticCall && self::isOptionMakerOf($makerOld, $parentOld)) {
+            return new NodeReplacement($makerOld, $read);
         }
 
-        $isHandOn = $parent instanceof Arg || $parent instanceof ArrayItem || $parent instanceof PropertyHook;
-        $isFollowed = $isHandOn && $this->followHandOn !== null && ($this->followHandOn)($parent);
+        $isHandOn = $parentOld instanceof Arg || $parentOld instanceof ArrayItem || $parentOld instanceof PropertyHook;
+        $isFollowed = $isHandOn && $this->followHandOn !== null && ($this->followHandOn)($parentOld);
 
-        if ($isFollowed || ($parent instanceof Arg && $this->isHandedToOption($parent))) {
+        if ($isFollowed || ($parentOld instanceof Arg && $this->isHandedToOption($parentOld))) {
             return null;
         }
 
@@ -279,6 +279,7 @@ final readonly class BlankDefaultReadFinder
     private function isHandedToOption(Arg $argument): bool
     {
         $call = $argument->getAttribute('parent');
+
         $isOwnCall = ($call instanceof New_ || $call instanceof StaticCall)
             && $call->class instanceof Name
             && in_array($call->class->toLowerString(), ['self', 'static'], true);
@@ -304,7 +305,11 @@ final readonly class BlankDefaultReadFinder
      */
     private static function calledNameOf(StaticCall $call): string
     {
-        return $call->name instanceof Identifier ? $call->name->toString() : '{}';
+        if ($call->name instanceof Identifier) {
+            return $call->name->toString();
+        }
+
+        return '{}';
     }
 
     /**
@@ -329,7 +334,11 @@ final readonly class BlankDefaultReadFinder
 
         $place = array_search($argument, $arguments, true);
 
-        return is_int($place) ? $method->params[$place] ?? null : null;
+        if (is_int($place)) {
+            return $method->params[$place] ?? null;
+        }
+
+        return null;
     }
 
     /**
@@ -363,6 +372,7 @@ final readonly class BlankDefaultReadFinder
     private function isWritten(Expr $read, Node|null $parent): bool
     {
         $isAssigned = ($parent instanceof Assign || $parent instanceof AssignOp) && $parent->var === $read;
+
         $isBound = $parent instanceof AssignRef || $parent instanceof Foreach_ || $parent instanceof Unset_
             || $parent instanceof StaticVar || $parent instanceof Global_ || $parent instanceof Catch_;
 

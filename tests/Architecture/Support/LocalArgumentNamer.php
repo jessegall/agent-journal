@@ -22,6 +22,11 @@ use Tests\Support\ScanCache\NodeIndex;
 final class LocalArgumentNamer
 {
     /**
+     * The parameter name that says nothing of what fills it, such as the value of a Some, so no local takes it.
+     */
+    private const string GENERIC_NAME = 'value';
+
+    /**
      * Each local to rename in the method: its name, the name it takes, and the line it is assigned on.
      *
      * @param  ClassMethod  $method
@@ -41,7 +46,7 @@ final class LocalArgumentNamer
                 $local = $argument instanceof Arg && $argument->value instanceof Variable ? $argument->value->name : null;
                 $parameter = $argument instanceof Arg ? ($argument->name?->toString() ?? $names[$location] ?? null) : null;
 
-                if (is_string($local) && isset($assignments[$local]) && $parameter !== null) {
+                if (is_string($local) && isset($assignments[$local]) && $parameter !== null && $parameter !== self::GENERIC_NAME) {
                     $wanted[$local][$parameter] = true;
                 }
             }
@@ -59,7 +64,8 @@ final class LocalArgumentNamer
 
         foreach ($wanted as $local => $parameters) {
             $parameter = array_key_first($parameters);
-            $name = $targets[$parameter] === 1 ? $parameter : self::sharedNameOf($local, $parameter, $groups[$parameter]);
+            $keepsParameter = $targets[$parameter] === 1 || $local === $parameter;
+            $name = $keepsParameter ? $parameter : self::sharedNameOf($local, $parameter, $groups[$parameter]);
             $isClear = count($parameters) === 1 && $name !== $local && ! isset($taken[$name]);
 
             if ($isClear) {

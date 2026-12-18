@@ -223,7 +223,11 @@ final readonly class LinkSetterValidator extends CodeValidator
     {
         $property = $assign->var instanceof PropertyFetch ? $assign->var->name : null;
 
-        return $property instanceof Identifier ? $property->toString() : '';
+        if ($property instanceof Identifier) {
+            return $property->toString();
+        }
+
+        return '';
     }
 
     /**
@@ -235,7 +239,11 @@ final readonly class LinkSetterValidator extends CodeValidator
         $makers = $root === null ? [] : NodeIndex::findInstanceOf($root->stmts ?? [], ClassConstFetch::class);
         $first = $makers[0] ?? null;
 
-        return $first instanceof ClassConstFetch && $first->class instanceof Name ? $first->class->getLast() : '';
+        if ($first instanceof ClassConstFetch && $first->class instanceof Name) {
+            return $first->class->getLast();
+        }
+
+        return '';
     }
 
     /**
@@ -310,7 +318,11 @@ final readonly class LinkSetterValidator extends CodeValidator
             return $class;
         }
 
-        return is_string($owner) ? ($made[$owner] ?? null) : null;
+        if (is_string($owner)) {
+            return $made[$owner] ?? null;
+        }
+
+        return null;
     }
 
     /**
@@ -341,7 +353,11 @@ final readonly class LinkSetterValidator extends CodeValidator
         $reader = $map instanceof MethodCall && self::isNamed($map, 'map') ? ($map->getArgs()[0]->value ?? null) : null;
         $isMethodReference = $reader instanceof CallLike && $reader->isPartialFunctionApplication();
 
-        return $isMethodReference ? $map : null;
+        if ($isMethodReference) {
+            return $map;
+        }
+
+        return null;
     }
 
     /**

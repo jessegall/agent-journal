@@ -90,7 +90,11 @@ final class SureOptionFilterReader
         $isSure = $value instanceof Node\Scalar || $value instanceof New_ || $value instanceof Expr\ClassConstFetch
             || ($value instanceof Expr\FuncCall && $value->name instanceof Name && $value->name->toString() === '__');
 
-        return $isSure ? $value : null;
+        if ($isSure) {
+            return $value;
+        }
+
+        return null;
     }
 
     /**

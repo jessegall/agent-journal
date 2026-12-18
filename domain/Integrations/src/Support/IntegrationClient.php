@@ -460,15 +460,10 @@ final readonly class IntegrationClient
     {
         $link = $this->linkOf($service);
 
-        $options = [
-            'decode_content' => true,
-            'progress' => $limit,
-        ];
-
         return $this->http->toPublicLink($link)->baseUrl($link->url)->acceptJson()
             ->connectTimeout(self::CONNECT_SECONDS_LIMIT)
             ->timeout(self::SECONDS_LIMIT)
-            ->withOptions($options);
+            ->withOptions(['decode_content' => true, 'progress' => $limit]);
     }
 
     /**

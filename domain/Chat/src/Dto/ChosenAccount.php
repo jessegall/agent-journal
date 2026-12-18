@@ -41,6 +41,11 @@ final class ChosenAccount extends JournalDto
      */
     public function profileWith(array $profile): array
     {
-        return [...$profile, 'program' => $this->program, 'model' => $this->model, 'effort' => $this->effort];
+        return [
+            ...$profile,
+            'program' => $this->program,
+            'model' => $this->model,
+            'effort' => $this->effort,
+        ];
     }
 }

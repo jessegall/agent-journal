@@ -49,6 +49,8 @@ final readonly class ToolkitChoiceReader
     /**
      * The names of the first records that use the entry, at most the limit.
      *
+     * @param  string  $key
+     * @param  int  $limit
      * @return list<string>
      */
     public function usersOf(string $key, int $limit): array
@@ -68,6 +70,7 @@ final readonly class ToolkitChoiceReader
     /**
      * Each record that uses the entry as a line of the entry's page.
      *
+     * @param  string  $key
      * @return list<ReaderLineData>
      */
     public function linesOf(string $key): array
@@ -109,6 +112,7 @@ final readonly class ToolkitChoiceReader
     /**
      * The toolkits the actor's record has applied, from the first source that has them.
      *
+     * @param  string  $actorId
      * @return Option<list<string>>
      */
     public function pinsOfActor(string $actorId): Option
@@ -156,6 +160,7 @@ final readonly class ToolkitChoiceReader
     /**
      * The source classes the domain gives.
      *
+     * @param  ToolkitChoiceSourceProvider  $domain
      * @return list<class-string<ToolkitChoiceSource>>
      */
     private static function sourcesOf(ToolkitChoiceSourceProvider $domain): array

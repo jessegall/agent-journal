@@ -26,6 +26,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class MethodBodyCaller extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**

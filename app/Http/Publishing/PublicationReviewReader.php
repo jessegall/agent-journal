@@ -53,7 +53,11 @@ final readonly class PublicationReviewReader
             $agents[] = $this->changesOf($agent, $names[$agent->actorId] ?? $agent->actorId);
         }
 
-        return new PublicationReviewData($agents, self::publishActionOf($behind), __('core.publishing.review.up_to_date'));
+        return PublicationReviewData::from([
+            'agents' => $agents,
+            'publish' => self::publishActionOf($behind),
+            'upToDate' => __('core.publishing.review.up_to_date'),
+        ]);
     }
 
     /**

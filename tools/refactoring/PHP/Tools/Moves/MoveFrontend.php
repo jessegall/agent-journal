@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Container\Container;
 use Override;
@@ -170,7 +171,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      * @param  Option<string>  $config  the code of vite.config.ts; none when it is not there
      * @return array<string, string>
      */
-    private function aliasesOf(Option $config): array
+    private function aliasesOf(Option $config = new None()): array
     {
         $aliases = ['@' => 'resources/js'];
 

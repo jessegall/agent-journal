@@ -106,7 +106,11 @@ final class NegativeQuestionReader
         $negation = $statement->expr === null ? null : self::negationOf($statement->expr);
         $positiveName = $negation === null ? null : self::positiveNameOf($words[1], $words[2], $negation[1]);
 
-        return $positiveName === null ? null : new NegativeQuestion($method, $positiveName, $negation[0]);
+        if ($positiveName === null) {
+            return null;
+        }
+
+        return new NegativeQuestion($method, $positiveName, $negation[0]);
     }
 
     /**
@@ -202,7 +206,11 @@ final class NegativeQuestionReader
 
         $askedRest = preg_match(self::QUESTION_NAME, $askedName, $asked) === 1 ? $asked[2] : ucfirst($askedName);
 
-        return self::isOpposite(strtolower($rest), strtolower($askedRest)) ? $questionWord.$askedRest : null;
+        if (self::isOpposite(strtolower($rest), strtolower($askedRest))) {
+            return $questionWord.$askedRest;
+        }
+
+        return null;
     }
 
     /**

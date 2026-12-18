@@ -123,6 +123,7 @@ final class MarkRegistryTest extends EngineTestCase
         $command = $this->app->make(MarkRegistry::class)
             ->commandOf($source, MarkRegistry::START, new MarkContent($payload))
             ->get();
+
         $written = $this->app->make(CommandBus::class)->dispatch($command)->get();
 
         return ChatMark::query()->findOrFail($written->id);

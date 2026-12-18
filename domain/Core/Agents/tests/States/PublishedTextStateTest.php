@@ -33,7 +33,7 @@ final class PublishedTextStateTest extends EngineTestCase
             new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)),
         );
 
-        $tool = new HookCall(
+        $call = new HookCall(
             'PreToolUse',
             [],
             ToolType::Shell,
@@ -42,7 +42,7 @@ final class PublishedTextStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $next = $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
+        $next = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertStringNotContainsString($journalText, $start->context->getOrElse(''));
         $this->assertStringNotContainsString($journalText, $next->context->getOrElse(''));

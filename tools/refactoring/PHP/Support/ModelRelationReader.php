@@ -76,12 +76,7 @@ final class ModelRelationReader
             return new None();
         }
 
-        return new Some([
-            $method->name->toString(),
-            $type,
-            $related,
-            self::extraArgumentsOf($call),
-        ]);
+        return new Some([$method->name->toString(), $type, $related, self::extraArgumentsOf($call)]);
     }
 
     /**

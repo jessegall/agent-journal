@@ -36,15 +36,13 @@ final readonly class FrontendTextPosition
      */
     public function translationOf(string $key): string
     {
-        $pieces = [
+        return implode([
             ...$this->before,
             "translate({$this->quote}{$key}{$this->quote}",
             ...$this->argumentText(),
             ')',
             ...$this->after,
-        ];
-
-        return implode($pieces);
+        ]);
     }
 
     /**

@@ -84,6 +84,7 @@ final readonly class MarkMemory implements DisplayOnly, Job
                     'number' => $memory->number,
                     'text' => $memory->text,
                 ];
+
                 $preview = __('memory.mark.number', ['number' => $memory->number]);
 
                 $chat->mark(

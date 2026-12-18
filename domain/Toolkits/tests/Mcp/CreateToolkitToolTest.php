@@ -11,6 +11,7 @@ use Domain\Toolkits\Mcp\Tools\CreateToolkitTool;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Override;
 
 #[ToolTest(CreateToolkitTool::class)]
 final class CreateToolkitToolTest extends EngineTestCase
@@ -19,6 +20,7 @@ final class CreateToolkitToolTest extends EngineTestCase
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

@@ -38,6 +38,7 @@ final class LinkReaderTest extends EngineTestCase
     {
         $inboxes = $this->domain(InboxesApi::class);
         $members = [$this->actor()];
+
         $chats = [
             $inboxes->create(label: 'First', members: $members)->id,
             $inboxes->create(label: 'Second', members: $members)->id,

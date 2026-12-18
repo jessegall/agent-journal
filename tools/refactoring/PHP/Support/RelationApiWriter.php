@@ -270,7 +270,7 @@ final class RelationApiWriter
             $related = $this->relatedOf($model, $method, 0);
 
             if ($related !== null && $method->isPublic()) {
-                $this->readMethods($model, $owner, $type, $method, $related, $taken);
+                $this->readMethods($model, $owner, $method, $related, $taken, $type);
             }
         }
     }
@@ -293,7 +293,7 @@ final class RelationApiWriter
         }
 
         $type = $this->relationTypeOf($method);
-        $reads = $this->readMethods($model, $owner, $type, $method, $related, $taken);
+        $reads = $this->readMethods($model, $owner, $method, $related, $taken, $type);
         $methods = $reads['methods'];
 
         $imports = [
@@ -316,7 +316,7 @@ final class RelationApiWriter
             return null;
         }
 
-        if (self::isTypeIn($type, self::MANY_TYPES) || $method->getParams() !== []) {
+        if (self::isTypeIn(self::MANY_TYPES, $type) || $method->getParams() !== []) {
             $imports[] = 'Illuminate\Database\Eloquent\Collection';
         }
 
@@ -350,11 +350,11 @@ final class RelationApiWriter
     /**
      * Whether the relation type is one of the types.
      *
-     * @param  Option<string>  $type
      * @param  list<string>  $types
+     * @param  Option<string>  $type
      * @return bool
      */
-    private static function isTypeIn(Option $type, array $types): bool
+    private static function isTypeIn(array $types, Option $type = new None()): bool
     {
         foreach ($type as $name) {
             return in_array($name, $types, true);
@@ -368,25 +368,25 @@ final class RelationApiWriter
      *
      * @param  Class_  $model
      * @param  string  $owner  the model's full name
-     * @param  Option<string>  $type
      * @param  ClassMethod  $method
      * @param  string  $related  the full name of the related model
      * @param  array<string, true>  $taken
+     * @param  Option<string>  $type
      * @return array{methods: list<string>, imports: list<string>}
      */
     private function readMethods(
         Class_ $model,
         string $owner,
-        Option $type,
         ClassMethod $method,
         string $related,
         array &$taken,
+        Option $type = new None(),
     ): array {
         $relation = $method->name->toString();
         $relatedName = Str::afterLast($related, '\\');
-        $isOne = self::isTypeIn($type, self::ONE_TYPES);
-        $isLink = self::isTypeIn($type, [self::LINK_TYPE]);
-        $isRead = self::isTypeIn($type, [...self::ONE_TYPES, ...self::MANY_TYPES]);
+        $isOne = self::isTypeIn(self::ONE_TYPES, $type);
+        $isLink = self::isTypeIn([self::LINK_TYPE], $type);
+        $isRead = self::isTypeIn([...self::ONE_TYPES, ...self::MANY_TYPES], $type);
         $imports = [];
         $signature = [];
         $arguments = [];
@@ -631,21 +631,26 @@ final class RelationApiWriter
         $isActor = $relatedClass === self::ACTOR_MODEL;
         $foreignResource = $isActor ? null : $this->foreignResourceOf($this->ownerOf($model), $relatedClass);
         $resource = $foreignResource === null ? null : Str::afterLast($foreignResource, '\\');
+
         $given = match (true) {
             $isActor => 'Contracts\\Actor',
             $resource !== null => $resource,
             default => $related,
         };
+
         $type = $mayBeEmpty ? "{$given}|Option" : $given;
         $tag = $mayBeEmpty ? "@param  {$given}|Option<{$given}>  \${$variable}" : "@param  {$given}  \${$variable}";
         $value = $mayBeEmpty ? "Option::ensure(\${$variable})->getOrElse(null)" : "\${$variable}";
+
         $setting = match (true) {
             $isActor => $this->actorKeySetting($column, $variable, $mayBeEmpty),
             $resource !== null => $this->resourceKeySetting($column, $variable, $resource, $mayBeEmpty),
             default => "{$query}->associate({$value});",
         };
+
         $read = $resource ?? $related;
         $one = $resource === null ? "{$query}->firstOrFail()" : "{$query}->firstOrFail()->asResource()";
+
         $maybe = $resource === null
             ? "{$query}->option()"
             : "{$query}->option()->map(static fn ({$related} \${$variable}): {$resource} => \${$variable}->asResource())";
@@ -1273,6 +1278,7 @@ final class RelationApiWriter
         foreach ($tags as $tag) {
             $tagLinesPieces[] = "     * {$tag}\n";
         }
+
         $tagLines = implode($tagLinesPieces);
 
         $opening = str_contains($signature, "\n") ? ' {' : "\n    {";
@@ -1305,11 +1311,13 @@ final class RelationApiWriter
         foreach ($tags as $tag) {
             $tagLinesPieces[] = "     * {$tag}\n";
         }
+
         $tagLines = implode($tagLinesPieces);
 
         foreach ($statements as $group) {
             $bodyPieces[] = self::groupCode($group);
         }
+
         $body = implode("\n", $bodyPieces);
 
         return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    {$visibility} function {$signature}\n    {\n{$body}    }\n";
@@ -1370,6 +1378,7 @@ final class RelationApiWriter
         foreach ($trait['imports'] as $import) {
             $importsPieces[] = "use {$import};\n";
         }
+
         $imports = implode($importsPieces);
 
         $methods = implode("\n", $trait['methods']);
@@ -1396,6 +1405,7 @@ final class RelationApiWriter
         foreach ($traits as $trait) {
             $usesPieces[] = "    use {$trait};\n";
         }
+
         $uses = implode($usesPieces);
 
         $mark = self::GENERATED_MARK;

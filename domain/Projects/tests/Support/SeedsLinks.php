@@ -26,10 +26,7 @@ trait SeedsLinks
      */
     private function waitingProject(Actor $actor, string $folder = '/projects/journal'): array
     {
-        $data = CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => $folder,
-        ]);
+        $data = CreateProjectData::from(['name' => 'Journal', 'folder' => $folder]);
 
         return $this->waitingProjectOf($actor, $data);
     }
@@ -42,9 +39,7 @@ trait SeedsLinks
      */
     private function waitingProjectWithoutFolder(Actor $actor): array
     {
-        $data = CreateProjectData::from([
-            'name' => 'Journal',
-        ]);
+        $data = CreateProjectData::from(['name' => 'Journal']);
 
         return $this->waitingProjectOf($actor, $data);
     }
@@ -59,6 +54,7 @@ trait SeedsLinks
     private function waitingProjectOf(Actor $actor, CreateProjectData $data): array
     {
         $projects = $this->domain(ProjectsApi::class);
+
         $created = $this->asActor(
             $actor,
             fn () => $projects->create(

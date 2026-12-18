@@ -36,10 +36,10 @@ final class SessionDialogTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->newActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$agent])->id;
+        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$agent])->id;
 
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Starting']);
-        $command = new CreateChatMarkCommand($chatId, $data);
+        $command = new CreateChatMarkCommand($inboxId, $data);
 
         $written = $this->asActor($agent, fn () => $this->dispatch($command));
 

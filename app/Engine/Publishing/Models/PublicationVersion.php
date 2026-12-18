@@ -39,8 +39,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('publication_versions')]
 #[SequenceNumber('number')]
+#[Table('publication_versions')]
 final class PublicationVersion extends ChildModel
 {
     use PublicationVersionRelationApi;
@@ -101,6 +101,7 @@ final class PublicationVersion extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
     /**
      * Limits the records to those with the digest.
      *

@@ -45,8 +45,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('script_revisions')]
 #[SequenceNumber('number')]
+#[Table('script_revisions')]
 final class ScriptRevision extends ChildModel
 {
     use BelongsToOneActor;

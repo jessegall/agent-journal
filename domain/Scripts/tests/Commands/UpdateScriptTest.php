@@ -115,11 +115,17 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $script = $this->script();
         $started = $script->source;
+
         $firstData = UpdateScriptData::from(
-            ['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"theirs\"\nEND\n"],
+            [
+                'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"theirs\"\nEND\n",
+            ],
         );
+
         $secondData = UpdateScriptData::from(
-            ['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"mine\"\nEND\n"],
+            [
+                'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"mine\"\nEND\n",
+            ],
         );
 
         $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $firstData));
@@ -128,6 +134,7 @@ final class UpdateScriptTest extends EngineTestCase
             fn () => $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $secondData)),
             ScriptRefused::class,
         );
+
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $firstData->source]);
     }
 

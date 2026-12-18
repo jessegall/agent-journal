@@ -70,8 +70,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('repository_imports')]
 #[SequenceNumber('number')]
+#[Table('repository_imports')]
 final class RepositoryImport extends RootModel implements SequentialRecord
 {
     use BelongsToOneActor;

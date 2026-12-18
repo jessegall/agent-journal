@@ -10,12 +10,14 @@ use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
+use Override;
 
 #[CommandTest(GrantProjectDockerCommand::class)]
 final class GrantProjectDockerTest extends EngineTestCase
 {
     use SeedsDockerWriters;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

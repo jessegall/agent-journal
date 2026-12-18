@@ -19,6 +19,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class NoneArgumentDropper extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**

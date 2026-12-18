@@ -149,6 +149,7 @@ final class ApiResourceWriter extends RefactorTool
 
         foreach (array_keys($resources->resources) as $model) {
             $path = $tree->declaringFileOf($model)?->path;
+
             $domains[$model] = $path === null ? null : RelationApiWriter::domainOf($path);
         }
 
@@ -175,6 +176,7 @@ final class ApiResourceWriter extends RefactorTool
 
             if ($resource !== null) {
                 $file->replace($name, self::nameOf($resource));
+
                 self::importOf($file, $resource);
             }
         }
@@ -185,6 +187,7 @@ final class ApiResourceWriter extends RefactorTool
 
             if ($written !== $comment) {
                 $node->setDocComment(new Doc($written));
+
                 $file->markChanged();
             }
         }
@@ -341,10 +344,12 @@ final class ApiResourceWriter extends RefactorTool
             }
 
             $properties[$type] ??= self::propertiesOf($tree, $type);
+
             $property = Str::camel($column);
 
             if (in_array($property, $properties[$type], true)) {
                 $fetch->name = new Identifier($property);
+
                 $file->markChanged();
             }
         }
@@ -367,7 +372,10 @@ final class ApiResourceWriter extends RefactorTool
         $documentedNames = self::fullNamesIn($documented, $file);
         $nativeNames = $native === null ? [] : [$native];
 
-        foreach ([...$nativeNames, ...$documentedNames] as $name) {
+        foreach ([
+            ...$nativeNames,
+            ...$documentedNames,
+        ] as $name) {
             if (isset($resources->resources[$name])) {
                 return $name;
             }
@@ -379,6 +387,8 @@ final class ApiResourceWriter extends RefactorTool
     /**
      * The class names of the doc type, in full as the file names them.
      *
+     * @param  TypeNode|null  $type
+     * @param  TreeFile  $file
      * @return list<string>
      */
     private static function fullNamesIn(TypeNode|null $type, TreeFile $file): array
@@ -426,6 +436,7 @@ final class ApiResourceWriter extends RefactorTool
         }
 
         self::importOf($file, $resource);
+
         $file->markChanged();
     }
 
@@ -443,7 +454,7 @@ final class ApiResourceWriter extends RefactorTool
 
         $full = ResourceTypeMap::mappedNames($documented, $file->fullNameOf(...));
         $short = ResourceTypeMap::mappedNames($resources->withResources($full), ClassNameText::shortName(...));
-        $written = DocumentationComment::withTag($comment, '@return', (string) $short);
+        $written = DocumentationComment::withTag('@return', (string) $short, $comment);
 
         $method->setDocComment(new Doc($written));
     }
@@ -465,7 +476,9 @@ final class ApiResourceWriter extends RefactorTool
     /**
      * Whether the value starts from a call of another method of the API that is made to give back resources.
      *
+     * @param  Expr  $value
      * @param  list<string>  $converted
+     * @return bool
      */
     private static function readsConverted(Expr $value, array $converted): bool
     {
@@ -504,6 +517,7 @@ final class ApiResourceWriter extends RefactorTool
         $modelName = ClassNameText::shortName($model);
         $variable = new Variable(lcfirst($modelName));
         $item = new Param($variable, type: self::nameOf($model));
+
         $mapper = new ArrowFunction([
             'static' => true,
             'params' => [
@@ -537,6 +551,8 @@ final class ApiResourceWriter extends RefactorTool
     /**
      * The names of the properties the resource's constructor declares.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $resource
      * @return list<string>
      */
     private static function propertiesOf(CodebaseTree $tree, string $resource): array

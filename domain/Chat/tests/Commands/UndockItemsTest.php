@@ -31,9 +31,11 @@ final class UndockItemsTest extends EngineTestCase
     public function test_the_card_of_a_record_closes_in_two_chats_also_when_pinned(): void
     {
         $firstInboxId = $this->dockChat();
+
         $secondInboxId = $this->domain(InboxesApi::class)
             ->create(label: 'Second', members: [$this->current()->actor()])
             ->id;
+
         $record = $this->taskRecord();
         $data = CreateDockItemData::from(['record' => $record]);
         $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
@@ -56,12 +58,15 @@ final class UndockItemsTest extends EngineTestCase
     public function test_a_late_close_leaves_a_pinned_card_and_one_that_changed(): void
     {
         $firstInboxId = $this->dockChat();
+
         $secondInboxId = $this->domain(InboxesApi::class)
             ->create(label: 'Second', members: [$this->current()->actor()])
             ->id;
+
         $thirdInboxId = $this->domain(InboxesApi::class)
             ->create(label: 'Third', members: [$this->current()->actor()])
             ->id;
+
         $record = $this->taskRecord();
         $data = CreateDockItemData::from(['record' => $record]);
         $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
@@ -102,9 +107,7 @@ final class UndockItemsTest extends EngineTestCase
 
         $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
-        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
-            'exitCode' => 0,
-        ])));
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from(['exitCode' => 0])));
 
         Queue::assertPushed(
             CloseRecordDockLater::class,
@@ -121,9 +124,7 @@ final class UndockItemsTest extends EngineTestCase
 
         $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
-        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
-            'exitCode' => 2,
-        ])));
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from(['exitCode' => 2])));
 
         Queue::assertNotPushed(CloseRecordDockLater::class);
     }

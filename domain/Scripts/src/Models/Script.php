@@ -243,22 +243,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $this->createTestRun($actor, $results, $source);
     }
 
-    /**
-     * The record the script belongs to; none for a script of everybody.
-     *
-     * @return Option<RecordReference>
-     */
-    public function binding(): Option
-    {
-        foreach ($this->binding_type as $type) {
-            foreach ($this->binding_id as $id) {
-                return new Some(new RecordReference($type, $id));
-            }
-        }
-
-        return new None();
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -332,6 +316,22 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The record the script belongs to; none for a script of everybody.
+     *
+     * @return Option<RecordReference>
+     */
+    public function binding(): Option
+    {
+        foreach ($this->binding_type as $type) {
+            foreach ($this->binding_id as $id) {
+                return new Some(new RecordReference($type, $id));
+            }
+        }
+
+        return new None();
+    }
 
     /**
      * {@inheritDoc}

@@ -12,12 +12,14 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Support\ProfileDockerAccess;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Support\Str;
+use Override;
 
 #[Tests(ProfileDockerAccess::class)]
 final class DockerAccessTest extends EngineTestCase
 {
     use SeedsProfiles;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

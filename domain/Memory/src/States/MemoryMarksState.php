@@ -76,6 +76,7 @@ final class MemoryMarksState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
     /**
      * The request to weigh and the weighing state, when the call's context passed a new mark.
      *
@@ -90,10 +91,10 @@ final class MemoryMarksState extends ActorState
             if ($this->isNewMark($mark)) {
                 $this->highestPercentPassed = $mark;
 
-                $weighing = $this->states->build(WeighMemoriesState::class, [], $this->actorId);
+                $child = $this->states->build(WeighMemoriesState::class, [], $this->actorId);
 
                 yield new ContextLine(__('memory.states.marks.review_at_mark.text', ['percent' => $percent]));
-                yield new StartWithHook($weighing);
+                yield new StartWithHook($child);
             }
         }
     }

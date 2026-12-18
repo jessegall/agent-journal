@@ -105,10 +105,10 @@ final class TurnMessagesState extends ActorState
         $messages = $this->pendingMessages();
 
         if ($messages !== []) {
-            $refusal = StateResponse::deny($this->textAfter(__('agents.states.turn_messages.at_a_stop'), $messages));
+            $reason = StateResponse::deny($this->textAfter(__('agents.states.turn_messages.at_a_stop'), $messages));
 
-            yield $refusal;
-            yield new OnDelivery(fn (): Generator => $this->read($messages), $refusal);
+            yield $reason;
+            yield new OnDelivery(fn (): Generator => $this->read($messages), $reason);
         }
     }
 

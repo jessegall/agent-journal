@@ -29,6 +29,10 @@ final readonly class ScreenVisit
      */
     public function name(): string
     {
-        return $this->move === null ? $this->screen : "{$this->screen} [{$this->move->label}]";
+        if ($this->move === null) {
+            return $this->screen;
+        }
+
+        return "{$this->screen} [{$this->move->label}]";
     }
 }

@@ -53,7 +53,10 @@ final readonly class OptionCastNameValidator extends CodeValidator
             }
 
             foreach (self::castClassesIn($method) as $fetch) {
-                $isOptionCast = $fetch->class instanceof Name && in_array($fetch->class->toString(), [OptionCast::class, Option::class], true);
+                $isOptionCast = $fetch->class instanceof Name && in_array($fetch->class->toString(), [
+                    OptionCast::class,
+                    Option::class,
+                ], true);
 
                 if ($isOptionCast) {
                     $faults[] = (string) $fetch->getStartLine();

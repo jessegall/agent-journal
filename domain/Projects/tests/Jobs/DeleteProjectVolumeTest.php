@@ -80,9 +80,16 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         [$read, $removed] = array_slice($docker->startedContainers, $started);
 
         $this->assertSame(
-            ['contents', 'unregister'],
-            [$read->environment->valueOf('MODE')->get(), $removed->environment->valueOf('MODE')->get()],
+            [
+                'contents',
+                'unregister',
+            ],
+            [
+                $read->environment->valueOf('MODE')->get(),
+                $removed->environment->valueOf('MODE')->get(),
+            ],
         );
+
         $this->assertEquals($folder->mounts, $read->mounts);
         $this->assertEquals($folder->writable()->mounts, $removed->mounts);
         $this->assertSame(WorktreeLayout::folderOf($worktree->id), $removed->environment->valueOf('SOURCE')->get());
@@ -165,10 +172,12 @@ final class DeleteProjectVolumeTest extends EngineTestCase
             $folder,
             'git checkout -q -b side && git commit -q --allow-empty -m idea && git checkout -q main',
         );
+
         $this->inFolder(
             $folder,
             'echo a > kept.txt && git add kept.txt && git commit -q -m kept && echo b > kept.txt && git stash -q',
         );
+
         $this->inFolder($folder, 'git commit -q --allow-empty -m lost && git reset -q --hard HEAD~1');
 
         File::put("{$folder}/.gitignore", "build/\n");
@@ -239,10 +248,12 @@ final class DeleteProjectVolumeTest extends EngineTestCase
             $folder,
             'echo one > kept.txt && git add kept.txt && git commit -q -m kept && echo two > kept.txt',
         );
+
         $this->inFolder(
             $folder,
             'echo abc > new.txt && echo build > .gitignore && mkdir build && echo abc > build/out.txt',
         );
+
         $this->inFolder(
             $folder,
             'git checkout -q -b side && git commit -q --allow-empty -m idea && git checkout -q main',
@@ -347,7 +358,9 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         Bus::fake([DeleteProjectVolume::class]);
 
         $data = DeleteProjectStorageData::from(
-            ['agreedDigest' => StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint],
+            [
+                'agreedDigest' => StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint,
+            ],
         );
 
         return $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $data));

@@ -82,9 +82,11 @@ final class LongStringSplitter extends RefactorTool
             }
 
             $rewrittenPieces[] = $text;
+
             $lastNewline = strrpos($text, "\n");
             $column = $lastNewline === false ? $column + strlen($text) : strlen($text) - $lastNewline - 1;
         }
+
         $rewritten = implode($rewrittenPieces);
 
         $file->rewriteText($rewritten);

@@ -215,7 +215,11 @@ final class HandedReadMover extends RefactorTool
 
         $name = $call->name->toString();
 
-        return $model instanceof Class_ ? $model->getMethod($name) : null;
+        if ($model instanceof Class_) {
+            return $model->getMethod($name);
+        }
+
+        return null;
     }
 
     /**
@@ -411,9 +415,7 @@ final class HandedReadMover extends RefactorTool
             return new Name($short);
         }
 
-        return new Name($short, [
-            self::IMPORTED => $full,
-        ]);
+        return new Name($short, [self::IMPORTED => $full]);
     }
 
     /**

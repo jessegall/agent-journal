@@ -87,32 +87,93 @@ final class IfQuestionName
     /**
      * The words a known function's question starts and ends with, around its subject; none for any other function.
      *
+     * @param  string  $function
      * @return list<string>
      */
     private static function functionWordsOf(string $function): array
     {
         return match ($function) {
-            'is_array' => ['is', 'Array'],
-            'is_bool' => ['is', 'Boolean'],
-            'is_int' => ['is', 'Integer'],
-            'is_string' => ['is', 'Text'],
-            'is_float', 'is_numeric' => ['is', 'Numeric'],
-            'is_resource' => ['is', 'Resource'],
-            'is_object' => ['is', 'Object'],
-            'is_callable' => ['is', 'Callable'],
-            'is_file' => ['is', 'File'],
-            'is_dir' => ['is', 'Folder'],
-            'file_exists' => ['has', 'File'],
-            'is_writable' => ['is', 'Writable'],
-            'is_readable' => ['is', 'Readable'],
-            'is_link' => ['is', 'Link'],
-            'str_starts_with' => ['has', 'Prefix'],
-            'str_ends_with' => ['has', 'Suffix'],
-            'str_contains' => ['has', 'Substring'],
-            'preg_match' => ['matches', 'Pattern'],
-            'array_key_exists' => ['has', 'Key'],
+            'is_array' => [
+                'is',
+                'Array',
+            ],
+            'is_bool' => [
+                'is',
+                'Boolean',
+            ],
+            'is_int' => [
+                'is',
+                'Integer',
+            ],
+            'is_string' => [
+                'is',
+                'Text',
+            ],
+            'is_float', 'is_numeric' => [
+                'is',
+                'Numeric',
+            ],
+            'is_resource' => [
+                'is',
+                'Resource',
+            ],
+            'is_object' => [
+                'is',
+                'Object',
+            ],
+            'is_callable' => [
+                'is',
+                'Callable',
+            ],
+            'is_file' => [
+                'is',
+                'File',
+            ],
+            'is_dir' => [
+                'is',
+                'Folder',
+            ],
+            'file_exists' => [
+                'has',
+                'File',
+            ],
+            'is_writable' => [
+                'is',
+                'Writable',
+            ],
+            'is_readable' => [
+                'is',
+                'Readable',
+            ],
+            'is_link' => [
+                'is',
+                'Link',
+            ],
+            'str_starts_with' => [
+                'has',
+                'Prefix',
+            ],
+            'str_ends_with' => [
+                'has',
+                'Suffix',
+            ],
+            'str_contains' => [
+                'has',
+                'Substring',
+            ],
+            'preg_match' => [
+                'matches',
+                'Pattern',
+            ],
+            'array_key_exists' => [
+                'has',
+                'Key',
+            ],
             'in_array' => ['contains'],
-            'ctype_digit' => ['is', 'Numeric'],
+            'ctype_digit' => [
+                'is',
+                'Numeric',
+            ],
             default => [],
         };
     }

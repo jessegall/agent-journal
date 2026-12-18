@@ -24,6 +24,7 @@ final readonly class ActorsApi implements ActorSource, DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * Finds the actor with the id, if there is one.
      *

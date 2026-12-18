@@ -292,8 +292,12 @@ final class RelationScopeWriter extends RefactorTool
             'flags' => Modifiers::PROTECTED,
             'params' => $parameters,
             'returnType' => new Identifier('void'),
-            'stmts' => [$body],
-            'attrGroups' => [new AttributeGroup([new Attribute(new Name('Scope'))])],
+            'stmts' => [
+                $body,
+            ],
+            'attrGroups' => [
+                new AttributeGroup([new Attribute(new Name('Scope'))]),
+            ],
         ]);
 
         $method->setDocComment(new Doc("/**\n     * {$summary}\n     *\n     * @param  Builder<self>  \$query\n     */"));
@@ -320,7 +324,11 @@ final class RelationScopeWriter extends RefactorTool
     {
         $isBuiltIn = in_array(strtolower($type), ['string', 'int', 'float', 'bool', 'array'], true);
 
-        return $isBuiltIn ? new Identifier($type) : new Name($type);
+        if ($isBuiltIn) {
+            return new Identifier($type);
+        }
+
+        return new Name($type);
     }
 
     /**

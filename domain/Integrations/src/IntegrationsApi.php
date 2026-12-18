@@ -24,6 +24,7 @@ final readonly class IntegrationsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The account with the id, if there is one.
      *
@@ -64,12 +65,14 @@ final readonly class IntegrationsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a waiting account for the actor and gives back its resource, with the line that connects it.
      *
      * @param  string  $provider
      * @param  Option<string>  $token
      * @param  string|Optional  $approval
+     * @return IntegrationAccountResource
      */
     public function create(
         string $provider,
@@ -77,7 +80,11 @@ final readonly class IntegrationsApi implements DomainApi
         string|Optional $approval = new Optional(),
     ): IntegrationAccountResource {
         $data = CreateIntegrationAccountData::from(
-            ['provider' => $provider, 'token' => $token, 'approval' => $approval],
+            [
+                'provider' => $provider,
+                'token' => $token,
+                'approval' => $approval,
+            ],
         );
 
         return $this->commands->dispatch(new CreateIntegrationAccountCommand($data));

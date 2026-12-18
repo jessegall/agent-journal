@@ -65,6 +65,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             ->newestFirst()
             ->option()
             ->getOrThrow(DelegationRefused::noAccount());
+
         $conversation = $this->agents->startConversation(
             $account->id,
             label: $data->name,
@@ -73,6 +74,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             effort: $profile->effort,
             name: $data->name,
         );
+
         $childActorId = $conversation->agentActorId;
 
         $this->profiles->addAgent($profile->id, $childActorId);

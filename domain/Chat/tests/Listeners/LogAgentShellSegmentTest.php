@@ -135,6 +135,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
             shellCall: new Some(ShellCall::requested('toolu_1', $command)),
             toolSummary: None::create(),
         );
+
         $request = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $command])];
 

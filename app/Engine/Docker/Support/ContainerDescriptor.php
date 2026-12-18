@@ -172,14 +172,12 @@ final readonly class ContainerDescriptor
         Option $source = new None(),
         Option $subpath = new None(),
     ): string {
-        $line = [
+        return json_encode([
             $type,
             $source->getOrElse(null),
             $target,
             $access,
             $subpath->getOrElse(null),
-        ];
-
-        return json_encode($line, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
     }
 }

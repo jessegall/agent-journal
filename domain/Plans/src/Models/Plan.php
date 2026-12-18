@@ -86,8 +86,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('plans')]
-#[ReloadSignal(PlanEvent::class, TaskEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(PlanEvent::class, TaskEvent::class)]
 final class Plan extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;

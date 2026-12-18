@@ -214,7 +214,8 @@ final class CommandReturnWriter extends RefactorTool
             }
         }
 
-        $class->setDocComment(new Doc(DocumentationComment::withTag($comment, '@extends', (string) $template)));
+        $class->setDocComment(new Doc(DocumentationComment::withTag('@extends', (string) $template, $comment)));
+
         $file->markChanged();
     }
 
@@ -245,9 +246,11 @@ final class CommandReturnWriter extends RefactorTool
                 '@template' => self::TEMPLATE,
                 '@extends' => $extended,
             ];
+
             $written = DocumentationComment::of(DocumentationComment::textOf($comment), $tags);
 
             $class->setDocComment(new Doc($written));
+
             $file->markChanged();
         }
     }

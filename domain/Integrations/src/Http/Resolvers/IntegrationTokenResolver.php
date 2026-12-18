@@ -57,17 +57,15 @@ final readonly class IntegrationTokenResolver implements PageResolver
         }
 
         $expiry = now()->addMinutes(self::SIGNED_MINUTES);
-        $line = __('integrations.token.line', ['name' => $service->name, 'host' => $service->host]);
-        $storeHref = $this->urls->temporarySignedRoute('integrations.token.store', $expiry, $values);
 
         return IntegrationTokenFormData::of(
             $service,
-            $line,
+            __('integrations.token.line', ['name' => $service->name, 'host' => $service->host]),
             $recipient,
             __('integrations.token.label'),
             __('integrations.token.hint', ['name' => $service->name]),
             __('integrations.token.submit'),
-            $storeHref,
+            $this->urls->temporarySignedRoute('integrations.token.store', $expiry, $values),
         );
     }
 

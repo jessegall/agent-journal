@@ -67,7 +67,11 @@ final readonly class DocNameResolver
     {
         $isFullyQualified = $written[0] === '\\';
 
-        return $isFullyQualified ? new Name\FullyQualified(substr($written, 1)) : new Name($written);
+        if ($isFullyQualified) {
+            return new Name\FullyQualified(substr($written, 1));
+        }
+
+        return new Name($written);
     }
 
     /**

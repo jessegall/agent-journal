@@ -123,9 +123,7 @@ final class ArgumentCursor
      */
     private function isTextAt(int $index, array $texts): bool
     {
-        $found = $this->textAt($index)->filter(in_array(?, $texts, true));
-
-        return $found->isDefined();
+        return $this->textAt($index)->filter(in_array(?, $texts, true))->isDefined();
     }
 
     /**

@@ -40,7 +40,11 @@ final readonly class DataTypeBridge implements TypeBridge
         $isMaker = $value instanceof StaticCall && $value->name instanceof Identifier && $value->name->toString() === self::VALUE_MAKER;
         $className = $isMaker && $value->class instanceof Name && ! $value->class->isSpecialClassName() ? CodebaseTree::resolvedNameOf($value->class) : null;
 
-        return $className !== null && self::isValueClass($className, $types) ? $className : null;
+        if ($className !== null && self::isValueClass($className, $types)) {
+            return $className;
+        }
+
+        return null;
     }
 
     /**

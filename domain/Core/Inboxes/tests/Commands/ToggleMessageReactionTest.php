@@ -21,6 +21,7 @@ final class ToggleMessageReactionTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$actor]);
         $message = $inboxes->createMessage($chat->id, body: 'Hello');
+
         $command = new ToggleMessageReactionCommand(
             $chat->id,
             $message->id,
@@ -28,6 +29,7 @@ final class ToggleMessageReactionTest extends EngineTestCase
         );
 
         $this->dispatch($command);
+
         $inbox = Inbox::query()->findOrFail($chat->id);
 
         $isGiven = $inbox->getMessage($message->id)->hasReactionFrom($actor, Reaction::Party);
@@ -35,6 +37,7 @@ final class ToggleMessageReactionTest extends EngineTestCase
         $this->dispatch($command);
 
         $this->assertTrue($isGiven);
+
         $this->assertFalse(
             Inbox::query()->findOrFail($chat->id)->getMessage($message->id)->hasReactionFrom($actor, Reaction::Party),
         );

@@ -75,6 +75,7 @@ final class ImportExpanderTest extends EngineTestCase
             fn () => $expander->expand($actor, $format, 'CLAUDE.md', 'See @../secrets.md'),
             InstructionRefused::class,
         );
+
         $this->assertThrows(
             fn () => $expander->expand($actor, $format, 'CLAUDE.md', 'See @CLAUDE.local.md'),
             InstructionRefused::class,

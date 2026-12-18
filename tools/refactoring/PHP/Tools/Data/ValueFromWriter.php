@@ -76,7 +76,8 @@ final class ValueFromWriter extends RefactorTool
                 $target = $new->class instanceof Name ? $new->class->getAttribute('resolvedName', $new->class)->toString() : null;
 
                 $isHandBuilt = $target !== null && ($buildable[$target] ?? false)
-                    && HandBuiltValueValidator::isValueClass($target, $parents)
+                    && HandBuiltValueValidator::isBuiltWithFrom($target, $parents)
+                    && ! HandBuiltValueValidator::isInConstantExpression($new)
                     && HandBuiltValueValidator::classAround($new) !== $target && isset($classes[$target]);
 
                 $items = $isHandBuilt ? self::keyedArguments($new, HandBuiltValueValidator::parameterNamesOf($classes[$target])) : null;

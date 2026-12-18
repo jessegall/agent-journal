@@ -139,17 +139,16 @@ final class AgentsRootState extends ActorState
             return;
         }
 
-        $values = [
+        yield $this->states->build(WaitingState::class, [
             'segmentId' => $event->segmentId,
             'command' => $event->command,
             'title' => $event->title,
             'inboxId' => $event->inboxId->getOrElse(null),
-        ];
-
-        yield $this->states->build(WaitingState::class, $values, $this->actorId);
+        ], $this->actorId);
     }
 
     // ----------[ Internals ]----------
+
     /**
      * The inbox of the held notice by its source, when the notice is about a message.
      *

@@ -228,6 +228,9 @@ final class StoreCallInliner extends RefactorTool
                 private readonly Closure $nameFor,
             ) {}
 
+            /**
+             * {@inheritDoc}
+             */
             #[Override]
             public function enterNode(Node $node): Node|null
             {
@@ -238,6 +241,9 @@ final class StoreCallInliner extends RefactorTool
                 return null;
             }
 
+            /**
+             * {@inheritDoc}
+             */
             #[Override]
             public function leaveNode(Node $node): Node|null
             {

@@ -18,7 +18,6 @@ use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
@@ -77,7 +76,7 @@ final class AccountsSetupPageTest extends EngineTestCase
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $first = $this->startedBy($user);
         $second = $this->startedBy($user);
-        $challenge = new LoginChallengeData(self::DEVICE_PAGE, new Some(self::DEVICE_CODE));
+        $challenge = LoginChallengeData::from(['url' => self::DEVICE_PAGE, 'code' => self::DEVICE_CODE]);
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($first->id, $challenge));
 

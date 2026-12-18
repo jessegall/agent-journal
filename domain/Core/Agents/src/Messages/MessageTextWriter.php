@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
@@ -40,7 +41,7 @@ final readonly class MessageTextWriter
         $texts = [];
 
         foreach ($messages as $message) {
-            $texts[] = self::textOf($message, $subject, $files);
+            $texts[] = self::textOf($message, $files, $subject);
         }
 
         return implode("\n\n", $texts);
@@ -50,11 +51,11 @@ final readonly class MessageTextWriter
      * A message as an agent reads it, with the message it answers as Markdown quote lines and its files.
      *
      * @param  MessageResource  $message
-     * @param  Option<string>  $subject
      * @param  array<string, string>  $files  each file as the agent reads it, by the upload's id
+     * @param  Option<string>  $subject
      * @return string
      */
-    private static function textOf(MessageResource $message, Option $subject, array $files): string
+    private static function textOf(MessageResource $message, array $files, Option $subject = new None()): string
     {
         $origin = __('agents.messages.text.origin', [
             'inbox' => strtoupper($message->inboxId),
@@ -111,7 +112,7 @@ final readonly class MessageTextWriter
      * @param  Option<string>  $text
      * @return string
      */
-    private static function attachmentOf(UploadResource $upload, string $heading, Option $text): string
+    private static function attachmentOf(UploadResource $upload, string $heading, Option $text = new None()): string
     {
         $mark = '```';
 

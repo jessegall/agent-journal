@@ -83,8 +83,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('skills')]
-#[ReloadSignal(SkillEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(SkillEvent::class)]
 final class Skill extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
@@ -122,6 +122,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * A new skill with the next skill number and the folder name of its name; refused when another skill has that folder
      * name.
@@ -283,6 +284,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Asserts ]----------
+
     /**
      * Refuses a name whose folder name another skill has, naming both skills.
      *

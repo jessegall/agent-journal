@@ -117,13 +117,13 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
      */
     private function panelOf(): PagePanelData
     {
-        $parameters = ['profile' => $this->request->recordId()];
-
         return $this->childScreens->panelOf(
             ProfilePanelPageLayout::class,
             'profile',
             __('profiles.panel_of.label'),
-            $parameters,
+            [
+                'profile' => $this->request->recordId(),
+            ],
             'profiles.show',
             $this->openPanelPage(),
         );

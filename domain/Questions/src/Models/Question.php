@@ -77,8 +77,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('questions')]
-#[ReloadSignal(QuestionEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(QuestionEvent::class)]
 final class Question extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;

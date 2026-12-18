@@ -45,7 +45,14 @@ final readonly class BlankDefault extends FlowParameter
             return $parameter;
         }
 
-        return new self($parameter->file, $parameter->class, $parameter->className, $parameter->method, $parameter->parameter, $parameter->position);
+        return new self(
+            $parameter->file,
+            $parameter->class,
+            $parameter->className,
+            $parameter->method,
+            $parameter->parameter,
+            $parameter->position,
+        );
     }
 
     /**

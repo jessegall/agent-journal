@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Scripts\Runs\Contracts\StoreValueChange;
 
@@ -22,7 +23,7 @@ final readonly class StoreChange
     public function __construct(
         public KeptValue $kept,
         public StoreValueChange $change,
-        public Option $scriptId,
-        public Option $actorId,
+        public Option $scriptId = new None(),
+        public Option $actorId = new None(),
     ) {}
 }

@@ -114,10 +114,7 @@ final readonly class ChooseSettingsMenuController
      */
     private function keep(AgentResource $agent, StartSelection $chosen): void
     {
-        $values = Arr::only($chosen->values(), [
-            'model',
-            'effort',
-        ]);
+        $values = Arr::only($chosen->values(), ['model', 'effort']);
 
         $newAccount = $chosen->account->filter(self::isAccountSwitch($agent, ?));
 

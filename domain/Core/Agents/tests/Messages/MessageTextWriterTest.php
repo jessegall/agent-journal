@@ -107,9 +107,7 @@ final class MessageTextWriterTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $agentActor]);
         $file = UploadedFile::fake()->create('plan.pdf', 2, 'application/pdf');
 
-        $message = $inboxes->createMessage($inbox->id, body: 'Read this.', files: [
-            $file,
-        ]);
+        $message = $inboxes->createMessage($inbox->id, body: 'Read this.', files: [$file]);
 
         $messages = $inboxes->messagesOf($inbox->id, [$message->id]);
         $upload = $messages[0]->uploads->sole();

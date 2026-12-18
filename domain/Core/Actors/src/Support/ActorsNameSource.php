@@ -13,6 +13,9 @@ use Override;
  */
 final readonly class ActorsNameSource implements ActorNameSource
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function namesOf(array $actorIds): array
     {
@@ -22,6 +25,7 @@ final readonly class ActorsNameSource implements ActorNameSource
     /**
      * The actor's name by its id.
      *
+     * @param  Actor  $actor
      * @return array<string, string>
      */
     private static function nameById(Actor $actor): array

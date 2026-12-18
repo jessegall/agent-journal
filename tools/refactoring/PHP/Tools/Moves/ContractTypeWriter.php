@@ -88,6 +88,7 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
 
             foreach (array_filter($names, self::namesType(...)) as $name) {
                 $file->replace($name, new Name($contractName));
+
                 $file->import($this->contract);
             }
         }

@@ -58,6 +58,9 @@ final readonly class VerifiedProgramReader
      * and a build whose image Docker lost is made again.
      *
      * @param  list<string>  $pins
+     * @param  string  $selectionDigest
+     * @param  AccountProvider  $provider
+     * @return ProgramImageData
      */
     private function imageFor(array $pins, string $selectionDigest, AccountProvider $provider): ProgramImageData
     {
@@ -89,6 +92,8 @@ final readonly class VerifiedProgramReader
     /**
      * The build of the toolkits with the digest for the target.
      *
+     * @param  string  $selectionDigest
+     * @param  BuildTargetData  $target
      * @return Option<ToolkitBuild>
      */
     private static function buildOn(string $selectionDigest, BuildTargetData $target): Option

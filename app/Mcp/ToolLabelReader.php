@@ -60,7 +60,7 @@ final readonly class ToolLabelReader
     public function knownLabelOf(string $toolName): Option
     {
         if (JournalTool::isNamed($toolName)) {
-            $isRegistered = JournalServer::toolNamed(JournalTool::nameOf($toolName))->isDefined();
+            $isRegistered = JournalServer::toolNamed($toolName)->isDefined();
 
             return Option::fromValue($this->labelOf($toolName))->filter(static fn (): bool => $isRegistered);
         }
@@ -81,9 +81,7 @@ final readonly class ToolLabelReader
             return None::create();
         }
 
-        $tool = JournalServer::toolNamed(JournalTool::nameOf($toolName));
-
-        return $tool->flatMap(self::summaryBy(?, $output));
+        return JournalServer::toolNamed($toolName)->flatMap(self::summaryBy(?, $output));
     }
 
     /**
@@ -152,9 +150,8 @@ final readonly class ToolLabelReader
     private static function wordsOf(string $name): string
     {
         $action = Str::afterLast($name, '_');
-        $past = Option::fromArraysValue(self::PAST_TENSES, $action);
 
-        return $past->map(self::doneWordsOf($name, ?))
+        return Option::fromArraysValue(self::PAST_TENSES, $action)->map(self::doneWordsOf($name, ?))
             ->getOrElse(__('core.mcp.tool_label.unknown_journal_tool'));
     }
 

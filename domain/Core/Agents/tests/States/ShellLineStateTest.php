@@ -116,7 +116,9 @@ final class ShellLineStateTest extends EngineTestCase
 
         $call = new HookCall(
             'PreToolUse',
-            ['cwd' => '/work/app'],
+            [
+                'cwd' => '/work/app',
+            ],
             ToolType::Shell,
             toolName: new Some('Bash'),
             shellCall: new Some($shell),

@@ -89,7 +89,7 @@ final readonly class MoveClassesStep implements RefactorStep
         $imported = $file->imports();
 
         foreach ($file->nodesOf(Name::class) as $name) {
-            $this->renameName($file, $name, $moves, $namespace, $shortRenames);
+            $this->renameName($file, $name, $moves, $shortRenames, $namespace);
         }
 
         foreach ($file->nodesOf(String_::class) as $string) {
@@ -105,7 +105,7 @@ final readonly class MoveClassesStep implements RefactorStep
         }
 
         foreach ($file->find(static fn (Node $node) => $node->getComments() !== []) as $node) {
-            $this->renameComments($file, $node, $moves, $renames, $shortRenames, $namespace, $imported);
+            $this->renameComments($file, $node, $moves, $renames, $shortRenames, $imported, $namespace);
         }
     }
 
@@ -182,10 +182,10 @@ final readonly class MoveClassesStep implements RefactorStep
      * @param  TreeFile  $file
      * @param  Name  $name
      * @param  array<string, string>  $moves
-     * @param  Option<string>  $namespace
      * @param  array<string, string>  $shortRenames
+     * @param  Option<string>  $namespace
      */
-    private function renameName(TreeFile $file, Name $name, array $moves, Option $namespace, array $shortRenames): void
+    private function renameName(TreeFile $file, Name $name, array $moves, array $shortRenames, Option $namespace = new None()): void
     {
         if ($name->getAttribute('parent') instanceof UseItem) {
             return;
@@ -300,8 +300,8 @@ final readonly class MoveClassesStep implements RefactorStep
      * @param  array<string, string>  $moves
      * @param  ClassRenamer  $renames
      * @param  array<string, string>  $shortRenames
-     * @param  Option<string>  $namespace
      * @param  array<string, string>  $imported
+     * @param  Option<string>  $namespace
      */
     private function renameComments(
         TreeFile $file,
@@ -309,15 +309,15 @@ final readonly class MoveClassesStep implements RefactorStep
         array $moves,
         ClassRenamer $renames,
         array $shortRenames,
-        Option $namespace,
         array $imported,
+        Option $namespace = new None(),
     ): void {
         $comments = $node->getComments();
         $renamed = [];
 
         foreach ($comments as $comment) {
             $text = $renames->renamedText($comment->getText());
-            $text = ClassNameText::renamedBareNames($text, $shortRenames, $moves, $namespace, $imported);
+            $text = ClassNameText::renamedBareNames($text, $shortRenames, $moves, $imported, $namespace);
 
             $renamed[] = $text === $comment->getText() ? $comment : self::commentLike($comment, $text);
         }
@@ -371,7 +371,7 @@ final readonly class MoveClassesStep implements RefactorStep
         $keepsNamespace = $oldNamespace->isSameAs(new Some($newNamespace));
 
         if ($namespace !== null && ! $keepsNamespace) {
-            $this->importOldNeighbours($file, $oldNamespace, $old);
+            $this->importOldNeighbours($file, $old, $oldNamespace);
 
             foreach ($oldNamespace as $left) {
                 $this->importDocumentNeighbours($tree, $file, $left, $old);
@@ -388,11 +388,11 @@ final readonly class MoveClassesStep implements RefactorStep
      * longer sits beside them.
      *
      * @param  TreeFile  $file
-     * @param  Option<string>  $oldNamespace  none for the global namespace
      * @param  string  $moved
+     * @param  Option<string>  $oldNamespace  none for the global namespace
      * @return void
      */
-    private function importOldNeighbours(TreeFile $file, Option $oldNamespace, string $moved): void
+    private function importOldNeighbours(TreeFile $file, string $moved, Option $oldNamespace = new None()): void
     {
         foreach ($file->nodesOf(Name::class) as $name) {
             $resolved = CodebaseTree::resolvedNameOf($name);

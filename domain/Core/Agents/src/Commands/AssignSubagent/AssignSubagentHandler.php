@@ -39,6 +39,14 @@ final readonly class AssignSubagentHandler extends CommandHandler
 
         $child->linkTo($parent, FamilyLink::journal($data));
 
-        return AgentAssignment::create($parent, $parentActor, $child, $childActor, $inbox, $message, $data);
+        return AgentAssignment::create(
+            $parent,
+            $parentActor,
+            $child,
+            $childActor,
+            $inbox,
+            $message,
+            $data,
+        );
     }
 }

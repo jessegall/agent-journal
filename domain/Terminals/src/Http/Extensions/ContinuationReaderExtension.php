@@ -103,10 +103,7 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
      */
     private function lineOf(TerminalChat $chat, string $name, string $code, string $machine): ReaderLineData
     {
-        $text = __('terminals.continuation.line', [
-            'chat' => $name,
-            'machine' => $machine,
-        ]);
+        $text = __('terminals.continuation.line', ['chat' => $name, 'machine' => $machine]);
 
         $note = __('terminals.continuation.code', ['code' => $code]);
         $label = __('terminals.continuation.allow');

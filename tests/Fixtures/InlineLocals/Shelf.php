@@ -130,4 +130,33 @@ final class Shelf
     }
 
     private function place(string $label, string $second): void {}
+
+    public function spread(string $first, string $second): self
+    {
+        $labels = [
+            $first,
+            $second,
+        ];
+
+        return $this->with(...$labels);
+    }
+
+    public function filled(string $first): bool
+    {
+        $labels = [];
+
+        return $this->fill($first, $labels);
+    }
+
+    private function with(string ...$labels): self
+    {
+        return $this;
+    }
+
+    private function fill(string $first, array &$labels): bool
+    {
+        $labels[] = $first;
+
+        return true;
+    }
 }

@@ -162,7 +162,11 @@ final class BlankStringReader
      */
     private static function defaultPlaceOf(Param $parameter): BlankStringPlace
     {
-        return $parameter->isPromoted() ? BlankStringPlace::PropertyDefault : BlankStringPlace::ParameterDefault;
+        if ($parameter->isPromoted()) {
+            return BlankStringPlace::PropertyDefault;
+        }
+
+        return BlankStringPlace::ParameterDefault;
     }
 
     /**
@@ -170,7 +174,11 @@ final class BlankStringReader
      */
     private static function arrayPlaceOf(ArrayItem $item, String_ $literal): BlankStringPlace
     {
-        return $item->key === $literal ? BlankStringPlace::ArrayKey : BlankStringPlace::ArrayItem;
+        if ($item->key === $literal) {
+            return BlankStringPlace::ArrayKey;
+        }
+
+        return BlankStringPlace::ArrayItem;
     }
 
     /**
@@ -178,7 +186,11 @@ final class BlankStringReader
      */
     private static function argumentPlaceOf(Arg $argument): BlankStringPlace
     {
-        return self::isGlue($argument) ? BlankStringPlace::ImplodeGlue : BlankStringPlace::Argument;
+        if (self::isGlue($argument)) {
+            return BlankStringPlace::ImplodeGlue;
+        }
+
+        return BlankStringPlace::Argument;
     }
 
     /**
@@ -186,7 +198,11 @@ final class BlankStringReader
      */
     private static function armPlaceOf(MatchArm $arm, String_ $literal): BlankStringPlace
     {
-        return $arm->body === $literal ? BlankStringPlace::Fallback : BlankStringPlace::Comparison;
+        if ($arm->body === $literal) {
+            return BlankStringPlace::Fallback;
+        }
+
+        return BlankStringPlace::Comparison;
     }
 
     /**

@@ -145,6 +145,7 @@ final class MessagesState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
     /**
      * The agent's own message the reaction is on, when someone who wakes the agent gave it; none for any other.
      *

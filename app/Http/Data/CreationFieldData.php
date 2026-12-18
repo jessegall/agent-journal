@@ -74,7 +74,11 @@ final class CreationFieldData extends JournalData
     /**
      * A field of one line of text.
      *
+     * @param  string  $name
+     * @param  string  $label
+     * @param  string|null  $placeholder
      * @param  Option<string>  $value
+     * @return self
      */
     public static function text(string $name, string $label, string|null $placeholder, Option $value = new None()): self
     {
@@ -84,7 +88,11 @@ final class CreationFieldData extends JournalData
     /**
      * A field that takes a folder of the machine, typed or picked from its folders.
      *
+     * @param  string  $name
+     * @param  string  $label
+     * @param  string  $placeholder
      * @param  Option<string>  $value
+     * @return self
      */
     public static function folder(string $name, string $label, string $placeholder, Option $value = new None()): self
     {
@@ -116,7 +124,11 @@ final class CreationFieldData extends JournalData
     /**
      * A field that takes files from the user's machine, of the types the accepted list names, such as .md.
      *
+     * @param  string  $name
+     * @param  string  $label
+     * @param  string  $accepted
      * @param  Option<string>  $hint
+     * @return self
      */
     public static function files(string $name, string $label, string $accepted, Option $hint = new None()): self
     {
@@ -126,8 +138,12 @@ final class CreationFieldData extends JournalData
     /**
      * A field of several lines of text.
      *
+     * @param  string  $name
+     * @param  string  $label
+     * @param  string  $placeholder
      * @param  Option<string>  $value
      * @param  Option<string>  $hint
+     * @return self
      */
     public static function multiline(
         string $name,

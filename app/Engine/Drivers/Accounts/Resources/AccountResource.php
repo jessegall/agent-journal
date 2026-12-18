@@ -18,8 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * An account as it is sent out.
  */
-#[Generated('resource-shapes')]
 #[TypeScript]
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class AccountResource extends JournalResource
 {

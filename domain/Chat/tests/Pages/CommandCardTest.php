@@ -63,9 +63,7 @@ final class CommandCardTest extends EngineTestCase
         $failed = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
         $running = $this->runShellCommand($run->id, ShellCall::requested('call-2', 'sleep 9'));
 
-        $this->dispatch(new FinishProcessCommand($failed->id, FinishProcessData::from([
-            'exitCode' => 2,
-        ])));
+        $this->dispatch(new FinishProcessCommand($failed->id, FinishProcessData::from(['exitCode' => 2])));
 
         $failedCard = $this->cardOfProcess($failed->id);
         $runningCard = $this->cardOfProcess($running->id);
@@ -107,7 +105,7 @@ final class CommandCardTest extends EngineTestCase
      */
     private function process(ProcessStatus $status, Some|None $name): ProcessObservation
     {
-        $resource = ProcessResource::from([
+        $process = ProcessResource::from([
             'id' => (string) Str::ulid(),
             'actor_id' => (string) Str::ulid(),
             'run_id' => (string) Str::ulid(),
@@ -125,7 +123,7 @@ final class CommandCardTest extends EngineTestCase
 
         $started = CarbonImmutable::now()->subMinute();
 
-        return new ProcessObservation($resource, $started, $started, 'call-1');
+        return new ProcessObservation($process, $started, $started, 'call-1');
     }
 
     /**

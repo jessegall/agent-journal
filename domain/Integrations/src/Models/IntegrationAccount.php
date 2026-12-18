@@ -106,9 +106,9 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[SequenceNumber('number')]
 #[Table('integration_accounts')]
 #[ReloadSignal(IntegrationAccountEvent::class)]
-#[SequenceNumber('number')]
 final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;

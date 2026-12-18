@@ -26,6 +26,7 @@ final readonly class RemindersApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The reminder with the id, if there is one.
      *
@@ -48,6 +49,7 @@ final readonly class RemindersApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a reminder for the actor and gives back its resource.
      */

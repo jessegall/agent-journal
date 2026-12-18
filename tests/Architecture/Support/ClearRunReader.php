@@ -61,7 +61,10 @@ final class ClearRunReader
         $runs = [];
         $run = [];
 
-        foreach ([...$statements, null] as $statement) {
+        foreach ([
+            ...$statements,
+            null,
+        ] as $statement) {
             if ($statement instanceof Expression && self::clearedColumnOf($statement) !== null) {
                 $run[] = $statement;
 
@@ -96,6 +99,10 @@ final class ClearRunReader
         $isClear = $call instanceof MethodCall && $call->name instanceof Identifier && $call->name->toString() === 'clear'
             && $call->args === [] && $call->var instanceof PropertyFetch && self::isOwnColumn($call->var);
 
-        return $isClear ? $call->var : null;
+        if ($isClear) {
+            return $call->var;
+        }
+
+        return null;
     }
 }

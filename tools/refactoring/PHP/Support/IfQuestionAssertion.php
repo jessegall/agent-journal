@@ -54,6 +54,7 @@ final class IfQuestionAssertion
 
         if (str_starts_with($type, '!')) {
             $pieces[] = '!';
+
             $native = substr($type, 1);
         }
 

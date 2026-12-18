@@ -136,7 +136,11 @@ final class SubagentStateTest extends EngineTestCase
         $this->asActor($child, fn (): string => $this->write($inboxId, 'Done.'));
 
         $this->assertSame([], $triggers->triggersFor($child));
-        $this->assertDatabaseMissing('actor_frames', ['type' => 'agents.subagent_results', 'actor_id' => $parent->getKey()]);
+
+        $this->assertDatabaseMissing('actor_frames', [
+            'type' => 'agents.subagent_results',
+            'actor_id' => $parent->getKey(),
+        ]);
     }
 
     /**

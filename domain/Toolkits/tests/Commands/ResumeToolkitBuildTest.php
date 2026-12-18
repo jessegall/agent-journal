@@ -14,6 +14,7 @@ use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Facades\Queue;
+use Override;
 
 #[CommandTest(ResumeToolkitBuildCommand::class)]
 final class ResumeToolkitBuildTest extends EngineTestCase
@@ -26,6 +27,7 @@ final class ResumeToolkitBuildTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

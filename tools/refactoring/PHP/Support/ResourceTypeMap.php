@@ -54,7 +54,11 @@ final readonly class ResourceTypeMap
     {
         $model = array_search($resource, $this->resources, true);
 
-        return $model === false ? null : $model;
+        if ($model === false) {
+            return null;
+        }
+
+        return $model;
     }
 
     /**
@@ -68,7 +72,9 @@ final readonly class ResourceTypeMap
     /**
      * The type with each class name given by the map; a name in small letters, such as int or list, stays.
      *
+     * @param  TypeNode  $type
      * @param  callable(string): string  $map
+     * @return TypeNode
      */
     public static function mappedNames(TypeNode $type, callable $map): TypeNode
     {
@@ -89,6 +95,7 @@ final readonly class ResourceTypeMap
     /**
      * The class names the type holds.
      *
+     * @param  TypeNode  $type
      * @return list<string>
      */
     public static function classNamesIn(TypeNode $type): array
@@ -126,11 +133,17 @@ final readonly class ResourceTypeMap
     /**
      * The name given by the map when it names a class; a name in small letters, such as int or list, stays.
      *
+     * @param  string  $name
      * @param  callable(string): string  $map
+     * @return string
      */
     private static function mappedName(string $name, callable $map): string
     {
-        return self::isClassName($name) ? $map($name) : $name;
+        if (self::isClassName($name)) {
+            return $map($name);
+        }
+
+        return $name;
     }
 
     /**

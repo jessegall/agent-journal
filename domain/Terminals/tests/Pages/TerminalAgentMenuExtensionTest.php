@@ -60,6 +60,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
         $this->assertNull($this->runWithoutItem($chat)['disabledReason']);
+
         $this->assertSame(
             __('terminals.run_without.question'),
             $this->runWithoutItem($chat)['action']['page']['confirm'],

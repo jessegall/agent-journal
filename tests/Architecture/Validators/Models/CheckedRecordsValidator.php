@@ -316,7 +316,11 @@ final readonly class CheckedRecordsValidator extends CodeValidator
         $comment = $method->getDocComment()?->getText() ?? '';
         $pattern = '/@param\s+[^$\n]*?(\w+)>\s+\$'.$name.'\b/';
 
-        return self::regexMatch($pattern, $comment, $matches) === 1 ? $matches[1] : '';
+        if (self::regexMatch($pattern, $comment, $matches) === 1) {
+            return $matches[1];
+        }
+
+        return '';
     }
 
     /**
@@ -424,10 +428,20 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     private static function checkedPartsOf(Node $node): array
     {
         if ($node instanceof MethodCall || $node instanceof StaticCall) {
-            return $node->isPartialFunctionApplication() ? [] : array_values($node->getArgs());
+            if ($node->isPartialFunctionApplication()) {
+                return [];
+            }
+
+            return array_values($node->getArgs());
         }
 
-        return $node instanceof If_ || $node instanceof ElseIf_ || $node instanceof Ternary ? [$node->cond] : [];
+        if ($node instanceof If_ || $node instanceof ElseIf_ || $node instanceof Ternary) {
+            return [
+                $node->cond,
+            ];
+        }
+
+        return [];
     }
 
     /**

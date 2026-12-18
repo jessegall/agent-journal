@@ -297,7 +297,11 @@ final readonly class ToolDataValidator extends CodeValidator
             $isSelfCall = $call->class instanceof Name && in_array($call->class->toString(), self::SELF_CLASS_NAMES, true);
             $named = $call->class instanceof Name ? CodebaseTree::resolvedNameOf($call->class) : null;
 
-            return $isSelfCall ? $toolClass : $named;
+            if ($isSelfCall) {
+                return $toolClass;
+            }
+
+            return $named;
         }
 
         if ($call->var instanceof Variable && $call->var->name === 'this') {
@@ -307,7 +311,11 @@ final readonly class ToolDataValidator extends CodeValidator
         $isToolProperty = $call->var instanceof PropertyFetch && $call->var->var instanceof Variable
             && $call->var->var->name === 'this' && $call->var->name instanceof Identifier;
 
-        return $isToolProperty ? self::propertyTypeOf($class, $call->var->name->toString()) : null;
+        if ($isToolProperty) {
+            return self::propertyTypeOf($class, $call->var->name->toString());
+        }
+
+        return null;
     }
 
     /**

@@ -115,6 +115,7 @@ final class RepeatedCheckWriter extends RefactorTool
      * The values the other scope is called with: for each of its parameters, the value the repeating scope tests the
      * same column against; none when one of them is not there.
      *
+     * @param  RepeatedCheck  $repeat
      * @return list<Arg>|null
      */
     private static function argumentsOf(RepeatedCheck $repeat): array|null

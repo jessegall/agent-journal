@@ -781,7 +781,11 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $class = $value instanceof StaticCall && $value->class instanceof Node\Name ? $value->class : null;
         $isOwnClass = $class !== null && in_array(strtolower($class->toString()), ['self', 'static', 'parent'], true);
 
-        return $isOwnClass ? null : $class;
+        if ($isOwnClass) {
+            return null;
+        }
+
+        return $class;
     }
 
     /**

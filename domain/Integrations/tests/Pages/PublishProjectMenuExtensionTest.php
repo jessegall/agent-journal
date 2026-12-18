@@ -38,10 +38,12 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         $fields = collect($form['fields'])->keyBy('name');
 
         $this->assertContains(PublishProjectMenuExtension::DIALOG, array_column($menu['groups'], 'key'));
+
         $this->assertSame(
             ReaderActionAddress::withoutRecord(CreateRepositoryPublicationCommand::class, ['project' => $project->id]),
             $form['url'],
         );
+
         $this->assertSame($account->id, $fields['account']['value']);
         $this->assertSame('garden-planner', $fields['name']['value']);
         $this->assertSame(RepositoryVisibility::Private->value, $fields['visibility']['value']);
@@ -56,9 +58,12 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
 
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
+
         $url = ReaderActionAddress::withoutRecord(
             CreateRepositoryPublicationCommand::class,
-            ['project' => $project->id],
+            [
+                'project' => $project->id,
+            ],
         );
 
         Queue::fake([PublishRepository::class]);
@@ -91,6 +96,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         );
 
         $this->connectedAccount($actor);
+
         $this->domain(ProjectsApi::class)->update($project->id, remote: 'https://github.com/octo-test/elsewhere.git');
 
         $this->assertNotContains(

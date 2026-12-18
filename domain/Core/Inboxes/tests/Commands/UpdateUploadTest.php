@@ -25,12 +25,14 @@ final class UpdateUploadTest extends EngineTestCase
 
         $member = $this->actor();
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$member]);
+
         $upload = $this->dispatch(
             new CreateUploadCommand(
                 $inbox->id,
                 CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]),
             ),
         );
+
         $chatPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
 
         $this->recordEvents();
@@ -54,6 +56,7 @@ final class UpdateUploadTest extends EngineTestCase
 
         $member = $this->actor();
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$member]);
+
         $upload = $this->dispatch(
             new CreateUploadCommand(
                 $inbox->id,

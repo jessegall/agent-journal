@@ -48,9 +48,7 @@ final class ProjectCheckoutCardData extends RecordCardData
         $status = self::statusOf($checkout->status);
         $href = route('projects.show', $project->id);
 
-        $card = new self($label, $title, $badge, $status, $href);
-
-        return $card->withMark(self::markOf($checkout->status));
+        return new self($label, $title, $badge, $status, $href)->withMark(self::markOf($checkout->status));
     }
 
     /**

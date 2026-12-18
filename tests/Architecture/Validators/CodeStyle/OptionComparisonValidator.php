@@ -166,7 +166,11 @@ final readonly class OptionComparisonValidator extends CodeValidator
     {
         $resolved = $class->getAttribute('resolvedName');
 
-        return $resolved instanceof Name ? $resolved->toString() : $class->toString();
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return $class->toString();
     }
 
     /**

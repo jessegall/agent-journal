@@ -202,7 +202,7 @@ final class ValueFlowTracer
     {
         array_push($this->pending, ...$origins);
 
-        $visited = [];
+        $parameters = [];
         $seen = [];
 
         while ($this->pending !== []) {
@@ -213,10 +213,11 @@ final class ValueFlowTracer
             }
 
             $seen[] = $parameter->parameter;
-            $visited[] = $visit($parameter);
+
+            $parameters[] = $visit($parameter);
         }
 
-        return new ValueChain($visited, $this->properties, $this->handedArguments);
+        return new ValueChain($parameters, $this->properties, $this->handedArguments);
     }
 
     /**
@@ -287,6 +288,8 @@ final class ValueFlowTracer
     /**
      * Refuses a property of a value a model fills its columns from by name, as the column of that name then takes the
      * value without a read the tracer can follow.
+     *
+     * @param  FlowParameter  $property
      *
      * @throws ValueFlowStopped
      */
@@ -376,7 +379,11 @@ final class ValueFlowTracer
             return $this->methods[$target] ?? null;
         }
 
-        return $call instanceof StaticCall ? $this->magicMakerOf($call) : null;
+        if ($call instanceof StaticCall) {
+            return $this->magicMakerOf($call);
+        }
+
+        return null;
     }
 
     /**
@@ -425,7 +432,11 @@ final class ValueFlowTracer
         $isTyped = $declaration instanceof Node\Stmt\Class_ || $declaration instanceof Node\Stmt\Trait_ || $declaration instanceof Node\Stmt\Enum_;
         $parameterType = $isTyped ? TreeTypeReader::declaredTypeOf($method->params[0]->type, $declaration) : null;
 
-        return $this->isOfClass($valueType, $parameterType ?? $valueType) && $parameterType !== null ? $maker : null;
+        if ($this->isOfClass($valueType, $parameterType ?? $valueType) && $parameterType !== null) {
+            return $maker;
+        }
+
+        return null;
     }
 
     /**
@@ -491,14 +502,22 @@ final class ValueFlowTracer
         if ($call instanceof StaticCall && ! $call->isPartialFunctionApplication() && count($call->getArgs()) === 1) {
             $isMaker = $call->name instanceof Identifier && $call->name->toString() === self::VALUE_MAKER;
 
-            return $isMaker ? $this->valueTypes->typeOf($call) : null;
+            if ($isMaker) {
+                return $this->valueTypes->typeOf($call);
+            }
+
+            return null;
         }
 
         $isClone = $call instanceof FuncCall && $call->name instanceof Name && $call->name->toLowerString() === self::CLONE_FUNCTION;
         $arguments = $isClone && ! $call->isPartialFunctionApplication() ? $call->getArgs() : [];
         $isWith = count($arguments) === 2 && $arguments[1] === $argument;
 
-        return $isWith ? $this->valueTypes->typeOf($arguments[0]->value) : null;
+        if ($isWith) {
+            return $this->valueTypes->typeOf($arguments[0]->value);
+        }
+
+        return null;
     }
 
     /**

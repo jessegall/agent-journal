@@ -421,7 +421,11 @@ final class InstallerMachine
             return FolderStatus::Finished;
         }
 
-        return $hasCompose && $this->files->exists($folder.'/.env') ? FolderStatus::Unfinished : FolderStatus::Other;
+        if ($hasCompose && $this->files->exists($folder.'/.env')) {
+            return FolderStatus::Unfinished;
+        }
+
+        return FolderStatus::Other;
     }
 
     /**

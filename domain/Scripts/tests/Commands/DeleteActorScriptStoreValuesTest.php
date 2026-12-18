@@ -41,6 +41,7 @@ final class DeleteActorScriptStoreValuesTest extends EngineTestCase
         $this->dispatch(
             new SetScriptStoreValueCommand(new Some($script->id), new Some($cleared->actorId), None::create(), $data),
         );
+
         $this->dispatch(
             new SetScriptStoreValueCommand(new Some($script->id), new Some($kept->actorId), None::create(), $data),
         );

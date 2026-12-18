@@ -106,9 +106,7 @@ final readonly class ChatEntryFactory
      */
     private function entryOfMark(ChatMark $mark): ChatEntryData
     {
-        $card = $mark->record()->flatMap($this->cardOf(...));
-
-        return $card->map($this->entryOfCard($mark, ?))
+        return $mark->record()->flatMap($this->cardOf(...))->map($this->entryOfCard($mark, ?))
             ->getOrCall(fn (): ChatEntryData => $this->entryOfPlainMark($mark));
     }
 

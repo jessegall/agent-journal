@@ -135,8 +135,11 @@ final readonly class ProfileForm
      * @param  Option<string>  $brief
      * @return list<CreationFieldData>
      */
-    private static function startFields(ProfileStartFieldFactory $start, Option $name, Option $brief): array
-    {
+    private static function startFields(
+        ProfileStartFieldFactory $start,
+        Option $name = new None(),
+        Option $brief = new None(),
+    ): array {
         return [
             CreationFieldData::text(
                 'name',

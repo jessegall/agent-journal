@@ -79,8 +79,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('documents')]
-#[ReloadSignal(DocumentEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(DocumentEvent::class)]
 final class Document extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, DownloadableRecord, LeadingCommentTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;

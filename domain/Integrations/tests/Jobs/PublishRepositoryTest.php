@@ -51,9 +51,11 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertCount(1, $pushes);
         $this->assertSame(self::MADE_REPOSITORY, $pushes[0]->environment->valueOf('REPOSITORY')->get());
         $this->assertSame($volume, $pushes[0]->mounts[0]->source->get());
+
         $entries = implode("\n", $pushes[0]->environment->entries());
 
         $this->assertStringNotContainsString('fake-token-for-tests', $entries);
+
         Http::assertSent(
             static fn (Request $request): bool => $request->method() === 'POST' && $request['name'] === self::NAME && $request['private'] === true,
         );
@@ -68,10 +70,12 @@ final class PublishRepositoryTest extends EngineTestCase
         $stored = $publication->fresh();
 
         $this->assertSame(RepositoryPublicationStatus::Failed, $stored->status);
+
         $this->assertSame(
             RepositoryPublicationRefused::nameTaken(self::TAKEN_NAME)->getMessage(),
             $stored->note->get(),
         );
+
         $this->assertSame([], $this->pushes());
         $this->assertTrue($this->domain(ProjectsApi::class)->remoteAddressOf($project->id)->isEmpty());
     }

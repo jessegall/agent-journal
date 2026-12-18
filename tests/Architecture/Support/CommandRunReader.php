@@ -102,7 +102,11 @@ final class CommandRunReader
         $new = $isDispatch ? $expression->args[0]->value : null;
         $isCommand = $new instanceof New_ && $new->class instanceof Name && str_ends_with($new->class->toString(), 'Command');
 
-        return $isCommand ? $new : null;
+        if ($isCommand) {
+            return $new;
+        }
+
+        return null;
     }
 
     /**
@@ -125,7 +129,11 @@ final class CommandRunReader
         $isKey = $value instanceof MethodCall && $value->var instanceof Variable && is_string($value->var->name)
             && $value->name instanceof Identifier && $value->name->toString() === 'getKey';
 
-        return $isKey ? '$'.$value->var->name.'->getKey()' : '';
+        if ($isKey) {
+            return '$'.$value->var->name.'->getKey()';
+        }
+
+        return '';
     }
 
     /**
@@ -174,6 +182,10 @@ final class CommandRunReader
 
         $resolved = $name->getAttribute('resolvedName', $name);
 
-        return $resolved instanceof Name ? $resolved->toString() : $name->toString();
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return $name->toString();
     }
 }

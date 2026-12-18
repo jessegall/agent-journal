@@ -301,10 +301,7 @@ final class RelationReadMover extends RefactorTool
             $call = $call->var;
         }
 
-        return implode([
-            $base,
-            ...$scopes,
-        ]);
+        return implode([$base, ...$scopes]);
     }
 
     /**

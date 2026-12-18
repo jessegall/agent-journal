@@ -178,7 +178,7 @@ final readonly class PhpTextReader
         $isSentence = str_contains(trim($words), ' ');
         $isNamedText = $this->namesText($name);
         $line = $node->getStartLine();
-        $reason = $this->reasonToStay($holder, $name, $words);
+        $reason = $this->reasonToStay($holder, $words, $name);
 
         foreach ($reason as $why) {
             if ($isSentence) {
@@ -194,7 +194,7 @@ final readonly class PhpTextReader
             return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), 'a single word in small letters, so a name');
         }
 
-        $isShownWord = $holder instanceof Const_ ? $this->isShown($holder, $words) : $this->isShownArgument($holder, $name, $words);
+        $isShownWord = $holder instanceof Const_ ? $this->isShown($holder, $words) : $this->isShownArgument($holder, $words, $name);
 
         if ($isNamedText || $isSentence || $isShownWord) {
             return ProjectText::moved(
@@ -236,11 +236,11 @@ final readonly class PhpTextReader
      * choice; a parameter that says it is a name, a type or a key is left out.
      *
      * @param  Node  $holder
-     * @param  Option<string>  $name
      * @param  string  $words
+     * @param  Option<string>  $name
      * @return bool
      */
-    private function isShownArgument(Node $holder, Option $name, string $words): bool
+    private function isShownArgument(Node $holder, string $words, Option $name = new None()): bool
     {
         $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
 
@@ -298,11 +298,11 @@ final readonly class PhpTextReader
      * Why nobody reads the text; empty when somebody may.
      *
      * @param  Node  $holder
-     * @param  Option<string>  $name
      * @param  string  $words
+     * @param  Option<string>  $name
      * @return Option<string>
      */
-    private function reasonToStay(Node $holder, Option $name, string $words): Option
+    private function reasonToStay(Node $holder, string $words, Option $name = new None()): Option
     {
         $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
         $callName = Option::fromValue($call)->flatMap(self::callNameOf(...))->map(strtolower(...));
@@ -310,13 +310,13 @@ final readonly class PhpTextReader
         return match (true) {
             $callName->select('__')->isDefined() => new Some('a key'),
             $call instanceof Attribute && ! self::isTextAttribute($call) => new Some('a name in an attribute'),
-            self::isOneOf($callName, self::LOG_CALLS) => new Some('a line of a log'),
+            self::isOneOf(self::LOG_CALLS, $callName) => new Some('a line of a log'),
             preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s/', $words) === 1 => new Some('a query'),
             preg_match('/^([\/~#]).*\1[a-zA-Z]*$/s', $words) === 1 => new Some('a pattern'),
             preg_match('/^\{[a-z_.]+\}$/', $words) === 1 => new Some('a value the screen fills in'),
             $this->memberAround($holder)->select('rules')->isDefined() => new Some('a rule for a form'),
             $this->memberAround($holder)->select('words')->isDefined() => new Some('a word of the script language'),
-            self::isOneOf($callName, self::CODE_CALLS) => new Some('a value the code compares or looks up'),
+            self::isOneOf(self::CODE_CALLS, $callName) => new Some('a value the code compares or looks up'),
             preg_match('/^[^\p{Lu}:].*(&&|\$\(|; |\| |>\/)|^[a-z\/.]+ -/su', $words) === 1 => new Some('a command of the shell'),
             preg_match('/^\w+<|^(\*\*\*|#) |\b[a-z]+(_[a-z]+)+ as |[a-z]+[A-Z][a-z]+ as /', $words) === 1 => new Some('a name the code reads'),
             $this->isDeveloperError($holder, $call) => new Some('an error only a developer sees'),
@@ -336,17 +336,17 @@ final readonly class PhpTextReader
      */
     private static function isTextAttribute(Attribute $attribute): bool
     {
-        return self::isOneOf(self::callNameOf($attribute), self::TEXT_ATTRIBUTES);
+        return self::isOneOf(self::TEXT_ATTRIBUTES, self::callNameOf($attribute));
     }
 
     /**
      * Whether the name is one of the names.
      *
-     * @param  Option<string>  $name
      * @param  list<string>  $names
+     * @param  Option<string>  $name
      * @return bool
      */
-    private static function isOneOf(Option $name, array $names): bool
+    private static function isOneOf(array $names, Option $name = new None()): bool
     {
         return $name->filter(in_array(?, $names, true))->isDefined();
     }
@@ -357,7 +357,7 @@ final readonly class PhpTextReader
      * @param  Option<string>  $name
      * @return list<string>
      */
-    private static function wordsOf(Option $name): array
+    private static function wordsOf(Option $name = new None()): array
     {
         return $name->map(NameWordSplitter::of(...))->getOrElse([]);
     }
@@ -379,7 +379,7 @@ final readonly class PhpTextReader
      * @param  Option<string>  $name
      * @return bool
      */
-    private function namesCode(Node $holder, Option $name): bool
+    private function namesCode(Node $holder, Option $name = new None()): bool
     {
         $isMember = $holder instanceof Const_ || $holder instanceof PropertyItem;
 
@@ -393,7 +393,7 @@ final readonly class PhpTextReader
      * @param  Option<string>  $name
      * @return bool
      */
-    private function isArtisanDescription(Node $holder, Option $name): bool
+    private function isArtisanDescription(Node $holder, Option $name = new None()): bool
     {
         if (! $holder instanceof PropertyItem || $name->select('description')->isEmpty()) {
             return false;
@@ -458,7 +458,7 @@ final readonly class PhpTextReader
      * @param  Option<string>  $name
      * @return string
      */
-    private function keyOf(Node $node, Option $name): string
+    private function keyOf(Node $node, Option $name = new None()): string
     {
         $members = [
             ...$this->memberAround($node),
@@ -667,7 +667,7 @@ final readonly class PhpTextReader
      * @param  Option<string>  $name
      * @return bool
      */
-    private function namesText(Option $name): bool
+    private function namesText(Option $name = new None()): bool
     {
         return array_intersect(self::wordsOf($name), self::TEXT_WORDS) !== [];
     }

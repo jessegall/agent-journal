@@ -191,6 +191,7 @@ final readonly class HookPayload
     /**
      * The text the tool was given under the key; none when the input holds no text there.
      *
+     * @param  string  $key
      * @return Option<string>
      */
     public function toolInputText(string $key): Option

@@ -34,8 +34,8 @@ final class CreateProjectData extends JournalData
         public readonly bool $startsRepository = false,
         #[Max(1000)]
         public readonly string|Optional $remote = new Optional(),
-        #[ChildValue]
         #[Max(400)]
+        #[ChildValue]
         public readonly Option $folder = new None(),
     ) {}
 

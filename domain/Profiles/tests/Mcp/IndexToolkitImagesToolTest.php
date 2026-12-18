@@ -12,6 +12,7 @@ use Domain\Profiles\Tests\Support\SavesToolkitChoices;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Override;
 
 #[ToolTest(IndexToolkitImagesTool::class)]
 final class IndexToolkitImagesToolTest extends EngineTestCase
@@ -21,6 +22,7 @@ final class IndexToolkitImagesToolTest extends EngineTestCase
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

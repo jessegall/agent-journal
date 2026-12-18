@@ -11,11 +11,11 @@ use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\ProjectsApi;
+use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\Actions\StartTransfer;
 use Illuminate\Container\Container;
 use Override;
-use Domain\Projects\Resources\ProjectResource;
 
 /**
  * The files of a linked folder on the start screen: the folder, the state of the copy the journal holds, and the
@@ -122,10 +122,7 @@ final class ProjectFilesMenu extends StartMenuTab
         }
 
         return [
-            Menu::report('connection', [
-                $folder,
-                $copy->withLine($this->connection->copyState),
-            ]),
+            Menu::report('connection', [$folder, $copy->withLine($this->connection->copyState)]),
             Menu::list('files', [
                 $send->onSelect(new StartTransfer('send')),
                 $get->onSelect(new StartTransfer('get')),

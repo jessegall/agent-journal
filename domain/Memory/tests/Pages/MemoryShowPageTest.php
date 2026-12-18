@@ -41,6 +41,7 @@ final class MemoryShowPageTest extends EngineTestCase
 
         $agentActor = $this->agentActor();
         $agent = $this->domain(AgentsApi::class)->forActor($agentActor)->get();
+
         $memory = $this->asActor(
             $agentActor,
             fn (): MemoryResource => $this->domain(MemoryApi::class)->create(

@@ -65,11 +65,10 @@ final class StartTerminalSessionTest extends EngineTestCase
             'effort' => 'low',
         ]);
 
-        $tokenHash = DriverRun::hashOf(self::TOKEN);
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
-            $tokenHash,
+            DriverRun::hashOf(self::TOKEN),
             new CodexAccountProvider(),
             self::LOCAL_ACCOUNT,
             self::chat(),
@@ -163,11 +162,10 @@ final class StartTerminalSessionTest extends EngineTestCase
             'effort' => 'low',
         ]);
 
-        $tokenHash = DriverRun::hashOf(self::TOKEN);
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
-            $tokenHash,
+            DriverRun::hashOf(self::TOKEN),
             new CodexAccountProvider(),
             self::LOCAL_ACCOUNT,
             self::chat(),
@@ -212,11 +210,10 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
-        $tokenHash = DriverRun::hashOf(self::TOKEN);
         $command = new StartTerminalSessionCommand(
             $project->id,
             self::agentData(),
-            $tokenHash,
+            DriverRun::hashOf(self::TOKEN),
             new CodexAccountProvider(),
             self::LOCAL_ACCOUNT,
             self::chat(),
@@ -241,11 +238,10 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
-        $tokenHash = DriverRun::hashOf(self::TOKEN);
         $command = new StartTerminalSessionCommand(
             $project->id,
             self::agentData(),
-            $tokenHash,
+            DriverRun::hashOf(self::TOKEN),
             new ClaudeAccountProvider(),
             self::LOCAL_ACCOUNT,
             self::chat(),

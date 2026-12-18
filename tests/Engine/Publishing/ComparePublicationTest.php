@@ -27,6 +27,7 @@ final class ComparePublicationTest extends EngineTestCase
         $this->dispatch(new ComparePublicationCommand($actorId, 'changed'));
 
         $this->assertTrue($this->isBehind($actorId));
+
         $this->assertRaised(
             PublicationCompared::class,
             static fn (PublicationCompared $event): bool => $event->isBehind,

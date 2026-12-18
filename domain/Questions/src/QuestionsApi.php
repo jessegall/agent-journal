@@ -27,6 +27,7 @@ final readonly class QuestionsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The question with the id, if there is one.
      *
@@ -49,6 +50,7 @@ final readonly class QuestionsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a question for the actor and gives back its resource.
      */

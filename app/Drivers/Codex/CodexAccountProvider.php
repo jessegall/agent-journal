@@ -225,9 +225,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function accountNameIn(string $login): Option
     {
-        $file = CodexLogin::from(json_decode($login, true));
-
-        return $file->identityToken()->flatMap(self::emailOf(...));
+        return CodexLogin::from(json_decode($login, true))->identityToken()->flatMap(self::emailOf(...));
     }
 
     /**
@@ -321,7 +319,7 @@ final readonly class CodexAccountProvider extends AccountProvider
             return None::create();
         }
 
-        return new Some(new LoginChallengeData($address[0], new Some($code[0])));
+        return new Some(LoginChallengeData::from(['url' => $address[0], 'code' => $code[0]]));
     }
 
     /**

@@ -131,12 +131,7 @@ final readonly class VueTree
      */
     private function pathOf(string $path): string
     {
-        $pieces = [
-            ...$this->project,
-            $path,
-        ];
-
-        return implode($pieces);
+        return implode([...$this->project, $path]);
     }
 
     /**

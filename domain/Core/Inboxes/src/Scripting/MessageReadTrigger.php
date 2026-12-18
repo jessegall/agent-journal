@@ -65,9 +65,7 @@ final readonly class MessageReadTrigger implements ScriptTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        $message = $this->messageShownTo($occurrence, $actor);
-
-        return $message->map(MessageReadPayload::fromRead(?, $occurrence->readerId));
+        return $this->messageShownTo($occurrence, $actor)->map(MessageReadPayload::fromRead(?, $occurrence->readerId));
     }
 
     /**

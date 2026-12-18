@@ -14,7 +14,6 @@ use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
@@ -29,7 +28,8 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
         config(['journal.accounts.root' => $root]);
 
         $login = $this->startedLogin(new ClaudeAccountProvider());
-        $challenge = new LoginChallengeData('https://claude.ai/oauth/authorize?z-FAKE', None::create());
+
+        $challenge = LoginChallengeData::from(['url' => 'https://claude.ai/oauth/authorize?z-FAKE']);
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 

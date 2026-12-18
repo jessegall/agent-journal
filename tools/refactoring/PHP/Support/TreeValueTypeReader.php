@@ -235,6 +235,7 @@ final class TreeValueTypeReader
             self::KEEPING_FUNCTIONS,
             true,
         );
+
         $array = $call->getArgs()[0]->value ?? null;
 
         if (! $isKeeping || ! $array instanceof Expr) {
@@ -251,7 +252,11 @@ final class TreeValueTypeReader
     {
         $comment = $class->getProperty($propertyName)?->getDocComment()?->getText();
 
-        return $comment === null ? null : DocumentationComment::propertyTypeOf($comment);
+        if ($comment === null) {
+            return null;
+        }
+
+        return DocumentationComment::propertyTypeOf($comment);
     }
 
     /**
@@ -265,6 +270,7 @@ final class TreeValueTypeReader
             self::UNWRAPPING_FUNCTIONS,
             true,
         );
+
         $array = $call->getArgs()[0]->value ?? null;
 
         if (! $isUnwrapping || ! $array instanceof Expr) {
@@ -281,10 +287,11 @@ final class TreeValueTypeReader
     {
         $className = $call->class instanceof Name ? TreeTypeReader::classNameOf($call->class, $class) : null;
 
-        return $className === null || ! $call->name instanceof Identifier ? null : $this->returnTypeOf(
-            $className,
-            $call->name->toString(),
-        );
+        if ($className === null || ! $call->name instanceof Identifier) {
+            return null;
+        }
+
+        return $this->returnTypeOf($className, $call->name->toString());
     }
 
     /**
@@ -327,6 +334,7 @@ final class TreeValueTypeReader
                 $name = $parameter->var instanceof Variable && is_string(
                     $parameter->var->name,
                 ) ? $parameter->var->name : null;
+
                 $isHandedClass = $name !== null && ($parameterTypes[$name] ?? null) === "class-string<{$returned}>";
                 $handed = $call->getArgs()[$position]->value ?? null;
                 $isClassConstant = $handed instanceof ClassConstFetch && $handed->class instanceof Name;
@@ -349,10 +357,11 @@ final class TreeValueTypeReader
     {
         $receiver = $this->typeOf($fetch->var);
 
-        return $receiver === null || ! $fetch->name instanceof Identifier ? null : $this->propertyTypeOf(
-            $receiver,
-            $fetch->name->toString(),
-        );
+        if ($receiver === null || ! $fetch->name instanceof Identifier) {
+            return null;
+        }
+
+        return $this->propertyTypeOf($receiver, $fetch->name->toString());
     }
 
     /**
@@ -376,7 +385,11 @@ final class TreeValueTypeReader
 
         $distinct = array_values(array_unique($types));
 
-        return count($distinct) === 1 ? $distinct[0] : null;
+        if (count($distinct) === 1) {
+            return $distinct[0];
+        }
+
+        return null;
     }
 
     /**
@@ -415,12 +428,17 @@ final class TreeValueTypeReader
     {
         $statement = $assignment->getAttribute('parent');
         $comment = $statement instanceof Expression ? $statement->getDocComment()?->getText() : null;
+
         $type = $comment === null || ! is_string($variable->name) ? null : DocumentationComment::varTypeOf(
             $comment,
             $variable->name,
         );
 
-        return $type instanceof IdentifierTypeNode ? $this->resolverAt($assignment)->fullNameOf($type->name) : null;
+        if ($type instanceof IdentifierTypeNode) {
+            return $this->resolverAt($assignment)->fullNameOf($type->name);
+        }
+
+        return null;
     }
 
     /**
@@ -444,7 +462,11 @@ final class TreeValueTypeReader
     {
         $isValue = $node instanceof Foreach_ && $node->valueVar instanceof Variable && $node->valueVar->name === $variable->name;
 
-        return $isValue ? $node : null;
+        if ($isValue) {
+            return $node;
+        }
+
+        return null;
     }
 
     /**
@@ -489,7 +511,11 @@ final class TreeValueTypeReader
 
         $class = $iterated instanceof StaticCall ? $this->staticClassOf($iterated) : $this->typeOf($iterated->var);
 
-        return $class === null ? null : $this->returnedTypeOf($class, $name, $this->documentedElementOf(...));
+        if ($class === null) {
+            return null;
+        }
+
+        return $this->returnedTypeOf($class, $name, $this->documentedElementOf(...));
     }
 
     /**
@@ -505,12 +531,17 @@ final class TreeValueTypeReader
 
         $distinct = array_values(array_unique($types));
 
-        return count($distinct) === 1 ? $distinct[0] : null;
+        if (count($distinct) === 1) {
+            return $distinct[0];
+        }
+
+        return null;
     }
 
     /**
      * Every assignment of the local before the read, in the function around it.
      *
+     * @param  Variable  $variable
      * @return list<Assign>
      */
     private function assignmentsOf(Variable $variable): array
@@ -553,6 +584,7 @@ final class TreeValueTypeReader
     /**
      * Every assignment of a local in the function, by the local's name, read once per function.
      *
+     * @param  FunctionLike  $function
      * @return array<string, list<Assign>>
      */
     private function assignmentsIn(FunctionLike $function): array
@@ -588,6 +620,7 @@ final class TreeValueTypeReader
     /**
      * The locals the assignment sets: its one variable, or each variable a list of them takes from an array.
      *
+     * @param  Assign  $assignment
      * @return list<string>
      */
     private static function localNamesOf(Assign $assignment): array
@@ -595,7 +628,13 @@ final class TreeValueTypeReader
         $target = $assignment->var;
 
         if ($target instanceof Variable) {
-            return is_string($target->name) ? [$target->name] : [];
+            if (is_string($target->name)) {
+                return [
+                    $target->name,
+                ];
+            }
+
+            return [];
         }
 
         if (! $target instanceof Array_ && ! $target instanceof List_) {
@@ -628,10 +667,11 @@ final class TreeValueTypeReader
     {
         $class = self::typedClassOf($call);
 
-        return $class !== null && $call->class instanceof Name ? TreeTypeReader::classNameOf(
-            $call->class,
-            $class,
-        ) : null;
+        if ($class !== null && $call->class instanceof Name) {
+            return TreeTypeReader::classNameOf($call->class, $class);
+        }
+
+        return null;
     }
 
     /**
@@ -663,7 +703,11 @@ final class TreeValueTypeReader
                 $type = $read($method, $declaration);
                 $isSelf = in_array($type, self::OWN_CLASS_TYPES, true);
 
-                return $isSelf ? $className : $type;
+                if ($isSelf) {
+                    return $className;
+                }
+
+                return $type;
             }
         }
 
@@ -693,6 +737,7 @@ final class TreeValueTypeReader
         $comment = $method->getDocComment()?->getText();
         $type = $comment === null ? null : DocumentationComment::returnTypeOf($comment);
         $element = $type instanceof GenericTypeNode ? $type->genericTypes[array_key_last($type->genericTypes)] : null;
+
         $isClass = $element instanceof IdentifierTypeNode && ! in_array(
             strtolower($element->name),
             self::PHP_TYPES,
@@ -726,9 +771,11 @@ final class TreeValueTypeReader
                 $declaration,
                 $propertyName,
             );
+
             $element = $type instanceof GenericTypeNode ? $type->genericTypes[array_key_last(
                 $type->genericTypes,
             )] : null;
+
             $isClass = $element instanceof IdentifierTypeNode && ! in_array(
                 strtolower($element->name),
                 self::PHP_TYPES,
@@ -752,6 +799,7 @@ final class TreeValueTypeReader
         foreach ($this->familyOf($className) as $declaringName) {
             $declaration = $this->tree->classDeclaration($declaringName);
             $isTyped = $declaration instanceof Class_ || $declaration instanceof Trait_ || $declaration instanceof Enum_;
+
             $type = $isTyped ? self::declaredPropertyTypeOf(
                 $declaration,
                 $propertyName,
@@ -771,19 +819,26 @@ final class TreeValueTypeReader
     private function documentedPropertyTypeOf(Class_|Trait_|Enum_ $class, string $propertyName): string|null
     {
         $this->documented[spl_object_id($class)] ??= DocumentedProperties::of($class);
+
         $type = $this->documented[spl_object_id($class)]->types[$propertyName] ?? null;
+
         $named = match (true) {
             $type instanceof NullableTypeNode => [$type->type],
             $type instanceof UnionTypeNode => array_values(array_filter($type->types, self::isNamedType(...))),
             default => [$type],
         };
+
         $isOneClass = count($named) === 1 && $named[0] instanceof IdentifierTypeNode && ! in_array(
             strtolower($named[0]->name),
             self::PHP_TYPES,
             true,
         );
 
-        return $isOneClass ? $this->resolverAt($class)->fullNameOf($named[0]->name) : null;
+        if ($isOneClass) {
+            return $this->resolverAt($class)->fullNameOf($named[0]->name);
+        }
+
+        return null;
     }
 
     /**
@@ -821,6 +876,7 @@ final class TreeValueTypeReader
     /**
      * The class and every class it stands below, nearest first.
      *
+     * @param  string  $className
      * @return list<string>
      */
     private function familyOf(string $className): array
@@ -855,6 +911,10 @@ final class TreeValueTypeReader
     {
         $class = TreeMethod::classOf($node);
 
-        return $class instanceof Class_ || $class instanceof Trait_ || $class instanceof Enum_ ? $class : null;
+        if ($class instanceof Class_ || $class instanceof Trait_ || $class instanceof Enum_) {
+            return $class;
+        }
+
+        return null;
     }
 }

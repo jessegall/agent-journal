@@ -36,14 +36,21 @@ use Tools\Refactoring\PHP\Tools\Models\ResourceShapeWriter;
  */
 final readonly class ResourceShapeValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'resource-shape:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -76,6 +83,9 @@ final readonly class ResourceShapeValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -101,6 +111,9 @@ final readonly class ResourceShapeValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -111,6 +124,9 @@ final readonly class ResourceShapeValidator extends CodeValidator
             .'php tools/refactor resource-shapes --apply.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {
@@ -228,6 +244,7 @@ final readonly class ResourceShapeValidator extends CodeValidator
     /**
      * The facts of one parameter of a Resource's constructor.
      *
+     * @param  Param  $parameter
      * @return array{text: string, name: string, hasDefault: bool}
      */
     private static function parameterFactsOf(Param $parameter): array
@@ -281,6 +298,10 @@ final readonly class ResourceShapeValidator extends CodeValidator
         return false;
     }
 
+    /**
+     * @param  Node|null  $type
+     * @return string
+     */
     private static function typeText(Node|null $type): string
     {
         return match (true) {
@@ -292,6 +313,10 @@ final readonly class ResourceShapeValidator extends CodeValidator
         };
     }
 
+    /**
+     * @param  string  $text
+     * @return string
+     */
     private static function nameIn(string $text): string
     {
         return substr($text, (int) strrpos($text, '$') + 1);

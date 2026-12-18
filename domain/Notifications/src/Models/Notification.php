@@ -64,8 +64,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('notifications')]
-#[ReloadSignal(NotificationEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(NotificationEvent::class)]
 final class Notification extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;

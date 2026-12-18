@@ -59,14 +59,12 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function fromProject(Project $project): self
     {
-        $url = route('projects.link', $project->id);
-
         $link = CreationFormData::of(
             self::LINK_DIALOG,
             __('projects.actions.link'),
             [],
             __('projects.actions.link_submit'),
-            $url,
+            route('projects.link', $project->id),
         );
 
         $inspection = PageActionData::ofCommand(__('projects.actions.check_files'), StartStorageInspectionCommand::class, $project->id, [
@@ -163,7 +161,9 @@ final class ProjectActionsData extends RecordActionsData
         return CreationFormData::of(
             self::CONNECT_DIALOG,
             __('projects.actions.connect'),
-            [$field],
+            [
+                $field,
+            ],
             __('projects.actions.connect_submit'),
             $url,
         );
@@ -339,7 +339,9 @@ final class ProjectActionsData extends RecordActionsData
         return CreationFormData::of(
             $dialog,
             __('projects.actions.reconnect'),
-            [$field],
+            [
+                $field,
+            ],
             __('projects.actions.reconnect_submit'),
             $url,
         );

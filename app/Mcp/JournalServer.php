@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\Option;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
@@ -76,16 +77,18 @@ final class JournalServer extends Server
     }
 
     /**
-     * The tool an agent calls by the name; none for a name no tool has.
+     * The tool an agent calls by the name, with or without the journal's prefix; none for a name no tool has.
      *
-     * @param  string  $name
+     * @param  string  $toolName
      * @return Option<Tool>
      */
-    public static function toolNamed(string $name): Option
+    public static function toolNamed(string $toolName): Option
     {
         $container = Container::getInstance();
 
-        return $container->make(ToolIndex::class)->classNamed($name)->map($container->make(...));
+        $toolClass = $container->make(ToolIndex::class)->classNamed(JournalTool::nameOf($toolName));
+
+        return $toolClass->map($container->make(...));
     }
 
     /**

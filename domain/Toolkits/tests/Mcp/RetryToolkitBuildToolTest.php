@@ -14,6 +14,7 @@ use Domain\Toolkits\Mcp\Tools\RetryToolkitBuildTool;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Override;
 
 #[ToolTest(RetryToolkitBuildTool::class)]
 final class RetryToolkitBuildToolTest extends EngineTestCase
@@ -22,6 +23,7 @@ final class RetryToolkitBuildToolTest extends EngineTestCase
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

@@ -150,6 +150,7 @@ final readonly class ResourceShapeReader
     /**
      * The properties the model's Resource holds: the id and every other id first, then the other columns, then the relations.
      *
+     * @param  Class_  $model
      * @param  list<Node>  $statements  the statements of the model's file
      * @return list<ResourceProperty>
      */
@@ -216,6 +217,7 @@ final readonly class ResourceShapeReader
     /**
      * The properties the model works out with an accessor, by their snake case name.
      *
+     * @param  Class_  $model
      * @return list<string>
      */
     private static function accessorsOf(Class_ $model): array
@@ -249,28 +251,28 @@ final readonly class ResourceShapeReader
         $plain = $option ?? $type;
         $values = self::withoutNull($plain);
         $isNullable = count($values) < count(self::membersOf($plain)) && ! in_array($column, self::SAVED_TIMES, true);
-        $valueType = implode('|', array_map(self::shortTypeOf(...), $values));
-        $classes = self::classesIn($plain, $names);
+        $documentedType = implode('|', array_map(self::shortTypeOf(...), $values));
+        $classesImports = self::classesIn($plain, $names);
         $collected = self::dataCollectionItemOf($plain);
 
         if ($collected !== null && ! $isNullable) {
-            $item = self::shortTypeOf($collected);
+            $collectionOf = self::shortTypeOf($collected);
 
-            return new ResourceProperty($name, 'array', "list<{$item}>", self::classesIn($collected, $names), $item);
+            return new ResourceProperty($name, 'array', "list<{$collectionOf}>", self::classesIn($collected, $names), $collectionOf);
         }
 
         if ($option !== null || $isNullable) {
-            $optionClasses = [
+            $optionImports = [
                 Option::class,
-                ...$classes,
+                ...$classesImports,
             ];
 
-            return new ResourceProperty($name, 'Option', "Option<{$valueType}>", $optionClasses);
+            return new ResourceProperty($name, 'Option', "Option<{$documentedType}>", $optionImports);
         }
 
         $declared = implode('|', array_unique(array_map(self::declaredTypeOf(...), $values)));
 
-        return new ResourceProperty($name, $declared, $valueType, $classes);
+        return new ResourceProperty($name, $declared, $documentedType, $classesImports);
     }
 
     /**
@@ -284,7 +286,11 @@ final readonly class ResourceShapeReader
             true,
         );
 
-        return $isOption ? $type->genericTypes[0] : null;
+        if ($isOption) {
+            return $type->genericTypes[0];
+        }
+
+        return null;
     }
 
     /**
@@ -294,12 +300,17 @@ final readonly class ResourceShapeReader
     {
         $isCollection = $type instanceof GenericTypeNode && self::lastNameOf($type->type) === 'DataCollection';
 
-        return $isCollection ? $type->genericTypes[array_key_last($type->genericTypes)] : null;
+        if ($isCollection) {
+            return $type->genericTypes[array_key_last($type->genericTypes)];
+        }
+
+        return null;
     }
 
     /**
      * The members of a union, or the type itself; a nullable type is its value and null.
      *
+     * @param  TypeNode  $type
      * @return list<TypeNode>
      */
     private static function membersOf(TypeNode $type): array
@@ -319,6 +330,7 @@ final readonly class ResourceShapeReader
     /**
      * The members of the type that are not null.
      *
+     * @param  TypeNode  $type
      * @return list<TypeNode>
      */
     private static function withoutNull(TypeNode $type): array
@@ -395,11 +407,11 @@ final readonly class ResourceShapeReader
     ): array {
         $isMany = in_array($relation, self::MANY_RELATIONS, true);
         $relatedType = self::relatedTypeOf($type, $isMany);
-        $model = $relatedType instanceof IdentifierTypeNode ? $names->fullNameOf($relatedType->name) : 'none';
-        $resource = self::resourceOf($model);
-        $resourceName = new Name($resource)->getLast();
+        $relatedModel = $relatedType instanceof IdentifierTypeNode ? $names->fullNameOf($relatedType->name) : 'none';
+        $resource = self::resourceOf($relatedModel);
+        $collectionOf = new Name($resource)->getLast();
 
-        if (! in_array('Models', new Name($model)->getParts(), true)) {
+        if (! in_array('Models', new Name($relatedModel)->getParts(), true)) {
             return [];
         }
 
@@ -407,7 +419,7 @@ final readonly class ResourceShapeReader
             $imports = [
                 Collection::class,
                 $resource,
-                $model,
+                $relatedModel,
                 RelatedResourceOf::class,
             ];
 
@@ -415,10 +427,10 @@ final readonly class ResourceShapeReader
                 new ResourceProperty(
                     $name,
                     'Collection',
-                    "Collection<int, {$resourceName}>",
+                    "Collection<int, {$collectionOf}>",
                     $imports,
-                    $resourceName,
-                    $model,
+                    $collectionOf,
+                    $relatedModel,
                 ),
             ];
         }
@@ -426,12 +438,12 @@ final readonly class ResourceShapeReader
         $imports = [
             Option::class,
             $resource,
-            $model,
+            $relatedModel,
             RelatedResourceOf::class,
         ];
 
         return [
-            new ResourceProperty($name, 'Option', "Option<{$resourceName}>", $imports, relatedModel: $model),
+            new ResourceProperty($name, 'Option', "Option<{$collectionOf}>", $imports, relatedModel: $relatedModel),
         ];
     }
 
@@ -451,6 +463,7 @@ final readonly class ResourceShapeReader
     /**
      * Each relation method of the model by its name, with the short name of the relation class it returns.
      *
+     * @param  Class_  $model
      * @return array<string, string>
      */
     private static function relationsOf(Class_ $model): array
@@ -486,12 +499,17 @@ final readonly class ResourceShapeReader
         $isRelation = $resolved->slice(0, -1)?->toString() === self::RELATION_NAMESPACE;
         $isKnown = in_array($short, [...self::MANY_RELATIONS, ...self::SINGLE_RELATIONS], true);
 
-        return $isRelation && $isKnown ? $short : null;
+        if ($isRelation && $isKnown) {
+            return $short;
+        }
+
+        return null;
     }
 
     /**
      * The columns the model hides from what it sends out.
      *
+     * @param  Class_  $model
      * @return list<string>
      */
     private static function hiddenColumnsOf(Class_ $model): array
@@ -512,12 +530,17 @@ final readonly class ResourceShapeReader
      */
     private static function textOf(mixed $item): string
     {
-        return $item?->value instanceof String_ ? $item->value->value : 'none';
+        if ($item?->value instanceof String_) {
+            return $item->value->value;
+        }
+
+        return 'none';
     }
 
     /**
      * The full names of the classes a doc type names, PHP's own types left out.
      *
+     * @param  TypeNode  $type
      * @param  DocNameResolver  $names
      * @return list<string>
      */
@@ -537,6 +560,7 @@ final readonly class ResourceShapeReader
     /**
      * Every name a doc type is built from.
      *
+     * @param  TypeNode  $type
      * @return list<IdentifierTypeNode>
      */
     private static function identifiersIn(TypeNode $type): array
@@ -555,6 +579,7 @@ final readonly class ResourceShapeReader
     /**
      * Every name a generic doc type is built from: its own and those of its arguments.
      *
+     * @param  GenericTypeNode  $type
      * @return list<IdentifierTypeNode>
      */
     private static function identifiersOfGeneric(GenericTypeNode $type): array

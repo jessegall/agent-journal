@@ -93,6 +93,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
             WorktreeLayout::mountsOf('/projects/atlas', $storage->location, $storage->id, false),
             $added->mounts,
         );
+
         $this->assertSame('verify', $verified->environment->valueOf('MODE')->get());
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
         $this->assertSame($branch, $checkout->fresh()->branch->get());
@@ -111,6 +112,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->runJob($project, $checkout);
 
         $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
+
         $this->assertSame(
             ProjectRefused::checkoutNotPrepared()->getMessage(),
             $project->getOperation($checkout->operation_id)->outcome->get(),
@@ -146,6 +148,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
         $this->assertSame(StorageOperationStatus::Failed, $project->getOperation($checkout->operation_id)->status);
+
         $this->assertSame(
             ProjectRefused::noGit()->getMessage(),
             $project->getOperation($checkout->operation_id)->outcome->get(),

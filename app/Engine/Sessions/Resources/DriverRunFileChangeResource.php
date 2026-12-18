@@ -22,8 +22,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A file a driver run changed, as it is read back: its path, the path it moved from, what happened to it, its counts and
  * its changed lines.
  */
-#[Generated('resource-shapes')]
 #[TypeScript]
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class DriverRunFileChangeResource extends JournalResource
 {

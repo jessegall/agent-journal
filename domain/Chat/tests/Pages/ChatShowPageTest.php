@@ -112,6 +112,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $chatId = $this->dockChat();
         $item = $this->dockTask($chatId);
+
         $secondChatId = $this->domain(InboxesApi::class)
             ->create(label: 'Second', members: [$this->current()->actor()])
             ->id;
@@ -163,7 +164,9 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(
             fn (AssertableInertia $page) => $page->where('agentBar.stop.isRequested', false),
         );
+
         $this->dispatch(new StopDriverRunCommand($runId));
+
         $this->get("/chats/{$chat->id}")->assertInertia(
             fn (AssertableInertia $page) => $page->where('agentBar.stop.isRequested', true),
         );
@@ -184,20 +187,18 @@ final class ChatShowPageTest extends EngineTestCase
             effort: 'low',
         );
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [
-            $actor,
-            $participant,
-        ]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
         $segments = [WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm test'])];
         $data = StartAgentWaitData::from(['command' => 'npm test', 'title' => 'the test suite']);
 
-        $started = RecordShellSegmentSignalData::from(['signal' => ShellSegmentSignal::Started, 'at' => 1.0]);
+        $startedData = RecordShellSegmentSignalData::from(['signal' => ShellSegmentSignal::Started, 'at' => 1.0]);
 
         $this->dispatch(
             new RecordShellSegmentsCommand($participant->getKey(), 'toolu_1', 'npm test', 'npm test', $segments),
         );
-        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', $started));
+
+        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', $startedData));
 
         $this->asActor(
             $participant,
@@ -232,10 +233,7 @@ final class ChatShowPageTest extends EngineTestCase
             effort: 'low',
         );
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [
-            $actor,
-            $participant,
-        ]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
         $offline = $this->get("/chats/{$chat->id}");
 
@@ -263,10 +261,7 @@ final class ChatShowPageTest extends EngineTestCase
             effort: 'low',
         );
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [
-            $actor,
-            $participant,
-        ]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.isLocal', true)
@@ -298,10 +293,7 @@ final class ChatShowPageTest extends EngineTestCase
             effort: 'low',
         );
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [
-            $actor,
-            $participant,
-        ]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.isLocal', false));
@@ -374,10 +366,7 @@ final class ChatShowPageTest extends EngineTestCase
             effort: 'low',
         );
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [
-            $actor,
-            $participant,
-        ]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
         $modelCount = count(new ClaudeAccountProvider()->models());
 
@@ -643,14 +632,14 @@ final class ChatShowPageTest extends EngineTestCase
 
         $workChat = $this->domain(InboxesApi::class)->create(label: 'Work', members: [$actor]);
         $runId = $this->startChatRun($actor, $workChat->id);
-        $hookId = $this->useTool($runId, 'Bash', ToolType::Other);
+        $toolCallId = $this->useTool($runId, 'Bash', ToolType::Other);
 
-        $this->dispatch(new RecordShellSegmentsCommand($actor->getKey(), $hookId, 'npm ci', 'npm ci', $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($actor->getKey(), $toolCallId, 'npm ci', 'npm ci', $segments));
 
         $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
             'type' => ChatMarkType::Using,
             'subject' => 'Bash',
-        ]), new Some($runId), new Some($hookId)));
+        ]), new Some($runId), new Some($toolCallId)));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('entries.items.0')
@@ -829,9 +818,12 @@ final class ChatShowPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.agent.context', null));
 
         $runId = $this->startChatRun($chat['agent'], $chat['chat']);
+
         $call = new HookCall(
             'PreToolUse',
-            ['journal_context_percent' => 42],
+            [
+                'journal_context_percent' => 42,
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

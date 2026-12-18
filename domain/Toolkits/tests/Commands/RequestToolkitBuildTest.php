@@ -13,12 +13,14 @@ use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Illuminate\Support\Facades\Queue;
+use Override;
 
 #[CommandTest(RequestToolkitBuildCommand::class)]
 final class RequestToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

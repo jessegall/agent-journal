@@ -21,7 +21,10 @@ final class DocumentListItemData extends ListPageItemData
         $item = self::atRoute($document->id, $document->title, Icon::Documents, 'documents.show');
 
         foreach ($document->abstract as $abstract) {
-            $line = __('documents.list_item.from_document.line', ['number' => $document->number, 'abstract' => $abstract]);
+            $line = __('documents.list_item.from_document.line', [
+                'number' => $document->number,
+                'abstract' => $abstract,
+            ]);
 
             return $item->withLine($line);
         }

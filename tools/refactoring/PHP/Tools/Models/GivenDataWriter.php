@@ -136,7 +136,11 @@ final class GivenDataWriter extends RefactorTool
      */
     private static function nameOfTarget(Expr $target): string|null
     {
-        return $target instanceof Variable && is_string($target->name) ? $target->name : null;
+        if ($target instanceof Variable && is_string($target->name)) {
+            return $target->name;
+        }
+
+        return null;
     }
 
     /**

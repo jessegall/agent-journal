@@ -59,8 +59,6 @@ final readonly class IntegrationApprovalResolver implements PageResolver
             'host' => $service->host,
         ]);
 
-        $storeHref = $this->urls->temporarySignedRoute('integrations.approve.store', $expiry, $values);
-
         return IntegrationTokenFormData::of(
             $service,
             $line,
@@ -68,7 +66,7 @@ final readonly class IntegrationApprovalResolver implements PageResolver
             __('integrations.approve.token_label'),
             __('integrations.approve.token_hint', ['login' => $login]),
             __('integrations.approve.submit'),
-            $storeHref,
+            $this->urls->temporarySignedRoute('integrations.approve.store', $expiry, $values),
         );
     }
 }

@@ -96,6 +96,7 @@ final class Draft extends RootModel
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * A new draft waiting for its drafter in the chat; refused when there is no chat to put its question in.
      *

@@ -114,7 +114,9 @@ final class SkillsRootStateTest extends EngineTestCase
     {
         $call = new HookCall(
             'SessionStart',
-            ['source' => 'startup'],
+            [
+                'source' => 'startup',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

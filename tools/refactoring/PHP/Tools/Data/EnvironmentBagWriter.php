@@ -170,6 +170,7 @@ final class EnvironmentBagWriter extends RefactorTool
                 $property->type = new Name(self::BAG);
 
                 $file->import(EnvironmentVariableBag::class);
+
                 $file->markChanged();
             }
         }
@@ -199,6 +200,7 @@ final class EnvironmentBagWriter extends RefactorTool
         }
 
         $file->import(EnvironmentVariableBag::class);
+
         $file->markChanged();
     }
 
@@ -278,6 +280,7 @@ final class EnvironmentBagWriter extends RefactorTool
         $holder->{$property} = self::bagOf($value);
 
         $file->import(EnvironmentVariableBag::class);
+
         $file->markChanged();
     }
 
@@ -324,6 +327,7 @@ final class EnvironmentBagWriter extends RefactorTool
     /**
      * Every class whose property named environment is a bag, by its full name.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, true>
      */
     private static function bagHoldersIn(CodebaseTree $tree): array

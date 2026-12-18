@@ -82,7 +82,7 @@ final readonly class ConnectGithubTokenSetupController
      */
     private function newAccount(Option $token = new None()): IntegrationAccountResource
     {
-        $data = new CreateIntegrationAccountData(IntegrationManifestData::GITHUB, $token);
+        $data = CreateIntegrationAccountData::from(['provider' => IntegrationManifestData::GITHUB, 'token' => $token]);
 
         return $this->commands->dispatch(new CreateIntegrationAccountCommand($data));
     }

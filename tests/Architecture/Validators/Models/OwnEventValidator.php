@@ -148,7 +148,11 @@ final readonly class OwnEventValidator extends CodeValidator
         $isRaise = $call->name instanceof Identifier && $call->name->toString() === self::RAISE;
         $first = $isRaise && ! $call->isPartialFunctionApplication() ? ($call->getArgs()[0]->value ?? null) : null;
 
-        return $first instanceof New_ && $first->class instanceof Name ? $first->class->getLast() : null;
+        if ($first instanceof New_ && $first->class instanceof Name) {
+            return $first->class->getLast();
+        }
+
+        return null;
     }
 
     /**
@@ -172,7 +176,11 @@ final readonly class OwnEventValidator extends CodeValidator
             return null;
         }
 
-        return $owner !== null && $owner !== $own ? "{$line}\t{$own} raises {$event}, the event of {$owner}" : null;
+        if ($owner !== null && $owner !== $own) {
+            return "{$line}\t{$own} raises {$event}, the event of {$owner}";
+        }
+
+        return null;
     }
 
     /**

@@ -26,7 +26,9 @@ final class UpdateNotificationTest extends EngineTestCase
 
         $updated = $this->dispatch(
             new UpdateNotificationCommand(
-                [$notification->id],
+                [
+                    $notification->id,
+                ],
                 UpdateNotificationData::from(['title' => self::SAMPLE_TASK_12_IS]),
             ),
         );

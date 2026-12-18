@@ -50,6 +50,7 @@ trait RequestsToolkitBuilds
      * Requests the build of the toolkits of the pins on the provider's target.
      *
      * @param  list<string>  $pins
+     * @param  string  $providerKey
      */
     protected function requestBuild(array $pins, string $providerKey = 'claude'): void
     {

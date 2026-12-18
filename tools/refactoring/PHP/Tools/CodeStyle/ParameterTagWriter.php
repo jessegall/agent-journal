@@ -67,7 +67,7 @@ final class ParameterTagWriter extends RefactorTool
                 continue;
             }
 
-            $type = self::typeOf($file, $parameter);
+            $type = self::typeOf($parameter);
             $comment = ParameterTagLine::typed($method, $name, $type);
 
             $method->setDocComment(new Doc($comment));
@@ -79,9 +79,13 @@ final class ParameterTagWriter extends RefactorTool
     /**
      * The parameter's declared type as a doc comment writes it, or mixed when it declares none.
      */
-    private static function typeOf(TreeFile $file, Param $parameter): string
+    private static function typeOf(Param $parameter): string
     {
-        return $parameter->type === null ? 'mixed' : DocumentedType::of($file, $parameter->type);
+        if ($parameter->type === null) {
+            return 'mixed';
+        }
+
+        return DocumentedType::of($parameter->type);
     }
 
     // ----------[ Tests ]----------

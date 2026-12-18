@@ -41,10 +41,12 @@ final class ReadFolderAccessTest extends EngineTestCase
         $this->read();
 
         $this->assertSame(ProjectStorageStatus::NotChecked, $given->fresh()->status);
+
         Bus::assertDispatched(
             InspectFolder::class,
             static fn (InspectFolder $job): bool => $job->storageId === $given->id,
         );
+
         $this->assertSame(ProjectStorageStatus::Refused, $refused->fresh()->status);
         $this->assertSame(self::REFUSAL, $refused->fresh()->note->get());
     }

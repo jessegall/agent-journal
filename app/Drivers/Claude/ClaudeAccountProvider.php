@@ -287,7 +287,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
             return None::create();
         }
 
-        return new Some(new LoginChallengeData($match[0], None::create()));
+        return new Some(LoginChallengeData::from(['url' => $match[0]]));
     }
 
     /**

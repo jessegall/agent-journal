@@ -555,6 +555,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
                 throw new UnexpectedValueException('its message is built from other values');
             }
         }
+
         $text = implode($textPieces);
 
         if ($isDeclaredHere || Option::fromText(trim($text))->isEmpty()) {

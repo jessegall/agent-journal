@@ -11,12 +11,14 @@ use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Illuminate\Support\Facades\DB;
+use Override;
 
 #[CommandTest(ReleaseProjectDockerCommand::class)]
 final class ReleaseProjectDockerTest extends EngineTestCase
 {
     use SeedsDockerWriters;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

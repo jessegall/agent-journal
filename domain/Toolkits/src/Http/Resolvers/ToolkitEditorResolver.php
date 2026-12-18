@@ -47,7 +47,11 @@ final readonly class ToolkitEditorResolver implements PageResolver
      */
     private function filled(ToolkitEntry $toolkit): ToolkitEditorData
     {
-        return $this->request->isEdit() ? $this->edited($toolkit) : $this->copied($toolkit);
+        if ($this->request->isEdit()) {
+            return $this->edited($toolkit);
+        }
+
+        return $this->copied($toolkit);
     }
 
     /**
@@ -87,6 +91,7 @@ final readonly class ToolkitEditorResolver implements PageResolver
     /**
      * That images keep the version they were saved with; none for a toolkit no image has.
      *
+     * @param  ToolkitEntry  $toolkit
      * @return Option<string>
      */
     private function changeNoteOf(ToolkitEntry $toolkit): Option

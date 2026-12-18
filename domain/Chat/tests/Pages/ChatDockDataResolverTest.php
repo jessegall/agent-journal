@@ -45,6 +45,7 @@ final class ChatDockDataResolverTest extends EngineTestCase
             ->count('dock.items', 1));
 
         $this->assertSame(7, DockItem::query()->openIn($chatId)->count());
+
         $this->assertSame(
             $pinned,
             DB::table('chat_dock_items')->where('is_pinned', true)->whereNull('closed_at')->count(),

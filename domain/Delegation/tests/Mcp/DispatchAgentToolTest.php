@@ -49,9 +49,8 @@ final class DispatchAgentToolTest extends EngineTestCase
     public function test_one_call_starts_a_named_reader_with_the_work_as_its_first_message(): void
     {
         [$host, $checkout] = $this->hostWithCheckout();
-        $runId = $this->mountedRunOf($host, 'claude');
 
-        $this->dispatchAs($host, $runId, [
+        $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
             'profile' => $this->readerProfile(),
             'name' => '  Ada  ',
             'work' => self::WORK,
@@ -181,9 +180,8 @@ final class DispatchAgentToolTest extends EngineTestCase
     public function test_an_argument_the_tool_does_not_take_is_refused(): void
     {
         [$host] = $this->hostWithCheckout();
-        $runId = $this->mountedRunOf($host, 'claude');
 
-        $this->dispatchAs($host, $runId, [
+        $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
             'profile' => $this->readerProfile(),
             'name' => 'Ada',
             'work' => self::WORK,

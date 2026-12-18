@@ -108,6 +108,7 @@ final class EventPathCounter
     /**
      * The statements of each way through the if, an empty one when it has no else.
      *
+     * @param  If_  $if
      * @return list<array<Stmt>>
      */
     private static function branchesOf(If_ $if): array
@@ -146,7 +147,10 @@ final class EventPathCounter
     /**
      * The most events along one case of the switch and what follows it.
      *
+     * @param  Switch_  $switch
+     * @param  int  $rest
      * @param  list<string>  $otherRecords
+     * @return int
      */
     private function mostRaisesOfSwitch(Switch_ $switch, int $rest, array $otherRecords): int
     {
@@ -162,7 +166,10 @@ final class EventPathCounter
     /**
      * The most events along the try or one of its catches, then the finally and what follows.
      *
+     * @param  TryCatch  $try
+     * @param  int  $rest
      * @param  list<string>  $otherRecords
+     * @return int
      */
     private function mostRaisesOfTry(TryCatch $try, int $rest, array $otherRecords): int
     {
@@ -182,11 +189,17 @@ final class EventPathCounter
      * events each pass, and a foreach's record raises its own. A loop that only calls other methods counts as one pass, as
      * it may go over an Option.
      *
+     * @param  For_|Foreach_|While_|Do_  $loop
+     * @param  int  $rest
      * @param  list<string>  $otherRecords
+     * @return int
      */
     private function mostRaisesOfLoop(For_|Foreach_|While_|Do_ $loop, int $rest, array $otherRecords): int
     {
-        $passRecords = [...$otherRecords, ...self::passRecordOf($loop)];
+        $passRecords = [
+            ...$otherRecords,
+            ...self::passRecordOf($loop),
+        ];
 
         if (self::endsMethod($loop->stmts)) {
             return $this->mostRaisesOfBranches([$loop->stmts, []], $rest, $passRecords);
@@ -200,6 +213,7 @@ final class EventPathCounter
     /**
      * The variable a foreach hands each pass's record in; none for another loop.
      *
+     * @param  For_|Foreach_|While_|Do_  $loop
      * @return list<string>
      */
     private static function passRecordOf(For_|Foreach_|While_|Do_ $loop): array
@@ -208,11 +222,20 @@ final class EventPathCounter
             $loop->valueVar->name,
         );
 
-        return $isNamedValue ? [$loop->valueVar->name] : [];
+        if ($isNamedValue) {
+            return [
+                $loop->valueVar->name,
+            ];
+        }
+
+        return [];
     }
 
     /**
      * Whether the statement is a loop.
+     *
+     * @param  Stmt  $statement
+     * @return bool
      *
      * @phpstan-assert-if-true For_|Foreach_|While_|Do_ $statement
      */
@@ -228,6 +251,7 @@ final class EventPathCounter
      * Whether the statements end the method at their last one.
      *
      * @param  array<Stmt>  $statements
+     * @return bool
      */
     private static function endsMethod(array $statements): bool
     {
@@ -248,7 +272,9 @@ final class EventPathCounter
      * The events raised by the calls written anywhere in the node, but for those on another record; of a match only the arm
      * that raises most.
      *
+     * @param  Node  $node
      * @param  list<string>  $otherRecords
+     * @return int
      */
     private function raisesIn(Node $node, array $otherRecords): int
     {
@@ -270,6 +296,7 @@ final class EventPathCounter
     /**
      * The nodes written directly in the node.
      *
+     * @param  Node  $node
      * @return list<Node>
      */
     private static function childrenOf(Node $node): array
@@ -306,7 +333,11 @@ final class EventPathCounter
             ? $this->model->getMethod($call->name->toString())
             : null;
 
-        return $method === null ? 0 : $this->mostRaisesOf($method);
+        if ($method === null) {
+            return 0;
+        }
+
+        return $this->mostRaisesOf($method);
     }
 
     /**
@@ -323,6 +354,7 @@ final class EventPathCounter
     /**
      * The variables that hold the record itself in the model's methods: $this, and each one given a new self.
      *
+     * @param  Class_  $model
      * @return list<string>
      */
     private static function ownVariablesOf(Class_ $model): array
@@ -353,7 +385,9 @@ final class EventPathCounter
     /**
      * Whether the call is made on one of the variables that hold another record.
      *
+     * @param  MethodCall  $call
      * @param  list<string>  $otherRecords
+     * @return bool
      */
     private static function isOnRecordOf(MethodCall $call, array $otherRecords): bool
     {

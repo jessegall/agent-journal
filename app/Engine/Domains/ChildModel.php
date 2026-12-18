@@ -18,7 +18,34 @@ use Override;
 abstract class ChildModel extends DomainModel
 {
 
-    // ----------[ Constructors ]----------
+    // ----------[ Relations ]----------
+
+    /**
+     * The link of a child to its root; refused when the record is of another class than that root.
+     *
+     * @param  DomainModel  $root
+     * @return BelongsTo<covariant DomainModel, covariant static>
+     */
+    private static function linkTo(DomainModel $root): BelongsTo
+    {
+        $link = new static()->root();
+        $rootClass = $link->getRelated()::class;
+
+        if (! $root instanceof $rootClass) {
+            throw ChildModelReadRefused::underAnother(static::class, $rootClass, $root::class);
+        }
+
+        return $link;
+    }
+
+    /**
+     * The record this one belongs to.
+     *
+     * @return BelongsTo<covariant DomainModel, covariant $this>
+     */
+    abstract public function root(): BelongsTo;
+
+    // ----------[ Getters ]----------
 
     /**
      * The child with this id under the root, locked for the running command; refused when the root has none.
@@ -47,34 +74,6 @@ abstract class ChildModel extends DomainModel
 
         return new static()->newQuery()->whereIn($link->getForeignKeyName(), $rootKeys);
     }
-
-    /**
-     * The link of a child to its root; refused when the record is of another class than that root.
-     *
-     * @return BelongsTo<covariant DomainModel, covariant static>
-     */
-    private static function linkTo(DomainModel $root): BelongsTo
-    {
-        $link = new static()->root();
-        $rootClass = $link->getRelated()::class;
-
-        if (! $root instanceof $rootClass) {
-            throw ChildModelReadRefused::underAnother(static::class, $rootClass, $root::class);
-        }
-
-        return $link;
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The record this one belongs to.
-     *
-     * @return BelongsTo<covariant DomainModel, covariant $this>
-     */
-    abstract public function root(): BelongsTo;
-
-    // ----------[ Getters ]----------
 
     /**
      * @return mixed

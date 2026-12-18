@@ -72,8 +72,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('driver_run_hook_calls')]
 #[SequenceNumber('number')]
+#[Table('driver_run_hook_calls')]
 final class DriverRunHookCall extends ChildModel
 {
     use DriverRunHookCallRelationApi;

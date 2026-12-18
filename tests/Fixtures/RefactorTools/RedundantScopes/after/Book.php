@@ -21,4 +21,10 @@ final class Book extends Model
     {
         $query->where('author', $author);
     }
+
+    #[Scope]
+    protected function lastOfEachAuthor(Builder $query): void
+    {
+        $query->whereIn('id', self::query()->selectRaw('max(id)')->groupBy('author'));
+    }
 }

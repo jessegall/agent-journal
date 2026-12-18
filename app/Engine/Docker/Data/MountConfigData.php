@@ -36,17 +36,13 @@ final class MountConfigData extends JournalData
      */
     public static function fromMount(Mount $mount): self
     {
-        $source = self::sourceOf($mount);
-        $bindOptions = self::bindOptionsOf($mount);
-        $volumeOptions = self::volumeOptionsOf($mount);
-
         return new self(
             $mount->type,
-            $source,
+            self::sourceOf($mount),
             $mount->target,
             $mount->isReadOnly,
-            $bindOptions,
-            $volumeOptions,
+            self::bindOptionsOf($mount),
+            self::volumeOptionsOf($mount),
         );
     }
 

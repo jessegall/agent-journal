@@ -29,6 +29,7 @@ final class FileMenuTest extends EngineTestCase
 
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+
         $upload = $this->dispatch(
             new CreateUploadCommand(
                 $chat->id,
@@ -60,6 +61,7 @@ final class FileMenuTest extends EngineTestCase
 
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+
         $upload = $this->dispatch(
             new CreateUploadCommand(
                 $chat->id,
@@ -83,6 +85,7 @@ final class FileMenuTest extends EngineTestCase
     {
         $member = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
+
         $upload = $this->dispatch(
             new CreateUploadCommand(
                 $chat->id,

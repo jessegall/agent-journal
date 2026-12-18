@@ -257,7 +257,11 @@ final readonly class OptionParameterValidator extends CodeValidator
     {
         $variable = $parameter->var;
 
-        return $variable instanceof Node\Expr\Variable && is_string($variable->name) ? $variable->name : '';
+        if ($variable instanceof Node\Expr\Variable && is_string($variable->name)) {
+            return $variable->name;
+        }
+
+        return '';
     }
 
     /**

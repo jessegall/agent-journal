@@ -16,6 +16,7 @@ use Domain\Toolkits\Tests\Support\RefusingFileSource;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Http\Client\ConnectionException;
+use Override;
 use Tests\Drivers\SeenDocker;
 use Throwable;
 
@@ -28,6 +29,7 @@ final class RunToolkitBuildTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

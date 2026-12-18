@@ -158,7 +158,11 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
      */
     private static function readNameOf(MethodCall $call): string
     {
-        return $call->name instanceof Identifier ? $call->name->toString() : '';
+        if ($call->name instanceof Identifier) {
+            return $call->name->toString();
+        }
+
+        return '';
     }
 
     /**
@@ -186,7 +190,11 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
 
         $texts = array_map(self::textOf(...), $value->items);
 
-        return in_array(null, $texts, true) ? null : implode('|', $texts);
+        if (in_array(null, $texts, true)) {
+            return null;
+        }
+
+        return implode('|', $texts);
     }
 
     /**
@@ -194,7 +202,11 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
      */
     private static function textOf(ArrayItem|null $item): string|null
     {
-        return $item?->value instanceof String_ ? $item->value->value : null;
+        if ($item?->value instanceof String_) {
+            return $item->value->value;
+        }
+
+        return null;
     }
 
     /**

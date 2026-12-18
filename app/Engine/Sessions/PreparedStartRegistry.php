@@ -70,9 +70,9 @@ final class PreparedStartRegistry
         $this->starts[$hookId] = new PreparedStart(
             $origin,
             $hookId,
-            $hook,
             $isFileRead,
             $isAfterCompaction,
+            $hook,
             $file,
         );
     }

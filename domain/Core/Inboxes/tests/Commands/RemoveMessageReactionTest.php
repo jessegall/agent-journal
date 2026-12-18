@@ -29,6 +29,7 @@ final class RemoveMessageReactionTest extends EngineTestCase
         $this->dispatch(
             new RemoveMessageReactionCommand($inbox->id, $message->id, MessageReactionData::from(Reaction::Heart)),
         );
+
         $this->dispatch(
             new RemoveMessageReactionCommand($inbox->id, $message->id, MessageReactionData::from(Reaction::Eyes)),
         );

@@ -152,6 +152,7 @@ final readonly class TransferApplier
     public function fetchHistory(string $transferId, string $volume): bool
     {
         $privateFiles = implode("\n", $this->providers->privateFiles());
+
         $environment = new EnvironmentVariableBag()
             ->with('BUNDLE', self::STAGED_FOLDER."/{$transferId}.bundle")
             ->with('PRIVATE_FILES', $privateFiles);
@@ -187,9 +188,7 @@ final readonly class TransferApplier
      */
     private function hasWorkedOnVolume(string $mode, string $volume, EnvironmentVariableBag $environment): bool
     {
-        $targetEnvironment = $environment->with('TARGET', self::TARGET_FOLDER);
-
-        return $this->hasRun($mode, $targetEnvironment, [
+        return $this->hasRun($mode, $environment->with('TARGET', self::TARGET_FOLDER), [
             Mount::writable($volume, self::TARGET_FOLDER),
             Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
         ]);
@@ -205,12 +204,10 @@ final readonly class TransferApplier
      */
     private function hasRun(string $mode, EnvironmentVariableBag $environment, array $mounts): bool
     {
-        $wholeEnvironment = $environment->with('MODE', $mode);
-
         return $this->containers->result(
             self::IMAGE,
             self::DOCKERFILE,
-            $wholeEnvironment,
+            $environment->with('MODE', $mode),
             $mounts,
             self::SECONDS_LIMIT,
         )->hasExitedWith(0);

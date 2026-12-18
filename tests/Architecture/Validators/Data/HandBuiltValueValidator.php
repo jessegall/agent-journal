@@ -45,6 +45,14 @@ final readonly class HandBuiltValueValidator extends CodeValidator
     ];
 
     /**
+     * The bases of the values that never leave the server, which are built with new.
+     */
+    private const array DTO_BASES = [
+        'App\\Engine\\Data\\JournalDto',
+        'Spatie\\LaravelData\\Dto',
+    ];
+
+    /**
      * The attributes that make ::from() treat a value otherwise than the constructor does.
      */
     private const array TRANSFORMING_ATTRIBUTES = [
@@ -62,7 +70,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'hand-built-value:1';
+        return 'hand-built-value:2';
     }
 
     /**
@@ -139,7 +147,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
         $found = [];
 
         foreach ($news as $new) {
-            $isValue = self::isValueClass($new['name'], $parents);
+            $isValue = self::isBuiltWithFrom($new['name'], $parents);
 
             if ($isValue && ($buildable[$new['name']] ?? false) && $new['within'] !== $new['name']) {
                 $found[] = $new;
@@ -196,7 +204,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
 
             $spreads = array_filter($new->args, static fn (Node $argument): bool => $argument instanceof Node\Arg && $argument->unpack) !== [];
 
-            if ($isNamed && ! $spreads && ! $new->isPartialFunctionApplication()) {
+            if ($isNamed && ! $spreads && ! $new->isPartialFunctionApplication() && ! self::isInConstantExpression($new)) {
                 $name = $new->class->getAttribute('resolvedName', $new->class)->toString();
 
                 $facts[] = [
@@ -220,8 +228,51 @@ final readonly class HandBuiltValueValidator extends CodeValidator
      */
     public static function isValueClass(string $name, array $parents): bool
     {
+        return self::standsOn($name, $parents, self::BASES);
+    }
+
+    /**
+     * Whether the class is a value class built with ::from(): a Data or a Resource, never a Dto.
+     *
+     * @param  string  $name
+     * @param  array<string, string>  $parents
+     * @return bool
+     */
+    public static function isBuiltWithFrom(string $name, array $parents): bool
+    {
+        return self::isValueClass($name, $parents) && ! self::standsOn($name, $parents, self::DTO_BASES);
+    }
+
+    /**
+     * Whether the new stands where PHP takes no call: a default value, a constant or an attribute.
+     */
+    public static function isInConstantExpression(New_ $new): bool
+    {
+        for ($parent = $new->getAttribute('parent'); $parent instanceof Node; $parent = $parent->getAttribute('parent')) {
+            if ($parent instanceof Param || $parent instanceof Node\Const_ || $parent instanceof Node\PropertyItem || $parent instanceof Node\Attribute) {
+                return true;
+            }
+
+            if ($parent instanceof Node\Stmt) {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the class extends one of the bases, through its parents.
+     *
+     * @param  string  $name
+     * @param  array<string, string>  $parents
+     * @param  list<string>  $bases
+     * @return bool
+     */
+    private static function standsOn(string $name, array $parents, array $bases): bool
+    {
         for ($class = $name, $depth = 0; isset($parents[$class]) && $depth < 10; $class = $parents[$class], $depth++) {
-            if (in_array($parents[$class], self::BASES, true)) {
+            if (in_array($parents[$class], $bases, true)) {
                 return true;
             }
         }
@@ -338,8 +389,8 @@ final readonly class HandBuiltValueValidator extends CodeValidator
                             'tests/Fixtures/HandBuiltValues',
                         ],
                         [
-                            "tests/Fixtures/HandBuiltValues/Labels.php:55\tnew Tests\\Fixtures\\HandBuiltValues\\LabelData(...) instead of ::from()",
                             "tests/Fixtures/HandBuiltValues/Labels.php:56\tnew Tests\\Fixtures\\HandBuiltValues\\LabelData(...) instead of ::from()",
+                            "tests/Fixtures/HandBuiltValues/Labels.php:57\tnew Tests\\Fixtures\\HandBuiltValues\\LabelData(...) instead of ::from()",
                         ],
                     ),
                 ];

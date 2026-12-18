@@ -61,6 +61,7 @@ use Override;
 final class AgentAssignment extends RootModel
 {
     use AgentAssignmentRelationApi;
+
     // ----------[ Constructors ]----------
 
     /**

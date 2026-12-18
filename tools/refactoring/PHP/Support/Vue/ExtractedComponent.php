@@ -271,6 +271,7 @@ final readonly class ExtractedComponent
         sort($imports);
 
         $sections = $imports === [] ? [] : [implode("\n", $imports)."\n\n"];
+
         $sections[] = "/**\n * {$this->sentence()}\n */\n";
         $sections[] = $this->declarations();
 

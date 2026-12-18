@@ -23,9 +23,7 @@ final class IntegrationTokenRequest extends FormRequest
      */
     public function service(): IntegrationManifestData
     {
-        $services = $this->container->make(IntegrationRegistry::class);
-
-        return $services->find((string) $this->route('provider'))
+        return $this->container->make(IntegrationRegistry::class)->find((string) $this->route('provider'))
             ->filterNot(static fn (IntegrationManifestData $service): bool => $service->offersProjects())
             ->getOrThrow(new NotFoundHttpException());
     }

@@ -111,12 +111,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
             'isReadOnly' => $checkout->isReadOnly(),
         ]);
 
-        $mounts = [
-            $mount,
-            ...$this->connectionMasksOf($checkout),
-        ];
-
-        return self::folderAt(self::FOLDER, $mounts, $checkout);
+        return self::folderAt(self::FOLDER, [$mount, ...$this->connectionMasksOf($checkout)], $checkout);
     }
 
     /**

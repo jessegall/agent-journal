@@ -11,7 +11,6 @@ use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginComm
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
-use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Http\Pages\AccountSignInPage;
@@ -38,7 +37,7 @@ final class AccountSignInPageTest extends EngineTestCase
             ->where('accountLogins.0.challengeUrl', null)
             ->where('openingText', __('agents.pages.account_sign_in.opening_text')));
 
-        $challenge = new LoginChallengeData(self::SIGN_IN_PAGE, None::create());
+        $challenge = LoginChallengeData::from(['url' => self::SIGN_IN_PAGE]);
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 

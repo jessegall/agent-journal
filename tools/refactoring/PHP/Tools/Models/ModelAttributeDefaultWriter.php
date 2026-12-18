@@ -88,11 +88,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
             krsort($edits);
 
             foreach ($edits as $start => [$end, $pieces]) {
-                $code = implode([
-                    substr($code, 0, $start),
-                    ...$pieces,
-                    substr($code, $end),
-                ]);
+                $code = implode([substr($code, 0, $start), ...$pieces, substr($code, $end)]);
             }
 
             $file->rewriteText($code);
@@ -307,7 +303,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      * @param  Option<string>  $cast  the class the column is cast to, as the model's casts() names it; none for none
      * @return bool
      */
-    private static function isConstant(Node $value, Option $cast): bool
+    private static function isConstant(Node $value, Option $cast = new None()): bool
     {
         $isLiteral = $value instanceof String_
             || $value instanceof Int_
@@ -405,9 +401,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
             return 'null';
         }
 
-        $text = substr($code, $value->getStartFilePos(), $value->getEndFilePos() - $value->getStartFilePos() + 1);
-
-        return $text;
+        return substr($code, $value->getStartFilePos(), $value->getEndFilePos() - $value->getStartFilePos() + 1);
     }
 
     /**

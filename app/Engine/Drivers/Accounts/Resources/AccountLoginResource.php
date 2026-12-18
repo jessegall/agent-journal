@@ -19,8 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A provider login as the add account dialog follows it: its provider and name, how far it came, what it needs the
  * user to do, and why it failed.
  */
-#[Generated('resource-shapes')]
 #[TypeScript]
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class AccountLoginResource extends JournalResource
 {

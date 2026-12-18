@@ -40,6 +40,7 @@ final class UserStorePageTest extends EngineTestCase
         $this->dispatch(
             new SetScriptStoreValueCommand(new Some($script->id), new Some($you->getKey()), None::create(), $data),
         );
+
         $this->dispatch(
             new SetScriptStoreValueCommand(new Some($script->id), new Some($agent->actorId), None::create(), $data),
         );

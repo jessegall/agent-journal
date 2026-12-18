@@ -433,6 +433,7 @@ final class BlankStringWriter extends RefactorTool
 
                     if (! in_array($parameter, $started, true)) {
                         $started[] = $parameter;
+
                         $passed[] = new BlankDefault($method->file, $method->class, $method->className, $method->method, $parameter, $position, $literal);
                     }
                 }
@@ -473,6 +474,7 @@ final class BlankStringWriter extends RefactorTool
             if ($argument !== null && self::isPlainText($parameter) && BlankStringReader::isBlank($argument->value)) {
                 /** @var String_ $literal */
                 $literal = $argument->value;
+
                 $blanks[$position] = $literal;
             }
         }
@@ -523,7 +525,11 @@ final class BlankStringWriter extends RefactorTool
         $class = TreeMethod::classOf($argument);
 
         if (BlankStringReader::isBlank($value)) {
-            return self::hasLaterPlacedArgument(array_values($argument->getAttribute('parent')->getArgs()), $argument) ? ArgumentChange::ReplacedByNone : ArgumentChange::Dropped;
+            if (self::hasLaterPlacedArgument(array_values($argument->getAttribute('parent')->getArgs()), $argument)) {
+                return ArgumentChange::ReplacedByNone;
+            }
+
+            return ArgumentChange::Dropped;
         }
 
         if (self::isSureText($value)) {
@@ -533,7 +539,11 @@ final class BlankStringWriter extends RefactorTool
         $isClass = $class instanceof Class_ || $class instanceof Trait_ || $class instanceof Enum_;
         $isText = $isClass && TreeTypeReader::valueTypeOf($value, $class) === self::TEXT_TYPE;
 
-        return $isText ? ArgumentChange::TakenFromText : null;
+        if ($isText) {
+            return ArgumentChange::TakenFromText;
+        }
+
+        return null;
     }
 
     /**
@@ -670,6 +680,7 @@ final class BlankStringWriter extends RefactorTool
     /**
      * The parameter of the chain with what its reads, and the reads of its property on other objects, become.
      *
+     * @param  FlowParameter  $parameter
      * @return array{BlankDefault, list<NodeReplacement>, list<FileReplacement>}
      *
      * @throws BlankDefaultLeft when the parameter or a read of it cannot change safely
@@ -724,7 +735,7 @@ final class BlankStringWriter extends RefactorTool
 
         $property->type = OptionNodeBuilder::optionType();
 
-        $property->setDocComment(new Doc(DocumentationComment::withVar($comment, self::OPTION_NAME, self::TEXT_TYPE)));
+        $property->setDocComment(new Doc(DocumentationComment::withVar(self::OPTION_NAME, self::TEXT_TYPE, $comment)));
 
         self::linkChildren($property);
 
@@ -752,10 +763,7 @@ final class BlankStringWriter extends RefactorTool
 
         $this->checker->assertFollowed($default);
 
-        FollowedMethodChecker::assertFreeNames($default->file, [
-            Option::class,
-            None::class,
-        ]);
+        FollowedMethodChecker::assertFreeNames($default->file, [Option::class, None::class]);
     }
 
     /**
@@ -821,16 +829,12 @@ final class BlankStringWriter extends RefactorTool
         }
 
         if (self::isSureText($argument->value)) {
-            FollowedMethodChecker::assertFreeNames($file, [
-                Some::class,
-            ]);
+            FollowedMethodChecker::assertFreeNames($file, [Some::class]);
 
             return new ArgumentEdit($file, $argument, ArgumentChange::WrappedInSome);
         }
 
-        FollowedMethodChecker::assertFreeNames($file, [
-            Option::class,
-        ]);
+        FollowedMethodChecker::assertFreeNames($file, [Option::class]);
 
         return new ArgumentEdit($file, $argument, ArgumentChange::TakenFromText);
     }
@@ -887,9 +891,7 @@ final class BlankStringWriter extends RefactorTool
             return new ArgumentEdit($file, $argument, ArgumentChange::Dropped);
         }
 
-        FollowedMethodChecker::assertFreeNames($file, [
-            None::class,
-        ]);
+        FollowedMethodChecker::assertFreeNames($file, [None::class]);
 
         return new ArgumentEdit($file, $argument, ArgumentChange::ReplacedByNone);
     }
@@ -1149,20 +1151,20 @@ final class BlankStringWriter extends RefactorTool
      */
     private function writeOptionLocal(TreeFile $file, Assign $assignment): void
     {
-        $option = OptionNodeBuilder::optionOf($assignment->expr);
+        $new = OptionNodeBuilder::optionOf($assignment->expr);
 
-        if (! BlankTextVariable::isLocalStatement($assignment) || OptionNodeBuilder::leavesBlank($option)) {
+        if (! BlankTextVariable::isLocalStatement($assignment) || OptionNodeBuilder::leavesBlank($new)) {
             return;
         }
 
         $this->flow->start();
 
         try {
-            $local = BlankTextVariable::ofLocal($assignment);
+            $variable = BlankTextVariable::ofLocal($assignment);
 
             FollowedMethodChecker::assertFreeNames($file, OptionNodeBuilder::CLASSES);
 
-            $replacements = new BlankDefaultReadFinder($local, $this->flow->follow(...))->replacements();
+            $replacements = new BlankDefaultReadFinder($variable, $this->flow->follow(...))->replacements();
             $chain = $this->plannedChain([]);
             $edits = $this->plannedArgumentEdits($chain);
         } catch (BlankDefaultLeft $left) {
@@ -1171,9 +1173,9 @@ final class BlankStringWriter extends RefactorTool
             return;
         }
 
-        self::replace($file, new NodeReplacement($assignment->expr, $option));
+        self::replace($file, new NodeReplacement($assignment->expr, $new));
 
-        $file->importAll(OptionNodeBuilder::classesIn($option));
+        $file->importAll(OptionNodeBuilder::classesIn($new));
 
         foreach ($replacements as $replacement) {
             self::replace($file, $replacement);
@@ -1215,9 +1217,9 @@ final class BlankStringWriter extends RefactorTool
     {
         /** @var MethodCall $subject */
         $subject = BlankComparison::subjectOf($comparison);
-        $question = BlankComparison::questionOf($subject->var, $comparison);
+        $new = BlankComparison::questionOf($subject->var, $comparison);
 
-        self::replace($file, new NodeReplacement($comparison, $question));
+        self::replace($file, new NodeReplacement($comparison, $new));
     }
 
     /**
@@ -1253,9 +1255,9 @@ final class BlankStringWriter extends RefactorTool
         /** @var Expr $subject */
         $subject = BlankComparison::subjectOf($comparison);
         $option = OptionNodeBuilder::fromText($subject);
-        $question = BlankComparison::questionOf($option, $comparison);
+        $new = BlankComparison::questionOf($option, $comparison);
 
-        self::replace($file, new NodeReplacement($comparison, $question));
+        self::replace($file, new NodeReplacement($comparison, $new));
 
         $file->import(Option::class);
     }
@@ -1307,9 +1309,9 @@ final class BlankStringWriter extends RefactorTool
             }
 
             foreach ($file->findInstances(StaticCall::class, self::isBlankEmptyValue(...)) as $call) {
-                $text = OptionNodeBuilder::fromText($call->getArgs()[0]->value);
+                $new = OptionNodeBuilder::fromText($call->getArgs()[0]->value);
 
-                self::replace($file, new NodeReplacement($call, $text));
+                self::replace($file, new NodeReplacement($call, $new));
 
                 $file->import(Option::class);
             }
@@ -1363,6 +1365,9 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Whether the node reads an Option's value with a blank string when it is empty.
      *
+     * @param  Expr  $node
+     * @return bool
+     *
      * @phpstan-assert-if-true MethodCall $node
      */
     private static function isBlankOrElse(Expr $node): bool
@@ -1385,9 +1390,9 @@ final class BlankStringWriter extends RefactorTool
         /** @var MethodCall $option */
         $otherOption = self::isBlankOrElse($other) ? $other->var : OptionNodeBuilder::fromText($other);
         $question = new MethodCall($option->var, new Identifier('isSameAs'), [new Arg($otherOption)]);
-        $answer = $comparison instanceof BinaryOp\NotIdentical ? new BooleanNot($question) : $question;
+        $new = $comparison instanceof BinaryOp\NotIdentical ? new BooleanNot($question) : $question;
 
-        self::replace($file, new NodeReplacement($comparison, $answer));
+        self::replace($file, new NodeReplacement($comparison, $new));
 
         $file->import(Option::class);
     }
@@ -1406,12 +1411,9 @@ final class BlankStringWriter extends RefactorTool
                 /** @var FuncCall $call */
                 $call = $cast->expr;
                 $arguments = $call->getArgs();
-                $removal = new StaticCall(new Name('MatchRemover'), 'remove', [
-                    $arguments[0],
-                    $arguments[2],
-                ]);
+                $new = new StaticCall(new Name('MatchRemover'), 'remove', [$arguments[0], $arguments[2]]);
 
-                self::replace($file, new NodeReplacement($cast, $removal));
+                self::replace($file, new NodeReplacement($cast, $new));
 
                 $file->import(MatchRemover::class);
             }
@@ -1424,6 +1426,7 @@ final class BlankStringWriter extends RefactorTool
     private static function isBlankPatternReplace(Cast\String_ $cast): bool
     {
         $call = $cast->expr;
+
         $isReplace = $call instanceof FuncCall && $call->name instanceof Name
             && $call->name->toLowerString() === 'preg_replace' && ! $call->isPartialFunctionApplication();
 
@@ -1495,13 +1498,14 @@ final class BlankStringWriter extends RefactorTool
         }
 
         $pieces = new Variable("{$name}Pieces");
+
         $start->var = $pieces;
         $start->expr = new Array_([], ['kind' => Array_::KIND_SHORT]);
 
         foreach ($appends as $append) {
-            $piece = new Assign(new ArrayDimFetch(new Variable("{$name}Pieces")), $append->expr);
+            $new = new Assign(new ArrayDimFetch(new Variable("{$name}Pieces")), $append->expr);
 
-            self::replace($file, new NodeReplacement($append, $piece));
+            self::replace($file, new NodeReplacement($append, $new));
         }
 
         $join = new FuncCall(new Name('implode'), [new Arg(new Variable("{$name}Pieces"))]);
@@ -1525,6 +1529,9 @@ final class BlankStringWriter extends RefactorTool
     /**
      * Whether the node reads the variable, other than where the text starts or a piece is added.
      *
+     * @param  Node  $node
+     * @param  string  $name
+     * @param  Variable  $started
      * @param  list<Node>  $appends
      * @return bool
      */
@@ -1540,6 +1547,7 @@ final class BlankStringWriter extends RefactorTool
      * The place of the statement that holds the given end of code, none when no statement of the list holds it.
      *
      * @param  array<int, Node>  $statements
+     * @param  int  $end
      * @return int|null
      */
     private static function indexHolding(array $statements, int $end): int|null
@@ -1606,9 +1614,7 @@ final class BlankStringWriter extends RefactorTool
     private function writeTextRemoval(TreeFile $file, FuncCall $replace): void
     {
         try {
-            FollowedMethodChecker::assertFreeNames($file, [
-                Str::class,
-            ]);
+            FollowedMethodChecker::assertFreeNames($file, [Str::class]);
         } catch (BlankDefaultLeft $left) {
             $this->noteLeft($replace, $left);
 
@@ -1618,6 +1624,7 @@ final class BlankStringWriter extends RefactorTool
         /** @var Name $function */
         $function = $replace->name;
         $arguments = $replace->getArgs();
+
         $removeArguments = [
             $arguments[0],
             $arguments[2],
@@ -1628,9 +1635,9 @@ final class BlankStringWriter extends RefactorTool
         }
 
         $class = new Name('Str', ['resolvedName' => new FullyQualified(Str::class)]);
-        $removal = new StaticCall($class, self::REMOVE, $removeArguments);
+        $new = new StaticCall($class, self::REMOVE, $removeArguments);
 
-        self::replace($file, new NodeReplacement($replace, $removal));
+        self::replace($file, new NodeReplacement($replace, $new));
 
         $file->import(Str::class);
     }

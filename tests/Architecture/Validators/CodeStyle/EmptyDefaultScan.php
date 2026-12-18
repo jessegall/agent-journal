@@ -84,9 +84,11 @@ final readonly class EmptyDefaultScan extends CodeValidator
      */
     private static function isEmptyDefault(Expr $expression): bool
     {
-        return $expression instanceof Expr\StaticCall
-            ? self::isEmptyFactory($expression)
-            : EmptyLiteralReader::isEmptyLiteral($expression);
+        if ($expression instanceof Expr\StaticCall) {
+            return self::isEmptyFactory($expression);
+        }
+
+        return EmptyLiteralReader::isEmptyLiteral($expression);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Tests\Fixtures\RefactorTools\HandBuiltValues;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
@@ -58,4 +59,28 @@ final class LabelMaker
             new \ArrayObject([]),
         ];
     }
+}
+
+/**
+ * A shelf whose label is grey unless it is given one.
+ */
+final readonly class LabelledShelf
+{
+    public function __construct(public LabelData $label = new LabelData('Unsorted')) {}
+
+    /**
+     * The size the shelf asks for, which never leaves the server.
+     */
+    public function size(): ShelfSize
+    {
+        return new ShelfSize(3);
+    }
+}
+
+/**
+ * The size of a shelf.
+ */
+final class ShelfSize extends JournalDto
+{
+    public function __construct(public readonly int $width) {}
 }

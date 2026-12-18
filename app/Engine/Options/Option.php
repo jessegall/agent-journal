@@ -120,7 +120,7 @@ abstract class Option extends PhpOption\Option
      * @param  PhpOption\Option<mixed>  $other
      * @return bool
      */
-    public function isSameAs(PhpOption\Option $other): bool
+    public function isSameAs(PhpOption\Option $other = new None()): bool
     {
         if ($this->isEmpty()) {
             return $other->isEmpty();

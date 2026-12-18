@@ -23,6 +23,7 @@ use Tools\Refactoring\PHP\Tools\Models\NoneAttributeWriter;
  */
 final readonly class NullAttributeValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

@@ -118,11 +118,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->createReplyScript();
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Handover', members: [
-            $user,
-            $writer,
-            $reader,
-        ]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Handover', members: [$user, $writer, $reader]);
 
         $this->asActor(
             $writer,
@@ -143,10 +139,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(name: 'Tell of each message', source: $source);
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Handover', members: [
-            $user,
-            $reader,
-        ]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Handover', members: [$user, $reader]);
 
         $this->domain(InboxesApi::class)->createMessage($inbox->id, body: self::SAMPLE_TASK);
 
@@ -158,6 +151,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $firstContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context->getOrElse('');
         $nextContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context->getOrElse('');
 
@@ -176,20 +170,15 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(name: self::URGENT_SCRIPT, source: $source);
 
-        $shared = $this->domain(InboxesApi::class)->create(label: 'Team', members: [
-            $writer,
-            $colleague,
-        ]);
+        $shared = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$writer, $colleague]);
 
-        $elsewhere = $this->domain(InboxesApi::class)->create(label: 'Other', members: [
-            $colleague,
-            $outsider,
-        ]);
+        $elsewhere = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$colleague, $outsider]);
 
         $this->asActor(
             $colleague,
             fn () => $this->domain(InboxesApi::class)->createMessage($shared->id, body: self::URGENT_BODY),
         );
+
         $this->asActor(
             $colleague,
             fn () => $this->domain(InboxesApi::class)->createMessage($elsewhere->id, body: self::URGENT_BODY),
@@ -210,10 +199,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(name: 'How it works', source: $source);
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'New', members: [
-            $starter,
-            $member,
-        ]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'New', members: [$starter, $member]);
 
         $this->domain(InboxesApi::class)->createMessage($inbox->id, body: self::SAMPLE_TASK);
 
@@ -231,10 +217,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(name: 'Agents only', source: $source);
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [
-            $user,
-            $colleague,
-        ]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$user, $colleague]);
 
         $this->asActor(
             $colleague,
@@ -253,10 +236,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(name: 'Go there', source: self::REDIRECT_SCRIPT);
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [
-            $user,
-            $colleague,
-        ]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$user, $colleague]);
 
         $this->asActor(
             $colleague,
@@ -282,10 +262,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(name: 'Go there', source: self::REDIRECT_SCRIPT);
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Other', members: [
-            $colleague,
-            $outsider,
-        ]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$colleague, $outsider]);
 
         $this->asActor(
             $colleague,
@@ -303,10 +280,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(name: 'Finished messages', source: $source);
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [
-            $writer,
-            $colleague,
-        ]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$writer, $colleague]);
 
         $unfinished = self::TODO_BODY;
         $finished = self::SAMPLE_TASK;
@@ -344,6 +318,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(PlansApi::class)->update($plan->id, status: PlanStatus::Completed);
 
         $done = "Plan {$plan->number} is done.";
+
         $call = new HookCall(
             'PreToolUse',
             [],
@@ -352,6 +327,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context->getOrElse('');
 
         $this->assertContains($done, $this->notificationTextsFor($user->getKey()));
@@ -383,6 +359,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context->getOrElse('');
 
         $authorLine = str_replace([
@@ -420,6 +397,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $address = route('chats.show', $inbox->id);
 
         $this->assertContains(self::QUESTION_TITLE, $this->notificationTextsFor($user->getKey()));
+
         Event::assertDispatched(
             ScriptPageOpened::class,
             fn (ScriptPageOpened $opened): bool => $opened->address === $address,
@@ -457,11 +435,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(name: 'Ping', source: $source);
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Echo', members: [
-            $writer,
-            $first,
-            $second,
-        ]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Echo', members: [$writer, $first, $second]);
 
         $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'start');
 
@@ -492,9 +466,12 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(ScriptsApi::class)->create(name: 'Third stop', source: $source);
 
         $stopCall = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+
         $newCall = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'new review'],
+            [
+                'prompt' => 'new review',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -565,9 +542,14 @@ final class ScriptsRootStateTest extends EngineTestCase
         $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertStringContainsString('counted=2', $second->context->getOrElse(''));
+
         $this->assertDatabaseHas(
             'script_store_values',
-            ['actor_id' => null, 'name' => 'runs', 'value' => '{"value":2}'],
+            [
+                'actor_id' => null,
+                'name' => 'runs',
+                'value' => '{"value":2}',
+            ],
         );
     }
 
@@ -593,9 +575,14 @@ final class ScriptsRootStateTest extends EngineTestCase
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertStringContainsString('counted=2', $response->context->getOrElse(''));
+
         $this->assertDatabaseHas(
             'script_store_values',
-            ['actor_id' => null, 'name' => 'runs', 'value' => '{"value":2}'],
+            [
+                'actor_id' => null,
+                'name' => 'runs',
+                'value' => '{"value":2}',
+            ],
         );
     }
 
@@ -612,7 +599,9 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $promptCall = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'a review please'],
+            [
+                'prompt' => 'a review please',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -633,6 +622,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             'reviews=2',
             $this->dispatch(new ListenHookCommand($agent->getKey(), $startCall))->context->getOrElse(''),
         );
+
         $this->assertDatabaseHas('script_store_values', ['script_id' => null, 'actor_id' => null, 'name' => 'reviews']);
     }
 
@@ -645,10 +635,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->createReplyScript();
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Private', members: [
-            $user,
-            $writer,
-        ]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Private', members: [$user, $writer]);
 
         $this->asActor(
             $writer,
@@ -672,11 +659,14 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'go'],
+            [
+                'prompt' => 'go',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
@@ -693,11 +683,14 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'review'],
+            [
+                'prompt' => 'review',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertNotSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
@@ -714,11 +707,14 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'review'],
+            [
+                'prompt' => 'review',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
@@ -735,11 +731,14 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'review'],
+            [
+                'prompt' => 'review',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
@@ -759,11 +758,14 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'go'],
+            [
+                'prompt' => 'go',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
@@ -774,6 +776,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
 
         ActorFrame::query()->forActor($actorId)->forTypes(['scripts.hooks', 'scripts.stop'])->delete();
+
         ActorFrame::query()
             ->forActor($actorId)
             ->forTypes(['scripts.root'])

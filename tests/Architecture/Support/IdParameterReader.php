@@ -118,7 +118,11 @@ final readonly class IdParameterReader
         if ($expression instanceof PropertyFetch && $expression->name instanceof Identifier) {
             $column = $expression->name->toString();
 
-            return $column === 'id' || str_ends_with($column, '_id') ? $column : '';
+            if ($column === 'id' || str_ends_with($column, '_id')) {
+                return $column;
+            }
+
+            return '';
         }
 
         return '';
@@ -165,7 +169,11 @@ final readonly class IdParameterReader
             return self::rootVariableOf($expression->var);
         }
 
-        return $expression instanceof Variable && is_string($expression->name) ? $expression->name : '';
+        if ($expression instanceof Variable && is_string($expression->name)) {
+            return $expression->name;
+        }
+
+        return '';
     }
 
     /**
@@ -173,7 +181,11 @@ final readonly class IdParameterReader
      */
     private static function nameOf(Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     /**

@@ -80,7 +80,11 @@ class ListPageItemData extends JournalData implements Contextual
     {
         $hrefBesideList = $this->href->map(static fn (string $href): string => "{$href}?{$listState}");
 
-        return Option::fromText($listState)->isEmpty() ? $this : clone ($this, ['href' => $hrefBesideList]);
+        if (Option::fromText($listState)->isEmpty()) {
+            return $this;
+        }
+
+        return clone ($this, ['href' => $hrefBesideList]);
     }
 
     /**

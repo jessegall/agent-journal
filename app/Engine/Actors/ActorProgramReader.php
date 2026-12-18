@@ -45,9 +45,7 @@ final readonly class ActorProgramReader
      */
     public function containerProviderOf(Actor $actor): Option
     {
-        $driver = $this->driverOf($actor)->filter(self::worksInAgentContainer(...));
-
-        return $driver->map($this->providers->ofDriver(...));
+        return $this->driverOf($actor)->filter(self::worksInAgentContainer(...))->map($this->providers->ofDriver(...));
     }
 
     /**

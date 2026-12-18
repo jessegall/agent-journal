@@ -96,13 +96,7 @@ final readonly class SourceEdit
      */
     public function appliedTo(string $code, int $offset = 0): string
     {
-        $pieces = [
-            substr($code, 0, $this->start - $offset),
-            ...$this->text,
-            substr($code, $this->end - $offset),
-        ];
-
-        return implode($pieces);
+        return implode([substr($code, 0, $this->start - $offset), ...$this->text, substr($code, $this->end - $offset)]);
     }
 
     /**

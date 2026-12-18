@@ -62,9 +62,14 @@ final readonly class ContainerTypeBridge implements TypeBridge
             $value instanceof FuncCall => $value->name instanceof Name && in_array($value->name->toLowerString(), self::MAKE_FUNCTIONS, true),
             default => false,
         };
+
         $first = $isMake && ! $value->isPartialFunctionApplication() ? $value->args[0] ?? null : null;
 
-        return $first instanceof Arg ? self::namedClassOf($first->value) : null;
+        if ($first instanceof Arg) {
+            return self::namedClassOf($first->value);
+        }
+
+        return null;
     }
 
     /**
@@ -75,6 +80,10 @@ final readonly class ContainerTypeBridge implements TypeBridge
         $isClassName = $value instanceof ClassConstFetch && $value->class instanceof Name && $value->name instanceof Identifier
             && $value->name->toLowerString() === self::CLASS_CONSTANT && ! $value->class->isSpecialClassName();
 
-        return $isClassName ? CodebaseTree::resolvedNameOf($value->class) : null;
+        if ($isClassName) {
+            return CodebaseTree::resolvedNameOf($value->class);
+        }
+
+        return null;
     }
 }

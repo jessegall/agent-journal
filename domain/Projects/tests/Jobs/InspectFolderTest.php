@@ -40,6 +40,7 @@ final class InspectFolderTest extends EngineTestCase
         $this->assertSame(ProjectStorageStatus::Ready, $storage->status);
         $this->assertSame('2049:131072', $storage->identity->get());
         $this->assertTrue($this->docker->startedContainers[0]->mounts[0]->isReadOnly);
+
         $this->assertSame(
             '/projects/atlas',
             $this->docker->startedContainers[0]->environment->valueOf('SHOWN_FOLDER')->get(),
@@ -55,6 +56,7 @@ final class InspectFolderTest extends EngineTestCase
         $storage = $this->inspect($project);
 
         $this->assertSame(ProjectStorageStatus::Refused, $storage->status);
+
         $this->assertStringContainsString(
             __('projects.folder_check.outside_git', ['folder' => '/elsewhere/.git/worktrees/atlas']),
             $storage->note->get(),

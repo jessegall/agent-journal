@@ -90,6 +90,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $paths = $store->list($actor, $folders, 'SKILL.md');
 
         $this->assertSame(['.claude/skills/deploy/SKILL.md', '.agents/skills/review/SKILL.md'], $paths);
+
         $this->assertSame(
             implode(' ', $folders),
             $docker->startedContainers[0]->environment->valueOf('FOLDERS')->get(),

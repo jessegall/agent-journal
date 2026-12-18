@@ -337,7 +337,11 @@ final class ProjectCheckout extends RootModel
      */
     public function repositoryStorage(): ProjectStorage
     {
-        return $this->mode->is(FolderMode::Worktree) ? $this->sharedStorage() : $this->storage;
+        if ($this->mode->is(FolderMode::Worktree)) {
+            return $this->sharedStorage();
+        }
+
+        return $this->storage;
     }
 
     /**

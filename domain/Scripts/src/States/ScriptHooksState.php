@@ -125,6 +125,7 @@ final class ScriptHooksState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
     /**
      * Runs the scripts that wait for the hook moment, with what they say given in the answer.
      *

@@ -169,6 +169,7 @@ final readonly class EnvironmentArrayValidator extends CodeValidator
     /**
      * The parameters and properties of the class named environment and typed array, each as a fault.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private static function declarationFaultsOf(ClassLike $class): array

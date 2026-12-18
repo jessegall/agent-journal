@@ -41,7 +41,11 @@ final readonly class InstallerScenario
     {
         $route = $this->route ?? $this->routeToMove();
 
-        return $route === null ? null : RouteExplorer::outcomeOf($route);
+        if ($route === null) {
+            return null;
+        }
+
+        return RouteExplorer::outcomeOf($route);
     }
 
     /**

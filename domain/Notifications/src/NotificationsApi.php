@@ -25,6 +25,7 @@ final readonly class NotificationsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The notification with the id, if there is one.
      *
@@ -47,6 +48,7 @@ final readonly class NotificationsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a notification for the actor and gives back its resource.
      */
@@ -68,8 +70,14 @@ final readonly class NotificationsApi implements DomainApi
         NotificationStatus|Optional $status = new Optional(),
     ): NotificationResource {
         $data = UpdateNotificationData::from(
-            ['title' => $title, 'text' => $text, 'recipient' => $recipient, 'status' => $status],
+            [
+                'title' => $title,
+                'text' => $text,
+                'recipient' => $recipient,
+                'status' => $status,
+            ],
         );
+
         $updated = $this->commands->dispatch(new UpdateNotificationCommand([$notificationId], $data));
 
         return $updated[0];

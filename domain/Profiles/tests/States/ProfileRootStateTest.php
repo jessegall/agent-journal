@@ -126,19 +126,19 @@ final class ProfileRootStateTest extends EngineTestCase
     public function test_turning_the_subagent_switches_on_counts_from_the_next_tool(): void
     {
         $profileId = $this->limitTo([]);
-        $journalOnly = UpdateProfileData::from(['access' => ['canDispatchSubagents' => true]]);
+        $journalData = UpdateProfileData::from(['access' => ['canDispatchSubagents' => true]]);
 
-        $this->dispatch(new UpdateProfileCommand($profileId, $journalOnly));
+        $this->dispatch(new UpdateProfileCommand($profileId, $journalData));
 
         $dispatch = $this->request('mcp__journal__agents_dispatch', ToolType::Journal);
         $nativeRefused = $this->request('Agent', ToolType::Subagent);
 
-        $both = UpdateProfileData::from(['access' => [
+        $bothData = UpdateProfileData::from(['access' => [
             'canDispatchSubagents' => true,
             'canDispatchNativeSubagents' => true,
         ]]);
 
-        $this->dispatch(new UpdateProfileCommand($profileId, $both));
+        $this->dispatch(new UpdateProfileCommand($profileId, $bothData));
 
         $native = $this->request('Agent', ToolType::Subagent);
 

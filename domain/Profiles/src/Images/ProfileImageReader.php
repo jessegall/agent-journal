@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Images;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Profiles\Dto\NamedImage;
 use Domain\Profiles\Models\Profile;
@@ -81,7 +82,7 @@ final readonly class ProfileImageReader
      * @param  Option<ToolkitSelection>  $selection
      * @return ToolkitImage
      */
-    public function imageOf(Option $selection): ToolkitImage
+    public function imageOf(Option $selection = new None()): ToolkitImage
     {
         $pins = $selection->map(self::pinsOf(...))->getOrElse([]);
         $appliedDigest = $selection->flatMap(self::appliedDigestOf(...));
@@ -92,6 +93,7 @@ final readonly class ProfileImageReader
     /**
      * The pins of the selection's latest choice, in its arrangement.
      *
+     * @param  ToolkitSelection  $selection
      * @return list<string>
      */
     private static function pinsOf(ToolkitSelection $selection): array
@@ -102,6 +104,7 @@ final readonly class ProfileImageReader
     /**
      * The digest of the choice the selection applied.
      *
+     * @param  ToolkitSelection  $selection
      * @return Option<string>
      */
     private static function appliedDigestOf(ToolkitSelection $selection): Option

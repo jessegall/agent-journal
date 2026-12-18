@@ -13,7 +13,9 @@ use PhpParser\Node\Stmt\ClassMethod;
 final readonly class ScopeConditions
 {
     /**
+     * @param  ClassMethod  $scope
      * @param  array<string, MethodCall>  $calls
+     * @param  bool  $isWhole
      */
     public function __construct(
         public ClassMethod $scope,

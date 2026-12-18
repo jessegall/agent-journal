@@ -26,6 +26,7 @@ final readonly class DocumentsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The document with the id, if there is one.
      *
@@ -48,12 +49,14 @@ final readonly class DocumentsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a document for the actor and gives back its resource.
      *
      * @param  string  $title
      * @param  Option<string>  $abstract
      * @param  Option<string>  $body
+     * @return DocumentResource
      */
     public function create(string $title, Option $abstract = new None(), Option $body = new None()): DocumentResource
     {
@@ -73,7 +76,12 @@ final readonly class DocumentsApi implements DomainApi
         DocumentStatus|Optional $status = new Optional(),
     ): DocumentResource {
         $data = UpdateDocumentData::from(
-            ['title' => $title, 'abstract' => $abstract, 'body' => $body, 'status' => $status],
+            [
+                'title' => $title,
+                'abstract' => $abstract,
+                'body' => $body,
+                'status' => $status,
+            ],
         );
 
         return $this->commands->dispatch(new UpdateDocumentCommand($documentId, $data));

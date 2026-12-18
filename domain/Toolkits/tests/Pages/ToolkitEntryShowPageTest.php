@@ -13,6 +13,7 @@ use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Inertia\Testing\AssertableInertia;
+use Override;
 
 #[PageTest(ToolkitEntryShowPage::class)]
 final class ToolkitEntryShowPageTest extends EngineTestCase
@@ -28,6 +29,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

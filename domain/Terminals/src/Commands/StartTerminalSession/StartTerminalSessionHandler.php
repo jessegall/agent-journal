@@ -106,6 +106,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             profileId: None::create(),
             subject: new Some($subject),
         );
+
         $agentActorId = $this->agentOf($inboxId);
 
         $createdRun = $this->commands->dispatch(new CreateDriverRunCommand(

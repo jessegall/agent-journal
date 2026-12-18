@@ -89,7 +89,11 @@ final class RelationConditionReader
             $chain = $chain->var;
         }
 
-        return $chain instanceof MethodCall ? self::relatedClassOf($chain) : '';
+        if ($chain instanceof MethodCall) {
+            return self::relatedClassOf($chain);
+        }
+
+        return '';
     }
 
     /**
@@ -204,7 +208,11 @@ final class RelationConditionReader
     {
         $only = count($method->stmts ?? []) === 1 ? $method->stmts[0] : null;
 
-        return $only instanceof Return_ ? $only->expr : null;
+        if ($only instanceof Return_) {
+            return $only->expr;
+        }
+
+        return null;
     }
 
     /**
@@ -230,6 +238,10 @@ final class RelationConditionReader
 
         $resolved = $class->getAttribute('resolvedName', $class);
 
-        return $resolved instanceof Name ? $resolved->toString() : $class->toString();
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return $class->toString();
     }
 }

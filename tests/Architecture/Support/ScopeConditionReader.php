@@ -43,6 +43,7 @@ final readonly class ScopeConditionReader
      * Each scope of the class that writes out the whole condition of another scope, against that scope; a scope that
      * tests exactly what an earlier one tests is a copy of it, and no other scope is held against it.
      *
+     * @param  ClassLike  $type
      * @return list<RepeatedCheck>
      */
     public static function repeatsOf(ClassLike $type): array
@@ -54,12 +55,12 @@ final readonly class ScopeConditionReader
 
         foreach ($conditions as $index => $scope) {
             foreach ($conditions as $otherIndex => $other) {
-                $isEarlierCopy = $otherIndex < $index && $scope->isSameCheckAs($other);
+                $isCopy = $otherIndex < $index && $scope->isSameCheckAs($other);
                 $isCandidate = $otherIndex !== $index && ! in_array($otherIndex, $copies, true);
-                $isRepeat = $scope->writesOut($other) && ($isEarlierCopy || ! $scope->isSameCheckAs($other));
+                $isRepeat = $scope->writesOut($other) && ($isCopy || ! $scope->isSameCheckAs($other));
 
                 if ($isCandidate && $isRepeat) {
-                    $repeats[] = new RepeatedCheck($scope, $other, $isEarlierCopy);
+                    $repeats[] = new RepeatedCheck($scope, $other, $isCopy);
                 }
             }
         }
@@ -104,6 +105,7 @@ final readonly class ScopeConditionReader
     /**
      * The calls of a chain made on the scope's query, first call first; none when the chain starts elsewhere.
      *
+     * @param  Expr  $expression
      * @return list<MethodCall>
      */
     public static function queryCallsOf(Expr $expression): array
@@ -116,7 +118,11 @@ final readonly class ScopeConditionReader
             $expression = $expression->var;
         }
 
-        return self::isQuery($expression) ? $calls : [];
+        if (self::isQuery($expression)) {
+            return $calls;
+        }
+
+        return [];
     }
 
     /**
@@ -162,6 +168,7 @@ final readonly class ScopeConditionReader
     /**
      * The condition one call tests, as column, operator and value; none for a call that is no plain condition.
      *
+     * @param  MethodCall  $call
      * @param  list<string>  $parameters
      * @return string|null
      */
@@ -192,6 +199,7 @@ final readonly class ScopeConditionReader
      * The value an argument gives, written as code; a value read from one of the scope's parameters is written as one
      * mark, so two scopes that test a column against their own parameter test the same thing.
      *
+     * @param  Arg  $argument
      * @param  list<string>  $parameters
      * @return string
      */
@@ -199,7 +207,11 @@ final readonly class ScopeConditionReader
     {
         $isParameter = $argument->value instanceof Variable && in_array($argument->value->name, $parameters, true);
 
-        return $isParameter ? self::PARAMETER_VALUE : new Standard()->prettyPrintExpr($argument->value);
+        if ($isParameter) {
+            return self::PARAMETER_VALUE;
+        }
+
+        return new Standard()->prettyPrintExpr($argument->value);
     }
 
     /**
@@ -207,6 +219,10 @@ final readonly class ScopeConditionReader
      */
     private static function parameterNameOf(Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : 'query';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return 'query';
     }
 }

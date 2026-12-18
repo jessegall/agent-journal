@@ -65,6 +65,7 @@ final class OptionPropertyWriter extends RefactorTool
 
         if ($text !== $comment->getText()) {
             $class->setDocComment(new Doc($text));
+
             $file->markChanged();
         }
     }

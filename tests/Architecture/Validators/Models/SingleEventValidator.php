@@ -25,6 +25,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class SingleEventValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**
@@ -85,6 +86,7 @@ final readonly class SingleEventValidator extends CodeValidator
     /**
      * The facts of the model's methods that raise more than one event along one path.
      *
+     * @param  Class_  $model
      * @return list<string>
      */
     private static function factsOf(Class_ $model): array

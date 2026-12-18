@@ -31,6 +31,10 @@ final readonly class ResourceProperty
      */
     public function relatedModelName(): string|null
     {
-        return $this->relatedModel === null ? null : class_basename($this->relatedModel);
+        if ($this->relatedModel === null) {
+            return null;
+        }
+
+        return class_basename($this->relatedModel);
     }
 }

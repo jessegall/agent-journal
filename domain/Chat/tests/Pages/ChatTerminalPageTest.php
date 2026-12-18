@@ -65,6 +65,7 @@ final class ChatTerminalPageTest extends EngineTestCase
             shellCall: None::create(),
             toolSummary: new Some('rm -rf /'),
         );
+
         $response = new HookResponse(HookDecision::Deny, new Some('Not allowed.'));
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, $response));

@@ -74,6 +74,7 @@ final class PlansIndexPageTest extends EngineTestCase
             'notice',
             $created->createdNotice(),
         );
+
         $this->assertSame([$values['title'], $values['brief']], [$plan->title, $plan->brief->get()]);
     }
 

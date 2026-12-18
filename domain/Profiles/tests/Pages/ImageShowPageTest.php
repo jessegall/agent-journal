@@ -18,6 +18,7 @@ use Domain\Toolkits\Tests\Support\RefusingFileSource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Inertia\Testing\AssertableInertia;
+use Override;
 
 #[PageTest(ImageShowPage::class)]
 final class ImageShowPageTest extends EngineTestCase
@@ -32,6 +33,7 @@ final class ImageShowPageTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

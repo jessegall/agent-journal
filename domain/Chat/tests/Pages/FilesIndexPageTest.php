@@ -29,6 +29,7 @@ final class FilesIndexPageTest extends EngineTestCase
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
         $stranger = $this->newActor();
         $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
+
         $notes = $this->dispatch(
             new CreateUploadCommand(
                 $chat->id,
@@ -46,6 +47,7 @@ final class FilesIndexPageTest extends EngineTestCase
                 CreateUploadData::from(['file' => UploadedFile::fake()->create('plan.pdf', 3)]),
             ),
         );
+
         $secret = UploadedFile::fake()->create('secret.txt', 1);
 
         $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $secret));

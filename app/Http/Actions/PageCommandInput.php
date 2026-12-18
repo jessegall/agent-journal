@@ -94,7 +94,11 @@ final readonly class PageCommandInput implements CommandInput
         $given = array_filter($values, self::isGiven(...));
         $sent = array_map(self::sentValueOf(...), $given);
 
-        return array_is_list($values) ? array_values($sent) : $sent;
+        if (array_is_list($values)) {
+            return array_values($sent);
+        }
+
+        return $sent;
     }
 
     /**

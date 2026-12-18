@@ -125,7 +125,11 @@ final class Mount extends JournalDto
     {
         $isFolder = $this->source->filter(self::isFolderPath(...))->isDefined();
 
-        return $isFolder ? MountType::Bind : MountType::Volume;
+        if ($isFolder) {
+            return MountType::Bind;
+        }
+
+        return MountType::Volume;
     }
 
     /**

@@ -28,6 +28,7 @@ use Tools\Refactoring\PHP\Tools\Models\LooseValueMover;
  */
 final readonly class LooseValueOrderValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

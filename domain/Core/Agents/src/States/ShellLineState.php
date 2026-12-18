@@ -157,9 +157,9 @@ final class ShellLineState extends ActorState
                 'unannounced' => array_values($unclassified),
             ];
 
-            $classify = $this->states->build(ClassifyCommandsState::class, $values, $this->actorId);
+            $child = $this->states->build(ClassifyCommandsState::class, $values, $this->actorId);
 
-            yield new StartWithHook($classify);
+            yield new StartWithHook($child);
         }
     }
 

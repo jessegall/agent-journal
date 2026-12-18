@@ -17,6 +17,7 @@ final class LoginFormData extends JournalData
     /**
      * @param  Option<string>  $email
      * @param  Option<string>  $password
+     * @param  bool  $shouldRemember
      */
     public function __construct(
         public readonly Option $email,

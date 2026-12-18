@@ -132,7 +132,11 @@ final class HandedReadReader
             $chain = $chain->var;
         }
 
-        return $chain instanceof StaticCall ? $chain : null;
+        if ($chain instanceof StaticCall) {
+            return $chain;
+        }
+
+        return null;
     }
 
     /**
@@ -207,7 +211,11 @@ final class HandedReadReader
     private static function receiverModelOf(MethodCall|StaticCall $call, ClassMethod $method, array $reads): string
     {
         if ($call instanceof StaticCall) {
-            return $call->class instanceof Name ? CodebaseTree::resolvedNameOf($call->class) : '';
+            if ($call->class instanceof Name) {
+                return CodebaseTree::resolvedNameOf($call->class);
+            }
+
+            return '';
         }
 
         $variable = $call->var instanceof Variable && is_string($call->var->name) ? $call->var->name : '';
@@ -250,6 +258,10 @@ final class HandedReadReader
      */
     private static function nameOf(MethodCall|StaticCall $call): string
     {
-        return $call->name instanceof Identifier ? $call->name->toString() : '';
+        if ($call->name instanceof Identifier) {
+            return $call->name->toString();
+        }
+
+        return '';
     }
 }

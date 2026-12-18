@@ -10,12 +10,14 @@ use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
+use Override;
 
 #[CommandTest(RefuseProjectDockerCommand::class)]
 final class RefuseProjectDockerTest extends EngineTestCase
 {
     use SeedsDockerWriters;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

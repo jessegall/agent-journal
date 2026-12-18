@@ -87,6 +87,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         $this->assertSame($this->app->make(ToolLabelReader::class)->labelOf('Read'), $shown->title);
         $this->assertTrue($shown->subject->isEmpty());
+
         $this->assertStringNotContainsString(
             self::SECRET,
             json_encode($this->recentOf($runId, $this->chatId), JSON_THROW_ON_ERROR),
@@ -103,6 +104,7 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->requestTool($runId, 'Read', self::SECRET);
 
         Event::assertDispatchedTimes(ChatAgentActivityShown::class, 1);
+
         Event::assertNotDispatched(
             ChatAgentActivityShown::class,
             static fn (ChatAgentActivityShown $shown): bool => $shown->userId === $outsider->getKey(),
@@ -137,6 +139,7 @@ final class LogAgentToolCallTest extends EngineTestCase
             $this->app->make(ToolLabelReader::class)->labelOf('mcp__journal__tasks_create'),
             $shown->title,
         );
+
         $this->assertTrue($shown->subject->isEmpty());
     }
 
@@ -179,7 +182,9 @@ final class LogAgentToolCallTest extends EngineTestCase
     {
         $call = new HookCall(
             'PreToolUse',
-            ['tool_use_id' => 'toolu_1'],
+            [
+                'tool_use_id' => 'toolu_1',
+            ],
             ToolType::Other,
             toolName: new Some($tool),
             shellCall: $shell,

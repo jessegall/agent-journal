@@ -117,6 +117,7 @@ final class ApiPlainValueWriter extends RefactorTool
     private function writePlainValues(CodebaseTree $tree): void
     {
         $this->tree = $tree;
+
         $found = [];
 
         foreach ($tree->files('Api') as $file) {
@@ -223,9 +224,11 @@ final class ApiPlainValueWriter extends RefactorTool
         $documented = self::documentedTypesOf($method->method, $data, $values);
 
         self::replaceParameter($method->method, $position, $values);
+
         self::writeParameterTags($method->method, $documented);
 
         $this->importDocumentedNames($method, $data);
+
         self::buildDataFirst($method->method, $dataParameter, $data, $values);
 
         $method->file->markChanged();
@@ -234,6 +237,7 @@ final class ApiPlainValueWriter extends RefactorTool
     /**
      * The promoted constructor parameters of the Data class, as the plain parameters the method takes, by name.
      *
+     * @param  ClassLike  $data
      * @return array<string, Param>
      */
     private static function valueParametersOf(ClassLike $data): array
@@ -272,6 +276,7 @@ final class ApiPlainValueWriter extends RefactorTool
 
         foreach ($method->params as $parameter) {
             $name = self::nameOf($parameter);
+
             $types[$name] = $methodTags[$name] ?? self::typeTextOf($parameter->type);
         }
 
@@ -298,11 +303,14 @@ final class ApiPlainValueWriter extends RefactorTool
         if ($doc === null) {
             return;
         }
+
         $saysMore = false;
 
         foreach ($method->params as $parameter) {
             $name = self::nameOf($parameter);
+
             $types[$name] = $documented[$name] ?? self::typeTextOf($parameter->type);
+
             $saysMore = $saysMore || $types[$name] !== self::typeTextOf($parameter->type);
         }
 
@@ -365,7 +373,11 @@ final class ApiPlainValueWriter extends RefactorTool
     {
         $variable = $parameter->var;
 
-        return $variable instanceof Variable && is_string($variable->name) ? $variable->name : self::UNNAMED;
+        if ($variable instanceof Variable && is_string($variable->name)) {
+            return $variable->name;
+        }
+
+        return self::UNNAMED;
     }
 
     /**
@@ -387,7 +399,11 @@ final class ApiPlainValueWriter extends RefactorTool
             return self::typeTextOf($type->type).'|null';
         }
 
-        return $type === null ? 'mixed' : new Standard()->prettyPrint([$type]);
+        if ($type === null) {
+            return 'mixed';
+        }
+
+        return new Standard()->prettyPrint([$type]);
     }
 
     /**
@@ -498,6 +514,8 @@ final class ApiPlainValueWriter extends RefactorTool
      * The statement just before the call's own that makes the local the call hands, `$data = X::from(...)`, when the
      * function reads that local nowhere else; none otherwise.
      *
+     * @param  New_|StaticCall|MethodCall  $call
+     * @param  Variable  $local
      * @return Assign|null
      */
     private static function localMakingOf(New_|StaticCall|MethodCall $call, Variable $local): Assign|null
@@ -517,7 +535,11 @@ final class ApiPlainValueWriter extends RefactorTool
         $reads = $function === null ? [] : NodeIndex::findInstanceOf($function, Variable::class);
         $sameName = array_filter($reads, static fn (Variable $variable): bool => $variable->name === $local->name);
 
-        return $isMaking && count($sameName) === 2 ? $before->expr : null;
+        if ($isMaking && count($sameName) === 2) {
+            return $before->expr;
+        }
+
+        return null;
     }
 
     /**
@@ -535,6 +557,7 @@ final class ApiPlainValueWriter extends RefactorTool
     /**
      * The keyed items of a `X::from([...])` call, by key; none for any other call.
      *
+     * @param  StaticCall  $call
      * @return array<string, Expr>|null
      */
     private static function fromItemsOf(StaticCall $call): array|null

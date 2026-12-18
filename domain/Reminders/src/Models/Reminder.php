@@ -62,8 +62,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('reminders')]
-#[ReloadSignal(ReminderEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(ReminderEvent::class)]
 final class Reminder extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;

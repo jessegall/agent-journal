@@ -88,6 +88,7 @@ final class TurnDelivery extends RootModel
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * The delivery of the batch after what the turn observed: made at its first observation, moved on at each later one,
      * and refused when it would go back.

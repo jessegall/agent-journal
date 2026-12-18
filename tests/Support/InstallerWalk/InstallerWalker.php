@@ -252,7 +252,11 @@ final class InstallerWalker
             throw new RuntimeException("The screen {$screen->key} keeps showing after the user left it.");
         }
 
-        return $visits > self::MOST_VISITS ? $screen->exitMove() : $screen->defaultMove();
+        if ($visits > self::MOST_VISITS) {
+            return $screen->exitMove();
+        }
+
+        return $screen->defaultMove();
     }
 
     /**

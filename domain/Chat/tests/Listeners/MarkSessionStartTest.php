@@ -36,12 +36,12 @@ final class MarkSessionStartTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->chatOf($user, $agent);
+        $inboxId = $this->chatOf($user, $agent);
 
         $this->dispatch(
             new CreateDriverRunCommand(
                 $agent->getKey(),
-                $chatId,
+                $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
                 workingFolder: None::create(),
@@ -53,7 +53,7 @@ final class MarkSessionStartTest extends EngineTestCase
             ->assertOk()
             ->json('stdout');
 
-        $marks = $this->marksIn($chatId);
+        $marks = $this->marksIn($inboxId);
 
         $this->assertCount(1, $marks);
         $this->assertTrue($marks[0]->isOfAction(ChatDomain::class, MarkRegistry::START));
@@ -64,7 +64,7 @@ final class MarkSessionStartTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->chatOf($user, $agent);
+        $inboxId = $this->chatOf($user, $agent);
 
         $resumed = [
             ...$this->recorded('session start'),
@@ -74,7 +74,7 @@ final class MarkSessionStartTest extends EngineTestCase
         $this->dispatch(
             new CreateDriverRunCommand(
                 $agent->getKey(),
-                $chatId,
+                $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
                 workingFolder: None::create(),
@@ -85,7 +85,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $reply = $this->withToken(self::TOKEN)->postJson('/hooks/claude', $resumed)->assertOk()->json('stdout');
 
-        $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($chatId));
+        $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($inboxId));
 
         $this->assertSame([MarkRegistry::START], $keys);
         $this->assertNull($reply);
@@ -95,7 +95,7 @@ final class MarkSessionStartTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->chatOf($user, $agent);
+        $inboxId = $this->chatOf($user, $agent);
 
         $payload = [
             ...$this->recorded('session start'),
@@ -105,7 +105,7 @@ final class MarkSessionStartTest extends EngineTestCase
         $this->dispatch(
             new CreateDriverRunCommand(
                 $agent->getKey(),
-                $chatId,
+                $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
                 workingFolder: None::create(),
@@ -115,24 +115,24 @@ final class MarkSessionStartTest extends EngineTestCase
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk();
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $payload)->assertOk();
 
-        $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($chatId));
+        $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($inboxId));
 
         $this->assertSame([MarkRegistry::START, MarkRegistry::COMPACT, MarkRegistry::START], $keys);
-        $this->assertTrue($this->dialogOf($this->marksIn($chatId)[0])->content->isDefined());
+        $this->assertTrue($this->dialogOf($this->marksIn($inboxId)[0])->content->isDefined());
     }
 
     public function test_a_fellow_member_reads_a_start_that_holds_the_agent_s_memories(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->chatOf($user, $agent);
+        $inboxId = $this->chatOf($user, $agent);
 
         $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(text: 'Canary', weight: 9));
 
         $this->dispatch(
             new CreateDriverRunCommand(
                 $agent->getKey(),
-                $chatId,
+                $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
                 workingFolder: None::create(),
@@ -143,7 +143,8 @@ final class MarkSessionStartTest extends EngineTestCase
             ->postJson('/hooks/claude', $this->recorded('session start'))
             ->assertOk()
             ->json('stdout');
-        $dialog = $this->dialogOf($this->marksIn($chatId)[0]);
+
+        $dialog = $this->dialogOf($this->marksIn($inboxId)[0]);
 
         $this->assertStringContainsString('Canary', $reply);
         $this->assertSame($reply, $dialog->content->get()->hook->get());
@@ -153,14 +154,15 @@ final class MarkSessionStartTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->chatOf($user, $agent);
+        $inboxId = $this->chatOf($user, $agent);
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.SessionStarted AS hook\n  DENY \"Not now.\"\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(name: 'No start', source: $source);
+
         $this->dispatch(
             new CreateDriverRunCommand(
                 $agent->getKey(),
-                $chatId,
+                $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
                 workingFolder: None::create(),
@@ -169,7 +171,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk();
 
-        $this->assertSame([], $this->marksIn($chatId));
+        $this->assertSame([], $this->marksIn($inboxId));
     }
 
     /**

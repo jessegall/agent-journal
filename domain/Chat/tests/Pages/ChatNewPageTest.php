@@ -220,10 +220,7 @@ final class ChatNewPageTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
 
-        $earlier = $this->domain(InboxesApi::class)->create(label: 'Earlier', members: [
-            $user,
-            $agent,
-        ]);
+        $earlier = $this->domain(InboxesApi::class)->create(label: 'Earlier', members: [$user, $agent]);
 
         $this->dispatch(
             new CreateDriverRunCommand(
@@ -234,12 +231,14 @@ final class ChatNewPageTest extends EngineTestCase
                 workingFolder: None::create(),
             ),
         );
+
         $this->travel(1)->minute();
+
         $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
 
-        $project = $this->get('/chats/new')->inertiaProps('form.localStarts.0.project');
+        $target = $this->get('/chats/new')->inertiaProps('form.localStarts.0.project');
 
-        $this->dispatch(new CreateLinkCommand(RecordReference::to(Inbox::class, $earlier->id)->toText(), $project));
+        $this->dispatch(new CreateLinkCommand(RecordReference::to(Inbox::class, $earlier->id)->toText(), $target));
 
         $this->get('/chats/new')->assertInertia(
             fn (AssertableInertia $page) => $page->where('form.startedChatHref', null),
@@ -267,10 +266,10 @@ final class ChatNewPageTest extends EngineTestCase
      */
     private function beginTerminalRun(Actor $agent, string $inboxId): void
     {
-        $token = DriverRun::hashOf($inboxId);
+        $tokenHash = DriverRun::hashOf($inboxId);
 
         $this->dispatch(
-            new CreateDriverRunCommand($agent->getKey(), $inboxId, $token, StreamJsonDriver::class, DriverRunType::Terminal),
+            new CreateDriverRunCommand($agent->getKey(), $inboxId, $tokenHash, StreamJsonDriver::class, DriverRunType::Terminal),
         );
     }
 

@@ -186,7 +186,11 @@ final class PositiveQuestionWriter extends RefactorTool
 
         $isNamedInText = TreeFile::findIn($class, static fn (Node $node): bool => $node instanceof String_ && $node->value === $name) !== [];
 
-        return $isNamedInText ? 'is named in a text, which may call it' : null;
+        if ($isNamedInText) {
+            return 'is named in a text, which may call it';
+        }
+
+        return null;
     }
 
     /**
@@ -282,9 +286,7 @@ final class PositiveQuestionWriter extends RefactorTool
         $indent = strstr($lines[1], '*', true);
         $words = Str::snake($positiveName, ' ');
 
-        array_splice($lines, 1, $end - 1, [
-            "{$indent}* Whether it {$words}.",
-        ]);
+        array_splice($lines, 1, $end - 1, ["{$indent}* Whether it {$words}."]);
 
         $method->setDocComment(new Doc(implode("\n", $lines)));
     }

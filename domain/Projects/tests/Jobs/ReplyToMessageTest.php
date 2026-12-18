@@ -112,7 +112,9 @@ final class ReplyToMessageTest extends EngineTestCase
         $inboxes->createMessage($inbox->id, body: 'Run the tests');
 
         $this->assertSame(
-            [ProjectRefused::emptyRepository()->getMessage()],
+            [
+                ProjectRefused::emptyRepository()->getMessage(),
+            ],
             $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()),
         );
     }

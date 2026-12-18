@@ -133,9 +133,11 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
             if (self::isOtherEvent($tree, $eventClass, $general)) {
                 continue;
             }
+
             $created->class = new Name($event);
 
             $file->import($eventClass);
+
             $file->markChanged();
 
             if (! isset($written[$eventClass])) {
@@ -182,23 +184,19 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
 
         $short = substr($eventClass, (int) strrpos($eventClass, '\\') + 1);
         $words = strtolower((string) preg_replace('/(?<!^)[A-Z]/', ' $0', $short));
+
         $class = new Class_($short, [
             'flags' => Modifiers::FINAL | ($general->flags & Modifiers::READONLY),
             'extends' => new Name($general->name?->toString() ?? $short),
         ]);
+
         $class->setDocComment(new Doc("/**\n * Raised when the {$words}.\n */"));
+
         $namespace = substr($eventClass, 0, (int) strrpos($eventClass, '\\'));
         $path = dirname($generalFile->path).'/'.$short.'.php';
-        $strict = new Declare_([
-            new DeclareItem('strict_types', new Int_(1)),
-        ]);
+        $strict = new Declare_([new DeclareItem('strict_types', new Int_(1))]);
 
-        $tree->addFile($path, [
-            $strict,
-            new Namespace_(new Name($namespace), [
-                $class,
-            ]),
-        ]);
+        $tree->addFile($path, [$strict, new Namespace_(new Name($namespace), [$class])]);
     }
 
     // ----------[ Tests ]----------
@@ -220,9 +218,7 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
                 return [
                     new ToolFixtureCase(
                         'a listed change raises its own event, which extends the general one',
-                        new ChangeEventWriter([
-                            'Lamp::dim' => 'LampDimmed',
-                        ]),
+                        new ChangeEventWriter(['Lamp::dim' => 'LampDimmed']),
                         [
                             'tests/Fixtures/RefactorTools/ChangeEvents/Lamp.php',
                             'tests/Fixtures/RefactorTools/ChangeEvents/LampUpdated.php',

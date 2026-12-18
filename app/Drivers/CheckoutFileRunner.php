@@ -45,11 +45,10 @@ final readonly class CheckoutFileRunner
      */
     public function run(array $mounts, EnvironmentVariableBag $environment): CheckoutFileOutput
     {
-        $wholeEnvironment = $environment->with('CHECKOUT', self::CHECKOUT_FOLDER);
         $result = $this->containers->result(
             self::IMAGE,
             self::DOCKERFILE,
-            $wholeEnvironment,
+            $environment->with('CHECKOUT', self::CHECKOUT_FOLDER),
             $mounts,
             self::SECONDS_LIMIT,
         );

@@ -138,12 +138,20 @@ final class SequenceNumberReader
         }
 
         $highest = self::highestCallOf($value);
-        $highestColumn = $highest === null ? null : self::columnArgumentOf($highest);
+        $countedColumn = $highest === null ? null : self::columnArgumentOf($highest);
 
-        if ($highest !== null && $highestColumn !== null) {
+        if ($highest !== null && $countedColumn !== null) {
             $record = self::recordOf($highest->var);
 
-            return new SequenceNumberAssignment($statement, $target, $column, $method, $highestColumn, $record, $local);
+            return new SequenceNumberAssignment(
+                $statement,
+                $target,
+                $column,
+                $method,
+                $countedColumn,
+                $record,
+                $local,
+            );
         }
 
         return null;

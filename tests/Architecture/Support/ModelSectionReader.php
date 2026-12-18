@@ -638,7 +638,11 @@ final class ModelSectionReader
 
         $isKindPlace = in_array($placed, self::KIND_SECTIONS, true);
 
-        return $placed === $section || ! $isKindPlace ? null : "method {$method->name} belongs in {$placed}, not in {$section}";
+        if ($placed === $section || ! $isKindPlace) {
+            return null;
+        }
+
+        return "method {$method->name} belongs in {$placed}, not in {$section}";
     }
 
     /**
@@ -818,7 +822,11 @@ final class ModelSectionReader
         $tail = substr($source, $end, (int) $closing - $end);
         $isOnlyDividers = trim(preg_replace('#//[^\n]*#', '', $tail) ?? '') === '';
 
-        return $isOnlyDividers && $closing !== false ? $closing : $end;
+        if ($isOnlyDividers && $closing !== false) {
+            return $closing;
+        }
+
+        return $end;
     }
 
     /**

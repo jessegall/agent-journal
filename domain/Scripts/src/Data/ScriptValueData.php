@@ -37,11 +37,7 @@ final class ScriptValueData extends JournalData
         $phpType = $property->namedType()->getOrElse('mixed');
         $help = $property->findAttribute(Help::class)->map(static fn (Help $found): string => $found->text());
 
-        return self::from([
-            'name' => $property->name(),
-            'type' => self::typeOf($phpType),
-            'help' => $help,
-        ]);
+        return self::from(['name' => $property->name(), 'type' => self::typeOf($phpType), 'help' => $help]);
     }
 
     /**

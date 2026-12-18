@@ -127,7 +127,9 @@ final class RedundantConditionReader
     private static function operandsOf(Expr $node, string $join): array
     {
         if ($node::class !== $join || ! $node instanceof BinaryOp) {
-            return [$node];
+            return [
+                $node,
+            ];
         }
 
         return [

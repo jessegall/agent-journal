@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Data;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use Override;
@@ -269,25 +270,20 @@ final class DataBuilderWriter extends CodeGenerator
         $namespace = $file->namespaceName();
 
         foreach ($words[1] as $word) {
-            $imports[] = $file->imports()[strtolower($word)] ?? self::besideClassOf($namespace, $word);
+            $imports[] = $file->imports()[strtolower($word)] ?? self::besideClassOf($word, $namespace);
         }
     }
 
     /**
      * The full name of a class of the word that stands in the namespace, or in none.
      *
-     * @param  Option<string>  $namespace
      * @param  string  $word
+     * @param  Option<string>  $namespace
      * @return string
      */
-    private static function besideClassOf(Option $namespace, string $word): string
+    private static function besideClassOf(string $word, Option $namespace = new None()): string
     {
-        $pieces = [
-            ...$namespace,
-            $word,
-        ];
-
-        return implode('\\', $pieces);
+        return implode('\\', [...$namespace, $word]);
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -204,15 +205,15 @@ final readonly class StartMenuReader
 
         return StartSelection::from([
             'program' => $provider->key(),
-            'account' => self::offeredOrFirst($selection->account, $accounts),
-            'model' => self::offeredOrFirst($selection->model, $models),
-            'effort' => self::offeredOr($selection->effort, $efforts, $provider->defaultEffort()->key()),
+            'account' => self::offeredOrFirst($accounts, $selection->account),
+            'model' => self::offeredOrFirst($models, $selection->model),
+            'effort' => self::offeredOr($efforts, $provider->defaultEffort()->key(), $selection->effort),
             'wake' => $this->deliveryMethodOf($project, $provider, $selection),
             'tabChoices' => $selection->tabChoices,
             'canType' => $selection->canType,
             'skip' => self::skipOf($selection),
             'name' => $selection->name,
-            'folder' => self::offeredOrFirst($folder, self::folderKeysOf($selection->isGitRepository)),
+            'folder' => self::offeredOrFirst(self::folderKeysOf($selection->isGitRepository), $folder),
             'isGitRepository' => $selection->isGitRepository,
         ]);
     }
@@ -223,7 +224,7 @@ final readonly class StartMenuReader
      * @param  Option<string>  $program
      * @return AccountProvider
      */
-    public function providerOf(Option $program): AccountProvider
+    public function providerOf(Option $program = new None()): AccountProvider
     {
         $offered = $program->filter($this->isOfferedProgram(...));
 
@@ -279,13 +280,12 @@ final readonly class StartMenuReader
         string $screen,
     ): TerminalMenuItemData {
         $deliveryMethod = $this->deliveryMethodFor($project, $selection);
-        $choice = new PostChoice($address, $screen, 'wake');
 
         return TerminalMenuItemData::choosing(
             'wake',
             __('terminals.menus.start.wake'),
             $deliveryMethod->label(),
-            $choice,
+            new PostChoice($address, $screen, 'wake'),
         );
     }
 
@@ -306,7 +306,6 @@ final readonly class StartMenuReader
     ): array {
         $provider = $this->providerOf($resolved->program);
         $accounts = $this->accountOptionsOf($project, $provider);
-        $programChoice = new PostChoice($address, $screen, 'program');
         $accountChoice = new PostChoice($address, $screen, 'account');
         $modelChoice = new PostChoice($address, $screen, 'model');
         $effortChoice = new PostChoice($address, $screen, 'effort');
@@ -316,7 +315,7 @@ final readonly class StartMenuReader
                 'program',
                 __('terminals.menus.start.program'),
                 $provider->label(),
-                $programChoice,
+                new PostChoice($address, $screen, 'program'),
             ),
         ];
 
@@ -565,7 +564,7 @@ final readonly class StartMenuReader
         $kept = $keptDeliveryMethod->map(static fn (DeliveryMethod $deliveryMethod): string => $deliveryMethod->value);
         $wake = $selection->wake->orElse($kept);
 
-        return self::offeredOrFirst($wake, $offered);
+        return self::offeredOrFirst($offered, $wake);
     }
 
     /**
@@ -597,24 +596,24 @@ final readonly class StartMenuReader
     /**
      * The value when it is among the offered ones, else the first offered one.
      *
-     * @param  Option<string>  $value
      * @param  list<string>  $offered
+     * @param  Option<string>  $value
      * @return string
      */
-    private static function offeredOrFirst(Option $value, array $offered): string
+    private static function offeredOrFirst(array $offered, Option $value = new None()): string
     {
-        return self::offeredOr($value, $offered, $offered[0]);
+        return self::offeredOr($offered, $offered[0], $value);
     }
 
     /**
      * The value when it is among the offered ones, else the fallback.
      *
-     * @param  Option<string>  $value
      * @param  list<string>  $offered
      * @param  string  $fallback
+     * @param  Option<string>  $value
      * @return string
      */
-    private static function offeredOr(Option $value, array $offered, string $fallback): string
+    private static function offeredOr(array $offered, string $fallback, Option $value = new None()): string
     {
         return $value->filter(
             static fn (string $choice): bool => in_array($choice, $offered, true),
@@ -732,7 +731,7 @@ final readonly class StartMenuReader
      */
     private static function skipOf(StartSelection $selection): string
     {
-        return self::offeredOrFirst($selection->skip, self::SKIP_CHOICES);
+        return self::offeredOrFirst(self::SKIP_CHOICES, $selection->skip);
     }
 
     /**

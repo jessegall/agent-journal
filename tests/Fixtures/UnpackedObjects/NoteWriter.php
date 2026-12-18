@@ -28,6 +28,22 @@ final class NoteWriter
     }
 
     /**
+     * The title and the body, each with its length.
+     */
+    public function measured(Note $note): string
+    {
+        return $this->lengthOf($note->prefix, $note->title).$this->lengthOf($note->prefix, $note->body);
+    }
+
+    /**
+     * The text after its prefix, with its length.
+     */
+    private function lengthOf(string $prefix, string $text): string
+    {
+        return $prefix.$text.strlen($text);
+    }
+
+    /**
      * The text framed by the mark.
      */
     private function framed(string $mark, string $text): string
@@ -41,7 +57,31 @@ final class NoteWriter
  */
 final class Note
 {
+    public string $prefix = '-';
+
     public string $title = 'Title';
 
     public string $body = 'Body';
+}
+
+/**
+ * Writes notes for the class that uses it, which calls the private method too.
+ */
+trait WritesNotes
+{
+    /**
+     * The note in capitals.
+     */
+    public function shouted(Note $note): string
+    {
+        return $this->capitalsOf($note->title, $note->body);
+    }
+
+    /**
+     * The title and body in capitals.
+     */
+    private function capitalsOf(string $title, string $body): string
+    {
+        return strtoupper("{$title}: {$body}");
+    }
 }

@@ -16,14 +16,13 @@ final readonly class DeleteStorageLocksHandler extends CommandHandler
     /**
      * Deletes the actor's locks and gives them back.
      *
+     * @param  DeleteStorageLocksCommand  $command
      * @param  Actor  $actor
      * @return list<StorageLock>
      */
-    public function handle(Actor $actor): array
+    public function handle(DeleteStorageLocksCommand $command, Actor $actor): array
     {
-        $projects = Project::query()->lockedByActor($actor->getKey())->get();
-
-        return $projects
+        return Project::query()->lockedByActor($command->actorId)->get()
             ->flatMap(static fn (Project $project): array => $project->releaseLocksOf($actor))
             ->values()
             ->all();

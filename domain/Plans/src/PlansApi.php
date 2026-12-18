@@ -30,6 +30,7 @@ final readonly class PlansApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The plan with the id, or none.
      *
@@ -50,11 +51,13 @@ final readonly class PlansApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a plan.
      *
      * @param  string  $title
      * @param  Option<string>  $brief
+     * @return PlanResource
      */
     public function create(string $title, Option $brief = new None()): PlanResource
     {

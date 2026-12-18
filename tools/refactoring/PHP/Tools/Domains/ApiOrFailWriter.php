@@ -112,7 +112,9 @@ final class ApiOrFailWriter extends RefactorTool
             'flags' => Modifiers::PUBLIC,
             'params' => $method->params,
             'returnType' => new Name($model),
-            'stmts' => [new Return_(new MethodCall($query->var, 'firstOrFail'))],
+            'stmts' => [
+                new Return_(new MethodCall($query->var, 'firstOrFail')),
+            ],
         ]);
 
         $sibling->setDocComment(new Doc("/**\n     * The record {$method->name}() finds; refused as not found when there is none.\n     */"));
@@ -148,7 +150,11 @@ final class ApiOrFailWriter extends RefactorTool
         $type = substr($text, $from, $end - $from);
         $isClassName = Option::fromText($type)->isDefined() && ctype_upper($type[0]) && strpbrk($type, ' |,<') === false;
 
-        return $isClassName ? $type : null;
+        if ($isClassName) {
+            return $type;
+        }
+
+        return null;
     }
 
     // ----------[ Tests ]----------

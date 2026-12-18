@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
@@ -26,7 +25,8 @@ final class CreateIntegrationAccountTest extends EngineTestCase
         $this->recordEvents();
 
         $actor = $this->actor();
-        $data = new CreateIntegrationAccountData(IntegrationManifestData::GITHUB, None::create());
+
+        $data = CreateIntegrationAccountData::from(['provider' => IntegrationManifestData::GITHUB]);
 
         $account = $this->dispatch(new CreateIntegrationAccountCommand($data));
 
@@ -55,7 +55,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
 
         $this->waitingAccount($actor);
 
-        $command = new CreateIntegrationAccountCommand(new CreateIntegrationAccountData(IntegrationManifestData::GITHUB, None::create()));
+        $command = new CreateIntegrationAccountCommand(CreateIntegrationAccountData::from(['provider' => IntegrationManifestData::GITHUB]));
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
         $this->assertDatabaseCount('integration_accounts', 1);

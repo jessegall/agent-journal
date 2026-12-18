@@ -56,6 +56,7 @@ trait SeedsNativeHosts
         $prepared = PreparedCheckoutData::from(['commit' => $commit, 'branch' => 'main']);
 
         $this->confirmCheckout($checkout, $prepared);
+
         $this->printCommit($this->app->make(DockerService::class), $commit);
 
         return [
@@ -75,6 +76,9 @@ trait SeedsNativeHosts
     /**
      * A host agent with a ready checkout of the project made as its own copy, or as a worktree.
      *
+     * @param  Project  $project
+     * @param  SeenDocker  $docker
+     * @param  FolderMode  $mode
      * @return array{AgentResource, ProjectCheckout}
      */
     private function hostWithCopy(Project $project, SeenDocker $docker, FolderMode $mode): array

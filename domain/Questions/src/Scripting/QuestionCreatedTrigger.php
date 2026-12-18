@@ -66,8 +66,6 @@ final readonly class QuestionCreatedTrigger implements ScriptTrigger
     {
         $question = Question::findById($occurrence->questionId);
 
-        return $question->map(
-            QuestionCreatedPayload::of(?, $occurrence),
-        );
+        return $question->map(QuestionCreatedPayload::of(?, $occurrence));
     }
 }

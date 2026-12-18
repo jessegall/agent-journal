@@ -81,7 +81,9 @@ final readonly class CheckoutGitRunner
         $result = $this->run(
             'copy',
             $source,
-            [Mount::writable($volume, self::COPY_FOLDER)],
+            [
+                Mount::writable($volume, self::COPY_FOLDER),
+            ],
             new EnvironmentVariableBag()->with('BRANCH', $branch),
         );
 

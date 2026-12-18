@@ -32,6 +32,7 @@ final readonly class ProfilesApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The profile with the id, if there is one users can choose.
      *
@@ -182,6 +183,7 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a profile for the actor and gives back its resource.
      *
@@ -194,6 +196,7 @@ final readonly class ProfilesApi implements DomainApi
      * @param  ProfileAccessData|array<string, mixed>|Optional  $access  the access, or its values
      * @param  list<ProfileRequirementData>|Optional  $requirements
      * @param  list<string>|Optional  $excludedInstructions
+     * @return ProfileResource
      */
     public function create(
         string $name,
@@ -233,6 +236,7 @@ final readonly class ProfilesApi implements DomainApi
      * @param  ProfileAccessData|array<string, mixed>|Optional  $access  the access, or its values
      * @param  list<ProfileRequirementData>|Optional  $requirements
      * @param  list<string>|Optional  $excludedInstructions
+     * @return ProfileResource
      */
     public function update(
         string $profileId,
@@ -290,6 +294,7 @@ final readonly class ProfilesApi implements DomainApi
      * @param  ProfileAccessData|array<string, mixed>|Optional  $access  the access, or its values
      * @param  list<ProfileRequirementData>|Optional  $requirements
      * @param  list<string>|Optional  $excludedInstructions
+     * @return ProfileResource
      */
     public function createHidden(
         string $key,

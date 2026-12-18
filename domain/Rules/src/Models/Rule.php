@@ -64,8 +64,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('rules')]
-#[ReloadSignal(RuleEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(RuleEvent::class)]
 final class Rule extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;

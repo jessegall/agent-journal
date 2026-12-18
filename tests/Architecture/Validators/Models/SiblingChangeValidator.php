@@ -146,7 +146,11 @@ final readonly class SiblingChangeValidator extends CodeValidator
         $returns = NodeIndex::findInstanceOf($model->getMethod('root')->stmts ?? [], Return_::class);
         $classes = NodeIndex::findInstanceOf($returns, ClassConstFetch::class);
 
-        return isset($classes[0]) && $classes[0]->class instanceof Name ? $classes[0]->class->toString() : '';
+        if (isset($classes[0]) && $classes[0]->class instanceof Name) {
+            return $classes[0]->class->toString();
+        }
+
+        return '';
     }
 
     /**

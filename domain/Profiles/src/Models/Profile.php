@@ -101,8 +101,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('profiles')]
-#[ReloadSignal(ProfileEvent::class)]
 #[SequenceNumber('number')]
+#[ReloadSignal(ProfileEvent::class)]
 final class Profile extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;

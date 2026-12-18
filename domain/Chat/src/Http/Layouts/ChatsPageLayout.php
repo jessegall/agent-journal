@@ -55,9 +55,9 @@ abstract class ChatsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        $records = $this->inboxes->paginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
+        $page = $this->inboxes->paginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
 
-        return new FinishedPage($records);
+        return new FinishedPage($page);
     }
 
     /**
@@ -82,6 +82,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function itemOf(object $record): ListPageItemData
     {
         $href = route('chats.show', $record->id);
+
         $item = ChatListItemData::from([
             'key' => $record->id,
             'label' => $record->label,

@@ -177,7 +177,9 @@ final class AgentReaderData extends RecordReaderData
             __('agents.reader.resume'),
             ResumeTurnDeliveryCommand::class,
             $delivery->id,
-            ['version' => $delivery->version],
+            [
+                'version' => $delivery->version,
+            ],
         );
 
         return ReaderLineData::withAction($label, $reason, $action);

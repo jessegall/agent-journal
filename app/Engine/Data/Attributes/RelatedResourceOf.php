@@ -95,6 +95,7 @@ final readonly class RelatedResourceOf implements InjectsPropertyValue
     /**
      * The value of the property when there is no related record: none for one record, an empty collection for many.
      *
+     * @param  DataProperty  $property
      * @return Option<never>|Collection<int, never>
      */
     private static function emptyOf(DataProperty $property): Option|Collection

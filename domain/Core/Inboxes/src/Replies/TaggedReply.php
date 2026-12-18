@@ -83,9 +83,8 @@ final readonly class TaggedReply
         $start = strlen(self::OPENING);
         $inside = substr($words, $start, $close - $start);
         $rest = substr($words, $close + 1);
-        $parameters = $this->parametersOf($inside);
 
-        return $parameters->flatMap($this->replyOf(?, $rest, $words));
+        return $this->parametersOf($inside)->flatMap($this->replyOf(?, $rest, $words));
     }
 
     /**
@@ -119,12 +118,7 @@ final readonly class TaggedReply
             return None::create();
         }
 
-        $named = [
-            'inbox' => $values['inbox'],
-            'message' => $values['message'],
-        ];
-
-        return Some::create($named);
+        return Some::create(['inbox' => $values['inbox'], 'message' => $values['message']]);
     }
 
     /**
@@ -189,13 +183,11 @@ final readonly class TaggedReply
      */
     private function extended(TaggedReplyWords $reply, string $piece): TaggedReplyWords
     {
-        $values = [
+        return TaggedReplyWords::from([
             'inboxId' => $reply->inboxId,
             'messageNumber' => $reply->messageNumber,
             'body' => $reply->body.$piece,
             'written' => $reply->written.$piece,
-        ];
-
-        return TaggedReplyWords::from($values);
+        ]);
     }
 }

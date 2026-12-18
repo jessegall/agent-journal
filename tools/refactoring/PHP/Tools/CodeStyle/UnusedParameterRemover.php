@@ -510,7 +510,11 @@ final class UnusedParameterRemover extends RefactorTool
             $parent = $parent->getAttribute('parent');
         }
 
-        return $parent instanceof $type ? $parent : null;
+        if ($parent instanceof $type) {
+            return $parent;
+        }
+
+        return null;
     }
 
     /**

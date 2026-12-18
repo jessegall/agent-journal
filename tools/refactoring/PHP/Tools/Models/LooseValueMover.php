@@ -23,6 +23,7 @@ use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
  */
 final class LooseValueMover extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -50,6 +51,7 @@ final class LooseValueMover extends RefactorTool
                 $method = new TreeMethod($file, $model, (string) $model->namespacedName, $node);
 
                 $methods[] = $method;
+
                 $orders[$method->target()] = $order;
             }
         }
@@ -87,7 +89,10 @@ final class LooseValueMover extends RefactorTool
 
         ArgumentReorderer::reorder($method->method, $order, $sites);
 
-        foreach ([$method->file, ...array_column($found, 0)] as $file) {
+        foreach ([
+            $method->file,
+            ...array_column($found, 0),
+        ] as $file) {
             $file->markChanged();
         }
     }

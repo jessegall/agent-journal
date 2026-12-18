@@ -163,10 +163,6 @@ final readonly class DangerSectionDataResolver implements PageResolver
      */
     private static function actionOf(string $title, string $line, PageActionData $action): DangerActionData
     {
-        return DangerActionData::from([
-            'title' => $title,
-            'line' => $line,
-            'action' => $action,
-        ]);
+        return DangerActionData::from(['title' => $title, 'line' => $line, 'action' => $action]);
     }
 }

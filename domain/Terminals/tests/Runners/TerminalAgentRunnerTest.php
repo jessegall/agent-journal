@@ -53,6 +53,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
@@ -80,6 +81,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
         $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
@@ -105,6 +107,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
@@ -122,11 +125,14 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))],
+            [
+                'prompt' => JournalPrompt::of(__('agents.states.held_notices.wake')),
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
         $this->assertStringContainsString($message->body, $context);
@@ -148,6 +154,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
@@ -165,9 +172,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))],
+            [
+                'prompt' => JournalPrompt::of(__('agents.states.held_notices.wake')),
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -177,6 +187,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
             $agent,
             fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse(''),
         );
+
         $again = $this->asActor(
             $agent,
             fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse(''),
@@ -203,6 +214,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
@@ -225,11 +237,14 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'Go on.'],
+            [
+                'prompt' => 'Go on.',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
         $this->assertStringNotContainsString($message->body, $context);
@@ -238,9 +253,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     public function test_a_terminal_agent_is_given_the_journals_text_when_its_session_starts(): void
     {
         $run = $this->startedChat();
+
         $call = new HookCall(
             'SessionStart',
-            ['source' => 'startup'],
+            [
+                'source' => 'startup',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -264,11 +282,14 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $sessionCall = new HookCall(
             'SessionStart',
-            ['source' => 'startup'],
+            [
+                'source' => 'startup',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );
+
         $toolCall = new HookCall(
             'PreToolUse',
             [],

@@ -28,6 +28,7 @@ final readonly class RequestToolkitBuildHandler extends CommandHandler
     /**
      * The build of the toolkits on the provider's target; none for no toolkits or while the target is observed first.
      *
+     * @param  RequestToolkitBuildCommand  $command
      * @return Generator<int, object, mixed, Option<ToolkitBuild>>
      */
     public function handle(RequestToolkitBuildCommand $command): Generator

@@ -71,6 +71,7 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     {
         foreach ($this->folders->readableFolderOf($actor) as $folder) {
             $folderList = implode(' ', $folders);
+
             $output = $this->run(
                 $folder,
                 new EnvironmentVariableBag()->with('MODE', 'list')->with('FOLDERS', $folderList)->with('NAME', $fileName),
@@ -92,6 +93,7 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     private function run(WorkingFolder $folder, EnvironmentVariableBag $environment): CheckoutFileOutput
     {
         $mounts = $folder->readOnlyMountsAt(CheckoutFileRunner::CHECKOUT_FOLDER);
+
         $limitedEnvironment = $environment
             ->with('BYTES_LIMIT', (string) self::BYTES_LIMIT)
             ->with('FILES_LIMIT', (string) self::FILES_LIMIT);

@@ -242,7 +242,11 @@ final readonly class CopiedFunctionValidator extends CodeValidator
     {
         $lines = str_repeat("\n", substr_count($match[0], "\n"));
 
-        return str_starts_with($match[0], '/') ? $lines : '__text__'.$lines;
+        if (str_starts_with($match[0], '/')) {
+            return $lines;
+        }
+
+        return '__text__'.$lines;
     }
 
     /**
@@ -325,7 +329,11 @@ final readonly class CopiedFunctionValidator extends CodeValidator
         $isName = self::regexMatch('/^[A-Za-z_$]/', $token) === 1;
         $isKept = $after === '(' || $before === '.' || $before === '?.' || in_array($token, self::KEYWORDS, true);
 
-        return $isName && ! $isKept ? 'name' : $token;
+        if ($isName && ! $isKept) {
+            return 'name';
+        }
+
+        return $token;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Tests\Architecture\Support\VueTemplateReader;
 use Tests\Architecture\Support\VueText;
@@ -109,27 +110,26 @@ final readonly class ScriptRenamer
             $after = Option::fromArraysValue($words, $position + 1);
 
             if ($token === '{') {
-                $lists[] = self::isOneOf($before, ['(', ',', '=', ':', '[', '?', 'return', '...']);
+                $lists[] = self::isOneOf(['(', ',', '=', ':', '[', '?', 'return', '...'], $before);
             } elseif ($token === '}') {
                 array_pop($lists);
             }
 
             $isInObject = array_last($lists) === true;
-            $isEntry = $isInObject && self::isOneOf($before, ['{', ',']);
+            $isEntry = $isInObject && self::isOneOf(['{', ','], $before);
             $name = $this->names[$token] ?? null;
 
             $writtenPieces[] = match (true) {
                 str_starts_with($token, '`') => $this->renamedInText($token),
-                $name === null, self::isOneOf($before, ['.']), $isEntry && self::isOneOf($after, [':']) => $token,
-                $isEntry && self::isOneOf($after, [',', '}']) => "{$token}: {$name}",
+                $name === null, self::isOneOf(['.'], $before), $isEntry && self::isOneOf([':'], $after) => $token,
+                $isEntry && self::isOneOf([',', '}'], $after) => "{$token}: {$name}",
                 default => $name,
             };
 
             $position++;
         }
-        $written = implode($writtenPieces);
 
-        return $written;
+        return implode($writtenPieces);
     }
 
     /**
@@ -147,11 +147,11 @@ final readonly class ScriptRenamer
     /**
      * Whether the word is there and is one of the words.
      *
-     * @param  Option<string>  $word
      * @param  list<string>  $words
+     * @param  Option<string>  $word
      * @return bool
      */
-    private static function isOneOf(Option $word, array $words): bool
+    private static function isOneOf(array $words, Option $word = new None()): bool
     {
         return $word->filter(in_array(?, $words, true))->isDefined();
     }

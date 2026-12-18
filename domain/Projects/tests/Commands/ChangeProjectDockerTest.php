@@ -14,6 +14,7 @@ use Domain\Projects\Events\ProjectDockerAccessChanged;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
+use Override;
 use Tests\Drivers\SeenDocker;
 
 #[CommandTest(ChangeProjectDockerCommand::class)]
@@ -21,6 +22,7 @@ final class ChangeProjectDockerTest extends EngineTestCase
 {
     use SeedsDockerWriters;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

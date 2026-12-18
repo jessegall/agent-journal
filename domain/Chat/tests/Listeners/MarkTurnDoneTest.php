@@ -62,6 +62,7 @@ final class MarkTurnDoneTest extends EngineTestCase
             $this->agent,
             fn () => $this->domain(InboxesApi::class)->createMessage($secondChatId, body: 'FYI'),
         );
+
         $this->replyOfTurn($runId, $secondChatId, 'Answered over there');
 
         $this->assertSame(0, $this->doneCountIn($secondChatId));

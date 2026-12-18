@@ -20,6 +20,7 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Domain\Toolkits\Tests\Support\VerifiesArchives;
 use Inertia\Testing\AssertableInertia;
+use Override;
 
 #[PageTest(ToolkitsIndexPage::class)]
 final class ToolkitsIndexPageTest extends EngineTestCase
@@ -32,6 +33,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     /**
      * @return void
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

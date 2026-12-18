@@ -22,7 +22,11 @@ final class RouteMap
     {
         $kept = self::read()[$screen] ?? null;
 
-        return $kept === null ? null : self::routeOf($kept);
+        if ($kept === null) {
+            return null;
+        }
+
+        return self::routeOf($kept);
     }
 
     /**
@@ -63,7 +67,11 @@ final class RouteMap
     {
         $files = new Filesystem();
 
-        return $files->exists(self::path()) ? (array) json_decode($files->get(self::path()), true) : [];
+        if ($files->exists(self::path())) {
+            return (array) json_decode($files->get(self::path()), true);
+        }
+
+        return [];
     }
 
     /**

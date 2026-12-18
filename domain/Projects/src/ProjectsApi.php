@@ -47,6 +47,7 @@ final readonly class ProjectsApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The project with the id, if there is one.
      *
@@ -88,9 +89,8 @@ final readonly class ProjectsApi implements DomainApi
     public function operationsOf(string $projectId): Collection
     {
         $project = Project::query()->findOrFail($projectId);
-        $operations = $project->allOperations();
 
-        return $operations->map(
+        return $project->allOperations()->map(
             static fn (StorageOperation $operation): StorageOperationResource => $operation->asResource(),
         );
     }
@@ -207,6 +207,7 @@ final readonly class ProjectsApi implements DomainApi
      * @param  bool  $startsRepository
      * @param  string|Optional  $remote
      * @param  Option<string>  $folder
+     * @return ProjectResource
      */
     public function create(
         string $name,
@@ -266,6 +267,7 @@ final readonly class ProjectsApi implements DomainApi
      * @param  string  $machine
      * @param  string  $folder
      * @param  Option<string>  $remote
+     * @return ProjectResource
      */
     public function linkFolder(
         string $projectId,
@@ -275,8 +277,14 @@ final readonly class ProjectsApi implements DomainApi
         Option $remote = new None(),
     ): ProjectResource {
         $data = LinkProjectFolderData::from(
-            ['code' => $code, 'machine' => $machine, 'folder' => $folder, 'remote' => $remote],
+            [
+                'code' => $code,
+                'machine' => $machine,
+                'folder' => $folder,
+                'remote' => $remote,
+            ],
         );
+
         $command = new LinkProjectFolderCommand($projectId, $data);
 
         return $this->commands->dispatch($command);

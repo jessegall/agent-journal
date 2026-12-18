@@ -42,6 +42,7 @@ final class AddMessageReactionTest extends EngineTestCase
         $data = MessageReactionData::from(Reaction::ThumbsUp);
 
         $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data));
+
         $this->asActor(
             $reader,
             fn () => $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data)),

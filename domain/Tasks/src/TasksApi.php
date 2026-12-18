@@ -30,6 +30,7 @@ final readonly class TasksApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The task with the id, if there is one.
      *
@@ -87,11 +88,13 @@ final readonly class TasksApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a task for the actor and gives back its resource.
      *
      * @param  string  $title
      * @param  Option<string>  $brief
+     * @return TaskResource
      */
     public function create(string $title, Option $brief = new None()): TaskResource
     {
@@ -111,7 +114,12 @@ final readonly class TasksApi implements DomainApi
         string|Optional $outcome = new Optional(),
     ): TaskResource {
         $data = UpdateTaskData::from(
-            ['title' => $title, 'brief' => $brief, 'status' => $status, 'outcome' => $outcome],
+            [
+                'title' => $title,
+                'brief' => $brief,
+                'status' => $status,
+                'outcome' => $outcome,
+            ],
         );
 
         return $this->commands->dispatch(new UpdateTaskCommand($taskId, $data));

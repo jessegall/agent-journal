@@ -153,7 +153,10 @@ final readonly class ScriptExpression
      */
     private static function isKey(array $tokens, int $position): bool
     {
-        return self::isTokenOneOf($tokens, $position + 1, [':']) && self::isTokenOneOf($tokens, $position - 1, ['{', ',']);
+        return self::isTokenOneOf($tokens, $position + 1, [':']) && self::isTokenOneOf($tokens, $position - 1, [
+            '{',
+            ',',
+        ]);
     }
 
     /**

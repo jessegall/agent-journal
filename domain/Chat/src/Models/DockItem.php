@@ -94,6 +94,7 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * Docks the record in the inbox, making room among its open cards when six are there.
      *

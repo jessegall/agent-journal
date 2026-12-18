@@ -25,6 +25,7 @@ final readonly class MemoryApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
+
     /**
      * The memory with the id, if there is one.
      *
@@ -45,6 +46,7 @@ final readonly class MemoryApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates a memory for the actor and gives back its resource.
      */
