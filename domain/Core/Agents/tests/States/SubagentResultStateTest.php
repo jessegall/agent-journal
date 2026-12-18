@@ -12,6 +12,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[StateTest(SubagentResultState::class)]
 final class SubagentResultStateTest extends EngineTestCase
@@ -65,6 +66,7 @@ final class SubagentResultStateTest extends EngineTestCase
         $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
+    #[TimeLimit(seconds: 10, reason: 'A subagent writes 26 messages, one more than the parent is quoted at once.')]
     public function test_26_answers_come_as_the_oldest_25_in_order_and_then_the_last(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();

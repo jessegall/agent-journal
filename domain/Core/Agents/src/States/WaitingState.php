@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -24,7 +25,7 @@ use Override;
  * An agent waiting for a command it started: it may end its turn, and it gets a notice, or a new turn, when the command
  * ends.
  */
-#[State(Actor::class, 'agents.waiting', uniqueBy: ['segmentId'])]
+#[State(Actor::class, 'agents.waiting', uniqueBy: new Some(['segmentId']))]
 final class WaitingState extends ActorState implements AwaitingState
 {
     /**

@@ -7,6 +7,7 @@ namespace Domain\Profiles\States;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
@@ -29,7 +30,7 @@ use Override;
  * Holds an agent that changed files to its profile's requirements: refuses a stop until each passed since the last change,
  * and lets the agent stop after a few refusals, notifying the profile's owner. One per agent, beside the profile's root.
  */
-#[State(AgentRecipient::class, 'profiles.validate_changes', isBesideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'profiles.validate_changes', uniqueBy: new Some([]))]
 final class ValidateChangesState extends ActorState
 {
     /**

@@ -7,15 +7,13 @@ namespace Tools\Refactoring\PHP\Support;
 use PhpParser\Comment;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
-use PhpParser\Node\Arg;
-use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 
 /**
- * Takes a parameter out of a class's constructor, with its argument wherever the class is built.
+ * Takes a parameter out of a class's constructor, with its argument wherever the class is built, also as an
+ * attribute.
  */
 final readonly class ConstructorParameterRemover
 {
@@ -69,13 +67,17 @@ final readonly class ConstructorParameterRemover
     }
 
     /**
-     * Removes the parameter's argument from every new of the class.
+     * Removes the parameter's argument from every new of the class and every attribute of it.
      */
     private static function dropArguments(CodebaseTree $tree, string $className, int $position, string $name): void
     {
         foreach ($tree->files([$className]) as $file) {
-            foreach ($file->find(static fn ($node): bool => $node instanceof New_ && $node->class instanceof Name && $node->class->getLast() === $className) as $new) {
-                if ($new instanceof New_ && self::dropArgument($new, $position, $name)) {
+            foreach (ConstructorCallReader::callsOf($file, $className) as $call) {
+                $index = ConstructorCallReader::argumentIndexOf($call, $position, $name);
+
+                if ($index !== null) {
+                    array_splice($call->args, $index, 1);
+
                     $file->markChanged();
                 }
             }
@@ -94,28 +96,6 @@ final readonly class ConstructorParameterRemover
         }
 
         $class->stmts = array_values(array_filter($class->stmts, static fn ($statement): bool => $statement !== $constructor));
-    }
-
-    /**
-     * Removes the argument for the property: the named one, or the one at its place.
-     */
-    private static function dropArgument(New_ $new, int $position, string $property): bool
-    {
-        foreach ($new->args as $index => $argument) {
-            if ($argument instanceof Arg && $argument->name?->toString() === $property) {
-                array_splice($new->args, $index, 1);
-
-                return true;
-            }
-        }
-
-        $isPositional = isset($new->args[$position]) && $new->args[$position] instanceof Arg && $new->args[$position]->name === null;
-
-        if ($isPositional) {
-            array_splice($new->args, $position, 1);
-        }
-
-        return $isPositional;
     }
 
     /**

@@ -18,6 +18,7 @@ use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTextNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
@@ -27,6 +28,7 @@ use PHPStan\PhpDocParser\Parser\TokenIterator;
 use PHPStan\PhpDocParser\Parser\TypeParser;
 use PHPStan\PhpDocParser\ParserConfig;
 use PHPStan\PhpDocParser\Printer\Printer;
+use ReflectionClass;
 
 /**
  * Reads and changes doc comments through PHPStan's doc parser, printing a change so the rest of the comment keeps its
@@ -301,6 +303,42 @@ final class DocumentationComment
         }
 
         return new Printer()->print(new PhpDocNode($children));
+    }
+
+    /**
+     * The comment with the type of that parameter written as an Option: T|null becomes Option<T>.
+     */
+    public static function withOptionParameter(string $comment, string $parameter): string
+    {
+        $node = self::parse($comment);
+
+        foreach ($node->getParamTagValues() as $tag) {
+            if ($tag->parameterName === '$'.$parameter) {
+                $option = new IdentifierTypeNode(new ReflectionClass(Option::class)->getShortName());
+
+                $tag->type = new GenericTypeNode($option, [self::withoutNull($tag->type)]);
+            }
+        }
+
+        return new Printer()->print($node);
+    }
+
+    /**
+     * The type without its null.
+     */
+    private static function withoutNull(TypeNode $type): TypeNode
+    {
+        if ($type instanceof NullableTypeNode) {
+            return $type->type;
+        }
+
+        if (! $type instanceof UnionTypeNode) {
+            return $type;
+        }
+
+        $types = array_values(array_filter($type->types, static fn (TypeNode $joined): bool => (string) $joined !== 'null'));
+
+        return count($types) === 1 ? $types[0] : new UnionTypeNode($types);
     }
 
     /**

@@ -19,10 +19,11 @@
 - Only a state pushes a child, and only a state keeps progress. No job, listener, behavior or service decides what an
   agent owes or pushes a state for it: a fact reaches the stack, and the state that hears it pushes the child.
 - A child that must exist at most once per subject declares its key in its attribute:
-  `#[State(Actor::class, 'agents.reply', uniqueBy: ['inboxId', 'messageNumber'])]`. Pushing it again while one is active
+  `#[State(Actor::class, 'agents.reply', uniqueBy: new Some(['inboxId', 'messageNumber']))]`. Pushing it again while one is active
   hands the new values to the active one through `combine()`, and never starts a second one.
-- A child that stands beside its parent rather than above the stack says `isBesideParent: true`: it answers just before its
-  parent, so a parent that pushes it keeps its place under newer work.
+- The stack is a plain stack: every pushed state lands on top, and a hook or a fact goes from the top to the bottom until
+  a state allows or refuses it. So the newest work answers first, also before an agent's wait that started earlier. No
+  state takes another place.
 - A state that pushes a child while it answers a hook yields `StartWithHook`: the child enters at once and answers that
   same hook call, before the walk goes on.
 - An effect that only holds when the agent is shown the answer, such as marking a notice delivered, is yielded as

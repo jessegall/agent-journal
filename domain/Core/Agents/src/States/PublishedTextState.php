@@ -20,7 +20,7 @@ use Domain\Core\Agents\Scripting\AgentRecipient;
  * Gives an agent that runs in a place of its own the journal's text at the start of each turn, and a newer pinned text
  * at its next tool.
  */
-#[State(AgentRecipient::class, 'agents.published_text', isBesideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'agents.published_text', uniqueBy: new Some([]))]
 final class PublishedTextState extends ActorState
 {
     /**

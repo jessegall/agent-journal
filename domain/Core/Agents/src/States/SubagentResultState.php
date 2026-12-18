@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
@@ -25,7 +26,7 @@ use Override;
  * Keeps the answers a parent's journal subagents wrote in their assignment inboxes and quotes them to the parent in a
  * turn about the subject it started them in, at most 25 a hook, marking each read as it is quoted.
  */
-#[State(Actor::class, 'agents.subagent_results', isBesideParent: true, uniqueBy: ['subject'])]
+#[State(Actor::class, 'agents.subagent_results', uniqueBy: new Some(['subject']))]
 final class SubagentResultState extends ActorState
 {
     use ForgetsReadMessages;

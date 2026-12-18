@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -18,7 +19,7 @@ use Domain\Memory\Events\MemoryCreated;
 /**
  * Counts an agent's tools since it last kept or weighed a memory, and refuses its stop once after enough work.
  */
-#[State(AgentRecipient::class, 'memory.work', isBesideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'memory.work', uniqueBy: new Some([]))]
 final class MemoryWorkState extends ActorState
 {
     /**

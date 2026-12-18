@@ -158,7 +158,7 @@ final class ProfileRootStateTest extends EngineTestCase
         );
     }
 
-    public function test_a_change_starts_the_validation_beside_the_root_once(): void
+    public function test_a_change_starts_the_validation_once(): void
     {
         $this->putOnProfile(['requirements' => [self::TESTS]]);
 

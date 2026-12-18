@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
@@ -26,7 +27,7 @@ use Override;
  * the subagent of at each start of a turn in the assignment's inbox, until a reply covers that message or the parent
  * withdraws the work.
  */
-#[State(Actor::class, 'agents.subagent', isBesideParent: true, uniqueBy: ['inboxId'])]
+#[State(Actor::class, 'agents.subagent', uniqueBy: new Some(['inboxId']))]
 final class SubagentState extends ActorState implements ReplyOwingState
 {
     use EndsWhenReplied;

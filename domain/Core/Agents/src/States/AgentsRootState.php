@@ -40,7 +40,7 @@ final class AgentsRootState extends ActorState
     // ----------[ Lifecycle ]----------
 
     /**
-     * Pushes the states every agent keeps beside its root.
+     * Pushes the states every agent keeps from its start.
      *
      * @return Generator<mixed, ActorState>
      */

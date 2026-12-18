@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\States;
 
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Options\None;
+use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Notifications\Events\NotificationCreated;
 use Domain\Notifications\NotificationsApi;
 use Domain\Profiles\States\ValidateChangesState;
@@ -97,6 +100,27 @@ final class ValidateChangesStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $this->stop()->decision);
     }
 
+    public function test_the_newer_of_a_change_and_a_wait_answers_the_stop(): void
+    {
+        $this->putOnProfile(['requirements' => [self::TESTS]]);
+        $this->startWait('01JSEGMENTAAAAAAAAAAAAAAAA');
+        $this->changeFile();
+
+        $afterTheChange = $this->stop();
+
+        $this->startWait('01JSEGMENTBBBBBBBBBBBBBBBB');
+
+        $afterTheWait = $this->stop();
+
+        $this->assertSame([
+            HookDecision::Deny,
+            HookDecision::Allow,
+        ], [
+            $afterTheChange->decision,
+            $afterTheWait->decision,
+        ]);
+    }
+
     public function test_after_three_refused_stops_the_agent_stops_and_the_owner_of_the_profile_is_notified(): void
     {
         $profile = $this->putOnProfile(['requirements' => [self::TESTS]]);
@@ -128,5 +152,16 @@ final class ValidateChangesStateTest extends EngineTestCase
         $this->assertSame($profile->actorId, $notification->recipient);
         $this->assertStringContainsString($profile->name, $notification->text);
         $this->assertStringContainsString(self::TESTS['name'], $notification->text);
+    }
+
+    /**
+     * The agent waits for the command of the segment.
+     */
+    private function startWait(string $segmentId): void
+    {
+        $agentId = $this->agent->getKey();
+        $event = new AgentWaitStarted($agentId, $segmentId, self::TESTS['command'], self::TESTS['name'], new None());
+
+        $this->dispatch(new ListenEventCommand($agentId, $event));
     }
 }

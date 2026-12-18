@@ -32,9 +32,8 @@ final readonly class KnownFrameReader
     public function framesOf(Actor $actor): array
     {
         $frames = ActorFrame::query()->forActor($actor->getKey())->topFirst()->get()->reverse();
-        $known = $this->knownAmong($frames->values()->all());
 
-        return $this->besideParentsPlaced($known);
+        return $this->knownAmong($frames->values()->all());
     }
 
     /**
@@ -117,64 +116,6 @@ final readonly class KnownFrameReader
         $class = $this->types->classOf($frame->type);
 
         return $this->builder->build($class, $frame->data, $frame->actor_id);
-    }
-
-    /**
-     * The frames top first with each state that stands beside its parent moved to just before that parent, newest first.
-     *
-     * @param  list<ActorFrame>  $frames
-     * @return list<ActorFrame>
-     */
-    private function besideParentsPlaced(array $frames): array
-    {
-        $frameIds = array_map(static fn (ActorFrame $frame): string => $frame->id, $frames);
-        $besideParent = array_fill_keys($frameIds, []);
-        $placed = [];
-
-        foreach ($frames as $frame) {
-            if ($this->standsBesideParent($frame)) {
-                $besideParent[$frame->parent_id->get()][] = $frame;
-
-                continue;
-            }
-
-            $placed[] = $frame;
-        }
-
-        $groups = array_map($this->withBesideChildren(?, $besideParent), $placed);
-
-        return array_merge(...$groups);
-    }
-
-    /**
-     * The frame with the frames that stand beside it before it, each with its own in turn.
-     *
-     * @param  ActorFrame  $frame
-     * @param  array<string, list<ActorFrame>>  $besideParent
-     * @return list<ActorFrame>
-     */
-    private function withBesideChildren(ActorFrame $frame, array $besideParent): array
-    {
-        $groups = [];
-
-        foreach ($besideParent[$frame->id] as $child) {
-            $groups[] = $this->withBesideChildren($child, $besideParent);
-        }
-
-        return [
-            ...array_merge(...$groups),
-            $frame,
-        ];
-    }
-
-    /**
-     * Whether the frame came from another and its state stands beside that state rather than on top.
-     */
-    private function standsBesideParent(ActorFrame $frame): bool
-    {
-        $class = $this->types->classOf($frame->type);
-
-        return $frame->parent_id->isDefined() && $this->types->declarationOf($class)->isBesideParent;
     }
 
     /**

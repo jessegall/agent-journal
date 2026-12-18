@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -29,7 +30,7 @@ use Override;
  * Gives a working agent the messages written in the inbox of its running turn, at its next tool or when it wants to
  * stop, so its reply covers them.
  */
-#[State(Actor::class, 'agents.turn_messages', isBesideParent: true, uniqueBy: ['inboxId'])]
+#[State(Actor::class, 'agents.turn_messages', uniqueBy: new Some(['inboxId']))]
 final class TurnMessagesState extends ActorState
 {
     use ForgetsLeftInboxes;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -18,7 +19,7 @@ use Override;
 /**
  * Holds an agent's stop until it weighed every memory it holds, once its context passed a mark; a compaction lets it go.
  */
-#[State(AgentRecipient::class, 'memory.weigh', isBesideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'memory.weigh', uniqueBy: new Some([]))]
 final class WeighMemoriesState extends ActorState
 {
     /**

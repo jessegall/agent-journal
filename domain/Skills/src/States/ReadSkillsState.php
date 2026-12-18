@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Skills\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -21,7 +22,7 @@ use Override;
  * Holds an agent's tools after a few uses until it read the skills its pins require; it leaves after the last read, and
  * the next session replaces the list.
  */
-#[State(AgentRecipient::class, 'skills.read', isBesideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'skills.read', uniqueBy: new Some([]))]
 final class ReadSkillsState extends ActorState implements ToolUseCounter
 {
     /**

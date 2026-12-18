@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -17,7 +18,7 @@ use Override;
 /**
  * Stops a turn at the agent's next tool, once, when the user requested it; a new turn or the end of the run lets it go.
  */
-#[State(AgentRecipient::class, 'agents.stop_turn', isBesideParent: true, uniqueBy: ['runId'])]
+#[State(AgentRecipient::class, 'agents.stop_turn', uniqueBy: new Some(['runId']))]
 final class StopTurnState extends ActorState
 {
     /**

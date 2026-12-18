@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
 use Domain\Core\Actors\Models\Actor;
@@ -17,7 +18,7 @@ use Override;
  * The answer an agent owes to one message, from its arrival until a reply covers it, the agent answers it on purpose or
  * reacts to it, or the message or the agent's place in its inbox is gone.
  */
-#[State(Actor::class, 'agents.reply_to_message', isBesideParent: true, uniqueBy: ['inboxId', 'messageId'])]
+#[State(Actor::class, 'agents.reply_to_message', uniqueBy: new Some(['inboxId', 'messageId']))]
 final class ReplyToMessageState extends ActorState implements ReplyOwingState
 {
     use EndsWhenReplied;

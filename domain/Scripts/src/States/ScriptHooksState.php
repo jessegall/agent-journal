@@ -6,6 +6,7 @@ namespace Domain\Scripts\States;
 
 use App\Engine\Actors\Contracts;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -18,7 +19,7 @@ use Generator;
  * Runs the scripts that wait for an agent's hook moments, apart from its stop: what they say is given with the answer,
  * and what they say when the session ends waits for the next turn.
  */
-#[State(Contracts\Actor::class, 'scripts.hooks', isBesideParent: true, uniqueBy: [])]
+#[State(Contracts\Actor::class, 'scripts.hooks', uniqueBy: new Some([]))]
 final class ScriptHooksState extends ActorState
 {
     public function __construct(private readonly ScriptTriggerRunner $scripts) {}

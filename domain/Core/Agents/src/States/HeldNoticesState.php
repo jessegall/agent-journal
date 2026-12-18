@@ -26,7 +26,7 @@ use Override;
 /**
  * Keeps the notices held for an agent until its next turn or tool, and signals its program once for them.
  */
-#[State(AgentRecipient::class, 'agents.held_notices', isBesideParent: true, uniqueBy: [])]
+#[State(AgentRecipient::class, 'agents.held_notices', uniqueBy: new Some([]))]
 final class HeldNoticesState extends ActorState
 {
     /**

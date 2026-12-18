@@ -6,6 +6,7 @@ namespace Tests\Engine\Fixtures;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -17,10 +18,10 @@ use Generator;
 use Override;
 
 /**
- * A test state kept once per tag, beside the root that pushed it: it counts how often its tag was stocked, starts a note
+ * A test state kept once per tag: it counts how often its tag was stocked, starts a note
  * with the tool Note, and ships on the tool Ship only when the tool is let through.
  */
-#[State(Actor::class, 'boxes.tag', isBesideParent: true, uniqueBy: ['tag'])]
+#[State(Actor::class, 'boxes.tag', uniqueBy: new Some(['tag']))]
 final class BoxTagState extends ActorState
 {
     /**

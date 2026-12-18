@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
 use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Engine\States\ActorState;
@@ -23,7 +24,7 @@ use Override;
  * Gives an agent the shell commands the journal has no rule for to classify, and refuses its tools once it used too
  * many without doing so; it leaves once every command is classified.
  */
-#[State(Actor::class, 'agents.classify_commands', isBesideParent: true, uniqueBy: [])]
+#[State(Actor::class, 'agents.classify_commands', uniqueBy: new Some([]))]
 final class ClassifyCommandsState extends ActorState implements ToolUseCounter
 {
     /**

@@ -94,9 +94,11 @@ use Tools\Refactoring\PHP\Tools\Domains\ToolCommandWriter;
 use Tools\Refactoring\PHP\Tools\Domains\ToolDataWriter;
 use Tools\Refactoring\PHP\Tools\Domains\UnusedCommandPropertyRemover;
 use Tools\Refactoring\PHP\Tools\Edits\AddDocumentTag;
+use Tools\Refactoring\PHP\Tools\Edits\ConstructorParameterDropper;
 use Tools\Refactoring\PHP\Tools\Edits\EnumCaseReplacer;
 use Tools\Refactoring\PHP\Tools\Edits\JournalReferenceRemover;
 use Tools\Refactoring\PHP\Tools\Edits\MethodRemover;
+use Tools\Refactoring\PHP\Tools\Edits\OptionParameterWriter;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveInterface;
@@ -334,6 +336,8 @@ final class RefactorToolRegistry
         'typed-test-attributes' => TypedTestAttributeWriter::class,
 
         'remove-methods' => MethodRemover::class,
+        'remove-constructor-parameter' => ConstructorParameterDropper::class,
+        'option-parameters' => OptionParameterWriter::class,
         'add-trait' => TraitAdder::class,
         'remove-attribute' => RemoveAttribute::class,
         'add-doc-tag' => AddDocumentTag::class,

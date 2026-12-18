@@ -242,14 +242,14 @@ abstract readonly class StateStackHandler extends CommandHandler
     {
         $key = $this->keyOf($state);
 
-        if ($key === null) {
+        if ($key->isEmpty()) {
             return false;
         }
 
         foreach ($this->knownFrames->framesOf($actor) as $frame) {
             $twin = $this->stateOf($frame);
 
-            if ($this->isActiveTwin($frame, $twin, $key, $parent)) {
+            if ($this->isActiveTwin($frame, $twin, $key->get(), $parent)) {
                 $twin->combine($state);
 
                 $frame->saveData($this->builder->valuesOf($twin));
@@ -272,7 +272,9 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function isActiveTwin(ActorFrame $frame, ActorState $twin, array $key, Option $parent = new None()): bool
     {
-        return $this->isSameParent($frame, $parent) && $this->keyOf($twin) === $key && ! $twin->isFinished();
+        $hasSameKey = $this->keyOf($twin)->isSameAs(new Some($key));
+
+        return $hasSameKey && $this->isSameParent($frame, $parent) && ! $twin->isFinished();
     }
 
     /**
@@ -288,26 +290,18 @@ abstract readonly class StateStackHandler extends CommandHandler
     }
 
     /**
-     * The class and key values that make a keyed child one of its kind under its parent; null for a state without key
+     * The class and key values that make a keyed child one of its kind under its parent; none for a state without key
      * fields.
      *
      * @param  ActorState  $state
-     * @return list<string>|null
+     * @return Option<list<string>>
      */
-    private function keyOf(ActorState $state): array|null
+    private function keyOf(ActorState $state): Option
     {
-        $fields = $this->types->declarationOf($state::class)->uniqueBy;
-
-        if ($fields === null) {
-            return null;
-        }
-
-        $values = array_map(self::keyValueOf($state, ?), $fields);
-
-        return [
+        return $this->types->declarationOf($state::class)->uniqueBy->map(static fn (array $fields): array => [
             $state::class,
-            ...$values,
-        ];
+            ...array_map(self::keyValueOf($state, ?), $fields),
+        ]);
     }
 
     /**

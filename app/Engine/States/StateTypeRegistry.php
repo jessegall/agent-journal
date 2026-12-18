@@ -245,13 +245,9 @@ final class StateTypeRegistry
     private static function assertKeyFields(string $class): void
     {
         $reflector = Reflector::of($class);
-        $fields = $reflector->attribute(State::class)->uniqueBy;
+        $declaration = $reflector->attribute(State::class);
 
-        if ($fields === null) {
-            return;
-        }
-
-        foreach ($fields as $field) {
+        foreach ($declaration->uniqueBy->getOrElse([]) as $field) {
             $isKeyField = $reflector->hasProperty($field) && $reflector->property($field)->isPublicString();
 
             if (! $isKeyField) {
