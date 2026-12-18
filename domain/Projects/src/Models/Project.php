@@ -214,7 +214,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $project->setActor($actor);
         $project->fillFromData($data);
-
         $project->save();
 
         $project->raise(new ProjectCreated($project->id, $project->number));
@@ -1786,9 +1785,8 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     ): StorageOperation {
         self::assertCapacityFor($space, $neededBytes);
 
-        $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Volume, ''));
-
-        $storage->nameVolume($this, $installation, NameProjectVolumeData::from(['purpose' => $purpose]));
+        $volumeData = NameProjectVolumeData::from(['purpose' => $purpose]);
+        $storage = ProjectStorage::createVolume($this, $installation, $volumeData);
 
         return $this->createOperation($storage, CreateStorageOperation::of($type, $neededBytes));
     }

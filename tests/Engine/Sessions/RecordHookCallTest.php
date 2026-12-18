@@ -6,6 +6,7 @@ namespace Tests\Engine\Sessions;
 
 use App\Drivers\Claude;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -17,9 +18,8 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Sessions\Events\NativeSubagentReported;
-use App\Engine\Sessions\Events\TurnEnded;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Testing\Attributes\CommandTest;
@@ -95,9 +95,6 @@ final class RecordHookCallTest extends EngineTestCase
     public function test_a_terminal_turn_runs_from_a_prompt_until_a_stop_goes_through(): void
     {
         $runId = $this->startRun(DriverRunType::Terminal);
-
-        $this->recordEvents();
-
         $start = $this->record($runId, 'SessionStart');
         $prompt = $this->record($runId, 'UserPromptSubmit');
         $stop = $this->record($runId, 'Stop');
@@ -106,7 +103,6 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertSame($start->turnId->get(), $prompt->turnId->get());
         $this->assertSame($prompt->turnId->get(), $stop->turnId->get());
         $this->assertNotSame($stop->turnId->get(), $next->turnId->get());
-        $this->assertRaised(TurnEnded::class, static fn (TurnEnded $event): bool => $event->turnId === $stop->turnId->get());
     }
 
     public function test_a_call_after_a_stop_that_went_through_opens_no_terminal_turn(): void
@@ -128,17 +124,16 @@ final class RecordHookCallTest extends EngineTestCase
     public function test_a_stopped_terminal_turn_ends_at_once_and_the_next_prompt_starts_one_in_the_same_run(): void
     {
         $runId = $this->startRun(DriverRunType::Terminal);
-        $prompt = $this->record($runId, 'UserPromptSubmit');
 
+        $this->record($runId, 'UserPromptSubmit');
         $this->recordEvents();
-
         $this->dispatch(new StopDriverRunCommand($runId));
 
         $stopped = DriverRun::query()->findOrFail($runId);
 
         $this->assertFalse($stopped->isTurnOpen());
         $this->assertTrue($this->domain(DriverRunStore::class)->hasActiveRunIn($stopped->actor_id, $stopped->subject));
-        $this->assertRaised(TurnEnded::class, static fn (TurnEnded $event): bool => $event->turnId === $prompt->turnId->get());
+        $this->assertRaised(DriverRunStopRequested::class);
 
         $this->record($runId, 'UserPromptSubmit');
 
@@ -159,12 +154,9 @@ final class RecordHookCallTest extends EngineTestCase
         $this->recordPayload($runId, 'subagent stop');
 
         $key = hash('sha256', StreamJsonDriver::key().'|session-redacted|agent-redacted');
-        $start = static fn (NativeSubagentReported $event): bool => $event->report->key === $key && $event->report->started;
-        $stop = static fn (NativeSubagentReported $event): bool => $event->report->key === $key && $event->report->sequence === 3;
 
-        $this->assertRaisedTimes(NativeSubagentReported::class, 2);
-        $this->assertRaised(NativeSubagentReported::class, $start);
-        $this->assertRaised(NativeSubagentReported::class, $stop);
+        $this->assertRaised(HookCalled::class, static fn (HookCalled $event): bool => self::reportsStart($event, $key));
+        $this->assertRaised(HookCalled::class, static fn (HookCalled $event): bool => self::reportsStop($event, $key));
         $this->assertTrue(DriverRun::query()->findOrFail($runId)->isTurnOpen());
     }
 
@@ -203,5 +195,25 @@ final class RecordHookCallTest extends EngineTestCase
         $call = new Claude\HookProtocol()->callOf($recording['payloads'][$name], None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+    }
+
+    /**
+     * Whether the hook call reports the start of the native child of the key.
+     */
+    private static function reportsStart(HookCalled $event, string $key): bool
+    {
+        $report = $event->nativeSubagent->filter(static fn (NativeSubagentData $child): bool => $child->key === $key);
+
+        return $report->isDefined() && $report->get()->started;
+    }
+
+    /**
+     * Whether the hook call reports the stop of the native child of the key, its third report.
+     */
+    private static function reportsStop(HookCalled $event, string $key): bool
+    {
+        $report = $event->nativeSubagent->filter(static fn (NativeSubagentData $child): bool => $child->key === $key);
+
+        return $report->isDefined() && $report->get()->sequence === 3;
     }
 }

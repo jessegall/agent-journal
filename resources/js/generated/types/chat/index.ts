@@ -619,7 +619,7 @@ export type ReplyToMessageMenuActionData = {
 type: string,
 };
 export type SessionMarkData = {
-readonly hook: string,
+readonly hook: string | null,
 readonly file: string | null,
 };
 export type SetExpandedMenuActionData = {

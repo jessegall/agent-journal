@@ -30,6 +30,7 @@ use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Keys\ControlKey;
 use App\Http\TerminalMenus\Keys\DownKey;
 use App\Http\TerminalMenus\Keys\NamedKey;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -82,12 +83,15 @@ abstract class TerminalMenu implements Screen
     }
 
     /**
-     * The part of the language file's keys that holds the screen's texts, such as
-     * core.terminal_menus.offline.install_docker_menu; a screen that looks its texts up by name declares it.
+     * The part of the language file's keys that holds the screen's texts: its folder and its name in snake case, such as
+     * core.terminal_menus.offline.install_docker_menu; a screen whose texts stand elsewhere declares its own.
      */
     protected function textPrefix(): string
     {
-        return '';
+        $folder = Str::snake(class_basename(Str::beforeLast(static::class, '\\')));
+        $screen = Str::snake(class_basename(static::class));
+
+        return "core.terminal_menus.{$folder}.{$screen}";
     }
 
     /**

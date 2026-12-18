@@ -15,8 +15,8 @@ const props = defineProps<Required<NameSetupPage>>();
 // ----------[ State ]----------
 
 const form = useForm({
-    first_name: props.firstName,
-    last_name: props.lastName,
+    first_name: props.firstName ?? undefined,
+    last_name: props.lastName ?? undefined,
 });
 
 // ----------[ Methods ]----------

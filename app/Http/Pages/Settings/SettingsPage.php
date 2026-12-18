@@ -35,10 +35,12 @@ final class SettingsPage extends SettingGroupPageLayout
     public LiveProp|VersionData $version;
 
     /**
-     * What the last update printed, read only when its dialog opens.
+     * What the last update printed, read only when its dialog opens; none when the updater kept no log.
+     *
+     * @var OptionalProp|Option<string>
      */
     #[DataResolver(UpdateLogResolver::class)]
-    public OptionalProp|string $updateLog;
+    public OptionalProp|Option $updateLog;
 
     /**
      * Every setup with how far the viewer came, read again whenever one changes.

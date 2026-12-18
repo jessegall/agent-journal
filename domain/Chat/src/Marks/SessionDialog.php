@@ -59,7 +59,7 @@ final readonly class SessionDialog implements MarkDialog
         $hook = $payload['hook'] ?? null;
         $file = $payload['file'] ?? null;
 
-        $isStart = is_string($hook)
+        $isStart = ($hook === null || is_string($hook))
             && ($file === null || is_string($file))
             && ($payload['unavailable'] ?? null) === false;
 
@@ -67,7 +67,7 @@ final readonly class SessionDialog implements MarkDialog
             return None::create();
         }
 
-        $start = new SessionMarkData($hook, Option::fromValue($file));
+        $start = new SessionMarkData(Option::fromValue($hook), Option::fromValue($file));
 
         return Option::fromValue($start);
     }

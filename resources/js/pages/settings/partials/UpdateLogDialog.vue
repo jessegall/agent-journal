@@ -23,7 +23,7 @@ const POLL_INTERVAL = 2000;
 
 // ----------[ Composables ]----------
 
-const page = usePage<{ updateLog?: string }>();
+const page = usePage<{ updateLog?: string | null }>();
 
 // ----------[ Computed ]----------
 

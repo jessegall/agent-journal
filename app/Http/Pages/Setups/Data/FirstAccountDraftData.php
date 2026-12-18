@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Contracts\Session\Session;
 
 /**
@@ -17,10 +20,15 @@ final class FirstAccountDraftData extends JournalData
      */
     private const string SESSION_KEY = 'setup.first_account';
 
+    /**
+     * @param  Option<string>  $firstName  none until the name step is sent
+     * @param  Option<string>  $lastName  none until the name step is sent
+     * @param  Option<string>  $email  none until the email step is sent
+     */
     public function __construct(
-        public readonly string $firstName = '',
-        public readonly string $lastName = '',
-        public readonly string $email = '',
+        public readonly Option $firstName = new None(),
+        public readonly Option $lastName = new None(),
+        public readonly Option $email = new None(),
     ) {}
 
     /**
@@ -46,7 +54,18 @@ final class FirstAccountDraftData extends JournalData
      */
     public function withName(string $firstName, string $lastName): self
     {
-        return clone ($this, ['firstName' => $firstName, 'lastName' => $lastName]);
+        $first = new Some($firstName);
+        $last = new Some($lastName);
+
+        return clone ($this, ['firstName' => $first, 'lastName' => $last]);
+    }
+
+    /**
+     * Whether every step has been sent: the name and the email.
+     */
+    public function isComplete(): bool
+    {
+        return $this->firstName->isDefined() && $this->lastName->isDefined() && $this->email->isDefined();
     }
 
     /**
@@ -54,7 +73,9 @@ final class FirstAccountDraftData extends JournalData
      */
     public function withEmail(string $email): self
     {
-        return clone ($this, ['email' => $email]);
+        $given = new Some($email);
+
+        return clone ($this, ['email' => $given]);
     }
 
     /**

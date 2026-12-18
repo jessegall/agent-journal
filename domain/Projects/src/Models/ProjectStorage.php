@@ -153,20 +153,33 @@ final class ProjectStorage extends ChildModel
         return $storage;
     }
 
-    // ----------[ Mutations ]----------
-
     /**
-     * Names the volume this storage will hold its files in, for this storage alone.
+     * Made only by its project, for files that go into a new volume of the purpose, named for this storage alone from
+     * the start. Raises the event for it.
      */
-    public function nameVolume(Project $project, Installation $installation, NameProjectVolumeData $data): void
+    public static function createVolume(Project $project, Installation $installation, NameProjectVolumeData $data): self
     {
-        $this->fillFromData($data);
-        $this->location = $this->reservation($installation)->name();
+        $storage = new self();
 
-        $this->save();
+        $storage->fillFromData($data);
 
-        $this->raise(new ProjectStorageVolumeNamed($project->id, $project->number));
+        $storage->setProject($project);
+
+        $storage->volume->clear();
+
+        $storage->type = StorageType::Volume;
+        $storage->id = $storage->newUniqueId();
+        $storage->generation = Str::lower((string) Str::ulid());
+        $storage->location = $storage->reservation($installation)->name();
+
+        $storage->save();
+
+        $storage->raise(new ProjectStorageVolumeNamed($project->id, $project->number));
+
+        return $storage;
     }
+
+    // ----------[ Mutations ]----------
 
     /**
      * Points to another place, as a new generation that was not checked yet.

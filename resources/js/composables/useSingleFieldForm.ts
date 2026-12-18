@@ -1,9 +1,9 @@
 import { useForm } from "@inertiajs/vue3";
 
 /**
- * A form of one value, sent to the address; a secret is cleared when it is refused.
+ * A form of one value, empty when none was given before, sent to the address; a secret is cleared when it is refused.
  */
-export function useSingleFieldForm(name: string, value: string, address: string, isSecret: boolean) {
+export function useSingleFieldForm(name: string, value: string | undefined, address: string, isSecret: boolean) {
     const form = useForm({
         [name]: value,
     });

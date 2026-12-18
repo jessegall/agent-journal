@@ -1822,6 +1822,13 @@ final class BlankStringWriter extends RefactorTool
                         ],
                     ),
                     new ToolFixtureCase(
+                        'a match on a text that becomes an Option asks the Option for each value, and a missing text reaches the default arm',
+                        new BlankStringWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/BlankStrings/Switchboard.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
                         'str_replace and str_ireplace with a blank replacement become Str::remove, and one with another replacement or a count is left',
                         new BlankStringWriter(),
                         [

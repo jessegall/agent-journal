@@ -11,7 +11,7 @@ use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
-use Domain\Plans\Events\PlanUpdated;
+use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
@@ -36,7 +36,7 @@ final class UpdatePlanTest extends EngineTestCase
         $restart = new UpdatePlanCommand($plan->id, UpdatePlanData::from(PlanStatus::Started));
 
         $this->assertSame([self::SAMPLE_SHIP_IT, PlanStatus::Completed], [$done->title, $done->status]);
-        $this->assertRaised(PlanUpdated::class);
+        $this->assertRaised(PlanCompleted::class);
         $this->assertThrows(fn () => $this->dispatch($restart), PlanRefused::class);
     }
 

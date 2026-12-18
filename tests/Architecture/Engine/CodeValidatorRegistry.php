@@ -270,6 +270,7 @@ use Tests\Architecture\Validators\Models\ResourceShapeValidator;
 use Tests\Architecture\Validators\Models\ScopeIndexValidator;
 use Tests\Architecture\Validators\Models\SequenceNumberValidator;
 use Tests\Architecture\Validators\Models\SiblingChangeValidator;
+use Tests\Architecture\Validators\Models\SingleEventValidator;
 use Tests\Architecture\Validators\Models\TableModelValidator;
 use Tests\Architecture\Validators\Models\TimeTextValidator;
 use Tests\Architecture\Validators\Models\WrappedOptionValueValidator;
@@ -486,6 +487,7 @@ final class CodeValidatorRegistry
         ClearRunValidator::class,
         NullAttributeValidator::class,
         OwnEventValidator::class,
+        SingleEventValidator::class,
         ChangeEventValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,

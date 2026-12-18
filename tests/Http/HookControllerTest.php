@@ -11,7 +11,6 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
@@ -121,7 +120,7 @@ final class HookControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('stop'))->assertOk();
 
-        $this->assertRaised(HookCallRefused::class);
+        $this->assertRaised(HookCalled::class, static fn (HookCalled $call): bool => $call->event === 'Stop');
         $this->assertDatabaseMissing('driver_run_hook_calls', ['event' => 'Stop', 'refusal' => null]);
     }
 

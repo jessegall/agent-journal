@@ -38,10 +38,14 @@ final readonly class CreateFirstUserController
         $session = $request->session();
         $draft = FirstAccountDraftData::fromSession($session);
 
+        if (! $draft->isComplete()) {
+            return $this->redirect->route('setup.name');
+        }
+
         $command = new CreateFirstUserCommand(
-            $draft->firstName,
-            $draft->lastName,
-            $draft->email,
+            $draft->firstName->get(),
+            $draft->lastName->get(),
+            $draft->email->get(),
             $request->password(),
         );
 

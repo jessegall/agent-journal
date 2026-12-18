@@ -15,15 +15,21 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 abstract class MenuActionData extends JournalData
 {
     /**
-     * The typename.
-     */
-    public const string TYPENAME = '';
-
-    /**
-     * The name of the kind of action, such as page or copy-text.
+     * The name of the kind of action, such as page or copy-text: the TYPENAME every action declares.
      */
     #[Computed]
     public string $type {
-        get => static::TYPENAME;
+        get => self::typenameOf(static::class);
+    }
+
+    /**
+     * The TYPENAME the action's class declares.
+     */
+    private static function typenameOf(string $class): string
+    {
+        /** @var string $typename */
+        $typename = constant("{$class}::TYPENAME");
+
+        return $typename;
     }
 }

@@ -622,6 +622,7 @@ return [
     'pages.setups.first_account.email.line' => 'What\'s your email address? You\'ll use it to sign in.',
     'pages.setups.first_account.email.primary.label' => 'Continue',
     'pages.setups.first_account.email.title' => 'Nice to meet you, :first_name',
+    'pages.setups.first_account.email.title_without_name' => 'Nice to meet you',
     'pages.setups.first_account.extra_security.line' => 'Two-step sign-in asks for a code from your phone each time you sign in. You can also turn it on later in Settings.',
     'pages.setups.first_account.extra_security.not_now_label' => 'Not now',
     'pages.setups.first_account.extra_security.primary.label' => 'Turn it on',

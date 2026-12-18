@@ -20,9 +20,11 @@ use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\BinaryOp\BooleanOr;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\Exit_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\List_;
+use PhpParser\Node\Expr\Match_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\NullsafePropertyFetch;
@@ -32,6 +34,7 @@ use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\MatchArm;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\PropertyHook;
@@ -204,6 +207,10 @@ final readonly class BlankDefaultReadFinder
             return new NodeReplacement($read, new MethodCall($read, new Identifier('get')));
         }
 
+        if ($parent instanceof Match_ && $parent->cond === $read && self::matchesValues($parent)) {
+            return new NodeReplacement($parent, self::optionMatchOf($read, $parent));
+        }
+
         $maker = $parent instanceof Arg ? $parent->getAttribute('parent') : null;
 
         if ($maker instanceof StaticCall && self::isOptionMakerOf($maker, $parent)) {
@@ -218,6 +225,51 @@ final readonly class BlankDefaultReadFinder
         }
 
         throw BlankDefaultLeft::because("read as a text at line {$line}, outside a check that it is there");
+    }
+
+    /**
+     * Whether every arm of the match but the default compares its subject with values that are no blank string.
+     */
+    private static function matchesValues(Match_ $match): bool
+    {
+        foreach ($match->arms as $arm) {
+            if (array_any($arm->conds ?? [], BlankStringReader::isBlank(...))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The match on the Option in place of the match on the text: each arm asks whether the Option holds its value, so
+     * an Option that holds nothing reaches the default arm, as a blank text did.
+     */
+    private static function optionMatchOf(Expr $read, Match_ $match): Match_
+    {
+        $arms = array_map(self::optionArmOf($read, ?), $match->arms);
+
+        return new Match_(new ConstFetch(new Name('true')), $arms);
+    }
+
+    /**
+     * The arm with each of its values asked of the Option, the default arm as it is.
+     */
+    private static function optionArmOf(Expr $read, MatchArm $arm): MatchArm
+    {
+        $conds = $arm->conds === null ? null : array_map(self::holdsCheckOf($read, ?), $arm->conds);
+
+        return new MatchArm($conds, $arm->body);
+    }
+
+    /**
+     * Whether the Option holds the value: $option->select($value)->isDefined().
+     */
+    private static function holdsCheckOf(Expr $read, Expr $value): MethodCall
+    {
+        $selected = new MethodCall(clone $read, new Identifier('select'), [new Arg($value)]);
+
+        return new MethodCall($selected, new Identifier('isDefined'));
     }
 
     /**

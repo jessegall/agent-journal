@@ -635,7 +635,7 @@ readonly authorId: string | null,
 };
 export type EmailSetupPage = {
 emailLabel: string,
-email: string,
+email: string | null,
 saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -716,9 +716,9 @@ readonly exitCode?: number,
 readonly output: string | null,
 };
 export type FirstAccountDraftData = {
-readonly firstName: string,
-readonly lastName: string,
-readonly email: string,
+readonly firstName: string | null,
+readonly lastName: string | null,
+readonly email: string | null,
 };
 export type FolderEntry = {
 readonly name: string,
@@ -1260,8 +1260,8 @@ export type MountType = 'bind' | 'volume' | 'tmpfs';
 export type NameSetupPage = {
 firstNameLabel: string,
 lastNameLabel: string,
-firstName: string,
-lastName: string,
+firstName: string | null,
+lastName: string | null,
 saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -1983,7 +1983,7 @@ readonly updatedAt: string,
 };
 export type SettingsPage = {
 version?: VersionData,
-updateLog?: string,
+updateLog?: string | null,
 setups?: SetupsData,
 title: string,
 section?: SettingGroupData,

@@ -32,9 +32,6 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Sessions\Events\HookCallRefused;
-use App\Engine\Sessions\Events\NativeSubagentReported;
-use App\Engine\Sessions\Events\TurnEnded;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
@@ -231,6 +228,8 @@ final class DriverRun extends RootModel
 
         $this->save();
 
+        $report = $sighting->map(fn (NativeSubagentSighting $seen): NativeSubagentData => $this->reportOf($seen, $hookCall));
+
         $this->raise(new HookCalled(
             $this->id,
             $this->actor_id,
@@ -247,22 +246,8 @@ final class DriverRun extends RootModel
             wasStopped: $this->is_stop_requested,
             isAfterCompaction: $call->isAfterCompaction(),
             turnId: new Some($turnId),
+            nativeSubagent: $report,
         ));
-
-        foreach ($sighting as $seen) {
-            $this->raise(new NativeSubagentReported($this->id, $this->actor_id, $this->reportOf($seen, $hookCall)));
-        }
-
-        if ($isTurnEnd) {
-            $this->raise(new TurnEnded($this->id, $this->actor_id, $this->subject, $turnId));
-        }
-
-        foreach ($response->refusal() as $reason) {
-            $isRequest = $call->isOf(HookType::ToolRequested);
-            $requestId = Option::fromValue($hookCall->id)->filter(static fn (): bool => $isRequest);
-
-            $this->raise(new HookCallRefused($this->id, $this->actor_id, $this->subject, $reason, $requestId));
-        }
 
         if ($this->isTerminalEnd($call)) {
             $this->end();
@@ -299,10 +284,6 @@ final class DriverRun extends RootModel
         $this->save();
 
         $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
-
-        foreach ($endedTurnId as $turnId) {
-            $this->raise(new TurnEnded($this->id, $this->actor_id, $this->subject, $turnId));
-        }
     }
 
     /**

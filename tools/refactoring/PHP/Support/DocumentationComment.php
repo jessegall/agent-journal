@@ -40,11 +40,8 @@ final class DocumentationComment
      */
     public static function of(string $text, array $tags): string
     {
-        $children = Option::fromText($text)->isEmpty() ? [] : [new PhpDocTextNode($text)];
-
-        if (Option::fromText($text)->isDefined() && $tags !== []) {
-            $children[] = new PhpDocTextNode('');
-        }
+        $separated = $tags === [] ? $text : $text.PHP_EOL;
+        $children = Option::fromText($text)->isEmpty() ? [] : [new PhpDocTextNode($separated)];
 
         foreach ($tags as $name => $value) {
             $children[] = new PhpDocTagNode($name, new GenericTagValueNode($value));
@@ -207,7 +204,7 @@ final class DocumentationComment
                 new IdentifierTypeNode($returned),
             ]);
 
-            $changed->children[] = new PhpDocTagNode('@return', new ReturnTagValueNode($generator, ''));
+            $changed->children[] = new PhpDocTagNode('@return', new GenericTagValueNode((string) $generator));
         } else {
             self::addYielded($returns[0], $yieldedTypes);
         }

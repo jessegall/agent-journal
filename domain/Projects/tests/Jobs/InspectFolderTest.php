@@ -52,12 +52,12 @@ final class InspectFolderTest extends EngineTestCase
         $storage = $this->inspect($project);
 
         $this->assertSame(ProjectStorageStatus::Refused, $storage->status);
-        $this->assertStringContainsString(__('projects.folder_check.outside_git', ['folder' => '/elsewhere/.git/worktrees/atlas']), $storage->note);
+        $this->assertStringContainsString(__('projects.folder_check.outside_git', ['folder' => '/elsewhere/.git/worktrees/atlas']), $storage->note->get());
 
         $this->assertStringContainsString(__('projects.folder_check.name_clash', [
             'first' => '/folder/Readme',
             'second' => '/folder/README',
-        ]), $storage->note);
+        ]), $storage->note->get());
     }
 
     public function test_a_folder_docker_does_not_share_names_the_setting(): void
@@ -68,7 +68,7 @@ final class InspectFolderTest extends EngineTestCase
 
         $storage = $this->inspect($project);
 
-        $this->assertSame(__('projects.folder_check.refused_by_docker', ['folder' => '/projects/atlas']), $storage->note);
+        $this->assertSame(__('projects.folder_check.refused_by_docker', ['folder' => '/projects/atlas']), $storage->note->get());
     }
 
     public function test_a_slow_disk_is_still_being_checked(): void
@@ -80,7 +80,7 @@ final class InspectFolderTest extends EngineTestCase
         $storage = $this->inspect($project);
 
         $this->assertSame(ProjectStorageStatus::NotChecked, $storage->status);
-        $this->assertSame(__('projects.folder_check.slow'), $storage->note);
+        $this->assertSame(__('projects.folder_check.slow'), $storage->note->get());
     }
 
     public function test_an_inspection_still_running_when_its_time_is_up_is_slow(): void
@@ -92,7 +92,7 @@ final class InspectFolderTest extends EngineTestCase
         $storage = $this->inspect($project);
 
         $this->assertSame(ProjectStorageStatus::NotChecked, $storage->status);
-        $this->assertSame(__('projects.folder_check.slow'), $storage->note);
+        $this->assertSame(__('projects.folder_check.slow'), $storage->note->get());
     }
 
     public function test_another_folder_at_the_same_path_is_changed_until_confirmed(): void
@@ -108,7 +108,7 @@ final class InspectFolderTest extends EngineTestCase
         $storage = $this->inspect($project);
 
         $this->assertSame(ProjectStorageStatus::Changed, $storage->status);
-        $this->assertSame(__('projects.folder_check.replaced'), $storage->note);
+        $this->assertSame(__('projects.folder_check.replaced'), $storage->note->get());
     }
 
     public function test_the_script_finds_a_link_a_git_folder_elsewhere_and_two_clashing_names_without_writing(): void

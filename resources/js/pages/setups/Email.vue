@@ -14,7 +14,7 @@ const props = defineProps<Required<EmailSetupPage>>();
 
 // ----------[ Composables ]----------
 
-const { form, send } = useSingleFieldForm("email", props.email, props.saveHref, false);
+const { form, send } = useSingleFieldForm("email", props.email ?? undefined, props.saveHref, false);
 </script>
 
 <template>

@@ -16,6 +16,7 @@ use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReplyData;
 use App\Http\Menus\Exceptions\ContextMenuRefused;
+use App\Http\Menus\Exceptions\MenuRefused;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
 
@@ -125,8 +126,9 @@ final readonly class ContextMenuRegistry
     }
 
     /**
-     * The request a mark makes: its key before the first slash, its subject after it, decoded once; no subject without a
-     * slash.
+     * The request a mark makes: its key before the first slash, its subject after it, decoded once.
+     *
+     * @throws MenuRefused for a mark without a slash
      */
     private static function requestOf(string $mark, Actor $actor): MenuRequest
     {
@@ -154,12 +156,14 @@ final readonly class ContextMenuRegistry
     }
 
     /**
-     * The subject of a mark after its first slash, decoded once; none without a slash.
+     * The subject of a mark after its first slash, decoded once; a mark without a slash is refused.
+     *
+     * @throws MenuRefused
      */
     private static function subjectOf(string $mark): string
     {
         if (! str_contains($mark, '/')) {
-            return '';
+            throw MenuRefused::withoutSubject($mark);
         }
 
         return rawurldecode(Str::after($mark, '/'));

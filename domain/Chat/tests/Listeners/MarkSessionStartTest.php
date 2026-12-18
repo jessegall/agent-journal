@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ListenerTest;
@@ -48,7 +49,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $this->assertCount(1, $marks);
         $this->assertTrue($marks[0]->isOfAction(ChatDomain::class, MarkRegistry::START));
-        $this->assertSame($reply, $this->dialogOf($marks[0])->content->get()->hook);
+        $this->assertTrue(Option::fromValue($reply)->isSameAs($this->dialogOf($marks[0])->content->get()->hook));
     }
 
     public function test_a_resumed_session_marks_no_start_and_is_given_no_start_context_again(): void
@@ -71,7 +72,7 @@ final class MarkSessionStartTest extends EngineTestCase
         $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($chatId));
 
         $this->assertSame([MarkRegistry::START], $keys);
-        $this->assertSame('', $reply);
+        $this->assertNull($reply);
     }
 
     public function test_a_start_after_a_compaction_draws_the_compaction_line_and_then_the_start(): void
@@ -113,7 +114,7 @@ final class MarkSessionStartTest extends EngineTestCase
         $dialog = $this->dialogOf($this->marksIn($chatId)[0]);
 
         $this->assertStringContainsString('Canary', $reply);
-        $this->assertSame($reply, $dialog->content->get()->hook);
+        $this->assertSame($reply, $dialog->content->get()->hook->get());
     }
 
     public function test_a_refused_session_start_marks_nothing(): void

@@ -33,18 +33,22 @@ final class NameSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * The first name given before, when the user comes back to this step.
+     * The first name given before, when the user comes back to this step; none before it was given.
+     *
+     * @var Option<string>
      */
     #[Computed]
-    public string $firstName {
+    public Option $firstName {
         get => $this->draft()->firstName;
     }
 
     /**
-     * The last name given before.
+     * The last name given before; none before it was given.
+     *
+     * @var Option<string>
      */
     #[Computed]
-    public string $lastName {
+    public Option $lastName {
         get => $this->draft()->lastName;
     }
 

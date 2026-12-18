@@ -18,4 +18,12 @@ final class MenuRefused extends LogicException
     {
         return new self("The menu holds two different forms named {$dialog}.");
     }
+
+    /**
+     * A mark that names a menu but no subject, which the frontend always sends as key/subject.
+     */
+    public static function withoutSubject(string $mark): self
+    {
+        return new self("The menu mark {$mark} names no subject: write it as key/subject.");
+    }
 }

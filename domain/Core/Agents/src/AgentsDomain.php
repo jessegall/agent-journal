@@ -18,7 +18,7 @@ use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Sessions\Contracts\RunSubjectResolverProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
-use App\Engine\Sessions\Events\NativeSubagentReported;
+use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
@@ -172,7 +172,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
             ProcessFinished::class => [
                 ReplyAfterCommandsEnded::class,
             ],
-            NativeSubagentReported::class => [
+            HookCalled::class => [
                 ObserveNativeSubagent::class,
             ],
             DriverRunEnded::class => [

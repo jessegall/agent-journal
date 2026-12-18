@@ -25,13 +25,18 @@ final readonly class AccountMenu
     public const string KEY = 'account';
 
     /**
+     * The subject: the signed-in user the menu is about.
+     */
+    public const string SUBJECT = 'signed-in';
+
+    /**
      * The menu, with the address signing out posts to.
      */
     public static function of(string $signOutHref): MenuData
     {
         $signOut = PageActionData::post(__('core.app_context.account_menu.of.sign_out'), $signOutHref);
 
-        return MenuData::forSubject(self::KEY, '', [
+        return MenuData::forSubject(self::KEY, self::SUBJECT, [
             MenuGroupData::items('scheme', [
                 self::schemeItem('system', __('core.app_context.account_menu.of.system'), Icon::Monitor),
                 self::schemeItem('light', __('core.app_context.account_menu.of.light'), Icon::Sun),

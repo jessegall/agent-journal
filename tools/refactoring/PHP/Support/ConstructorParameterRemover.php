@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use PhpParser\Comment;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -131,6 +132,22 @@ final readonly class ConstructorParameterRemover
         $lines = array_filter(explode("\n", $document->getText()), static fn (string $line): bool => ! str_contains($line, "\${$property} ") && ! str_ends_with(rtrim($line), "\${$property}"));
         $isEmpty = array_filter($lines, static fn (string $line): bool => preg_match('/^\s*\/?\*+\/?\s*$/', $line) !== 1) === [];
 
-        $constructor->setDocComment(new Doc($isEmpty ? '' : implode("\n", $lines)));
+        if ($isEmpty) {
+            $remaining = array_filter($constructor->getComments(), self::isNotDocComment(...));
+
+            $constructor->setAttribute('comments', array_values($remaining));
+
+            return;
+        }
+
+        $constructor->setDocComment(new Doc(implode("\n", $lines)));
+    }
+
+    /**
+     * Whether the comment is a line comment rather than a doc comment.
+     */
+    private static function isNotDocComment(Comment $comment): bool
+    {
+        return ! $comment instanceof Doc;
     }
 }
