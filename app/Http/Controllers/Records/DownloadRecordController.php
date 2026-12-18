@@ -38,7 +38,9 @@ final readonly class DownloadRecordController
 
         $disposition = "attachment; filename=\"{$record->downloadName()}\"";
 
-        return $this->responses->make($record->downloadBody(), 200, [
+        $body = $record->downloadBody()->getOrElse(null);
+
+        return $this->responses->make($body, 200, [
             'Content-Type' => 'text/markdown; charset=UTF-8',
             'Content-Disposition' => $disposition,
         ]);

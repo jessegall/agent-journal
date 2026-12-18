@@ -29,7 +29,7 @@ final class UpdateDocumentTest extends EngineTestCase
 
         $updated = $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED])));
 
-        $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT_REVISED, $updated->body);
+        $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT_REVISED, $updated->body->get());
         $this->assertRaised(DocumentUpdated::class);
     }
 

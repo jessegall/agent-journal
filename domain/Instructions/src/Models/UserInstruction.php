@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -206,9 +207,9 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
      * {@inheritDoc}
      */
     #[Override]
-    public function downloadBody(): string
+    public function downloadBody(): Option
     {
-        return $this->body;
+        return new Some($this->body);
     }
 
     /**

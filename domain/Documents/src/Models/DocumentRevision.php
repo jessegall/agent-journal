@@ -9,6 +9,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use Domain\Documents\Models\Concerns\Api\DocumentRevisionRelationApi;
 use Domain\Documents\Resources\DocumentRevisionResource;
@@ -25,8 +27,10 @@ use Override;
  * @property int $number
  * @property string $actor_id
  * @property string $title
- * @property string $abstract
- * @property string $body
+ * @property-read ClearableOption<string> $abstract
+ * @property-write string|Option<string> $abstract
+ * @property-read ClearableOption<string> $body
+ * @property-write string|Option<string> $body
  * @property Carbon $created_at
  * @property-read Document $root
  *
@@ -52,6 +56,18 @@ final class DocumentRevision extends ChildModel
      * The updated at.
      */
     public const string|null UPDATED_AT = null;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'abstract' => ClearableOption::class,
+            'body' => ClearableOption::class,
+        ];
+    }
 
     // ----------[ Constructors ]----------
 

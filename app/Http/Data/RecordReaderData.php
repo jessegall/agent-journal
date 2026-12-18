@@ -199,6 +199,28 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
+     * The reader with a body of Markdown when there is one; as it is when there is none.
+     *
+     * @param  Option<string>  $markdown
+     * @return static
+     */
+    public function withMarkdownBodyWhenSet(Option $markdown): static
+    {
+        return $markdown->map($this->withMarkdownBody(...))->getOrElse($this);
+    }
+
+    /**
+     * The reader with the line under its title when there is one; as it is when there is none.
+     *
+     * @param  Option<string>  $subtitle
+     * @return static
+     */
+    public function withSubtitleWhenSet(Option $subtitle): static
+    {
+        return $subtitle->map($this->withSubtitle(...))->getOrElse($this);
+    }
+
+    /**
      * The reader with the headings of its Markdown body under the title, each a link to its place; unchanged for a
      * body without headings.
      */

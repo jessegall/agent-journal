@@ -78,7 +78,7 @@ final class RecordSkillReadingTest extends EngineTestCase
         $marks = $this->readMarks();
 
         $this->assertCount(1, $marks);
-        $this->assertSame('Messages', $marks[0]->preview);
+        $this->assertSame('Messages', $marks[0]->preview->get());
         $this->assertStringContainsString('Messages', $this->dialogOf($marks[0])->content->get()->html);
     }
 

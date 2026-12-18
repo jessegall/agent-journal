@@ -42,8 +42,8 @@ final readonly class DocumentFormFactory
     {
         return [
             CreationFieldData::text('title', __('documents.form.fields_of.label.title'), __('documents.form.fields_of.placeholder.what_it_is'), Option::fromText($document->title)),
-            CreationFieldData::text('abstract', __('documents.form.fields_of.label.abstract'), __('documents.form.fields_of.placeholder.one_line'), Option::fromText($document->abstract)),
-            CreationFieldData::markdown('body', __('documents.form.fields_of.label.text'), __('documents.form.fields_of.placeholder.markdown'), Option::fromText($document->body)),
+            CreationFieldData::text('abstract', __('documents.form.fields_of.label.abstract'), __('documents.form.fields_of.placeholder.one_line'), $document->abstract),
+            CreationFieldData::markdown('body', __('documents.form.fields_of.label.text'), __('documents.form.fields_of.placeholder.markdown'), $document->body),
         ];
     }
 }

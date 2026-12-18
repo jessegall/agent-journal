@@ -11,6 +11,8 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -51,8 +53,10 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $title
- * @property string $abstract
- * @property string $body
+ * @property-read ClearableOption<string> $abstract
+ * @property-write string|Option<string> $abstract
+ * @property-read ClearableOption<string> $body
+ * @property-write string|Option<string> $body
  * @property DocumentStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -120,6 +124,8 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     {
         return [
             'status' => DocumentStatus::class,
+            'abstract' => ClearableOption::class,
+            'body' => ClearableOption::class,
         ];
     }
 
@@ -248,7 +254,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
      * {@inheritDoc}
      */
     #[Override]
-    public function downloadBody(): string
+    public function downloadBody(): Option
     {
         return $this->body;
     }

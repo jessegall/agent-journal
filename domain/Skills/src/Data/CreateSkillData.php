@@ -8,8 +8,8 @@ use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use Laravel\Mcp\Request;
 use Override;
+use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * What a new skill is made with.
@@ -20,9 +20,9 @@ final class CreateSkillData extends JournalData
         #[Trimmed]
         #[Max(120)]
         public readonly string $name,
-        #[Present, Max(400)]
+        #[Filled, Max(400)]
         public readonly string $description,
-        #[Present]
+        #[Filled]
         public readonly string $body,
         public readonly bool $isRequired = false,
     ) {}

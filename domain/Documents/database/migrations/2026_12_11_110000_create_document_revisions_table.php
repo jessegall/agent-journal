@@ -19,9 +19,9 @@ return new class extends Migration
 
             $table->string('actor_id', 64);
             $table->string('title', 200);
-            $table->string('abstract', 400);
+            $table->string('abstract', 400)->nullable();
 
-            $table->text('body');
+            $table->text('body')->nullable();
             $table->timestampTz('created_at');
             $table->unique(['document_id', 'number']);
         });

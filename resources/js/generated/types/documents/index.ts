@@ -28,8 +28,8 @@ hasTopBar: boolean,
 };
 export type CreateDocumentData = {
 readonly title: string,
-readonly abstract: string,
-readonly body: string,
+readonly abstract: string | null,
+readonly body: string | null,
 };
 export type DocumentAction = 'settle' | 'reopen';
 export type DocumentActionsData = {
@@ -88,11 +88,11 @@ readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly title: string,
-readonly abstract: string,
-readonly body: string,
 readonly status: DocumentStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly abstract: string | null,
+readonly body: string | null,
 readonly newestRevisions: DocumentRevisionResource[],
 readonly revisions: DocumentRevisionResource[],
 };
@@ -116,9 +116,9 @@ readonly documentId: string,
 readonly number: number,
 readonly actorId: string,
 readonly title: string,
-readonly abstract: string,
-readonly body: string,
 readonly createdAt: string,
+readonly abstract: string | null,
+readonly body: string | null,
 readonly root: DocumentResource | null,
 };
 export type DocumentShowPage = {

@@ -29,7 +29,7 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', __('documents.from_document.with_meta', ['number' => $document->number]))
             ->where('reader.title', $document->title)
-            ->where('reader.subtitle', $document->abstract)
+            ->where('reader.subtitle', $document->abstract->get())
             ->missing('reader.state')
             ->where('reader.contextMenu', "record/document:{$document->id}")
             ->where('reader.menu.groups.0.items.0.label', 'Edit')

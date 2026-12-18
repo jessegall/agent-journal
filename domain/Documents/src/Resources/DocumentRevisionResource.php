@@ -24,9 +24,9 @@ final class DocumentRevisionResource extends JournalResource
      * @param  int  $number
      * @param  string  $actorId
      * @param  string  $title
-     * @param  string  $abstract
-     * @param  string  $body
      * @param  Carbon  $createdAt
+     * @param  Option<string>  $abstract
+     * @param  Option<string>  $body
      * @param  Option<DocumentResource>  $root
      */
     public function __construct(
@@ -38,9 +38,9 @@ final class DocumentRevisionResource extends JournalResource
         #[Ulid]
         public readonly string $actorId,
         public readonly string $title,
-        public readonly string $abstract,
-        public readonly string $body,
         public readonly Carbon $createdAt,
+        public readonly Option $abstract = new None(),
+        public readonly Option $body = new None(),
         public readonly Option $root = new None(),
     ) {}
 }

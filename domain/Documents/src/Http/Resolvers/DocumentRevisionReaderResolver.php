@@ -47,10 +47,10 @@ final readonly class DocumentRevisionReaderResolver implements PageResolver
         return RecordReaderData::titled($revision->title)
             ->withIcon(Icon::Documents)
             ->withMeta($meta)
-            ->withSubtitle($revision->abstract)
+            ->withSubtitleWhenSet($revision->abstract)
             ->withField(__('documents.revision.reader.saved_by'), $this->names->nameOf($revision->actor_id))
             ->withField(__('documents.revision.reader.saved_at'), $savedAt)
-            ->withMarkdownBody($revision->body)
+            ->withMarkdownBodyWhenSet($revision->body)
             ->withOutline(__('documents.reader_outline'))
             ->withSection(__('documents.revision.reader.current'), [$current])
             ->withFactSection(__('documents.reader_history'), $history);
