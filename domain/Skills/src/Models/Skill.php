@@ -17,6 +17,8 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -84,7 +86,7 @@ use Override;
 #[Table('skills')]
 #[SequenceNumber('number')]
 #[ReloadSignal(SkillEvent::class)]
-final class Skill extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Skill extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -243,6 +245,15 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'skills.show', "#{$this->number} {$this->name}");
+    }
 
     /**
      * {@inheritDoc}

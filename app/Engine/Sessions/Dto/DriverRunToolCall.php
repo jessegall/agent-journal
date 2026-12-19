@@ -28,4 +28,12 @@ final class DriverRunToolCall extends JournalDto
         public readonly Option $printed,
         public readonly Option $workingFolder,
     ) {}
+
+    /**
+     * The name of the tool, as the program calls it.
+     */
+    public function toolName(): string
+    {
+        return $this->request->toolName->get();
+    }
 }

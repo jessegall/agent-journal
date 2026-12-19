@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\Docking\DockableDocument;
 use Domain\Documents\Http\Pages\ChatDocumentPage;
+use Domain\Documents\Models\Document;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatDocumentPage::class)]
@@ -57,7 +58,7 @@ final class ChatDocumentPageTest extends EngineTestCase
             new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Text.')),
         );
 
-        $this->domain(ChatApi::class)->dock($chatId, new DockableDocument($document->id));
+        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Document::class, $document->id));
 
         $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
 

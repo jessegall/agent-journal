@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Models\Support;
 
-use App\Engine\Shell\Classifying\ClassificationConnectionResolver;
+use Illuminate\Container\Attributes\Config;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 
@@ -20,8 +20,9 @@ final readonly class ShapeClassificationSchemaBuilder
     private const string SERVER_CONNECTION = 'shell_server';
 
     public function __construct(
-        private ClassificationConnectionResolver $connections,
         private DatabaseManager $database,
+        #[Config('journal.shell.connection')]
+        private string $connectionName,
     ) {}
 
     /**
@@ -29,7 +30,7 @@ final readonly class ShapeClassificationSchemaBuilder
      */
     public function createDatabaseIfMissing(): void
     {
-        $connection = $this->connections->connection();
+        $connection = $this->database->connection($this->connectionName);
         $name = $connection->getDatabaseName();
 
         $config = [
@@ -52,7 +53,7 @@ final readonly class ShapeClassificationSchemaBuilder
      */
     public function rebuild(): void
     {
-        $connection = $this->connections->connection();
+        $connection = $this->database->connection($this->connectionName);
 
         $connection->statement('drop function if exists shell_nearest_shape(text)');
         $connection->statement('drop table if exists shell_dynamic_shape_embeddings, shell_dynamic_shape_classifications, shell_dynamic_loads');

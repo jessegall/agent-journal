@@ -10,7 +10,6 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat;
-use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Profiles\Contracts\HiddenProfile;
 use Illuminate\Container\Attributes\Bind;
@@ -47,9 +46,9 @@ interface ChatApi extends DomainApi
     ): void;
 
     /**
-     * Docks the dockable's record in the chat; nothing happens when it was docked there before or there is no room.
+     * Docks the record in the chat; nothing happens when it was docked there before or there is no room.
      */
-    public function dock(string $inboxId, Dockable $dockable): void;
+    public function dock(string $inboxId, RecordReference $record): void;
 
     /**
      * Closes every card of the record in every chat.
@@ -80,9 +79,9 @@ interface ChatApi extends DomainApi
     ): StartedConversationData;
 
     /**
-     * Shows a new record in the chat: its mark, and then its card in the chat's dock.
+     * Shows a new record that waits for you in the chat: its mark, and then its card in the chat's dock.
      */
-    public function showRecord(string $inboxId, Dockable $dockable): void;
+    public function showRecord(string $inboxId, RecordReference $record): void;
 
     /**
      * Writes the message once in the chat, where it shows the record, as the actor who is acting; nothing when the chat does

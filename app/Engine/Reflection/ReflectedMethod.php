@@ -184,7 +184,7 @@ final class ReflectedMethod
      */
     public function documentationComment(): Option
     {
-        return DocumentationComment::of($this->method->getDocComment());
+        return Reflector::documentationOf($this->method->getDocComment());
     }
 
     /**

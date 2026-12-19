@@ -15,6 +15,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
@@ -182,7 +183,7 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Me
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new IntegrationSearch();
+        return new ModelSearch(IntegrationAccount::class);
     }
 
     #[Override]

@@ -7,6 +7,7 @@ namespace App\Engine\Files;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Parsing\MatchRemover;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 use SplFileObject;
@@ -17,6 +18,11 @@ use SplFileObject;
  */
 class JournalFilesystem extends Filesystem implements Contracts\JournalFilesystem
 {
+    /**
+     * The bytes that finish a character whose first byte lies before the part read.
+     */
+    private const string BROKEN_START = '/^[\\x80-\\xBF]+/';
+
     /**
      * {@inheritDoc}
      */
@@ -37,6 +43,26 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
         $file->fseek(max(0, $file->getSize() - $bytes));
 
         return (string) $file->fread($bytes);
+    }
+
+    /**
+     * The last text of the file, at most the limit in bytes and never half a character; none when there is no such file
+     * or nothing in it.
+     *
+     * @param  string  $path
+     * @param  int  $bytesLimit
+     * @return Option<string>
+     */
+    public function textEndOf(string $path, int $bytesLimit): Option
+    {
+        if ($this->missing($path) || $this->size($path) === 0) {
+            return None::create();
+        }
+
+        $end = $this->endOf($path, $bytesLimit);
+        $whole = MatchRemover::remove(self::BROKEN_START, $end);
+
+        return new Some(mb_scrub($whole, 'UTF-8'));
     }
 
     /**

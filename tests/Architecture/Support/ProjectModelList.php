@@ -37,7 +37,7 @@ final class ProjectModelList
             $class = $namespace[1].'\\'.basename($file, '.php');
 
             if (Reflector::factory()->isSubclassOf($class, Model::class)
-                && Reflector::of($class)->not()->isAbstract()) {
+                && ! Reflector::of($class)->isAbstract()) {
                 $models[] = $class;
             }
         }

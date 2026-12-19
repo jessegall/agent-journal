@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -99,7 +100,7 @@ final readonly class CommentsDomain implements Domain, MenuExtensionProvider, Re
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new CommentSearch();
+        return new ModelSearch(Comment::class);
     }
 
     #[Override]

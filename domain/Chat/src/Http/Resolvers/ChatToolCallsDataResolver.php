@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Chat\Support\ChatActivityReader;
+use Domain\Chat\Support\ToolLabelReader;
 use Override;
 
 /**
@@ -20,12 +22,14 @@ final readonly class ChatToolCallsDataResolver implements PageResolver
 {
     /**
      * @param  ChatRequest  $request
-     * @param  ChatActivityReader  $activity
+     * @param  DriverRunStore  $runs
+     * @param  ToolLabelReader  $labels
      * @param  list<ToolType>  $types  the types of tool whose calls the chat shows
      */
     public function __construct(
         private ChatRequest $request,
-        private ChatActivityReader $activity,
+        private DriverRunStore $runs,
+        private ToolLabelReader $labels,
         private array $types,
     ) {}
 
@@ -37,6 +41,18 @@ final readonly class ChatToolCallsDataResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        return $this->activity->callsOf($this->request->runSubject(), $this->types);
+        $calls = $this->runs->toolCallsOfTypes($this->request->runSubject(), $this->types);
+
+        return array_map($this->activityOf(...), $calls);
+    }
+
+    /**
+     * The call as a line of activity.
+     */
+    private function activityOf(DriverRunToolCall $call): ChatActivityData
+    {
+        $label = $this->labels->labelOf($call->toolName());
+
+        return ChatActivityData::ofToolCall($call, $label);
     }
 }

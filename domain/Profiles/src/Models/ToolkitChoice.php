@@ -12,7 +12,6 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Profiles\Dto\SelectionReview;
 use Domain\Profiles\Models\Concerns\Api\ToolkitChoiceRelationApi;
-use Domain\Profiles\Models\Support\ChosenToolkitCondition;
 use Domain\Profiles\Resources\ToolkitChoiceResource;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -133,6 +132,14 @@ final class ToolkitChoice extends ChildModel
     #[Scope]
     protected function containingToolkitNamed(Builder $query, string $words): void
     {
-        ChosenToolkitCondition::named($query, $words);
+        $query->whereRaw(
+            <<<'SQL'
+                exists (
+                    select 1 from jsonb_array_elements(manifest->'entries') as entry
+                    where manifest->'chosen' @> jsonb_build_array(entry->'reference') and entry->>'name' ilike ?
+                )
+                SQL,
+            ["%{$words}%"],
+        );
     }
 }

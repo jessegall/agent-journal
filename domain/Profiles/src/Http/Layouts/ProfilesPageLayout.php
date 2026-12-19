@@ -6,6 +6,7 @@ namespace Domain\Profiles\Http\Layouts;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
@@ -16,6 +17,8 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Http\ProfileForm;
 use Domain\Profiles\Models\Profile;
 use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every profile, newest number first: the list every profile page shows.
@@ -24,6 +27,9 @@ use Override;
  */
 abstract class ProfilesPageLayout extends ListPageLayout
 {
+    #[Hidden, FromContainer(InstructionComposer::class)]
+    public InstructionComposer $composer;
+
     #[Override]
     final public function title(): string
     {
@@ -57,7 +63,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     #[Override]
     final protected function creationForms(): array
     {
-        return [ProfileForm::forNew()];
+        return [ProfileForm::forNew($this->composer)];
     }
 
     #[Override]

@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
@@ -263,7 +264,7 @@ final readonly class ScriptsDomain implements Domain, ExtensionProvider, Schedul
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new ScriptSearch();
+        return new ModelSearch(Script::class);
     }
 
     #[Override]

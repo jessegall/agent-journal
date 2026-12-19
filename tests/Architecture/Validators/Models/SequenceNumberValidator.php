@@ -15,7 +15,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Models\SequenceNumberWriter;
 
 /**
- * A model that works out the next number or place of a column itself, from NumberAllocator or from the highest value
+ * A model that works out the next number or place of a column itself, from the highest value
  * plus one, where its class declares the column with #[SequenceNumber]. Each fault is "line<TAB>Class numbers column by
  * hand".
  *
@@ -91,16 +91,16 @@ final readonly class SequenceNumberValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a number from the sequence, nextAmong or the highest plus one is found; a plain value is not',
+                        'a number made of the highest plus one is found; a plain value is not',
                         [
                             'tests/Fixtures/SequenceNumbers/Bookcase.php',
                             'tests/Fixtures/SequenceNumbers/Shelf.php',
                             'tests/Fixtures/SequenceNumbers/ShelfCounter.php',
                         ],
                         [
-                            "20\tBookcase numbers number by hand",
-                            "24\tShelf numbers number by hand",
-                            "25\tShelf numbers place by hand",
+                            "19\tBookcase numbers number by hand",
+                            "23\tShelf numbers number by hand",
+                            "24\tShelf numbers place by hand",
                         ],
                         [],
                     ),

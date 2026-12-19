@@ -15,6 +15,7 @@ return [
 
     // ----------[ Actions ]----------
 
+    'actions.edit' => 'Edit',
     'actions.delete_question' => 'Delete this document?',
     'actions.deleted' => 'Document deleted.',
     'actions.label' => 'New document',

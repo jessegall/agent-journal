@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
@@ -15,7 +19,6 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
-use Domain\Chat\Http\DockForm;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -61,7 +64,7 @@ final readonly class DockMenuExtension implements MenuExtension
             return $menu->withGroup(self::unavailableGroup());
         }
 
-        return $menu->withForm(__('chat.dock_form.label'), DockForm::forRecord($request->subject, $chats));
+        return $menu->withForm(__('chat.dock_form.label'), self::forRecord($request->subject, $chats));
     }
 
     /**
@@ -80,10 +83,36 @@ final readonly class DockMenuExtension implements MenuExtension
      */
     private static function unavailableGroup(): MenuGroupData
     {
-        $dialog = DialogReferenceData::to(CreateDockItemCommand::class);
+        $dialog = self::dialog();
         $action = PageActionData::dialog(__('chat.dock_form.label'), $dialog);
         $item = MenuItemData::fromPageActionData($action)->withDisabledReason(__('chat.dock_form.no_chats'));
 
         return MenuGroupData::items($dialog->key, [$item]);
+    }
+
+    /**
+     * The form for the record, with one chat to choose, the first chosen.
+     *
+     * @param  string  $record
+     * @param  non-empty-list<CreationOptionData>  $chats
+     * @return CreationFormData
+     */
+    private static function forRecord(string $record, array $chats): CreationFormData
+    {
+        $url = ReaderActionAddress::withoutRecord(CreateDockItemCommand::class, ['record' => $record]);
+        $label = __('chat.dock_form.label');
+        $firstChat = $chats[0]->value;
+
+        $chat = CreationFieldData::choice('inbox', __('chat.dock_form.chat_label'), $chats, Option::fromValue($firstChat));
+
+        return CreationFormData::of(self::dialog(), $label, [$chat], $label, $url);
+    }
+
+    /**
+     * The dialog that docks a record in a chat.
+     */
+    private static function dialog(): DialogReferenceData
+    {
+        return DialogReferenceData::to(CreateDockItemCommand::class);
     }
 }

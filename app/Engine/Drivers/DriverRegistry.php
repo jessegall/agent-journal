@@ -14,21 +14,18 @@ use Override;
 
 /**
  * Every driver by its class, and the class of each key a driver is stored under, as the account providers name them.
+ *
+ * @extends ProgramRegistry<Driver>
  */
-final readonly class DriverRegistry implements Contracts\DriverRegistry
+final readonly class DriverRegistry extends ProgramRegistry implements Contracts\DriverRegistry
 {
-    /**
-     * @var array<string, class-string<Driver>>
-     */
-    private array $classes;
-
     /**
      * @param  Container  $container
      * @param  list<class-string<Driver>>  $drivers
      */
     public function __construct(private Container $container, array $drivers)
     {
-        $this->classes = ClassesByKey::of($drivers, self::keyOf(...));
+        parent::__construct($drivers);
     }
 
     /**
@@ -47,15 +44,6 @@ final readonly class DriverRegistry implements Contracts\DriverRegistry
     public function classOf(string $key): string
     {
         return $this->classes[$key] ?? throw DriverUnknown::for($key);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function keys(): array
-    {
-        return array_keys($this->classes);
     }
 
     /**
@@ -104,12 +92,10 @@ final readonly class DriverRegistry implements Contracts\DriverRegistry
     }
 
     /**
-     * The key a driver class is stored under.
-     *
-     * @param  class-string<Driver>  $class
-     * @return string
+     * {@inheritDoc}
      */
-    private static function keyOf(string $class): string
+    #[Override]
+    protected static function keyOf(string $class): string
     {
         return $class::key();
     }

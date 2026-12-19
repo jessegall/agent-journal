@@ -17,6 +17,7 @@ use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -298,7 +299,7 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new ProjectSearch();
+        return new ModelSearch(Project::class);
     }
 
     #[Override]

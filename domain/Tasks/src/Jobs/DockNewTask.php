@@ -7,10 +7,11 @@ namespace Domain\Tasks\Jobs;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Agents\Contracts\CurrentInbox;
-use Domain\Tasks\Docking\DockableTask;
+use Domain\Chat\Concerns\DocksNewRecord;
+use Domain\Tasks\Models\Task;
+use Override;
 
 /**
  * Docks a new task in the chat its writer works in.
@@ -18,15 +19,16 @@ use Domain\Tasks\Docking\DockableTask;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class DockNewTask implements DisplayOnly, Job
 {
+    use DocksNewRecord;
+
     public function __construct(public string $taskId) {}
 
     /**
-     * Offers the task; nothing for a writer that works in no chat.
+     * The new task.
      */
-    public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
+    #[Override]
+    protected function record(): RecordReference
     {
-        foreach ($currentInbox->id() as $inboxId) {
-            $chat->dock($inboxId, new DockableTask($this->taskId));
-        }
+        return RecordReference::to(Task::class, $this->taskId);
     }
 }

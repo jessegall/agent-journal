@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -11,15 +12,16 @@ use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Data\ReaderSettingData;
 use App\Http\Data\UsageData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Contracts\AgentMenuSetting;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Chat\Support\AgentMenuSettingReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -43,7 +45,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private PresenceReader $presence,
         private ChatAgentReader $chatAgents,
         private AgentsApi $agents,
-        private AgentMenuSettingReader $menuSettings,
+        private DomainRegistry $domains,
     ) {}
 
     /**
@@ -159,7 +161,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);
-        $settings = [...$agent->settings(), ...$this->menuSettings->settingsOf($agent)];
+        $settings = [...$agent->settings(), ...$this->settingsOf($agent)];
 
         $isLocal = ! $agent->driver::worksInAgentContainer();
         $lineKey = $isLocal ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';
@@ -182,5 +184,22 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             'settingsNote' => $agent->driver::settingsNote(),
             'context' => $context,
         ]);
+    }
+
+    /**
+     * Every setting that has a choice for the agent.
+     *
+     * @param  AgentContract  $agent
+     * @return list<ReaderSettingData>
+     */
+    private function settingsOf(AgentContract $agent): array
+    {
+        $settings = [];
+
+        foreach ($this->domains->extensionsOf(AgentMenuSetting::class) as $extension) {
+            array_push($settings, ...$extension->settingOf($agent));
+        }
+
+        return $settings;
     }
 }

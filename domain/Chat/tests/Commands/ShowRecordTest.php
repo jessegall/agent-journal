@@ -8,10 +8,10 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
+use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
-use Domain\Questions\Docking\DockableQuestion;
 use Domain\Questions\Models\Question;
 
 #[CommandTest(ShowRecordCommand::class)]
@@ -26,7 +26,7 @@ final class ShowRecordTest extends EngineTestCase
         $chat = $this->chatOf($actor);
         $record = RecordReference::to(Question::class, $question->id);
 
-        $this->dispatch(new ShowRecordCommand($chat->id, new DockableQuestion($question->id)));
+        $this->dispatch(new ShowRecordCommand($chat->id, new ImmediateDockable($record, isWaiting: true)));
 
         $this->assertSame(1, ChatMark::query()->forRecord($record)->count());
         $this->assertTrue(DockItem::query()->openIn($chat->id)->option()->isDefined());

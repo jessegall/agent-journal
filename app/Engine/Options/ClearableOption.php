@@ -7,6 +7,7 @@ namespace App\Engine\Options;
 use App\Casts\OptionCast;
 use Exception;
 use Illuminate\Contracts\Database\Eloquent\Castable;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpOption;
 use Spatie\LaravelData\Data;
@@ -23,11 +24,13 @@ use Traversable;
 final class ClearableOption extends Option implements Castable
 {
     /**
+     * @param  Model  $model
+     * @param  string  $column
      * @param  Option<T>  $option  the value the column holds
-     * @param  ColumnBinding  $column
      */
     public function __construct(
-        private readonly ColumnBinding $column,
+        private readonly Model $model,
+        private readonly string $column,
         private readonly Option $option = new None(),
     ) {}
 
@@ -63,7 +66,7 @@ final class ClearableOption extends Option implements Castable
      */
     public function clear(): void
     {
-        $this->column->clear();
+        $this->model->setAttribute($this->column, new None());
     }
 
     /**

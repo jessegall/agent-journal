@@ -6,16 +6,14 @@ namespace App\Engine\Shell\Segments\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
-use App\Engine\States\Contracts\Awaitable;
 use Carbon\CarbonInterface;
-use Override;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * When one wrapped segment of a shell line started and stopped, with the call it belongs to, its text and the code it
  * ended with.
  */
-final class ShellSegmentTime extends JournalDto implements Awaitable
+final class ShellSegmentTime extends JournalDto
 {
     /**
      * @param  string  $id
@@ -47,9 +45,8 @@ final class ShellSegmentTime extends JournalDto implements Awaitable
     }
 
     /**
-     * {@inheritDoc}
+     * Whether an agent may wait for it now: a command only while it still runs.
      */
-    #[Override]
     public function allowsAwait(): bool
     {
         return $this->startedAt->isDefined() && $this->stoppedAt->isEmpty();

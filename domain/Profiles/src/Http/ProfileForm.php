@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -17,7 +19,6 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
-use Domain\Profiles\Instructions\ProfileInstructionReader;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Support\ProfileStartFieldFactory;
 use Illuminate\Support\Str;
@@ -30,7 +31,7 @@ final readonly class ProfileForm
     /**
      * The form of a new profile.
      */
-    public static function forNew(): CreationFormData
+    public static function forNew(InstructionComposer $composer): CreationFormData
     {
         $start = ProfileStartFieldFactory::ofNew();
         $access = ProfileAccessData::from([]);
@@ -38,16 +39,16 @@ final readonly class ProfileForm
         return CreationFormData::of(
             DialogReferenceData::to(CreateProfileCommand::class),
             __('profiles.form.for_new.title'),
-            self::fieldsOf($start, $access, []),
+            self::fieldsOf($composer, $start, $access, []),
             __('profiles.form.for_new.submit'),
             route('profiles.store'),
         );
     }
 
     /**
-     * The form that changes the profile.
+     * The form that changes the profile, with the switches of the pieces the viewer gets.
      */
-    public static function forEdit(Profile $profile): CreationFormData
+    public static function forEdit(Profile $profile, InstructionComposer $composer, Actor $viewer): CreationFormData
     {
         $title = __('profiles.form.for_edit.title', ['number' => $profile->number]);
         $url = route('profiles.update', $profile->id);
@@ -55,6 +56,7 @@ final readonly class ProfileForm
         $start = ProfileStartFieldFactory::ofProfile($profile->asResource());
 
         $fields = self::fieldsOf(
+            $composer,
             $start,
             $profile->access,
             $profile->requirements->items(),
@@ -62,7 +64,7 @@ final readonly class ProfileForm
             new Some($profile->brief),
         );
 
-        $switches = self::switchesField($profile->excluded_instructions);
+        $switches = self::switchesField($composer->switchableLabels($viewer), $profile->excluded_instructions);
 
         return CreationFormData::of(DialogReferenceData::to(UpdateProfileCommand::class), $title, [
             ...$fields,
@@ -74,6 +76,7 @@ final readonly class ProfileForm
      * Every field of the form with the values it shows first: what an agent starts with, what it may use and what must
      * pass before it stops.
      *
+     * @param  InstructionComposer  $composer
      * @param  ProfileStartFieldFactory  $start
      * @param  ProfileAccessData  $access
      * @param  list<ProfileRequirementData>  $requirements
@@ -82,6 +85,7 @@ final readonly class ProfileForm
      * @return list<CreationFieldData>
      */
     private static function fieldsOf(
+        InstructionComposer $composer,
         ProfileStartFieldFactory $start,
         ProfileAccessData $access,
         array $requirements,
@@ -89,7 +93,7 @@ final readonly class ProfileForm
         Option $brief = new None(),
     ): array {
         return [
-            ...self::startFields($start, $name, $brief),
+            ...self::startFields($composer, $start, $name, $brief),
             ...self::accessFields($access),
             self::requirementsField($requirements),
         ];
@@ -135,16 +139,20 @@ final readonly class ProfileForm
     /**
      * What an agent of the profile starts with.
      *
+     * @param  InstructionComposer  $composer
      * @param  ProfileStartFieldFactory  $start
      * @param  Option<string>  $name
      * @param  Option<string>  $brief
      * @return list<CreationFieldData>
      */
     private static function startFields(
+        InstructionComposer $composer,
         ProfileStartFieldFactory $start,
         Option $name = new None(),
         Option $brief = new None(),
     ): array {
+        $placeholders = self::optionsOf($composer->placeholderDescriptions());
+
         return [
             CreationFieldData::text(
                 'name',
@@ -158,7 +166,7 @@ final readonly class ProfileForm
                 __('profiles.form.start_fields.label.brief'),
                 __('profiles.form.start_fields.placeholder.how_an_agent'),
                 $brief,
-                placeholders: ProfileInstructionReader::placeholders(),
+                placeholders: $placeholders,
             ),
         ];
     }
@@ -166,16 +174,17 @@ final readonly class ProfileForm
     /**
      * One switch per piece of the journal's text the profile's agents may do without.
      *
+     * @param  array<string, string>  $labels  the label of each piece by its key
      * @param  list<string>  $excluded
      * @return CreationFieldData
      */
-    private static function switchesField(array $excluded): CreationFieldData
+    private static function switchesField(array $labels, array $excluded): CreationFieldData
     {
         return CreationFieldData::choices(
             'excludedInstructions',
             __('profiles.form.switches.label'),
             __('profiles.form.switches.placeholder'),
-            ProfileInstructionReader::switchablePieces(),
+            self::optionsOf($labels),
             $excluded,
         );
     }
@@ -264,5 +273,25 @@ final readonly class ProfileForm
             ]),
             JournalServer::toolNames(),
         );
+    }
+
+    /**
+     * One option for each label, which gives its key.
+     *
+     * @param  array<string, string>  $labels
+     * @return list<CreationOptionData>
+     */
+    private static function optionsOf(array $labels): array
+    {
+        $options = [];
+
+        foreach ($labels as $key => $label) {
+            $options[] = CreationOptionData::from([
+                'value' => $key,
+                'label' => $label,
+            ]);
+        }
+
+        return $options;
     }
 }

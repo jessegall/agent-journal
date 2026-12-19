@@ -47,6 +47,7 @@ return [
 
     // ----------[ Actions ]----------
 
+    'actions.rename' => 'Rename',
     'actions.delete_question' => 'Delete this agent?',
     'actions.deleted' => 'Agent deleted.',
     'actions.open' => 'Open agent',

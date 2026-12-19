@@ -13,6 +13,7 @@ use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
@@ -114,7 +115,7 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new InstructionSearch();
+        return new ModelSearch(UserInstruction::class);
     }
 
     #[Override]

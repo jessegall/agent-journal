@@ -16,6 +16,8 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
@@ -104,7 +106,7 @@ use Override;
 #[SequenceNumber('number')]
 #[Table('integration_accounts')]
 #[ReloadSignal(IntegrationAccountEvent::class)]
-final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use HoldsOneTimeCode;
@@ -374,6 +376,15 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'integrations.show', $this->title());
+    }
 
     /**
      * The account, to seal a token for; refused unless it waits for the code given.

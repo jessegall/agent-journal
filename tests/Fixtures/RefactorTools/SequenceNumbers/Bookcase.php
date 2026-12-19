@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\SequenceNumbers;
 
-use App\Engine\Domains\NumberAllocator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A model that takes its number from its sequence by hand; the width it is given as it is is left.
+ * A model that takes its number from the highest one by hand; the width it is given as it is is left.
  */
 final class Bookcase extends Model
 {
@@ -17,7 +16,7 @@ final class Bookcase extends Model
     {
         $bookcase = new self();
 
-        $bookcase->number = NumberAllocator::of(self::class)->next();
+        $bookcase->number = (int) self::query()->max('number') + 1;
         $bookcase->width = $width;
 
         $bookcase->save();

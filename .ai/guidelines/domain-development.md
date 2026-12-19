@@ -167,13 +167,14 @@ public function assignMessage(Message $message): void
   that was not given one takes the next of the model's own sequence (`<table>_number_seq`) when it is saved. A child
   model, such as a revision or a phase (`#[SequenceNumber('position')]`), takes the highest among its root's records plus
   one. A value made from the number, such as a default name, is given in the model's own `creating` step, which runs after the number is filled. `create` never works a
-  number out itself, from `NumberAllocator` or from `max() + 1` (`SequenceNumberValidator`, `php tools/refactor
+  number out itself from `max() + 1` (`SequenceNumberValidator`, `php tools/refactor
   sequence-numbers --apply`). A numbered model uses `MatchesNumber` for the scopes `withNumber` and `newestNumberFirst`, and
   a root with a number implements `SequentialRecord`, so a tool finds it by `task:12` (`RecordTypeRegistry::referenceOf`).
 - The name of a record type, such as `project`, is written once, in its domain's `recordTypes()`. Everyone else names the
   class: `RecordReference::to(Project::class, $id)`, or the subject class the domain offers. A name before a colon, in a
   constant or given to a `new RecordReference` is a fault (`RecordTypeNameValidator`).
-- A domain's search extends `RecordSearch`: it gives the query that matches the words and how one record shows as a hit.
+- A record that is searched by its own words implements `SearchableRecord`, which says how it shows as a hit, and its
+  domain gives `new ModelSearch(Task::class)`. Only a search that matches in another way extends `RecordSearch`.
 - What every model shares comes from the engine, so a model declares only what differs: the `MatchesWords` scope finds
   rows by the column its `WORDS_COLUMN` names, and a status enum that `use StaysEnded` refuses a move once it has ended.
 - Every enum uses the engine's trait `ComparesSelf` and is compared only through it: `$status->is(TaskStatus::Open)`,
@@ -209,7 +210,7 @@ public function assignMessage(Message $message): void
   blank-strings --apply`, which lists what it leaves for a hand fix).
   The contents of a file and the source of a script may be empty on purpose: they are given by name, `contents: ''` and
   `source: ''`, and a file is emptied with `JournalFilesystem::putEmpty()`.
-- A model column and a value class are given the plain value, and is emptied with `clear()` on the Option it gives (`$this->folder->clear()`), never set to null; only a model names ClearableOption (`ClearableOptionValidator`); a model's `$attributes` never holds null: an empty Option column's default is `Option::NONE`, which the model base turns into an empty column (`NullAttributeValidator`, `php tools/refactor none-attributes --apply`); a model that implements `Resettable` with `ResetsAttributes` puts every column of `$attributes` back with `reset()`; three or more columns are cleared in one `$this->clearAll(...)` of the trait `ClearsOptions`, which every model base uses (`ClearRunValidator`, `php tools/refactor clear-all --apply`) (`NullColumnValidator`, `php tools/refactor option-clears --apply`); the cast makes the `Option`: never
+- A model column and a value class are given the plain value, and is emptied with `clear()` on the Option it gives (`$this->folder->clear()`), never set to null; only a model names ClearableOption (`ClearableOptionValidator`); a model's `$attributes` never holds null: an empty Option column's default is `Option::NONE`, which the model base turns into an empty column (`NullAttributeValidator`, `php tools/refactor none-attributes --apply`); three or more columns are cleared in one `$this->clearAll(...)` of the trait `ClearsOptions`, which every model base uses (`ClearRunValidator`, `php tools/refactor clear-all --apply`) (`NullColumnValidator`, `php tools/refactor option-clears --apply`); the cast makes the `Option`: never
   `new Some(...)`, `None::create()` or `Option::fromValue(...)` written to a column or handed to `::from()`
   (`WrappedOptionValueValidator`, `php tools/refactor option-values --apply`). An `Option` property of a value class
   takes no cast attribute, as laravel-data casts and sends out every `Option` through `OptionCast`
@@ -287,10 +288,10 @@ public function assignMessage(Message $message): void
   the events and jobs go out once, after the whole commit. A command without the attribute dispatches no other.
 - In every domain, when several kinds of record go through the same job (docking a card in a chat is one example), there is one command for that
   job, and it takes an interface that every kind implements: `DockRecordCommand` takes a `Dockable`. Never a command,
-  handler, listener or Data per kind of record. The domain that owns the job owns the interface and ships the
-  implementations for the records it knows itself (`DockableDocument`, `DockablePlan`, `DockableProcess`). Another domain
-  implements the interface with its own class and hands it to the owning domain's API
-  (`ChatApi::dock($inboxId, new BookmarkDockable($bookmarkId))`); it needs no command, listener or provider of its own.
+  handler, listener or Data per kind of record. The domain that owns the job owns the interface and ships one
+  implementation for every plain record (`ImmediateDockable`) and one for each kind that differs (`DockableProcess`,
+  which waits before it shows). Another domain only names its record to the owning domain's API
+  (`ChatApi::dock($inboxId, RecordReference::to(Task::class, $id))`); it needs no class, command, listener or provider of its own.
   Before you write a second command, listener or class that does the same job for another kind of record, change the
   first one to take the interface instead. What differs between the kinds, such as how long a command waits before it
   shows as a card, is a method of the interface, never a command of its own (`RecordCommandCopyValidator`).
@@ -388,11 +389,11 @@ public function assignMessage(Message $message): void
   runs while the domain is on; an unmarked class never uses an optional domain at all. A list of classes that domains give
   is read through `DomainRegistry::classesOf()`, which leaves those classes out.
 
-- A domain gives its records a card for the chat and its dock with three pieces, and Chat never names it: a `RecordCard` of
+- A domain gives its records a card for the chat and its dock with two pieces, and Chat never names it: a `RecordCard` of
   Chat (the record's class, the class of the card's data, whether a user can dock it from its menu, and
-  `#[ReloadSignal(...)]` with the event groups that change it), listed in `extensions()`; a job that the handler of the
-  record's command yields, which docks a new record in the chat its agent works in through `ChatApi::dock()`; and the
-  domain's own `Dockable`. Each is marked `#[RequiresOptionalDomain(ChatDomain::class)]`. `tests/Fixtures/DockCards` is the
+  `#[ReloadSignal(...)]` with the event groups that change it), listed in `extensions()`; and a job that the handler of the
+  record's command yields, which docks a new record in the chat its agent works in with the trait `DocksNewRecord`.
+  Both are marked `#[RequiresOptionalDomain(ChatDomain::class)]`. `tests/Fixtures/DockCards` is the
   worked example.
 
 ## Terminal screens

@@ -7,7 +7,6 @@ namespace Tests\Engine;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
-use App\Engine\RequestLog\RequestLogReader;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 
@@ -39,7 +38,7 @@ final class RecordServedRequestTest extends EngineTestCase
             $this->dispatch($this->commandFor($path));
         }
 
-        $paths = array_map(static fn ($entry): string => $entry->path, new RequestLogReader()->newest(10));
+        $paths = RequestLogEntry::query()->newestFirst()->pluck('path')->all();
 
         $this->assertSame(self::ENTRIES_LIMIT, RequestLogEntry::query()->count());
         $this->assertSame(['/five', '/four', '/three'], $paths);

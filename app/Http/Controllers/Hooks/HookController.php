@@ -6,10 +6,10 @@ namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayDelivery;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -33,7 +33,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class HookController
 {
     public function __construct(
-        private ProviderHooksRegistry $providers,
+        private AccountProviderRegistry $providers,
         private CommandBus $commands,
         private PreparedStartRegistry $starts,
         private DisplayDelivery $delivery,

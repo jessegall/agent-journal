@@ -123,4 +123,36 @@ final readonly class DriverStartOptions
     {
         return $this->environment->valueOf(self::TOKEN_VARIABLE);
     }
+
+    /**
+     * The prompt with the line that names the programs of the image in front of it; the prompt as it came for a turn on no
+     * image.
+     */
+    public function promptWithPrograms(string $prompt): string
+    {
+        foreach ($this->programImage as $image) {
+            $names = $image->programs;
+
+            sort($names);
+
+            return self::programsLine($names).PHP_EOL.PHP_EOL.$prompt;
+        }
+
+        return $prompt;
+    }
+
+    /**
+     * The line that names the programs, or says there are none.
+     *
+     * @param  list<string>  $names
+     * @return string
+     */
+    private static function programsLine(array $names): string
+    {
+        if ($names === []) {
+            return __('core.programs.none');
+        }
+
+        return __('core.programs.available', ['names' => implode(', ', $names)]);
+    }
 }

@@ -48,7 +48,6 @@ final class HttpServiceProvider extends ServiceProvider
         Publishing\Contracts\PublicationReviewReader::class => Publishing\PublicationReviewReader::class,
         Responses\Contracts\PageActionResponder::class => Responses\PageActionResponder::class,
         Screens\Contracts\ChildScreenRegistry::class => ChildScreenRegistry::class,
-        Contracts\ReadableRecordReader::class => Support\ReadableRecordReader::class,
     ];
 
     /**

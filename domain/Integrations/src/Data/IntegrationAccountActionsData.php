@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
-use Domain\Integrations\Http\IntegrationFormFactory;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resources\IntegrationAccountResource;
 
 /**
  * An integration account's actions in its list item's menu and on its reader, built from the model.
@@ -45,7 +50,7 @@ final class IntegrationAccountActionsData extends RecordActionsData
      */
     private static function withClone(self $actions, IntegrationAccount $integrationAccount): self
     {
-        $form = IntegrationFormFactory::cloneForm($integrationAccount->asResource());
+        $form = self::cloneForm($integrationAccount->asResource());
 
         return $actions->withPrimaryForm(__('integrations.form.clone'), $form);
     }
@@ -87,5 +92,15 @@ final class IntegrationAccountActionsData extends RecordActionsData
     private static function approveOf(IntegrationAccount $integrationAccount): PageActionData
     {
         return PageActionData::visit(__('integrations.approve.action'), route('integrations.approve', $integrationAccount->id));
+    }
+
+    /**
+     * The form that clones one of the account's repositories into a new project.
+     */
+    private static function cloneForm(IntegrationAccountResource $account): CreationFormData
+    {
+        $url = ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id);
+
+        return CreationFormData::of(DialogReferenceData::to(CreateRepositoryImportCommand::class), __('integrations.form.clone'), [CreationFieldData::text('repository', __('integrations.form.clone_form.label'), 'owner/name')], __('integrations.form.clone_form.submit'), $url);
     }
 }

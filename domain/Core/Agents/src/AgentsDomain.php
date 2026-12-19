@@ -14,6 +14,7 @@ use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Engine\Sessions\Contracts\RunSubjectResolverProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\HookCalled;
@@ -178,7 +179,7 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new AgentSearch();
+        return new ModelSearch(Agent::class);
     }
 
     #[Override]
@@ -259,7 +260,7 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     #[Override]
     public function runSubjectResolvers(): array
     {
-        return [InboxRunSubjectResolver::class];
+        return [InboxSubject::class];
     }
 
     #[Override]

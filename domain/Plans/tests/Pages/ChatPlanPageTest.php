@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
-use Domain\Plans\Docking\DockablePlan;
 use Domain\Plans\Http\Pages\ChatPlanPage;
+use Domain\Plans\Models\Plan;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatPlanPage::class)]
@@ -55,7 +56,7 @@ final class ChatPlanPageTest extends EngineTestCase
 
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Roadmap', brief: 'All of it.')));
 
-        $this->domain(ChatApi::class)->dock($chatId, new DockablePlan($plan->id));
+        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Plan::class, $plan->id));
 
         $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
 

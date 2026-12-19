@@ -19,7 +19,6 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\DriverRegistry;
-use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
@@ -59,11 +58,10 @@ final class DriverServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(DriverRegistry::class, $this->registry(...));
-        $this->app->singleton(ProviderHooksRegistry::class, $this->hooksRegistry(...));
 
         $this->app->singleton(
             AccountProviderRegistry::class,
-            static fn (): AccountProviderRegistry => new AccountProviderRegistry(self::PROVIDERS),
+            static fn (Application $app): AccountProviderRegistry => new AccountProviderRegistry(self::PROVIDERS, $app),
         );
 
         $this->app->alias(AccountProviderRegistry::class, Accounts\Contracts\AccountProviderRegistry::class);
@@ -122,13 +120,5 @@ final class DriverServiceProvider extends ServiceProvider
     private function registry(Application $app): DriverRegistry
     {
         return new DriverRegistry($app, $app->make(AccountProviderRegistry::class)->drivers());
-    }
-
-    /**
-     * Makes the registry of the providers' hooks.
-     */
-    private function hooksRegistry(Application $app): ProviderHooksRegistry
-    {
-        return new ProviderHooksRegistry($app, $app->make(AccountProviderRegistry::class)->hookProtocols());
     }
 }

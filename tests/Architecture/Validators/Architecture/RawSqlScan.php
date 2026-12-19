@@ -150,8 +150,8 @@ final readonly class RawSqlScan extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * Code reads and writes rows through Eloquent, never through SQL written by hand. Only the query machinery in a
-     * Models/Support folder speaks SQL, for what Eloquent cannot say, such as a transaction's timeouts or a function.
+     * Code reads and writes rows through Eloquent, never through SQL written by hand. Only a model and the folder beside
+     * it speak SQL, for what Eloquent cannot say, such as a function of the database.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -176,9 +176,9 @@ final readonly class RawSqlScan extends CodeValidator
             }
 
             /**
-             * The query folder.
+             * The folder of the models, whose scopes say what a record's query needs.
              */
-            private const string QUERY_FOLDER = '/Models/Support/';
+            private const string MODEL_FOLDER = '/Models/';
 
             /**
              * The folder of the migrations, which are the SQL of a table as it was made.
@@ -189,7 +189,7 @@ final readonly class RawSqlScan extends CodeValidator
              * The fix.
              */
             private const string FIX = 'Write the query with the builder, a named scope or a relation; SQL that Eloquent cannot '
-                .'say goes behind a method in the Models/Support folder of its part (app/Engine/Shell/Models/Support):';
+                .'say goes in a scope of the model it reads, or in the Models/Support folder when several models use it:';
 
             public function test_sql_written_by_hand_is_found_and_a_builder_query_is_not(): void
             {
@@ -210,7 +210,7 @@ final readonly class RawSqlScan extends CodeValidator
                 ]) as $path => $lines) {
                     $relative = self::relativeOf($path);
 
-                    if (! Str::contains($relative, [self::QUERY_FOLDER, self::MIGRATION_FOLDER])) {
+                    if (! Str::contains($relative, [self::MODEL_FOLDER, self::MIGRATION_FOLDER])) {
                         array_push($found, ...array_map(static fn (int $line) => "{$relative}:{$line}", $lines));
                     }
                 }

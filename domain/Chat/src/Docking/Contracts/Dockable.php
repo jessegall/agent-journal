@@ -7,7 +7,7 @@ namespace Domain\Chat\Docking\Contracts;
 use App\Engine\Records\RecordReference;
 
 /**
- * A record that can be docked in a chat as a card; an outside domain hands Chat its own through Chat::dock.
+ * A record that can be docked in a chat as a card, and when its card shows.
  */
 interface Dockable
 {

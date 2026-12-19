@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
@@ -132,7 +133,7 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, Ex
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new SkillSearch();
+        return new ModelSearch(Skill::class);
     }
 
     #[Override]

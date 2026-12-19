@@ -7,4 +7,5 @@
 - A class that does work is named for its role in programming terms and ends in a role noun (Reader, Resolver, Registry, Store, Listener, Controller and the like), never for the things it handles: `DriverRunReader`, never `ChatRuns`. Values, Settings and pages are left out (`ClassTermValidator`).
 - Rename with `php tools/refactor rename --map=<word>:<new word>,... [--type=] [--namespace=] [--path=] [--verb]`, every rename of the work in one map, read the list it prints, then add `--apply`: it renames PHP, TypeScript and Vue names from each language's syntax tree, never by search and replace. Shell names are renamed by hand.
 
+- `Utils` is the name of a folder only, for calculations several owners share; no class, method or file is called that.
 - Name stored records for what they represent, such as Account or AccountResource. Name values drawn in lists as items, such as AccountListItemData. The names check refuses `row` and `rows`.

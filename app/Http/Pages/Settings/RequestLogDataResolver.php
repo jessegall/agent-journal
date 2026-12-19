@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\RequestLog\RequestLogReader;
+use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\RequestLog\Resources\RequestLogEntryResource;
 use App\Http\Data\RequestLogData;
 use App\Http\Data\RequestLogItemData;
@@ -24,10 +24,7 @@ final readonly class RequestLogDataResolver implements PageResolver
      */
     private const int SHOWN_ENTRIES = 200;
 
-    public function __construct(
-        private RequestLogReader $reader,
-        private RequestLogEntryRequest $request,
-    ) {}
+    public function __construct(private RequestLogEntryRequest $request) {}
 
     /**
      * The newest requests, newest first, the one whose details are open marked.
@@ -35,8 +32,11 @@ final readonly class RequestLogDataResolver implements PageResolver
     #[Override]
     public function resolve(): RequestLogData
     {
+        $entries = RequestLogEntry::query()->newestFirst()->limit(self::SHOWN_ENTRIES)->get();
+        $items = $entries->map(fn (RequestLogEntry $entry): RequestLogItemData => $this->itemOf($entry->asResource()));
+
         return RequestLogData::from([
-            'items' => array_map($this->itemOf(...), $this->reader->newest(self::SHOWN_ENTRIES)),
+            'items' => $items->values()->all(),
             'timeLabel' => __('core.pages.settings.request_log.time_label'),
             'requestLabel' => __('core.pages.settings.request_log.request_label'),
             'statusLabel' => __('core.pages.settings.request_log.status_label'),

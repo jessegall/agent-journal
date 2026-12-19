@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
@@ -103,7 +104,7 @@ final readonly class RemindersDomain implements Domain, ScreenProvider
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new ReminderSearch();
+        return new ModelSearch(Reminder::class);
     }
 
     #[Override]

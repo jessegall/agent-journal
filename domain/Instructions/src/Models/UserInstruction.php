@@ -13,6 +13,8 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -63,7 +65,7 @@ use Override;
  */
 #[Table('user_instructions')]
 #[ReloadSignal(UserInstructionEvent::class)]
-final class UserInstruction extends RootModel implements ActionableRecord, DownloadableRecord, ListedRecord, ReadableRecord
+final class UserInstruction extends RootModel implements ActionableRecord, DownloadableRecord, ListedRecord, ReadableRecord, SearchableRecord
 {
     use MatchesWords;
     use TracksText;
@@ -152,6 +154,15 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'instructions.index', $this->name);
+    }
 
     /**
      * {@inheritDoc}

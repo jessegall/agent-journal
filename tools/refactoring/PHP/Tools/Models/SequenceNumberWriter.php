@@ -47,7 +47,7 @@ final class SequenceNumberWriter extends RefactorTool
     /**
      * The words of the files that can number a column by hand.
      */
-    private const array MENTIONS = ['NumberAllocator::', "->max('"];
+    private const array MENTIONS = ["->max('"];
 
     /**
      * The relation type whose records a number counts among.
@@ -372,7 +372,7 @@ final class SequenceNumberWriter extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * The tool on models numbered from their sequence, among a parent and from the highest place, and on one it leaves.
+     * The tool on models numbered from the highest number, of the model or among a parent, and on one it leaves.
      */
     #[Override]
     public static function tests(): RefactorToolTestCase

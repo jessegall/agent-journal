@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Domains\ChildModel;
-use App\Engine\Domains\Concerns\ResetsAttributes;
-use App\Engine\Domains\Contracts\Resettable;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -54,11 +52,10 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('project_links')]
-final class ProjectLink extends ChildModel implements Resettable
+final class ProjectLink extends ChildModel
 {
     use HoldsOneTimeCode;
     use ProjectLinkRelationApi;
-    use ResetsAttributes;
 
     /**
      * The code minutes.
@@ -166,7 +163,12 @@ final class ProjectLink extends ChildModel implements Resettable
      */
     public function unlinkFolder(Project $project): void
     {
-        $this->reset();
+        foreach (get_class_vars(self::class)['attributes'] as $column => $default) {
+            $value = $default === Option::NONE ? new None() : $default;
+
+            $this->setAttribute($column, $value);
+        }
+
         $this->save();
 
         $this->raise(new ProjectLinkFolderUnlinked($project->id, $project->number));

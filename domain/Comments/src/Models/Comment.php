@@ -15,6 +15,8 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordActionsData;
@@ -78,7 +80,7 @@ use Override;
 #[Table('comments')]
 #[SequenceNumber('number')]
 #[ReloadSignal(CommentEvent::class)]
-final class Comment extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Comment extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use CommentRelationApi;
@@ -179,6 +181,15 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'comments.show', "#{$this->number} {$this->text}");
+    }
 
     /**
      * {@inheritDoc}

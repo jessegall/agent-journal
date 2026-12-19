@@ -22,7 +22,7 @@ use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Notices\FailedRequirementsNotice;
+use Domain\Profiles\Resources\ProfileResource;
 use Generator;
 use Override;
 
@@ -171,10 +171,35 @@ final class ValidateChangesState extends ActorState
         $agentName = $this->names->namesOf([$this->actorId])[$this->actorId]
             ?? __('profiles.states.validate_changes.notice_for.agent_name');
 
-        $title = FailedRequirementsNotice::titleOf($agentName);
-        $text = FailedRequirementsNotice::textOf($profile->asResource(), array_column($due, 'name'));
+        $title = self::noticeTitle($agentName);
+        $text = self::noticeText($profile->asResource(), array_column($due, 'name'));
 
         return CreateNotificationData::new($title, $text, $profile->actor_id);
+    }
+
+    /**
+     * The title of the notification, which names the agent.
+     */
+    private static function noticeTitle(string $agentName): string
+    {
+        return __('profiles.notices.failed_requirements.title', ['agent_name' => $agentName]);
+    }
+
+    /**
+     * The text of the notification, which names the profile and the requirements that did not pass.
+     *
+     * @param  ProfileResource  $profile
+     * @param  list<string>  $requirementNames
+     * @return string
+     */
+    private static function noticeText(ProfileResource $profile, array $requirementNames): string
+    {
+        $requirements = implode(', ', $requirementNames);
+
+        return __('profiles.notices.failed_requirements.text', [
+            'profile' => $profile->name,
+            'requirements' => $requirements,
+        ]);
     }
 
     /**

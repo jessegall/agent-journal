@@ -41,13 +41,11 @@ use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Records;
-use App\Engine\Reflection\CachedReflectorFactory;
-use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
-use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
@@ -353,7 +351,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));
 
-        $this->app->bind(HookLog::class, DriverRunHookLog::class);
+        $this->app->bind(HookLog::class, Sessions\DriverRunStore::class);
         $this->app->scoped(PreparedStartRegistry::class);
     }
 
@@ -363,7 +361,7 @@ final class EngineServiceProvider extends ServiceProvider
     private function registerReflection(): void
     {
         $this->app->singleton(ReflectorCache::class);
-        $this->app->singleton(ReflectorFactory::class, CachedReflectorFactory::class);
+        $this->app->singleton(Reflection\Contracts\ReflectorFactory::class, Reflection\ReflectorFactory::class);
     }
 
     /**

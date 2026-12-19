@@ -35,6 +35,7 @@ return [
 
     // ----------[ Inbox Actions ]----------
 
+    'inbox_actions.rename' => 'Rename',
     'inbox_actions.delete_question' => 'Delete this inbox?',
     'inbox_actions.deleted' => 'Inbox deleted.',
 

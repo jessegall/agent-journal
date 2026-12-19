@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Docking\DockableTask;
 use Domain\Tasks\Http\Pages\ChatTaskPage;
+use Domain\Tasks\Models\Task;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatTaskPage::class)]
@@ -55,7 +56,7 @@ final class ChatTaskPageTest extends EngineTestCase
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket', brief: 'It drops.')));
 
-        $this->domain(ChatApi::class)->dock($chatId, new DockableTask($task->id));
+        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $task->id));
 
         $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
 

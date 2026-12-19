@@ -20,7 +20,7 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Data\UndockItemsData;
-use Domain\Chat\Docking\Contracts\Dockable;
+use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
@@ -66,9 +66,9 @@ final readonly class ChatApi implements Contracts\ChatApi
      * {@inheritDoc}
      */
     #[Override]
-    public function dock(string $inboxId, Dockable $dockable): void
+    public function dock(string $inboxId, RecordReference $record): void
     {
-        $this->commands->dispatch(new DockRecordCommand($inboxId, $dockable));
+        $this->commands->dispatch(new DockRecordCommand($inboxId, new ImmediateDockable($record)));
     }
 
     /**
@@ -109,9 +109,9 @@ final readonly class ChatApi implements Contracts\ChatApi
      * {@inheritDoc}
      */
     #[Override]
-    public function showRecord(string $inboxId, Dockable $dockable): void
+    public function showRecord(string $inboxId, RecordReference $record): void
     {
-        $this->commands->dispatch(new ShowRecordCommand($inboxId, $dockable));
+        $this->commands->dispatch(new ShowRecordCommand($inboxId, new ImmediateDockable($record, isWaiting: true)));
     }
 
     /**

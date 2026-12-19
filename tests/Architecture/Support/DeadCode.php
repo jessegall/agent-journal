@@ -74,6 +74,7 @@ final class DeadCode
         'routes' => 'Unused named routes',
         'config' => 'Unread configuration keys',
         'settings' => 'Unread settings',
+        'singleUser' => 'Classes one other class names, to look at',
     ];
 
     /**
@@ -82,7 +83,7 @@ final class DeadCode
      * @param  string  $root
      * @return array{classes: array<string, string>, commands: array<string, string>, artisan: array<string, string>,
      *     testOnly: list<string>, frontend: list<string>, routes: array<string, string>, config: array<string, string>,
-     *     settings: array<string, string>}
+     *     settings: array<string, string>, singleUser: array<string, string>}
      */
     public static function of(string $root): array
     {
@@ -168,7 +169,36 @@ final class DeadCode
             'routes' => self::unusedRouteNames($scanned, $rootFiles, $wordsByFile),
             'config' => self::unreadConfigKeys($root, $scanned, $rootFiles, $wordsByFile),
             'settings' => self::unreadSettings($scanned, [...$files, ...$rootFiles]),
+            'singleUser' => self::singleUserTypes(array_intersect_key($declared, $production), $names, $roots),
         ];
+    }
+
+    /**
+     * Each reached class that one other reached class names, with that class. The framework may use it too, or the name
+     * may stand in a comment, so it is something to look at and never a fault.
+     *
+     * @param  array<string, string>  $reached  the file of each reached class
+     * @param  array<string, list<string>>  $names  the classes each class names
+     * @param  array<string, true>  $roots
+     * @return array<string, string>
+     */
+    private static function singleUserTypes(array $reached, array $names, array $roots): array
+    {
+        $users = [];
+
+        foreach (array_keys($reached) as $user) {
+            foreach ($names[$user] ?? [] as $type) {
+                if ($type !== $user && isset($reached[$type]) && ! isset($roots[$type])) {
+                    $users[$type][$user] = true;
+                }
+            }
+        }
+
+        $singleUsers = array_map(array_key_first(...), array_filter($users, static fn (array $typeUsers): bool => count($typeUsers) === 1));
+
+        ksort($singleUsers);
+
+        return $singleUsers;
     }
 
     /**

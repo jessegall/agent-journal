@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\SequenceNumbers;
 
-use App\Engine\Domains\NumberAllocator;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -16,7 +15,7 @@ final class Clock extends Model
     {
         $clock = new self();
 
-        $clock->number = NumberAllocator::of(self::class)->next();
+        $clock->number = (int) self::query()->max('number') + 1;
         $clock->name = "Clock {$clock->number}";
 
         $clock->save();

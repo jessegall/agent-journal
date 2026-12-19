@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
@@ -13,6 +14,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Shell\Models\Process;
 use Carbon\CarbonInterface;
 use Illuminate\Database\ConnectionInterface;
@@ -23,7 +25,7 @@ use Override;
  * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
  * file changes they hold, the newest first.
  */
-final readonly class DriverRunStore implements Contracts\DriverRunStore, ResourceStore
+final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog, ResourceStore
 {
     /**
      * The most runs, tool calls and file changes one read gives.
@@ -141,6 +143,15 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, Resourc
     public function openRunWithToken(string $token): Option
     {
         return DriverRun::query()->withToken($token)->option();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function callsAfter(string $token, int $number): array
+    {
+        return $this->openRunWithToken($token)->map(self::callsOf(?, $number))->getOrElse([]);
     }
 
     /**
@@ -319,5 +330,17 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, Resourc
     private static function runsOf(string $subject): Collection
     {
         return DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
+    }
+
+    /**
+     * The hook calls the run recorded after the one with the number.
+     *
+     * @param  DriverRun  $run
+     * @param  int  $number
+     * @return list<DriverRunHookCallResource>
+     */
+    private static function callsOf(DriverRun $run, int $number): array
+    {
+        return $run->getHookCallsAfter($number)->map->asResource()->values()->all();
     }
 }

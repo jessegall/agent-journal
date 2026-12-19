@@ -241,7 +241,7 @@ final class ReflectedProperty
      */
     public function documentationComment(): Option
     {
-        return DocumentationComment::of($this->property->getDocComment());
+        return Reflector::documentationOf($this->property->getDocComment());
     }
 
     /**

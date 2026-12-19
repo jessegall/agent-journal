@@ -6,8 +6,10 @@ namespace App\Engine\Domains;
 
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
+use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Domains\Concerns\AssignsSequenceNumbers;
 use App\Engine\Domains\Concerns\ClearsOptions;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,6 +19,7 @@ use Illuminate\Support\Str;
 use Override;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Resource;
 
 /**
@@ -98,7 +101,7 @@ abstract class DomainModel extends Model implements EventRaiser
      */
     protected function fillFromData(Data|Dto $data, Closure $change = self::asGiven(...)): void
     {
-        $given = Container::getInstance()->make(GivenValueReader::class)->valuesOf($data);
+        $given = self::givenValuesOf($data);
 
         foreach ($given as $property => $value) {
             $this->setAttribute(Str::snake($property), $change($value, $property) ?? $value);
@@ -111,5 +114,28 @@ abstract class DomainModel extends Model implements EventRaiser
     protected static function asGiven(mixed $value): mixed
     {
         return $value;
+    }
+
+    /**
+     * The values the Data was given, by the name of their property; one that was left out or belongs to a child is not
+     * among them.
+     *
+     * @param  Data|Dto  $data
+     * @return array<string, mixed>
+     */
+    private static function givenValuesOf(Data|Dto $data): array
+    {
+        $reflector = Container::getInstance()->make(ReflectorFactory::class)->make($data);
+        $values = [];
+
+        foreach ($reflector->declaredProperties() as $property) {
+            $isColumnValue = $property->isPublic() && ! $property->hasAttribute(ChildValue::class);
+
+            if ($isColumnValue && ! $property->readFrom($data) instanceof Optional) {
+                $values[$property->name()] = $property->readFrom($data);
+            }
+        }
+
+        return $values;
     }
 }

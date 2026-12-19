@@ -67,7 +67,7 @@ final readonly class TableModelValidator extends CodeValidator
         }
 
         $isConcreteModel = ParsedFile::extendsType($names[0], Model::class)
-            && ParsedFile::reflectionOf($names[0])->not()->isAbstract();
+            && ! ParsedFile::reflectionOf($names[0])->isAbstract();
 
         if ($isConcreteModel) {
             return [

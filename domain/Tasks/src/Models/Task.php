@@ -14,6 +14,8 @@ use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -84,7 +86,7 @@ use Override;
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
-final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
+final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -212,6 +214,15 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'tasks.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
+    }
 
     /**
      * {@inheritDoc}

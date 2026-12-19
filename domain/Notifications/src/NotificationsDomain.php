@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -99,7 +100,7 @@ final readonly class NotificationsDomain implements Domain, ScreenProvider, Shar
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new NotificationSearch();
+        return new ModelSearch(Notification::class);
     }
 
     #[Override]

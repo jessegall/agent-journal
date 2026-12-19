@@ -6,7 +6,6 @@ namespace App\Casts;
 
 use App\Engine\Domains\DomainModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\ColumnBinding;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
@@ -69,7 +68,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
         $option = $this->optionOf($model, $key, $value, $attributes);
 
         if ($this->isClearable) {
-            return new ClearableOption(new ColumnBinding($model, $key), $option);
+            return new ClearableOption($model, $key, $option);
         }
 
         return $option;

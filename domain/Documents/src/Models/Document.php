@@ -14,6 +14,8 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -77,7 +79,7 @@ use Override;
 #[Table('documents')]
 #[SequenceNumber('number')]
 #[ReloadSignal(DocumentEvent::class)]
-final class Document extends RootModel implements ActionableRecord, AddressedRecord, DownloadableRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Document extends RootModel implements ActionableRecord, AddressedRecord, DownloadableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use DocumentRelationApi;
@@ -210,6 +212,15 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'documents.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
+    }
 
     /**
      * {@inheritDoc}

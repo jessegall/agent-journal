@@ -7,13 +7,15 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Contracts\PresenceReader;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Closure;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Http\AgentAccountForm;
-use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Container\Container;
 
 /**
@@ -27,14 +29,14 @@ final class AgentActionsData extends RecordActionsData
      */
     public static function fromAgent(Agent $agent): self
     {
-        $rename = AgentFormFactory::rename($agent->asResource());
+        $rename = self::rename($agent->asResource());
         $open = PageActionData::visit(__('agents.actions.open'), route('agents.show', $agent->id));
 
         if ($agent->isNative()) {
             return self::of([$open]);
         }
 
-        $actions = self::of([$open])->withForm(AgentFormFactory::RENAME, $rename);
+        $actions = self::of([$open])->withForm(__('agents.actions.rename'), $rename);
 
         foreach (AgentAccountForm::of($agent) as $accountForm) {
             $actions = $actions->withForm(__('agents.account_form.label'), $accountForm);
@@ -104,5 +106,13 @@ final class AgentActionsData extends RecordActionsData
         $goOffline = PageActionData::post(__('agents.actions.go_offline'), $address)->withConfirm($confirm);
 
         return $actions->withAction($goOffline);
+    }
+
+    /**
+     * The form that gives the agent another name, filled with its name.
+     */
+    private static function rename(AgentResource $agent): CreationFormData
+    {
+        return CreationFormData::renameThrough($agent->name, 'name', UpdateAgentCommand::class, $agent->id);
     }
 }

@@ -12,6 +12,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -64,7 +66,7 @@ use Override;
 #[Table('reminders')]
 #[SequenceNumber('number')]
 #[ReloadSignal(ReminderEvent::class)]
-final class Reminder extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Reminder extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -139,6 +141,15 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'reminders.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
+    }
 
     /**
      * {@inheritDoc}

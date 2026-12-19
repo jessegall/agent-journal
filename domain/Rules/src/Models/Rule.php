@@ -12,6 +12,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Engine\States\ContextLine;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -65,7 +67,7 @@ use Override;
 #[Table('rules')]
 #[SequenceNumber('number')]
 #[ReloadSignal(RuleEvent::class)]
-final class Rule extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Rule extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -137,6 +139,15 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'rules.show', "#{$this->number} {$this->text}")->withLine($this->status->value);
+    }
 
     /**
      * {@inheritDoc}

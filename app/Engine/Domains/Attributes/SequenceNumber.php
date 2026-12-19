@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Attributes;
 
 use App\Engine\Domains\ChildModel;
-use App\Engine\Domains\NumberAllocator;
 use Attribute;
 use Illuminate\Database\Eloquent\Model;
 
@@ -36,14 +35,24 @@ final readonly class SequenceNumber
     }
 
     /**
-     * The next number of the record: under its root for a child model, from the model's sequence for any other.
+     * The next number of the record: the highest of its root's records plus one for a child, whose root the command has
+     * locked, and the next of the model's own sequence for any other.
      */
     private function sequenceNumberOf(Model $record): int
     {
         if ($record instanceof ChildModel) {
-            return NumberAllocator::nextUnder($record->root(), $this->column);
+            $root = $record->root();
+
+            $highest = $root->getChild()->newQuery()
+                ->where($root->getForeignKeyName(), $root->getParentKey())
+                ->max($this->column);
+
+            return (int) $highest + 1;
         }
 
-        return NumberAllocator::of($record::class)->next();
+        $sequence = $record->getTable().'_number_seq';
+        $next = $record->getConnection()->selectOne('select nextval(?) as number', [$sequence]);
+
+        return (int) $next->number;
     }
 }

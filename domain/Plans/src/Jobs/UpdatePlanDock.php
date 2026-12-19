@@ -11,7 +11,6 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
-use Domain\Plans\Docking\DockablePlan;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 
@@ -57,7 +56,7 @@ final readonly class UpdatePlanDock implements DisplayOnly, Job
     private function dockIn(ChatApi $chat, CurrentInbox $currentInbox): void
     {
         foreach ($currentInbox->id() as $inboxId) {
-            $chat->dock($inboxId, new DockablePlan($this->planId));
+            $chat->dock($inboxId, RecordReference::to(Plan::class, $this->planId));
         }
     }
 }

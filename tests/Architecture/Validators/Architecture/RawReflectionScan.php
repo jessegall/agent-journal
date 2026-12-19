@@ -44,7 +44,6 @@ final readonly class RawReflectionScan extends CodeValidator
         'app/Engine/Reflection/ReflectedParameter.php',
         'app/Engine/Reflection/ReflectedProperty.php',
         'app/Engine/Reflection/ReflectorCache.php',
-        'app/Engine/Reflection/SourceNodeAttributeReader.php',
         'app/Engine/Reflection/Reflector.php',
         'tests/Architecture/Engine/SelfTestCase.php',
     ];

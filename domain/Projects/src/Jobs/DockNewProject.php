@@ -7,10 +7,11 @@ namespace Domain\Projects\Jobs;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Agents\Contracts\CurrentInbox;
-use Domain\Projects\Docking\DockableProject;
+use Domain\Chat\Concerns\DocksNewRecord;
+use Domain\Projects\Models\Project;
+use Override;
 
 /**
  * Offers a new project to the dock of its maker's chat.
@@ -18,17 +19,16 @@ use Domain\Projects\Docking\DockableProject;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class DockNewProject implements DisplayOnly, Job
 {
+    use DocksNewRecord;
+
     public function __construct(public string $projectId) {}
 
     /**
-     * Offers the project; nothing for a maker that works in no chat.
+     * The new project.
      */
-    public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
+    #[Override]
+    protected function record(): RecordReference
     {
-        $dockable = new DockableProject($this->projectId);
-
-        foreach ($currentInbox->id() as $inboxId) {
-            $chat->dock($inboxId, $dockable);
-        }
+        return RecordReference::to(Project::class, $this->projectId);
     }
 }

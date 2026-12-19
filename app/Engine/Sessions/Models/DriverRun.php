@@ -7,6 +7,7 @@ namespace App\Engine\Sessions\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\NativeSubagentData;
@@ -16,7 +17,6 @@ use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -36,7 +36,6 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
-use App\Engine\Sessions\Models\Support\OpenTurnCondition;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
@@ -632,7 +631,7 @@ final class DriverRun extends RootModel
      */
     public function toolUseOf(array $payload): HookToolUse
     {
-        $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
+        $hooks = Container::getInstance()->make(AccountProviderRegistry::class)->hooksOfDriver($this->driver);
 
         return $hooks->toolUseOf($payload);
     }
@@ -645,7 +644,7 @@ final class DriverRun extends RootModel
      */
     public function nativeSubagentOf(array $payload): Option
     {
-        $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
+        $hooks = Container::getInstance()->make(AccountProviderRegistry::class)->hooksOfDriver($this->driver);
 
         return $hooks->nativeSubagentOf($payload);
     }
@@ -781,7 +780,36 @@ final class DriverRun extends RootModel
     {
         $run->where('type', DriverRunType::Terminal)->where('is_stop_requested', false);
 
-        OpenTurnCondition::limit($run, self::TURN_EVENTS);
+        self::limitToOpenTurn($run, self::TURN_EVENTS);
+    }
+
+    /**
+     * Keeps the runs whose newest prompt or stop is a prompt or a refused stop; of a run with neither, whose newest hook
+     * call is one of the turn events or a refused stop.
+     *
+     * @param  Builder<self>  $runs
+     * @param  list<HookType>  $turnEvents
+     * @return void
+     */
+    private static function limitToOpenTurn(Builder $runs, array $turnEvents): void
+    {
+        $events = array_map(static fn (HookType $type): string => $type->value, $turnEvents);
+        $marks = array_fill(0, count($events), '?');
+        $placeholders = implode(', ', $marks);
+
+        $newestBoundOpensTurn = 'select h.event = ? or h.refusal is not null from driver_run_hook_calls h'
+            .' where h.driver_run_id = driver_runs.id and h.event in (?, ?) order by h.number desc limit 1';
+
+        $lastCallKeepsTurnOpen = "select h.event in ({$placeholders}) or (h.event = ? and h.refusal is not null)"
+            .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
+
+        $runs->whereRaw("coalesce(({$newestBoundOpensTurn}), ({$lastCallKeepsTurnOpen}), false) = true", [
+            HookType::PromptSubmitted->value,
+            HookType::PromptSubmitted->value,
+            HookType::StopRequested->value,
+            ...$events,
+            HookType::StopRequested->value,
+        ]);
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Engine\Domains\NumberAllocator;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
@@ -14,42 +13,19 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
-use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use Tests\Support\ScanCache\NodeIndex;
-use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\TreeTypeReader;
 
 /**
- * Reads the columns a model numbers by hand: a column set, straight or through a local, to the next number of the
- * model's sequence (NumberAllocator::of(...)->next()), to NumberAllocator::nextAmong(...), or to the highest value plus
- * one ((int) ...->max('column') + 1).
+ * Reads the columns a model numbers by hand: a column set, straight or through a local, to the highest value plus one
+ * ((int) ...->max('column') + 1).
  */
 final class SequenceNumberReader
 {
-    /**
-     * The column the model's sequence and NumberAllocator::nextAmong count.
-     */
-    private const string NUMBER_COLUMN = 'number';
-
-    /**
-     * The allocator's method that gives the allocator of a model's sequence.
-     */
-    private const string SEQUENCE_METHOD = 'of';
-
-    /**
-     * The allocator's method that gives the next number of the sequence.
-     */
-    private const string NEXT_METHOD = 'next';
-
-    /**
-     * The allocator's method that gives the next number among the records of one root.
-     */
-    private const string AMONG_METHOD = 'nextAmong';
-
     /**
      * The query method that gives the highest value of a column.
      */
@@ -109,34 +85,6 @@ final class SequenceNumberReader
         $local = self::localOf($assign, $method);
         $value = $local === null ? $assign->expr : $local->expr;
 
-        if (self::isSequenceNumber($value)) {
-            return new SequenceNumberAssignment(
-                $statement,
-                $target,
-                $column,
-                $method,
-                self::NUMBER_COLUMN,
-                null,
-                $local,
-            );
-        }
-
-        $among = self::amongArgumentOf($value);
-
-        if ($among !== null) {
-            $record = self::recordOf($among);
-
-            return new SequenceNumberAssignment(
-                $statement,
-                $target,
-                $column,
-                $method,
-                self::NUMBER_COLUMN,
-                $record,
-                $local,
-            );
-        }
-
         $highest = self::highestCallOf($value);
         $countedColumn = $highest === null ? null : self::columnArgumentOf($highest);
 
@@ -187,27 +135,6 @@ final class SequenceNumberReader
     }
 
     /**
-     * Whether the value is the next number of a model's sequence: NumberAllocator::of(...)->next().
-     */
-    private static function isSequenceNumber(Expr $value): bool
-    {
-        return $value instanceof MethodCall && self::isNamed($value->name, self::NEXT_METHOD)
-            && $value->var instanceof StaticCall && self::isAllocatorCall($value->var, self::SEQUENCE_METHOD);
-    }
-
-    /**
-     * The records NumberAllocator::nextAmong(...) counts among, when the value is that call.
-     */
-    private static function amongArgumentOf(Expr $value): Expr|null
-    {
-        if ($value instanceof StaticCall && self::isAllocatorCall($value, self::AMONG_METHOD)) {
-            return $value->getArgs()[0]->value ?? null;
-        }
-
-        return null;
-    }
-
-    /**
      * The ...->max('column') call of a value that is its result plus one, cast to an integer or not.
      */
     private static function highestCallOf(Expr $value): MethodCall|null
@@ -241,24 +168,20 @@ final class SequenceNumberReader
     }
 
     /**
-     * The record whose relation the records come from: $inbox of $inbox->messages(), or the records themselves.
+     * The record whose relation the records come from: $inbox of $inbox->messages(), or the records themselves; none for
+     * every record of the model, as self::query() gives.
      */
-    private static function recordOf(Expr $records): Expr
+    private static function recordOf(Expr $records): Expr|null
     {
+        if ($records instanceof StaticCall) {
+            return null;
+        }
+
         if ($records instanceof MethodCall) {
             return $records->var;
         }
 
         return $records;
-    }
-
-    /**
-     * Whether the call is the method of the engine's NumberAllocator.
-     */
-    private static function isAllocatorCall(StaticCall $call, string $method): bool
-    {
-        return $call->class instanceof Name && CodebaseTree::resolvedNameOf($call->class) === NumberAllocator::class
-            && self::isNamed($call->name, $method);
     }
 
     /**

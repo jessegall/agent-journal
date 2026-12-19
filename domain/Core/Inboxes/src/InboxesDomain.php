@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
@@ -166,7 +167,7 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new InboxSearch();
+        return new ModelSearch(Inbox::class);
     }
 
     #[Override]

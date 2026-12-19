@@ -14,8 +14,6 @@ use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
-use App\Engine\Instructions\Sources\DomainInstructionSource;
-use App\Engine\Instructions\Sources\JournalInstructionSource;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Override;
@@ -27,11 +25,6 @@ use Override;
 final readonly class InstructionComposer implements Contracts\InstructionComposer
 {
     /**
-     * The engine sources.
-     */
-    private const array ENGINE_SOURCES = [JournalInstructionSource::class, DomainInstructionSource::class];
-
-    /**
      * The engine placeholders.
      */
     private const array ENGINE_PLACEHOLDERS = [JournalToolsPlaceholder::class];
@@ -40,6 +33,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
         private DomainRegistry $domains,
         private Container $container,
         private PlaceholderFiller $filler,
+        private InstructionReader $reader,
     ) {}
 
     /**
@@ -156,9 +150,9 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
             static fn (InstructionSourceProvider $domain): array => $domain->instructionSources(),
         );
 
-        $pieces = [];
+        $pieces = $this->reader->shippedPieces($this->domains->domains());
 
-        foreach ([...self::ENGINE_SOURCES, ...$sources] as $class) {
+        foreach ($sources as $class) {
             $source = $this->container->make($class);
 
             array_push($pieces, ...$source->instructionsFor($actor));

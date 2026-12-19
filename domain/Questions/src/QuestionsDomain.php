@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
@@ -128,7 +129,7 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuE
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new QuestionSearch();
+        return new ModelSearch(Question::class);
     }
 
     #[Override]

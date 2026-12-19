@@ -54,7 +54,6 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private ProgramLauncher $launcher,
         private AccountProviderRegistry $providers,
         private AgentFileInstaller $installer,
-        private TurnPromptWriter $prompts,
         private AgentImageResolver $resolver,
     ) {}
 
@@ -254,7 +253,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         }
 
         try {
-            $run->send($this->prompts->promptFor($start, $prompt), $delivery);
+            $run->send($start->promptWithPrograms($prompt), $delivery);
         } finally {
             $run->stop();
         }

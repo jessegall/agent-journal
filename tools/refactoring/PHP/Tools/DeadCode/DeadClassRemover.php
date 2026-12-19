@@ -49,6 +49,22 @@ final class DeadClassRemover extends RefactorTool
         }
 
         $this->listCommands($findings['commands']);
+
+        self::listSingleUserTypes($findings['singleUser']);
+    }
+
+    /**
+     * Lists the classes one other class names, which may belong in that class.
+     *
+     * @param  array<string, string>  $users  the one class that names each class
+     */
+    private static function listSingleUserTypes(array $users): void
+    {
+        fwrite(STDERR, DeadCode::LABELS['singleUser'].":\n");
+
+        foreach ($users as $class => $user) {
+            fwrite(STDERR, "  {$class} {$user}\n");
+        }
     }
 
     /**

@@ -19,8 +19,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What each method of the classes and traits of one file writes: the writes that leave its own row, each with its
- * line and the call that makes it, the calls it makes on other receivers, which ModelWriteRule resolves against every
- * model, and whether it writes its own row.
+ * line and the call that makes it, the calls it makes on other receivers, and and whether it writes its own row.
  *
  * @phpstan-type Write array{line: int, form: string, evidence: string}
  * @phpstan-type Call array{line: int, class: string|null, method: string, evidence: string}

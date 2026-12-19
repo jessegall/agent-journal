@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -141,7 +142,7 @@ final readonly class TasksDomain implements Domain, ExtensionProvider, MenuExten
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new TaskSearch();
+        return new ModelSearch(Task::class);
     }
 
     #[Override]

@@ -25,7 +25,7 @@ tale	poetry: say what is told
 said	poetry: say what is written or sent
 misc	vague: group by subject
 util	vague: name the subject
-utils	vague: name the subject
+utils	vague: name the subject; only a folder of shared calculations may be called Utils
 foo	placeholder
 baz	placeholder
 dummy	vague: say what it stands in for
@@ -99,8 +99,8 @@ canceled	spelling (doc 161): say cancelled
 labeled	spelling (doc 161): say labelled
 normalized	spelling (doc 161): say normalised
 name:asks	vague: say what is requested or waited for (requests, reads, questions)
-name:lookup	say repository, resolver, or query for the role it serves
-name:lookups	say repositories, resolvers, or queries for the roles they serve
+name:lookup	say store, resolver, or query for the role it serves
+name:lookups	say stores, resolvers, or queries for the roles they serve
 name:addition	say extension: what a domain adds to a page or a menu of another
 name:additions	say extensions: what a domain adds to a page or a menu of another
 launch	say dispatch for starting an agent, start for anything else (user 45477)

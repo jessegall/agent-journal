@@ -17,7 +17,19 @@ Check these questions in order and stop at the first yes.
    the old caller fills it too.
 3. Do two features need the same new thing? Build it once as the general construct, with the first feature as its
    first user.
-4. Otherwise, build the new construct general from the start, so the next feature reuses it.
+4. Is it a small step, a calculation or a map that one class needs? It stays a method of that class, the owner: the class
+   whose answer changes when the rule changes. No class is written for one caller.
+5. Otherwise, the new class has two callers today, or a duty of its own: an entry point of the framework, a contract with
+   callers in another module, or a typed value that crosses a boundary. A fake in a test is no caller.
+
+## Where a small piece goes
+
+- One step or one refusal: a private method of its caller. A check of the whole project: the validator that already owns it.
+- A calculation: the method that uses it. Several owners share it as a method of the subject in `Utils`; shared work that
+  uses files or services stands in `Support`.
+- Classes found by a key: the registry, with the map it shares with others in its base.
+- Reading and writing outside the models: a `Store`. It is the one kind of class for that; there are no repositories.
+- `php tools/refactor remove-dead-classes` also lists the classes one other class names, to look at; it never deletes them.
 
 ## What is nearly the same is written once
 

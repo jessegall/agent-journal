@@ -10,7 +10,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
-use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Exceptions\ClassMissing;
 use App\Engine\Reflection\Exceptions\MethodMissing;
 use App\Engine\Reflection\Exceptions\ParameterNotNative;
@@ -35,10 +34,8 @@ use UnitEnum;
  * What PHP declares about one class, interface, trait or enum, read once by the reflector cache.
  *
  * @template-covariant T of object
- *
- * @implements Contracts\Reflector<T>
  */
-final class Reflector implements Contracts\Reflector, InstanceComparator
+final class Reflector implements InstanceComparator
 {
     use ComparesInstances;
     use InspectsDeclaredAttributes;
@@ -381,9 +378,9 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
      * The process's ReflectorFactory, for code that has nothing to inject it into: a static method, a value object or
      * a test factory. A class the container builds takes the factory in its constructor instead.
      */
-    public static function factory(): ReflectorFactory
+    public static function factory(): Contracts\ReflectorFactory
     {
-        return new CachedReflectorFactory();
+        return new ReflectorFactory();
     }
 
     /**
@@ -411,7 +408,7 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
      */
     public function documentationComment(): Option
     {
-        return DocumentationComment::of($this->type->getDocComment());
+        return self::documentationOf($this->type->getDocComment());
     }
 
     /**
@@ -447,13 +444,18 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
     }
 
     /**
-     * The same predicates turned around: $type->not()->is(X) returns whether it is no X.
+     * The documentation comment as reflection gives it; none when there is none.
      *
-     * @return ReflectorNegation<T>
+     * @param  string|false  $comment
+     * @return Option<string>
      */
-    public function not(): ReflectorNegation
+    public static function documentationOf(string|false $comment): Option
     {
-        return new ReflectorNegation($this);
+        if ($comment === false) {
+            return None::create();
+        }
+
+        return new Some($comment);
     }
 
     /**
@@ -759,7 +761,6 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
      * @param  callable(T): void  $initializer
      * @return T
      */
-    #[Override]
     public function newLazyGhost(callable $initializer): object
     {
         return $this->type->newLazyGhost($initializer);
@@ -860,18 +861,16 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
     }
 
     /**
-     * {@inheritDoc}
+     * Whether the type declares or inherits a method of that name.
      */
-    #[Override]
     public function hasMethod(string $name): bool
     {
         return $this->type->hasMethod($name);
     }
 
     /**
-     * {@inheritDoc}
+     * Whether the type has a public method of that name that is called on an instance, not statically.
      */
-    #[Override]
     public function hasPublicInstanceMethod(string $name): bool
     {
         if (! $this->hasMethod($name)) {
@@ -882,9 +881,8 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
     }
 
     /**
-     * {@inheritDoc}
+     * Calls the named method on the target and answers what it returns.
      */
-    #[Override]
     public function invokeMethod(string $name, object $target, mixed ...$arguments): mixed
     {
         return $this->method($name)->invokeOn($target, ...$arguments);

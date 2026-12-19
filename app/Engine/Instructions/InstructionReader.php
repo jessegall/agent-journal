@@ -24,6 +24,20 @@ final readonly class InstructionReader
     public function __construct(private Filesystem $files) {}
 
     /**
+     * The journal's own pieces, then those every domain ships, in the order the domains are given.
+     *
+     * @param  list<Domain>  $domains
+     * @return list<Instruction>
+     */
+    public function shippedPieces(array $domains): array
+    {
+        $journalPieces = $this->piecesIn(resource_path('instructions'), InstructionSection::Journal);
+        $domainPieces = array_map($this->piecesOfDomain(...), $domains);
+
+        return array_merge($journalPieces, ...$domainPieces);
+    }
+
+    /**
      * The instructions the domain ships in its resources/instructions folder, in the domains' part.
      *
      * @param  Domain  $domain

@@ -7,7 +7,8 @@ namespace Tests\Architecture;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Support\DataFeatureScan;
 use Tests\Architecture\Support\MappedCollectionRule;
-use Tests\Architecture\Support\RenamingToArrayRule;
+use Tests\Architecture\Support\ValueClassFindingReader;
+use Tests\Architecture\Validators\CodeStyle\RenamingToArrayScan;
 use Tests\Architecture\Validators\Data\ValueConstructorScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
@@ -79,7 +80,7 @@ final class DataFeaturesTest extends TestCase
     {
         $this->assertSame(
             [self::FIXTURES.'/Mapping/RenamedByHand.php:17'],
-            RenamingToArrayRule::in([base_path(self::FIXTURES.'/Mapping')]),
+            ValueClassFindingReader::locationsIn(RenamingToArrayScan::class, [base_path(self::FIXTURES.'/Mapping')]),
         );
     }
 

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Instructions\Contracts\InstructionComposer;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\InstructionPreviewData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
@@ -11,6 +14,7 @@ use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Http\ProfileForm;
 use Domain\Profiles\Models\Profile;
+use Illuminate\Container\Container;
 
 /**
  * A profile's actions in its list item's menu and on its reader, built from the model.
@@ -22,7 +26,7 @@ final class ProfileActionsData extends RecordActionsData
      */
     public static function fromProfile(Profile $profile): self
     {
-        $edit = ProfileForm::forEdit($profile);
+        $edit = self::editForm($profile);
         $preview = InstructionPreviewData::openAction()->onPage(route('profiles.show', $profile->id));
         $label = __('profiles.actions.duplicate');
         $values = ['notice' => __('profiles.actions.duplicated')];
@@ -37,5 +41,16 @@ final class ProfileActionsData extends RecordActionsData
                 __('profiles.actions.delete_question'),
                 __('profiles.actions.deleted'),
             );
+    }
+
+    /**
+     * The form that changes the profile, with the pieces the viewer gets.
+     */
+    private static function editForm(Profile $profile): CreationFormData
+    {
+        $composer = Container::getInstance()->make(InstructionComposer::class);
+        $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
+
+        return ProfileForm::forEdit($profile, $composer, $viewer);
     }
 }

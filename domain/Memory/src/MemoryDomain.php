@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -126,7 +127,7 @@ final readonly class MemoryDomain implements Domain, ExtensionProvider, ScreenPr
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new MemorySearch();
+        return new ModelSearch(Memory::class);
     }
 
     #[Override]

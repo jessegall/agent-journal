@@ -29,6 +29,8 @@ use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
@@ -118,7 +120,7 @@ use Override;
 #[Table('agents')]
 #[SequenceNumber('number')]
 #[ReloadSignal(AgentEvent::class, PublicationEvent::class)]
-final class Agent extends RootModel implements ActionableRecord, Actor, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
+final class Agent extends RootModel implements ActionableRecord, Actor, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use ActsAsActor;
     use AgentRelationApi {
@@ -443,6 +445,15 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'agents.show', "#{$this->number} {$this->name}");
+    }
 
     /**
      * The assignment the agent already made for the same request; refused when the request now names other work.

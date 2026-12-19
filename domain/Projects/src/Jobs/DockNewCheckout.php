@@ -9,10 +9,11 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
-use Domain\Projects\Docking\DockableProjectFolder;
+use Domain\Projects\Models\ProjectCheckout;
 
 /**
  * Offers a new checkout's folder to the dock of one chat: the chat it was made for, or the chat its agent works in now.
@@ -31,10 +32,10 @@ final readonly class DockNewCheckout implements DisplayOnly, Job
      */
     public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
     {
-        $dockable = new DockableProjectFolder($this->checkoutId);
+        $record = RecordReference::to(ProjectCheckout::class, $this->checkoutId);
 
         foreach ($this->inboxId->orElse($currentInbox->id()) as $inboxId) {
-            $chat->dock($inboxId, $dockable);
+            $chat->dock($inboxId, $record);
         }
     }
 }

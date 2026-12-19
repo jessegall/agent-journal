@@ -48,13 +48,6 @@ interface AccountProviderRegistry
     public function drivers(): array;
 
     /**
-     * The hooks of each provider, by the provider's key.
-     *
-     * @return array<string, class-string<ProviderHookProtocol>>
-     */
-    public function hookProtocols(): array;
-
-    /**
      * The provider whose agents run on the driver; none for a driver no provider's agents use.
      *
      * @param  string  $driver
@@ -69,4 +62,20 @@ interface AccountProviderRegistry
      * @return AccountProvider
      */
     public function ofDriver(string $driver): AccountProvider;
+
+    /**
+     * The hooks of the provider stored under the key; none for a key of no provider.
+     *
+     * @param  string  $key
+     * @return Option<ProviderHookProtocol>
+     */
+    public function hooksFor(string $key): Option;
+
+    /**
+     * The hooks of the program the driver runs.
+     *
+     * @param  class-string<Driver>  $driver
+     * @return ProviderHookProtocol
+     */
+    public function hooksOfDriver(string $driver): ProviderHookProtocol;
 }

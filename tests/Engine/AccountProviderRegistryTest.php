@@ -9,7 +9,6 @@ use App\Drivers\Codex;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Exceptions\ProgramKeyTaken;
-use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 
@@ -20,19 +19,18 @@ final class AccountProviderRegistryTest extends EngineTestCase
     {
         $providers = $this->app->make(AccountProviderRegistry::class);
         $drivers = $this->app->make(DriverRegistry::class);
-        $hooks = $this->app->make(ProviderHooksRegistry::class);
 
         foreach ($providers->all() as $provider) {
             $this->assertContains($provider->agentDriver(), $provider->drivers());
             $this->assertContains($provider->terminalDriver(), $provider->drivers());
-            $this->assertInstanceOf($provider->hookProtocol(), $hooks->hooksFor($provider->key())->get());
+            $this->assertInstanceOf($provider->hookProtocol(), $providers->hooksFor($provider->key())->get());
 
             foreach ($provider->drivers() as $driver) {
                 $this->assertSame($driver, $drivers->classOf($driver::key()));
             }
         }
 
-        $this->assertTrue($hooks->hooksFor('unknown')->isEmpty());
+        $this->assertTrue($providers->hooksFor('unknown')->isEmpty());
     }
 
     public function test_claude_offers_one_sign_in_that_the_journal_runs_itself(): void
@@ -75,7 +73,7 @@ final class AccountProviderRegistryTest extends EngineTestCase
             Claude\ClaudeAccountProvider::class,
         ];
 
-        $this->assertThrows(static fn () => new AccountProviderRegistry($providers), ProgramKeyTaken::class);
+        $this->assertThrows(fn () => new AccountProviderRegistry($providers, $this->app), ProgramKeyTaken::class);
     }
 
     public function test_two_drivers_of_one_key_are_refused(): void

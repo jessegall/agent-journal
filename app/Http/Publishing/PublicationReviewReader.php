@@ -175,7 +175,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
             'path' => $path->relative,
             'change' => $change,
             'size' => $size,
-            'lines' => LineComparer::changedLines($before, $after),
+            'lines' => self::changedLines($before, $after),
         ]);
     }
 
@@ -272,5 +272,37 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
         $href = route('publications.store', ['actors' => [$agent->actorId]]);
 
         return PageActionData::post(__('core.publishing.review.retry'), $href, ['review']);
+    }
+
+    /**
+     * The changed lines, the removed ones first; a text that is none has no lines.
+     *
+     * @param  Option<string>  $before
+     * @param  Option<string>  $after
+     * @return string
+     */
+    private static function changedLines(Option $before = new None(), Option $after = new None()): string
+    {
+        $beforeLines = self::linesOf($before);
+        $afterLines = self::linesOf($after);
+        $removedLines = array_diff($beforeLines, $afterLines);
+        $addedLines = array_diff($afterLines, $beforeLines);
+        $removed = array_map(static fn (string $line): string => "- {$line}", $removedLines);
+        $added = array_map(static fn (string $line): string => "+ {$line}", $addedLines);
+
+        return implode("\n", [...$removed, ...$added]);
+    }
+
+    /**
+     * The text's lines; none for no text or an empty one.
+     *
+     * @param  Option<string>  $text
+     * @return list<string>
+     */
+    private static function linesOf(Option $text = new None()): array
+    {
+        return $text->flatMap(Option::fromValue(...))
+            ->map(explode("\n", ?))
+            ->getOrElse([]);
     }
 }

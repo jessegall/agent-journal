@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
@@ -144,7 +145,7 @@ final readonly class PlansDomain implements Domain, ExtensionProvider, ScreenPro
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new PlanSearch();
+        return new ModelSearch(Plan::class);
     }
 
     #[Override]

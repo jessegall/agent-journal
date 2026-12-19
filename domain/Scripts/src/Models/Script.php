@@ -14,6 +14,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -88,7 +90,7 @@ use Override;
  */
 #[Table('scripts')]
 #[ReloadSignal(ScriptEvent::class)]
-final class Script extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Script extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesWords;
@@ -314,6 +316,15 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'scripts.show', $this->name);
+    }
 
     /**
      * The record the script belongs to; none for a script of everybody.

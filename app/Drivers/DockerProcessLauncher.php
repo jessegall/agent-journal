@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -51,7 +52,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
 
     public function __construct(
         private DockerService $docker,
-        private FileEndReader $reader,
+        private JournalFilesystem $files,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $sharedRoot,
     ) {}
@@ -89,7 +90,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     #[Override]
     public function outputOf(string $actorId, string $processId): Option
     {
-        return $this->reader->read($this->outputFileOf($actorId, $processId), self::OUTPUT_BYTES_LIMIT);
+        return $this->files->textEndOf($this->outputFileOf($actorId, $processId), self::OUTPUT_BYTES_LIMIT);
     }
 
     /**

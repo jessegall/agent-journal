@@ -6,30 +6,29 @@ namespace App\Engine\Drivers\Accounts\Providers;
 
 use App\Engine\Drivers\Accounts\Contracts;
 use App\Engine\Drivers\Accounts\Exceptions\AccountProviderMissing;
-use App\Engine\Drivers\ClassesByKey;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\ProgramRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Illuminate\Contracts\Container\Container;
 use Override;
 
 /**
  * Every account provider by the key it is stored under. Each is listed once, and brings its drivers and its hooks.
+ *
+ * @extends ProgramRegistry<AccountProvider>
  */
-final readonly class AccountProviderRegistry implements Contracts\AccountProviderRegistry
+final readonly class AccountProviderRegistry extends ProgramRegistry implements Contracts\AccountProviderRegistry
 {
     /**
-     * @var array<string, class-string<AccountProvider>>
-     */
-    private array $providers;
-
-    /**
      * @param  list<class-string<AccountProvider>>  $providers
+     * @param  Container  $container
      */
-    public function __construct(array $providers)
+    public function __construct(array $providers, private Container $container)
     {
-        $this->providers = ClassesByKey::of($providers, self::keyOf(...));
+        parent::__construct($providers);
     }
 
     /**
@@ -38,7 +37,7 @@ final readonly class AccountProviderRegistry implements Contracts\AccountProvide
     #[Override]
     public function of(string $key): AccountProvider
     {
-        $class = $this->providers[$key] ?? throw AccountProviderMissing::forKey($key);
+        $class = $this->classes[$key] ?? throw AccountProviderMissing::forKey($key);
 
         return self::providerOf($class);
     }
@@ -51,20 +50,9 @@ final readonly class AccountProviderRegistry implements Contracts\AccountProvide
     #[Override]
     public function all(): array
     {
-        $classes = array_values($this->providers);
+        $classes = array_values($this->classes);
 
         return array_map(self::providerOf(...), $classes);
-    }
-
-    /**
-     * The keys every provider is stored under.
-     *
-     * @return list<string>
-     */
-    #[Override]
-    public function keys(): array
-    {
-        return array_keys($this->providers);
     }
 
     /**
@@ -96,23 +84,6 @@ final readonly class AccountProviderRegistry implements Contracts\AccountProvide
     }
 
     /**
-     * The hooks of each provider, by the provider's key.
-     *
-     * @return array<string, class-string<ProviderHookProtocol>>
-     */
-    #[Override]
-    public function hookProtocols(): array
-    {
-        $protocols = [];
-
-        foreach ($this->all() as $provider) {
-            $protocols[$provider->key()] = $provider->hookProtocol();
-        }
-
-        return $protocols;
-    }
-
-    /**
      * The provider whose agents run on the driver; none for a driver no provider's agents use.
      *
      * @param  string  $driver
@@ -133,12 +104,10 @@ final readonly class AccountProviderRegistry implements Contracts\AccountProvide
     }
 
     /**
-     * The key a provider class is stored under.
-     *
-     * @param  class-string<AccountProvider>  $class
-     * @return string
+     * {@inheritDoc}
      */
-    private static function keyOf(string $class): string
+    #[Override]
+    protected static function keyOf(string $class): string
     {
         return self::providerOf($class)->key();
     }
@@ -169,5 +138,31 @@ final readonly class AccountProviderRegistry implements Contracts\AccountProvide
         }
 
         return new $class();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hooksFor(string $key): Option
+    {
+        return Option::fromValue($this->classes[$key] ?? null)->map(self::providerOf(...))->map($this->hooksOf(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hooksOfDriver(string $driver): ProviderHookProtocol
+    {
+        return $this->hooksOf($this->ofDriver($driver));
+    }
+
+    /**
+     * The hooks the provider names.
+     */
+    private function hooksOf(AccountProvider $provider): ProviderHookProtocol
+    {
+        return $this->container->make($provider->hookProtocol());
     }
 }

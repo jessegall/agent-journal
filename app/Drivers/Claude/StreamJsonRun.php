@@ -19,13 +19,18 @@ use Override;
 final class StreamJsonRun extends JsonLinesRun
 {
     /**
+     * The name of the control request that starts the program, and the id its answer carries.
+     */
+    private const string INITIALIZE = 'initialize';
+
+    /**
      * Requests the program's initialization and reads until it answers.
      */
     public function initialize(string $sessionId): void
     {
         $this->sessionId = Some::create($sessionId);
 
-        $this->writeJson(StreamJsonRequest::initialize());
+        $this->writeJson(self::initializeRequest());
 
         $this->readUntil(StreamJsonEventType::ControlResponse);
     }
@@ -37,12 +42,46 @@ final class StreamJsonRun extends JsonLinesRun
     public function send(string $prompt, PromptDelivery $delivery): void
     {
         $delivery->transfer(function () use ($prompt): PromptOutcome {
-            $this->writeJson(StreamJsonRequest::prompt($prompt));
+            $this->writeJson(self::promptRequest($prompt));
 
             return PromptOutcome::Taken;
         });
 
         $this->readUntil(StreamJsonEventType::Result);
+    }
+
+    /**
+     * The control request that makes the program initialize.
+     *
+     * @return array<string, mixed>
+     */
+    private static function initializeRequest(): array
+    {
+        return [
+            'type' => 'control_request',
+            'request_id' => self::INITIALIZE,
+            'request' => ['subtype' => self::INITIALIZE],
+        ];
+    }
+
+    /**
+     * The user message that carries a prompt.
+     *
+     * @param  string  $prompt
+     * @return array<string, mixed>
+     */
+    private static function promptRequest(string $prompt): array
+    {
+        $message = [
+            'role' => 'user',
+            'content' => $prompt,
+        ];
+
+        return [
+            'type' => 'user',
+            'parent_tool_use_id' => null,
+            'message' => $message,
+        ];
     }
 
     /**

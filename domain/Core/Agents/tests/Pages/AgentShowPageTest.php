@@ -34,7 +34,6 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
-use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
@@ -87,7 +86,7 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.menu.groups', fn (
                 Collection $groups,
             ): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === __('agents.actions.open')
-                && $groups->firstWhere('key', 'related')['items'][1]['label'] === AgentFormFactory::RENAME)
+                && $groups->firstWhere('key', 'related')['items'][1]['label'] === __('agents.actions.rename'))
             ->where(
                 'reader.menu.groups',
                 fn (Collection $groups): bool => $groups->doesntContain(

@@ -12,6 +12,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -70,7 +72,7 @@ use Override;
 #[Table('memories')]
 #[SequenceNumber('number')]
 #[ReloadSignal(MemoryEvent::class)]
-final class Memory extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Memory extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -194,6 +196,15 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'memories.show', "#{$this->number} {$this->text}")->withLine($this->status->value);
+    }
 
     /**
      * {@inheritDoc}

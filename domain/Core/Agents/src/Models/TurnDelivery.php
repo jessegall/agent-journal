@@ -18,7 +18,6 @@ use Domain\Core\Agents\Events\TurnDeliveryResumed;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Concerns\Api\TurnDeliveryRelationApi;
-use Domain\Core\Agents\Models\Support\HeldMessageCondition;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -299,6 +298,8 @@ final class TurnDelivery extends RootModel
     #[Scope]
     protected function containingAny(Builder $query, array $messageIds): void
     {
-        HeldMessageCondition::anyOf($query, $messageIds);
+        $ids = implode(',', $messageIds);
+
+        $query->whereRaw("message_ids ??| string_to_array(?, ',')", [$ids]);
     }
 }

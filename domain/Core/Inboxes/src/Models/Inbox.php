@@ -12,6 +12,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -89,7 +91,7 @@ use Override;
  */
 #[Table('inboxes')]
 #[ReloadSignal(InboxEvent::class)]
-final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord
+final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
 {
     use InboxRelationApi;
     use MatchesWords;
@@ -451,6 +453,15 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'inboxes.show', $this->label);
+    }
 
     /**
      * The folder of the uploads volume that holds the files given in the inbox.

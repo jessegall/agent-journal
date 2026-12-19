@@ -112,6 +112,72 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->assertTrue($this->runs()->active(new RunOrigin($runId, $actorId, 'inbox:other'))->isEmpty());
     }
 
+    public function test_a_run_reads_its_hook_calls_after_a_number_in_their_order(): void
+    {
+        $runId = $this->startRun('chat', 'token');
+
+        $this->recordUnknown($runId, 'SessionStart', ['session_id' => 'fake-session']);
+        $this->recordUnknown($runId, 'UserPromptSubmit', ['prompt' => 'apple']);
+        $this->recordUnknown($runId, 'Stop', ['last_assistant_message' => 'apple']);
+
+        $log = $this->runs();
+        $all = $log->callsAfter('token', 0);
+        $afterFirst = $log->callsAfter('token', 1);
+
+        $this->assertSame([1, 2, 3], array_map(static fn ($call): int => $call->number, $all));
+
+        $this->assertSame([
+            'UserPromptSubmit',
+            'Stop',
+        ], array_map(static fn ($call): string => $call->event, $afterFirst));
+
+        $this->assertSame([], $log->callsAfter('token', 3));
+    }
+
+    public function test_a_call_gives_its_closing_words_and_its_provider_session(): void
+    {
+        $runId = $this->startRun('chat', 'token');
+
+        $this->recordUnknown($runId, 'Stop', [
+            'session_id' => 'fake-session',
+            'last_assistant_message' => 'apple',
+        ]);
+
+        $this->recordUnknown($runId, 'SessionEnd', []);
+
+        [$stop, $end] = $this->runs()->callsAfter('token', 0);
+
+        $this->assertSame('apple', $stop->closingWords()->get());
+        $this->assertSame('fake-session', $stop->providerSessionId()->get());
+        $this->assertEquals(None::create(), $end->closingWords());
+        $this->assertEquals(None::create(), $end->providerSessionId());
+    }
+
+    public function test_a_run_sees_only_its_calls_and_an_unknown_token_none(): void
+    {
+        $this->recordUnknown($this->startRun('chat', 'token'), 'Stop', []);
+        $this->recordUnknown($this->startRun('other', 'other-token'), 'SessionStart', []);
+
+        $log = $this->runs();
+
+        $this->assertSame(['Stop'], array_map(static fn ($call): string => $call->event, $log->callsAfter('token', 0)));
+        $this->assertSame([], $log->callsAfter('no-such-run', 0));
+    }
+
+    /**
+     * Records a hook call of the run for no tool it knows.
+     *
+     * @param  string  $runId
+     * @param  string  $event
+     * @param  array<string, mixed>  $payload
+     */
+    private function recordUnknown(string $runId, string $event, array $payload): void
+    {
+        $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+    }
+
     /**
      * Records a call of the run's file reading tool with the payload.
      *

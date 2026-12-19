@@ -17,7 +17,6 @@ use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\Http\DocumentFormFactory;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 
 #[EngineTest(RecordMenu::class)]
@@ -38,7 +37,7 @@ final class RecordMenuTest extends EngineTestCase
         $menu = $this->open("document:{$document->id}", $actor)->get();
         $groups = $menu->toArray()['groups'];
 
-        $this->assertSame(DocumentFormFactory::EDIT, $groups[0]['items'][0]['label']);
+        $this->assertSame(__('documents.actions.edit'), $groups[0]['items'][0]['label']);
         $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
     }
 

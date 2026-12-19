@@ -13,6 +13,7 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -94,7 +95,7 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [$this->replaceCalls(...), UnusedImportDropper::class];
+        return [$this->replaceCalls(...), $this->replaceConstructions(...), UnusedImportDropper::class];
     }
 
     /**
@@ -119,14 +120,36 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * Replaces each new object of a class listed with its __construct.
+     */
+    private function replaceConstructions(CodebaseTree $tree): void
+    {
+        $constructed = array_filter($this->replacements, static fn (array $methods): bool => isset($methods['__construct']));
+
+        if ($constructed === []) {
+            return;
+        }
+
+        $shortNames = array_map(static fn (string $class): string => 'new '.array_last(explode('\\', $class)), array_keys($constructed));
+
+        foreach ($tree->nodesOf(New_::class, $shortNames) as [$file, $new]) {
+            $class = $new->class instanceof Name ? CodebaseTree::resolvedNameOf($new->class) : 'unnamed';
+
+            if (isset($constructed[$class])) {
+                self::replaceCall($file, $new, ...$constructed[$class]['__construct']);
+            }
+        }
+    }
+
+    /**
      * Puts the expression in the call's place, or lists the call when it does not give what the expression reads.
      *
      * @param  TreeFile  $file
-     * @param  MethodCall  $call
+     * @param  MethodCall|New_  $call
      * @param  list<string>  $parameters
      * @param  Expr  $expression
      */
-    private static function replaceCall(TreeFile $file, MethodCall $call, array $parameters, Expr $expression): void
+    private static function replaceCall(TreeFile $file, MethodCall|New_ $call, array $parameters, Expr $expression): void
     {
         $handed = self::handedValuesOf($call, $parameters);
         $copy = NodeCopier::copyOf($expression);
@@ -194,16 +217,17 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
      * What the call gives for each name the expression may read: its object as this, the calling one as caller, and its
      * arguments by the parameters they fill.
      *
-     * @param  MethodCall  $call
+     * @param  MethodCall|New_  $call
      * @param  list<string>  $parameters
      * @return array<string, Expr>
      */
-    private static function handedValuesOf(MethodCall $call, array $parameters): array
+    private static function handedValuesOf(MethodCall|New_ $call, array $parameters): array
     {
-        $handed = [
-            'this' => $call->var,
-            'caller' => new Variable('this'),
-        ];
+        $handed = ['caller' => new Variable('this')];
+
+        if ($call instanceof MethodCall) {
+            $handed['this'] = $call->var;
+        }
 
         if ($call->isPartialFunctionApplication()) {
             return $handed;
@@ -277,6 +301,13 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
                             'Tests\Fixtures\RefactorTools\ReplaceCalls\Support\Shelf::create($title, $room) => $caller->keep(new \Tests\Fixtures\RefactorTools\ReplaceCalls\Support\NewShelf(title: $title, room: $room))',
                         ]),
                         ['tests/Fixtures/RefactorTools/ReplaceCalls/Maker.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'Every new object of the class becomes the new expression, also inside another one.',
+                        CallReplacer::fromArguments([
+                            'Tests\Fixtures\RefactorTools\ReplaceCalls\Support\NewShelf::__construct($title, $room) => \Tests\Fixtures\RefactorTools\ReplaceCalls\Support\NewShelf::titled($title, room: $room)',
+                        ]),
+                        ['tests/Fixtures/RefactorTools/ReplaceCalls/Builder.php'],
                     ),
                 ];
             }

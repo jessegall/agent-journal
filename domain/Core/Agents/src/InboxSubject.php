@@ -6,14 +6,25 @@ namespace Domain\Core\Agents;
 
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Contracts\RunSubjectResolver;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Inboxes\Models\Inbox;
+use Override;
 
 /**
  * The subject of an agent's turn about an inbox: the inbox's reference as text. Nothing else writes or reads that text.
  */
-final class InboxSubject
+final readonly class InboxSubject implements RunSubjectResolver
 {
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function subjectOf(string $inboxId): string
+    {
+        return self::of($inboxId);
+    }
+
     /**
      * The subject of a turn about the inbox.
      */

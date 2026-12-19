@@ -19,9 +19,8 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Docking\Concerns\DocksAtOnce;
-use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Docking\DockableProcess;
+use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Jobs\DockRecordWhenReady;
@@ -30,7 +29,6 @@ use Domain\Chat\Resources\DockItemResource;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Override;
 
 #[CommandTest(DockRecordCommand::class)]
 final class DockRecordTest extends EngineTestCase
@@ -188,24 +186,7 @@ final class DockRecordTest extends EngineTestCase
      */
     private function offer(string $chatId, string $record): void
     {
-        $dockable = new readonly class(RecordReference::fromText($record)) implements Dockable
-        {
-            use DocksAtOnce;
-
-            public function __construct(private RecordReference $record) {}
-
-            #[Override]
-            public function record(): RecordReference
-            {
-                return $this->record;
-            }
-
-            #[Override]
-            public function isWaiting(): bool
-            {
-                return false;
-            }
-        };
+        $dockable = new ImmediateDockable(RecordReference::fromText($record));
 
         $this->dispatch(new DockRecordCommand($chatId, $dockable));
     }

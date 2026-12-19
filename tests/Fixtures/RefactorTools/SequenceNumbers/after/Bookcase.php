@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Engine\Domains\Attributes\SequenceNumber;
 
 /**
- * A model that takes its number from its sequence by hand; the width it is given as it is is left.
+ * A model that takes its number from the highest one by hand; the width it is given as it is is left.
  */
 #[SequenceNumber('number')]
 final class Bookcase extends Model

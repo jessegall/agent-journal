@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use Closure;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Contracts\ScriptRun;
-use Domain\Scripts\Contracts\ScriptStatement;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Illuminate\Container\Container;
 use Override;
@@ -20,12 +19,18 @@ use Spatie\LaravelData\Contracts\PropertyMorphableData;
 /**
  * One statement of a parsed script, with the line it came from: what is checked, and what runs.
  */
-abstract class ScriptNode extends JournalData implements PropertyMorphableData, ScriptStatement
+abstract class ScriptNode extends JournalData implements PropertyMorphableData
 {
     /**
      * The morphed by.
      */
     private const string MORPHED_BY = 'type';
+
+    /**
+     * The line of the script the statement begins on.
+     */
+    #[Computed]
+    abstract public int $line { get; }
 
     /**
      * The words the statement is registered under, such as IF, which a stored statement is read back by.

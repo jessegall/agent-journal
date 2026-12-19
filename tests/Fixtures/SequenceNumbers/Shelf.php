@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Fixtures\SequenceNumbers;
 
 use App\Engine\Domains\ChildModel;
-use App\Engine\Domains\NumberAllocator;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -21,7 +20,7 @@ final class Shelf extends ChildModel
         $shelf = new self();
 
         $shelf->bookcase_id = $bookcase->id;
-        $shelf->number = NumberAllocator::nextAmong($bookcase->shelves());
+        $shelf->number = (int) $bookcase->shelves()->max('number') + 1;
         $shelf->place = $place;
         $shelf->width = $bookcase->shelves()->max('width');
 

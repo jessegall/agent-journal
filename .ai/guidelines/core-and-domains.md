@@ -45,7 +45,7 @@
 - An id a model may not hold is untangled by hand, never by loosening the rule. Check these questions in order and
   stop at the first yes: does the link belong the other way around, so the domain that owns the subject keeps it? Does a
   plain refactor remove it? Otherwise build an abstraction: a contract the needed side owns and the other domain fills
-  in, as `Dockable` for chat cards.
+  in, as `RecordCard` for chat cards.
   A record of a core domain therefore never keeps the id of a record of another domain, and the engine none but a core
   domain's, which always runs; an engine contract a domain fills in may name the id it declares. The domain that owns the subject keeps the link: projects carry
   their agents, so the agents table holds no project and no folder, and the chat that starts an agent in a project raises

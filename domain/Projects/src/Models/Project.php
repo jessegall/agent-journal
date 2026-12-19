@@ -20,6 +20,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -57,7 +59,6 @@ use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateProjectLeftoverData;
 use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\CreateStorageOperationData;
-use Domain\Projects\Dto\DiskReservation;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Dto\ImportDestination;
@@ -169,7 +170,7 @@ use Override;
 #[Table('projects')]
 #[SequenceNumber('number')]
 #[ReloadSignal(ProjectEvent::class, StorageLockEvent::class)]
-final class Project extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
+final class Project extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -1156,6 +1157,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     // ----------[ Getters ]----------
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'projects.show', "#{$this->number} {$this->name}");
+    }
+
+    /**
      * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
      * space; the volume it has already when it is requested again.
      */
@@ -1707,7 +1717,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             ->get()
             ->sum('running_operations_sum_reserved_bytes');
 
-        $missing = DiskReservation::of($space, $kept)->missingFor($neededBytes);
+        $missing = $neededBytes - ($space->freeBytes - $kept);
 
         if ($missing > 0) {
             throw ProjectRefused::diskFull($missing);

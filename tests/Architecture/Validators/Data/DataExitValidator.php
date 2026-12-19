@@ -9,7 +9,6 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\DataExitRule;
 use Tests\Fixtures\DataExits\Data\BookcaseLine;
 use Tests\Fixtures\DataExits\Data\CartLine;
 use Tests\Fixtures\DataExits\Data\OrderRecord;
@@ -68,11 +67,11 @@ final readonly class DataExitValidator extends CodeValidator
 
         foreach (self::basesOf($facts) as $type => $bases) {
             if ($bases['needed'] !== $bases['base']) {
-                $faults[] = DataExitRule::wrongBase($type, $bases['base'], $bases['needed']);
+                $faults[] = self::wrongBase($type, $bases['base'], $bases['needed']);
             }
 
             if ($bases['needed'] === 'Dto' && ! $bases['isChange'] && str_ends_with($type, 'Data')) {
-                $faults[] = DataExitRule::namedData($type);
+                $faults[] = self::namedData($type);
             }
         }
 
@@ -88,6 +87,24 @@ final readonly class DataExitValidator extends CodeValidator
     public function message(): string
     {
         return 'Switch, rename and move them with php tools/refactor data-bases --apply';
+    }
+
+    /**
+     * The fault of a value class that extends one base and needs another.
+     */
+    public static function wrongBase(string $type, string $base, string $needed): string
+    {
+        return "{$type}: {$base} -> {$needed}";
+    }
+
+    /**
+     * The fault of a Dto named as Data, with the name it takes.
+     */
+    public static function namedData(string $type): string
+    {
+        $name = substr($type, 0, -4);
+
+        return "{$type}: named Data -> {$name}";
     }
 
     /**
@@ -292,17 +309,17 @@ final readonly class DataExitValidator extends CodeValidator
             {
                 return [
                     new FixtureCase('a crossing dto an internal data a model data and a dto named data are named and the right bases pass', ['tests/Fixtures/DataExits'], [
-                        DataExitRule::wrongBase(BookcaseLine::class, 'Dto', 'Data'),
-                        DataExitRule::wrongBase(CartLine::class, 'Dto', 'Data'),
-                        DataExitRule::wrongBase(OrderRecord::class, 'Data', 'Resource'),
-                        DataExitRule::wrongBase(OrderSubmission::class, 'Dto', 'Data'),
-                        DataExitRule::wrongBase(OrderTotal::class, 'Data', 'Dto'),
-                        DataExitRule::wrongBase(Receipt::class, 'Dto', 'Data'),
-                        DataExitRule::wrongBase(ReceiptLine::class, 'Dto', 'Data'),
-                        DataExitRule::wrongBase(RefundRecord::class, 'Dto', 'Resource'),
-                        DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'),
-                        DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
-                        DataExitRule::namedData(SummaryData::class),
+                        DataExitValidator::wrongBase(BookcaseLine::class, 'Dto', 'Data'),
+                        DataExitValidator::wrongBase(CartLine::class, 'Dto', 'Data'),
+                        DataExitValidator::wrongBase(OrderRecord::class, 'Data', 'Resource'),
+                        DataExitValidator::wrongBase(OrderSubmission::class, 'Dto', 'Data'),
+                        DataExitValidator::wrongBase(OrderTotal::class, 'Data', 'Dto'),
+                        DataExitValidator::wrongBase(Receipt::class, 'Dto', 'Data'),
+                        DataExitValidator::wrongBase(ReceiptLine::class, 'Dto', 'Data'),
+                        DataExitValidator::wrongBase(RefundRecord::class, 'Dto', 'Resource'),
+                        DataExitValidator::wrongBase(ReturnNote::class, 'Dto', 'Data'),
+                        DataExitValidator::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
+                        DataExitValidator::namedData(SummaryData::class),
                     ], leftAfterTool: []),
                 ];
             }
@@ -315,17 +332,17 @@ final readonly class DataExitValidator extends CodeValidator
             public function test_a_crossing_dto_an_internal_data_a_model_data_and_a_dto_named_data_are_named_and_the_right_bases_pass(): void
             {
                 $this->assertSame([
-                    DataExitRule::wrongBase(BookcaseLine::class, 'Dto', 'Data'),
-                    DataExitRule::wrongBase(CartLine::class, 'Dto', 'Data'),
-                    DataExitRule::wrongBase(OrderRecord::class, 'Data', 'Resource'),
-                    DataExitRule::wrongBase(OrderSubmission::class, 'Dto', 'Data'),
-                    DataExitRule::wrongBase(OrderTotal::class, 'Data', 'Dto'),
-                    DataExitRule::wrongBase(Receipt::class, 'Dto', 'Data'),
-                    DataExitRule::wrongBase(ReceiptLine::class, 'Dto', 'Data'),
-                    DataExitRule::wrongBase(RefundRecord::class, 'Dto', 'Resource'),
-                    DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'),
-                    DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
-                    DataExitRule::namedData(SummaryData::class),
+                    DataExitValidator::wrongBase(BookcaseLine::class, 'Dto', 'Data'),
+                    DataExitValidator::wrongBase(CartLine::class, 'Dto', 'Data'),
+                    DataExitValidator::wrongBase(OrderRecord::class, 'Data', 'Resource'),
+                    DataExitValidator::wrongBase(OrderSubmission::class, 'Dto', 'Data'),
+                    DataExitValidator::wrongBase(OrderTotal::class, 'Data', 'Dto'),
+                    DataExitValidator::wrongBase(Receipt::class, 'Dto', 'Data'),
+                    DataExitValidator::wrongBase(ReceiptLine::class, 'Dto', 'Data'),
+                    DataExitValidator::wrongBase(RefundRecord::class, 'Dto', 'Resource'),
+                    DataExitValidator::wrongBase(ReturnNote::class, 'Dto', 'Data'),
+                    DataExitValidator::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
+                    DataExitValidator::namedData(SummaryData::class),
                 ], self::fixtureFindings());
             }
 
