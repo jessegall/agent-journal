@@ -16,63 +16,13 @@ final readonly class ImageKeyCalculator
     public const string RENDERER = 'agent-image-renderer:1';
 
     /**
-     * The key of a provider image: its platform, pinned base, recipes, renderer, the files it takes by source and
-     * destination with their modes and hashes, and its complete locks.
+     * The key of an image: the SHA-256 of its type and its inputs, each array's keys sorted at every level.
      *
-     * @param  array{platform: string, base: string, recipes: array<string, string>, files: array<string, string>, locks: array<string, string>}  $inputs
+     * @param  string  $type  what is built, such as provider
+     * @param  array<string, mixed>  $inputs  all that goes into it, such as its platform, recipes and locks
      * @return string
      */
-    public function provider(array $inputs): string
-    {
-        return $this->keyOf('provider', $inputs);
-    }
-
-    /**
-     * The key of an install step: its platform, renderer, locked recipe and base, prefix, the files it takes, and its
-     * prerequisites in order by key and inspected id; no provider unless the step needs one.
-     *
-     * @param  array{platform: string, recipe: string, base: string, prefix: string, files: array<string, string>, prerequisites: list<array{key: string, id: string}>}  $inputs
-     * @return string
-     */
-    public function step(array $inputs): string
-    {
-        return $this->keyOf('step', $inputs);
-    }
-
-    /**
-     * The key of an assembled image: the provider's image id, the steps sorted by key with their ids and prefixes, the
-     * exports, the provider's PATH and the renderer; never a private tag, a check or a label.
-     *
-     * @param  array{provider: string, steps: list<array{key: string, id: string, prefix: string}>, exports: array<string, string>}  $inputs
-     * @return string
-     */
-    public function final(array $inputs): string
-    {
-        usort($inputs['steps'], self::byKey(...));
-
-        return $this->keyOf('final', $inputs);
-    }
-
-    /**
-     * The key of a qualification: the machine, its platform, the actual final image id, the manifest, the provider's
-     * inputs and id, and the check policy.
-     *
-     * @param  array{machine: string, platform: string, image: string, manifest: array<string, mixed>, provider: array<string, mixed>, policy: string}  $inputs
-     * @return string
-     */
-    public function qualification(array $inputs): string
-    {
-        return $this->keyOf('qualification', $inputs);
-    }
-
-    /**
-     * The SHA-256 of the type of key and its inputs, each array's keys sorted at every level.
-     *
-     * @param  string  $type
-     * @param  array<string, mixed>  $inputs
-     * @return string
-     */
-    private function keyOf(string $type, array $inputs): string
+    public function keyOf(string $type, array $inputs): string
     {
         $canonical = [
             'type' => $type,
@@ -97,17 +47,5 @@ final readonly class ImageKeyCalculator
         }
 
         return array_map(self::sorted(...), $value);
-    }
-
-    /**
-     * The order of two steps by their key.
-     *
-     * @param  array{key: string}  $first
-     * @param  array{key: string}  $second
-     * @return int
-     */
-    private static function byKey(array $first, array $second): int
-    {
-        return strcmp($first['key'], $second['key']);
     }
 }

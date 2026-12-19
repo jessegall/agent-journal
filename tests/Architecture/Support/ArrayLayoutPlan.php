@@ -281,6 +281,7 @@ final class ArrayLayoutPlan
     /**
      * The nodes to search for arrays inside the node: the entries of an array, else the node.
      *
+     * @param  Node  $node
      * @return array<Node>
      */
     private static function childrenOf(Node $node): array

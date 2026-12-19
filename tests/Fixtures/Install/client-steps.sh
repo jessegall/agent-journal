@@ -29,7 +29,7 @@ run_journal_command() {
     mkdir -p "$HOME/project/.journal/server" "$clients/$commit" "$clients/bin"
     printf 'http://localhost:1\n' > "$HOME/project/.journal/server/origin"
     printf '%064d\n' 0 > "$HOME/project/.journal/server/key"
-    cp "$RELEASE/resources/host-scripts/journal-stub.sh" "$HOME/project/.journal/journal"
+    cp "$RELEASE/domain/Projects/resources/host-scripts/journal-stub.sh" "$HOME/project/.journal/journal"
     printf '%s\n' "$commit" > "$clients/current"
     give_client_texts "$clients/$commit"
     printf 'command -v jq\n' > "$clients/$commit/launcher.sh"
@@ -47,7 +47,7 @@ start_linked_to_two() {
         printf '%064d\n' 0 > "$HOME/project/.journal/$server/key"
     done
     mkdir -p "$clients/$commit"
-    cp "$RELEASE/resources/host-scripts/journal-stub.sh" "$HOME/project/.journal/journal"
+    cp "$RELEASE/domain/Projects/resources/host-scripts/journal-stub.sh" "$HOME/project/.journal/journal"
     printf '%s\n' "$commit" > "$clients/current"
     give_client_texts "$clients/$commit"
     printf 'basename "$JOURNAL_SERVER_FOLDER"\n' > "$clients/$commit/launcher.sh"

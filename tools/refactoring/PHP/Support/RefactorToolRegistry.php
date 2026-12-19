@@ -123,6 +123,7 @@ use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\HandedReadMover;
 use Tools\Refactoring\PHP\Tools\Models\IdRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
+use Tools\Refactoring\PHP\Tools\Models\LinkAssignmentWriter;
 use Tools\Refactoring\PHP\Tools\Models\LinkSetterWriter;
 use Tools\Refactoring\PHP\Tools\Models\LooseValueMover;
 use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
@@ -152,6 +153,7 @@ use Tools\Refactoring\PHP\Tools\Moves\ClassMover;
 use Tools\Refactoring\PHP\Tools\Moves\ContractTypeWriter;
 use Tools\Refactoring\PHP\Tools\Moves\MoveFrontend;
 use Tools\Refactoring\PHP\Tools\Moves\ReplacePath;
+use Tools\Refactoring\PHP\Tools\Moves\TextKeyMover;
 use Tools\Refactoring\PHP\Tools\Names\DataKeyRenamer;
 use Tools\Refactoring\PHP\Tools\Names\FrontendTextWriter;
 use Tools\Refactoring\PHP\Tools\Names\MethodMerger;
@@ -240,6 +242,7 @@ final class RefactorToolRegistry
         'frontend-texts' => FrontendTextWriter::class,
         'move-classes' => ClassMover::class,
         'replace-path' => ReplacePath::class,
+        'move-text-keys' => TextKeyMover::class,
         'contract-types' => ContractTypeWriter::class,
         'move-frontend' => MoveFrontend::class,
         'derived-properties' => DerivedPropertyMover::class,
@@ -292,6 +295,7 @@ final class RefactorToolRegistry
         'enum-arguments' => EnumArgumentWriter::class,
         'enum-column-values' => EnumColumnValueWriter::class,
         'model-set-calls' => ModelSetCallWriter::class,
+        'link-assignments' => LinkAssignmentWriter::class,
         'sequence-numbers' => SequenceNumberWriter::class,
         'state-questions' => StateQuestionWriter::class,
         'method-body-calls' => MethodBodyCaller::class,

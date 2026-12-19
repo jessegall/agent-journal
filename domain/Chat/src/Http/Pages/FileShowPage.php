@@ -6,11 +6,11 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\FilePreviewData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
 use App\Http\Screens\Attributes\Route;
+use Domain\Chat\Data\FilePreviewData;
 use Domain\Chat\Http\Layouts\FilesPageLayout;
 use Domain\Chat\Http\Requests\UploadRequest;
 use Domain\Chat\Http\Resolvers\FilePreviewDataResolver;

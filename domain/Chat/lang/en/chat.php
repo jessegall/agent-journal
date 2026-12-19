@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Domain ]----------
+    // ----------[ Action Marks ]----------
 
-    'domain.description' => 'Talk with your agents in conversations, share files with them and follow their work as it happens.',
-    'domain.title' => 'Chat',
+    'action_marks.journal' => 'Journal request',
+    'action_marks.process' => 'Process',
+    'action_marks.request' => ':subject request',
 
     // ----------[ Actions ]----------
 
@@ -32,11 +33,6 @@ return [
     'agent_chat.show_activity' => 'Show activity',
     'agent_chat.show_terminal' => 'Show terminal',
 
-    // ----------[ Toolbar ]----------
-
-    'toolbar.label' => 'This chat',
-    'toolbar.menu_subject' => 'this chat',
-
     // ----------[ Author ]----------
 
     'author.journal_name' => 'Journal',
@@ -47,6 +43,21 @@ return [
     'changed_file_menu.show_all' => 'Show all :length lines',
     'changed_file_menu.show_fewer' => 'Show fewer lines',
 
+    // ----------[ Chat Mark Refused ]----------
+
+    'chat_mark_refused.not_own' => 'You can only delete a Working mark.',
+    'chat_mark_refused.occurrence_taken' => 'This mark was already written by something else.',
+    'chat_mark_refused.other_chat' => 'You can only mark the chat you are working in.',
+    'chat_mark_refused.run_ended' => 'This run has stopped, so it writes no new marks.',
+    'chat_mark_refused.system_type' => 'Only the journal writes this kind of mark. Use Working for your own.',
+    'chat_mark_refused.unknown_source' => 'This mark does not match the action it names.',
+
+    // ----------[ Chat Start ]----------
+
+    'chat_start.add_account_label' => 'Add an account',
+    'chat_start.no_account' => 'Add an account first to run an agent.',
+    'chat_start.send_label' => 'Send',
+
     // ----------[ Command Card ]----------
 
     'command_card.label' => 'Command',
@@ -56,8 +67,8 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.share_upload.invoke.back_with_notice' => 'Moved to the shared folder.',
     'controllers.delete_upload.invoke.after_delete' => 'File deleted.',
+    'controllers.share_upload.invoke.back_with_notice' => 'Moved to the shared folder.',
 
     // ----------[ Dock ]----------
 
@@ -80,15 +91,6 @@ return [
 
     'dock_item.created_notice' => 'Shown in the chat.',
 
-    // ----------[ Chat Mark Refused ]----------
-
-    'chat_mark_refused.other_chat' => 'You can only mark the chat you are working in.',
-    'chat_mark_refused.system_type' => 'Only the journal writes this kind of mark. Use Working for your own.',
-    'chat_mark_refused.not_own' => 'You can only delete a Working mark.',
-    'chat_mark_refused.occurrence_taken' => 'This mark was already written by something else.',
-    'chat_mark_refused.run_ended' => 'This run has stopped, so it writes no new marks.',
-    'chat_mark_refused.unknown_source' => 'This mark does not match the action it names.',
-
     // ----------[ Dock Item Refused ]----------
 
     'dock_item_refused.gone' => 'This cannot be shown in this chat.',
@@ -98,6 +100,11 @@ return [
     'dock_item_refused.pinned' => 'This card is pinned. Ask the user to close it.',
     'dock_item_refused.waiting' => 'This card waits for the user. It closes when they answer.',
 
+    // ----------[ Domain ]----------
+
+    'domain.description' => 'Talk with your agents in conversations, share files with them and follow their work as it happens.',
+    'domain.title' => 'Chat',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'A chat is a conversation with an agent.',
@@ -105,19 +112,36 @@ return [
 
     // ----------[ File Actions ]----------
 
+    'file_actions.delete_confirm' => 'Delete this file? It cannot be brought back.',
     'file_actions.download' => 'Download',
     'file_actions.move_to_shared' => 'Move to shared folder',
     'file_actions.open_chat' => 'Open chat',
-    'file_actions.delete_confirm' => 'Delete this file? It cannot be brought back.',
 
     // ----------[ File Menu ]----------
 
     'file_menu.copy_name' => 'Copy name',
 
+    // ----------[ File Preview ]----------
+
+    'file_preview.notice.missing_text' => 'Ask for the file to be uploaded again.',
+    'file_preview.notice.missing_title' => 'This file is no longer stored',
+    'file_preview.notice.none_text' => ':type, :size. Download it to open it on your machine.',
+    'file_preview.notice.none_title' => 'This kind of file has no preview',
+    'file_preview.notice.too_large_text' => ':name, :size. Download it to read it.',
+    'file_preview.notice.too_large_title' => 'This file is too large to preview',
+    'file_preview.type.image' => ':extension image',
+    'file_preview.type.markdown' => 'Markdown',
+    'file_preview.type.other' => ':extension file',
+    'file_preview.type.pdf' => 'PDF',
+    'file_preview.type.text' => 'Text',
+    'file_preview.type.unknown' => 'File',
+
     // ----------[ Files ]----------
 
     'files.empty_notice.text' => 'Files shared in a chat appear here.',
     'files.empty_notice.title' => 'No files yet',
+    'files.grid_view' => 'Grid',
+    'files.list_view' => 'List',
     'files.reader.shared_folder' => 'Shared folder',
     'files.reader.size' => 'Size',
     'files.reader.uploaded_at_format' => 'D MMMM, HH:mm',
@@ -136,10 +160,6 @@ return [
     'frontend.dialog.mark.close' => 'Close',
     'frontend.dialog.mark.reading' => 'Loading',
     'frontend.display.activity_panel.one_line_each' => 'One line each',
-    'frontend.exports.process_mark.exit' => 'Exit :code',
-    'frontend.exports.session_mark.empty' => 'Nothing was given.',
-    'frontend.exports.session_mark.file' => 'Instruction file',
-    'frontend.exports.session_mark.hook' => 'Start reply',
     'frontend.display.activity_panel.show' => 'Show',
     'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
     'frontend.display.file_edit_panel.5_lines_a_change' => 'Up to 5 lines per change',
@@ -155,6 +175,10 @@ return [
     'frontend.dock.dock_back' => 'Dock back',
     'frontend.dock.resize' => 'Resize',
     'frontend.dock.undock' => 'Undock',
+    'frontend.exports.process_mark.exit' => 'Exit :code',
+    'frontend.exports.session_mark.empty' => 'Nothing was given.',
+    'frontend.exports.session_mark.file' => 'Instruction file',
+    'frontend.exports.session_mark.hook' => 'Start reply',
     'frontend.form.composer.attach_files' => 'Attach files',
     'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
     'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
@@ -166,12 +190,27 @@ return [
     'frontend.form.refused_message.try_again' => 'Try again',
     'frontend.list.activity_item.refused' => 'Refused',
     'frontend.list.mark_group.steps' => ':count steps',
+    'frontend.list.tile_view_switch.grid' => 'Grid',
+    'frontend.list.tile_view_switch.list' => 'List',
+    'frontend.list.tile_view_switch.view' => 'View',
+    'frontend.reader.code_preview.copied' => 'Copied',
+    'frontend.reader.code_preview.copy' => 'Copy',
+    'frontend.reader.code_preview.language_lines' => ':language · :count lines',
+    'frontend.reader.code_preview.lines' => ':count lines',
+    'frontend.reader.image_preview.actual_size' => 'Actual size',
+    'frontend.reader.image_preview.fit' => 'Fit',
+    'frontend.reader.image_preview.pixels' => ':width × :height',
+    'frontend.reader.pdf_preview.page' => 'Page :page',
 
     // ----------[ Has Conversation ]----------
 
     'has_conversation.conversation_of.composer_placeholder' => 'Write a message',
     'has_conversation.conversation_of.empty_text' => 'No messages yet. Write the first one below.',
     'has_conversation.conversation_of.send_label' => 'Send',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Start a conversation with an agent.',
 
     // ----------[ Layout Of ]----------
 
@@ -188,31 +227,34 @@ return [
 
     // ----------[ Mark ]----------
 
-    'mark.refusal_label' => 'Refused',
-    'mark.text' => 'This :type was deleted.',
     'mark.compact' => 'Compacted',
     'mark.done' => 'Done',
     'mark.process' => 'Ran a command',
+    'mark.refusal_label' => 'Refused',
     'mark.request' => 'Chat request',
     'mark.start' => 'Started',
     'mark.stopped' => 'Stopped',
+    'mark.text' => 'This :type was deleted.',
 
     // ----------[ Mark Dialog ]----------
 
     'mark_dialog.unavailable' => 'This content cannot be shown.',
     'mark_dialog.unavailable_label' => 'Details',
 
-    // ----------[ Process Outcome ]----------
-
-    'process_outcome.failed' => 'Failed',
-    'process_outcome.finished' => 'Finished',
-    'process_outcome.running' => 'Running',
-    'process_outcome.stopped' => 'Stopped',
-    'process_outcome.success' => 'Success',
-
     // ----------[ Mark Menu ]----------
 
     'mark_menu.copy' => 'Copy text',
+
+    // ----------[ Mark Preview Filter ]----------
+
+    'mark_preview_filter.command' => 'Command',
+    'mark_preview_filter.tool' => 'Tool',
+
+    // ----------[ Mark Summary ]----------
+
+    'mark_summary.preview_label' => 'About',
+    'mark_summary.request_refused' => 'Request refused',
+    'mark_summary.unknown_tool' => 'Tool request',
 
     // ----------[ Mcp ]----------
 
@@ -246,6 +288,10 @@ return [
     'navigation.label.chats' => 'Chats',
     'navigation.label.files' => 'Files',
 
+    // ----------[ New Chat Name ]----------
+
+    'new_chat_name.taken' => 'You already have a chat named :name.',
+
     // ----------[ Pages ]----------
 
     'pages.activity.empty_notice.text' => 'Journal tools the agent uses appear here, with their input and output.',
@@ -265,8 +311,8 @@ return [
     'pages.new.form_of.no_account_text' => 'Add an account first to run an agent.',
     'pages.new.form_of.no_profile_label' => 'No profile',
     'pages.new.form_of.no_project_label' => 'No project',
-    'pages.new.form_of.other_ways_label' => 'or',
     'pages.new.form_of.no_project_line' => 'Start without project files',
+    'pages.new.form_of.other_ways_label' => 'or',
     'pages.new.form_of.profile_label' => 'Profile',
     'pages.new.form_of.project_label' => 'Project',
     'pages.new.form_of.start_command_line' => 'This project is on your machine. Run this in a terminal to start the chat there:',
@@ -280,13 +326,17 @@ return [
     'pages.terminal.empty_notice.title' => 'No commands yet',
     'pages.terminal.label' => 'Terminal',
 
-    // ----------[ New Chat Name ]----------
-
-    'new_chat_name.taken' => 'You already have a chat named :name.',
-
     // ----------[ Panel Of ]----------
 
     'panel_of.label' => 'Panels',
+
+    // ----------[ Process Outcome ]----------
+
+    'process_outcome.failed' => 'Failed',
+    'process_outcome.finished' => 'Finished',
+    'process_outcome.running' => 'Running',
+    'process_outcome.stopped' => 'Stopped',
+    'process_outcome.success' => 'Success',
 
     // ----------[ Stop ]----------
 
@@ -302,21 +352,6 @@ return [
 
     'title' => 'Chats',
 
-    // ----------[ Landing ]----------
-
-    'landing.way_line' => 'Start a conversation with an agent.',
-
-    // ----------[ Mark Preview Filter ]----------
-
-    'mark_preview_filter.command' => 'Command',
-    'mark_preview_filter.tool' => 'Tool',
-
-    // ----------[ Mark Summary ]----------
-
-    'mark_summary.preview_label' => 'About',
-    'mark_summary.request_refused' => 'Request refused',
-    'mark_summary.unknown_tool' => 'Tool request',
-
     // ----------[ Tool Label ]----------
 
     'tool_label.journal' => 'Used the journal',
@@ -324,15 +359,8 @@ return [
     'tool_label.results' => '{0} 0 results|{1} 1 result|[2,*] :count results',
     'tool_label.search' => 'Searched the journal',
 
-    // ----------[ Action Marks ]----------
+    // ----------[ Toolbar ]----------
 
-    'action_marks.request' => ':subject request',
-    'action_marks.journal' => 'Journal request',
-    'action_marks.process' => 'Process',
-
-    // ----------[ Chat Start ]----------
-
-    'chat_start.add_account_label' => 'Add an account',
-    'chat_start.no_account' => 'Add an account first to run an agent.',
-    'chat_start.send_label' => 'Send',
+    'toolbar.label' => 'This chat',
+    'toolbar.menu_subject' => 'this chat',
 ];

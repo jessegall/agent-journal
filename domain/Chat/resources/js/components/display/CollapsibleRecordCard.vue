@@ -119,3 +119,16 @@ function wash(): void {
         </FoldRegion>
     </article>
 </template>
+
+<style>
+.record-card-wash {
+    opacity: 0;
+    animation: record-card-wash 960ms var(--ease-journal);
+}
+
+@keyframes record-card-wash {
+    from {
+        opacity: 0.14;
+    }
+}
+</style>

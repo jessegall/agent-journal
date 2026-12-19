@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Layouts;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -14,8 +15,13 @@ use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Projects\Data\AddProjectDialogData;
+use Domain\Projects\Data\FolderListingData;
+use Domain\Projects\Data\FolderMatchesData;
+use Domain\Projects\Http\Resolvers\FolderListingResolver;
+use Domain\Projects\Http\Resolvers\FolderMatchesResolver;
 use Domain\Projects\Models\Project;
 use Domain\Projects\SetupOptionReader;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -27,6 +33,18 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ProjectsPageLayout extends ListPageLayout
 {
+    /**
+     * The folders in one folder of the machine, read only when a form opens a folder to pick from.
+     */
+    #[DataResolver(FolderListingResolver::class)]
+    public OptionalProp|FolderListingData $folderListing;
+
+    /**
+     * The folders whose names hold the words typed in the picker of a form, read only when it searches.
+     */
+    #[DataResolver(FolderMatchesResolver::class)]
+    public OptionalProp|FolderMatchesData $folderMatches;
+
     #[Hidden, FromContainer(SetupOptionReader::class)]
     public SetupOptionReader $setupOptions;
 

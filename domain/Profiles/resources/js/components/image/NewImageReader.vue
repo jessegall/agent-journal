@@ -50,9 +50,9 @@ const newProfile = computed(() => (props.newImage.profiles.length === 0 ? props.
 const isReady = computed(() => profileHref.value !== null && stack.blocks.value.length > 0);
 
 const missing = computed(() => {
-    if (props.newImage.profiles.length === 0) return translate("toolkits.frontend.image.every_profile");
+    if (props.newImage.profiles.length === 0) return translate("profiles.frontend.image.every_profile");
 
-    return isReady.value ? "" : translate("toolkits.frontend.image.create_needs");
+    return isReady.value ? "" : translate("profiles.frontend.image.create_needs");
 });
 
 // ----------[ Lifecycle ]----------
@@ -76,7 +76,7 @@ function create(): void {
     <article class="flex h-full min-h-0 flex-col" data-new-image>
         <RecordHeader
             icon="layers"
-            :meta="translate('toolkits.frontend.image.eyebrow')"
+            :meta="translate('profiles.frontend.image.eyebrow')"
             :title="newImage.title"
             :facts="[]"
             :is-bar="false"

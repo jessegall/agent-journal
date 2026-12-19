@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Http\Pages\Contracts\PreviewableFile;
 use App\Http\Requests\RecordRequest;
+use Domain\Core\Inboxes\Contracts\PreviewableUpload;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\UploadResource;
 use Override;
@@ -31,11 +31,11 @@ final class UploadRequest extends RecordRequest
     /**
      * The file the address names, as a file a page can preview.
      */
-    public function previewableFile(): PreviewableFile
+    public function previewableUpload(): PreviewableUpload
     {
         $upload = $this->record();
 
-        return $this->makeApi(InboxesApi::class)->previewableFileOf($upload->inboxId, $upload->id);
+        return $this->makeApi(InboxesApi::class)->previewableUploadOf($upload->inboxId, $upload->id);
     }
 
     /**

@@ -1139,7 +1139,8 @@ final class RelationApiWriter
     }
 
     /**
-     * The model's own method names, lowercase, so no generated method takes one of them.
+     * The model's own method names, lowercase, so no generated method takes one of them; a setter that links and saves is
+     * still generated, as the model's own calls it.
      *
      * @param  Class_  $model
      * @return array<string, true>
@@ -1149,7 +1150,11 @@ final class RelationApiWriter
         $names = [];
 
         foreach ($model->getMethods() as $method) {
-            $names[strtolower($method->name->toString())] = true;
+            $name = $method->name->toString();
+
+            if (! str_starts_with($name, 'assign')) {
+                $names[strtolower($name)] = true;
+            }
         }
 
         return $names;

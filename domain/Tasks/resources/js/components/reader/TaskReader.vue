@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LogTimeline from "@components/reader/LogTimeline.vue";
+import LogTimeline from "./LogTimeline.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import type { TaskShowPage } from "@generated/types/tasks";
 

@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
- * Opens an inbox: the actor has read every message in it, and it stands among the actor's open chats again.
+ * Opens an inbox: the actor has read every message in it, and it stands among the actor's open inboxes again.
  *
  * @extends InboxCommand<InboxResource>
  */

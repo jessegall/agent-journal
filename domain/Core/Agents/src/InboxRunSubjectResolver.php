@@ -8,7 +8,7 @@ use App\Engine\Sessions\Contracts\RunSubjectResolver;
 use Override;
 
 /**
- * Gives a driver run working in a chat the inbox's subject.
+ * Gives a driver run working in an inbox that inbox as its subject.
  */
 final readonly class InboxRunSubjectResolver implements RunSubjectResolver
 {

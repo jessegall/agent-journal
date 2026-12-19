@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\StepLineData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\CloneProgressData;
+use Domain\Integrations\Data\StepLineData;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;

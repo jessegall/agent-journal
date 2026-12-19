@@ -25,7 +25,7 @@ defineEmits<{
 function lineOf(save: ImageSaveData): string {
     const facts = [dateTime(save.savedAt), save.savedBy];
 
-    if (save.isInUse) facts.push(translate("toolkits.frontend.image.in_use"));
+    if (save.isInUse) facts.push(translate("profiles.frontend.image.in_use"));
 
     return facts.filter(Boolean).join(" · ");
 }
@@ -33,7 +33,7 @@ function lineOf(save: ImageSaveData): string {
 
 <template>
     <TitledSection
-        :title="translate('toolkits.frontend.image.saves')"
+        :title="translate('profiles.frontend.image.saves')"
         :level="3"
         :count="saves.length"
         compact
@@ -46,11 +46,11 @@ function lineOf(save: ImageSaveData): string {
                     <template #subline>{{ lineOf(save) }}</template>
                     <template v-if="!save.isInUse" #trail>
                         <GhostButton
-                            :aria-label="translate('toolkits.frontend.image.restore_named', { number: save.number })"
+                            :aria-label="translate('profiles.frontend.image.restore_named', { number: save.number })"
                             data-image-restore
                             @click="$emit('restore', save)"
                         >
-                            {{ translate("toolkits.frontend.image.restore") }}
+                            {{ translate("profiles.frontend.image.restore") }}
                         </GhostButton>
                     </template>
                 </ListItem>

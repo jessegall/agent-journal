@@ -54,8 +54,8 @@ final readonly class TransferApplier
         private ShortLivedContainerRunner $containers,
         private Filesystem $files,
         private AccountProviderRegistry $providers,
-        #[Config('journal.uploads.root')]
-        private string $uploadsFolder,
+        #[Config('projects.transfers_folder')]
+        private string $transfersFolder,
     ) {}
 
     /**
@@ -219,7 +219,7 @@ final readonly class TransferApplier
      */
     private function stagedFolder(): string
     {
-        $folder = "{$this->uploadsFolder}/transfers";
+        $folder = $this->transfersFolder;
 
         $this->files->ensureDirectoryExists($folder);
 

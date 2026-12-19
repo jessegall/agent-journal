@@ -25,8 +25,8 @@ const SIDE_CLASSES = {
 } as const;
 
 const COLOR_CLASSES = {
-    primary: "bg-bubble",
-    secondary: "bg-bubble-agent",
+    primary: "bg-(--bubble)",
+    secondary: "bg-(--bubble-agent)",
 } as const;
 </script>
 
@@ -40,3 +40,15 @@ const COLOR_CLASSES = {
         <slot />
     </component>
 </template>
+
+<style>
+:root {
+    --bubble: #f4f2ef;
+    --bubble-agent: #f8f7f5;
+}
+
+.dark {
+    --bubble: #1c1a18;
+    --bubble-agent: #181716;
+}
+</style>

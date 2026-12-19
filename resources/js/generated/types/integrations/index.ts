@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, StepLineData, SetupHeaderData, Icon, PageActionData, CreationFormData, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderLineData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupHeaderData, Icon, PageActionData, CreationFormData, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
 import { ProjectResource } from '../projects';
 export type AddGithubAccountsPage = {
 layout?: SetupStepLayoutData,
@@ -255,8 +255,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -291,8 +289,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -334,8 +330,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -346,8 +340,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -443,6 +435,11 @@ readonly tokenDigest: string,
 export type StartPushAttemptData = {
 readonly tokenDigest: string,
 };
+export type StepLineData = {
+readonly label: string,
+readonly status: StepStatus,
+};
+export type StepStatus = 'waiting' | 'current' | 'done' | 'failed';
 export type UpdateIntegrationAccountData = {
 readonly code: string,
 readonly token: string,

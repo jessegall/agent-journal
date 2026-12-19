@@ -35,4 +35,12 @@ final class Book extends ChildModel
     {
         return $this->belongsTo(Library::class, 'lent_from_id');
     }
+
+    /**
+     * Lends the book from another library.
+     */
+    public function assignLentFrom(Library $library): void
+    {
+        $this->setLentFrom($library);
+    }
 }

@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
- * What an agent says it waits for: one command it started, as it wrote it, and a short title for the chat.
+ * What an agent says it waits for: one command it started, as it wrote it, and a short title for who reads along.
  */
 final class StartAgentWaitData extends JournalData
 {

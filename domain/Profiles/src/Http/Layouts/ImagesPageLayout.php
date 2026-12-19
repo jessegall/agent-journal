@@ -72,8 +72,8 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Layers,
-            'title' => __('toolkits.images.empty_notice.title'),
-            'text' => __('toolkits.images.empty_notice.text'),
+            'title' => __('profiles.images.empty_notice.title'),
+            'text' => __('profiles.images.empty_notice.text'),
         ]);
     }
 
@@ -93,7 +93,7 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
 
         return [
             ReaderSectionData::from([
-                'title' => __('toolkits.images.bare_profiles.title'),
+                'title' => __('profiles.images.bare_profiles.title'),
                 'lines' => $profiles,
             ]),
         ];
@@ -136,7 +136,7 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     #[Override]
     protected function tabLine(): string
     {
-        return __('toolkits.images.tab_line');
+        return __('profiles.images.tab_line');
     }
 
     /**

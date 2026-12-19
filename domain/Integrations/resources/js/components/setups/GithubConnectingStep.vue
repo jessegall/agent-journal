@@ -5,8 +5,8 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import SetupStepBody from "@components/layout/SetupStepBody.vue";
-import StepLines from "@components/feedback/StepLines.vue";
-import type { StepLineData } from "@generated/types/core";
+import StepLines from "./StepLines.vue";
+import type { StepLineData } from "@generated/types/integrations";
 import type { CloneProgressData, GithubSetupPage } from "@generated/types/integrations";
 
 /**

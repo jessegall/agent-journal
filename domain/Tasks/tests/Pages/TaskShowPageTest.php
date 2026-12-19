@@ -11,6 +11,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Live\LiveGroup;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\TaskShowPage;
@@ -55,6 +56,43 @@ final class TaskShowPageTest extends EngineTestCase
             ->has('reader.facts', 1)
             ->where('reader.fields.0.label', __('tasks.reader.added'))
             ->where('reader.fields.1.label', __('tasks.reader.changed')));
+    }
+
+    public function test_a_long_log_shows_its_newest_lines_and_says_how_many_more_to_ask_for(): void
+    {
+        $task = $this->task();
+
+        $this->actor();
+
+        foreach (['Started.', 'Halfway.', 'Done.'] as $text) {
+            $this->domain(TasksApi::class)->createLog($task->id, text: $text);
+        }
+
+        $this->get("/tasks/{$task->id}?lines=2")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('timeline.count', 3)
+            ->has('timeline.days.0.entries', 2)
+            ->where('timeline.days.0.entries.0.text', 'Done.')
+            ->where('timeline.nextLineCount', 2 + TaskLogView::LINES_PER_STEP));
+
+        $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('timeline.days.0.entries', 3)
+            ->where('timeline.nextLineCount', null));
+    }
+
+    public function test_the_log_can_show_its_important_lines_only(): void
+    {
+        $task = $this->task();
+
+        $this->actor();
+
+        $this->domain(TasksApi::class)->createLog($task->id, text: 'Started.');
+        $this->domain(TasksApi::class)->createLog($task->id, isImportant: true, text: 'The socket is gone.');
+
+        $this->get("/tasks/{$task->id}?important=1")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('timeline.isImportantOnly', true)
+            ->where('timeline.count', 2)
+            ->has('timeline.days.0.entries', 1)
+            ->where('timeline.days.0.entries.0.text', 'The socket is gone.'));
     }
 
     public function test_the_task_and_its_list_are_read_again_after_each_event_of_a_task(): void

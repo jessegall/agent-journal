@@ -104,7 +104,7 @@ final readonly class AgentsApi implements DomainApi
     }
 
     /**
-     * The newest agent among these actors, the one a chat with several agents shows; none when no actor is an agent.
+     * The newest agent among these actors, the one to show for several agents; none when no actor is an agent.
      *
      * @param  list<string>  $actorIds
      * @return Option<AgentResource>

@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ListPageItemData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListPageItemData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
 import { InboxResource } from '../inboxes';
 export type AnswerQuestionData = {
@@ -94,8 +94,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -120,8 +118,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -132,8 +128,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,

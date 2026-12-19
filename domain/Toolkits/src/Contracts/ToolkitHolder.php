@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Contracts;
 use Domain\Toolkits\Dto\ToolkitImage;
 
 /**
- * A record of another domain with an image of chosen toolkits, such as a profile's.
+ * A record of another domain with an image of chosen toolkits.
  */
 interface ToolkitHolder
 {

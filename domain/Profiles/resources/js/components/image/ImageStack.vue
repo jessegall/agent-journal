@@ -62,28 +62,28 @@ function hasLineBefore(position: number): boolean {
 }
 
 function countLine(blocks: readonly ImageBlockData[]): string {
-    if (blocks.length === 0) return translate("toolkits.frontend.image.base_only");
+    if (blocks.length === 0) return translate("profiles.frontend.image.base_only");
 
     const commands = new Set(blocks.flatMap((block) => block.commands.map((command) => command.name)));
 
     const toolkits =
         blocks.length === 1
-            ? translate("toolkits.frontend.image.one_toolkit")
-            : translate("toolkits.frontend.image.toolkits", { count: blocks.length });
+            ? translate("profiles.frontend.image.one_toolkit")
+            : translate("profiles.frontend.image.toolkits", { count: blocks.length });
 
     const named =
         commands.size === 1
-            ? translate("toolkits.frontend.image.one_command")
-            : translate("toolkits.frontend.image.commands", { count: commands.size });
+            ? translate("profiles.frontend.image.one_command")
+            : translate("profiles.frontend.image.commands", { count: commands.size });
 
-    return translate("toolkits.frontend.image.stack_count", { toolkits, commands: named });
+    return translate("profiles.frontend.image.stack_count", { toolkits, commands: named });
 }
 </script>
 
 <template>
     <section>
         <div class="mb-2 flex items-baseline gap-2">
-            <h2 class="text-body font-semibold text-text">{{ translate("toolkits.frontend.image.on_image") }}</h2>
+            <h2 class="text-body font-semibold text-text">{{ translate("profiles.frontend.image.on_image") }}</h2>
             <span class="text-small text-text-3" data-image-count>{{ count }}</span>
         </div>
         <div
@@ -119,9 +119,9 @@ function countLine(blocks: readonly ImageBlockData[]): string {
                         data-toolkit-taken-out
                     >
                         <span class="line-through">{{ gone.name }}</span>
-                        <span class="flex-1">{{ translate("toolkits.frontend.image.taken_out") }}</span>
+                        <span class="flex-1">{{ translate("profiles.frontend.image.taken_out") }}</span>
                         <GhostButton size="small" @click="stack.add(gone, blocks.length)">
-                            {{ translate("toolkits.frontend.image.put_back") }}
+                            {{ translate("profiles.frontend.image.put_back") }}
                         </GhostButton>
                     </div>
                 </template>

@@ -29,13 +29,13 @@ final class FileShowPageTest extends EngineTestCase
         $download = route('chats.uploads.show', [$chat->id, $notes->id]);
 
         $this->get(route('files.show', $notes->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('gallery/Index')
+            ->component('files/Index')
             ->where('selectedKey', $notes->id)
             ->where('frame.slotComponent.path', 'components/reader/FileReader')
             ->where('results.items.0.key', $notes->id)
             ->where('reader.title', 'notes.md')
             ->where('reader.icon', 'file')
-            ->where('reader.meta', __('core.file_preview.type.markdown'))
+            ->where('reader.meta', __('chat.file_preview.type.markdown'))
             ->where('reader.fields.2.value', 'Talk')
             ->where('reader.menu.groups.0.items.0.action.page.href', $download)
             ->where('reader.menu.groups.0.items.1.action.page.href', route('chats.show', $chat->id))
@@ -80,7 +80,7 @@ final class FileShowPageTest extends EngineTestCase
             ]))
             ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                 ->where('preview.type', 'none')
-                ->where('preview.notice.title', __('core.file_preview.notice.none_title'))
+                ->where('preview.notice.title', __('chat.file_preview.notice.none_title'))
                 ->missing('preview.download')));
     }
 
@@ -96,7 +96,7 @@ final class FileShowPageTest extends EngineTestCase
             ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                 ->where('preview.type', 'too-large')
                 ->where('preview.text', null)
-                ->where('preview.notice.title', __('core.file_preview.notice.too_large_title'))));
+                ->where('preview.notice.title', __('chat.file_preview.notice.too_large_title'))));
     }
 
     public function test_a_file_whose_copy_is_gone_says_so_and_offers_no_download(): void
@@ -114,7 +114,7 @@ final class FileShowPageTest extends EngineTestCase
             ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                 ->where('preview.type', 'missing')
                 ->missing('preview.download')
-                ->where('preview.notice.title', __('core.file_preview.notice.missing_title'))));
+                ->where('preview.notice.title', __('chat.file_preview.notice.missing_title'))));
     }
 
     public function test_delete_confirms_first_and_removes_the_file_from_the_list(): void

@@ -2,7 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted } from "vue";
 import RecordReader, { type RecordReaderData } from "@components/reader/RecordReader.vue";
-import type { FilePreviewData } from "@components/reader/FilePreview.vue";
+import type { FilePreviewData } from "@generated/types/chat";
 import FileReaderPreview from "./FileReaderPreview.vue";
 import { useRecordNavigation } from "@components/reader/recordNavigation";
 

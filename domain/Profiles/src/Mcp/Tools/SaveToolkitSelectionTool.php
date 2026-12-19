@@ -14,7 +14,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('toolkits.mcp.tools.save.description')]
+#[Description('profiles.mcp.tools.save.description')]
 final class SaveToolkitSelectionTool extends CommandTool
 {
     protected string $name = 'toolkits_save';
@@ -28,9 +28,9 @@ final class SaveToolkitSelectionTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'profile' => $schema->string()->description(__('toolkits.mcp.tools.save.profile'))->required(),
-            'version' => $schema->integer()->description(__('toolkits.mcp.tools.save.version'))->required(),
-            'toolkits' => $schema->array()->items($schema->string())->description(__('toolkits.mcp.tools.save.toolkits'))->required(),
+            'profile' => $schema->string()->description(__('profiles.mcp.tools.save.profile'))->required(),
+            'version' => $schema->integer()->description(__('profiles.mcp.tools.save.version'))->required(),
+            'toolkits' => $schema->array()->items($schema->string())->description(__('profiles.mcp.tools.save.toolkits'))->required(),
         ];
     }
 

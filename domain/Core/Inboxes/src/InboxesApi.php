@@ -12,7 +12,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Http\Pages\Contracts\PreviewableFile;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
@@ -32,6 +31,7 @@ use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
+use Domain\Core\Inboxes\Contracts\PreviewableUpload;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
@@ -260,7 +260,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  int  $size
      * @param  string  $words
      * @param  FileFilter  $filter
-     * @return LengthAwarePaginator<int, covariant PreviewableFile>
+     * @return LengthAwarePaginator<int, covariant PreviewableUpload>
      */
     public function uploadPaginator(Actor $member, int $size, string $words, FileFilter $filter): LengthAwarePaginator
     {
@@ -272,7 +272,7 @@ final readonly class InboxesApi implements DomainApi
         return $uploads->latest()
             ->latest('id')
             ->paginate($size)
-            ->through(static fn (Upload $upload): PreviewableFile => $upload);
+            ->through(static fn (Upload $upload): PreviewableUpload => $upload);
     }
 
     /**
@@ -503,7 +503,7 @@ final readonly class InboxesApi implements DomainApi
     /**
      * An upload of the inbox as a file a page can preview.
      */
-    public function previewableFileOf(string $inboxId, string $uploadId): PreviewableFile
+    public function previewableUploadOf(string $inboxId, string $uploadId): PreviewableUpload
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
@@ -812,7 +812,7 @@ final readonly class InboxesApi implements DomainApi
 
     /**
      * Records the actor as a reader of the messages of the inbox it was shown and that it opened the inbox now, which
-     * shows it among the actor's open chats again.
+     * shows it among the actor's open inboxes again.
      *
      * @param  string  $inboxId
      * @param  list<string>  $messageIds

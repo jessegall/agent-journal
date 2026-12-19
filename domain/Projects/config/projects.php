@@ -19,6 +19,10 @@ return [
     // JOURNAL_BACKUPS_FOLDER names on another disk.
     'backups_folder' => '/srv/journal/backups/projects',
 
+    // Where the files of a transfer wait until they are put in a project: on the uploads volume, which the app and the
+    // agents' Docker see at one path.
+    'transfers_folder' => env('JOURNAL_UPLOADS_ROOT', '/srv/journal/uploads').'/transfers',
+
     // The bytes the disk must have free before the journal makes a volume for a project.
     'volume_bytes' => (int) env('JOURNAL_PROJECT_VOLUME_BYTES', 1024 ** 3),
 

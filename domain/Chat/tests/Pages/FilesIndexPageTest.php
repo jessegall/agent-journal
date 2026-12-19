@@ -53,7 +53,7 @@ final class FilesIndexPageTest extends EngineTestCase
         $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $secret));
 
         $this->get(route('files.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('gallery/Index')
+            ->component('files/Index')
             ->where('frame.title', 'Files')
             ->where('selectedKey', null)
             ->has('results.items', 2)
@@ -133,10 +133,10 @@ final class FilesIndexPageTest extends EngineTestCase
 
         $this->get(route('files.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.menu.key', PageMenu::KEY)
-            ->where('frame.menu.groups.0.items.0.label', __('core.http.layouts.gallery_page_layout.grid'))
+            ->where('frame.menu.groups.0.items.0.label', __('chat.files.grid_view'))
             ->where('frame.menu.groups.0.items.0.action.type', StoredChoiceMenuActionData::TYPENAME)
             ->where('frame.menu.groups.0.items.0.action.choice', 'grid')
-            ->where('frame.menu.groups.0.items.1.label', __('core.http.layouts.gallery_page_layout.list'))
+            ->where('frame.menu.groups.0.items.1.label', __('chat.files.list_view'))
             ->where('frame.menu.groups.0.items.1.action.choice', 'list'));
     }
 }

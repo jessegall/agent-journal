@@ -17,19 +17,19 @@ enum CreationFieldType: string
     case Choice = 'choice';
     case Choices = 'choices';
     case Entries = 'entries';
-    case Folder = 'folder';
+    case Component = 'component';
     case Markdown = 'markdown';
     case Files = 'files';
     case Toggle = 'toggle';
 
     /**
-     * Whether a terminal can show a field of the type: one line of text, a folder, or a choice of one or more.
+     * Whether a terminal can show a field of the type: one line of text, or a choice of one or more.
      */
     public function isShownInTerminal(): bool
     {
         return match ($this) {
-            self::Text, self::Folder, self::Choice, self::Choices => true,
-            self::Multiline, self::Entries, self::Markdown, self::Files, self::Toggle => false,
+            self::Text, self::Choice, self::Choices => true,
+            self::Multiline, self::Entries, self::Markdown, self::Files, self::Toggle, self::Component => false,
         };
     }
 }

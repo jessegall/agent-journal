@@ -6,11 +6,11 @@ namespace Domain\Projects\Http\Pages\AddProject;
 
 use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\FolderListingData;
-use App\Http\Layouts\Resolvers\FolderListingResolver;
 use App\Http\Screens\Attributes\Route;
+use Domain\Projects\Data\FolderListingData;
 use Domain\Projects\Data\FolderPickerData;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
+use Domain\Projects\Http\Resolvers\FolderListingResolver;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;

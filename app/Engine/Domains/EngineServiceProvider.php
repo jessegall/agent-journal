@@ -129,7 +129,6 @@ final class EngineServiceProvider extends ServiceProvider
         Settings\Contracts\InstallationId::class => Settings\InstallationId::class,
         Docker\Contracts\VolumeDiskReader::class => Docker\VolumeDiskReader::class,
         Http\Contracts\DnsHostResolver::class => Http\DnsHostResolver::class,
-        Http\Contracts\InstallationAddress::class => Http\InstallationAddress::class,
         Http\Contracts\PrivateHttpClient::class => Http\PrivateHttpClient::class,
         Sessions\Contracts\ProgramImageResolver::class => Sessions\ProgramImageResolver::class,
     ];
@@ -270,14 +269,14 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Loads the config files of a listed domain, each under its own name.
+     * Loads the config files of a listed domain, each under its own name, where it adds to what that name already holds.
      */
     private function loadSettingsOf(Domain $domain): void
     {
         $files = $this->app->make(Filesystem::class)->glob(DomainFolder::pathOf($domain).'/config/*.php');
 
         foreach ($files as $file) {
-            $this->mergeConfigFrom($file, basename($file, '.php'));
+            $this->replaceConfigRecursivelyFrom($file, basename($file, '.php'));
         }
     }
 

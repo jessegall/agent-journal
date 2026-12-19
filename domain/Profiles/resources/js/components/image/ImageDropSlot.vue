@@ -26,15 +26,15 @@ const added = computed(draggedOn);
 const isLarge = computed(() => props.isEmpty || added.value !== null);
 
 const title = computed(() => {
-    if (added.value) return translate("toolkits.frontend.image.drop", { name: added.value.name });
+    if (added.value) return translate("profiles.frontend.image.drop", { name: added.value.name });
 
-    return translate("toolkits.frontend.image.empty");
+    return translate("profiles.frontend.image.empty");
 });
 
 const line = computed(() => {
-    if (added.value) return translate("toolkits.frontend.image.drop_line");
+    if (added.value) return translate("profiles.frontend.image.drop_line");
 
-    return translate("toolkits.frontend.image.empty_line");
+    return translate("profiles.frontend.image.empty_line");
 });
 </script>
 
@@ -60,7 +60,7 @@ const line = computed(() => {
         <template v-else>
             <p class="inline-flex items-center gap-1.5 @max-2xl:hidden">
                 <Icon name="plus" :size="13" />
-                {{ translate("toolkits.frontend.image.slot") }}
+                {{ translate("profiles.frontend.image.slot") }}
             </p>
         </template>
         <SecondaryButton class="@2xl:hidden" data-add-toolkit @click="emit('add')">

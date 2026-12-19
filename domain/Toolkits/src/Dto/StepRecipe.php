@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Dto;
 
-use App\Drivers\Dto\StagedFile;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\FrozenEntryData;

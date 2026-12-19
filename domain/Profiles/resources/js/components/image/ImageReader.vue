@@ -58,7 +58,7 @@ const shownBlocks = computed(() => {
 const refusal = computed(() => Object.values(page.props.errors ?? {})[0] ?? "");
 
 const note = computed(() => {
-    const order = shownBlocks.value.length > 1 ? translate("toolkits.frontend.image.order") : "";
+    const order = shownBlocks.value.length > 1 ? translate("profiles.frontend.image.order") : "";
 
     return [order, props.image.runningLine].filter(Boolean).join(" ");
 });
@@ -128,7 +128,7 @@ function restore(kept: ImageSaveData): void {
     <article class="flex h-full min-h-0 flex-col" data-image-reader>
         <RecordHeader
             icon="layers"
-            :meta="translate('toolkits.frontend.image.eyebrow')"
+            :meta="translate('profiles.frontend.image.eyebrow')"
             :title="image.name"
             :facts="[]"
             :is-bar="false"

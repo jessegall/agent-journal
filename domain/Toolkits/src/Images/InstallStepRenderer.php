@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Images;
 
-use App\Drivers\AgentImageBuilder;
 use App\Drivers\ImageKeyCalculator;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\BuildWork;
+use Illuminate\Support\Collection;
 
 /**
  * Renders install steps and the final assembly into image plans: a step from its reviewed recipe with its release files
@@ -19,7 +19,7 @@ final readonly class InstallStepRenderer
 {
     public function __construct(
         private StepRecipeReader $recipes,
-        private AgentImageBuilder $builder,
+        private ToolkitImageBuilder $builder,
         private ImageKeyCalculator $keys,
         private ReleaseFileDownloader $downloads,
     ) {}
@@ -32,7 +32,7 @@ final readonly class InstallStepRenderer
         $recipe = $this->recipes->recipeOf($step);
         $prefix = "/opt/programs/{$step->reference->key}";
 
-        $key = $this->keys->step([
+        $key = $this->keys->keyOf('step', [
             'platform' => $platform,
             'recipe' => $step->recipeDigest(),
             'base' => 'scratch',
@@ -68,9 +68,11 @@ final readonly class InstallStepRenderer
      */
     public function assembly(SourceImage $provider, array $sources, BuildWork $work): ImageDefinition
     {
-        $key = $this->keys->final([
+        $steps = Collection::make($sources)->map(self::keyedSource(...))->sortBy('key', SORT_STRING)->values();
+
+        $key = $this->keys->keyOf('final', [
             'provider' => $provider->digest,
-            'steps' => array_map(self::keyedSource(...), $sources),
+            'steps' => $steps->all(),
             'exports' => $work->exports,
         ]);
 

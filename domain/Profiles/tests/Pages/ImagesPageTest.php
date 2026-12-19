@@ -63,10 +63,10 @@ final class ImagesPageTest extends EngineTestCase
             ->where('frame.views.0.icon', Icon::Layers->value)
             ->where('frame.views.1.href', route('toolkits.index'))
             ->where('frame.views.2.href', route('toolkits.tools'))
-            ->where('frame.actions.primary.label', __('toolkits.images.new_image'))
-            ->where('landing.line', __('toolkits.images.tab_line'))
+            ->where('frame.actions.primary.label', __('profiles.images.new_image'))
+            ->where('landing.line', __('profiles.images.tab_line'))
             ->where('landing.ways', fn ($ways): bool => collect($ways)->pluck('title')->all() === [
-                __('toolkits.images.new_image'),
+                __('profiles.images.new_image'),
                 __('toolkits.actions.create'),
                 __('toolkits.actions.new_tool'),
             ]));

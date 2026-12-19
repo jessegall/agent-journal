@@ -33,14 +33,14 @@ final readonly class NewImageResolver implements PageResolver
         }
 
         return NewImageData::from([
-            'title' => __('toolkits.images.new_image'),
-            'profileLabel' => __('toolkits.images.new.profile_label'),
-            'profilePlaceholder' => __('toolkits.images.new.profile_placeholder'),
-            'profileHint' => __('toolkits.images.new.profile_hint'),
+            'title' => __('profiles.images.new_image'),
+            'profileLabel' => __('profiles.images.new.profile_label'),
+            'profilePlaceholder' => __('profiles.images.new.profile_placeholder'),
+            'profileHint' => __('profiles.images.new.profile_hint'),
             'listHref' => route('profiles.images'),
             'profiles' => $profiles,
-            'newProfile' => PageLinkData::of(__('toolkits.images.new.new_profile'), route('profiles.index'), false),
-            'baseLine' => __('toolkits.image.base'),
+            'newProfile' => PageLinkData::of(__('profiles.images.new.new_profile'), route('profiles.index'), false),
+            'baseLine' => __('profiles.image.base'),
             'baseCommands' => $this->toolkits->baseCommands(),
         ]);
     }

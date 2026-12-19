@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Deferred } from "@inertiajs/vue3";
 import LoadingFade from "@components/feedback/LoadingFade.vue";
-import FilePreview from "@components/reader/FilePreview.vue";
-import type { FilePreviewData } from "@components/reader/FilePreview.vue";
+import FilePreview from "./FilePreview.vue";
+import type { FilePreviewData } from "@generated/types/chat";
 
 /**
  * The preview of the file, filling the reader below its header and scrolling on its own, with a spinner while it is read.

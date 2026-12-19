@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Http\Contracts\InstallationAddress;
 use App\Mcp\Contracts\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\IntegrationOffer;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
 use Laravel\Mcp\Request;

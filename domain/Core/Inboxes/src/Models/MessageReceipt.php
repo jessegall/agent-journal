@@ -203,8 +203,18 @@ final class MessageReceipt extends ChildModel
     #[Scope]
     protected function unansweredShownIn(Builder $query, TurnPresentation $presentation): void
     {
-        $query->where('last_run_id', $presentation->origin->runId)
-            ->where('last_turn_id', $presentation->turnId)
-            ->whereNull('settled_at');
+        $query->lastShownIn($presentation)->whereNull('settled_at');
+    }
+
+    /**
+     * Limits the receipts to those last shown in the run's turn.
+     *
+     * @param  Builder<self>  $query
+     * @param  TurnPresentation  $presentation
+     */
+    #[Scope]
+    protected function lastShownIn(Builder $query, TurnPresentation $presentation): void
+    {
+        $query->where('last_run_id', $presentation->origin->runId)->where('last_turn_id', $presentation->turnId);
     }
 }

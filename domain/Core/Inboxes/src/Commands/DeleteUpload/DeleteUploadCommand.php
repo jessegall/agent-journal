@@ -11,7 +11,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Upload;
 
 /**
- * Deletes a file given in a chat, with its stored copy.
+ * Deletes a file given in an inbox, with its stored copy.
  *
  * @extends MessageCommand<null>
  */

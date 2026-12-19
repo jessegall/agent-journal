@@ -16,7 +16,7 @@ use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Says in one line which records a chat is linked to, so its agent reads what the chat is about.
+ * Says in one line which records an inbox is linked to, so its agent reads what the conversation is about.
  */
 final readonly class LinkedRecordWriter
 {

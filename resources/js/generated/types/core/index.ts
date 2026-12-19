@@ -396,8 +396,9 @@ readonly columns: CreationFieldData[],
 readonly entries: Record<string, string>[],
 readonly addLabel: string | null,
 readonly parentName: string | null,
+readonly component: PageComponentData | null,
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'folder' | 'markdown' | 'files' | 'toggle';
+export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'component' | 'markdown' | 'files' | 'toggle';
 export type CreationFormData = {
 readonly dialog: DialogReferenceData,
 readonly title: string,
@@ -713,17 +714,6 @@ readonly type: string,
 readonly text: string,
 };
 export type FileChangeType = 'create' | 'update' | 'delete' | 'move';
-export type FilePreviewData = {
-readonly type: FilePreviewType,
-readonly name: string,
-readonly extension: string,
-readonly text: string | null,
-readonly html: string | null,
-readonly language: string | null,
-readonly contentHref: string | null,
-readonly notice?: PageNoticeData,
-};
-export type FilePreviewType = 'markdown' | 'text' | 'code' | 'image' | 'pdf' | 'none' | 'too-large' | 'missing';
 export type FinishProcessData = {
 readonly exitCode?: number,
 readonly output: string | null,
@@ -737,18 +727,6 @@ export type FolderEntry = {
 readonly name: string,
 readonly bytes: number,
 };
-export type FolderListingData = {
-readonly path: string,
-readonly folders: string[],
-readonly failure: string | null,
-};
-export type FolderMatchesData = {
-readonly words: string,
-readonly folders: string[],
-readonly label: string,
-readonly noMatchText: string,
-readonly failure: string | null,
-};
 export type FolderSnapshot = {
 readonly entries: FolderEntry[],
 readonly digest: string,
@@ -758,31 +736,6 @@ readonly depth: number,
 };
 export type FullScreenMenuActionData = {
 type: string,
-};
-export type GalleryPageLayout<TRecord> = {
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
-hasTopBar: boolean,
-};
-export type GalleryTileData = {
-readonly thumbnail: FilePreviewData,
-readonly key: string,
-readonly label: string,
-readonly line: string | null,
-readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
-readonly contextMenu: MenuReferenceData | null,
-readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
-readonly href: string | null,
 };
 export type HereDocument = {
 readonly delimiter: string,
@@ -1013,8 +966,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -2100,21 +2051,10 @@ readonly reference: string,
 readonly folder: string,
 readonly digest: string,
 };
-export type StagedFile = {
-readonly source: string,
-readonly destination: string,
-readonly mode: string,
-readonly digest: string,
-};
 export type StartAccountLoginData = {
 readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
-export type StepLineData = {
-readonly label: string,
-readonly status: StepStatus,
-};
-export type StepStatus = 'waiting' | 'current' | 'done' | 'failed';
 export type StopProcessData = {
 readonly output: string | null,
 };
@@ -2159,23 +2099,6 @@ export type TextEdit = 'cut' | 'copy' | 'paste' | 'select-all';
 export type TextEditMenuActionData = {
 readonly edit: TextEdit,
 type: string,
-};
-export type TimelineData = {
-readonly title: string,
-readonly days: TimelineDayData[],
-readonly importantLabel: string,
-readonly importantOnlyLabel: string,
-readonly emptyText: string,
-};
-export type TimelineDayData = {
-readonly label: string,
-readonly entries: TimelineEntryData[],
-};
-export type TimelineEntryData = {
-readonly time: string | null,
-readonly writer: string,
-readonly text: string,
-readonly isImportant: boolean,
 };
 export type ToolRefusalData = {
 readonly toolName: string,

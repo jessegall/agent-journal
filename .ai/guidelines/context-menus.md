@@ -10,7 +10,7 @@ decides which command an item runs.
   core `TextMenu` (cut, copy, paste, select all). A marked element opens its own menu with the open page's menu below it.
   Anywhere else the open page's menu opens: the core `PageMenu`, read when it opens.
 - A page adds to its own menu by overriding `menuGroups()` and `menuForms()` of its page object, such as its new records,
-  views and filters; the list and gallery layouts already do. Search is added to every page's menu by `PageMenu`.
+  views and filters; the list layout already does. Search is added to every page's menu by `PageMenu`.
 
 ## A domain adds a menu
 

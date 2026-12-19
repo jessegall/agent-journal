@@ -34,6 +34,13 @@ return [
     'frontend.docker.project_docker_dialog.title' => 'Docker',
     'frontend.docker.project_docker_dialog.reading' => 'Reading Docker',
     'frontend.docker.project_docker_dialog.close' => 'Close',
+    'frontend.form.folder_field.cancel' => 'Cancel',
+    'frontend.form.folder_field.choose_a_folder' => 'Choose a folder',
+    'frontend.form.folder_field.no_folder_chosen' => 'No folder chosen',
+    'frontend.form.folder_field.no_folders_here' => 'No folders here',
+    'frontend.form.folder_field.reading_folders' => 'Loading folders',
+    'frontend.form.folder_field.search_folders' => 'Search folders',
+    'frontend.form.folder_field.select' => 'Select',
 
     // ----------[ Checkout Changes Dialog ]----------
 
@@ -546,4 +553,10 @@ return [
     'import_refused.missing' => 'that file does not exist.',
     'import_refused.outside' => 'it lies outside the project folder.',
     'import_refused.private' => 'it is a private file.',
+
+    // ----------[ Folder Matches ]----------
+
+    'folder_matches.count_line_of.1_folder_below' => '1 folder below :home',
+    'folder_matches.count_line_of.folders_below' => ':count folders below :home',
+    'folder_matches.no_match_text' => 'No folder below :home matches ":words".',
 ];

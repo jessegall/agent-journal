@@ -6,8 +6,8 @@ namespace Domain\Core\Inboxes\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Enums\CodeLanguage;
-use App\Http\Enums\FilePreviewType;
 use App\Http\Filters\Contracts\ListFilter;
+use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
 
@@ -51,7 +51,7 @@ enum FileFilter: string implements ListFilter
     {
         match ($this) {
             self::All => null,
-            self::Images => $query->scopes(['withMimeTypePrefix' => [FilePreviewType::IMAGE_MIME_PREFIX]]),
+            self::Images => $query->scopes(['withMimeTypePrefix' => [Upload::IMAGE_MIME_PREFIX]]),
             self::Documents => $query->scopes(['withExtensions' => [self::DOCUMENT_EXTENSIONS]]),
             self::Code => $query->scopes(['withExtensions' => [CodeLanguage::extensionsOfAll()]]),
             self::Other => $query->scopes(self::remainingScopes()),
@@ -67,6 +67,6 @@ enum FileFilter: string implements ListFilter
     {
         $extensions = [...self::DOCUMENT_EXTENSIONS, ...CodeLanguage::extensionsOfAll()];
 
-        return ['withoutTypes' => [FilePreviewType::IMAGE_MIME_PREFIX, $extensions]];
+        return ['withoutTypes' => [Upload::IMAGE_MIME_PREFIX, $extensions]];
     }
 }

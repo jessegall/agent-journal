@@ -12,15 +12,18 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Data\FilePreviewData;
-use App\Http\Data\GalleryTileData;
 use App\Http\Data\ListLandingData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\FilePreviewType;
-use App\Http\Layouts\GalleryPageLayout;
+use App\Http\Layouts\ListPageLayout;
+use App\Http\Menus\Actions\StoredChoiceMenuActionData;
+use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\Data\MenuReferenceData;
-use App\Http\Pages\Contracts\PreviewableFile;
+use Domain\Chat\Data\FilePreviewData;
+use Domain\Chat\Data\FileTileData;
+use Domain\Chat\Enums\FilePreviewType;
 use Domain\Chat\Http\Menus\FileMenu;
+use Domain\Core\Inboxes\Contracts\PreviewableUpload;
 use Domain\Core\Inboxes\Enums\FileFilter;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxesApi;
@@ -33,10 +36,15 @@ use Spatie\LaravelData\Attributes\Hidden;
  * The files given in the viewer's chats, newest first, as tiles that show a small preview of each, with its size and who
  * uploaded it; a tile opens the file's preview beside the grid.
  *
- * @extends GalleryPageLayout<PreviewableFile>
+ * @extends ListPageLayout<PreviewableUpload>
  */
-abstract class FilesPageLayout extends GalleryPageLayout
+abstract class FilesPageLayout extends ListPageLayout
 {
+    /**
+     * The name the browser keeps the viewer's choice of the grid or the list under, as the page reads it.
+     */
+    private const string VIEW_CHOICE = 'files-view';
+
     #[Hidden, FromContainer(InboxesApi::class)]
     public InboxesApi $inboxes;
 
@@ -81,11 +89,11 @@ abstract class FilesPageLayout extends GalleryPageLayout
     /**
      * The files of one page as tiles, each named by who gave it, the names read once for the page.
      *
-     * @param  list<PreviewableFile>  $records
-     * @return list<GalleryTileData>
+     * @param  list<PreviewableUpload>  $records
+     * @return list<FileTileData>
      */
     #[Override]
-    final protected function tilesOf(array $records): array
+    final protected function itemsOf(array $records): array
     {
         $actorIds = array_values(array_unique(array_map(self::uploaderIdOf(...), $records)));
         $names = $this->names->namesOf($actorIds);
@@ -103,7 +111,7 @@ abstract class FilesPageLayout extends GalleryPageLayout
     /**
      * The actor who gave the file.
      */
-    private static function uploaderIdOf(PreviewableFile $file): string
+    private static function uploaderIdOf(PreviewableUpload $file): string
     {
         return $file->uploaderId();
     }
@@ -111,14 +119,14 @@ abstract class FilesPageLayout extends GalleryPageLayout
     /**
      * How one file shows as a tile, named by who gave it.
      */
-    private function tileOf(PreviewableFile $file, string $uploader): GalleryTileData
+    private function tileOf(PreviewableUpload $file, string $uploader): FileTileData
     {
         $href = route('files.show', $file->fileId());
         $contentHref = route('files.content', $file->fileId());
         $size = Number::fileSize($file->fileSize());
         $type = FilePreviewType::labelOf($file);
 
-        $tile = GalleryTileData::from([
+        $tile = FileTileData::from([
             'key' => $file->fileId(),
             'label' => $file->fileName(),
             'line' => __('chat.files.tile_line', [
@@ -132,6 +140,39 @@ abstract class FilesPageLayout extends GalleryPageLayout
         ]);
 
         return $tile->withContextMenu(MenuReferenceData::to(FileMenu::class, $file->fileId()));
+    }
+
+    /**
+     * The page that draws the files as tiles.
+     */
+    #[Override]
+    final public function component(): string
+    {
+        return 'files/Index';
+    }
+
+    /**
+     * The grid and the list to choose between.
+     */
+    #[Override]
+    final protected function layoutMenuGroups(): array
+    {
+        $grid = StoredChoiceMenuActionData::from([
+            'name' => self::VIEW_CHOICE,
+            'choice' => 'grid',
+        ]);
+
+        $list = StoredChoiceMenuActionData::from([
+            'name' => self::VIEW_CHOICE,
+            'choice' => 'list',
+        ]);
+
+        $views = MenuGroupData::items('files-views', [
+            MenuItemData::action('grid', __('chat.files.grid_view'), $grid),
+            MenuItemData::action('list', __('chat.files.list_view'), $list),
+        ]);
+
+        return [$views];
     }
 
     /**

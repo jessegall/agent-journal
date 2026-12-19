@@ -26,7 +26,7 @@ final class ApplyProjectTransferControllerTest extends EngineTestCase
     {
         $uploads = sys_get_temp_dir().'/uploads-'.uniqid();
 
-        config(['journal.uploads.root' => $uploads]);
+        config(['projects.transfers_folder' => "{$uploads}/transfers"]);
 
         $this->actor();
 

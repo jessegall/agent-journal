@@ -33,10 +33,10 @@ defineEmits<{
             <TextLink :href="newProfile.href">{{ newProfile.label }}</TextLink>
         </template>
         <GhostButton :href="listHref" data-new-image-cancel>
-            {{ translate("toolkits.frontend.image.cancel") }}
+            {{ translate("profiles.frontend.image.cancel") }}
         </GhostButton>
         <PrimaryButton :disabled="!isReady" data-new-image-create @click="$emit('create')">
-            {{ translate("toolkits.frontend.image.create") }}
+            {{ translate("profiles.frontend.image.create") }}
         </PrimaryButton>
     </footer>
 </template>

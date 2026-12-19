@@ -12,7 +12,7 @@ use Domain\Toolkits\ToolkitsApi;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 
-#[Description('toolkits.mcp.tools.images.description')]
+#[Description('profiles.mcp.tools.images.description')]
 final class IndexToolkitImagesTool extends JournalTool
 {
     protected string $name = 'toolkit_images_index';

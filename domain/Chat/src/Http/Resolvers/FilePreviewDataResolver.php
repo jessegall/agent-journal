@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Http\Data\FilePreviewData;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Data\FilePreviewData;
 use Domain\Chat\Http\Requests\UploadRequest;
 use Override;
 
@@ -26,7 +26,7 @@ final readonly class FilePreviewDataResolver implements PageResolver
     {
         $upload = $this->request->record();
         $contentHref = route('files.content', $upload->id);
-        $file = $this->request->previewableFile();
+        $file = $this->request->previewableUpload();
 
         return FilePreviewData::of($file, $contentHref);
     }

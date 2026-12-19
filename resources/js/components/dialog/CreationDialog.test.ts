@@ -59,6 +59,7 @@ const form: CreationFormData = {
             entries: [],
             addLabel: "",
             parentName: null,
+            component: null,
         },
         {
             name: "brief",
@@ -73,6 +74,7 @@ const form: CreationFormData = {
             entries: [],
             addLabel: "",
             parentName: null,
+            component: null,
         },
     ],
     submit: "Create note",
@@ -265,6 +267,7 @@ describe("CreationDialog", () => {
                 value: "claude",
                 options: programs,
                 parentName: null,
+                component: null,
             },
             {
                 ...blank,
@@ -274,6 +277,7 @@ describe("CreationDialog", () => {
                 value: "sonnet",
                 options: models,
                 parentName: "program",
+                component: null,
             },
         ];
         const view = mount(CreationDialog, {
@@ -292,7 +296,16 @@ describe("CreationDialog", () => {
     });
 
     it("keeps a switch off and unusable while the switch it needs is off", async () => {
-        const blank = { placeholder: null, chosen: [], hint: "", columns: [], entries: [], addLabel: "", options: [] };
+        const blank = {
+            placeholder: null,
+            component: null,
+            chosen: [],
+            hint: "",
+            columns: [],
+            entries: [],
+            addLabel: "",
+            options: [],
+        };
         const fields: CreationFormData["fields"] = [
             { ...blank, name: "journal", label: "Journal subagents", type: "toggle", value: "1", parentName: null },
             { ...blank, name: "native", label: "Native subagents", type: "toggle", value: "1", parentName: "journal" },

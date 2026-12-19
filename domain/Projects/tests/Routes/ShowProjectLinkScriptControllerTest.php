@@ -127,8 +127,8 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $this->assertSame("origin\n", $remotes);
         $this->assertDirectoryDoesNotExist("{$home}/journal-projects");
-        $this->assertFileEquals(base_path('resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
-        $this->assertFileEquals(base_path('resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
+        $this->assertFileEquals(base_path('domain/Projects/resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
+        $this->assertFileEquals(base_path('domain/Projects/resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
     }
 
     public function test_an_older_client_is_refreshed_to_the_journals_version_and_kept_until_then(): void
@@ -205,7 +205,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertSame($another, File::get("{$home}/bin/journal"));
         $this->assertStringNotContainsString('Installing', $result->output());
         $this->assertStringContainsString('.journal/journal', $result->output());
-        $this->assertFileEquals(base_path('resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
+        $this->assertFileEquals(base_path('domain/Projects/resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
     }
 
     public function test_a_code_the_journal_refuses_changes_nothing_on_the_machine(): void
@@ -317,7 +317,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $result = $this->linkFrom($home, $folder, ['PATH' => $path]);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
-        $this->assertFileEquals(base_path('resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
+        $this->assertFileEquals(base_path('domain/Projects/resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
         $this->assertStringNotContainsString('PATH', $result->output());
     }
 
@@ -464,9 +464,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             'journalAddress' => $journalAddress,
             'code' => str_repeat('a', 64),
             'serverName' => 'journal.test',
-            'projectCommand' => File::get(base_path('resources/host-scripts/journal-stub.sh')),
+            'projectCommand' => File::get(base_path('domain/Projects/resources/host-scripts/journal-stub.sh')),
             'opensJournal' => false,
-            'journalCommand' => File::get(base_path('resources/host-scripts/journal-launcher.sh')),
+            'journalCommand' => File::get(base_path('domain/Projects/resources/host-scripts/journal-launcher.sh')),
             'repository' => $repository,
             'branch' => 'version-6',
             'commit' => $commit,

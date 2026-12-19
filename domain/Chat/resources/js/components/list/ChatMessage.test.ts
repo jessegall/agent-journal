@@ -80,9 +80,9 @@ describe("ChatMessage", () => {
         const yours = draw({ message: { ...agentMessage, isByViewer: true }, showsName: false });
 
         expect(theirs.find("strong").text()).toBe("Done");
-        expect(theirs.classes()).toContain("bg-bubble-agent");
+        expect(theirs.classes()).toContain("bg-(--bubble-agent)");
         expect(yours.text()).toContain("**Done**");
-        expect(yours.classes()).toContain("bg-bubble");
+        expect(yours.classes()).toContain("bg-(--bubble)");
     });
 
     it("names its author only where the page asks for it", () => {

@@ -17,7 +17,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Models\ModelSetCallWriter;
 
 /**
- * A model that calls a saving setter, assign<Link>(...), in one of its own methods: inside a model a link is set with
+ * A model that calls its own saving setter, assign<Link>(...), in one of its methods: inside a model a link is set with
  * set<Link>(...) and the model saves once itself, so nothing saves twice. Each fault is "line<TAB>Class calls method".
  *
  * @extends CodeValidator<string>
@@ -33,7 +33,7 @@ final readonly class ModelAssignCallValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-assign-calls:1';
+        return 'model-assign-calls:2';
     }
 
     /**

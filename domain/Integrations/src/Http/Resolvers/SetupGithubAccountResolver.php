@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Http\Data\StepLineData;
-use App\Http\Enums\StepStatus;
 use Domain\Integrations\Data\SetupGithubData;
+use Domain\Integrations\Data\StepLineData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
+use Domain\Integrations\Enums\StepStatus;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Http\Request;

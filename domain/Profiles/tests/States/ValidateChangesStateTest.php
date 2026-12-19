@@ -152,9 +152,9 @@ final class ValidateChangesStateTest extends EngineTestCase
      */
     private function startWait(string $segmentId): void
     {
-        $agentId = $this->agent->getKey();
-        $event = new AgentWaitStarted($agentId, $segmentId, self::TESTS['command'], self::TESTS['name']);
+        $actorId = $this->agent->getKey();
+        $event = new AgentWaitStarted($actorId, $segmentId, self::TESTS['command'], self::TESTS['name']);
 
-        $this->dispatch(new ListenEventCommand($agentId, $event));
+        $this->dispatch(new ListenEventCommand($actorId, $event));
     }
 }

@@ -365,6 +365,7 @@ describe("ListPageLayout", () => {
                     entries: [],
                     addLabel: "",
                     parentName: null,
+                    component: null,
                 },
             ],
             submit: "Create note",

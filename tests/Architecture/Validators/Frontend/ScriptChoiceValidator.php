@@ -61,6 +61,7 @@ final readonly class ScriptChoiceValidator extends CodeValidator
             base_path('installer'),
             base_path('resources/terminal'),
             base_path('resources/host-scripts'),
+            base_path('domain/Projects/resources/host-scripts'),
         ];
     }
 

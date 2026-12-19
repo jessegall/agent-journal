@@ -31,8 +31,8 @@ const isSame = computed(() => props.draft !== null && !problem.value && !added.v
 
 const changes = computed(() =>
     [
-        { label: translate("toolkits.frontend.image.adds"), commands: added.value },
-        { label: translate("toolkits.frontend.image.takes_away"), commands: removed.value },
+        { label: translate("profiles.frontend.image.adds"), commands: added.value },
+        { label: translate("profiles.frontend.image.takes_away"), commands: removed.value },
     ].filter((change) => change.commands),
 );
 </script>
@@ -53,14 +53,14 @@ const changes = computed(() =>
                 </p>
             </template>
             <template v-if="isSame">
-                <p>{{ translate("toolkits.frontend.image.same") }}</p>
+                <p>{{ translate("profiles.frontend.image.same") }}</p>
             </template>
         </div>
         <GhostButton :disabled="isSaving" data-image-discard @click="$emit('discard')">
-            {{ translate("toolkits.frontend.image.discard") }}
+            {{ translate("profiles.frontend.image.discard") }}
         </GhostButton>
         <PrimaryButton :disabled="!draft?.preview" :pending="isSaving" data-image-save @click="$emit('save')">
-            {{ translate("toolkits.frontend.image.save") }}
+            {{ translate("profiles.frontend.image.save") }}
         </PrimaryButton>
     </footer>
 </template>

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests;
 
-use App\Drivers\Dto\StagedFile;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Dto\ReleaseFile;
+use Domain\Toolkits\Dto\StagedFile;
 use Domain\Toolkits\Images\StepRecipeReader;
 use PHPUnit\Framework\Attributes\TestWith;
 

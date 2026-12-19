@@ -26,7 +26,7 @@ final readonly class ReplyToChatMarkHandler extends CommandHandler
         $written = $this->inboxes->createMessage($mark->inbox_id, body: $command->data->body);
         $message = $this->inboxes->messageOf($mark->inbox_id, $written->id);
 
-        $mark->recordReply($message);
+        $mark->assignReplyMessage($message);
 
         return $mark;
     }

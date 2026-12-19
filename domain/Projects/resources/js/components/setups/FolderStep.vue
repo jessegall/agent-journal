@@ -7,7 +7,7 @@ import NoteBox from "@components/feedback/NoteBox.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import SetupStepBody from "@components/layout/SetupStepBody.vue";
 import type { AddProjectStepPageLayout, FolderPickerData } from "@generated/types/projects";
-import { useFolderPicker } from "@shared/useFolderPicker";
+import { useFolderPicker } from "../../composables/useFolderPicker";
 import { usePageError } from "@shared/usePageError";
 
 /**

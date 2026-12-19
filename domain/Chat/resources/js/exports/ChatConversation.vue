@@ -429,3 +429,25 @@ async function openChat(): Promise<void> {
         />
     </template>
 </template>
+
+<style>
+.chat-scroll {
+    overflow-anchor: none;
+    scrollbar-width: none;
+}
+
+.chat-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.chat-message-land {
+    animation: chat-message-land 320ms cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+
+@keyframes chat-message-land {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+</style>

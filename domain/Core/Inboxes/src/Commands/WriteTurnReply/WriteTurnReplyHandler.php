@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\ReplyTurn;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -24,9 +25,8 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     public function __construct(private TaggedReply $taggedReply) {}
 
     /**
-     * Creates the actor's reply in the inbox once per turn from the words before the first reply command, and the answer
-     * to the message each command names; gives the turn's reply, or the first answer when the words open with a command,
-     * and none when the reply must answer a question and the turn was shown none.
+     * Creates the actor's reply in the inbox once per turn, and the reply to each message a command names; gives the
+     * turn's reply, the first of the others when it has none, or none when it must settle a question and was shown none.
      *
      * @param  WriteTurnReplyCommand  $command
      * @param  Inbox  $inbox
@@ -42,33 +42,45 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         Actor $actor,
         CreateMessageData $data,
     ): Option {
+        $given = $command->repliesToMessageId->map($inbox->getMessage(...));
+        $turn = new ReplyTurn($actor, $given, $command->turnReplyIn($run));
         $tagged = $this->taggedReply->textOf($data->body);
-        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $actor);
-        $lead = self::leadOf($tagged, $writtenReplies);
+        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $turn);
 
-        if ($writtenReplies !== [] && Option::fromValue(trim($lead))->isEmpty()) {
+        $turnData = CreateMessageData::from([
+            'body' => $this->turnBodyOf($tagged, $writtenReplies),
+            'files' => $data->files,
+        ]);
+
+        if ($writtenReplies !== [] && self::isBlank($turnData)) {
             return Some::create(array_first($writtenReplies));
         }
 
-        $repliesTo = $command->repliesToMessageId->map($inbox->getMessage(...));
-        $leadData = CreateMessageData::from(['body' => $lead]);
-
-        return $inbox->addTurnReply($actor, $run, $repliesTo, $command->turnReplyIn($run), $leadData);
+        return $inbox->addTurnReply($actor, $run, $given, $turn->reply, $turnData);
     }
 
     /**
-     * The answers the reply commands gave, each at the position of its command; a command that names no message has none.
+     * Whether the message would hold no words and no files.
+     */
+    private static function isBlank(CreateMessageData $data): bool
+    {
+        return $data->files === [] && Option::fromValue(trim($data->body))->isEmpty();
+    }
+
+    /**
+     * The replies the commands gave, each at the position of its command; a command that names no message, or one the actor
+     * settled in an earlier turn, has none.
      *
      * @param  list<TaggedReplyBody>  $replies
-     * @param  Actor  $actor
+     * @param  ReplyTurn  $turn
      * @return array<int, Message>
      */
-    private function writtenRepliesTo(array $replies, Actor $actor): array
+    private function writtenRepliesTo(array $replies, ReplyTurn $turn): array
     {
         $writtenReplies = [];
 
         foreach ($replies as $position => $reply) {
-            foreach ($this->writtenReplyOf($actor, $reply) as $writtenReply) {
+            foreach ($this->writtenReplyOf($reply, $turn) as $writtenReply) {
                 $writtenReplies[$position] = $writtenReply;
             }
         }
@@ -77,37 +89,61 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     }
 
     /**
-     * The words that stay in the turn's own reply: those before the first command, and each command without an answer as it
-     * was written.
+     * The words of the turn's reply: those before the first command, and those of each command without a reply.
      *
      * @param  TaggedReplyText  $tagged
      * @param  array<int, Message>  $writtenReplies
      * @return string
      */
-    private static function leadOf(TaggedReplyText $tagged, array $writtenReplies): string
+    private function turnBodyOf(TaggedReplyText $tagged, array $writtenReplies): string
     {
-        $unanswered = array_diff_key($tagged->replies, $writtenReplies);
+        $unwritten = array_diff_key($tagged->replies, $writtenReplies);
 
-        return implode([$tagged->lead, ...array_column($unanswered, 'written')]);
+        return implode([$tagged->lead, ...array_map($this->wordsOf(...), $unwritten)]);
     }
 
     /**
-     * The answer the reply command gave, written to the message it names; none when that message does not exist.
+     * The words after the command when the message it names exists, and the command with them when it does not.
+     */
+    private function wordsOf(TaggedReplyBody $words): string
+    {
+        if ($this->messageNamedBy($words)->isDefined()) {
+            return $words->body;
+        }
+
+        return $words->written;
+    }
+
+    /**
+     * The reply the command gave, written to the message it names; none when that message does not exist or the actor
+     * settled it in an earlier turn.
      *
-     * @param  Actor  $actor
+     * @param  TaggedReplyBody  $words
+     * @param  ReplyTurn  $turn
+     * @return Option<Message>
+     */
+    private function writtenReplyOf(TaggedReplyBody $words, ReplyTurn $turn): Option
+    {
+        $message = $this->messageNamedBy($words)->filterNot($turn->isSettled(...));
+        $data = CreateMessageData::from(['body' => $words->body]);
+
+        return $message->map(
+            static fn (Message $named): Message => $named->root->addTaggedReply($turn->actor, $named, $data),
+        );
+    }
+
+    /**
+     * The message the reply command names; none when it does not exist.
+     *
      * @param  TaggedReplyBody  $words
      * @return Option<Message>
      */
-    private function writtenReplyOf(Actor $actor, TaggedReplyBody $words): Option
+    private function messageNamedBy(TaggedReplyBody $words): Option
     {
-        foreach (Inbox::query()->whereKey($words->inboxId)->option() as $target) {
-            foreach ($target->firstMessagesNumbered($words->messageNumber) as $message) {
-                $writtenReply = CreateMessageData::from(['body' => $words->body]);
+        $inbox = Inbox::query()->whereKey($words->inboxId)->option();
 
-                return Some::create($target->addTaggedReply($actor, $message, $writtenReply));
-            }
-        }
-
-        return None::create();
+        return $inbox->flatMap(
+            static fn (Inbox $found): Option => $found->firstMessagesNumbered($words->messageNumber),
+        );
     }
 }

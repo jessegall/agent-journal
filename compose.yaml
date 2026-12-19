@@ -70,8 +70,8 @@ services:
             - accounts-data:/srv/journal/accounts
             # One folder per session with the skills it was handed (journal.accounts.session_skills_root).
             - session-skills-data:/srv/journal/session-skills
-            # Every file a user gave in a chat, one volume the web app, the workers and the agent daemon share, at the
-            # same path everywhere (journal.uploads.root).
+            # Every file given in an inbox, one volume the web app, the workers and the agent daemon share, at the
+            # same path everywhere (JOURNAL_UPLOADS_ROOT).
             - uploads-data:/srv/journal/uploads
             # The credential service's socket: GitHub reads run there, with a token this container never sees.
             - credentials-socket:/run/journal-credentials

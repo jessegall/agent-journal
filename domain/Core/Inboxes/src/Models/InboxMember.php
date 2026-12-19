@@ -93,7 +93,7 @@ final class InboxMember extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the membership: whether the member hides the inbox from its open chats.
+     * Changes the membership: whether the member hides the inbox from its open inboxes.
      */
     public function updateWith(UpdateInboxMemberData $data): void
     {
@@ -103,7 +103,7 @@ final class InboxMember extends ChildModel
     }
 
     /**
-     * Records that the member opened the inbox now, and shows it among the member's open chats again.
+     * Records that the member opened the inbox now, and shows it among the member's open inboxes again.
      */
     public function open(): void
     {

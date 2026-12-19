@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Images;
 
-use App\Drivers\Dto\StagedFile;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\ReleaseFile;
+use Domain\Toolkits\Dto\StagedFile;
 use Domain\Toolkits\Dto\StepRecipe;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Finder\SplFileInfo;

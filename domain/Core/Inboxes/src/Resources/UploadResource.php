@@ -35,6 +35,7 @@ final class UploadResource extends JournalResource
      * @param  Option<InboxResource>  $root
      * @param  bool  $isShared
      * @param  bool  $isStored
+     * @param  bool  $isImage
      */
     public function __construct(
         public readonly string $id,
@@ -52,5 +53,6 @@ final class UploadResource extends JournalResource
         public readonly Option $root,
         public readonly bool $isShared = false,
         public readonly bool $isStored = false,
+        public readonly bool $isImage = false,
     ) {}
 }

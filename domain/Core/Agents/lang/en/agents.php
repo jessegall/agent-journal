@@ -130,8 +130,8 @@ return [
 
     // ----------[ Messages ]----------
 
-    'messages.linked_record.line_of' => 'This chat is about :value.',
-    'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this chat. You wrote the lines under your own name yourself. Go on from here:',
+    'messages.linked_record.line_of' => 'This conversation is about :value.',
+    'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this conversation. You wrote the lines under your own name yourself. Go on from here:',
     'messages.text.attachment_of.get_or_else' => ':heading (:mime_type): open it from there.',
     'messages.text.attachment_of.heading' => 'Attached file :upload, at :path',
     'messages.text.attachment_of.tool_heading' => 'Attached file :upload; read it with the tool uploads_read, inbox :inbox, upload :id',
@@ -237,7 +237,7 @@ return [
     'reader.waiting_reason' => 'The agent could not start.',
     'reader.waiting_uncertain' => 'The agent may have received these. Check the conversation before you send them again.',
     'reader.start_fresh' => 'Start fresh',
-    'reader.start_fresh_confirm' => 'Start a fresh session on :program? The agent keeps its chats and files; :program forgets what it was working on.',
+    'reader.start_fresh_confirm' => 'Start a fresh session on :program? The agent keeps its conversations and files; :program forgets what it was working on.',
     'reader.files_in_use' => 'Instructions and skills',
     'reader.files_waiting' => 'Waiting to publish',
     'reader.version' => 'Version :number',
@@ -248,7 +248,7 @@ return [
 
     // ----------[ Notices ]----------
 
-    'notices.message' => "A new message came in from your chat:\n\n:message\n\nAnswer it in this conversation: your answer shows in the chat.",
+    'notices.message' => "A new message came in:\n\n:message\n\nAnswer it here: your answer is sent to whoever wrote it.",
 
     // ----------[ Panel Of ]----------
 

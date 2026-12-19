@@ -769,8 +769,9 @@ final class NameGrammar
     }
 
     /**
-     * A shell function is a step named verb_noun, or a question (is_archived); main is the script's entry. A first word
-     * the code knows as a noun or a past form (schema_changed) and not as an action word is refused.
+     * A shell function is a step named verb_noun, or a question (is_archived); main is the script's entry. A
+     * function that carries out an action of a screen is named after it (action_choose_server). A first word the code
+     * knows as a noun or a past form (schema_changed) and not as an action word is refused.
      *
      * @param  DeclaredName  $declared
      * @param  array<string, true>  $verbs
@@ -781,7 +782,7 @@ final class NameGrammar
     {
         $isShellFunction = $declared->declarationType === 'function' && str_contains($declared->location, '.sh');
 
-        if (! $isShellFunction || $declared->name === 'main') {
+        if (! $isShellFunction || $declared->name === 'main' || str_starts_with($declared->name, 'action_')) {
             return null;
         }
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\AddProject;
 
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\StepLineData;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\CloneProgressData;
+use Domain\Integrations\Data\StepLineData;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;

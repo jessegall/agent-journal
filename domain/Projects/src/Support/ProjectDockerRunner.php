@@ -6,12 +6,13 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\DiskSpaceReader;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Options\Option;
-use App\Engine\Projects\Contracts\ProjectDocker;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\ProcessReader;
 use Carbon\CarbonImmutable;
@@ -32,12 +33,27 @@ use Override;
 /**
  * Finds the folder an eligible writer reaches its project's Docker through, records who holds it, and lets it go.
  */
-final readonly class ProjectDockerRunner implements ProjectDocker
+final readonly class ProjectDockerRunner implements ContainerExtension
 {
     /**
      * How long a held daemon stays without use before it stops.
      */
     private const int QUIET_MINUTES = 15;
+
+    /**
+     * Where an agent's container has the folder of its project's Docker socket.
+     */
+    private const string SOCKET_FOLDER = '/run/project-docker';
+
+    /**
+     * The group a project's rootless Docker gives its socket, which the agent joins to reach it.
+     */
+    private const string SOCKET_GROUP = '1000';
+
+    /**
+     * The socket folder is open to the user of the project's Docker, who makes the socket in it.
+     */
+    private const int SOCKET_FOLDER_MODE = 0777;
 
     public function __construct(
         private DomainRegistry $domains,
@@ -53,12 +69,32 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     ) {}
 
     /**
-     * The folder to mount at the agent's project-docker socket, or none when the start is not an eligible writer of a
-     * project that allows Docker. It writes nothing: the store is made when the container is registered.
-     *
-     * @return Option<string>
+     * The container with the socket of its project's own Docker, for an eligible writer of a project that allows it.
      */
     #[Override]
+    public function extend(ContainerStart $container, ProgramStartOptions $start): ContainerStart
+    {
+        foreach ($this->folderFor($start) as $folder) {
+            $this->files->ensureDirectoryExists($folder);
+
+            $this->files->chmod($folder, self::SOCKET_FOLDER_MODE);
+
+            return $container->withMount(Mount::readOnly($folder, self::SOCKET_FOLDER))
+                ->withGroup(self::SOCKET_GROUP)
+                ->withEnvironmentEntry('TESTCONTAINERS_HOST_OVERRIDE', '127.0.0.1')
+                ->withEnvironmentEntry('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE', '/var/run/docker.sock');
+        }
+
+        return $container;
+    }
+
+    /**
+     * The folder the agent reaches its project's Docker through; none when the start is not an eligible writer of a
+     * project that allows Docker.
+     *
+     * @param  ProgramStartOptions  $start
+     * @return Option<string>
+     */
     public function folderFor(ProgramStartOptions $start): Option
     {
         return $this->eligibleCheckout($start->actorId)->map($this->socketFolderOf(...));
@@ -69,7 +105,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
      * link key its Docker could reach gets none, and its store says why.
      */
     #[Override]
-    public function register(ProgramStartOptions $start, string $containerId): void
+    public function prepareTurn(ProgramStartOptions $start, string $containerId): void
     {
         foreach ($this->eligibleCheckout($start->actorId) as $checkout) {
             if ($this->keys->holdsKey($this->projectMountsOf($start))) {

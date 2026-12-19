@@ -356,6 +356,18 @@ final class Message extends ChildModel
     }
 
     /**
+     * The actor's receipts of the message that say the turn was shown it last.
+     *
+     * @param  Actor  $actor
+     * @param  TurnPresentation  $presentation
+     * @return HasMany<MessageReceipt, $this>
+     */
+    public function receiptsShownIn(Actor $actor, TurnPresentation $presentation): HasMany
+    {
+        return $this->receiptsOf($actor)->lastShownIn($presentation);
+    }
+
+    /**
      * The message's uploads.
      *
      * @return HasMany<Upload, $this>

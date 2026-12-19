@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Events;
 
 /**
- * A member changed its membership of an inbox, such as hiding the inbox from its open chats.
+ * A member changed its membership of an inbox, such as hiding the inbox from its open inboxes.
  */
 readonly class InboxMemberUpdated implements InboxEvent
 {

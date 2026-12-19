@@ -8,7 +8,7 @@ use App\Engine\Drivers\Exceptions\StartNotReady;
 use Override;
 
 /**
- * Refuses a start while the image with the programs of the agent's profile is still being built; the start is tried
+ * Refuses a start while the image with the agent's programs is still being built; the start is tried
  * again once it is ready.
  */
 final class ToolkitBuildPending extends StartNotReady
@@ -19,7 +19,7 @@ final class ToolkitBuildPending extends StartNotReady
     private const int SECONDS_UNTIL_READY = 35 * 60;
 
     /**
-     * The refusal of a start on the profile's image.
+     * The refusal of a start on the image.
      */
     public static function forStart(): self
     {

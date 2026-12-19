@@ -12,9 +12,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Enums\FilePreviewType;
-use App\Http\Pages\Contracts\PreviewableFile;
-use App\Http\Support\ShownFileHeaderBuilder;
+use Domain\Core\Inboxes\Contracts\PreviewableUpload;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Dto\UploadFolder;
 use Domain\Core\Inboxes\Events\UploadAttached;
@@ -24,6 +22,7 @@ use Domain\Core\Inboxes\Events\UploadShared;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Concerns\Api\UploadRelationApi;
 use Domain\Core\Inboxes\Resources\UploadResource;
+use Domain\Core\Inboxes\Support\ShownFileHeaderBuilder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -64,16 +63,28 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @mixin \Eloquent
  */
 #[Table('uploads')]
-final class Upload extends ChildModel implements PreviewableFile
+final class Upload extends ChildModel implements PreviewableUpload
 {
     use BelongsToOneActor;
     use MatchesWords;
-    use UploadRelationApi;
+    use UploadRelationApi {
+        assignMessage as private __assignMessage;
+    }
 
     /**
      * The words column.
      */
     protected const string WORDS_COLUMN = 'name';
+
+    /**
+     * The start of the MIME type of every image.
+     */
+    public const string IMAGE_MIME_PREFIX = 'image/';
+
+    /**
+     * The MIME type of a PDF.
+     */
+    private const string PDF_MIME_TYPE = 'application/pdf';
 
     /**
      * The start of the MIME type of a file that is text.
@@ -98,7 +109,7 @@ final class Upload extends ChildModel implements PreviewableFile
     /**
      * What the MIME type of an image or a sound starts with.
      */
-    private const array MEDIA_MIME_PREFIXES = ['image/', 'audio/'];
+    private const array MEDIA_MIME_PREFIXES = [self::IMAGE_MIME_PREFIX, 'audio/'];
 
     /**
      * The updated at.
@@ -158,10 +169,10 @@ final class Upload extends ChildModel implements PreviewableFile
     /**
      * Attaches the upload to the message it was stored for; only its inbox calls it.
      */
-    public function attachTo(Message $message): void
+    public function assignMessage(Message $message): void
     {
-        $this->setMessage($message);
-        $this->save();
+        $this->__assignMessage($message);
+
         $this->raise(new UploadAttached($this->inbox_id, $this->id, $message->id));
     }
 
@@ -290,6 +301,24 @@ final class Upload extends ChildModel implements PreviewableFile
         return $hasTextType || in_array($this->mime_type, self::TEXT_MIME_TYPES, true);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isImage(): bool
+    {
+        return str_starts_with($this->mime_type, self::IMAGE_MIME_PREFIX);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isPdf(): bool
+    {
+        return $this->mime_type === self::PDF_MIME_TYPE;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -322,7 +351,7 @@ final class Upload extends ChildModel implements PreviewableFile
             return $this->download();
         }
 
-        $headers = ShownFileHeaderBuilder::of($this->mime_type);
+        $headers = ShownFileHeaderBuilder::of($this);
 
         return Storage::disk(self::DISK)->response($this->stored_path, $this->name, $headers);
     }
@@ -451,15 +480,7 @@ final class Upload extends ChildModel implements PreviewableFile
      */
     private function isShownInline(): bool
     {
-        return $this->isImage() || FilePreviewType::isPdf($this->mime_type);
-    }
-
-    /**
-     * Whether it is image.
-     */
-    private function isImage(): bool
-    {
-        return FilePreviewType::isImage($this->mime_type);
+        return $this->isImage() || $this->isPdf();
     }
 
     /**

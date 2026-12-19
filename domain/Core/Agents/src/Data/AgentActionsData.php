@@ -23,7 +23,7 @@ final class AgentActionsData extends RecordActionsData
 {
     /**
      * Opening the agent, renaming it, putting it on another driver, taking it offline while it is online, then deleting
-     * it; the chat it opens is added by the domain that holds chats.
+     * it; the page it opens is added by the domain that holds it.
      */
     public static function fromAgent(Agent $agent): self
     {

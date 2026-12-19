@@ -32,7 +32,7 @@ final readonly class ImagesTab implements ToolkitsTab
         $imageCount = ToolkitSelection::query()->withPrograms()->count();
         $address = route(self::ROUTE);
 
-        return PageLinkData::of(__('toolkits.views.images'), $address, $isCurrent)->withIcon(Icon::Layers)->withCount($imageCount);
+        return PageLinkData::of(__('profiles.views.images'), $address, $isCurrent)->withIcon(Icon::Layers)->withCount($imageCount);
     }
 
     /**
@@ -41,7 +41,7 @@ final readonly class ImagesTab implements ToolkitsTab
     #[Override]
     public function way(): WayData
     {
-        return WayData::of(Icon::Layers, self::newImageAction(), __('toolkits.images.way_line'));
+        return WayData::of(Icon::Layers, self::newImageAction(), __('profiles.images.way_line'));
     }
 
     /**
@@ -49,6 +49,6 @@ final readonly class ImagesTab implements ToolkitsTab
      */
     public static function newImageAction(): PageActionData
     {
-        return PageActionData::visit(__('toolkits.images.new_image'), route('profiles.images.create'))->withIcon(Icon::Add);
+        return PageActionData::visit(__('profiles.images.new_image'), route('profiles.images.create'))->withIcon(Icon::Add);
     }
 }

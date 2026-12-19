@@ -300,4 +300,8 @@ return [
 
     'repository_visibility.private' => 'Private',
     'repository_visibility.public' => 'Public',
+
+    // ----------[ Installation Address Refused ]----------
+
+    'installation_address_refused' => 'The journal\'s address :address is not a plain HTTPS address, so it cannot be sent as a link. Set APP_URL to it.',
 ];

@@ -28,6 +28,8 @@ use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 #[CommandTest(WriteTurnReplyCommand::class)]
 final class WriteTurnReplyTest extends EngineTestCase
@@ -45,6 +47,11 @@ final class WriteTurnReplyTest extends EngineTestCase
      * The turn the agent was shown the messages in.
      */
     private const string TURN = '01J000000000000000000TURN0';
+
+    /**
+     * A turn after it, in which the agent was shown nothing.
+     */
+    private const string LATER_TURN = '01J000000000000000000TURN1';
 
     /**
      * An answer given with the reply command.
@@ -140,6 +147,54 @@ final class WriteTurnReplyTest extends EngineTestCase
         $this->assertSame($firstReply->id, $reply->id);
         $this->assertDatabaseCount('messages', 2);
         $this->assertRaised(TaggedReplyDropped::class, fn (TaggedReplyDropped $event) => $event->writerId === $agent->getKey());
+    }
+
+    public function test_a_command_for_a_message_answered_in_an_earlier_turn_gives_the_turn_s_own_reply(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentShownQuestions(1);
+
+        $target = $this->messageOf($inbox->id, $questionIds[0]);
+
+        $this->finishWith($inbox, $agent, 'Still waiting.');
+
+        $words = $this->commandFor($inbox->id, $target->number).self::REPLY;
+        $reply = $this->finishWith($inbox, $agent, $words, turnId: self::LATER_TURN)->get();
+        $again = $this->finishWith($inbox, $agent, $words, turnId: self::LATER_TURN)->get();
+
+        $this->assertSame(self::REPLY, $reply->body);
+        $this->assertSame($reply->id, $again->id);
+        $this->assertDatabaseCount('messages', 3);
+    }
+
+    public function test_a_turn_that_is_not_known_and_was_given_no_message_still_writes_its_answer(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentShownQuestions(1);
+
+        $target = $this->messageOf($inbox->id, $questionIds[0]);
+
+        $this->finishWith($inbox, $agent, 'Still waiting.');
+
+        $data = CreateMessageData::from(['body' => $this->commandFor($inbox->id, $target->number).self::REPLY]);
+        $command = new WriteTurnReplyCommand($inbox->id, $this->runOf($inbox, $agent)->id, $data, false);
+        $reply = $this->asActor($agent, fn () => $this->dispatch($command))->get();
+
+        $this->assertSame(self::REPLY, $reply->body);
+        $this->assertDatabaseCount('messages', 3);
+    }
+
+    public function test_the_files_of_the_final_words_come_with_the_turn_s_reply(): void
+    {
+        Storage::fake('uploads');
+
+        [$inbox, $agent] = $this->agentShownQuestions(1);
+
+        $file = UploadedFile::fake()->create('chart.png', 1);
+        $reply = $this->finishWith($inbox, $agent, 'Here it is.', files: [$file])->get();
+
+        $this->assertDatabaseHas('uploads', [
+            'message_id' => $reply->id,
+            'name' => 'chart.png',
+        ]);
     }
 
     public function test_words_before_a_command_on_a_later_line_are_the_turn_s_reply_and_the_command_answers_its_message(): void
@@ -246,22 +301,34 @@ final class WriteTurnReplyTest extends EngineTestCase
     }
 
     /**
-     * Writes the agent's final words that end the test turn.
+     * Writes the agent's final words that end the turn.
      *
      * @param  InboxResource  $inbox
      * @param  Actor  $agent
      * @param  string  $words
+     * @param  string  $turnId
+     * @param  list<UploadedFile>  $files
      * @return Option<MessageResource>
      */
-    private function finishWith(InboxResource $inbox, Actor $agent, string $words): Option
-    {
+    private function finishWith(
+        InboxResource $inbox,
+        Actor $agent,
+        string $words,
+        string $turnId = self::TURN,
+        array $files = [],
+    ): Option {
+        $data = CreateMessageData::from([
+            'body' => $words,
+            'files' => $files,
+        ]);
+
         $command = new WriteTurnReplyCommand(
             $inbox->id,
             $this->runOf($inbox, $agent)->id,
-            CreateMessageData::from(['body' => $words]),
+            $data,
             false,
             None::create(),
-            new Some(self::TURN),
+            new Some($turnId),
         );
 
         return $this->asActor($agent, fn () => $this->dispatch($command));

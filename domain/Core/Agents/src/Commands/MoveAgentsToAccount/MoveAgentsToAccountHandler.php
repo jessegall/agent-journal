@@ -37,7 +37,7 @@ final readonly class MoveAgentsToAccountHandler extends CommandHandler
         }
 
         foreach ($agents as $agent) {
-            $agent->moveTo($account);
+            $agent->assignAccount($account);
         }
 
         return $agents->values();

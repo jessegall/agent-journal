@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Toolkits\Enums\BuildStatus;
 
 /**
- * Something happened to a build of a profile's programs.
+ * Something happened to a build of an image.
  */
 interface ToolkitBuildEvent extends BusMessage
 {

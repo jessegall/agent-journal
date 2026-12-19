@@ -100,7 +100,7 @@ final class ImageShowPageTest extends EngineTestCase
             ->where('image.statusLine', __('toolkits.image.installing', ['name' => 'Both-Kit']))
             ->where('image.steps.count', 3)
             ->where('image.steps.done', 0)
-            ->where('image.steps.line', __('toolkits.image.step', [
+            ->where('image.steps.line', __('profiles.image.step', [
                 'step' => 1,
                 'count' => 3,
             ])));

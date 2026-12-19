@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
-use App\Http\Layouts\GalleryPageLayout;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Override;
@@ -33,7 +32,6 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
      */
     private const array BASE_OF_LAYOUT = [
         'ListPageLayout' => ListPageLayout::class,
-        'GalleryPageLayout' => GalleryPageLayout::class,
         'ChatPageLayout' => ChatPageLayout::class,
     ];
 

@@ -20,7 +20,7 @@ class Stack {
     }
 }
 
-/** The images that were opened, by profile; one with changes stays until it is saved or they are discarded. */
+/** The images that were opened, by the record they belong to; one with changes stays until it is saved or they are discarded. */
 const stacks = shallowReactive(new Map<string, Stack>());
 
 /** A toolkit dropped on an image that is not open yet, put on it once it opens. */
@@ -75,14 +75,14 @@ export function useImageStack() {
         replace,
 
         /** Opens the image with the toolkits it was saved with; changes made to it before stay. */
-        open(profileId: string, saved: readonly ImageBlockData[]): void {
-            const known = stacks.get(profileId);
-            const dropped = waiting.get(profileId);
+        open(recordId: string, saved: readonly ImageBlockData[]): void {
+            const known = stacks.get(recordId);
+            const dropped = waiting.get(recordId);
 
-            stacks.set(profileId, new Stack(saved, known?.isChanged ? known.blocks : saved));
-            openId.value = profileId;
-            lastId.value = profileId;
-            waiting.delete(profileId);
+            stacks.set(recordId, new Stack(saved, known?.isChanged ? known.blocks : saved));
+            openId.value = recordId;
+            lastId.value = recordId;
+            waiting.delete(recordId);
 
             if (dropped) add(dropped);
         },
@@ -91,13 +91,13 @@ export function useImageStack() {
             openId.value = null;
         },
 
-        /** Hands the toolkits of the open image to another profile's image, to be saved there once that opens. */
-        moveTo(profileId: string): void {
-            stacks.set(profileId, new Stack([], blocks.value));
+        /** Hands the toolkits of the open image to another record's image, to be saved there once that opens. */
+        moveTo(recordId: string): void {
+            stacks.set(recordId, new Stack([], blocks.value));
         },
 
         /** Puts the toolkit on an image once that opens. */
-        addOnOpen: (profileId: string, block: ImageBlockData) => waiting.set(profileId, block),
+        addOnOpen: (recordId: string, block: ImageBlockData) => waiting.set(recordId, block),
 
         has: (key: string): boolean => blocks.value.some((block) => block.key === key),
 
@@ -132,8 +132,8 @@ export function useImageStack() {
 export function useLastImage() {
     return {
         lastId: readonly(lastId),
-        holds: (profileId: string, key: string): boolean | undefined =>
-            stacks.get(profileId)?.blocks.some((block) => block.key === key),
+        holds: (recordId: string, key: string): boolean | undefined =>
+            stacks.get(recordId)?.blocks.some((block) => block.key === key),
         forget: (): void => void (lastId.value = null),
     };
 }
@@ -141,7 +141,7 @@ export function useLastImage() {
 /** Which images have changes that are not saved. */
 export function useUnsavedImages() {
     return {
-        isUnsaved: (profileId: string): boolean => stacks.get(profileId)?.isChanged ?? false,
+        isUnsaved: (recordId: string): boolean => stacks.get(recordId)?.isChanged ?? false,
         hasUnsaved: (): boolean => [...stacks.values()].some((held) => held.isChanged),
         forget: (): void => stacks.clear(),
     };

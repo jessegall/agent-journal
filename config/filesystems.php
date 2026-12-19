@@ -31,7 +31,6 @@ return [
     */
 
     'disks' => [
-
         'process-output' => [
             'driver' => 'local',
             'root' => storage_path('app/process-output'),
@@ -40,16 +39,6 @@ return [
             'throw' => true,
             'report' => false,
         ],
-
-        // Every file given in a chat, on the uploads volume: chats/<inbox>/<id>/<name> and shared/<id>/<name>.
-        'uploads' => [
-            'driver' => 'local',
-            'root' => env('JOURNAL_UPLOADS_ROOT', '/srv/journal/uploads'),
-            // Readable by the agent containers' own user, which runs under another id than the app.
-            'visibility' => 'public',
-            'throw' => true,
-        ],
-
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
@@ -57,7 +46,6 @@ return [
             'throw' => false,
             'report' => false,
         ],
-
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
@@ -66,7 +54,6 @@ return [
             'throw' => false,
             'report' => false,
         ],
-
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
@@ -79,7 +66,6 @@ return [
             'throw' => false,
             'report' => false,
         ],
-
     ],
 
     /*

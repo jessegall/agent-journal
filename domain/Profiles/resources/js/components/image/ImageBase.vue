@@ -20,7 +20,7 @@ defineProps<{
         <span class="grid h-5.5 w-6.5 flex-none place-items-center text-text-3"><Icon name="lock" :size="15" /></span>
         <div class="min-w-0 flex-1">
             <p class="text-body">
-                <span class="font-medium">{{ translate("toolkits.frontend.image.base") }}</span>
+                <span class="font-medium">{{ translate("profiles.frontend.image.base") }}</span>
                 {{ " " }}
                 <span class="text-small text-text-3">{{ line }}</span>
             </p>

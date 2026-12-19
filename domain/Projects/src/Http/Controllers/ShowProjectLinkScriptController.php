@@ -33,12 +33,12 @@ final readonly class ShowProjectLinkScriptController
     /**
      * The project stub path.
      */
-    private const string PROJECT_STUB_PATH = 'resources/host-scripts/journal-stub.sh';
+    private const string PROJECT_STUB_PATH = 'domain/Projects/resources/host-scripts/journal-stub.sh';
 
     /**
      * The launcher path.
      */
-    private const string LAUNCHER_PATH = 'resources/host-scripts/journal-launcher.sh';
+    private const string LAUNCHER_PATH = 'domain/Projects/resources/host-scripts/journal-launcher.sh';
 
     public function __construct(
         private Factory $views,

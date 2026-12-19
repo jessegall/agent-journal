@@ -72,15 +72,15 @@ final readonly class ImageResolver implements PageResolver
             ->name($profile->name)
             ->state($image->state())
             ->statusLine($image->statusLine())
-            ->runningLine(trans_choice('toolkits.image.keeping', $keeping))
+            ->runningLine(trans_choice('profiles.image.keeping', $keeping))
             ->steps(self::stepsOf($image)->getOrElse(Optional::create()))
             ->repair($image->repair($appliedVersion)->getOrElse(Optional::create()))
             ->blocks($image->blocks())
-            ->baseLine(__('toolkits.image.base'))
+            ->baseLine(__('profiles.image.base'))
             ->baseCommands($this->toolkits->baseCommands())
             ->saves($selection->map($this->savesOf(...))->getOrElse([]))
             ->version($version)
-            ->saveHref(self::saveAddressOf($profile, ['notice' => __('toolkits.image.saved')]))
+            ->saveHref(self::saveAddressOf($profile, ['notice' => __('profiles.image.saved')]))
             ->arrangeHref($arrangeHref)
             ->actions(self::actionsOf($profile, $image, $version))
             ->build();
@@ -100,7 +100,7 @@ final readonly class ImageResolver implements PageResolver
         $steps = ImageStepsData::from([
             'count' => $count,
             'done' => $done,
-            'line' => __('toolkits.image.step', [
+            'line' => __('profiles.image.step', [
                 'step' => min($count, $done + 1),
                 'count' => $count,
             ]),
@@ -124,7 +124,7 @@ final readonly class ImageResolver implements PageResolver
         foreach ($choices as $choice) {
             $saves[] = ImageSaveData::from([
                 'number' => $choice->number,
-                'title' => __('toolkits.image.save', [
+                'title' => __('profiles.image.save', [
                     'number' => $choice->number,
                     'toolkits' => $choice->manifest->chosenLine(),
                 ]),
@@ -143,25 +143,25 @@ final readonly class ImageResolver implements PageResolver
      */
     private static function actionsOf(Profile $profile, ToolkitImage $image, int $version): PageActionSetData
     {
-        $openProfile = PageActionData::visit(__('toolkits.image.open_profile'), route('profiles.show', $profile->id));
+        $openProfile = PageActionData::visit(__('profiles.image.open_profile'), route('profiles.show', $profile->id));
         $actions = [$openProfile];
 
         if ($image->toolkitNames() !== []) {
             $address = self::saveAddressOf($profile, [
                 'version' => $version,
                 'mode' => SelectionMode::Save->value,
-                'notice' => __('toolkits.image.deleted', ['name' => $profile->name]),
+                'notice' => __('profiles.image.deleted', ['name' => $profile->name]),
             ]);
 
-            $confirm = __('toolkits.image.delete_confirm', ['name' => $profile->name]);
+            $confirm = __('profiles.image.delete_confirm', ['name' => $profile->name]);
 
-            $actions[] = PageActionData::post(__('toolkits.image.delete'), $address)
+            $actions[] = PageActionData::post(__('profiles.image.delete'), $address)
                 ->withConfirm($confirm)
                 ->asDangerous();
         }
 
         $menu = PageMenuData::from([
-            'label' => __('toolkits.image.menu', ['name' => $profile->name]),
+            'label' => __('profiles.image.menu', ['name' => $profile->name]),
             'actions' => $actions,
         ]);
 

@@ -15,8 +15,6 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Scoped;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogDraftData;
-use App\Http\Data\FolderListingData;
-use App\Http\Data\FolderMatchesData;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
 use App\Http\Data\ListLandingData;
@@ -37,8 +35,6 @@ use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Layouts\Exceptions\WayLineMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
-use App\Http\Layouts\Resolvers\FolderListingResolver;
-use App\Http\Layouts\Resolvers\FolderMatchesResolver;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -55,7 +51,6 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
-use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -155,18 +150,6 @@ abstract class ListPageLayout extends PageObject implements Screen
     public ClosureLazy|ListFiltersData $filters {
         get => Lazy::closure($this->buildFilters(...));
     }
-
-    /**
-     * The folders in one folder of the machine, read only when a folder field of a form opens a folder.
-     */
-    #[DataResolver(FolderListingResolver::class)]
-    public OptionalProp|FolderListingData $folderListing;
-
-    /**
-     * The folders whose names hold the words typed in a folder field's picker, read only when it searches.
-     */
-    #[DataResolver(FolderMatchesResolver::class)]
-    public OptionalProp|FolderMatchesData $folderMatches;
 
     /**
      * The draft of a creation dialog the address names, which fills the dialog; reloaded as a draft changes.
@@ -687,7 +670,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The menu groups a kind of list page puts first, such as a gallery's grid and list; none for a plain list.
+     * The menu groups a kind of list page puts first, such as the grid and the list of the files; none for a plain list.
      *
      * @return list<MenuGroupData>
      */

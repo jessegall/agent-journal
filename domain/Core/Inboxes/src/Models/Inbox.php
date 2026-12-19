@@ -334,7 +334,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         $message = $this->createMessage($actor, $repliesTo, $turn, $data);
 
         foreach ($uploads as $upload) {
-            $upload->attachTo($message);
+            $upload->assignMessage($message);
         }
 
         $deliberateTarget = $repliesTo->filter(static fn (): bool => $turn->isEmpty());
@@ -807,7 +807,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Limits the query to the inboxes the actor is a member of and has not hidden from its open chats.
+     * Limits the query to the inboxes the actor is a member of and has not hidden from its open inboxes.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor

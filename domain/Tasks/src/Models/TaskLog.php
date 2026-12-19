@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Models\Concerns\Api\TaskLogRelationApi;
 use Domain\Tasks\Resources\TaskLogResource;
@@ -34,7 +35,6 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -104,13 +104,18 @@ final class TaskLog extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
-     * Orders the log lines by number.
+     * The log lines, the newest first, and only the important ones when the view shows those.
      *
      * @param  Builder<self>  $query
+     * @param  TaskLogView  $view
      */
     #[Scope]
-    protected function inOrder(Builder $query): void
+    protected function shownIn(Builder $query, TaskLogView $view): void
     {
-        $query->orderBy('number');
+        if ($view->isImportantOnly) {
+            $query->where('is_important', true);
+        }
+
+        $query->orderByDesc('number')->limit($view->lineCount);
     }
 }

@@ -1,4 +1,4 @@
-import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 import { InboxResource } from '../inboxes';
 export type AddFolderProjectPage = {
@@ -130,8 +130,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -183,6 +181,18 @@ readonly isFinished: boolean,
 readonly identity: string | null,
 };
 export type FolderLinkWay = 'picker' | 'command';
+export type FolderListingData = {
+readonly path: string,
+readonly folders: string[],
+readonly failure: string | null,
+};
+export type FolderMatchesData = {
+readonly words: string,
+readonly folders: string[],
+readonly label: string,
+readonly noMatchText: string,
+readonly failure: string | null,
+};
 export type FolderMode = 'project-folder' | 'separate-copy' | 'worktree';
 export type FolderPickerData = {
 bridgeNote: string,
@@ -521,12 +531,12 @@ changes?: CheckoutChangesData,
 deletion?: DeletionData,
 projectDocker?: ProjectDockerData,
 transfers?: ProjectTransfersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -585,24 +595,24 @@ layout?: SetupStepLayoutData,
 hasTopBar: boolean,
 };
 export type ProjectsIndexPage = {
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
 export type ProjectsPageLayout = {
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -748,8 +758,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,

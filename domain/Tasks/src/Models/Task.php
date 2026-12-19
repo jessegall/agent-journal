@@ -27,6 +27,7 @@ use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TaskListItemData;
 use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
@@ -178,6 +179,17 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     public function logs(): HasMany
     {
         return $this->hasMany(TaskLog::class);
+    }
+
+    /**
+     * The lines of the task's log a page shows, the newest first.
+     *
+     * @param  TaskLogView  $view
+     * @return HasMany<TaskLog, $this>
+     */
+    public function logsShownIn(TaskLogView $view): HasMany
+    {
+        return $this->logs()->shownIn($view);
     }
 
     /**

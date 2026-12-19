@@ -148,7 +148,8 @@ final class ProjectShowPageTest extends EngineTestCase
         $project = $this->domain(ProjectsApi::class)->create(name: 'Empty');
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.forms.0.fields.0.type', 'folder')
+            ->where('reader.menu.forms.0.fields.0.type', 'component')
+            ->where('reader.menu.forms.0.fields.0.component.path', 'components/form/FolderField')
             ->missing('folderListing')
             ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload->has('folderListing.path')));
     }

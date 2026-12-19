@@ -3,12 +3,12 @@ import ChoiceField from "@components/form/ChoiceField.vue";
 import EntryField from "@components/form/EntryField.vue";
 import Field from "@components/form/Field.vue";
 import FileField from "@components/form/FileField.vue";
-import FolderField from "@components/form/FolderField.vue";
 import MarkdownField from "@components/form/MarkdownField.vue";
 import Select from "@components/form/Select.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import Toggle from "@components/form/Toggle.vue";
 import { FIELD_DISABLED, type CreationValue } from "@components/dialog/creationValues";
+import { pageComponent } from "@layouts/pageComponents";
 import { inject } from "vue";
 import type { CreationFieldData } from "@/generated/types/core";
 
@@ -56,7 +56,13 @@ const isDisabled = inject(FIELD_DISABLED, () => false);
             </Field>
         </template>
         <template #toggle>
-            <Field v-slot="{ id }" :label="field.label" :hint="field.hint" :error="error" :data-creation-field="field.name">
+            <Field
+                v-slot="{ id }"
+                :label="field.label"
+                :hint="field.hint"
+                :error="error"
+                :data-creation-field="field.name"
+            >
                 <Toggle
                     :id="id"
                     :label="field.label"
@@ -111,16 +117,19 @@ const isDisabled = inject(FIELD_DISABLED, () => false);
                 :data-creation-field="field.name"
             />
         </template>
-        <template #folder>
-            <FolderField
-                v-model="value as string"
-                :label="field.label"
-                :hint="field.hint"
-                :error="error"
-                :placeholder="field.placeholder ?? undefined"
-                :data-creation-field="field.name"
-                @submit="emit('submit')"
-            />
+        <template #component>
+            <template v-if="field.component">
+                <component
+                    :is="pageComponent(field.component)"
+                    v-model="value as string"
+                    :label="field.label"
+                    :hint="field.hint"
+                    :error="error"
+                    :placeholder="field.placeholder ?? undefined"
+                    :data-creation-field="field.name"
+                    @submit="emit('submit')"
+                />
+            </template>
         </template>
         <template #default>
             <Field

@@ -22,7 +22,8 @@
                 "columns": [],
                 "entries": [],
                 "addLabel": null,
-                "parentName": null
+                "parentName": null,
+                "component": null
             },
             "error": "{state.domain_error}"
         },

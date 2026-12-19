@@ -1,12 +1,10 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, RecordReaderData, ListPageItemData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, TimelineData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, RecordReaderData, ListPageItemData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -94,6 +92,10 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: TaskResource | null,
 };
+export type TaskLogView = {
+readonly lineCount: number,
+readonly isImportantOnly: boolean,
+};
 export type TaskReaderData = {
 readonly title: string,
 readonly icon?: Icon,
@@ -134,8 +136,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -155,8 +155,6 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
@@ -167,12 +165,31 @@ results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
 filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
+};
+export type TimelineData = {
+readonly title: string,
+readonly days: TimelineDayData[],
+readonly count: number,
+readonly isImportantOnly: boolean,
+readonly nextLineCount: number | null,
+readonly moreLabel: string,
+readonly importantLabel: string,
+readonly importantOnlyLabel: string,
+readonly emptyText: string,
+};
+export type TimelineDayData = {
+readonly label: string,
+readonly entries: TimelineEntryData[],
+};
+export type TimelineEntryData = {
+readonly time: string | null,
+readonly writer: string,
+readonly text: string,
+readonly isImportant: boolean,
 };
 export type UpdateTaskData = {
 readonly title?: string,

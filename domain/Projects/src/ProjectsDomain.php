@@ -15,7 +15,6 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
-use App\Engine\Projects\Contracts\ProjectDockerProvider;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -129,7 +128,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, ExtensionProvider, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectDockerProvider, ReaderExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, ExtensionProvider, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ReaderExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function title(): string
@@ -141,12 +140,6 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
     public function description(): string
     {
         return __('projects.domain.description');
-    }
-
-    #[Override]
-    public function projectDocker(): string
-    {
-        return ProjectDockerRunner::class;
     }
 
     #[Override]
@@ -376,6 +369,7 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
             ProjectCheckoutCard::class,
             ProjectCommentTarget::class,
             ProfileDockerAccess::class,
+            ProjectDockerRunner::class,
             StoredProjectChoiceSource::class,
             FolderSetupOption::class,
             NewProjectSetupOption::class,

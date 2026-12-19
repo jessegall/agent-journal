@@ -31,6 +31,7 @@ final class CreationFieldData extends JournalData
      * @param  Option<string>  $placeholder  the words an empty field shows; null for a field that is never empty
      * @param  Option<string>  $value  the text the field starts with; none for an empty field
      * @param  Option<string>  $parentName  the field whose choice decides which options are offered; null for none
+     * @param  Option<PageComponentData>  $component  what draws a field of a domain; none for any other field
      */
     public function __construct(
         public readonly string $name,
@@ -47,6 +48,7 @@ final class CreationFieldData extends JournalData
         public readonly array $entries = [],
         public readonly Option $addLabel = new None(),
         public readonly Option $parentName = new None(),
+        public readonly Option $component = new None(),
     ) {}
 
     /**
@@ -100,17 +102,30 @@ final class CreationFieldData extends JournalData
     }
 
     /**
-     * A field that takes a folder of the machine, typed or picked from its folders.
+     * A field of one text that a component of a domain draws, such as one that picks a folder.
      *
      * @param  string  $name
      * @param  string  $label
+     * @param  PageComponentData  $component
      * @param  string  $placeholder
      * @param  Option<string>  $value
      * @return self
      */
-    public static function folder(string $name, string $label, string $placeholder, Option $value = new None()): self
-    {
-        return new self($name, $label, CreationFieldType::Folder, new Some($placeholder), $value);
+    public static function drawnBy(
+        string $name,
+        string $label,
+        PageComponentData $component,
+        string $placeholder,
+        Option $value = new None(),
+    ): self {
+        return new self(
+            $name,
+            $label,
+            CreationFieldType::Component,
+            new Some($placeholder),
+            $value,
+            component: new Some($component),
+        );
     }
 
     /**

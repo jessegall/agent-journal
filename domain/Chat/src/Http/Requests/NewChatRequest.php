@@ -48,12 +48,10 @@ final class NewChatRequest extends FormRequest
      */
     public function connectingAddress(): string
     {
-        $values = [
+        return route('chats.new', [
             ...$this->query(),
             self::CONNECTING => 1,
-        ];
-
-        return route('chats.new', $values, absolute: false);
+        ], absolute: false);
     }
 
     /**

@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A log grouped by day, newest first, with its title, the words of its Important mark and filter, and what it says
+ * while it is empty.
+ */
+#[TypeScript]
+final class TimelineData extends JournalData
+{
+    /**
+     * @param  string  $title
+     * @param  list<TimelineDayData>  $days
+     * @param  int  $count  how many lines the whole log has
+     * @param  bool  $isImportantOnly  whether only the important lines show
+     * @param  Option<int>  $nextLineCount  how many lines to show with older ones; none once all lines show
+     * @param  string  $moreLabel  the button that shows older lines
+     * @param  string  $importantLabel
+     * @param  string  $importantOnlyLabel
+     * @param  string  $emptyText
+     */
+    public function __construct(
+        public readonly string $title,
+        #[DataCollectionOf(TimelineDayData::class)]
+        public readonly array $days,
+        public readonly int $count,
+        public readonly bool $isImportantOnly,
+        public readonly Option $nextLineCount,
+        public readonly string $moreLabel,
+        public readonly string $importantLabel,
+        public readonly string $importantOnlyLabel,
+        public readonly string $emptyText,
+    ) {}
+}

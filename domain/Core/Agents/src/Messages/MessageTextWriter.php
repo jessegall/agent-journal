@@ -26,7 +26,7 @@ final readonly class MessageTextWriter
     ) {}
 
     /**
-     * The messages of one inbox as the reader reads them, one after another, after the line naming the record the chat is
+     * The messages of one inbox as the reader reads them, one after another, after the line naming the record the inbox is
      * about; each as InboxesApi::messagesOf gives it, with its uploads and the message it answers.
      *
      * @param  string  $inboxId

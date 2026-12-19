@@ -441,7 +441,7 @@ final readonly class RawReflectionScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                $wrapperScan = new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']);
+                $configuredValidator = new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']);
 
                 return [new FixtureCase('no code outside the wrapper uses native reflection', ['tests/Fixtures/RawReflection'], [['line' => 18, 'message' => 'new ReflectionClass
 Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 23, 'message' => 'new ReflectionMethod
@@ -463,7 +463,7 @@ Use a Reflector or the answer it gives.'], ['line' => 21, 'message' => 'new Refl
 Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 26, 'message' => 'ReflectionClass::getName()
 Use the Reflector answer for it; add that answer to the wrapper when it has none.'], ['line' => 32, 'message' => 'ReflectionClass type
 Use a Reflector or the answer it gives.']]), new FixtureCase('a wrapper file uses native reflection and keeps it out of its public signature', ['tests/Fixtures/RawReflection/RawReflectionWrapper.php'], [['line' => 32, 'message' => 'ReflectionClass in a public signature
-Use a private native handle and a public answer that names no native reflector.']], configuredValidator: $wrapperScan)];
+Use a private native handle and a public answer that names no native reflector.']], configuredValidator: $configuredValidator)];
             }
 
             public function test_native_reflection_is_found_by_its_resolved_name_and_its_receivers_declared_type(): void

@@ -102,7 +102,9 @@ use Override;
 final class ChatMark extends RootModel
 {
     use BelongsToOneActor;
-    use ChatMarkRelationApi;
+    use ChatMarkRelationApi {
+        assignReplyMessage as private __assignReplyMessage;
+    }
     use HasChronologicalOrder;
 
     /**
@@ -241,10 +243,10 @@ final class ChatMark extends RootModel
     /**
      * Records the message that holds the answer to the question the mark stands for.
      */
-    public function recordReply(MessageResource $message): void
+    public function assignReplyMessage(MessageResource $message): void
     {
-        $this->setReplyMessage($message);
-        $this->save();
+        $this->__assignReplyMessage($message);
+
         $this->raise(new ChatMarkReplyRecorded($this->inbox_id, $this->id));
     }
 

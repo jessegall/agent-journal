@@ -170,7 +170,7 @@ final class ClientFilesFileTest extends EngineTestCase
         File::put("{$server}/origin", self::SAMPLE_UNANSWERED_ORIGIN."\n");
         File::put("{$server}/key", str_repeat('b', 64)."\n");
 
-        File::copy(base_path('resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
+        File::copy(base_path('domain/Projects/resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
         File::ensureDirectoryExists("{$home}/bin");
         File::put("{$home}/bin/claude", "#!/bin/sh\ntouch \"\$HOME/claude-ran\"\n");
 
@@ -437,7 +437,7 @@ final class ClientFilesFileTest extends EngineTestCase
         File::put("{$server}/origin", $journal->address()."\n");
         File::put("{$server}/key", str_repeat('b', 64)."\n");
 
-        File::copy(base_path('resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
+        File::copy(base_path('domain/Projects/resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
         File::ensureDirectoryExists("{$home}/bin");
 
         $program = "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/program-ran\"\n";

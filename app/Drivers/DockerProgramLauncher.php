@@ -17,6 +17,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\AgentImageResolver;
+use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
@@ -27,8 +28,6 @@ use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Projects\Contracts\ProjectDocker;
-use App\Engine\Projects\Contracts\ProjectDockerProvider;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Sessions\ProgramImageResolver;
@@ -39,7 +38,6 @@ use Illuminate\Bus\UniqueLock;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Cache\Repository;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -96,15 +94,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     private const int SHARED_FOLDER_MODE = 0777;
 
-    /**
-     * The group a project's rootless Docker gives its socket, which the agent joins to reach it.
-     */
-    private const string PROJECT_DOCKER_GROUP = '1000';
-
     public function __construct(
         private DockerService $docker,
         private DomainRegistry $domains,
-        private Container $container,
         private ProgramImageResolver $images,
         private QueueingDispatcher $jobs,
         private AgentImageResolver $resolver,
@@ -130,7 +122,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     {
         $containerId = $this->agentContainerFor($start);
 
-        $this->registerProjectDocker($start, $containerId);
+        $this->prepareTurn($start, $containerId);
 
         $socket = $this->startTurn($containerId, $start);
 
@@ -160,7 +152,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $container = $this->docker->inspectNamed($name);
 
         foreach ($container as $found) {
-            $this->beforeProjectDockerRemoval($found->id);
+            foreach ($this->extensions() as $extension) {
+                $extension->beforeRemoval($found->id);
+            }
 
             $this->docker->stopContainer($found->id, self::STOP_GRACE_SECONDS);
 
@@ -217,15 +211,13 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $containerStart = $containerStart->withEnvironment($start->environment);
 
-        $this->ensureProjectDockerFolder($start);
+        $container = $this->docker->startContainer($this->extended($containerStart, $start));
 
-        $container = $this->docker->startContainer($this->withProjectSocket($containerStart, $start));
-
-        $this->registerProjectDocker($start, $container->id);
+        $this->prepareTurn($start, $container->id);
 
         $socket = new UnixSocket("{$source}/stdio.sock");
 
-        return new ContainerSocket($socket, $this->docker, $container->id, $this->projectDockers());
+        return new ContainerSocket($socket, $this->docker, $container->id, $this->extensions());
     }
 
     /**
@@ -262,8 +254,6 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         }
 
         $this->stopAgentContainer($start->actorId);
-
-        $this->ensureProjectDockerFolder($start);
 
         $containerId = $this->docker->startContainer($wanted)->id;
 
@@ -365,7 +355,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $container = $this->journalContainerOf($imageId, $name, self::IDLE_COMMAND, $mounts, $start);
 
-        return $this->withProjectSocket($container, $start)->withLabels($labels)->withDigestLabel();
+        return $this->extended($container, $start)->withLabels($labels)->withDigestLabel();
     }
 
     /**
@@ -540,70 +530,36 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     }
 
     /**
-     * The container with the project's own Docker socket mounted, for an eligible writer; the container unchanged
-     * otherwise.
+     * The container with what the enabled domains add to it.
      */
-    private function withProjectSocket(ContainerStart $container, ProgramStartOptions $start): ContainerStart
+    private function extended(ContainerStart $container, ProgramStartOptions $start): ContainerStart
     {
-        foreach ($this->projectDockers() as $projects) {
-            foreach ($projects->folderFor($start) as $path) {
-                return $container->withMount(Mount::readOnly($path, '/run/project-docker'))
-                    ->withGroup(self::PROJECT_DOCKER_GROUP)
-                    ->withEnvironmentEntry('TESTCONTAINERS_HOST_OVERRIDE', '127.0.0.1')
-                    ->withEnvironmentEntry('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE', '/var/run/docker.sock');
-            }
+        $extended = $container;
+
+        foreach ($this->extensions() as $extension) {
+            $extended = $extension->extend($extended, $start);
         }
 
-        return $container;
+        return $extended;
     }
 
     /**
-     * Makes the project folder's Docker folder before a container mounts it, as Docker refuses a missing one.
+     * Makes what the domains added to the container ready for a turn.
      */
-    private function ensureProjectDockerFolder(ProgramStartOptions $start): void
+    private function prepareTurn(ProgramStartOptions $start, string $containerId): void
     {
-        foreach ($this->projectDockers() as $projects) {
-            foreach ($projects->folderFor($start) as $path) {
-                $this->files->ensureDirectoryExists($path);
-
-                $this->files->chmod($path, self::SHARED_FOLDER_MODE);
-            }
+        foreach ($this->extensions() as $extension) {
+            $extension->prepareTurn($start, $containerId);
         }
     }
 
     /**
-     * Records the container as the live writer of the project folder's Docker.
-     */
-    private function registerProjectDocker(ProgramStartOptions $start, string $containerId): void
-    {
-        foreach ($this->projectDockers() as $projects) {
-            $projects->register($start, $containerId);
-        }
-    }
-
-    /**
-     * Lets the project folder's Docker go before the container is removed.
-     */
-    private function beforeProjectDockerRemoval(string $containerId): void
-    {
-        foreach ($this->projectDockers() as $projects) {
-            $projects->beforeRemoval($containerId);
-        }
-    }
-
-    /**
-     * The project Dockers of the enabled domains.
+     * What the enabled domains add to the containers of agents.
      *
-     * @return list<ProjectDocker>
+     * @return list<ContainerExtension>
      */
-    private function projectDockers(): array
+    private function extensions(): array
     {
-        $dockers = [];
-
-        foreach ($this->domains->providing(ProjectDockerProvider::class) as $domain) {
-            $dockers[] = $this->container->make($domain->projectDocker());
-        }
-
-        return $dockers;
+        return $this->domains->extensionsOf(ContainerExtension::class);
     }
 }

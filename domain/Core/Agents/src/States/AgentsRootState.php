@@ -55,7 +55,7 @@ final class AgentsRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Gives an agent back from another program what was written in the chat while it was away.
+     * Gives an agent back from another program what was written in the inbox while it was away.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>

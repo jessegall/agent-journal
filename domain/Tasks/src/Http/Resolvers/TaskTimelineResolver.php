@@ -6,11 +6,11 @@ namespace Domain\Tasks\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
-use App\Http\Data\TimelineData;
-use App\Http\Data\TimelineDayData;
-use App\Http\Data\TimelineEntryData;
 use App\Http\Pages\Contracts\PageResolver;
 use Carbon\CarbonInterface;
+use Domain\Tasks\Data\TimelineData;
+use Domain\Tasks\Data\TimelineDayData;
+use Domain\Tasks\Data\TimelineEntryData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\TaskLog;
 use Illuminate\Database\Eloquent\Collection;
@@ -37,11 +37,16 @@ final readonly class TaskTimelineResolver implements PageResolver
     public function resolve(): TimelineData
     {
         $task = $this->request->record();
-        $logs = $task->logs()->inOrder()->get()->reverse();
+        $view = $this->request->logView();
+        $logs = $task->getLogsShownIn($view);
 
         return TimelineData::from([
             'title' => __('tasks.reader_log'),
             'days' => $this->daysOf($logs),
+            'count' => $task->countLogs(),
+            'isImportantOnly' => $view->isImportantOnly,
+            'nextLineCount' => $view->nextLineCount($logs->count()),
+            'moreLabel' => __('tasks.reader.more_log'),
             'importantLabel' => __('tasks.reader.important'),
             'importantOnlyLabel' => __('tasks.reader.important_only'),
             'emptyText' => __('tasks.reader.empty_log'),

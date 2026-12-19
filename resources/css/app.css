@@ -2,8 +2,6 @@
 
 @import "tw-animate-css";
 
-@import "./generated/domain-sources.css";
-
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -35,7 +33,6 @@
     --radius-button: 7px;
     --radius-field: 8px;
     --radius-menu: 9px;
-    --radius-bubble: 10px;
     --radius-card: 12px;
     --radius-composer: 14px;
 
@@ -77,10 +74,7 @@
     --color-raised: var(--raised);
     --color-hover: var(--hover);
     --color-sel: var(--sel);
-    --color-float-bar: var(--float-bar);
     --color-chip: var(--chip);
-    --color-bubble: var(--bubble);
-    --color-bubble-agent: var(--bubble-agent);
     --color-code-bg: var(--code-bg);
     --color-sx-key: var(--sx-key);
     --color-sx-str: var(--sx-str);
@@ -140,11 +134,6 @@
     --shadow-pop: 0 6px 20px rgba(20, 22, 30, 0.13);
 }
 
-/* A grid of tiles: as many columns of at least 10rem as fit, each as wide as the others. */
-@utility grid-cols-tiles {
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-}
-
 :root {
     color-scheme: light;
     --inset: 16px;
@@ -157,7 +146,6 @@
     /* The stacking ladder inside the app. A window's place in the stack adds to --z-window. */
     --z-strip: 6;
     --z-window: 20;
-    --z-chat-panel: 30;
     --z-comment: 70;
     --z-drop-preview: 80;
     --z-drop-compass: 82;
@@ -187,12 +175,7 @@
     --raised: #f7f6f4;
     --hover: #efedea;
     --sel: #e8e5e1;
-    /* Version 5 hard-codes the float bar dark; version 6 gives it a light value. */
-    --float-bar: #f1efec;
     --chip: #edeae6;
-    --bubble: #f4f2ef;
-    /* A message of someone else sits on a fainter bubble than your own. */
-    --bubble-agent: #f8f7f5;
     --code-bg: #f6f5f2;
     /* Highlighted JSON: keys, strings, numbers, true/false/null and punctuation, each readable on --code-bg. */
     --sx-key: #9a4a12;
@@ -276,10 +259,7 @@
     --raised: #1a1817;
     --hover: #201e1c;
     --sel: #252220;
-    --float-bar: #121110;
     --chip: #282523;
-    --bubble: #1c1a18;
-    --bubble-agent: #181716;
     --code-bg: #131211;
     --sx-key: #e6a679;
     --sx-str: #a3cf9b;
@@ -400,67 +380,11 @@
         animation: mark-breathe 3.6s ease-in-out infinite;
     }
 
-    .chat-scroll {
-        overflow-anchor: none;
-        scrollbar-width: none;
-    }
-
-    .chat-scroll::-webkit-scrollbar {
-        display: none;
-    }
-
-    /* A message that arrives while the chat is open fades in, rising a few pixels; reduced motion shows it at once. */
-    .chat-message-land {
-        animation: chat-message-land 320ms cubic-bezier(0.22, 0.7, 0.3, 1);
-    }
-
-    @keyframes chat-message-land {
-        from {
-            opacity: 0;
-            transform: translateY(6px);
-        }
-    }
-
-    /* A card docked while its chat is open arrives fading in and rising a few pixels. */
-    .dock-card-arrive {
-        animation: chat-message-land 240ms var(--ease-journal);
-    }
-
-    /* A card whose record changed its state is washed in the state's colour once; reduced motion leaves it still. */
-    .record-card-wash {
-        opacity: 0;
-        animation: record-card-wash 960ms var(--ease-journal);
-    }
-
-    @keyframes record-card-wash {
-        from {
-            opacity: 0.14;
-        }
-    }
-
-    .chat-working-label {
-        background: linear-gradient(90deg, currentColor 35%, var(--text) 50%, currentColor 65%);
-        background-size: 250% 100%;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        animation: chat-working-glimmer 2.8s linear infinite;
-    }
-
     /* A skeleton waiting for its content: a soft light sweeps across it; reduced motion keeps it still. */
     .skeleton-shimmer {
         background: linear-gradient(90deg, var(--skel) 30%, var(--hover) 50%, var(--skel) 70%);
         background-size: 300% 100%;
         animation: skeleton-shimmer 1.6s ease-in-out infinite;
-    }
-
-    .menu-items-arrive {
-        animation: menu-items-arrive 140ms ease-out;
-    }
-
-    @keyframes menu-items-arrive {
-        from {
-            opacity: 0;
-        }
     }
 
     @keyframes skeleton-shimmer {
@@ -472,82 +396,11 @@
         }
     }
 
-    @keyframes chat-working-glimmer {
-        from {
-            background-position: 100% 0;
-        }
-        to {
-            background-position: 0 0;
-        }
-    }
-
-    .chat-working-dots {
-        display: inline-flex;
-        gap: 2px;
-        align-items: center;
-    }
-
-    .chat-working-dots i {
-        width: 2px;
-        height: 2px;
-        border-radius: 50%;
-        background: currentColor;
-        opacity: 0.5;
-        animation: chat-working-dot 1.4s ease-in-out infinite;
-    }
-
-    .chat-working-dots i:nth-child(2) {
-        animation-delay: 160ms;
-    }
-    .chat-working-dots i:nth-child(3) {
-        animation-delay: 320ms;
-    }
-
-    @keyframes chat-working-dot {
-        0%,
-        75%,
-        100% {
-            opacity: 0.3;
-        }
-        35% {
-            opacity: 1;
-        }
-    }
-
-    .chat-starting-label .chat-working-dots {
-        position: absolute;
-        left: 100%;
-        margin-left: 6px;
-        color: var(--text-3);
-    }
-
-    .chat-starting-label .chat-working-dots + svg {
-        margin-left: 24px;
-    }
-
-    .chat-starting-lines {
-        inline-size: 100%;
-        contain: inline-size;
-        text-align: left;
-    }
-
-    .chat-starting-lines > * {
-        inline-size: max-content;
-        max-inline-size: min(42cqw, 26rem);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .chat-working-label {
-            background: none;
-            -webkit-text-fill-color: currentColor;
-        }
-    }
-
     a:hover {
         color: var(--text);
     }
 
-    /* Version 5's cursors while a splitter or a window is dragged (panes/ResizeHandle.vue, panes/DragGhost.vue). */
+    /* The cursors while a splitter is dragged. */
     body.resizing,
     body.resizing * {
         cursor: col-resize !important;
@@ -557,12 +410,6 @@
     body.resizing-y,
     body.resizing-y * {
         cursor: row-resize !important;
-        user-select: none;
-    }
-
-    body.dragging-window,
-    body.dragging-window * {
-        cursor: grabbing !important;
         user-select: none;
     }
 

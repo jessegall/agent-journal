@@ -119,7 +119,9 @@ use Override;
 #[ReloadSignal(AgentEvent::class, PublicationEvent::class)]
 final class Agent extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
-    use AgentRelationApi;
+    use AgentRelationApi {
+        assignAccount as private __assignAccount;
+    }
     use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
@@ -248,10 +250,10 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     /**
      * Moves the agent to another account, which its next turn runs on.
      */
-    public function moveTo(Account $account): void
+    public function assignAccount(Account $account): void
     {
-        $this->setAccount($account);
-        $this->save();
+        $this->__assignAccount($account);
+
         $this->raise(new AgentMoved($this->id, $this->actor_id, $this->number, $this->name));
     }
 

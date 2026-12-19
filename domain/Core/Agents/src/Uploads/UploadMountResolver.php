@@ -9,7 +9,6 @@ use App\Engine\Docker\Dto\Mount;
 use Domain\Core\Inboxes\Dto\UploadFolder;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\UploadResource;
-use Illuminate\Container\Attributes\Config;
 
 /**
  * The folders of uploaded files an agent's container holds, and where it finds one file: the shared folder and the
@@ -17,11 +16,12 @@ use Illuminate\Container\Attributes\Config;
  */
 final readonly class UploadMountResolver
 {
-    public function __construct(
-        private InboxesApi $inboxes,
-        #[Config('journal.uploads.container_root')]
-        private string $containerRoot,
-    ) {}
+    /**
+     * The folder of an agent's container that holds the uploaded files.
+     */
+    private const string CONTAINER_FOLDER = '/uploads';
+
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * The mounts for the folders the agent's files lie in; every turn of the agent gives the same, so its container stays
@@ -42,7 +42,7 @@ final readonly class UploadMountResolver
      */
     public function containerPathOf(UploadResource $upload): string
     {
-        return "{$this->containerRoot}/{$upload->storedPath}";
+        return self::CONTAINER_FOLDER.'/'.$upload->storedPath;
     }
 
     /**
@@ -52,7 +52,7 @@ final readonly class UploadMountResolver
     {
         return Mount::from([
             'source' => $folder->path,
-            'target' => "{$this->containerRoot}/{$folder->name}",
+            'target' => self::CONTAINER_FOLDER.'/'.$folder->name,
             'isReadOnly' => false,
         ]);
     }

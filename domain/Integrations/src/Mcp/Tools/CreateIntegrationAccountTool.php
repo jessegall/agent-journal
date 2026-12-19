@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Http\Contracts\InstallationAddress;
 use App\Mcp\CommandTool;
 use App\Mcp\Contracts\SensitiveTool;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Dto\IntegrationAccountRequest;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Resources\IntegrationAccountResource;
+use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;

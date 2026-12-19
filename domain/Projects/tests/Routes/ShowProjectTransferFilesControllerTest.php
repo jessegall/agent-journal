@@ -23,7 +23,7 @@ final class ShowProjectTransferFilesControllerTest extends EngineTestCase
     {
         $uploads = sys_get_temp_dir().'/uploads-'.Str::random(8);
 
-        config(['journal.uploads.root' => $uploads]);
+        config(['projects.transfers_folder' => "{$uploads}/transfers"]);
 
         $this->actor();
 

@@ -75,8 +75,8 @@ code. Read it before writing or changing a domain.
   object that says what it is and answers what the model asks of it, never a bare string named like an id.
 - A model sets an id column through its generated relation API, never by hand: `set<Link>($record)` fills the column
   without saving, for a `create` that saves once at its end, and `assign<Link>($record)` fills it and saves, for a change
-  that only links. An `Option` link takes an `Option` of the record. Inside its own methods a model calls only
-  `set<Link>`, never `assign<Link>`, and saves once itself, so no change saves twice behind its back
+  that only links. An `Option` link takes an `Option` of the record. On itself a model calls only
+  `set<Link>`, never `assign<Link>`, and saves once, so no change saves twice behind its back
   (`ModelAssignCallValidator`, `php tools/refactor model-set-calls --apply`). The generator writes them, with `get<Link>` and
   `find<Link>`, for every belongsTo but a child's root, and `BelongsToOneActor` gives `setActor` and `assignActor`
   (`LinkSetterValidator`, `php tools/refactor link-setters --apply`).
@@ -121,6 +121,23 @@ code. Read it before writing or changing a domain.
   have both, and a model that cannot extend them, such as `User`, uses the two itself. The running command sends the event
   after its commit, so a model changes only inside a command: an event raised outside one is refused. Nobody calls the
   global `event()` or the `Event` facade (`GlobalEventValidator`).
+- A method that only links a record, saves and raises its event is the model's own `assign<Link>`, never a method under a
+  name beside it such as `attachTo`. It calls the one of the trait and raises the event. Whenever a class overrides a
+  method of a trait it uses, it takes the trait's version in as `private` under the same name after two underscores
+  (`LinkAssignmentValidator`, `php tools/refactor link-assignments --apply`):
+
+```php
+use UploadRelationApi {
+    assignMessage as private __assignMessage;
+}
+
+public function assignMessage(Message $message): void
+{
+    $this->__assignMessage($message);
+
+    $this->raise(new UploadAttached($this->inbox_id, $this->id, $message->id));
+}
+```
 - An actor is passed as the engine's `Actor`; a table stores its `getKey()` in `actor_id`.
 - Only the `Actor` contract's method is called `getKey()`, as Laravel names a model's key; everything else says id:
   `actorId`, `memberId`, `memberIds`, `readerId`, the column `actor_id`. Never `actorKey` or `memberKey`.

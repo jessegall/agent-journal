@@ -114,3 +114,16 @@ function focusNext(index: number): void {
         </section>
     </template>
 </template>
+
+<style>
+.dock-card-arrive {
+    animation: dock-card-arrive 240ms var(--ease-journal);
+}
+
+@keyframes dock-card-arrive {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+</style>

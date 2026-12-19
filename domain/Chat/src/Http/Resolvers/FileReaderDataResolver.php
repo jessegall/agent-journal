@@ -8,12 +8,12 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\FilePreviewType;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Enums\FilePreviewType;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Requests\UploadRequest;
 use Domain\Core\Inboxes\InboxesApi;
@@ -45,7 +45,7 @@ final readonly class FileReaderDataResolver implements PageResolver
     {
         $upload = $this->request->record();
         $reference = MenuReferenceData::to(FileMenu::class, $upload->id);
-        $file = $this->request->previewableFile();
+        $file = $this->request->previewableUpload();
 
         return RecordReaderData::titled($upload->name)
             ->withIcon(Icon::File)

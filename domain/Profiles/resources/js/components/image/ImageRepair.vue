@@ -39,12 +39,12 @@ const { choose } = useHostedActions();
             </SecondaryButton>
             <template v-if="repair.previousSave">
                 <GhostButton data-image-earlier @click="$emit('restore', repair.previousSave)">
-                    {{ translate("toolkits.frontend.image.earlier", { number: repair.previousSave }) }}
+                    {{ translate("profiles.frontend.image.earlier", { number: repair.previousSave }) }}
                 </GhostButton>
             </template>
             <template v-if="repair.output">
                 <GhostButton :aria-expanded="isOpen" data-image-details @click="isOpen = !isOpen">
-                    {{ translate("toolkits.frontend.image.details") }}
+                    {{ translate("profiles.frontend.image.details") }}
                 </GhostButton>
             </template>
         </div>

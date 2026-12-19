@@ -14,7 +14,7 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Collection;
 
 /**
- * Writes what an agent missed in a chat while it worked with another program, for the first turn it is back.
+ * Writes what an agent missed in an inbox while it worked with another program, for the first turn it is back.
  */
 final readonly class TakeoverTextWriter
 {

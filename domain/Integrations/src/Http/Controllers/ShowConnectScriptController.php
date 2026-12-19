@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Engine\Http\Contracts\InstallationAddress;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Http\Response;
 use Illuminate\View\Factory;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

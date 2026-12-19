@@ -43,7 +43,8 @@ final class ModelSetCallWriter extends RefactorTool
     private const array MENTIONS = ['->assign'];
 
     /**
-     * Every call of a saving setter in the methods of the class, assign<Link>(...) on any record.
+     * Every call of a saving setter the class makes on itself, $this->assign<Link>(...); one on another record is that
+     * record's own change.
      *
      * @param  Class_  $class
      * @return list<MethodCall>
@@ -140,11 +141,12 @@ final class ModelSetCallWriter extends RefactorTool
     }
 
     /**
-     * Whether the node calls a saving setter.
+     * Whether the node calls a saving setter on the object itself.
      */
     private static function isAssignCall(Node $node): bool
     {
         return $node instanceof MethodCall && $node->name instanceof Identifier
+            && $node->var instanceof Expr\Variable && $node->var->name === 'this'
             && preg_match('/^'.self::SAVING_SETTER.'[A-Z]/', $node->name->toString()) === 1;
     }
 

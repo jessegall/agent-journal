@@ -60,7 +60,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     {
         $agent = $this->dockerWriter();
 
-        $this->runner()->register($this->startOf($agent), 'container-1');
+        $this->runner()->prepareTurn($this->startOf($agent), 'container-1');
 
         $this->assertSame(1, $this->dockerStores()->heldBy('container-1')->count());
 
@@ -130,7 +130,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $docker->exitCode = 3;
 
-        $this->runner()->register($this->startOf($agent), 'container-1');
+        $this->runner()->prepareTurn($this->startOf($agent), 'container-1');
 
         $store = $this->dockerStores()->firstOrFail();
 
@@ -190,8 +190,8 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $project = Project::query()->findOrFail($this->checkoutOf($writer)->project_id);
         $copyWriter = $this->copyWriter($project);
 
-        $this->runner()->register($this->startOf($writer), 'container-1');
-        $this->runner()->register($this->startOf($copyWriter), 'container-2');
+        $this->runner()->prepareTurn($this->startOf($writer), 'container-1');
+        $this->runner()->prepareTurn($this->startOf($copyWriter), 'container-2');
 
         $folder = $this->runner()->folderFor($this->startOf($writer))->get();
         $copyFolder = $this->runner()->folderFor($this->startOf($copyWriter))->get();

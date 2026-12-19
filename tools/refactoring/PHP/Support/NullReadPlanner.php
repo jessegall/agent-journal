@@ -43,28 +43,28 @@ final readonly class NullReadPlanner
      */
     public static function replacementOf(Expr $read): NodeReplacement
     {
-        $parent = $read->getAttribute('parent');
+        $parentOld = $read->getAttribute('parent');
 
-        if (self::isNullTest($parent, $read, Identical::class)) {
-            return new NodeReplacement($parent, self::call($read, 'isEmpty'));
+        if (self::isNullTest($parentOld, $read, Identical::class)) {
+            return new NodeReplacement($parentOld, self::call($read, 'isEmpty'));
         }
 
-        if (self::isNullTest($parent, $read, NotIdentical::class)) {
-            return new NodeReplacement($parent, self::call($read, 'isDefined'));
+        if (self::isNullTest($parentOld, $read, NotIdentical::class)) {
+            return new NodeReplacement($parentOld, self::call($read, 'isDefined'));
         }
 
-        if ($parent instanceof Coalesce && $parent->left === $read && ! self::isNull($parent->right)) {
-            return new NodeReplacement($parent, self::fallbackOf($read, $parent->right));
+        if ($parentOld instanceof Coalesce && $parentOld->left === $read && ! self::isNull($parentOld->right)) {
+            return new NodeReplacement($parentOld, self::fallbackOf($read, $parentOld->right));
         }
 
         if (self::isGuarded($read)) {
             return new NodeReplacement($read, self::call($read, 'get'));
         }
 
-        $call = $parent instanceof Arg ? $parent->getAttribute('parent') : null;
+        $callOld = $parentOld instanceof Arg ? $parentOld->getAttribute('parent') : null;
 
-        if ($call instanceof StaticCall && self::createsOption($call)) {
-            return new NodeReplacement($call, $read);
+        if ($callOld instanceof StaticCall && self::createsOption($callOld)) {
+            return new NodeReplacement($callOld, $read);
         }
 
         return new NodeReplacement($read, self::orNull($read));

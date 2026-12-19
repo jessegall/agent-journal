@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
- * Moves a file given in a chat to the shared folder, where every agent finds it.
+ * Moves a file given in an inbox to the shared folder, where every agent finds it.
  *
  * @extends MessageCommand<UploadResource>
  */

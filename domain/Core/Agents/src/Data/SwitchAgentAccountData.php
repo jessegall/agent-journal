@@ -16,7 +16,7 @@ final class SwitchAgentAccountData extends JournalData
      * @param  string  $model
      * @param  string  $effort
      * @param  bool  $isHandover  whether the agent moves to the journal's own driver of the account, as when the place it
-     *                            worked in, such as a terminal chat, is closed for good
+     *                            worked in, such as a terminal, is closed for good
      */
     public function __construct(
         #[Max(64)]

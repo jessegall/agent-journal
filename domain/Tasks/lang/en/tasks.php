@@ -100,6 +100,7 @@ return [
     'reader.today' => 'Today',
     'reader.yesterday' => 'Yesterday',
     'reader.time_format' => 'D MMMM, HH:mm',
+    'reader.more_log' => 'Show older lines',
 
     // ----------[ Reader Cancel Reason ]----------
 

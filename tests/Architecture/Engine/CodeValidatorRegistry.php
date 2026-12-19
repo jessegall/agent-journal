@@ -247,6 +247,7 @@ use Tests\Architecture\Validators\Models\HandedPieceValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\IdRelationValidator;
 use Tests\Architecture\Validators\Models\JoinedCastValidator;
+use Tests\Architecture\Validators\Models\LinkAssignmentValidator;
 use Tests\Architecture\Validators\Models\LinkSetterValidator;
 use Tests\Architecture\Validators\Models\LooseValueOrderValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
@@ -474,6 +475,7 @@ final class CodeValidatorRegistry
         ModelCreateDefaultValidator::class,
         EnumColumnValueValidator::class,
         ModelAssignCallValidator::class,
+        LinkAssignmentValidator::class,
         SequenceNumberValidator::class,
         ForScopeNameValidator::class,
         StateQuestionValidator::class,
