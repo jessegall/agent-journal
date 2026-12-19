@@ -14,6 +14,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Events\HookCalled;
@@ -136,9 +137,9 @@ final class DriverRunHookCall extends ChildModel
     /**
      * Writes why the journal refused the call.
      */
-    public function refuse(string $reason): void
+    public function refuse(ToolRefusalData $data): void
     {
-        $this->refusal = $reason;
+        $this->refusal = $data->reason;
 
         $this->save();
     }

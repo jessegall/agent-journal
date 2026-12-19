@@ -77,7 +77,8 @@ code. Read it before writing or changing a domain.
   without saving, for a `create` that saves once at its end, and `assign<Link>($record)` fills it and saves, for a change
   that only links. An `Option` link takes an `Option` of the record. On itself a model calls only
   `set<Link>`, never `assign<Link>`, and saves once, so no change saves twice behind its back
-  (`ModelAssignCallValidator`, `php tools/refactor model-set-calls --apply`). The generator writes them, with `get<Link>` and
+  (`ModelAssignCallValidator`, `php tools/refactor model-set-calls --apply`). A linked record is read with `get<Link>` or `find<Link>`, never found by its
+  id column (`ModelReadValidator`). The generator writes them, with `get<Link>` and
   `find<Link>`, for every belongsTo but a child's root, and `BelongsToOneActor` gives `setActor` and `assignActor`
   (`LinkSetterValidator`, `php tools/refactor link-setters --apply`).
 - Only a handler of the model's own domain, or the model itself (a parent making its child), calls a model's `create`

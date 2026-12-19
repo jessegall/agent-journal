@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Illuminate\Support\Str;
 use Override;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
@@ -84,6 +87,11 @@ final readonly class ModelReadValidator extends CodeValidator
     ];
 
     /**
+     * The reads that find one record by its key.
+     */
+    private const array KEY_READS = ['find', 'findOrFail', 'whereKey'];
+
+    /**
      * The query.
      */
     private const string QUERY = 'query';
@@ -101,7 +109,7 @@ final readonly class ModelReadValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-read:4';
+        return 'model-read:5';
     }
 
     /**
@@ -110,7 +118,7 @@ final readonly class ModelReadValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $faults = [];
+        $faults = self::linkedReadsIn($file);
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if (! self::isModel($class)) {
@@ -150,7 +158,53 @@ final readonly class ModelReadValidator extends CodeValidator
         return 'Declare the records as a relation, with values when it needs them, and read them through the relation API: '
             .'php tools/refactor model-reads relation-api --apply does both. Find a record of the model itself by its '
             .'scopes where it is needed. A relation always gets its values: one that takes an Option is two reads, one without '
-            .'the value and one with it.';
+            .'the value and one with it. A linked record is read through its own relation, never found by the id column: '
+            .'$book->getWriter(), not Writer::query()->findOrFail($book->writer_id).';
+    }
+
+    /**
+     * The reads that find a linked record by the id column the record links it with, each with the generated read to use.
+     *
+     * @param  ParsedFile  $file
+     * @return list<string>
+     */
+    private static function linkedReadsIn(ParsedFile $file): array
+    {
+        $faults = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
+            $column = self::linkColumnOf($call);
+
+            if ($column !== null && self::queryCallOf($call) !== null) {
+                $link = Str::studly(Str::beforeLast($column, '_id'));
+
+                $faults[] = "{$file->path}:{$call->getStartLine()}\tfinds a record by {$column}: read it with get{$link}()";
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * The id column of a record the call finds one record by; none for any other call.
+     */
+    private static function linkColumnOf(MethodCall $call): string|null
+    {
+        $argument = $call->args[0] ?? null;
+
+        if (! in_array(self::nameOf($call), self::KEY_READS, true) || ! $argument instanceof Arg) {
+            return null;
+        }
+
+        $value = $argument->value;
+
+        if (! $value instanceof PropertyFetch || ! $value->name instanceof Identifier) {
+            return null;
+        }
+
+        $column = $value->name->toString();
+
+        return str_ends_with($column, '_id') ? $column : null;
     }
 
     /**
@@ -233,15 +287,26 @@ final readonly class ModelReadValidator extends CodeValidator
      */
     private static function isOnModelRecords(MethodCall $read): bool
     {
+        $class = self::queryCallOf($read)?->class;
+
+        return $class instanceof Name && in_array($class->toString(), ['self', 'static'], true);
+    }
+
+    /**
+     * The call that opens the query the read's chain starts at; none for any other chain.
+     */
+    private static function queryCallOf(MethodCall $read): StaticCall|null
+    {
         $start = $read->var;
 
         while ($start instanceof MethodCall) {
             $start = $start->var;
         }
 
-        return $start instanceof StaticCall && $start->name instanceof Identifier
-            && $start->name->toString() === self::QUERY
-            && $start->class instanceof Name && in_array($start->class->toString(), ['self', 'static'], true);
+        $isQuery = $start instanceof StaticCall && $start->name instanceof Identifier
+            && $start->name->toString() === self::QUERY;
+
+        return $isQuery ? $start : null;
     }
 
     /**
@@ -327,15 +392,19 @@ final readonly class ModelReadValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a read of a relation in a model, a public finder of its own records and a relation that takes an Option are found; a relation that takes values, a write and a change or an assert that reads the model\'s own records are not',
+                        'a read of a relation in a model, a public finder of its own records and a relation that takes an Option are found; a relation that takes values, a write and a change or an assert that reads the model\'s own records are not; a linked record found by its id column is found, also under a lock',
                         ['tests/Fixtures/ModelReads'],
                         [
+                            "tests/Fixtures/ModelReads/BookWriterReader.php:18\tfinds a record by writer_id: read it with getWriter()",
+                            "tests/Fixtures/ModelReads/BookWriterReader.php:27\tfinds a record by writer_id: read it with getWriter()",
                             "tests/Fixtures/ModelReads/Shelf.php:25\tlentBooks() reads books()",
                             "tests/Fixtures/ModelReads/Shelf.php:30\thasBook() reads books()",
                             "tests/Fixtures/ModelReads/Shelf.php:35\tnamed() reads its own records",
                             "tests/Fixtures/ModelReads/Shelf.php:50\tbooksSince() takes an Option",
                         ],
                         leftAfterTool: [
+                            "tests/Fixtures/ModelReads/BookWriterReader.php:18\tfinds a record by writer_id: read it with getWriter()",
+                            "tests/Fixtures/ModelReads/BookWriterReader.php:27\tfinds a record by writer_id: read it with getWriter()",
                             "tests/Fixtures/ModelReads/Shelf.php:38\tnamed() reads its own records",
                             "tests/Fixtures/ModelReads/Shelf.php:53\tbooksSince() takes an Option",
                         ],

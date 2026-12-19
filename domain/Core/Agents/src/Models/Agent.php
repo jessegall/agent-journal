@@ -513,12 +513,12 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      * How the agent runs a turn in an inbox: its driver, account, model and effort, in the folder it works in, with the
      * folders mounted for it.
      *
-     * @param  string  $inboxId
      * @param  WorkingFolder  $folder
+     * @param  string  $inboxId
      * @param  list<Mount>  $mounts
      * @return SessionSettings
      */
-    public function sessionSettingsFor(string $inboxId, WorkingFolder $folder, array $mounts): SessionSettings
+    public function sessionSettingsFor(WorkingFolder $folder, string $inboxId, array $mounts): SessionSettings
     {
         return new SessionSettings(
             $this->driver,

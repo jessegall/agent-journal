@@ -55,11 +55,14 @@ final readonly class LooseValueReader
             return false;
         }
 
-        return ! array_any(self::WHOLE_TYPES, static fn (string $whole): bool => self::isOfType($type, $whole, $isBelow));
+        return ! array_any(
+            self::WHOLE_TYPES,
+            static fn (string $whole): bool => self::isOfType($type, $whole, $isBelow),
+        );
     }
 
     /**
-     * Whether the parameter takes a Data.
+     * Whether the parameter takes a Data or a Dto.
      *
      * @param  Param  $parameter
      * @param  Closure(string, class-string): bool  $isBelow  whether a type stands below another
@@ -67,7 +70,17 @@ final readonly class LooseValueReader
      */
     public static function isData(Param $parameter, Closure $isBelow): bool
     {
-        return $parameter->type instanceof Name && self::isOfType($parameter->type, JournalData::class, $isBelow);
+        $type = $parameter->type;
+
+        if (! $type instanceof Name) {
+            return false;
+        }
+
+        return self::isOfType(
+            $type,
+            JournalData::class,
+            $isBelow,
+        ) || self::isOfType($type, JournalDto::class, $isBelow);
     }
 
     /**

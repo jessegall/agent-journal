@@ -117,7 +117,7 @@ final readonly class InboxTurnRunner
 
         $mounts = [...$this->uploads->mountsFor($actor), ...$folder->mounts];
 
-        $settings = $agent->sessionSettingsFor($inboxId, $folder, $mounts);
+        $settings = $agent->sessionSettingsFor($folder, $inboxId, $mounts);
 
         $this->sessions->assertStartable($actor, $settings);
 

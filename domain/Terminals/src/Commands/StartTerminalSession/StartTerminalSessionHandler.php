@@ -58,7 +58,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $isStartedBefore = $startedChat->isDefined();
 
         if ($isStartedBefore) {
-            return DriverRun::query()->findOrFail($startedChat->get()->driver_run_id);
+            return $startedChat->get()->getDriverRun();
         }
 
         $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();

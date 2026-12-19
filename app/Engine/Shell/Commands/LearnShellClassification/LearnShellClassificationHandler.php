@@ -33,7 +33,7 @@ final readonly class LearnShellClassificationHandler extends CommandHandler
             return LearnedClassification::create($actor, $created);
         }
 
-        $learned->get()->updateActions($actor, $data->actions);
+        $learned->get()->updateActions($actor, $data);
 
         return $learned->get();
     }

@@ -262,7 +262,7 @@ final class DriverRun extends RootModel
     public function recordToolRefusal(ToolRefusalData $data): void
     {
         foreach ($this->firstUnrefusedRequestsOfJournalTool($data->toolName) as $request) {
-            $request->refuse($data->reason);
+            $request->refuse($data);
         }
     }
 

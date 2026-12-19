@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Data\LearnShellClassificationData;
 use App\Engine\Shell\Dto\CreateLearnedClassificationData;
 use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Engine\Shell\Events\ShellClassificationUpdated;
@@ -70,13 +71,10 @@ final class LearnedClassification extends RootModel
 
     /**
      * Replaces the actions of the shape with the ones an actor gave.
-     *
-     * @param  Actor  $actor
-     * @param  list<Action>  $actions
      */
-    public function updateActions(Actor $actor, array $actions): void
+    public function updateActions(Actor $actor, LearnShellClassificationData $data): void
     {
-        $values = array_map(self::valueOf(...), $actions);
+        $values = array_map(self::valueOf(...), $data->actions);
 
         $this->actions = implode(',', $values);
 

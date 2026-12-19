@@ -9,19 +9,21 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\IdParameterReader;
+use Tests\Architecture\Support\LooseValueReader;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A model's method that changes it takes the records it works on and the change's Data, never an id of a record, by name
- * or by what it does with it. Each fault is "line<TAB>Class::method takes what".
+ * or by what it does with it, nor a loose text, number or switch when it takes no Data. Each fault is "line<TAB>Class::method takes what".
  *
  * @extends CodeValidator<string>
  */
@@ -40,7 +42,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-mutation-arguments:4';
+        return 'model-mutation-arguments:5';
     }
 
     /**
@@ -53,7 +55,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
 
         foreach (ModelClassReader::in($file) as $model) {
             foreach (array_filter($model->getMethods(), self::isMutation(...)) as $method) {
-                array_push($faults, ...self::idsTakenBy($model, $method));
+                array_push($faults, ...self::idsTakenBy($model, $method), ...self::looseValuesTakenBy($model, $method));
             }
         }
 
@@ -66,7 +68,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'A method that changes a model takes the model it works on, an Option of it when it may be missing, and the change\'s Data, never an id.';
+        return 'A method that changes a model takes the model it works on, an Option of it when it may be missing, and the change\'s Data, never an id, nor a text, a number or a switch without a Data before it.';
     }
 
     /**
@@ -118,10 +120,47 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
         $faults = [];
 
         foreach ($method->params as $parameter) {
-            $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+            $name = $parameter->var instanceof Variable && is_string(
+                $parameter->var->name,
+            ) ? $parameter->var->name : '';
 
             if (isset($ids[$name])) {
                 $faults[] = "{$parameter->getStartLine()}\t{$model->name}::{$method->name} takes {$ids[$name]}";
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * Each text, number or switch the method takes that belongs in a Data; none for a method that takes a Data already,
+     * beside which a value from outside may stand.
+     *
+     * @param  Class_  $model
+     * @param  ClassMethod  $method
+     * @return list<string>
+     */
+    private static function looseValuesTakenBy(Class_ $model, ClassMethod $method): array
+    {
+        $ids = IdParameterReader::idsOf($method);
+        $isBelow = ParsedFile::extendsType(...);
+        $faults = [];
+
+        if (array_any(
+            $method->params,
+            static fn (Param $parameter): bool => LooseValueReader::isData($parameter, $isBelow),
+        )) {
+            return [];
+        }
+
+        foreach ($method->params as $parameter) {
+            $name = $parameter->var instanceof Variable && is_string(
+                $parameter->var->name,
+            ) ? $parameter->var->name : '';
+            $isPlain = $parameter->type instanceof Identifier && LooseValueReader::isLooseValue($parameter, $isBelow);
+
+            if ($isPlain && ! isset($ids[$name])) {
+                $faults[] = "{$parameter->getStartLine()}\t{$model->name}::{$method->name} takes the loose value {$name}";
             }
         }
 
@@ -146,10 +185,14 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a change taking an id, by name or as an Option it writes into an id column, is found; a model, a '
-                            .'loose value and a read are kept',
+                        'a change taking an id, by name or as an Option it writes into an id column, and a loose value without a Data are found; '
+                            .'a model, a loose value beside a Data and a read are kept',
                         ['tests/Fixtures/ModelMutationArgumentValidator'],
-                        ["12\tLamp::moveTo takes the id roomId", "40\tLamp::hang takes hook as hook_id"],
+                        [
+                            "12\tLamp::moveTo takes the id roomId",
+                            "27\tLamp::dim takes the loose value percent",
+                            "40\tLamp::hang takes hook as hook_id",
+                        ],
                     ),
                 ];
             }
