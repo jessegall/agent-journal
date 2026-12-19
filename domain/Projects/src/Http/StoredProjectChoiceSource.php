@@ -24,6 +24,7 @@ use Domain\Projects\Enums\ProjectSourceType;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
@@ -109,7 +110,9 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     #[Override]
     public function locationOf(string $actorId): Option
     {
-        return Project::query()->withActiveCheckoutOf($actorId)->option()->map(self::locationOfProject(...));
+        $checkout = ProjectCheckout::query()->activeOf($actorId)->option();
+
+        return $checkout->map(self::projectOfCheckout(...))->map(self::locationOfProject(...));
     }
 
     /**
@@ -144,6 +147,14 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     private function connectChoices(): array
     {
         return array_map(self::connectChoiceOf(...), $this->setupOptions->projectListOptions());
+    }
+
+    /**
+     * The project the checkout is of.
+     */
+    private static function projectOfCheckout(ProjectCheckout $checkout): Project
+    {
+        return $checkout->project;
     }
 
     /**

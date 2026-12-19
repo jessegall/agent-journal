@@ -90,6 +90,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -158,7 +159,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
- * @method static \App\Engine\Domains\ModelQuery<static> withActiveCheckoutOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withReadySource()
@@ -602,7 +602,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * The actor's new checkout and the work that prepares it, after its checkouts in the projects it works in end: on the
+     * The actor's new checkout and the work that prepares it, after the one it has in this project ends: on the
      * project's own folder, refused while another actor writes in it, or on a separate copy in a new volume. A subagent's
      * copy is made from the checkout its parent works in, any other from the project's folder.
      *
@@ -622,9 +622,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         int $neededBytes,
         Option $parent = new None(),
     ): ProjectCheckout {
-        foreach (self::query()->withActiveCheckoutOf($actor->getKey())->get() as $working) {
-            $working->endCheckoutsOf($actor->getKey());
-        }
+        $this->endCheckoutsOf($actor->getKey());
 
         $source = $parent
             ->map(static fn (ProjectCheckout $checkout): ProjectStorage => $checkout->repositoryStorage())
@@ -1379,6 +1377,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             volumes: $volumes,
             folderGrants: $this->folderStorageIds(),
         );
+    }
+
+    /**
+     * Where the project's folder stands in an agent's container while the agent works in another project.
+     */
+    public function folderBeside(): string
+    {
+        $name = Str::slug($this->name);
+
+        return "/projects/{$name}-{$this->number}";
     }
 
     /**
@@ -2174,18 +2182,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
                 ->where('code_digest', $digest)
                 ->where('code_expires_at', '>', now());
         });
-    }
-
-    /**
-     * Limits the projects to those the actor works in now.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $actorId
-     */
-    #[Scope]
-    protected function withActiveCheckoutOf(Builder $query, string $actorId): void
-    {
-        $query->whereHas('checkouts', static fn (Builder $checkouts) => $checkouts->activeOf($actorId));
     }
 
     /**

@@ -18,4 +18,16 @@ final class ReaderChoiceData extends JournalData
         public readonly PageActionData $action,
         public readonly bool $isCurrent,
     ) {}
+
+    /**
+     * The choice that does the action and is named after it.
+     */
+    public static function ofAction(PageActionData $action, bool $isCurrent): self
+    {
+        return self::from([
+            'label' => $action->label,
+            'action' => $action,
+            'isCurrent' => $isCurrent,
+        ]);
+    }
 }

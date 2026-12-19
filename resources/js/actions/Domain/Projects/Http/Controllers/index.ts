@@ -3,6 +3,7 @@ import CancelLocalProjectSetupController from './CancelLocalProjectSetupControll
 import ConnectFolderSetupController from './ConnectFolderSetupController'
 import CreateNewProjectController from './CreateNewProjectController'
 import CreateProjectLinkController from './CreateProjectLinkController'
+import AddAgentProjectController from './AddAgentProjectController'
 import SwitchProjectCheckoutController from './SwitchProjectCheckoutController'
 import ShowProjectLinkScriptController from './ShowProjectLinkScriptController'
 import LinkProjectFolderController from './LinkProjectFolderController'
@@ -18,6 +19,7 @@ const Controllers = {
     ConnectFolderSetupController: Object.assign(ConnectFolderSetupController, ConnectFolderSetupController),
     CreateNewProjectController: Object.assign(CreateNewProjectController, CreateNewProjectController),
     CreateProjectLinkController: Object.assign(CreateProjectLinkController, CreateProjectLinkController),
+    AddAgentProjectController: Object.assign(AddAgentProjectController, AddAgentProjectController),
     SwitchProjectCheckoutController: Object.assign(SwitchProjectCheckoutController, SwitchProjectCheckoutController),
     ShowProjectLinkScriptController: Object.assign(ShowProjectLinkScriptController, ShowProjectLinkScriptController),
     LinkProjectFolderController: Object.assign(LinkProjectFolderController, LinkProjectFolderController),

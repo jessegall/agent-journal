@@ -25,8 +25,10 @@ use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Models\StorageLock;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Override;
 
@@ -54,9 +56,12 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     #[Override]
     public function folderFor(Actor $actor): Option
     {
-        $checkout = ProjectCheckout::query()->activeOf($actor->getKey())->option();
+        $checkouts = ProjectCheckout::query()->activeOf($actor->getKey())->get();
+        $others = $checkouts->skip(1)->filter(self::isReady(...))->values()->all();
 
-        return $checkout->map($this->folderOf($actor, ?));
+        $folder = Option::fromValue($checkouts->first())->map($this->folderOf($actor, ?));
+
+        return $folder->map($this->withProjectsBeside(?, $actor, $others));
     }
 
     /**
@@ -96,6 +101,71 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
+     * The folder with the other project folders the actor holds mounted beside it.
+     *
+     * @param  WorkingFolder  $folder
+     * @param  Actor  $actor
+     * @param  list<ProjectCheckout>  $checkouts
+     * @return WorkingFolder
+     */
+    private function withProjectsBeside(WorkingFolder $folder, Actor $actor, array $checkouts): WorkingFolder
+    {
+        $mounts = [];
+
+        foreach ($checkouts as $checkout) {
+            $path = $checkout->project->folderBeside();
+            $isReadOnly = ! $this->isWritableBeside($actor, $checkout);
+
+            array_push($mounts, ...$this->mountsAt($path, $checkout, $isReadOnly));
+        }
+
+        return $folder->withMounts($mounts);
+    }
+
+    /**
+     * Whether the actor may write in the folder it holds beside its own: a project folder another actor writes in now is only
+     * read, so that actor's work never stops this one.
+     */
+    private function isWritableBeside(Actor $actor, ProjectCheckout $checkout): bool
+    {
+        if ($checkout->isReadOnly() || ! $checkout->isInProjectFolder()) {
+            return ! $checkout->isReadOnly();
+        }
+
+        $isWrittenInByOthers = StorageLock::queryUnder(Project::query())
+            ->heldNear($checkout->storage)
+            ->heldByOthersThan($actor->getKey())
+            ->exists();
+
+        if ($isWrittenInByOthers) {
+            return false;
+        }
+
+        $this->lockProjectFolder($actor, $checkout);
+
+        return true;
+    }
+
+    /**
+     * The checkout's storage mounted at the path, with the journal's connection in it hidden.
+     *
+     * @param  string  $path
+     * @param  ProjectCheckout  $checkout
+     * @param  bool  $isReadOnly
+     * @return list<Mount>
+     */
+    private function mountsAt(string $path, ProjectCheckout $checkout, bool $isReadOnly): array
+    {
+        $mount = Mount::from([
+            'source' => $this->folderSources->sourceOf($checkout->storage->asResource()),
+            'target' => $path,
+            'isReadOnly' => $isReadOnly,
+        ]);
+
+        return [$mount, ...$this->connectionMasksOf($path, $checkout)];
+    }
+
+    /**
      * The checkout's folder with its storage mounted there.
      */
     private function mountedFolderOf(ProjectCheckout $checkout): WorkingFolder
@@ -106,13 +176,9 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
             return $this->worktreeFolderOf($checkout, $storage);
         }
 
-        $mount = Mount::from([
-            'source' => $this->folderSources->sourceOf($storage->asResource()),
-            'target' => self::FOLDER,
-            'isReadOnly' => $checkout->isReadOnly(),
-        ]);
+        $mounts = $this->mountsAt(self::FOLDER, $checkout, $checkout->isReadOnly());
 
-        return self::folderAt(self::FOLDER, [$mount, ...$this->connectionMasksOf($checkout)], $checkout);
+        return self::folderAt(self::FOLDER, $mounts, $checkout);
     }
 
     /**
@@ -144,10 +210,11 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      * Hides the journal's address and key, which the link left under .journal in a linked project folder, from the
      * actor; the project's own .journal files stay visible.
      *
+     * @param  string  $path
      * @param  ProjectCheckout  $checkout
      * @return list<Mount>
      */
-    private function connectionMasksOf(ProjectCheckout $checkout): array
+    private function connectionMasksOf(string $path, ProjectCheckout $checkout): array
     {
         $isLinkedFolder = $checkout->isInProjectFolder() && $checkout->project->isLinked();
 
@@ -157,7 +224,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
 
         $name = ConnectionFolderResolver::nameOf($this->urls->to('/'));
 
-        return [Mount::mask(self::FOLDER.'/.journal/'.$name)];
+        return [Mount::mask("{$path}/.journal/{$name}")];
     }
 
     /**

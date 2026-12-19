@@ -2,7 +2,7 @@
 import { usePage } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
 import { resolvePage } from "@/framework/pages";
-import { DIALOG_PAGE_COMPONENT, dialogBackdrop } from "@shared/dialogPage";
+import { DIALOG_PAGE_COMPONENT, dialogBackdrop, provideDialogBackdrop } from "@shared/dialogPage";
 
 /**
  * The page a dialog page was opened from, kept as it was and drawn behind the dialog.
@@ -19,6 +19,10 @@ const isDialogPage = computed(() => page.component === DIALOG_PAGE_COMPONENT);
 // ----------[ Watchers ]----------
 
 watch(() => page.url, keepPage, { immediate: true });
+
+// ----------[ Lifecycle ]----------
+
+provideDialogBackdrop();
 
 // ----------[ Methods ]----------
 

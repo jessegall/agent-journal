@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { InfiniteScroll } from "@inertiajs/vue3";
 import TitledSection from "@components/display/TitledSection.vue";
+import PageScroll from "@components/list/PageScroll.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import type { ScrollListData } from "@/generated/types/core";
 
@@ -18,8 +18,8 @@ defineProps<{
 
 <template>
     <TitledSection :title="list.title" :level="3" compact is-inset>
-        <InfiniteScroll :data="prop" only-next preserve-url>
+        <PageScroll :data="prop" only-next>
             <ReaderLines :lines="list.items" is-inset />
-        </InfiniteScroll>
+        </PageScroll>
     </TitledSection>
 </template>

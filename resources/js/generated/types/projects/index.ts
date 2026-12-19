@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, ReaderLineData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddFolderProjectPage = {
 folderListing?: FolderListingData,
@@ -44,6 +44,17 @@ hasTopBar: boolean,
 };
 export type AddProjectStepPageLayout = {
 layout?: SetupStepLayoutData,
+dialog?: DialogPageData,
+body?: PageComponentData,
+hasTopBar: boolean,
+};
+export type AgentProjectsData = {
+line: string,
+closeLabel: string,
+readonly projects: ReaderLineData[],
+};
+export type AgentProjectsPage = {
+agentProjects?: AgentProjectsData,
 dialog?: DialogPageData,
 body?: PageComponentData,
 hasTopBar: boolean,
@@ -560,6 +571,7 @@ readonly identity: string | null,
 readonly purpose: StoragePurpose,
 readonly format: number,
 readonly root: ProjectResource | null,
+readonly awaitsAccess: boolean,
 };
 export type ProjectStorageStatus = 'not-checked' | 'ready' | 'missing' | 'changed' | 'waiting-for-access' | 'refused' | 'unlinking' | 'waiting-for-files' | 'deleting';
 export type ProjectTransferResource = {

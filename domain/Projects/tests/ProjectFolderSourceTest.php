@@ -5,21 +5,27 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests;
 
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Support\ProjectFolderSource;
+use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
 
 #[Tests(ProjectFolderSource::class)]
 final class ProjectFolderSourceTest extends EngineTestCase
 {
+    use SeedsAgentProjects;
     use SeedsNativeHosts;
 
     public function test_a_reading_subagent_mounts_the_folder_its_parent_writes_in_read_only_and_takes_no_lock(): void
@@ -62,6 +68,42 @@ final class ProjectFolderSourceTest extends EngineTestCase
         $this->expectExceptionObject(ProjectRefused::folderChanged());
 
         $folders->folderFor($hostActor);
+    }
+
+    public function test_a_second_project_stands_beside_the_one_the_agent_works_in_and_is_only_read_while_another_agent_writes_there(): void
+    {
+        $this->actor();
+
+        $atlas = $this->readyProject('/projects/atlas');
+        $hermes = $this->readyProject('/projects/hermes');
+        $agent = $this->agentWithProjects($atlas, $hermes);
+        $actor = $this->domain(Actors::class)->findOrFail($agent->actorId);
+        $folders = $this->app->make(ProjectFolderSource::class);
+        $besidePath = $atlas->folderBeside();
+
+        $folder = $folders->folderFor($actor)->get();
+
+        $this->assertSame(ProjectFolderSource::FOLDER, $folder->path);
+        $this->assertFalse($this->mountAt($folder, $besidePath)->isReadOnly);
+
+        $this->dispatch(new DeleteStorageLocksCommand($actor->getKey()));
+
+        $this->dispatch(new CreateStorageLockCommand(
+            $atlas->id,
+            $atlas->getFolderStorage()->id,
+            $this->newActor()->getKey(),
+            CreateStorageLockData::new('Ada'),
+        ));
+
+        $this->assertTrue($this->mountAt($folders->folderFor($actor)->get(), $besidePath)->isReadOnly);
+    }
+
+    /**
+     * The folder's mount that stands at the path.
+     */
+    private function mountAt(WorkingFolder $folder, string $path): Mount
+    {
+        return collect($folder->mounts)->sole(static fn (Mount $mount): bool => $mount->target === $path);
     }
 
     /**

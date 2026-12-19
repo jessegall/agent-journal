@@ -2853,6 +2853,64 @@ RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/agents/{agent}'
+*/
+const RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6 = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6.definition = {
+    methods: ["get","head"],
+    url: '/projects/agents/{agent}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/agents/{agent}'
+*/
+RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+    }
+
+    return RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/agents/{agent}'
+*/
+RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/agents/{agent}'
+*/
+RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects/unused-files'
 */
 const RenderPageControllerce0798642cb657a33c3d6a85c36b4757 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -5934,6 +5992,7 @@ const RenderPageController = {
     '/projects/add/new': RenderPageController16d683c1a997696f14055fd52fe349b1,
     '/projects/add/local': RenderPageControllerb9daf8c182ed17522fc6fb1094c5ea0e,
     '/projects/add/connected': RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313,
+    '/projects/agents/{agent}': RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6,
     '/projects/unused-files': RenderPageControllerce0798642cb657a33c3d6a85c36b4757,
     '/projects/deleted': RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3,
     '/projects/{project}': RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3,

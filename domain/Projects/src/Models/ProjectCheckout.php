@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
+use Carbon\CarbonImmutable;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -20,6 +21,7 @@ use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutAssigned;
+use Domain\Projects\Events\ProjectCheckoutChosen;
 use Domain\Projects\Events\ProjectCheckoutConfirmed;
 use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCheckoutEnded;
@@ -57,6 +59,7 @@ use Override;
  * @property ClearableOption<string> $occurrence
  * @property ClearableOption<string> $assignment_inbox_id
  * @property string $source_generation
+ * @property CarbonImmutable $chosen_at
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
  * @property-read ProjectStorage $source
@@ -118,6 +121,7 @@ final class ProjectCheckout extends RootModel
             'assignment_inbox_id' => ClearableOption::class,
             'start_commit' => ClearableOption::class,
             'branch' => ClearableOption::class,
+            'chosen_at' => 'immutable_datetime',
         ];
     }
 
@@ -148,6 +152,7 @@ final class ProjectCheckout extends RootModel
         $checkout->source_generation = $source->generation;
         $checkout->operation_id = $operation->id;
         $checkout->generation = $storage->generation;
+        $checkout->chosen_at = CarbonImmutable::now();
 
         $checkout->save();
 
@@ -214,6 +219,20 @@ final class ProjectCheckout extends RootModel
         $this->save();
 
         $this->raise(new ProjectCheckoutEnded($project->id, $project->number, $this->id));
+    }
+
+    /**
+     * Makes this the folder its actor works in from its next turn on; the others it holds stay.
+     */
+    public function choose(Project $project): void
+    {
+        $this->assertActive();
+
+        $this->chosen_at = CarbonImmutable::now();
+
+        $this->save();
+
+        $this->raise(new ProjectCheckoutChosen($project->id, $project->number, $this->id));
     }
 
     /**
@@ -380,6 +399,16 @@ final class ProjectCheckout extends RootModel
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a checkout that ended.
+     */
+    private function assertActive(): void
+    {
+        if (! $this->isActive()) {
+            throw ProjectRefused::noCheckout();
+        }
+    }
+
+    /**
      * Refuses a checkout that is ready, ended or still being prepared.
      */
     private function assertFailed(): void
@@ -392,7 +421,7 @@ final class ProjectCheckout extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * The checkout the actor has now, in whichever project.
+     * The checkouts the actor holds now, the one it works in first: the one chosen last.
      *
      * @param  Builder<self>  $query
      * @param  string  $actorId
@@ -400,7 +429,7 @@ final class ProjectCheckout extends RootModel
     #[Scope]
     protected function activeOf(Builder $query, string $actorId): void
     {
-        $query->forActor($actorId)->where('status', '<>', ProjectCheckoutStatus::Ended);
+        $query->forActor($actorId)->notEnded()->orderByDesc('chosen_at')->orderByDesc('id');
     }
 
     /**

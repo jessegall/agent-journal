@@ -20,6 +20,7 @@ export type DialogBackdrop = {
 export const dialogBackdrop = shallowRef<DialogBackdrop | null>(null);
 
 const CLOSE_DIALOG_PAGE: InjectionKey<() => void> = Symbol("closeDialogPage");
+const DIALOG_BACKDROP: InjectionKey<boolean> = Symbol("dialogBackdrop");
 
 /**
  * Gives the parts inside a dialog page the way to close it.
@@ -33,4 +34,18 @@ export function provideDialogPageClose(close: () => void): void {
  */
 export function dialogPageClose(): (() => void) | undefined {
     return inject(CLOSE_DIALOG_PAGE, undefined);
+}
+
+/**
+ * Marks all that this part draws as the page behind a dialog page.
+ */
+export function provideDialogBackdrop(): void {
+    provide(DIALOG_BACKDROP, true);
+}
+
+/**
+ * Whether this part stands on the page behind a dialog page, whose values the open page no longer sends.
+ */
+export function isBehindDialog(): boolean {
+    return inject(DIALOG_BACKDROP, false);
 }

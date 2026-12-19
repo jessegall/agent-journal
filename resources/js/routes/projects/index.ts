@@ -223,6 +223,64 @@ add.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/agents/{agent}'
+*/
+export const agents = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: agents.url(args, options),
+    method: 'get',
+})
+
+agents.definition = {
+    methods: ["get","head"],
+    url: '/projects/agents/{agent}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/agents/{agent}'
+*/
+agents.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+    }
+
+    return agents.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/agents/{agent}'
+*/
+agents.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: agents.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/agents/{agent}'
+*/
+agents.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: agents.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects/unused-files'
 */
 export const unusedFiles = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -362,6 +420,7 @@ show.head = (args: { project: string | number } | [project: string | number ] | 
 const projects = {
     new: Object.assign(newMethod, newMethod),
     link: Object.assign(link, link),
+    agents: Object.assign(agents, agents),
     checkouts: Object.assign(checkouts, checkouts),
     linkScript: Object.assign(linkScript, linkScript),
     linkFolder: Object.assign(linkFolder, linkFolder),

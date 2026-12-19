@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Http\Resolvers;
+
+use App\Engine\Actors\ActorResolver;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Http\Data\CreationOptionData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderLineData;
+use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\ProjectChoiceData;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
+use Domain\Projects\Data\AgentProjectsData;
+use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Http\Requests\AgentProjectsRequest;
+use Domain\Projects\Http\StoredProjectChoiceSource;
+use Domain\Projects\Models\ProjectCheckout;
+use Override;
+
+/**
+ * Reads the projects an agent holds, the one it works in first, and then every other project with the way to add it.
+ *
+ * @implements PageResolver<AgentProjectsData>
+ */
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class AgentProjectsResolver implements PageResolver
+{
+    public function __construct(
+        private AgentProjectsRequest $request,
+        private StoredProjectChoiceSource $choices,
+        private ActorResolver $actors,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function resolve(): AgentProjectsData
+    {
+        $agent = $this->request->record();
+        $checkouts = ProjectCheckout::query()->activeOf($agent->actorId)->get()->values()->all();
+
+        return AgentProjectsData::from([
+            'projects' => [...self::heldLinesOf($checkouts), ...$this->addableLinesOf($agent, $checkouts)],
+        ]);
+    }
+
+    /**
+     * A line for each project the agent holds, the one it works in first.
+     *
+     * @param  list<ProjectCheckout>  $checkouts
+     * @return list<ReaderLineData>
+     */
+    private static function heldLinesOf(array $checkouts): array
+    {
+        $lines = [];
+
+        foreach ($checkouts as $checkout) {
+            $lines[] = self::heldLineOf($checkout, $lines === []);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * A line for each project the agent does not hold yet.
+     *
+     * @param  AgentContract  $agent
+     * @param  list<ProjectCheckout>  $checkouts
+     * @return list<ReaderLineData>
+     */
+    private function addableLinesOf(AgentContract $agent, array $checkouts): array
+    {
+        $actor = $this->actors->actorOf($agent->actorId);
+        $heldIds = array_column($checkouts, 'project_id');
+        $lines = [];
+
+        foreach ($this->choices->choicesFor($actor) as $choice) {
+            $isAddable = $choice->folders !== [] && ! in_array($choice->option->value, $heldIds, true);
+
+            if ($isAddable) {
+                $lines[] = self::addableLineOf($agent, $choice);
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The line of a project the agent holds, with the way to remove it.
+     */
+    private static function heldLineOf(ProjectCheckout $checkout, bool $isCurrent): ReaderLineData
+    {
+        $lineKey = $isCurrent ? 'projects.agent_projects.works_here' : 'projects.agent_projects.beside';
+        $line = __($lineKey, ['folder' => $checkout->mode->label()]);
+
+        $remove = PageActionData::ofCommand(
+            __('projects.agent_projects.remove'),
+            EndProjectCheckoutCommand::class,
+            $checkout->project_id,
+            ['checkout' => $checkout->id],
+        );
+
+        return ReaderLineData::withLineAndAction($checkout->project->name, $line, $remove);
+    }
+
+    /**
+     * The line of a project the agent does not hold: added in its own folder, or as a separate copy while another agent
+     * works in that folder; without an action when neither can be had.
+     */
+    private static function addableLineOf(AgentContract $agent, ProjectChoiceData $choice): ReaderLineData
+    {
+        $project = $choice->option;
+        $name = $project->label;
+        $line = $project->note->getOrElse($name);
+
+        foreach ($choice->folders as $folder) {
+            if (! $folder->isUnavailable) {
+                return ReaderLineData::withLineAndAction($name, $line, self::addActionOf($agent, $choice, $folder));
+            }
+        }
+
+        return ReaderLineData::withLineUnder($name, $line);
+    }
+
+    /**
+     * The action that gives the agent the project in that folder.
+     */
+    private static function addActionOf(
+        AgentContract $agent,
+        ProjectChoiceData $choice,
+        CreationOptionData $folder,
+    ): PageActionData {
+        $isCopy = $folder->value === FolderMode::SeparateCopy->value;
+        $labelKey = $isCopy ? 'projects.agent_projects.add_copy' : 'projects.agent_projects.add';
+
+        $href = route('projects.agents.store', [
+            'agent' => $agent->id,
+            'project' => $choice->option->value,
+            'folder' => $folder->value,
+        ]);
+
+        return PageActionData::post(__($labelKey), $href);
+    }
+}

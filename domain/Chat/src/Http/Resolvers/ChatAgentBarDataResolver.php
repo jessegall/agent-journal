@@ -19,6 +19,7 @@ use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Support\AgentMenuSettingReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\Agents;
@@ -41,6 +42,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private PresenceReader $presence,
         private ChatAgentReader $chatAgents,
         private Agents $agents,
+        private AgentMenuSettingReader $menuSettings,
     ) {}
 
     /**
@@ -153,7 +155,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);
-        $settings = $this->agents->settings($agent->id);
+        $settings = [...$this->agents->settings($agent->id), ...$this->menuSettings->settingsOf($agent)];
 
         $isLocal = ! $agent->driver::worksInAgentContainer();
         $lineKey = $isLocal ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';

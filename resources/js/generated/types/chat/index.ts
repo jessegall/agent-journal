@@ -669,6 +669,10 @@ readonly body: string,
 export type ReplyToMessageMenuActionData = {
 type: string,
 };
+export type SealedContent = {
+readonly binding: undefined,
+readonly snapshot: string | null,
+};
 export type SealedMarkData = {
 readonly binding: string[],
 readonly payload: Record<string, any>,

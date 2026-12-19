@@ -166,11 +166,7 @@ final class AgentReaderData extends RecordReaderData
             $action = PageActionData::ofCommand($key, UpdateAgentCommand::class, $agentId, [$setting => $key]);
             $isCurrent = $key === $current->key();
 
-            $choices[] = ReaderChoiceData::from([
-                'label' => $key,
-                'action' => $action,
-                'isCurrent' => $isCurrent,
-            ]);
+            $choices[] = ReaderChoiceData::ofAction($action, $isCurrent);
         }
 
         return ReaderSettingData::from([

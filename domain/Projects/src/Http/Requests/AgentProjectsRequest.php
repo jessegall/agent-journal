@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Http\Requests;
+
+use App\Http\Requests\RecordRequest;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
+use Override;
+
+/**
+ * The request for the projects of one agent.
+ */
+final class AgentProjectsRequest extends RecordRequest
+{
+    /**
+     * The agent the address names.
+     */
+    #[Override]
+    public function record(): AgentContract
+    {
+        return $this->makeApi(Agents::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function routeParameter(): string
+    {
+        return 'agent';
+    }
+}

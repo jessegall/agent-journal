@@ -60,6 +60,24 @@ return [
 
     'addressed_record.open_label' => 'Open project',
 
+    // ----------[ Agent Projects ]----------
+
+    'agent_projects.add' => 'Add',
+    'agent_projects.add_copy' => 'Add a copy',
+    'agent_projects.added' => 'Project added. The agent works there from its next message.',
+    'agent_projects.beside' => 'Added · :folder',
+    'agent_projects.close_label' => 'Close',
+    'agent_projects.line' => 'The agent can read and write in every project it has.',
+    'agent_projects.remove' => 'Remove',
+    'agent_projects.title' => 'Projects of :agent',
+    'agent_projects.works_here' => 'Works here · :folder',
+
+    // ----------[ Agent Setting ]----------
+
+    'agent_setting.change' => 'Add or remove…',
+    'agent_setting.none' => 'No project',
+    'agent_setting.title' => 'Project',
+
     // ----------[ Agents Reader Extension ]----------
 
     'agents_reader_extension.line' => ':place · :state',
@@ -625,4 +643,11 @@ return [
     'volume_fault.label.not_current' => 'Contains unsaved work. Review it on the project page before deleting.',
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_labels' => 'Does not match its project',
+
+    // ----------[ States ]----------
+
+    'states.root.beside' => 'You also have the project :name, in :folder.',
+    'states.root.changed' => 'Your projects changed. These are the ones you have now:',
+    'states.root.current' => 'You work in the project :name, in :folder.',
+    'states.root.none' => 'You have no project now.',
 ];

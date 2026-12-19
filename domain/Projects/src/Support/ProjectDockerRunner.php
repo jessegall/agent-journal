@@ -251,17 +251,19 @@ final readonly class ProjectDockerRunner implements ContainerExtension
      */
     private function eligibleCheckout(string $actorId): Option
     {
-        $checkout = ProjectCheckout::query()->activeOf($actorId)->withStatus(ProjectCheckoutStatus::Ready)->option();
+        $checkout = ProjectCheckout::query()->activeOf($actorId)->option();
 
         return $checkout->filter($this->usesDocker(...));
     }
 
     /**
-     * Whether the checkout's project allows Docker and a domain lets the checkout's agent use it.
+     * Whether the checkout is ready, its project allows Docker and a domain lets the checkout's agent use it.
      */
     private function usesDocker(ProjectCheckout $checkout): bool
     {
-        return $checkout->project->is_docker_allowed && $this->isAllowed($checkout->actor_id);
+        return $checkout->status->is(ProjectCheckoutStatus::Ready)
+            && $checkout->project->is_docker_allowed
+            && $this->isAllowed($checkout->actor_id);
     }
 
     /**

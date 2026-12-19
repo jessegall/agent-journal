@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { InfiniteScroll, router, useForm } from "@inertiajs/vue3";
+import { router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import PageScroll from "@components/list/PageScroll.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useChatEntries } from "../composables/useChatEntries";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -335,10 +336,9 @@ async function openChat(): Promise<void> {
             aria-live="off"
             :aria-label="conversation.title"
         >
-            <InfiniteScroll
+            <PageScroll
                 :key="`${conversation.key}:${generation}`"
                 data="entries"
-                preserve-url
                 :buffer="SCROLL_BUFFER"
                 class="flex flex-col pt-[22px] pb-[18px]"
                 :class="{ 'min-h-full': shownEntries.length === 0 }"
@@ -391,7 +391,7 @@ async function openChat(): Promise<void> {
                         />
                     </div>
                 </template>
-            </InfiniteScroll>
+            </PageScroll>
         </div>
         <div class="flex flex-col gap-1.5" :class="agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
             <template v-if="dock">

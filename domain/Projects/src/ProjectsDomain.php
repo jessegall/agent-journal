@@ -39,6 +39,7 @@ use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
+use Domain\Projects\Commands\ChooseProjectCheckout\ChooseProjectCheckoutCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
@@ -54,6 +55,7 @@ use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
+use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
@@ -78,6 +80,7 @@ use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Files\PrivateFilesFile;
+use Domain\Projects\Http\AgentProjectSetting;
 use Domain\Projects\Http\Menus\ProjectChatMenuExtension;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
 use Domain\Projects\Http\Pages\AddProject\AddFolderProjectPage;
@@ -85,6 +88,7 @@ use Domain\Projects\Http\Pages\AddProject\AddLocalProjectPage;
 use Domain\Projects\Http\Pages\AddProject\AddNewProjectPage;
 use Domain\Projects\Http\Pages\AddProject\AddProjectPage;
 use Domain\Projects\Http\Pages\AddProject\ProjectAddedPage;
+use Domain\Projects\Http\Pages\AgentProjectsPage;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
@@ -131,6 +135,7 @@ use Domain\Projects\Menus\TransferComparingMenu;
 use Domain\Projects\Menus\TransferMovingMenu;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\ProfileDockerAccess;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
@@ -201,6 +206,8 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
             UnlinkProjectStorageCommand::class,
             CreateProjectCheckoutCommand::class,
             RestartProjectCheckoutCommand::class,
+            ChooseProjectCheckoutCommand::class,
+            EndProjectCheckoutCommand::class,
             ImportProjectCommand::class,
             ReserveImportDestinationCommand::class,
             CreateStorageLockCommand::class,
@@ -272,6 +279,7 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
             AddNewProjectPage::class,
             AddLocalProjectPage::class,
             ProjectAddedPage::class,
+            AgentProjectsPage::class,
             UnusedFilesPage::class,
             DeletedProjectsPage::class,
             ProjectShowPage::class,
@@ -317,7 +325,7 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
     #[Override]
     public function states(): array
     {
-        return [];
+        return [ProjectsRootState::class];
     }
 
     #[Override]
@@ -405,6 +413,7 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
             ProfileDockerAccess::class,
             ProjectDockerRunner::class,
             StoredProjectChoiceSource::class,
+            AgentProjectSetting::class,
             FolderSetupOption::class,
             NewProjectSetupOption::class,
         ];

@@ -281,6 +281,11 @@ export type IntegrationPagesData = {
 readonly connect: IntegrationConnect,
 readonly lists: string[],
 };
+export type IntegrationReadAccess = {
+readonly service: IntegrationManifestData,
+readonly tokenReference: string,
+readonly tokenOwner: string,
+};
 export type IntegrationReadiness = 'waiting' | 'changed' | 'connected' | 'approval_needed' | 'ready';
 export type IntegrationShowPage = {
 reader?: RecordReaderData,

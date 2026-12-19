@@ -26,6 +26,17 @@ final class WorkingFolder extends JournalDto
     ) {}
 
     /**
+     * The folder with further mounts beside its own.
+     *
+     * @param  list<Mount>  $mounts
+     * @return self
+     */
+    public function withMounts(array $mounts): self
+    {
+        return clone ($this, ['mounts' => [...$this->mounts, ...$mounts]]);
+    }
+
+    /**
      * The folder's own mounts, read only and seen at another path.
      *
      * @param  string  $target

@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Domain\Projects\Http\Controllers\AddAgentProjectController;
 use Domain\Projects\Http\Controllers\ApplyProjectTransferController;
 use Domain\Projects\Http\Controllers\CancelLocalProjectSetupController;
 use Domain\Projects\Http\Controllers\CompleteProjectTransferController;
@@ -22,7 +23,11 @@ Route::delete('/setup/local', CancelLocalProjectSetupController::class)->name('s
 Route::post('/setup/folder', ConnectFolderSetupController::class)->name('setup.connect.folder.store');
 Route::post('/projects/new', CreateNewProjectController::class)->name('projects.new.store');
 Route::post('/projects/{project}/link', CreateProjectLinkController::class)->name('projects.link');
-Route::post('/projects/checkouts/{checkout}/switch', SwitchProjectCheckoutController::class)->name('projects.checkouts.switch');
+Route::post('/projects/agents/{agent}', AddAgentProjectController::class)->name('projects.agents.store');
+Route::post(
+    '/projects/checkouts/{checkout}/switch',
+    SwitchProjectCheckoutController::class,
+)->name('projects.checkouts.switch');
 
 // The link script runs in a folder of the user's machine with no session: the one-time code is its only way in.
 Route::get('/projects/link/{code}.sh', ShowProjectLinkScriptController::class)

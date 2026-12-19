@@ -20,6 +20,7 @@ readonly updatedAt: string,
 readonly deliveryMethod: DeliveryMethod | null,
 readonly usageWeek: string | null,
 readonly usedTokens: number,
+readonly isLocal: boolean,
 };
 export type AccountSignInData = {
 readonly value: string,
@@ -1285,8 +1286,8 @@ readonly confirm: string | null,
 readonly isDownload: boolean,
 readonly isDangerous: boolean,
 readonly disabledReason: string | null,
-readonly method: PageActionMethod,
 readonly confirmLine?: string,
+readonly method: PageActionMethod,
 key: string | null,
 };
 export type PageActionMethod = 'get' | 'post';
@@ -2082,6 +2083,7 @@ readonly line: string | null,
 readonly mark: string | null,
 readonly detail: string | null,
 readonly onSelect: Record<string, any>,
+readonly showsWith: string | null,
 };
 export type TerminalProcessStartData = {
 readonly process: string,

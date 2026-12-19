@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import GhostButton from "@components/button/GhostButton.vue";
 import SetupOptions from "@components/layout/SetupOptions.vue";
-import { dialogPageClose } from "@shared/dialogPage";
+import ProjectDialogContent from "./ProjectDialogContent.vue";
 import type { AddProjectDialogData } from "@generated/types/projects";
 
 /**
@@ -19,8 +18,6 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const CLOSE_DIALOG = dialogPageClose();
-
 // ----------[ Methods ]----------
 
 function choose(option: AddProjectDialogData["options"][number]): void {
@@ -31,11 +28,7 @@ function choose(option: AddProjectDialogData["options"][number]): void {
 </script>
 
 <template>
-    <div class="flex flex-col gap-4 p-4" data-add-project-dialog>
-        <p class="m-0 text-small text-text-2">{{ addProject.line }}</p>
-        <SetupOptions :options="addProject.options" :label="addProject.line" @choose="choose" />
-        <div class="flex justify-end">
-            <GhostButton @click="CLOSE_DIALOG?.()">{{ addProject.cancelLabel }}</GhostButton>
-        </div>
-    </div>
+    <ProjectDialogContent :line="addProject.line" :close-label="addProject.cancelLabel" data-add-project-dialog>
+        <SetupOptions class="px-4" :options="addProject.options" :label="addProject.line" @choose="choose" />
+    </ProjectDialogContent>
 </template>

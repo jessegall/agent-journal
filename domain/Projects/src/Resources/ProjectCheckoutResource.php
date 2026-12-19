@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
@@ -41,6 +42,7 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
      * @param  CheckoutRole  $role
      * @param  Option<string>  $occurrence
      * @param  string  $sourceGeneration
+     * @param  CarbonImmutable  $chosenAt
      * @param  Option<ProjectResource>  $project
      * @param  Option<ProjectStorageResource>  $source
      * @param  Option<ProjectStorageResource>  $storage
@@ -65,6 +67,7 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
         public readonly CheckoutRole $role,
         public readonly Option $occurrence,
         public readonly string $sourceGeneration,
+        public readonly CarbonImmutable $chosenAt,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $project,
         #[RelatedResourceOf(ProjectStorage::class)]
