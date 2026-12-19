@@ -11,6 +11,7 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
@@ -31,7 +32,7 @@ final class CreateDockItemTest extends EngineTestCase
     {
         $inboxId = $this->dockChat();
         $record = $this->taskRecord();
-        $data = CreateDockItemData::from(['record' => $record]);
+        $data = CreateDockItemData::new($record);
 
         $first = $this->dispatch(new CreateDockItemCommand($inboxId, $data));
         $second = $this->dispatch(new CreateDockItemCommand($inboxId, $data));
@@ -48,10 +49,13 @@ final class CreateDockItemTest extends EngineTestCase
         $waiting = $this->dockQuestion($inboxId);
         $oldest = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $pinned->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
         $this->travel(1)->seconds();
 
@@ -71,10 +75,13 @@ final class CreateDockItemTest extends EngineTestCase
         foreach (range(1, 6) as $ignored) {
             $item = $this->dockTask($inboxId);
 
-            $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-                'version' => 1,
-                'state' => ['isPinned' => true],
-            ])));
+            $this->dispatch(
+                new UpdateDockItemCommand(
+                    $inboxId,
+                    $item->id,
+                    UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+                ),
+            );
         }
 
         $this->assertThrows(fn () => $this->dockTask($inboxId), DockItemRefused::class);
@@ -85,12 +92,9 @@ final class CreateDockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([
-            'version' => 1,
-            'closer' => DockItemCloser::User,
-        ])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(DockItemCloser::User, 1)));
 
-        $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::from(['record' => $item->record])));
+        $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::new($item->record)));
 
         $shown = $this->storedDockItem($item->id);
 
@@ -105,9 +109,7 @@ final class CreateDockItemTest extends EngineTestCase
         $question = $this->question();
         $record = RecordReference::to(Question::class, $question->id)->toText();
 
-        $docked = $this->dispatch(new CreateDockItemCommand($chat->id, CreateDockItemData::from([
-            'record' => $record,
-        ])));
+        $docked = $this->dispatch(new CreateDockItemCommand($chat->id, CreateDockItemData::new($record)));
 
         $this->assertTrue($this->storedDockItem($docked->id)->is_waiting);
     }
@@ -115,15 +117,19 @@ final class CreateDockItemTest extends EngineTestCase
     public function test_a_record_that_is_gone_is_refused(): void
     {
         $inboxId = $this->dockChat();
-        $data = CreateDockItemData::from(['record' => 'task:01JZZZZZZZZZZZZZZZZZZZZZZZ']);
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateDockItemCommand($inboxId, $data)), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(
+                new CreateDockItemCommand($inboxId, CreateDockItemData::new('task:01JZZZZZZZZZZZZZZZZZZZZZZZ')),
+            ),
+            ValidationException::class,
+        );
     }
 
     public function test_somebody_outside_the_chat_docks_a_card_too(): void
     {
         $inboxId = $this->dockChat();
-        $data = CreateDockItemData::from(['record' => $this->taskRecord()]);
+        $data = CreateDockItemData::new($this->taskRecord());
 
         $outsider = $this->newActor();
         $docked = $this->asActor($outsider, fn () => $this->dispatch(new CreateDockItemCommand($inboxId, $data)));

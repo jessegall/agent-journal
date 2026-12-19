@@ -38,12 +38,18 @@ final class CreatePublicationVersionTest extends EngineTestCase
 
         $actorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')))->selectedDigest->get();
+        $first = $this->dispatch(
+            new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')),
+        )->selectedDigest->get();
 
         $this->dispatch(new PublishAgentFilesCommand([$actorId]));
 
-        $late = $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('bbbb')))->selectedDigest->get();
-        $newest = $this->dispatch(new CreatePublicationVersionCommand($actorId, 1, self::filesOf('cccc')))->selectedDigest->get();
+        $late = $this->dispatch(
+            new CreatePublicationVersionCommand($actorId, 0, self::filesOf('bbbb')),
+        )->selectedDigest->get();
+        $newest = $this->dispatch(
+            new CreatePublicationVersionCommand($actorId, 1, self::filesOf('cccc')),
+        )->selectedDigest->get();
 
         $this->assertSame($first, $late);
         $this->assertNotSame($first, $newest);
@@ -53,11 +59,15 @@ final class CreatePublicationVersionTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')))->selectedDigest->get();
+        $first = $this->dispatch(
+            new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')),
+        )->selectedDigest->get();
 
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('bbbb')));
 
-        $again = $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')))->selectedDigest->get();
+        $again = $this->dispatch(
+            new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')),
+        )->selectedDigest->get();
 
         $this->assertSame($first, $again);
         $this->assertDatabaseCount('publication_versions', 2);
@@ -72,8 +82,12 @@ final class CreatePublicationVersionTest extends EngineTestCase
         $this->dispatch(new PublishAgentFilesCommand([$actorId]));
         $this->dispatch(new PublishAgentFilesCommand([$actorId]));
 
-        $newest = $this->dispatch(new CreatePublicationVersionCommand($actorId, 2, self::filesOf('cccc')))->selectedDigest->get();
-        $late = $this->dispatch(new CreatePublicationVersionCommand($actorId, 1, self::filesOf('bbbb')))->selectedDigest->get();
+        $newest = $this->dispatch(
+            new CreatePublicationVersionCommand($actorId, 2, self::filesOf('cccc')),
+        )->selectedDigest->get();
+        $late = $this->dispatch(
+            new CreatePublicationVersionCommand($actorId, 1, self::filesOf('bbbb')),
+        )->selectedDigest->get();
 
         $this->assertSame($newest, $late);
         $this->assertDatabaseCount('publication_versions', 1);
@@ -92,13 +106,11 @@ final class CreatePublicationVersionTest extends EngineTestCase
      */
     private static function filesOf(string $digest): CreatePublicationVersionData
     {
-        return CreatePublicationVersionData::from([
-            'files' => [
-                [
-                    'destination' => 'program_home/AGENTS.md',
-                    'digest' => $digest,
-                    'bytes' => 4,
-                ],
+        return CreatePublicationVersionData::new([
+            [
+                'destination' => 'program_home/AGENTS.md',
+                'digest' => $digest,
+                'bytes' => 4,
             ],
         ]);
     }

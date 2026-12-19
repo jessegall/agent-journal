@@ -142,7 +142,7 @@ final readonly class ChooseSettingsMenuController
     {
         $local = $this->settings->localAccountOf($project, $chosen);
         $deliveryMethod = $this->start->deliveryMethodFor($project, $chosen);
-        $data = UpdateAccountData::from($deliveryMethod);
+        $data = UpdateAccountData::fromDeliveryMethod($deliveryMethod);
 
         $this->commands->dispatch(new UpdateAccountCommand($local->id, $data));
     }

@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
@@ -24,15 +25,15 @@ final class UndockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([
-            'version' => 2,
-            'closer' => DockItemCloser::User,
-        ])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(DockItemCloser::User, 2)));
 
         $closed = $this->storedDockItem($item->id);
 
@@ -45,20 +46,21 @@ final class UndockItemTest extends EngineTestCase
         $pinned = $this->dockTask($inboxId);
         $waiting = $this->dockQuestion($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $pinned->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
-        $closingPinned = fn () => $this->dispatch(new UndockItemCommand($inboxId, $pinned->id, UndockItemData::from([
-            'version' => 2,
-            'closer' => DockItemCloser::Agent,
-        ])));
+        $closingPinned = fn () => $this->dispatch(
+            new UndockItemCommand($inboxId, $pinned->id, UndockItemData::new(DockItemCloser::Agent, 2)),
+        );
 
-        $closingWaiting = fn () => $this->dispatch(new UndockItemCommand($inboxId, $waiting->id, UndockItemData::from([
-            'version' => 1,
-            'closer' => DockItemCloser::Agent,
-        ])));
+        $closingWaiting = fn () => $this->dispatch(
+            new UndockItemCommand($inboxId, $waiting->id, UndockItemData::new(DockItemCloser::Agent, 1)),
+        );
 
         $this->assertThrows($closingPinned, DockItemRefused::class);
         $this->assertThrows($closingWaiting, DockItemRefused::class);
@@ -69,15 +71,15 @@ final class UndockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([
-            'version' => 1,
-            'closer' => DockItemCloser::User,
-        ])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(DockItemCloser::User, 1)));
 
         $shown = $this->storedDockItem($item->id);
 

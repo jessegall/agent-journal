@@ -17,7 +17,9 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 use Domain\Skills\States\ReadSkillsState;
 
@@ -32,11 +34,15 @@ final class ReadSkillsStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $skill = $skills->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: '# Messages',
-            isRequired: true,
+        $skill = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: '# Messages',
+                    isRequired: true,
+                ),
+            ),
         );
 
         $this->beginSession($agent);
@@ -65,10 +71,14 @@ final class ReadSkillsStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
 
-        $this->domain(SkillsApi::class)->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: '# Messages',
+        $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: '# Messages',
+                ),
+            ),
         );
 
         $decisions = [];
@@ -87,11 +97,15 @@ final class ReadSkillsStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $first = $skills->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: '# Messages',
-            isRequired: true,
+        $first = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: '# Messages',
+                    isRequired: true,
+                ),
+            ),
         );
 
         $this->beginSession($agent);
@@ -111,11 +125,15 @@ final class ReadSkillsStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $first = $skills->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: '# Messages',
-            isRequired: true,
+        $first = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: '# Messages',
+                    isRequired: true,
+                ),
+            ),
         );
 
         $this->beginSession($agent);

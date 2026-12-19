@@ -7,7 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Search\Search;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Rules\RulesApi;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Data\CreateRuleData;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\TasksApi;
 
 #[EngineTest(Search::class)]
@@ -17,11 +20,11 @@ final class SearchTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
 
-        $rule = $this->domain(RulesApi::class)->create(text: 'Close every socket you open.');
+        $rule = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Close every socket you open.')));
 
-        $this->domain(TasksApi::class)->create(title: 'Write the docs', brief: '');
+        $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Write the docs', brief: '')));
 
         $hits = $this->app->make(Search::class)->find('SOCKET');
         $records = array_map(static fn ($hit) => $hit->record->toText(), $hits);
@@ -34,8 +37,8 @@ final class SearchTest extends EngineTestCase
         $actor = $this->actor();
         $tasks = $this->domain(TasksApi::class);
 
-        $tasks->create(title: 'Socket one', brief: '');
-        $tasks->create(title: 'Socket two', brief: '');
+        $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket one', brief: '')));
+        $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket two', brief: '')));
 
         $search = $this->app->make(Search::class);
 

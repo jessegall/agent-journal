@@ -25,7 +25,7 @@ final class ReplyToChatMarkTest extends EngineTestCase
         $chat = $this->chatOf($this->actor());
         $question = $this->question();
         $mark = ChatMark::query()->forRecord(RecordReference::to(Question::class, $question->id))->option()->get();
-        $data = ReplyToChatMarkData::from(['body' => 'Postgres']);
+        $data = ReplyToChatMarkData::new('Postgres');
 
         $this->dispatch(new ReplyToChatMarkCommand($mark->id, $data));
         $this->dispatch(new ReplyToChatMarkCommand($mark->id, $data));

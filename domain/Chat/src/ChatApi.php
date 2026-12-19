@@ -116,18 +116,9 @@ final readonly class ChatApi implements DomainApi
         string|Option|null $profileId = null,
         RecordReference|Option|null $subject = null,
     ): string {
-        $data = CreateChatData::from(
-            [
-                'label' => $label,
-                'model' => $model,
-                'effort' => $effort,
-                'driver' => $driver,
-            ],
-        );
-
         $command = new CreateChatCommand(
             $accountId,
-            $data,
+            CreateChatData::new($label, $model, $effort, driver: $driver),
             Option::ensure($project),
             Option::ensure($profileId),
             Option::ensure($subject),
@@ -164,7 +155,7 @@ final readonly class ChatApi implements DomainApi
      */
     public function writeReply(RecordReference $record, string $body): void
     {
-        $data = ReplyToChatMarkData::from(['body' => $body]);
+        $data = ReplyToChatMarkData::new($body);
 
         foreach (ChatMark::query()->forRecord($record)->option() as $mark) {
             $this->commands->dispatch(new ReplyToChatMarkCommand($mark->id, $data));
@@ -204,15 +195,9 @@ final readonly class ChatApi implements DomainApi
             'files' => $files,
         ]);
 
-        $data = CreateChatData::from([
-            'label' => $label,
-            'model' => $chosen->model,
-            'effort' => $chosen->effort,
-        ]);
-
         $command = new CreateChatCommand(
             $chosen->accountId,
-            $data,
+            CreateChatData::new($label, $chosen->model, $chosen->effort),
             None::create(),
             None::create(),
             new Some($subject),

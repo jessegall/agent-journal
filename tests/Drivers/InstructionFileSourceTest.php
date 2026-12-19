@@ -14,7 +14,7 @@ use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
@@ -125,7 +125,7 @@ final class InstructionFileSourceTest extends EngineTestCase
      */
     private function agentWithFiles(): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->publish($agent, PublicationMode::ByHand);
@@ -146,10 +146,7 @@ final class InstructionFileSourceTest extends EngineTestCase
      */
     private function piece(string $body): string
     {
-        $data = CreateUserInstructionData::from([
-            'name' => 'Piece',
-            'body' => $body,
-        ]);
+        $data = CreateUserInstructionData::new('Piece', $body);
 
         return $this->dispatch(new CreateUserInstructionCommand($data))->id;
     }
@@ -159,7 +156,7 @@ final class InstructionFileSourceTest extends EngineTestCase
      */
     private function change(string $id, string $body): void
     {
-        $this->dispatch(new UpdateUserInstructionCommand($id, UpdateUserInstructionData::from(['body' => $body])));
+        $this->dispatch(new UpdateUserInstructionCommand($id, UpdateUserInstructionData::new(body: $body)));
     }
 
     /**

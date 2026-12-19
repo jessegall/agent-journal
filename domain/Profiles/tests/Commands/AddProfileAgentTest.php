@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
@@ -35,7 +36,10 @@ final class AddProfileAgentTest extends EngineTestCase
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
 
         $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
-        $this->assertRaised(ProfileAgentAdded::class, static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey());
+        $this->assertRaised(
+            ProfileAgentAdded::class,
+            static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey(),
+        );
     }
 
     public function test_another_profile_replaces_the_first(): void
@@ -60,12 +64,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        $data = CreateProfileData::from([
-            'name' => 'Editor',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Edit the script.',
-        ]);
+        $data = CreateProfileData::new('Editor', new ClaudeAccountProvider(), 'sonnet', 'Edit the script.');
 
         $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
         $this->dispatch(new AddHiddenProfileAgentCommand('editor', $agent->getKey()));
@@ -81,12 +80,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        $data = CreateProfileData::from([
-            'name' => 'Editor',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Edit the script.',
-        ]);
+        $data = CreateProfileData::new('Editor', new ClaudeAccountProvider(), 'sonnet', 'Edit the script.');
 
         $hidden = $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
 
@@ -115,6 +109,9 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        $this->assertThrows(fn () => $this->dispatch(new AddProfileAgentCommand((string) Str::ulid(), $agent->getKey())), ModelNotFoundException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new AddProfileAgentCommand((string) Str::ulid(), $agent->getKey())),
+            ModelNotFoundException::class,
+        );
     }
 }

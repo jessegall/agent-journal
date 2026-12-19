@@ -210,7 +210,8 @@ public function assignMessage(Message $message): void
 - An `Option` parameter that every call fills with `new Some(...)` is the plain value; calls in the tests
   count, so a test that passes `None` keeps it an `Option`. `FilledOptionValidator` lists each, and
   `php tools/refactor filled-options --apply` makes it plain at its declaration, its calls and its reads.
-- An argument of a domain API that may be left out is the one place that takes null: it is typed
+- An argument that may be left out of a domain API, or of the `new(...)` of a command's Data, is the one place that
+  takes null: it is typed
   `string|Option|null $origin = null` and takes the plain value, null or an Option. The method makes the Option where it
   uses it, `Option::ensure($origin)`; a value for a Data it hands on as it is, as the Data makes the Option. No call of an API wraps a value in `new Some(...)`; what an API gives back stays an
   Option (`NullableTypeValidator`).

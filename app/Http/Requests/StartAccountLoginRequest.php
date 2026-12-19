@@ -30,6 +30,6 @@ final class StartAccountLoginRequest extends FormRequest
      */
     public function login(): StartAccountLoginData
     {
-        return StartAccountLoginData::from($this->validated());
+        return StartAccountLoginData::validateAndCreate($this->validated());
     }
 }

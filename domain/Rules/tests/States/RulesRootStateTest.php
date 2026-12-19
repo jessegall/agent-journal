@@ -11,6 +11,10 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
+use Domain\Rules\Data\CreateRuleData;
+use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\RulesApi;
 use Domain\Rules\States\RulesRootState;
@@ -24,14 +28,14 @@ final class RulesRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $rules = $this->domain(RulesApi::class);
-        $first = $rules->create(text: 'Run the judge before a commit.');
+        $first = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Run the judge before a commit.')));
 
-        $rules->create(text: 'Never push on Fridays.');
+        $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Never push on Fridays.')));
 
-        $second = $rules->create(text: 'Name things plainly.');
+        $second = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Name things plainly.')));
 
-        $rules->update($first->id, status: RuleStatus::Active);
-        $rules->update($second->id, status: RuleStatus::Active);
+        $this->dispatch(new UpdateRuleCommand($first->id, UpdateRuleData::new(status: RuleStatus::Active)));
+        $this->dispatch(new UpdateRuleCommand($second->id, UpdateRuleData::new(status: RuleStatus::Active)));
 
         $agent = $this->agentActor();
 

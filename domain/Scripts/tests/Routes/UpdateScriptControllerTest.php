@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Routes;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsApi;
 
 #[Tests(UpdateScriptController::class)]
 final class UpdateScriptControllerTest extends EngineTestCase
@@ -56,6 +58,8 @@ final class UpdateScriptControllerTest extends EngineTestCase
 
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(name: 'Review', source: $source);
+        return $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Review', source: $source)),
+        );
     }
 }

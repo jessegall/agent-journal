@@ -12,7 +12,8 @@ use App\Engine\Publishing\Events\PublicationCompared;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Skills\SkillsApi;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 
 #[CommandTest(ComparePublicationCommand::class)]
 final class ComparePublicationTest extends EngineTestCase
@@ -56,10 +57,10 @@ final class ComparePublicationTest extends EngineTestCase
     {
         [$actorId] = $this->published(PublicationMode::ByHand);
 
-        $this->domain(SkillsApi::class)->create(
-            name: 'Deploy',
-            description: 'Read before deploying.',
-            body: '# Deploy',
+        $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: 'Deploy', description: 'Read before deploying.', body: '# Deploy'),
+            ),
         );
 
         $this->assertTrue($this->isBehind($actorId));
@@ -85,7 +86,7 @@ final class ComparePublicationTest extends EngineTestCase
      */
     private function publish(string $actorId, PublicationMode $mode): string
     {
-        $data = CreatePublicationVersionData::from(['files' => []]);
+        $data = CreatePublicationVersionData::new([]);
 
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, $data, $mode));
 

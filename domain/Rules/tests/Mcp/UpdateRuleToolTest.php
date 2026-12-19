@@ -7,9 +7,10 @@ namespace Domain\Rules\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Mcp\Tools\UpdateRuleTool;
 use Domain\Rules\Resources\RuleResource;
-use Domain\Rules\RulesApi;
 
 #[ToolTest(UpdateRuleTool::class)]
 final class UpdateRuleToolTest extends EngineTestCase
@@ -35,6 +36,6 @@ final class UpdateRuleToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RulesApi::class)->create(text: 'Write plain English.');
+        return $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Write plain English.')));
     }
 }

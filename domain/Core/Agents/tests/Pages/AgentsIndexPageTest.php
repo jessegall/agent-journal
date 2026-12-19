@@ -7,9 +7,11 @@ namespace Domain\Core\Agents\Tests\Pages;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Inertia\Testing\AssertableInertia;
 
@@ -19,27 +21,25 @@ final class AgentsIndexPageTest extends EngineTestCase
     public function test_the_agents_show_newest_number_first(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agents = $this->domain(AgentsApi::class);
         $first = $actors->findOrFail($actors->create()->id);
         $second = $actors->findOrFail($actors->create()->id);
 
-        $agents->create(
-            $first,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $first->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
-        $newest = $agents->create(
-            $second,
-            $this->accountId(),
-            name: 'Grace',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $newest = $this->dispatch(
+            new CreateAgentCommand(
+                $second->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace'),
+            ),
         );
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page

@@ -11,7 +11,8 @@ use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
@@ -24,11 +25,13 @@ use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverComman
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Data\StorageOperationStateData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ProjectConnection;
@@ -48,7 +51,6 @@ use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
@@ -91,7 +93,10 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.0.label', __('projects.actions.start_chat'))
             ->where(
                 'reader.menu.groups.1.items',
-                fn (Collection $actions): bool => $actions->doesntContain('action.page.dialog.key', DialogReferenceData::to(RequestFolderAccessCommand::class)->key),
+                fn (Collection $actions): bool => $actions->doesntContain(
+                    'action.page.dialog.key',
+                    DialogReferenceData::to(RequestFolderAccessCommand::class)->key,
+                ),
             )
             ->where('reader.menu.groups.4.items.0.label', 'Delete'));
     }
@@ -100,7 +105,7 @@ final class ProjectShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $empty = $this->domain(ProjectsApi::class)->create(name: 'Empty');
+        $empty = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Empty')));
 
         $line = __('projects.reader.no_files', [
             'create' => __('projects.actions.make_place'),
@@ -110,10 +115,16 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$empty->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.body', $line)
             ->where('reader.sections', [])
-            ->where('reader.menu.groups.0.items.1.action.page.dialog.key', DialogReferenceData::to(RequestFolderAccessCommand::class)->key)
+            ->where(
+                'reader.menu.groups.0.items.1.action.page.dialog.key',
+                DialogReferenceData::to(RequestFolderAccessCommand::class)->key,
+            )
             ->where(
                 'reader.menu.groups.1.items',
-                fn (Collection $actions): bool => $actions->contains('action.page.dialog.key', DialogReferenceData::to(CreateProjectLinkCommand::class)->key),
+                fn (Collection $actions): bool => $actions->contains(
+                    'action.page.dialog.key',
+                    DialogReferenceData::to(CreateProjectLinkCommand::class)->key,
+                ),
             ));
     }
 
@@ -144,7 +155,7 @@ final class ProjectShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Empty');
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Empty')));
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.forms.0.fields.0.type', 'component')
@@ -203,7 +214,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $leftover = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+        $leftover = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
         $restored = $this->dispatch(new RestoreProjectLeftoverCommand($leftover->id));
         $operation = Project::query()->findOrFail($restored->id)->allOperations()->sole();
         $docker = $this->agentsDocker();
@@ -242,7 +253,10 @@ final class ProjectShowPageTest extends EngineTestCase
                 && $line['action']['dialog']['key'] === DialogReferenceData::to(StorageDeleteDialog::class)->for($copy->id)->key))
             ->where(
                 'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains('dialog.key', DialogReferenceData::to(StorageDeleteDialog::class)->for($copy->id)->key),
+                fn (Collection $dialogs): bool => $dialogs->contains(
+                    'dialog.key',
+                    DialogReferenceData::to(StorageDeleteDialog::class)->for($copy->id)->key,
+                ),
             )
             ->missing('deletion')
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
@@ -275,7 +289,10 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
                 'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains('dialog.key', DialogReferenceData::to(ProjectDockerDialog::class)->for($project->id)->key),
+                fn (Collection $dialogs): bool => $dialogs->contains(
+                    'dialog.key',
+                    DialogReferenceData::to(ProjectDockerDialog::class)->for($project->id)->key,
+                ),
             )
             ->missing('projectDocker')
             ->reloadOnly('projectDocker', fn (AssertableInertia $reload) => $reload
@@ -314,7 +331,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->from("/projects/{$project->id}")->post($ofCopy)->assertRedirect("/projects/{$project->id}");
 
-        $empty = $this->domain(ProjectsApi::class)->create(name: 'Empty');
+        $empty = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Empty')));
 
         $agreed = StorageContentsData::combined([])->fingerprint;
         $ofProject = ReaderActionAddress::of(DeleteProjectCommand::class, $empty->id, ['agreedDigest' => $agreed]);
@@ -354,11 +371,17 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
                 'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains('dialog.key', DialogReferenceData::to(TransferDialog::class)->for('send')->key),
+                fn (Collection $dialogs): bool => $dialogs->contains(
+                    'dialog.key',
+                    DialogReferenceData::to(TransferDialog::class)->for('send')->key,
+                ),
             )
             ->where(
                 'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains('dialog.key', DialogReferenceData::to(TransferDialog::class)->for('get')->key),
+                fn (Collection $dialogs): bool => $dialogs->contains(
+                    'dialog.key',
+                    DialogReferenceData::to(TransferDialog::class)->for('get')->key,
+                ),
             )
             ->missing('transfers')
             ->reloadOnly('transfers', fn (AssertableInertia $reload) => $reload
@@ -416,7 +439,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->dispatch(
             new RequestFolderAccessCommand(
                 $project->id,
-                RequestFolderAccessData::from(['folder' => '/projects/borealis']),
+                RequestFolderAccessData::new('/projects/borealis'),
             ),
         );
 
@@ -457,7 +480,7 @@ final class ProjectShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $empty = $this->domain(ProjectsApi::class)->create(name: 'Empty');
+        $empty = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Empty')));
 
         $this->dispatch(new CreateProjectLinkCommand($empty->id));
 
@@ -511,14 +534,11 @@ final class ProjectShowPageTest extends EngineTestCase
         $operation = Project::query()->findOrFail($project->id)->getRunningBackup();
         $reason = ProjectRefused::backupLfs('video.mp4')->getMessage();
 
-        $data = UpdateStorageOperationData::from([
-            'state' => [
-                'status' => StorageOperationStatus::Failed,
-                'progress' => 1,
-                'outcome' => $reason,
-            ],
-            'result' => StorageStepResultData::nothing(),
-        ]);
+        $data = UpdateStorageOperationData::new(StorageOperationStateData::from([
+            'status' => StorageOperationStatus::Failed,
+            'progress' => 1,
+            'outcome' => $reason,
+        ]), StorageStepResultData::nothing());
 
         $this->dispatch(new UpdateStorageOperationCommand($project->id, $operation->id, $data));
 
@@ -548,14 +568,14 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $writer = $actors->findOrFail($actors->create()->id);
         $reader = $actors->findOrFail($actors->create()->id);
 
         $actors->update($writer->getKey(), name: 'Ada');
         $actors->update($reader->getKey(), name: 'Grace');
 
-        $checkoutData = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $checkoutData = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
 
         $checkout = $this->asActor(
             $writer,
@@ -575,7 +595,7 @@ final class ProjectShowPageTest extends EngineTestCase
             'branch' => 'main',
         ]);
 
-        $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $lockData = CreateStorageLockData::new('Ada');
 
         $this->confirmCheckout($stored, $confirmData);
         $this->confirmCheckout($readerStored, $confirmData);
@@ -602,7 +622,11 @@ final class ProjectShowPageTest extends EngineTestCase
         ): bool => $section['title'] === __('projects.agents_reader_extension.section')
             && collect($section['lines'])->contains($isWriterLine);
 
-        $isWriterDialog = static fn (array $dialog): bool => $dialog['dialog']['key'] === DialogReferenceData::to(CheckoutChangesDialog::class)->for($stored->id)->key
+        $isWriterDialog = static fn (array $dialog): bool => $dialog['dialog']['key'] === DialogReferenceData::to(
+            CheckoutChangesDialog::class,
+        )
+            ->for($stored->id)
+            ->key
             && $dialog['values']['checkoutId'] === $stored->id;
 
         $this->get("/projects/{$project->id}?record={$stored->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -665,9 +689,10 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        return $this->domain(ProjectsApi::class)->create(
-            name: 'Agent journal',
-            folder: '/Users/someone/projects/agent-journal',
+        return $this->dispatch(
+            new CreateProjectCommand(
+                CreateProjectData::new(name: 'Agent journal', folder: '/Users/someone/projects/agent-journal'),
+            ),
         );
     }
 }

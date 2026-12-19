@@ -11,7 +11,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Memory\MemoryApi;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Models\Memory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -58,7 +59,9 @@ final class ChatDockDataResolverTest extends EngineTestCase
         $records = [];
 
         foreach (range(1, 6) as $ignored) {
-            $memory = $this->domain(MemoryApi::class)->create(text: 'Run the tests.', weight: 5);
+            $memory = $this->dispatch(
+                new CreateMemoryCommand(CreateMemoryData::new(text: 'Run the tests.', weight: 5)),
+            );
 
             $records[] = RecordReference::to(Memory::class, $memory->id)->toText();
         }

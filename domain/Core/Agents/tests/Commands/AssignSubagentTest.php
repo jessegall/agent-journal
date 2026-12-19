@@ -8,7 +8,9 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Events\SubagentLinked;
@@ -84,8 +86,8 @@ final class AssignSubagentTest extends EngineTestCase
         $assignment = $this->assign($parent, $child, 'Read the routes.');
         $agents = $this->domain(AgentsApi::class);
 
-        $agents->delete($child->id);
-        $agents->delete($parent->id);
+        $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::new()));
+        $this->dispatch(new DeleteAgentCommand($parent->id, DeleteAgentData::new()));
 
         $this->assertDatabaseHas('agent_assignments', [
             'id' => $assignment->id,
@@ -125,11 +127,7 @@ final class AssignSubagentTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Routes', members: [$this->actor()]);
         $message = $inboxes->send($inbox->id, $work);
 
-        $data = AssignmentReceiptData::from([
-            'subject' => self::SUBJECT,
-            'requestDigest' => hash('sha256', $request),
-            'inputDigest' => hash('sha256', $work),
-        ]);
+        $data = AssignmentReceiptData::new(self::SUBJECT, hash('sha256', $request), hash('sha256', $work));
 
         return $this->dispatch(
             new AssignSubagentCommand($parent->actorId, $child->actorId, $inbox->id, $message->id, $data),

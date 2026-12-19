@@ -81,19 +81,16 @@ final class UpdateDraftTest extends EngineTestCase
 
     private static function titled(string $field): UpdateDraftData
     {
-        return UpdateDraftData::from([
-            'status' => DialogDraftStatus::Filled,
-            'values' => [
-                [
-                    'name' => $field,
-                    'value' => self::TITLE,
-                ],
+        return UpdateDraftData::new(DialogDraftStatus::Filled, [
+            [
+                'name' => $field,
+                'value' => self::TITLE,
             ],
         ]);
     }
 
     private static function unfilled(): UpdateDraftData
     {
-        return UpdateDraftData::from(DialogDraftStatus::Refused);
+        return UpdateDraftData::fromDialogDraftStatus(DialogDraftStatus::Refused);
     }
 }

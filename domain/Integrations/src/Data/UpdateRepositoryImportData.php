@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Projects\Dto\ImportDestination;
@@ -13,7 +13,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 /**
  * The new status of an import, and why it failed when it did.
  */
-final class UpdateRepositoryImportData extends JournalData
+final class UpdateRepositoryImportData extends CommandData
 {
     /**
      * @param  RepositoryImportStatus  $status
@@ -26,11 +26,23 @@ final class UpdateRepositoryImportData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     *
+     * @param  RepositoryImportStatus  $status
+     * @param  string|Option<string>|null  $note
+     * @return static
+     */
+    public static function new(RepositoryImportStatus $status, string|Option|null $note = null): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * The value with only its status given.
      */
     public static function fromRepositoryImportStatus(RepositoryImportStatus $status): self
     {
-        return self::from(['status' => $status]);
+        return self::new($status);
     }
 
     /**
@@ -38,7 +50,7 @@ final class UpdateRepositoryImportData extends JournalData
      */
     public static function cloned(): self
     {
-        return self::from(['status' => RepositoryImportStatus::Cloned]);
+        return self::new(RepositoryImportStatus::Cloned);
     }
 
     /**
@@ -46,10 +58,7 @@ final class UpdateRepositoryImportData extends JournalData
      */
     public static function failed(string $note): self
     {
-        return self::from([
-            'status' => RepositoryImportStatus::Failed,
-            'note' => $note,
-        ]);
+        return self::new(RepositoryImportStatus::Failed, $note);
     }
 
     /**
@@ -57,9 +66,6 @@ final class UpdateRepositoryImportData extends JournalData
      */
     public static function fromImportDestination(ImportDestination $destination): self
     {
-        return self::from([
-            'status' => RepositoryImportStatus::Failed,
-            'note' => $destination->outcome,
-        ]);
+        return self::new(RepositoryImportStatus::Failed, $destination->outcome);
     }
 }

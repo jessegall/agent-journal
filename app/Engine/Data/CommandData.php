@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Data;
 
 use App\Engine\Data\Exceptions\RequestRequired;
+use App\Engine\Data\Validation\DataValidator;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Laravel\Mcp;
 use Override;
@@ -27,5 +30,28 @@ abstract class CommandData extends JournalData
             count($payloads) === 1 && $request instanceof Mcp\Request => static::fromTool($request),
             default => throw RequestRequired::toMake(static::class),
         };
+    }
+
+    /**
+     * The Data of the values, checked by its rules as they were given and again with the defaults the Data fills in; a
+     * value that was left out is not checked.
+     *
+     * @param  Arrayable<string, mixed>|array<string, mixed>  $payload
+     * @return static
+     */
+    #[Override]
+    public static function validateAndCreate(Arrayable|array $payload): static
+    {
+        $values = $payload instanceof Arrayable ? $payload->toArray() : $payload;
+
+        $validator = Container::getInstance()->make(DataValidator::class);
+
+        $validator->validateValues(static::class, $values);
+
+        $data = static::factory()->from($values);
+
+        $validator->validate($data);
+
+        return $data;
     }
 }

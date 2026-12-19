@@ -8,6 +8,8 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\ProjectCardData;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Models\Project;
@@ -20,9 +22,10 @@ final class ProjectCardTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(
-            name: 'Journal',
-            folder: '/Users/someone/projects/agent-journal',
+        $project = $this->dispatch(
+            new CreateProjectCommand(
+                CreateProjectData::new(name: 'Journal', folder: '/Users/someone/projects/agent-journal'),
+            ),
         );
 
         $this->domain(ProjectsApi::class)->update($project->id, name: 'Notebook');

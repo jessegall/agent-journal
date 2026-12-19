@@ -67,7 +67,7 @@ final class AccountShowPageTest extends EngineTestCase
         $this->actor();
 
         $accountId = $this->codexAccount('Work');
-        $data = RecordAccountUsageData::from(['usedTokens' => 1500]);
+        $data = RecordAccountUsageData::new(1500);
 
         $this->dispatch(new RecordAccountUsageCommand($accountId, $data));
 

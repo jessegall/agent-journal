@@ -81,10 +81,10 @@ final class CreateScriptTestRunTest extends EngineTestCase
         $script = $this->script();
         $first = $this->testRunOf($script, [$this->greetingCase()]);
 
-        $data = CreateScriptTestRunData::from([
-            'cases' => [$this->greetingCase()],
-            'text' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"Bye.\"\nEND\n",
-        ]);
+        $data = CreateScriptTestRunData::new(
+            [$this->greetingCase()],
+            "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"Bye.\"\nEND\n",
+        );
 
         $second = $this->dispatch(new CreateScriptTestRunCommand($script->id, $data));
 
@@ -99,12 +99,12 @@ final class CreateScriptTestRunTest extends EngineTestCase
 
         $script = $this->script();
 
-        $data = CreateScriptTestRunData::from([
-            'cases' => [$this->greetingCase()],
-            'text' => "ON Nowhere AS event\nEND\n",
-        ]);
+        $data = CreateScriptTestRunData::new([$this->greetingCase()], "ON Nowhere AS event\nEND\n");
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptTestRunCommand($script->id, $data)), ScriptRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateScriptTestRunCommand($script->id, $data)),
+            ScriptRefused::class,
+        );
         $this->assertDatabaseCount('script_test_runs', 0);
     }
 }

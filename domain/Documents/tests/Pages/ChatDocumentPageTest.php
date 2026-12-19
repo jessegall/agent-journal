@@ -8,8 +8,9 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Docking\DockableDocument;
-use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\ChatDocumentPage;
 use Inertia\Testing\AssertableInertia;
 
@@ -52,10 +53,8 @@ final class ChatDocumentPageTest extends EngineTestCase
         $user = $this->actor();
         $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user])->id;
 
-        $document = $this->domain(DocumentsApi::class)->create(
-            title: 'Notes',
-            abstract: 'Short.',
-            body: 'Text.',
+        $document = $this->dispatch(
+            new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Text.')),
         );
 
         $this->domain(ChatApi::class)->dock($chatId, new DockableDocument($document->id));

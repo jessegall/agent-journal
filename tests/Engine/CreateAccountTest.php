@@ -22,11 +22,7 @@ final class CreateAccountTest extends EngineTestCase
     {
         $root = $this->accountsRoot();
 
-        $data = CreateAccountData::from([
-            'provider' => new ClaudeAccountProvider(),
-            'label' => 'Main',
-            'secret' => 'a-setup-token',
-        ]);
+        $data = CreateAccountData::new(new ClaudeAccountProvider(), 'a-setup-token', 'Main');
 
         $account = $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
@@ -41,11 +37,7 @@ final class CreateAccountTest extends EngineTestCase
     {
         $root = $this->accountsRoot();
 
-        $data = CreateAccountData::from([
-            'provider' => new CodexAccountProvider(),
-            'label' => 'Work',
-            'secret' => 'an-api-key',
-        ]);
+        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', 'Work');
 
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
@@ -60,15 +52,9 @@ final class CreateAccountTest extends EngineTestCase
 
         $provider = new ClaudeAccountProvider();
 
-        $firstData = CreateAccountData::from([
-            'provider' => $provider->key(),
-            'secret' => 'a-setup-token',
-        ]);
+        $firstData = CreateAccountData::new($provider->key(), 'a-setup-token');
 
-        $secondData = CreateAccountData::from([
-            'provider' => $provider->key(),
-            'secret' => 'another-setup-token',
-        ]);
+        $secondData = CreateAccountData::new($provider->key(), 'another-setup-token');
 
         $firstAccount = $this->dispatch(new CreateAccountCommand(self::FOLDER, $firstData));
         $secondAccount = $this->dispatch(new CreateAccountCommand(self::SECOND_FOLDER, $secondData));

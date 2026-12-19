@@ -8,8 +8,9 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Carbon\CarbonImmutable;
+use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
+use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Mcp\Tools\IndexRemindersTool;
-use Domain\Reminders\RemindersApi;
 
 #[ToolTest(IndexRemindersTool::class)]
 final class IndexRemindersToolTest extends EngineTestCase
@@ -19,9 +20,10 @@ final class IndexRemindersToolTest extends EngineTestCase
         $this->actor();
 
         foreach (['Release', 'Callback'] as $title) {
-            $this->domain(RemindersApi::class)->create(
-                title: $title,
-                dueAt: CarbonImmutable::parse('2026-12-24T09:00:00+00:00'),
+            $this->dispatch(
+                new CreateReminderCommand(
+                    CreateReminderData::new(title: $title, dueAt: CarbonImmutable::parse('2026-12-24T09:00:00+00:00')),
+                ),
             );
         }
 

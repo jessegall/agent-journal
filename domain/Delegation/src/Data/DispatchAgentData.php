@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -22,7 +22,7 @@ use Spatie\LaravelData\Optional;
  * What a parent gives agents_dispatch: the subagent's name, its work, where it works and a key that finds the same
  * dispatch again.
  */
-final class DispatchAgentData extends JournalData
+final class DispatchAgentData extends CommandData
 {
     /**
      * The arguments the tool takes; any other is refused, so a caller never names a parent, project or folder.
@@ -40,6 +40,18 @@ final class DispatchAgentData extends JournalData
         #[Filled, Max(120)]
         public readonly string|Optional $requestKey = new Optional(),
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(
+        string $name,
+        string $work,
+        DispatchMode|Optional $workspaceMode = new Optional(),
+        string|Optional $requestKey = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
 
     /**
      * The value built from the tool's arguments; refused when they hold an argument the tool does not take.

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -103,9 +105,14 @@ final class ScriptCompilationPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(
-            name: 'Review',
-            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        return $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Review',
+                    source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+                ),
+            ),
         );
     }
 

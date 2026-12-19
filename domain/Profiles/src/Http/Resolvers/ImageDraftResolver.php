@@ -93,13 +93,8 @@ final readonly class ImageDraftResolver implements PageResolver
      */
     private function reviewed(array $values, Profile $profile, array $pins, Option $found = new None()): ImageDraftData
     {
-        $save = SaveToolkitSelectionData::from([
-            'version' => $found
-                ->map(static fn (ToolkitSelection $selection): int => $selection->version)
-                ->getOrElse(0),
-            'mode' => SelectionMode::Save,
-            'chosen' => $pins,
-        ]);
+        $version = $found->map(static fn (ToolkitSelection $selection): int => $selection->version)->getOrElse(0);
+        $save = SaveToolkitSelectionData::new($version, SelectionMode::Save, $pins);
 
         try {
             $preview = $this->reviewer->review($profile->asResource(), $save)->fingerprint;

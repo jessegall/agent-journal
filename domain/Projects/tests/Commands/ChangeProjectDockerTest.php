@@ -63,12 +63,15 @@ final class ChangeProjectDockerTest extends EngineTestCase
 
     private function dataOf(DockerAction $action): ChangeProjectDockerData
     {
-        return ChangeProjectDockerData::from(['action' => $action]);
+        return ChangeProjectDockerData::new($action);
     }
 
     private function daemonNameOf(SeenDocker $docker): string
     {
-        $daemons = array_filter($docker->startedContainers, static fn (ContainerStart $start): bool => $start->runsDocker);
+        $daemons = array_filter(
+            $docker->startedContainers,
+            static fn (ContainerStart $start): bool => $start->runsDocker,
+        );
 
         return $daemons[array_key_last($daemons)]->name;
     }

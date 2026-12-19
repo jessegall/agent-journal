@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -14,7 +14,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The changes to a task; a field left out is not changed.
  */
-final class UpdateTaskData extends JournalData
+final class UpdateTaskData extends CommandData
 {
     public function __construct(
         #[Trimmed]
@@ -26,10 +26,22 @@ final class UpdateTaskData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     */
+    public static function new(
+        string|Optional $title = new Optional(),
+        string|Optional $brief = new Optional(),
+        TaskStatus|Optional $status = new Optional(),
+        string|Optional $outcome = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * The value with only its status given.
      */
     public static function fromTaskStatus(TaskStatus $status): self
     {
-        return self::from(['status' => $status]);
+        return self::new(status: $status);
     }
 }

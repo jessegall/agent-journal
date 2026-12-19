@@ -21,10 +21,7 @@ final class DeleteChatMarkToolTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Working,
-            'subject' => 'Reading',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Working, 'Reading');
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 

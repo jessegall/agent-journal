@@ -9,12 +9,14 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
-use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ScriptStorePage::class)]
@@ -24,9 +26,14 @@ final class ScriptStorePageTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(
-            name: 'Counting',
-            source: "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        $script = $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Counting',
+                    source: "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
         );
 
         $this->dispatch(
@@ -90,9 +97,14 @@ final class ScriptStorePageTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(
-            name: 'Plain',
-            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        $script = $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Plain',
+                    source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
         );
 
         $this->dispatch(
@@ -129,9 +141,14 @@ final class ScriptStorePageTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(
-            name: 'Counting',
-            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        $script = $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Counting',
+                    source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
         );
 
         $this->dispatch(
@@ -153,9 +170,6 @@ final class ScriptStorePageTest extends EngineTestCase
      */
     private static function valueOf(string $name, int $value): SetScriptStoreValueData
     {
-        return SetScriptStoreValueData::from([
-            'name' => $name,
-            'value' => ['value' => $value],
-        ]);
+        return SetScriptStoreValueData::new($name, StoreValueData::from(['value' => $value]));
     }
 }

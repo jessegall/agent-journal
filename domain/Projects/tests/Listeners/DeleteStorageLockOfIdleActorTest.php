@@ -49,10 +49,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 
         $launcher->shouldReceive('start')->andReturnTrue();
 
-        $data = CreateBackgroundProcessData::from([
-            'name' => 'server',
-            'command' => 'npm start',
-        ]);
+        $data = CreateBackgroundProcessData::new('server', 'npm start');
 
         $process = $this->dispatch(new CreateBackgroundProcessCommand($data));
 
@@ -60,7 +57,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 
         $this->assertDatabaseHas('storage_locks', ['actor_id' => $actor->getKey()]);
 
-        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from([])));
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new()));
 
         $this->assertDatabaseMissing('storage_locks', ['actor_id' => $actor->getKey()]);
     }
@@ -71,8 +68,10 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
     private function lockFolderOf(Actor $actor): void
     {
         $project = $this->readyProject();
-        $data = CreateStorageLockData::from(['holderName' => $actor->name()]);
+        $data = CreateStorageLockData::new($actor->name());
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $project->getFolderStorage()->id, $actor->getKey(), $data));
+        $this->dispatch(
+            new CreateStorageLockCommand($project->id, $project->getFolderStorage()->id, $actor->getKey(), $data),
+        );
     }
 }

@@ -9,11 +9,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\TaskCardData;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksApi;
 use Illuminate\Support\Facades\DB;
 
 #[Tests(TaskCard::class)]
@@ -55,7 +56,7 @@ final class TaskCardTest extends EngineTestCase
     {
         return RecordReference::to(
             Task::class,
-            $this->domain(TasksApi::class)->create(title: $title, brief: 'It matters.')->id,
+            $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $title, brief: 'It matters.')))->id,
         );
     }
 }

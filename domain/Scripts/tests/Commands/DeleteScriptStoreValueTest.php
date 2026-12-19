@@ -10,6 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Data\StoreValueData;
 
 #[CommandTest(DeleteScriptStoreValueCommand::class)]
 final class DeleteScriptStoreValueTest extends EngineTestCase
@@ -18,12 +19,11 @@ final class DeleteScriptStoreValueTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = SetScriptStoreValueData::from([
-            'name' => 'reviews',
-            'value' => ['value' => 3],
-        ]);
+        $data = SetScriptStoreValueData::new('reviews', StoreValueData::from(['value' => 3]));
 
-        $storeValue = $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), $data));
+        $storeValue = $this->dispatch(
+            new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), $data),
+        );
 
         $this->dispatch(new DeleteScriptStoreValueCommand($storeValue->id));
 

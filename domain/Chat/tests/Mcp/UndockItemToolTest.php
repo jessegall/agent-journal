@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
@@ -39,10 +40,13 @@ final class UndockItemToolTest extends EngineTestCase
 
         $item = DockItem::query()->openIn($inboxId)->option()->get();
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
         JournalServer::tool(UndockItemTool::class, ['record' => $record])->assertHasErrors([
             __('chat.dock_item_refused.pinned'),

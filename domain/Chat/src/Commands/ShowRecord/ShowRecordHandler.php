@@ -32,7 +32,7 @@ final readonly class ShowRecordHandler extends CommandHandler
      */
     public function handle(ShowRecordCommand $command, Actor $actor, InboxContract $inbox): Generator
     {
-        $data = CreateChatMarkData::from($command->dockable);
+        $data = CreateChatMarkData::fromDockable($command->dockable);
         $writer = new MarkWriter($this->run->subject());
 
         $mark = ChatMark::create($actor, $inbox, $writer, None::create(), $data);

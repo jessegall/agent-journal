@@ -16,6 +16,7 @@ use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Http\Client\Request;
@@ -44,7 +45,7 @@ final class PublishRepositoryTest extends EngineTestCase
 
         $pushes = $this->pushes();
         $volume = $this->domain(ProjectsApi::class)->repositoryVolumeOf($project->id)->get();
-        $remote = $this->domain(ProjectsApi::class)->remoteAddressOf($project->id);
+        $remote = Project::query()->findOrFail($project->id)->remoteAddress();
 
         $this->assertSame(RepositoryPublicationStatus::Published, $publication->fresh()->status);
         $this->assertSame('https://github.com/'.self::MADE_REPOSITORY.'.git', $remote->get());
@@ -57,7 +58,9 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertStringNotContainsString('fake-token-for-tests', $entries);
 
         Http::assertSent(
-            static fn (Request $request): bool => $request->method() === 'POST' && $request['name'] === self::NAME && $request['private'] === true,
+            static fn (
+                Request $request,
+            ): bool => $request->method() === 'POST' && $request['name'] === self::NAME && $request['private'] === true,
         );
     }
 
@@ -77,7 +80,7 @@ final class PublishRepositoryTest extends EngineTestCase
         );
 
         $this->assertSame([], $this->pushes());
-        $this->assertTrue($this->domain(ProjectsApi::class)->remoteAddressOf($project->id)->isEmpty());
+        $this->assertTrue(Project::query()->findOrFail($project->id)->remoteAddress()->isEmpty());
     }
 
     public function test_a_project_that_got_a_repository_meanwhile_fails_before_one_is_made(): void
@@ -90,7 +93,9 @@ final class PublishRepositoryTest extends EngineTestCase
 
         $this->assertSame(RepositoryPublicationStatus::Failed, $publication->fresh()->status);
         $this->assertTrue($publication->fresh()->repository->isEmpty());
-        Http::assertNotSent(static fn (Request $request): bool => $request->method() === 'POST' && $request['name'] === self::NAME);
+        Http::assertNotSent(
+            static fn (Request $request): bool => $request->method() === 'POST' && $request['name'] === self::NAME,
+        );
     }
 
     public function test_a_push_that_fails_fails_the_publication_and_keeps_the_made_repository(): void
@@ -165,10 +170,7 @@ final class PublishRepositoryTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
 
-        $data = CreateRepositoryPublicationData::from([
-            'name' => $name,
-            'visibility' => RepositoryVisibility::Private,
-        ]);
+        $data = CreateRepositoryPublicationData::new($name, RepositoryVisibility::Private);
 
         Queue::fake([PublishRepository::class]);
 

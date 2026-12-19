@@ -67,9 +67,12 @@ trait SavesToolkitChoices
             'chosen' => $pins,
         ];
 
-        $review = $this->app->make(SelectionReviewer::class)->review($profile, SaveToolkitSelectionData::from($fields));
+        $review = $this->app->make(SelectionReviewer::class)->review(
+            $profile,
+            SaveToolkitSelectionData::validateAndCreate($fields),
+        );
 
-        $data = SaveToolkitSelectionData::from([
+        $data = SaveToolkitSelectionData::validateAndCreate([
             ...$fields,
             'preview' => $review->fingerprint,
         ]);
@@ -94,7 +97,9 @@ trait SavesToolkitChoices
     protected function buildsOf(ProfileResource $profile): Collection
     {
         $selection = ToolkitSelection::query()->forProfile($profile->id)->option();
-        $digests = $selection->map(static fn (ToolkitSelection $found): array => $found->allChoices()->pluck('digest')->all())->getOrElse([]);
+        $digests = $selection->map(
+            static fn (ToolkitSelection $found): array => $found->allChoices()->pluck('digest')->all(),
+        )->getOrElse([]);
 
         return ToolkitBuild::query()->forSelections($digests)->get();
     }

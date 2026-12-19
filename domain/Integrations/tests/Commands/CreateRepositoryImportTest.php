@@ -50,9 +50,18 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->assertSame('https://github.com/'.self::READABLE_REPOSITORY.'.git', $project->remote->get());
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.fields', fn (Collection $fields): bool => $fields->contains('label', __('integrations.reader_extension.cloning'))));
+            ->where(
+                'reader.fields',
+                fn (Collection $fields): bool => $fields->contains(
+                    'label',
+                    __('integrations.reader_extension.cloning'),
+                ),
+            ));
 
-        $this->assertRaised(RepositoryImportCreated::class, fn (RepositoryImportCreated $event) => $event->importId === $import->id);
+        $this->assertRaised(
+            RepositoryImportCreated::class,
+            fn (RepositoryImportCreated $event) => $event->importId === $import->id,
+        );
         Bus::assertDispatched(CloneRepository::class, fn (CloneRepository $job) => $job->importId === $import->id);
     }
 
@@ -71,7 +80,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $this->assertSame($first->id, $second->id);
         $this->assertDatabaseCount('repository_imports', 1);
-        $this->assertCount(1, $this->domain(ProjectsApi::class)->all());
+        $this->assertCount(1, Project::query()->newestNumberFirst()->listable()->get());
     }
 
     public function test_a_repository_the_account_cannot_read_is_refused(): void
@@ -83,11 +92,10 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
 
-        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from([
-            'repository' => 'someone/private',
-            'branch' => self::READABLE_BRANCH,
-            'commit' => self::READABLE_COMMIT,
-        ]));
+        $command = new CreateRepositoryImportCommand(
+            $account->id,
+            CreateRepositoryImportData::new('someone/private', self::READABLE_BRANCH, self::READABLE_COMMIT),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
         $this->assertDatabaseCount('repository_imports', 0);
@@ -103,13 +111,10 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
 
-        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from([
-            'repository' => '../..',
-            'branch' => self::READABLE_BRANCH,
-            'commit' => self::READABLE_COMMIT,
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateRepositoryImportCommand(
+            $account->id,
+            CreateRepositoryImportData::new('../..', self::READABLE_BRANCH, self::READABLE_COMMIT),
+        )), ValidationException::class);
     }
 
     public function test_an_account_still_waiting_for_its_token_is_refused(): void

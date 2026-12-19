@@ -148,7 +148,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         }
 
         $loginToken = Str::random(self::TOKEN_LENGTH);
-        $data = StartPushAttemptData::from(['tokenDigest' => hash('sha256', $loginToken)]);
+        $data = StartPushAttemptData::new(hash('sha256', $loginToken));
 
         $commands->dispatch(new StartPushAttemptCommand($publication->id, $data));
 

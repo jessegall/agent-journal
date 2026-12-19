@@ -67,7 +67,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
             'importId' => $import->id,
         ]];
 
-        $attemptData = StartCloneAttemptData::from(['tokenDigest' => hash('sha256', 'token')]);
+        $attemptData = StartCloneAttemptData::new(hash('sha256', 'token'));
 
         $this->dispatch(new StartCloneAttemptCommand($import->id, $attemptData));
 
@@ -76,7 +76,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
                 ->where('importSteps.0.status', StepStatus::Done->value)
                 ->where('importSteps.1.status', StepStatus::Current->value));
 
-        $clonedData = UpdateRepositoryImportData::from(RepositoryImportStatus::Cloned);
+        $clonedData = UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Cloned);
 
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, $clonedData));
 
@@ -98,7 +98,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $dataData = $this->importData();
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $dataData));
-        $failedData = UpdateRepositoryImportData::from(RepositoryImportStatus::Failed);
+        $failedData = UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Failed);
 
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, $failedData));
 

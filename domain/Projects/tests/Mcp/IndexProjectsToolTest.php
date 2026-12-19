@@ -7,8 +7,9 @@ namespace Domain\Projects\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Mcp\Tools\IndexProjectsTool;
-use Domain\Projects\ProjectsApi;
 
 #[ToolTest(IndexProjectsTool::class)]
 final class IndexProjectsToolTest extends EngineTestCase
@@ -18,9 +19,10 @@ final class IndexProjectsToolTest extends EngineTestCase
         $this->actor();
 
         foreach (['Website', 'Journal'] as $name) {
-            $this->domain(ProjectsApi::class)->create(
-                name: $name,
-                folder: '/Users/someone/projects/'.strtolower($name),
+            $this->dispatch(
+                new CreateProjectCommand(
+                    CreateProjectData::new(name: $name, folder: '/Users/someone/projects/'.strtolower($name)),
+                ),
             );
         }
 

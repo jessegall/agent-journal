@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemData;
+use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 
@@ -21,10 +22,13 @@ final class UpdateDockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
         $pinned = $this->storedDockItem($item->id);
 
@@ -37,15 +41,21 @@ final class UpdateDockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 2,
-            'state' => ['isPinned' => false],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(2, DockItemPinData::from(['isPinned' => false])),
+            ),
+        );
 
         $unpinned = $this->storedDockItem($item->id);
 
@@ -76,20 +86,29 @@ final class UpdateDockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 2,
-            'state' => ['isPinned' => false],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(2, DockItemPinData::from(['isPinned' => false])),
+            ),
+        );
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
         $shown = $this->storedDockItem($item->id);
 

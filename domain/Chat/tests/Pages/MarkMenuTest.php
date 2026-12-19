@@ -34,10 +34,7 @@ final class MarkMenuTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Working,
-            'subject' => 'Reading',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Working, 'Reading');
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
@@ -90,10 +87,7 @@ final class MarkMenuTest extends EngineTestCase
         $member = $this->actor();
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$member]);
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Working,
-            'subject' => 'Reading',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Working, 'Reading');
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
@@ -109,10 +103,7 @@ final class MarkMenuTest extends EngineTestCase
      */
     private function markOf(string $chatId, ChatMarkType $type, string $subject): ChatMarkResource
     {
-        $data = CreateChatMarkData::from([
-            'type' => $type,
-            'subject' => $subject,
-        ]);
+        $data = CreateChatMarkData::new($type, $subject);
 
         return $this->dispatch(new CreateChatMarkCommand($chatId, $data));
     }

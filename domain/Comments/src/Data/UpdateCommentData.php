@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Records\Attributes\RecordReferenceText;
 use Domain\Comments\Attributes\CommentableRecord;
 use Spatie\LaravelData\Attributes\Validation\Filled;
@@ -15,7 +15,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The changes to a comment; a field left out is not changed.
  */
-final class UpdateCommentData extends JournalData
+final class UpdateCommentData extends CommandData
 {
     public function __construct(
         #[Trimmed]
@@ -24,4 +24,12 @@ final class UpdateCommentData extends JournalData
         #[Max(64), RecordReferenceText, CommentableRecord]
         public readonly string|Optional $record = new Optional(),
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(string|Optional $text = new Optional(), string|Optional $record = new Optional()): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 }

@@ -10,7 +10,8 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
@@ -69,16 +70,13 @@ trait StartsTerminalChats
     ): DriverRunResource {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
 
-        $data = TerminalAgentData::from([
-            'name' => 'Grace',
-            'driver' => $driver,
-            'model' => $model,
-            'effort' => 'low',
-        ]);
+        $data = TerminalAgentData::new('Grace', $driver, $model, 'low');
 
-        $chat = CreateTerminalChatData::from(['startCode' => $startCode]);
+        $chat = CreateTerminalChatData::new($startCode);
         $tokenHash = DriverRun::hashOf($token);
         $localAccountId = (string) Str::ulid();
 

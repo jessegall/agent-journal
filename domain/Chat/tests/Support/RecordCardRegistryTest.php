@@ -14,9 +14,13 @@ use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
+use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\QuestionCardData;
 use Domain\Questions\Models\Question;
-use Domain\Questions\QuestionsApi;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Fixtures\DockCards\BookmarksDomain;
@@ -33,7 +37,7 @@ final class RecordCardRegistryTest extends EngineTestCase
         $open = $this->reference('Which database?');
         $settled = $this->reference('Which cache?');
 
-        $this->domain(QuestionsApi::class)->answer($settled->id, answer: 'Redis');
+        $this->dispatch(new AnswerQuestionCommand($settled->id, AnswerQuestionData::new(answer: 'Redis')));
 
         DB::enableQueryLog();
 
@@ -52,7 +56,7 @@ final class RecordCardRegistryTest extends EngineTestCase
 
         $gone = $this->reference('Which database?');
 
-        $this->domain(QuestionsApi::class)->delete($gone->id);
+        $this->dispatch(new DeleteQuestionCommand($gone->id));
 
         $unknown = new RecordReference('note', $gone->id);
 
@@ -114,7 +118,9 @@ final class RecordCardRegistryTest extends EngineTestCase
     {
         return RecordReference::to(
             Question::class,
-            $this->domain(QuestionsApi::class)->create(title: $title, context: 'It matters later.')->id,
+            $this->dispatch(
+                new CreateQuestionCommand(CreateQuestionData::new(title: $title, context: 'It matters later.')),
+            )->id,
         );
     }
 }

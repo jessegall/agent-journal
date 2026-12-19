@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Commands\Concerns\CreatesAgents;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -21,7 +21,7 @@ final readonly class StartConversationHandler extends CommandHandler
 {
     use CreatesAgents;
 
-    public function __construct(private ActorsApi $actors, private Inboxes $inboxes) {}
+    public function __construct(private Actors $actors, private Inboxes $inboxes) {}
 
     /**
      * Creates the agent's actor, the agent on the account with its name, and the inbox of the one who started it and the

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Plans\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
  * What a new plan is made with.
  */
-final class CreatePlanData extends JournalData
+final class CreatePlanData extends CommandData
 {
     /**
      * @param  string  $title
@@ -24,4 +24,16 @@ final class CreatePlanData extends JournalData
         public readonly string $title,
         public readonly Option $brief,
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     *
+     * @param  string  $title
+     * @param  string|Option<string>|null  $brief
+     * @return static
+     */
+    public static function new(string $title, string|Option|null $brief = null): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 }

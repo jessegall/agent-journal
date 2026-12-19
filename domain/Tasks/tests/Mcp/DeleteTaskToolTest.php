@@ -7,9 +7,10 @@ namespace Domain\Tasks\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksApi;
 
 #[ToolTest(DeleteTaskTool::class)]
 final class DeleteTaskToolTest extends EngineTestCase
@@ -27,6 +28,6 @@ final class DeleteTaskToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

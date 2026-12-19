@@ -87,17 +87,11 @@ final class RecordArchiveFindingsTest extends EngineTestCase
      */
     private function checkingArchive(): string
     {
-        $data = VerifyToolkitArchiveData::from([
-            'name' => 'DuckDB',
-            'url' => 'https://releases.example/duckdb.zip',
-            'sha256' => self::PROGRAM_DIGEST,
-            'platform' => 'linux/arm64',
-            'programs' => [
-                [
-                    'member' => 'duckdb',
-                    'command' => 'duckdb',
-                    'arguments' => '--version',
-                ],
+        $data = VerifyToolkitArchiveData::new('DuckDB', 'https://releases.example/duckdb.zip', self::PROGRAM_DIGEST, 'linux/arm64', [
+            [
+                'member' => 'duckdb',
+                'command' => 'duckdb',
+                'arguments' => '--version',
             ],
         ]);
 
@@ -109,14 +103,12 @@ final class RecordArchiveFindingsTest extends EngineTestCase
      */
     private function foundPrograms(): ArchiveFindingsData
     {
-        return ArchiveFindingsData::from([
-            'programs' => [
-                [
-                    'member' => 'duckdb',
-                    'command' => 'duckdb',
-                    'arguments' => '--version',
-                    'sha256' => self::PROGRAM_DIGEST,
-                ],
+        return ArchiveFindingsData::new([
+            [
+                'member' => 'duckdb',
+                'command' => 'duckdb',
+                'arguments' => '--version',
+                'sha256' => self::PROGRAM_DIGEST,
             ],
         ]);
     }
@@ -126,7 +118,7 @@ final class RecordArchiveFindingsTest extends EngineTestCase
      */
     private function foundProblem(string $problem): ArchiveFindingsData
     {
-        return ArchiveFindingsData::from(['problem' => $problem]);
+        return ArchiveFindingsData::new([], $problem);
     }
 
     /**

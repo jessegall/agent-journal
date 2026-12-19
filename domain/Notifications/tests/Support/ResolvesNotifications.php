@@ -7,7 +7,7 @@ namespace Domain\Notifications\Tests\Support;
 use App\Engine\Bus;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Notifications\Events\NotificationCreated;
-use Domain\Notifications\NotificationsApi;
+use Domain\Notifications\Models\Notification;
 use Domain\Notifications\Resources\NotificationResource;
 use Illuminate\Support\Facades\Event;
 
@@ -40,7 +40,7 @@ trait ResolvesNotifications
         $notifications = [];
 
         foreach (Event::dispatched(NotificationCreated::class) as $arguments) {
-            $notifications[] = $this->domain(NotificationsApi::class)->findOrFail($arguments[0]->notificationId);
+            $notifications[] = Notification::query()->findOrFail($arguments[0]->notificationId)->asResource();
         }
 
         return $notifications;

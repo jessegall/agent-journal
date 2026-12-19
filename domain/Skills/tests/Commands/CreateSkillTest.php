@@ -21,17 +21,13 @@ final class CreateSkillTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateSkillCommand(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-        ])));
+        $first = $this->dispatch(
+            new CreateSkillCommand(CreateSkillData::new('Messages', 'Read before answering messages.', '# Messages')),
+        );
 
-        $second = $this->dispatch(new CreateSkillCommand(CreateSkillData::from([
-            'name' => 'Tasks',
-            'description' => 'Read before taking a task.',
-            'body' => '# Tasks',
-        ])));
+        $second = $this->dispatch(
+            new CreateSkillCommand(CreateSkillData::new('Tasks', 'Read before taking a task.', '# Tasks')),
+        );
 
         $this->assertSame('Messages', $first->name);
         $this->assertSame($first->number + 1, $second->number);
@@ -42,34 +38,29 @@ final class CreateSkillTest extends EngineTestCase
     {
         $this->actor();
 
-        $first = $this->dispatch(new CreateSkillCommand(CreateSkillData::from([
-            'name' => 'Code Review',
-            'description' => 'Read before reviewing code.',
-            'body' => '# Review',
-        ])));
+        $first = $this->dispatch(
+            new CreateSkillCommand(CreateSkillData::new('Code Review', 'Read before reviewing code.', '# Review')),
+        );
 
         $this->assertSame('code-review', $first->folderName);
 
         $this->expectExceptionObject(SkillRefused::folderTaken('code review', 'Code Review', 'code-review'));
 
-        $this->dispatch(new CreateSkillCommand(CreateSkillData::from([
-            'name' => 'code review',
-            'description' => 'Read before reviewing code.',
-            'body' => '# Review',
-        ])));
+        $this->dispatch(
+            new CreateSkillCommand(CreateSkillData::new('code review', 'Read before reviewing code.', '# Review')),
+        );
     }
 
     public function test_a_blank_name_is_refused(): void
     {
         $this->actor();
 
-        $command = new CreateSkillCommand(CreateSkillData::from([
-            'name' => '  ',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(
+                new CreateSkillCommand(CreateSkillData::new('  ', 'Read before answering messages.', '# Messages')),
+            ),
+            ValidationException::class,
+        );
         $this->assertDatabaseCount('skills', 0);
     }
 }

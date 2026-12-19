@@ -9,12 +9,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use InvalidArgumentException;
 use Override;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
@@ -22,7 +23,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
-use Tools\Refactoring\PHP\Support\ClassNameText;
+use Tools\Refactoring\PHP\Support\ClassNameWriter;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\NodeCopier;
 use Tools\Refactoring\PHP\Support\NodeReplacer;
@@ -38,7 +39,9 @@ use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
  *
  *   App\Shelf::titleOf($id) => $this->find($id, \App\ShelfFilters::all())->title
  *
- * A call with fewer arguments than the expression reads, or one that hands the method on, is listed for a hand fix.
+ * $caller in it is the object that calls, such as the test: $caller->dispatch(new \App\CreateShelfCommand($title)).
+ * A named argument whose value the call leaves out is left out. A call that leaves out any other value the expression
+ * reads, one that spreads its arguments, or one that hands the method on is listed for a hand fix.
  */
 final class CallReplacer extends RefactorTool implements ArgumentReceiver
 {
@@ -65,7 +68,9 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $argument) {
             if (preg_match(self::LINE, trim($argument), $match) !== 1) {
-                throw new InvalidArgumentException("{$argument} is no line such as App\\Shelf::titleOf(\$id) => \$this->find(\$id)");
+                throw new InvalidArgumentException(
+                    "{$argument} is no line such as App\\Shelf::titleOf(\$id) => \$this->find(\$id)",
+                );
             }
 
             [, $class, $method, $parameters, $expression] = $match;
@@ -100,14 +105,15 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
         $types = new TypeFamilyIndex($tree);
         $values = new TreeValueTypeReader($tree, $types);
 
-        foreach ($this->replacements as $class => $methods) {
-            foreach ($tree->nodesOf(MethodCall::class, array_keys($methods)) as [$file, $call]) {
-                $method = $call->name instanceof Identifier ? $call->name->toString() : 'unnamed';
-                $type = isset($methods[$method]) ? $values->typeOf($call->var) : null;
+        $names = array_merge(...array_map(array_keys(...), array_values($this->replacements)));
 
-                if ($type === $class) {
-                    self::replaceCall($file, $call, ...$methods[$method]);
-                }
+        foreach ($tree->nodesOf(MethodCall::class, array_values(array_unique($names))) as [$file, $call]) {
+            $method = $call->name instanceof Identifier ? $call->name->toString() : 'unnamed';
+            $type = in_array($method, $names, true) ? $values->typeOf($call->var) : null;
+            $replacement = $this->replacements[$type ?? 'untyped'][$method] ?? null;
+
+            if ($replacement !== null) {
+                self::replaceCall($file, $call, ...$replacement);
             }
         }
     }
@@ -128,10 +134,14 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
 
         NodeReplacer::linkChildren($holder);
 
+        self::leaveOut($holder, $handed);
+
         $variables = new NodeFinder()->findInstanceOf([$holder], Variable::class);
         $isGiven = static fn (Variable $variable): bool => isset($handed[self::nameOf($variable)]);
 
-        if ($call->isPartialFunctionApplication() || ! array_all($variables, $isGiven)) {
+        $isPlain = ! $call->isPartialFunctionApplication() && ! array_any($call->getArgs(), self::isSpread(...));
+
+        if (! $isPlain || ! array_all($variables, $isGiven)) {
             fwrite(STDERR, "by hand: {$file->path}:{$call->getStartLine()}\n");
 
             return;
@@ -141,18 +151,48 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
             NodeReplacer::replace($variable, $handed[self::nameOf($variable)]);
         }
 
-        foreach (new NodeFinder()->findInstanceOf([$holder], FullyQualified::class) as $name) {
-            $file->import($name->toString());
-
-            NodeReplacer::replace($name, new Name(ClassNameText::shortName($name->toString())));
-        }
+        ClassNameWriter::shortenNamesIn($file, $holder);
 
         $file->replace($call, $holder->expr);
     }
 
     /**
-     * What the call gives for each name the expression may read: its object as this, and its arguments by the
-     * parameters they fill.
+     * Whether the argument spreads a list or a map over the parameters.
+     */
+    private static function isSpread(Arg $argument): bool
+    {
+        return $argument->unpack;
+    }
+
+    /**
+     * Takes each named argument out of the expression whose value is a variable the call gives nothing for.
+     *
+     * @param  Expression  $holder
+     * @param  array<string, Expr>  $handed
+     */
+    private static function leaveOut(Expression $holder, array $handed): void
+    {
+        foreach (new NodeFinder()->findInstanceOf([$holder], CallLike::class) as $call) {
+            if ($call->isPartialFunctionApplication()) {
+                continue;
+            }
+
+            $kept = array_filter(
+                $call->getArgs(),
+                static fn (Arg $argument): bool => $argument->name === null
+                    || ! $argument->value instanceof Variable
+                    || isset($handed[self::nameOf($argument->value)]),
+            );
+
+            if (property_exists($call, 'args')) {
+                $call->args = array_values($kept);
+            }
+        }
+    }
+
+    /**
+     * What the call gives for each name the expression may read: its object as this, the calling one as caller, and its
+     * arguments by the parameters they fill.
      *
      * @param  MethodCall  $call
      * @param  list<string>  $parameters
@@ -160,7 +200,10 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
      */
     private static function handedValuesOf(MethodCall $call, array $parameters): array
     {
-        $handed = ['this' => $call->var];
+        $handed = [
+            'this' => $call->var,
+            'caller' => new Variable('this'),
+        ];
 
         if ($call->isPartialFunctionApplication()) {
             return $handed;
@@ -227,6 +270,13 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
                             'Tests\Fixtures\RefactorTools\ReplaceCalls\Support\Shelf::titleOf($id) => $this->find($id, \Tests\Fixtures\RefactorTools\ReplaceCalls\Support\ShelfFilters::all())->title',
                         ]),
                         ['tests/Fixtures/RefactorTools/ReplaceCalls/Reader.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'A value the call leaves out is left out, and the calling object does the work itself.',
+                        CallReplacer::fromArguments([
+                            'Tests\Fixtures\RefactorTools\ReplaceCalls\Support\Shelf::create($title, $room) => $caller->keep(new \Tests\Fixtures\RefactorTools\ReplaceCalls\Support\NewShelf(title: $title, room: $room))',
+                        ]),
+                        ['tests/Fixtures/RefactorTools/ReplaceCalls/Maker.php'],
                     ),
                 ];
             }

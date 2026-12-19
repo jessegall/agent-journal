@@ -10,7 +10,7 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Enums\MessageDelivery;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
@@ -42,7 +42,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
             ->where('agentBar.restingLabel', __('chat.agent_bar.offline'))
             ->where('agentBar.isOffline', true));
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail($chat->agent_actor_id);
+        $agent = $this->domain(Actors::class)->findOrFail($chat->agent_actor_id);
 
         $this->asActor($agent, fn () => $inboxes->send($chat->inbox_id, 'Hi', $message->id));
 

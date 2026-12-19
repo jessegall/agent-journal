@@ -110,7 +110,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         }
 
         if ($destination->hasFailed()) {
-            $data = UpdateRepositoryImportData::from($destination);
+            $data = UpdateRepositoryImportData::fromImportDestination($destination);
 
             self::fail($import, $data, $commands);
 
@@ -158,7 +158,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         }
 
         $cloneToken = Str::random(self::TOKEN_LENGTH);
-        $data = StartCloneAttemptData::from(['tokenDigest' => hash('sha256', $cloneToken)]);
+        $data = StartCloneAttemptData::new(hash('sha256', $cloneToken));
 
         $commands->dispatch(new StartCloneAttemptCommand($import->id, $data));
 

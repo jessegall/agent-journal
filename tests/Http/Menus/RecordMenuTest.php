@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http\Menus;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -15,8 +16,11 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Documents\DocumentsApi;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Http\DocumentFormFactory;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 
 #[EngineTest(RecordMenu::class)]
@@ -26,10 +30,10 @@ final class RecordMenuTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $document = $this->domain(DocumentsApi::class)->create(
-            title: 'Plan',
-            abstract: 'What we do next.',
-            body: '# Plan',
+        $document = $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: '# Plan'),
+            ),
         );
 
         $menu = $this->open("document:{$document->id}", $actor)->get();
@@ -67,7 +71,9 @@ final class RecordMenuTest extends EngineTestCase
 
         $profiles = $this->domain(ProfilesApi::class);
         $hidden = $profiles->createHidden('editor', ...$this->profileData('Editor'));
-        $offered = $profiles->create(...$this->profileData('Worker'));
+        $offered = $this->dispatch(
+            new CreateProfileCommand(CreateProfileData::new(...$this->profileData('Worker'))),
+        );
 
         $this->assertTrue($this->open("profile:{$hidden->id}", $actor)->isEmpty());
         $this->assertTrue($this->open("profile:{$offered->id}", $actor)->isDefined());
@@ -83,7 +89,7 @@ final class RecordMenuTest extends EngineTestCase
     {
         return [
             'name' => $name,
-            'program' => 'claude',
+            'program' => new ClaudeAccountProvider(),
             'model' => 'sonnet',
             'brief' => 'Edit the script.',
         ];

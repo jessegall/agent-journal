@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
@@ -16,6 +17,8 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Models\Profile;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +30,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: '');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix it', brief: '')));
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $reference = RecordReference::to(Task::class, $task->id);
@@ -41,8 +44,8 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $tasks = $this->domain(TasksApi::class);
         $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->actor()]);
-        $first = $tasks->create(title: 'First', brief: 'Do it.');
-        $second = $tasks->create(title: 'Second', brief: 'Do it.');
+        $first = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'First', brief: 'Do it.')));
+        $second = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Second', brief: 'Do it.')));
 
         $references = [
             RecordReference::to(Task::class, $second->id),
@@ -65,7 +68,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: '');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix it', brief: '')));
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $this->assertSame("task:{$task->id}", $types->referenceOf("task:{$task->number}")->toText());
@@ -84,12 +87,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateProfileData::from([
-            'name' => 'Editor',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Edit the script.',
-        ]);
+        $data = CreateProfileData::new('Editor', new ClaudeAccountProvider(), 'sonnet', 'Edit the script.');
 
         $hidden = $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
         $types = $this->app->make(RecordTypeRegistry::class);

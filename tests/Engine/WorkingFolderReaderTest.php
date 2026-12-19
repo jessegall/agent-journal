@@ -10,6 +10,7 @@ use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
@@ -22,7 +23,6 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\ProjectsApi;
 use Domain\Projects\Support\ConnectionFolderResolver;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\EndsStorageWork;
@@ -114,7 +114,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
             'status' => ProjectStorageStatus::Missing,
         ]);
 
-        $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
+        $data = RecordStorageInspectionData::new([$inspection]);
 
         $this->dispatch(new RecordStorageInspectionCommand($checkout->project_id, $data));
 
@@ -131,11 +131,17 @@ final class WorkingFolderReaderTest extends EngineTestCase
 
         $docker->output = 'commit '.str_repeat('a', 40)."\nbranch journal/1/copy\n";
 
-        new PrepareProjectCheckout($checkout->project_id, $checkout->operation_id)->handle($this->app->make(CommandBus::class));
+        new PrepareProjectCheckout(
+            $checkout->project_id,
+            $checkout->operation_id,
+        )->handle($this->app->make(CommandBus::class));
 
         $docker->volumes = [];
 
-        $this->assertThrows(fn () => $this->app->make(WorkingFolderReader::class)->folderOf($actor), ProjectRefused::class);
+        $this->assertThrows(
+            fn () => $this->app->make(WorkingFolderReader::class)->folderOf($actor),
+            ProjectRefused::class,
+        );
 
         $project = Project::query()->findOrFail($checkout->project_id);
 
@@ -158,7 +164,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
     private function checkoutOf(FolderMode $mode): ProjectCheckout
     {
         $project = $this->readyProject();
-        $data = CreateProjectCheckoutData::from(['mode' => $mode]);
+        $data = CreateProjectCheckoutData::new($mode);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 
         return ProjectCheckout::query()->whereKey($created->id)->firstOrFail();
@@ -169,7 +175,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
      */
     private function linkProject(Project $project): void
     {
-        $this->domain(ProjectsApi::class)->createLink($project->id);
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
 
         $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get());
     }

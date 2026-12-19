@@ -7,8 +7,9 @@ namespace Domain\Plans\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Mcp\Tools\IndexPlansTool;
-use Domain\Plans\PlansApi;
 
 #[ToolTest(IndexPlansTool::class)]
 final class IndexPlansToolTest extends EngineTestCase
@@ -18,7 +19,7 @@ final class IndexPlansToolTest extends EngineTestCase
         $this->actor();
 
         foreach (['Chat', 'Tasks'] as $title) {
-            $this->domain(PlansApi::class)->create(title: $title, brief: 'All of it.');
+            $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: $title, brief: 'All of it.')));
         }
 
         JournalServer::tool(IndexPlansTool::class, ['page_size' => 1])

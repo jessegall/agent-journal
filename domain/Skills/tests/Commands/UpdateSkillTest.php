@@ -6,12 +6,13 @@ namespace Domain\Skills\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsApi;
 
 #[CommandTest(UpdateSkillCommand::class)]
 final class UpdateSkillTest extends EngineTestCase
@@ -66,10 +67,14 @@ final class UpdateSkillTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsApi::class)->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: self::BODY,
+        return $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: self::BODY,
+                ),
+            ),
         );
     }
 }

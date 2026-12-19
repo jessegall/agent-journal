@@ -6,13 +6,14 @@ namespace Domain\Rules\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
+use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleUpdated;
 use Domain\Rules\Exceptions\RuleRefused;
 use Domain\Rules\Resources\RuleResource;
-use Domain\Rules\RulesApi;
 
 #[CommandTest(UpdateRuleCommand::class)]
 final class UpdateRuleTest extends EngineTestCase
@@ -26,7 +27,7 @@ final class UpdateRuleTest extends EngineTestCase
         $this->recordEvents();
 
         $updated = $this->dispatch(
-            new UpdateRuleCommand($rule->id, UpdateRuleData::from(['text' => self::SAMPLE_WRITE_SHORT_SENTENCES])),
+            new UpdateRuleCommand($rule->id, UpdateRuleData::new(self::SAMPLE_WRITE_SHORT_SENTENCES)),
         );
 
         $this->assertSame(self::SAMPLE_WRITE_SHORT_SENTENCES, $updated->text);
@@ -38,9 +39,9 @@ final class UpdateRuleTest extends EngineTestCase
         $rule = $this->rule();
         $actor = $this->actor()->getKey();
 
-        $this->dispatch(new UpdateRuleCommand($rule->id, UpdateRuleData::from(RuleStatus::Refused)));
+        $this->dispatch(new UpdateRuleCommand($rule->id, UpdateRuleData::fromRuleStatus(RuleStatus::Refused)));
 
-        $moved = new UpdateRuleCommand($rule->id, UpdateRuleData::from(RuleStatus::Active));
+        $moved = new UpdateRuleCommand($rule->id, UpdateRuleData::fromRuleStatus(RuleStatus::Active));
 
         $this->assertThrows(fn () => $this->dispatch($moved), RuleRefused::class);
     }
@@ -49,6 +50,6 @@ final class UpdateRuleTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RulesApi::class)->create(text: 'Write plain English.');
+        return $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Write plain English.')));
     }
 }

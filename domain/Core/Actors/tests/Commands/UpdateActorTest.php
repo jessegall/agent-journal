@@ -21,7 +21,7 @@ final class UpdateActorTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateActorCommand());
 
-        $this->dispatch(new UpdateActorCommand($created->id, UpdateActorData::from(['name' => '  Ada '])));
+        $this->dispatch(new UpdateActorCommand($created->id, UpdateActorData::new('  Ada ')));
 
         $actor = Actor::query()->findOrFail($created->id);
 

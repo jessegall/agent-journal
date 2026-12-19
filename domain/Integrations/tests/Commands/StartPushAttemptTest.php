@@ -29,7 +29,7 @@ final class StartPushAttemptTest extends EngineTestCase
     public function test_each_push_is_a_new_attempt_with_its_own_token_and_container(): void
     {
         $publicationId = $this->pushing();
-        $data = StartPushAttemptData::from(['tokenDigest' => self::DIGEST]);
+        $data = StartPushAttemptData::new(self::DIGEST);
 
         $this->dispatch(new StartPushAttemptCommand($publicationId, $data));
 
@@ -44,13 +44,13 @@ final class StartPushAttemptTest extends EngineTestCase
     {
         $publicationId = $this->pushing();
 
-        $this->dispatch(new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::published()));
+        $this->dispatch(
+            new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::published()),
+        );
 
         $this->expectExceptionObject(RepositoryPublicationRefused::ended());
 
-        $this->dispatch(new StartPushAttemptCommand($publicationId, StartPushAttemptData::from([
-            'tokenDigest' => self::DIGEST,
-        ])));
+        $this->dispatch(new StartPushAttemptCommand($publicationId, StartPushAttemptData::new(self::DIGEST)));
     }
 
     /**
@@ -66,16 +66,18 @@ final class StartPushAttemptTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
 
-        $data = CreateRepositoryPublicationData::from([
-            'name' => 'garden-planner',
-            'visibility' => RepositoryVisibility::Public,
-        ]);
+        $data = CreateRepositoryPublicationData::new('garden-planner', RepositoryVisibility::Public);
 
         Queue::fake([PublishRepository::class]);
 
         $publication = $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $data));
 
-        $this->dispatch(new UpdateRepositoryPublicationCommand($publication->id, UpdateRepositoryPublicationData::made('octo-test/garden-planner')));
+        $this->dispatch(
+            new UpdateRepositoryPublicationCommand(
+                $publication->id,
+                UpdateRepositoryPublicationData::made('octo-test/garden-planner'),
+            ),
+        );
 
         return $publication->id;
     }

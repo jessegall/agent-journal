@@ -12,6 +12,7 @@ use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Bus;
 
@@ -51,7 +52,10 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
-        $fill = $this->domain(ProjectsApi::class)->operationsOf($project->id)->firstWhere('type', StorageOperationType::Fill);
+        $fill = Project::query()
+            ->findOrFail($project->id)
+            ->allOperations()
+            ->firstWhere('type', StorageOperationType::Fill);
 
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
         $this->assertSame(__('integrations.clone.disconnected'), $fill->outcome->get());

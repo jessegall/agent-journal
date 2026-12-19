@@ -8,9 +8,10 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use Carbon\CarbonImmutable;
+use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
+use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Http\Pages\ReminderShowPage;
-use Domain\Reminders\RemindersApi;
 use Domain\Reminders\Resources\ReminderResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -48,7 +49,12 @@ final class ReminderShowPageTest extends EngineTestCase
     {
         $reminder = $this->reminder();
         $forms = $this->get("/reminders/{$reminder->id}")->inertiaProps('reader.menu.forms');
-        $due = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(UpdateReminderCommand::class)->key);
+        $due = array_find(
+            $forms,
+            static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(
+                UpdateReminderCommand::class,
+            )->key,
+        );
 
         $this->assertSame(
             CarbonImmutable::parse('2026-12-11T09:00:00')->format('Y-m-d H:i'),
@@ -93,9 +99,13 @@ final class ReminderShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RemindersApi::class)->create(
-            title: 'Check the release',
-            dueAt: CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
+        return $this->dispatch(
+            new CreateReminderCommand(
+                CreateReminderData::new(
+                    title: 'Check the release',
+                    dueAt: CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
+                ),
+            ),
         );
     }
 }

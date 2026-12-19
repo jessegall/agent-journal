@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use Domain\Scripts\Attributes\ReadableScript;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -13,7 +13,7 @@ use Spatie\LaravelData\Attributes\Validation\Present;
 /**
  * What a new script is made with.
  */
-final class CreateScriptData extends JournalData
+final class CreateScriptData extends CommandData
 {
     public function __construct(
         #[Trimmed]
@@ -22,4 +22,12 @@ final class CreateScriptData extends JournalData
         #[Present, Max(20000), ReadableScript]
         public readonly string $source,
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(string $name, string $source): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 }

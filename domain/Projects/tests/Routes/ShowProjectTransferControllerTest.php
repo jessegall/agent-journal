@@ -41,12 +41,11 @@ final class ShowProjectTransferControllerTest extends EngineTestCase
             'unsupported' => ['pipe'],
         ]);
 
-        $data = UpdateProjectTransferData::from([
-            'status' => ProjectTransferStatus::Previewed,
-            'preview' => $preview,
-        ]);
+        $data = UpdateProjectTransferData::new(ProjectTransferStatus::Previewed, preview: $preview);
 
-        $this->app->make(CommandBus::class)->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));
+        $this->app->make(CommandBus::class)->dispatch(
+            new UpdateProjectTransferCommand($project->id, $transfer->id, $data),
+        );
 
         $response = $this->withToken($key)->get(route('projects.transfers.show', $transfer->id))->assertOk();
 

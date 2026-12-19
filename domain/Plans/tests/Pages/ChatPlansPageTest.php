@@ -8,9 +8,10 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Docking\DockablePlan;
 use Domain\Plans\Http\Pages\ChatPlansPage;
-use Domain\Plans\PlansApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatPlansPage::class)]
@@ -51,7 +52,7 @@ final class ChatPlansPageTest extends EngineTestCase
         $user = $this->actor();
         $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user])->id;
 
-        $plan = $this->domain(PlansApi::class)->create(title: 'Roadmap', brief: 'All of it.');
+        $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Roadmap', brief: 'All of it.')));
 
         $this->domain(ChatApi::class)->dock($chatId, new DockablePlan($plan->id));
 

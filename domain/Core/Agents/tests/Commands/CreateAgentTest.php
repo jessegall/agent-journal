@@ -8,7 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
@@ -26,19 +26,21 @@ final class CreateAgentTest extends EngineTestCase
         $first = $this->participant();
         $second = $this->participant();
 
-        $one = $this->dispatch(new CreateAgentCommand($first->getKey(), $this->accountId(), CreateAgentData::from([
-            'name' => '  Ada ',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ])));
+        $one = $this->dispatch(
+            new CreateAgentCommand(
+                $first->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', '  Ada '),
+            ),
+        );
 
-        $two = $this->dispatch(new CreateAgentCommand($second->getKey(), $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ])));
+        $two = $this->dispatch(
+            new CreateAgentCommand(
+                $second->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', 'Ada'),
+            ),
+        );
 
         $this->assertSame(['Ada', $first->getKey()], [$one->name, $one->actorId]);
         $this->assertSame($one->number + 1, $two->number);
@@ -49,7 +51,7 @@ final class CreateAgentTest extends EngineTestCase
             'name' => 'Ada',
         ]);
 
-        $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($first->getKey())->name());
+        $this->assertSame('Ada', $this->domain(Actors::class)->findOrFail($first->getKey())->name());
         $this->assertRaised(AgentCreated::class, fn (AgentCreated $event) => $event->agentId === $two->id);
     }
 
@@ -57,12 +59,13 @@ final class CreateAgentTest extends EngineTestCase
     {
         $participant = $this->participant();
 
-        $agent = $this->dispatch(new CreateAgentCommand($participant->getKey(), $this->accountId(), CreateAgentData::from([
-            'name' => new Optional(),
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ])));
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', new Optional()),
+            ),
+        );
 
         $number = (string) $agent->number;
 
@@ -74,12 +77,11 @@ final class CreateAgentTest extends EngineTestCase
     {
         $participant = $this->participant();
 
-        $command = new CreateAgentCommand($participant->getKey(), $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $command = new CreateAgentCommand(
+            $participant->getKey(),
+            $this->accountId(),
+            CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', 'Ada'),
+        );
 
         $this->dispatch($command);
 
@@ -91,22 +93,19 @@ final class CreateAgentTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $command = new CreateAgentCommand($this->participant()->getKey(), $this->accountId(), CreateAgentData::from([
-            'name' => '   ',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateAgentCommand(
+            $this->participant()->getKey(),
+            $this->accountId(),
+            CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', '   '),
+        )), ValidationException::class);
         $this->assertDatabaseCount('agents', 0);
         $this->assertNotRaised(AgentCreated::class);
     }
 
     private function participant(): Actor
     {
-        $actor = $this->domain(ActorsApi::class)->create();
+        $actor = $this->domain(Actors::class)->create();
 
-        return $this->domain(ActorsApi::class)->findOrFail($actor->id);
+        return $this->domain(Actors::class)->findOrFail($actor->id);
     }
 }

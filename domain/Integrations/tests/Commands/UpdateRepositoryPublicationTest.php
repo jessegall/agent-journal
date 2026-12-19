@@ -15,7 +15,7 @@ use Domain\Integrations\Enums\RepositoryVisibility;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Models\Project;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(UpdateRepositoryPublicationCommand::class)]
@@ -27,9 +27,14 @@ final class UpdateRepositoryPublicationTest extends EngineTestCase
     {
         [$projectId, $publicationId] = $this->creating();
 
-        $updated = $this->dispatch(new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::made('octo-test/garden-planner')));
+        $updated = $this->dispatch(
+            new UpdateRepositoryPublicationCommand(
+                $publicationId,
+                UpdateRepositoryPublicationData::made('octo-test/garden-planner'),
+            ),
+        );
 
-        $remote = $this->domain(ProjectsApi::class)->remoteAddressOf($projectId);
+        $remote = Project::query()->findOrFail($projectId)->remoteAddress();
 
         $this->assertSame(RepositoryPublicationStatus::Pushing, $updated->status);
         $this->assertSame('https://github.com/octo-test/garden-planner.git', $remote->get());
@@ -39,11 +44,15 @@ final class UpdateRepositoryPublicationTest extends EngineTestCase
     {
         [, $publicationId] = $this->creating();
 
-        $this->dispatch(new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::failed('Stopped.')));
+        $this->dispatch(
+            new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::failed('Stopped.')),
+        );
 
         $this->expectExceptionObject(RepositoryPublicationRefused::ended());
 
-        $this->dispatch(new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::published()));
+        $this->dispatch(
+            new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::published()),
+        );
     }
 
     /**
@@ -61,10 +70,7 @@ final class UpdateRepositoryPublicationTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
 
-        $data = CreateRepositoryPublicationData::from([
-            'name' => 'garden-planner',
-            'visibility' => RepositoryVisibility::Public,
-        ]);
+        $data = CreateRepositoryPublicationData::new('garden-planner', RepositoryVisibility::Public);
 
         Queue::fake([PublishRepository::class]);
 

@@ -8,9 +8,10 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Http\Pages\MemoryShowPage;
-use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -44,9 +45,8 @@ final class MemoryShowPageTest extends EngineTestCase
 
         $memory = $this->asActor(
             $agentActor,
-            fn (): MemoryResource => $this->domain(MemoryApi::class)->create(
-                text: 'Run only the domain tests.',
-                weight: 9,
+            fn (): MemoryResource => $this->dispatch(
+                new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: 9)),
             ),
         );
 
@@ -70,6 +70,8 @@ final class MemoryShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(MemoryApi::class)->create(text: 'Run only the domain tests.', weight: 9);
+        return $this->dispatch(
+            new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: 9)),
+        );
     }
 }

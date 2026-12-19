@@ -12,7 +12,8 @@ use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Skills\SkillsApi;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Illuminate\Support\Facades\Bus;
 
 #[ListenerTest(PublishChange::class)]
@@ -25,7 +26,7 @@ final class PublishChangeTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
 
         $this->dispatch(
-            new CreatePublicationVersionCommand($actorId, 0, CreatePublicationVersionData::from(['files' => []])),
+            new CreatePublicationVersionCommand($actorId, 0, CreatePublicationVersionData::new([])),
         );
 
         $this->skill('Deploy');
@@ -48,6 +49,10 @@ final class PublishChangeTest extends EngineTestCase
      */
     private function skill(string $name): void
     {
-        $this->domain(SkillsApi::class)->create(name: $name, description: 'Read before working.', body: '# Work');
+        $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: $name, description: 'Read before working.', body: '# Work'),
+            ),
+        );
     }
 }

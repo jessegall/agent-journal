@@ -26,7 +26,7 @@ final readonly class CreateRemovedTextCommand extends Command implements Authent
      */
     public static function ofKey(string $key): self
     {
-        $data = CreateRemovedTextData::from(['key' => $key]);
+        $data = CreateRemovedTextData::new($key);
 
         return new self($data);
     }

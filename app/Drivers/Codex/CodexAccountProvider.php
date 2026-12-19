@@ -309,10 +309,7 @@ final readonly class CodexAccountProvider extends AccountProvider
             return None::create();
         }
 
-        $challenge = LoginChallengeData::from([
-            'url' => $address[0],
-            'code' => $code[0],
-        ]);
+        $challenge = LoginChallengeData::new($address[0], $code[0]);
 
         return new Some($challenge);
     }

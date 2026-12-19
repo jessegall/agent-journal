@@ -10,13 +10,21 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
+use Domain\Plans\Data\CreatePhaseData;
+use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\PlanCardData;
+use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\PlansApi;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\TasksApi;
 use Illuminate\Support\Facades\DB;
 
 #[Tests(PlanCard::class)]
@@ -26,14 +34,18 @@ final class PlanCardTest extends EngineTestCase
     {
         $this->actor();
 
-        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: 'Cards.')->id;
+        $planId = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')))->id;
 
-        $phaseId = $this->domain(PlansApi::class)->createPhase($planId, title: 'First', goal: 'Works.')->id;
+        $phaseId = $this->dispatch(
+            new CreatePhaseCommand($planId, CreatePhaseData::new(title: 'First', goal: 'Works.')),
+        )->id;
 
         $taskIds = [];
 
         foreach (range(1, 2) as $ignored) {
-            $taskIds[] = $this->domain(TasksApi::class)->create(title: 'Fix', brief: 'It drops.')->id;
+            $taskIds[] = $this->dispatch(
+                new CreateTaskCommand(CreateTaskData::new(title: 'Fix', brief: 'It drops.')),
+            )->id;
         }
 
         foreach ($taskIds as $taskId) {
@@ -42,7 +54,7 @@ final class PlanCardTest extends EngineTestCase
 
         $before = $this->cardOf($planId)->value?->text->get();
 
-        $this->domain(TasksApi::class)->update($taskIds[0], status: TaskStatus::Cancelled);
+        $this->dispatch(new UpdateTaskCommand($taskIds[0], UpdateTaskData::new(status: TaskStatus::Cancelled)));
 
         $after = $this->cardOf($planId)->value?->text->get();
 
@@ -66,10 +78,12 @@ final class PlanCardTest extends EngineTestCase
         $planIds = [];
 
         foreach (range(1, 3) as $ignored) {
-            $planIds[] = $this->domain(PlansApi::class)->create(title: 'Dock', brief: 'Cards.')->id;
+            $planIds[] = $this->dispatch(
+                new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')),
+            )->id;
         }
 
-        $this->domain(PlansApi::class)->update($planIds[0], status: PlanStatus::Cancelled);
+        $this->dispatch(new UpdatePlanCommand($planIds[0], UpdatePlanData::new(status: PlanStatus::Cancelled)));
 
         $references = array_map(RecordReference::to(Plan::class, ?), $planIds);
 

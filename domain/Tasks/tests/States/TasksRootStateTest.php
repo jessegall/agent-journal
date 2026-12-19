@@ -12,8 +12,12 @@ use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\TasksApi;
@@ -53,12 +57,17 @@ final class TasksRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->getKey());
+        $actor = $this->domain(Actors::class)->findOrFail($agent->getKey());
         $tasks = $this->domain(TasksApi::class);
 
-        $task = $this->asActor($actor, fn () => $tasks->create(title: 'Fix the socket', brief: 'It drops.'));
+        $task = $this->asActor(
+            $actor,
+            fn () => $this->dispatch(
+                new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+            ),
+        );
 
-        $tasks->update($task->id, status: TaskStatus::Started);
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: TaskStatus::Started)));
 
         return $actor;
     }

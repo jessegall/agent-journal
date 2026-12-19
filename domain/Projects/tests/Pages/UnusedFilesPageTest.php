@@ -38,13 +38,11 @@ final class UnusedFilesPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = RecordUnusedVolumesData::from([
-            'volumes' => [
-                [
-                    'name' => 'journal-left',
-                    'fault' => VolumeFault::NotRecorded,
-                    'madeAt' => '2026-12-09T09:24:16Z',
-                ],
+        $data = RecordUnusedVolumesData::new([
+            [
+                'name' => 'journal-left',
+                'fault' => VolumeFault::NotRecorded,
+                'madeAt' => '2026-12-09T09:24:16Z',
             ],
         ]);
 
@@ -81,7 +79,7 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
 
         $named = __('projects.pages.unused_files.leftover', [
             'name' => $project->name,
@@ -103,23 +101,21 @@ final class UnusedFilesPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = RecordUnusedVolumesData::from([
-            'volumes' => [
-                [
-                    'name' => 'journal-copy',
-                    'fault' => VolumeFault::NotCurrent,
-                    'madeAt' => '2026-12-09T09:24:16Z',
-                ],
-                [
-                    'name' => 'journal-probe',
-                    'fault' => VolumeFault::LeftAfterWork,
-                    'madeAt' => '2026-12-09T09:24:16Z',
-                ],
-                [
-                    'name' => 'journal-other',
-                    'fault' => VolumeFault::NotRecorded,
-                    'madeAt' => '2026-12-09T09:24:16Z',
-                ],
+        $data = RecordUnusedVolumesData::new([
+            [
+                'name' => 'journal-copy',
+                'fault' => VolumeFault::NotCurrent,
+                'madeAt' => '2026-12-09T09:24:16Z',
+            ],
+            [
+                'name' => 'journal-probe',
+                'fault' => VolumeFault::LeftAfterWork,
+                'madeAt' => '2026-12-09T09:24:16Z',
+            ],
+            [
+                'name' => 'journal-other',
+                'fault' => VolumeFault::NotRecorded,
+                'madeAt' => '2026-12-09T09:24:16Z',
             ],
         ]);
 
@@ -130,7 +126,9 @@ final class UnusedFilesPageTest extends EngineTestCase
             'remakeable' => 'journal-probe',
             'unrecognised' => 'journal-other',
         ] as $group => $name) {
-            $this->get(route('projects.unused-files', ['filter' => $group]))->assertInertia(static fn (AssertableInertia $page) => $page
+            $this->get(
+                route('projects.unused-files', ['filter' => $group]),
+            )->assertInertia(static fn (AssertableInertia $page) => $page
                 ->has('results.items', 1)
                 ->where('results.items.0.label', $name));
         }
@@ -146,7 +144,7 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $volumes = [$this->volumeStorage($project), $this->volumeStorage($project)];
 
-        $data = RecordUnusedVolumesData::from(['volumes' => array_map(self::leftVolumeOf(...), $volumes)]);
+        $data = RecordUnusedVolumesData::new(array_map(self::leftVolumeOf(...), $volumes));
 
         $this->dispatch(new RecordUnusedVolumesCommand($data));
 
@@ -181,15 +179,13 @@ final class UnusedFilesPageTest extends EngineTestCase
         $actor = $this->actor();
         $scratch = $this->dispatch(new ReserveScratchVolumeCommand($actor->getKey()));
 
-        $data = RecordUnusedVolumesData::from([
-            'volumes' => [
-                [
-                    'name' => 'journal-files',
-                    'fault' => VolumeFault::AgentDeleted,
-                    'madeAt' => '2026-12-09T09:24:16Z',
-                    'scratchVolumeId' => $scratch->id,
-                    'agentName' => 'Ada',
-                ],
+        $data = RecordUnusedVolumesData::new([
+            [
+                'name' => 'journal-files',
+                'fault' => VolumeFault::AgentDeleted,
+                'madeAt' => '2026-12-09T09:24:16Z',
+                'scratchVolumeId' => $scratch->id,
+                'agentName' => 'Ada',
             ],
         ]);
 

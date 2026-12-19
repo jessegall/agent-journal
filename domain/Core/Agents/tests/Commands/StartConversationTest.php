@@ -9,10 +9,12 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartConversationData;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
@@ -29,19 +31,25 @@ final class StartConversationTest extends EngineTestCase
 
         $conversation = $this->dispatch(new StartConversationCommand($this->accountId(), $this->conversationData()));
 
-        $members = $this->domain(Inboxes::class)->findOrFail($conversation->inboxId, InboxFilters::all()->withMembers())->memberActorIds();
+        $members = $this->domain(Inboxes::class)
+            ->findOrFail($conversation->inboxId, InboxFilters::all()->withMembers())
+            ->memberActorIds();
 
         $this->assertEqualsCanonicalizing([$user->getKey(), $conversation->agentActorId], $members);
         $this->assertTrue($this->domain(AgentsApi::class)->isAgent($conversation->agentActorId));
-        $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($conversation->agentActorId)->name());
+        $this->assertSame('Ada', $this->domain(Actors::class)->findOrFail($conversation->agentActorId)->name());
     }
 
     public function test_an_agent_without_a_name_is_named_by_its_number_and_a_local_one_says_so(): void
     {
         $this->actor();
 
-        $local = $this->dispatch(new StartConversationCommand($this->accountId(), $this->nameless(Claude\TerminalDriver::class)));
-        $held = $this->dispatch(new StartConversationCommand($this->codexAccount('Held'), $this->nameless(Codex\AppServerDriver::class)));
+        $local = $this->dispatch(
+            new StartConversationCommand($this->accountId(), $this->nameless(Claude\TerminalDriver::class)),
+        );
+        $held = $this->dispatch(
+            new StartConversationCommand($this->codexAccount('Held'), $this->nameless(Codex\AppServerDriver::class)),
+        );
 
         $localAgent = $this->domain(AgentsApi::class)->forActorIds([$local->agentActorId])->firstOrFail();
         $heldAgent = $this->domain(AgentsApi::class)->forActorIds([$held->agentActorId])->firstOrFail();
@@ -54,8 +62,8 @@ final class StartConversationTest extends EngineTestCase
             [$localAgent->name, $heldAgent->name],
         );
 
-        $this->assertTrue($this->domain(AgentsApi::class)->isLocal($localAgent->id));
-        $this->assertFalse($this->domain(AgentsApi::class)->isLocal($heldAgent->id));
+        $this->assertTrue(Agent::query()->findOrFail($localAgent->id)->isLocal());
+        $this->assertFalse(Agent::query()->findOrFail($heldAgent->id)->isLocal());
     }
 
     public function test_an_unknown_account_is_refused_and_starts_nothing(): void
@@ -63,7 +71,9 @@ final class StartConversationTest extends EngineTestCase
         $user = $this->actor();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new StartConversationCommand('01ARZ3NDEKTSV4RRFFQ69G5FAV', $this->conversationData())),
+            fn () => $this->dispatch(
+                new StartConversationCommand('01ARZ3NDEKTSV4RRFFQ69G5FAV', $this->conversationData()),
+            ),
             ModelNotFoundException::class,
         );
 
@@ -76,14 +86,10 @@ final class StartConversationTest extends EngineTestCase
      */
     private function nameless(string $driver = StreamJsonDriver::class): StartConversationData
     {
-        return StartConversationData::from([
-            'label' => 'Talk',
-            'agent' => [
-                'driver' => $driver,
-                'model' => $driver === Codex\AppServerDriver::class ? 'gpt-6-luna' : 'haiku',
-                'effort' => 'low',
-            ],
-        ]);
+        return StartConversationData::new(
+            'Talk',
+            CreateAgentData::new($driver, $driver === Codex\AppServerDriver::class ? 'gpt-6-luna' : 'haiku', 'low'),
+        );
     }
 
     /**
@@ -91,14 +97,6 @@ final class StartConversationTest extends EngineTestCase
      */
     private function conversationData(): StartConversationData
     {
-        return StartConversationData::from([
-            'label' => 'Talk',
-            'agent' => [
-                'name' => 'Ada',
-                'driver' => StreamJsonDriver::class,
-                'model' => 'haiku',
-                'effort' => 'low',
-            ],
-        ]);
+        return StartConversationData::new('Talk', CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', 'Ada'));
     }
 }

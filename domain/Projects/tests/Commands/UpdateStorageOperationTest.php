@@ -42,10 +42,27 @@ final class UpdateStorageOperationTest extends EngineTestCase
     {
         [$project, $operationId] = $this->runningOperation();
 
-        $this->recordWork($project->id, $operationId, StorageOperationStatus::Running, StorageStepResultData::nothing());
-        $this->recordWork($project->id, $operationId, StorageOperationStatus::Done, StorageStepResultData::nothing(), 2);
+        $this->recordWork(
+            $project->id,
+            $operationId,
+            StorageOperationStatus::Running,
+            StorageStepResultData::nothing(),
+        );
+        $this->recordWork(
+            $project->id,
+            $operationId,
+            StorageOperationStatus::Done,
+            StorageStepResultData::nothing(),
+            2,
+        );
         $this->recordEvents();
-        $this->recordWork($project->id, $operationId, StorageOperationStatus::Done, StorageStepResultData::nothing(), 2);
+        $this->recordWork(
+            $project->id,
+            $operationId,
+            StorageOperationStatus::Done,
+            StorageStepResultData::nothing(),
+            2,
+        );
 
         $this->assertNotRaised(StorageOperationUpdated::class);
 
@@ -64,7 +81,13 @@ final class UpdateStorageOperationTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::operationEnded());
 
-        $this->recordWork($project->id, $operationId, StorageOperationStatus::Done, StorageStepResultData::nothing(), 2);
+        $this->recordWork(
+            $project->id,
+            $operationId,
+            StorageOperationStatus::Done,
+            StorageStepResultData::nothing(),
+            2,
+        );
     }
 
     public function test_the_prepared_checkout_is_ready_with_where_it_starts(): void
@@ -137,7 +160,7 @@ final class UpdateStorageOperationTest extends EngineTestCase
 
         Bus::fake([PrepareProjectCheckout::class]);
 
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 
         return $project->getCheckout($created->id);

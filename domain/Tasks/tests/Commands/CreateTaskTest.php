@@ -23,15 +23,9 @@ final class CreateTaskTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateTaskCommand(CreateTaskData::from([
-            'title' => ' Fix the socket ',
-            'brief' => 'It drops.',
-        ])));
+        $first = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(' Fix the socket ', 'It drops.')));
 
-        $second = $this->dispatch(new CreateTaskCommand(CreateTaskData::from([
-            'title' => 'Write the docs',
-            'brief' => '',
-        ])));
+        $second = $this->dispatch(new CreateTaskCommand(CreateTaskData::new('Write the docs', '')));
 
         $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Open], [$first->title, $first->status]);
         $this->assertTrue($first->outcome->isEmpty());
@@ -43,12 +37,10 @@ final class CreateTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateTaskCommand(CreateTaskData::from([
-            'title' => '  ',
-            'brief' => 'No title',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateTaskCommand(CreateTaskData::new('  ', 'No title'))),
+            ValidationException::class,
+        );
         $this->assertDatabaseCount('tasks', 0);
     }
 }

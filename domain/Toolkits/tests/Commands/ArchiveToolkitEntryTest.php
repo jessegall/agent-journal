@@ -28,13 +28,17 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $archived = $this->entryOf($this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::from([
-            'version' => 1,
-        ]))));
+        $archived = $this->entryOf(
+            $this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::new(1))),
+        );
 
         $this->assertSame(2, $archived->version);
         $this->assertTrue($this->domain(ToolkitsApi::class)->find($search->id)->isEmpty());
-        $this->assertTrue($this->app->make(RecordTypeRegistry::class)->findRecord(RecordReference::to(ToolkitEntry::class, $search->id))->isEmpty());
+        $this->assertTrue(
+            $this->app->make(RecordTypeRegistry::class)
+                ->findRecord(RecordReference::to(ToolkitEntry::class, $search->id))
+                ->isEmpty(),
+        );
         $this->assertSame(1, $archived->countRevisions());
         $this->assertRaised(ToolkitEntryArchived::class);
         $this->assertSame('search-2', $this->createEntry('search', $this->kitValue(['rg@1']))->key);
@@ -49,7 +53,7 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
         $rg = ToolkitEntry::query()->withKeys(['rg'])->sole();
 
         try {
-            $this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::from(['version' => 1])));
+            $this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::new(1)));
 
             $this->fail('Archiving rg was not refused.');
         } catch (ToolkitRefused $refused) {
@@ -59,12 +63,12 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
         foreach (['web', 'search'] as $key) {
             $kit = ToolkitEntry::query()->withKeys([$key])->sole();
 
-            $this->dispatch(new ArchiveToolkitEntryCommand($kit->id, ToolkitVersionData::from(['version' => 1])));
+            $this->dispatch(new ArchiveToolkitEntryCommand($kit->id, ToolkitVersionData::new(1)));
         }
 
-        $archived = $this->entryOf($this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::from([
-            'version' => 1,
-        ]))));
+        $archived = $this->entryOf(
+            $this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::new(1))),
+        );
 
         $this->assertTrue($archived->archived_at->isDefined());
     }
@@ -73,12 +77,10 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
     {
         $search = $this->seedSearch();
 
-        $this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::from(['version' => 1])));
+        $this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::new(1)));
 
         $this->assertThrows(
-            fn () => $this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::from([
-                'version' => 1,
-            ]))),
+            fn () => $this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::new(1))),
             ToolkitRefused::class,
         );
 
@@ -87,9 +89,7 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
         DB::table('toolkit_entries')->where('id', $rg->id)->update(['origin' => 'shipped']);
 
         $this->assertThrows(
-            fn () => $this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::from([
-                'version' => 1,
-            ]))),
+            fn () => $this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::new(1))),
             ToolkitRefused::class,
         );
 

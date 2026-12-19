@@ -7,10 +7,11 @@ namespace Domain\Memory\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Events\MemoriesFaded;
-use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 
 #[CommandTest(FadeMemoriesCommand::class)]
@@ -58,7 +59,9 @@ final class FadeMemoriesTest extends EngineTestCase
     {
         return $this->asActor(
             $actor,
-            fn () => $this->domain(MemoryApi::class)->create(text: 'Run only the domain tests.', weight: $weight),
+            fn () => $this->dispatch(
+                new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: $weight)),
+            ),
         );
     }
 }

@@ -16,8 +16,9 @@ use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
@@ -25,6 +26,11 @@ use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
@@ -112,18 +118,29 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $skills = $this->domain(SkillsApi::class);
 
-        $edited = $skills->create(name: 'Deploy', description: 'Read before deploying.', body: 'deploy-v1');
+        $edited = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: 'Deploy', description: 'Read before deploying.', body: 'deploy-v1'),
+            ),
+        );
 
-        $corrected = $skills->create(name: 'Review', description: 'Read before reviewing.', body: 'review-v1');
+        $corrected = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: 'Review', description: 'Read before reviewing.', body: 'review-v1'),
+            ),
+        );
 
         $agent = $this->agentOnClaude();
         $installer = $this->app->make(AgentFileInstaller::class);
 
         $installer->install($agent, 0);
 
-        $this->asActor($agent, fn () => $skills->update($edited->id, body: 'deploy-v2'));
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(new UpdateSkillCommand($edited->id, UpdateSkillData::new(body: 'deploy-v2'))),
+        );
 
-        $skills->update($corrected->id, body: 'review-v2');
+        $this->dispatch(new UpdateSkillCommand($corrected->id, UpdateSkillData::new(body: 'review-v2')));
 
         $installer->install($agent, 0, PublicationMode::Automatically);
 
@@ -169,18 +186,26 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $skills = $this->domain(SkillsApi::class);
 
-        $byAgent = $skills->create(name: 'Deploy', description: 'Read before deploying.', body: 'deploy-v1');
+        $byAgent = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: 'Deploy', description: 'Read before deploying.', body: 'deploy-v1'),
+            ),
+        );
 
-        $byUser = $skills->create(name: 'Review', description: 'Read before reviewing.', body: 'review-v1');
+        $byUser = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: 'Review', description: 'Read before reviewing.', body: 'review-v1'),
+            ),
+        );
 
         $agent = $this->agentOnClaude();
         $installer = $this->app->make(AgentFileInstaller::class);
 
         $installer->install($agent, 0);
 
-        $this->asActor($agent, fn () => $skills->delete($byAgent->id));
+        $this->asActor($agent, fn () => $this->dispatch(new DeleteSkillCommand($byAgent->id)));
 
-        $skills->delete($byUser->id);
+        $this->dispatch(new DeleteSkillCommand($byUser->id));
 
         $installer->install($agent, 0, PublicationMode::Automatically);
 
@@ -223,16 +248,15 @@ final class SkillFileSourceTest extends EngineTestCase
     private function agentOnClaude(): Actor
     {
         $accountId = $this->accountId();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agent,
-            $accountId,
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agent->getKey(),
+                $accountId,
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         return $agent;
@@ -260,10 +284,10 @@ final class SkillFileSourceTest extends EngineTestCase
      */
     private function skill(string $name): SkillResource
     {
-        return $this->domain(SkillsApi::class)->create(
-            name: $name,
-            description: 'Read before reviewing code.',
-            body: self::BODY,
+        return $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: $name, description: 'Read before reviewing code.', body: self::BODY),
+            ),
         );
     }
 
@@ -273,23 +297,22 @@ final class SkillFileSourceTest extends EngineTestCase
     private function agentWithCheckout(): Actor
     {
         $accountId = $this->accountId();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agent,
-            $accountId,
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agent->getKey(),
+                $accountId,
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $project = $this->readyProject();
 
         $this->current()->actAs($agent);
 
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
 

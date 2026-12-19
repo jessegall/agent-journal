@@ -20,12 +20,15 @@ final class PublishAgentFilesControllerTest extends EngineTestCase
         Bus::fake([InstallAgentPublication::class]);
 
         $actorId = $this->actor()->getKey();
-        $data = CreatePublicationVersionData::from(['files' => []]);
+        $data = CreatePublicationVersionData::new([]);
 
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, $data));
 
         $this->from('/skills')->post('/publications', ['actors' => [$actorId]])->assertRedirect('/skills');
 
-        Bus::assertDispatched(InstallAgentPublication::class, static fn (InstallAgentPublication $job): bool => $job->actorId === $actorId);
+        Bus::assertDispatched(
+            InstallAgentPublication::class,
+            static fn (InstallAgentPublication $job): bool => $job->actorId === $actorId,
+        );
     }
 }

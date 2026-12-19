@@ -16,6 +16,7 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Docking\Concerns\DocksAtOnce;
@@ -48,10 +49,7 @@ final class DockRecordTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([
-            'version' => 1,
-            'closer' => DockItemCloser::User,
-        ])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(DockItemCloser::User, 1)));
 
         $this->offer($inboxId, $item->record);
 
@@ -65,10 +63,13 @@ final class DockRecordTest extends EngineTestCase
         foreach (range(1, 6) as $ignored) {
             $item = $this->dockTask($inboxId);
 
-            $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-                'version' => 1,
-                'state' => ['isPinned' => true],
-            ])));
+            $this->dispatch(
+                new UpdateDockItemCommand(
+                    $inboxId,
+                    $item->id,
+                    UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+                ),
+            );
         }
 
         $this->offer($inboxId, $this->taskRecord());
@@ -115,7 +116,7 @@ final class DockRecordTest extends EngineTestCase
 
         $this->travel(4)->seconds();
 
-        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from(['exitCode' => 0])));
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(0)));
 
         $this->travel(1)->seconds();
         $this->runQueuedDocks();
@@ -131,12 +132,11 @@ final class DockRecordTest extends EngineTestCase
         $process = Process::query()->findOrFail($processId);
         $inboxId = $this->dockChat();
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Using,
-            'subject' => 'Bash',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Using, 'Bash');
 
-        $this->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($process->run_id), new Some($process->tool_call_id)));
+        $this->dispatch(
+            new CreateChatMarkCommand($inboxId, $data, new Some($process->run_id), new Some($process->tool_call_id)),
+        );
 
         $this->nameProcessServer($processId);
 

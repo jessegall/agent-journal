@@ -57,7 +57,7 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $this->dispatch(new UpdateToolkitEntryCommand($search->id, $data));
 
-        $stale = UpdateToolkitEntryData::from([
+        $stale = UpdateToolkitEntryData::validateAndCreate([
             ...$data->toArray(),
             'name' => 'Search again',
         ]);
@@ -72,10 +72,7 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $this->seedTool('jq', ['jq']);
 
-        $data = UpdateToolkitEntryData::from([
-            'version' => 1,
-            'contents' => ['rg', 'jq'],
-        ]);
+        $data = UpdateToolkitEntryData::new(1, ['rg', 'jq']);
 
         $updated = $this->entryOf($this->dispatch(new UpdateToolkitEntryCommand($search->id, $data)));
         $reached = $updated->firstRevisionsNumbered(2)->get()->reachable_keys;
@@ -91,7 +88,7 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $rg = ToolkitEntry::query()->withKeys(['rg'])->sole();
 
-        $data = UpdateToolkitEntryData::from(['version' => 1]);
+        $data = UpdateToolkitEntryData::new(1, []);
 
         $this->assertRefused(ToolkitRefused::notToolkit(), $rg, $data);
     }
@@ -123,10 +120,13 @@ final class UpdateToolkitEntryTest extends EngineTestCase
         ];
 
         $resource = $kit->asResource();
-        $change = $this->app->make(ToolkitDrafter::class)->changeOf($resource, UpdateToolkitEntryData::from($fields));
+        $change = $this->app->make(ToolkitDrafter::class)->changeOf(
+            $resource,
+            UpdateToolkitEntryData::validateAndCreate($fields),
+        );
         $review = $this->app->make(EntryReviewer::class)->change($resource, $change);
 
-        return UpdateToolkitEntryData::from([
+        return UpdateToolkitEntryData::validateAndCreate([
             ...$fields,
             'preview' => $review->fingerprint,
         ]);

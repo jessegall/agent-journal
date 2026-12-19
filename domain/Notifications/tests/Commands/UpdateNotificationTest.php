@@ -27,7 +27,7 @@ final class UpdateNotificationTest extends EngineTestCase
         $updated = $this->dispatch(
             new UpdateNotificationCommand(
                 [$notification->id],
-                UpdateNotificationData::from(['title' => self::SAMPLE_TASK_12_IS]),
+                UpdateNotificationData::new(self::SAMPLE_TASK_12_IS),
             ),
         );
 
@@ -45,7 +45,7 @@ final class UpdateNotificationTest extends EngineTestCase
         $this->dispatch(new UpdateNotificationCommand([
             $first->id,
             $second->id,
-        ], UpdateNotificationData::from(NotificationStatus::Read)));
+        ], UpdateNotificationData::fromNotificationStatus(NotificationStatus::Read)));
 
         $this->assertDatabaseHas('notifications', [
             'id' => $first->id,

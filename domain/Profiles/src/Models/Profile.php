@@ -214,7 +214,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function updateHidden(CreateProfileData $data): void
     {
-        $this->fillFromData(UpdateProfileData::from($data));
+        $this->fillFromData(UpdateProfileData::fromCreateProfileData($data));
         $this->setMissingEffort();
         $this->validateChangedStart();
         $this->trackText();
@@ -343,16 +343,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
 
         $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
 
-        $data = CreateProfileData::from([
-            'name' => mb_substr($copyName, 0, self::NAME_MAXIMUM),
-            'program' => $this->program->key(),
-            'model' => $this->model,
-            'brief' => $this->brief,
-            'effort' => $this->effort,
-            'access' => $this->access,
-            'requirements' => $this->requirements->all(),
-            'excludedInstructions' => $this->excluded_instructions,
-        ]);
+        $data = CreateProfileData::new(
+            mb_substr($copyName, 0, self::NAME_MAXIMUM),
+            $this->program,
+            $this->model,
+            $this->brief,
+            $this->effort,
+            access: $this->access,
+            requirements: $this->asResource()->requirements,
+            excludedInstructions: $this->excluded_instructions,
+        );
 
         return self::create($actor, $data);
     }

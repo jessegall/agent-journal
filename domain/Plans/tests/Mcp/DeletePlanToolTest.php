@@ -7,12 +7,16 @@ namespace Domain\Plans\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Data\CreatePhaseData;
+use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Mcp\Tools\DeletePlanTool;
-use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksApi;
 
 #[ToolTest(DeletePlanTool::class)]
 final class DeletePlanToolTest extends EngineTestCase
@@ -30,18 +34,20 @@ final class DeletePlanToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(PlansApi::class)->create(title: 'Ship it', brief: 'Release 6.');
+        return $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansApi::class)->createPhase($plan->id, title: 'Build', goal: 'It runs.');
+        return $this->dispatch(
+            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
+        );
     }
 
     private function task(): TaskResource
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

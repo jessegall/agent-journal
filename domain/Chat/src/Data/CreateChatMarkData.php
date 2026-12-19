@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Enums\Icon;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Dto\MarkPreview;
@@ -16,7 +16,7 @@ use Spatie\LaravelData\Optional;
 /**
  * A new chat mark: what the actor is doing and what it is about.
  */
-final class CreateChatMarkData extends JournalData
+final class CreateChatMarkData extends CommandData
 {
     /**
      * @param  ChatMarkType  $type
@@ -32,6 +32,24 @@ final class CreateChatMarkData extends JournalData
         public readonly Icon|Optional $icon = new Optional(),
         public readonly array|Optional $details = new Optional(),
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     *
+     * @param  ChatMarkType  $type
+     * @param  string  $subject
+     * @param  Icon|Optional  $icon
+     * @param  array<string, string>|Optional  $details
+     * @return static
+     */
+    public static function new(
+        ChatMarkType $type,
+        string $subject,
+        Icon|Optional $icon = new Optional(),
+        array|Optional $details = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
 
     /**
      * The mark of the dockable's record.

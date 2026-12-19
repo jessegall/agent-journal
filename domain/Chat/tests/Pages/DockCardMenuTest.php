@@ -14,7 +14,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Tasks\TasksApi;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 
 #[Tests(DockCardMenu::class)]
 final class DockCardMenuTest extends EngineTestCase
@@ -40,7 +40,7 @@ final class DockCardMenuTest extends EngineTestCase
 
         $this->assertTrue($this->open($item->id, $this->newActor())->isDefined());
 
-        $this->domain(TasksApi::class)->delete(explode(':', $item->record)[1]);
+        $this->dispatch(new DeleteTaskCommand(explode(':', $item->record)[1]));
 
         $this->assertTrue($this->open($item->id, $this->current()->actor())->isEmpty());
     }

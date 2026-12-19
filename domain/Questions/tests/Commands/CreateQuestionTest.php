@@ -22,15 +22,13 @@ final class CreateQuestionTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateQuestionCommand(CreateQuestionData::from([
-            'title' => self::SAMPLE_WHICH_DATABASE,
-            'context' => 'Postgres or SQLite.',
-        ])));
+        $first = $this->dispatch(
+            new CreateQuestionCommand(CreateQuestionData::new(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')),
+        );
 
-        $second = $this->dispatch(new CreateQuestionCommand(CreateQuestionData::from([
-            'title' => self::SAMPLE_WHICH_DATABASE,
-            'context' => 'Postgres or SQLite.',
-        ])));
+        $second = $this->dispatch(
+            new CreateQuestionCommand(CreateQuestionData::new(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')),
+        );
 
         $this->assertSame(self::SAMPLE_WHICH_DATABASE, $first->title);
         $this->assertSame($first->number + 1, $second->number);
@@ -41,12 +39,10 @@ final class CreateQuestionTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateQuestionCommand(CreateQuestionData::from([
-            'title' => '  ',
-            'context' => 'Postgres or SQLite.',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateQuestionCommand(CreateQuestionData::new('  ', 'Postgres or SQLite.'))),
+            ValidationException::class,
+        );
         $this->assertDatabaseCount('questions', 0);
     }
 }

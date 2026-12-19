@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\Effort;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
@@ -11,13 +12,14 @@ use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\Attributes\WritesRecords;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -37,7 +39,7 @@ final class UpdateProfileTest extends EngineTestCase
         $this->recordEvents();
 
         $updated = $this->dispatch(
-            new UpdateProfileCommand($profile->id, UpdateProfileData::from(['model' => 'opus'])),
+            new UpdateProfileCommand($profile->id, UpdateProfileData::new(model: 'opus')),
         );
 
         $this->assertSame('opus', $updated->model);
@@ -50,15 +52,16 @@ final class UpdateProfileTest extends EngineTestCase
 
         $this->storeRetiredModel();
 
-        $renamed = $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from([
-            'name' => 'Builder',
-            'program' => 'claude',
-            'model' => 'retired',
-        ])));
+        $renamed = $this->dispatch(
+            new UpdateProfileCommand(
+                $profile->id,
+                UpdateProfileData::new('Builder', new ClaudeAccountProvider(), 'retired'),
+            ),
+        );
 
         $this->assertSame('retired', $renamed->model);
 
-        $change = new UpdateProfileCommand($profile->id, UpdateProfileData::from(['effort' => Effort::High->value]));
+        $change = new UpdateProfileCommand($profile->id, UpdateProfileData::new(effort: Effort::High->value));
 
         $this->assertThrows(fn () => $this->dispatch($change), DriverSettingRefused::class);
     }
@@ -71,7 +74,7 @@ final class UpdateProfileTest extends EngineTestCase
         $this->asActor(
             $this->newActor(),
             fn () => $this->dispatch(
-                new UpdateProfileCommand($profile->id, UpdateProfileData::from(['name' => 'Builder'])),
+                new UpdateProfileCommand($profile->id, UpdateProfileData::new('Builder')),
             ),
         );
 
@@ -94,7 +97,7 @@ final class UpdateProfileTest extends EngineTestCase
         $this->dispatch(new AddProfileAgentCommand($other->id, $neighbour->getKey()));
 
         $this->dispatch(
-            new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])),
+            new UpdateProfileCommand($profile->id, UpdateProfileData::new(excludedInstructions: ['shell'])),
         );
 
         $text = $this->textFor($agent);
@@ -111,7 +114,7 @@ final class UpdateProfileTest extends EngineTestCase
         $this->expectException(ValidationException::class);
 
         $this->dispatch(
-            new UpdateProfileCommand($profile->id, UpdateProfileData::from(['brief' => 'You are {{ agent.mood }}.'])),
+            new UpdateProfileCommand($profile->id, UpdateProfileData::new(brief: 'You are {{ agent.mood }}.')),
         );
     }
 
@@ -120,7 +123,7 @@ final class UpdateProfileTest extends EngineTestCase
      */
     private function savedActor(): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
 
         return $actors->findOrFail($actors->create()->id);
     }
@@ -140,11 +143,15 @@ final class UpdateProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesApi::class)->create(
-            name: 'Worker',
-            program: 'claude',
-            model: 'sonnet',
-            brief: self::BRIEF,
+        return $this->dispatch(
+            new CreateProfileCommand(
+                CreateProfileData::new(
+                    name: 'Worker',
+                    program: new ClaudeAccountProvider(),
+                    model: 'sonnet',
+                    brief: self::BRIEF,
+                ),
+            ),
         );
     }
 

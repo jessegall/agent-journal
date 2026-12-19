@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Drivers\Casts\DriverKeyCast;
 use App\Engine\Drivers\Contracts\Driver;
 use Spatie\LaravelData\Attributes\Validation\Filled;
@@ -16,7 +16,7 @@ use Spatie\LaravelData\Optional;
 /**
  * What a new agent is made with.
  */
-final class CreateAgentData extends JournalData
+final class CreateAgentData extends CommandData
 {
     /**
      * @param  string|Optional  $name
@@ -38,21 +38,20 @@ final class CreateAgentData extends JournalData
     ) {}
 
     /**
-     * An agent on the driver, model and effort, with the name or the one it is given.
+     * The values, checked by their rules.
      *
-     * @param  string|Optional  $name
-     * @param  class-string<Driver>|string  $driver  the driver's class or key
+     * @param  class-string<Driver>  $driver
      * @param  string  $model
      * @param  string  $effort
-     * @return self
+     * @param  string|Optional  $name
+     * @return static
      */
-    public static function of(string|Optional $name, string $driver, string $model, string $effort): self
-    {
-        return self::from([
-            'name' => $name,
-            'driver' => $driver,
-            'model' => $model,
-            'effort' => $effort,
-        ]);
+    public static function new(
+        string $driver,
+        string $model,
+        string $effort,
+        string|Optional $name = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
     }
 }

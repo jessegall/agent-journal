@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Commands\Concerns\CreatesAgents;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Models\Agent;
@@ -20,7 +20,7 @@ final readonly class CreateAgentHandler extends CommandHandler
 {
     use CreatesAgents;
 
-    public function __construct(private ActorsApi $actors) {}
+    public function __construct(private Actors $actors) {}
 
     /**
      * Creates the agent for the actor with the next number, and gives the actor its name.

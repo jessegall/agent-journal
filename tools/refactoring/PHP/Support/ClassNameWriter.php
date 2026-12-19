@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
+use PhpParser\NodeFinder;
 
 /**
  * Writes the name a file uses for a class, importing the class where the file can.
@@ -32,5 +34,17 @@ final readonly class ClassNameWriter
         $name->setAttribute('resolvedName', new FullyQualified($class));
 
         return $name;
+    }
+
+    /**
+     * Writes each whole class name in the node the way the file names the class, importing it where the file can.
+     */
+    public static function shortenNamesIn(TreeFile $file, Node $holder): void
+    {
+        NodeReplacer::linkChildren($holder);
+
+        foreach (new NodeFinder()->findInstanceOf([$holder], FullyQualified::class) as $name) {
+            NodeReplacer::replace($name, self::nameFor($file, $name->toString()));
+        }
     }
 }

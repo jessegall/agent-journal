@@ -39,12 +39,15 @@ final class DeleteProjectTest extends EngineTestCase
         $checkout = $this->checkoutOf($agent);
         $docker = $this->startAgent($agent);
         $folder = "{$root}/{$checkout->storage_id}/{$checkout->generation}";
-        $daemons = array_filter($docker->startedContainers, static fn (ContainerStart $start): bool => $start->runsDocker);
+        $daemons = array_filter(
+            $docker->startedContainers,
+            static fn (ContainerStart $start): bool => $start->runsDocker,
+        );
         $daemonName = $daemons[array_key_last($daemons)]->name;
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $this->dispatch(new DeleteProjectCommand($checkout->project_id, DeleteProjectData::from([])));
+        $this->dispatch(new DeleteProjectCommand($checkout->project_id, DeleteProjectData::new()));
 
         $this->assertTrue($docker->inspectNamed($daemonName)->isEmpty());
         $this->assertDirectoryDoesNotExist($folder);
@@ -61,14 +64,17 @@ final class DeleteProjectTest extends EngineTestCase
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
         $left = ProjectLeftover::query()->findOrFail($deleted->id);
 
         $this->assertDatabaseCount('projects', 0);
         $this->assertSame($project->id, $left->project_id);
         $this->assertSame([$folder->id], $left->folder_grants);
         $this->assertRaised(ProjectDeleted::class);
-        Bus::assertDispatched(RemoveProjectLeftover::class, static fn (RemoveProjectLeftover $job): bool => $job->deletedId === $deleted->id);
+        Bus::assertDispatched(
+            RemoveProjectLeftover::class,
+            static fn (RemoveProjectLeftover $job): bool => $job->deletedId === $deleted->id,
+        );
     }
 
     public function test_work_only_a_copy_holds_is_lost_only_when_a_user_agreed_to_lose_it(): void
@@ -84,7 +90,7 @@ final class DeleteProjectTest extends EngineTestCase
         $this->expectExceptionObject(ProjectRefused::lossNeedsUser());
 
         try {
-            $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+            $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
         } finally {
             $this->assertTrue(Project::query()->findOrFail($project->id)->hasStorage($copy->id));
         }
@@ -106,9 +112,7 @@ final class DeleteProjectTest extends EngineTestCase
 
         $agreed = StorageContentsData::combined([StorageContentsData::fromPrinted(self::CONTENTS)])->fingerprint;
 
-        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([
-            'agreedDigest' => $agreed,
-        ])));
+        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new($agreed)));
 
         $left = ProjectLeftover::query()->findOrFail($deleted->id);
 
@@ -129,6 +133,6 @@ final class DeleteProjectTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::folderBusy());
 
-        $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+        $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
     }
 }

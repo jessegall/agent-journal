@@ -9,7 +9,12 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Live\LiveGroup;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
@@ -17,7 +22,6 @@ use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\TaskStatusAction;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(TaskShowPage::class)]
@@ -31,7 +35,7 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->domain(TasksApi::class)->createLog($task->id, text: 'Started.');
+        $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'Started.')));
 
         $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -64,7 +68,7 @@ final class TaskShowPageTest extends EngineTestCase
         $this->actor();
 
         foreach (['Started.', 'Halfway.', 'Done.'] as $text) {
-            $this->domain(TasksApi::class)->createLog($task->id, text: $text);
+            $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: $text)));
         }
 
         $this->get("/tasks/{$task->id}?lines=2")->assertInertia(fn (AssertableInertia $page) => $page
@@ -84,8 +88,10 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->domain(TasksApi::class)->createLog($task->id, text: 'Started.');
-        $this->domain(TasksApi::class)->createLog($task->id, isImportant: true, text: 'The socket is gone.');
+        $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'Started.')));
+        $this->dispatch(
+            new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'The socket is gone.', isImportant: true)),
+        );
 
         $this->get("/tasks/{$task->id}?important=1")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('timeline.isImportantOnly', true)
@@ -115,10 +121,15 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->domain(TasksApi::class)->update($task->id, status: TaskStatus::Started);
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: TaskStatus::Started)));
 
         $forms = $this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.forms');
-        $finish = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(TaskStatusAction::class)->for('finish')->key);
+        $finish = array_find(
+            $forms,
+            static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(TaskStatusAction::class)
+                ->for('finish')
+                ->key,
+        );
 
         $this->from("/tasks/{$task->id}")
             ->post($finish['url'], ['outcome' => self::OUTCOME])
@@ -142,6 +153,6 @@ final class TaskShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

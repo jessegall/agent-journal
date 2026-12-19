@@ -36,7 +36,10 @@ final class CreateProjectCheckoutTest extends EngineTestCase
         $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->status);
         $this->assertSame($actorId, $checkout->actor_id);
         $this->assertSame($project->getFolderStorage()->id, $checkout->storage_id);
-        Bus::assertDispatched(PrepareProjectCheckout::class, static fn (PrepareProjectCheckout $job): bool => $job->operationId === $checkout->operation_id);
+        Bus::assertDispatched(
+            PrepareProjectCheckout::class,
+            static fn (PrepareProjectCheckout $job): bool => $job->operationId === $checkout->operation_id,
+        );
     }
 
     public function test_a_separate_copy_gets_a_new_volume_and_ends_the_actor_s_folder_checkout(): void
@@ -78,7 +81,10 @@ final class CreateProjectCheckoutTest extends EngineTestCase
         $project = $this->readyProject();
 
         $first = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
-        $second = $this->asActor($this->newActor(), fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::ProjectFolder));
+        $second = $this->asActor(
+            $this->newActor(),
+            fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::ProjectFolder),
+        );
 
         $this->assertSame($first->storage_id, $second->storage_id);
     }
@@ -88,17 +94,29 @@ final class CreateProjectCheckoutTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $project->getFolderStorage()->id, $this->newActor()->getKey(), $data));
+        $this->dispatch(
+            new CreateStorageLockCommand(
+                $project->id,
+                $project->getFolderStorage()->id,
+                $this->newActor()->getKey(),
+                CreateStorageLockData::new('Ada'),
+            ),
+        );
 
-        $copy = $this->asActor($this->newActor(), fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::SeparateCopy));
+        $copy = $this->asActor(
+            $this->newActor(),
+            fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::SeparateCopy),
+        );
 
         $this->assertSame(FolderMode::SeparateCopy, $copy->mode);
 
         $this->expectExceptionObject(ProjectRefused::folderLockedBy('Ada'));
 
-        $this->asActor($this->newActor(), fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::ProjectFolder));
+        $this->asActor(
+            $this->newActor(),
+            fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::ProjectFolder),
+        );
     }
 
     public function test_a_project_without_a_folder_the_agents_reach_is_refused(): void
@@ -132,7 +150,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
      */
     private function createCheckoutFor(Project $project, FolderMode $mode): ProjectCheckout
     {
-        $data = CreateProjectCheckoutData::from(['mode' => $mode]);
+        $data = CreateProjectCheckoutData::new($mode);
 
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 

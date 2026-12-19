@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use Domain\Skills\Resources\SkillResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A skill as an agent reads it, with the body of the version of its files it was given.
  */
-final class SkillReadingData extends JournalData
+final class SkillReadingData extends CommandData
 {
     private function __construct(
         #[Ulid]
@@ -20,6 +20,14 @@ final class SkillReadingData extends JournalData
         public readonly string $name,
         public readonly string $body,
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(string $id, int $number, string $name, string $body): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 
     /**
      * The skill with the body the agent was given.

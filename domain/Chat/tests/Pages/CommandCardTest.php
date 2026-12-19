@@ -39,10 +39,7 @@ final class CommandCardTest extends EngineTestCase
         $run = $this->workInRun($this->current()->actor(), $chatId);
         $process = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
 
-        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from([
-            'output' => "<b>ok</b>\n",
-            'exitCode' => 0,
-        ])));
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, "<b>ok</b>\n")));
 
         $reference = RecordReference::to(Process::class, $process->id);
         $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];
@@ -68,7 +65,7 @@ final class CommandCardTest extends EngineTestCase
         $failed = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
         $running = $this->runShellCommand($run->id, ShellCall::requested('call-2', 'sleep 9'));
 
-        $this->dispatch(new FinishProcessCommand($failed->id, FinishProcessData::from(['exitCode' => 2])));
+        $this->dispatch(new FinishProcessCommand($failed->id, FinishProcessData::new(2)));
 
         $failedCard = $this->cardOfProcess($failed->id);
         $runningCard = $this->cardOfProcess($running->id);
@@ -85,9 +82,21 @@ final class CommandCardTest extends EngineTestCase
     public function test_a_background_command_that_runs_offers_stop_and_one_waited_for_says_when_its_output_shows(): void
     {
         $now = CarbonImmutable::now();
-        $background = CommandCardData::ofObservation($this->process(ProcessStatus::Running, new Some('server')), '/chats', $now);
-        $waited = CommandCardData::ofObservation($this->process(ProcessStatus::Running, None::create()), '/chats', $now);
-        $stopped = CommandCardData::ofObservation($this->process(ProcessStatus::Stopped, new Some('server')), '/chats', $now);
+        $background = CommandCardData::ofObservation(
+            $this->process(ProcessStatus::Running, new Some('server')),
+            '/chats',
+            $now,
+        );
+        $waited = CommandCardData::ofObservation(
+            $this->process(ProcessStatus::Running, None::create()),
+            '/chats',
+            $now,
+        );
+        $stopped = CommandCardData::ofObservation(
+            $this->process(ProcessStatus::Stopped, new Some('server')),
+            '/chats',
+            $now,
+        );
 
         $this->assertSame('server', $background->title);
         $this->assertTrue($background->stop->isDefined());

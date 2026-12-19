@@ -8,7 +8,8 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\SearchTool;
-use Domain\Tasks\TasksApi;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 
 #[ToolTest(SearchTool::class)]
 final class SearchToolTest extends EngineTestCase
@@ -17,7 +18,7 @@ final class SearchToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
 
         JournalServer::tool(SearchTool::class, ['words' => 'socket'])
             ->assertHasNoErrors()

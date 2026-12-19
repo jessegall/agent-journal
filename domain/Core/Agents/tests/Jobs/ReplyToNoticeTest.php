@@ -9,8 +9,9 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
@@ -32,16 +33,15 @@ final class ReplyToNoticeTest extends EngineTestCase
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
 
         $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agent,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agent->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user, $agent]);

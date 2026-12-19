@@ -53,7 +53,12 @@ final class ShowCloneCredentialsControllerTest extends EngineTestCase
         $this->loginResponseFor(self::CLONE_TOKEN, 'someone/else')->assertNotFound();
         $this->loginResponseFor('another-token', self::READABLE_REPOSITORY)->assertNotFound();
 
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Cloned)));
+        $this->dispatch(
+            new UpdateRepositoryImportCommand(
+                $import->id,
+                UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Cloned),
+            ),
+        );
 
         $this->loginResponseFor(self::CLONE_TOKEN, self::READABLE_REPOSITORY)->assertNotFound();
     }
@@ -71,7 +76,7 @@ final class ShowCloneCredentialsControllerTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
-        $data = StartCloneAttemptData::from(['tokenDigest' => hash('sha256', self::CLONE_TOKEN)]);
+        $data = StartCloneAttemptData::new(hash('sha256', self::CLONE_TOKEN));
 
         return $this->dispatch(new StartCloneAttemptCommand($import->id, $data));
     }

@@ -197,7 +197,7 @@ final class DomainRegistryTest extends EngineTestCase
 
         $this->app->instance(DomainRegistry::class, $this->registryOf(TestDomain::class, BoxLabelsDomain::class));
 
-        $data = UpdateDomainSwitchData::from(['isOn' => false]);
+        $data = UpdateDomainSwitchData::new(false);
 
         $this->dispatch(new UpdateDomainSwitchCommand('test', $data));
 
@@ -217,7 +217,7 @@ final class DomainRegistryTest extends EngineTestCase
 
         $this->app->instance(DomainRegistry::class, $this->registryOf(TestDomain::class, BoxLabelsDomain::class));
 
-        $data = UpdateDomainSwitchData::from(['isOn' => false]);
+        $data = UpdateDomainSwitchData::new(false);
 
         $this->dispatch(new UpdateDomainSwitchCommand('test', $data));
 
@@ -236,9 +236,14 @@ final class DomainRegistryTest extends EngineTestCase
 
     public function test_every_core_domain_runs_without_being_listed(): void
     {
-        $reflectors = $this->app->make(ReflectorFactory::class);
-        $switches = $this->app->make(SwitchedOffDomainReader::class);
-        $registry = new DomainRegistry([], new Filesystem(), base_path('domain/Core'), $reflectors, $switches, new NullLogger());
+        $registry = new DomainRegistry(
+            [],
+            new Filesystem(),
+            base_path('domain/Core'),
+            $this->app->make(ReflectorFactory::class),
+            $this->app->make(SwitchedOffDomainReader::class),
+            new NullLogger(),
+        );
 
         $classes = array_map(get_class(...), $registry->domains());
 

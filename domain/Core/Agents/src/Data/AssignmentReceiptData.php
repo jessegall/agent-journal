@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 
 /**
  * The receipt of a request for a subagent: the subject it was made in and the digests that recognise it again.
  */
-final class AssignmentReceiptData extends JournalData
+final class AssignmentReceiptData extends CommandData
 {
     /**
      * @param  string  $subject  what the parent was working on when it asked, such as inbox:<id>
@@ -21,6 +21,14 @@ final class AssignmentReceiptData extends JournalData
         public readonly string $requestDigest,
         public readonly string $inputDigest,
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(string $subject, string $requestDigest, string $inputDigest): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 
     /**
      * The receipt of the request made in the subject.

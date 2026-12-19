@@ -89,7 +89,7 @@ final class ImportExpanderTest extends EngineTestCase
     private function readyCheckout(): SeenDocker
     {
         $project = $this->readyProject();
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
 

@@ -18,7 +18,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\HookController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Scripts\ScriptsApi;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\TasksApi;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -129,9 +134,14 @@ final class HookControllerTest extends EngineTestCase
         $agent = $this->agentActor();
         $tasks = $this->domain(TasksApi::class);
 
-        $task = $this->asActor($agent, fn () => $tasks->create(title: 'Fix the socket', brief: 'It drops.'));
+        $task = $this->asActor(
+            $agent,
+            fn () => $this->dispatch(
+                new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+            ),
+        );
 
-        $tasks->update($task->id, status: TaskStatus::Started);
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: TaskStatus::Started)));
 
         $this->dispatch(
             new CreateDriverRunCommand(
@@ -162,7 +172,9 @@ final class HookControllerTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.ToolRequested AS hook\n  DENY \"No shell here.\"\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(name: 'No shell', source: $source);
+        $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'No shell', source: $source)),
+        );
 
         $this->dispatch(
             new CreateDriverRunCommand(

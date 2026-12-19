@@ -12,7 +12,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -29,7 +29,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
 {
     public function __construct(
         private AgentsApi $agents,
-        private ActorsApi $actors,
+        private Actors $actors,
         private Inboxes $inboxes,
     ) {}
 

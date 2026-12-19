@@ -56,11 +56,11 @@ final readonly class ApplyProjectTransferController
             $this->applier->stageHistory($transfer, $bundle);
         }
 
-        return ApplyProjectTransferData::from([
-            'machineListDigest' => $request->digest(),
-            'paths' => $request->paths(),
-            'isSeparateCopy' => $request->isSeparateCopy(),
-            'includesHistory' => $history->isDefined(),
-        ]);
+        return ApplyProjectTransferData::new(
+            $request->digest(),
+            $request->paths(),
+            $request->isSeparateCopy(),
+            $history->isDefined(),
+        );
     }
 }

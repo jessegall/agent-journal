@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -15,7 +15,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The one-time code and the token an account is connected with.
  */
-final class UpdateIntegrationAccountData extends JournalData
+final class UpdateIntegrationAccountData extends CommandData
 {
     public function __construct(
         #[Max(100)]
@@ -26,6 +26,14 @@ final class UpdateIntegrationAccountData extends JournalData
         #[Max(64)]
         public readonly string|Optional $approval = new Optional(),
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(string $code, string $token, string|Optional $approval = new Optional()): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 
     /**
      * The fingerprint of the reads the user approved on the page they connected from; none from the command line.
@@ -49,10 +57,6 @@ final class UpdateIntegrationAccountData extends JournalData
         #[SensitiveParameter] string $token,
         string|Optional $approval,
     ): self {
-        return self::from([
-            'code' => $code,
-            'token' => $token,
-            'approval' => $approval,
-        ]);
+        return self::new($code, $token, $approval);
     }
 }

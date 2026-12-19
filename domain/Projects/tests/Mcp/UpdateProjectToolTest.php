@@ -7,8 +7,9 @@ namespace Domain\Projects\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
-use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 
 #[ToolTest(UpdateProjectTool::class)]
@@ -35,9 +36,10 @@ final class UpdateProjectToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProjectsApi::class)->create(
-            name: 'Agent journal',
-            folder: '/Users/someone/projects/agent-journal',
+        return $this->dispatch(
+            new CreateProjectCommand(
+                CreateProjectData::new(name: 'Agent journal', folder: '/Users/someone/projects/agent-journal'),
+            ),
         );
     }
 }

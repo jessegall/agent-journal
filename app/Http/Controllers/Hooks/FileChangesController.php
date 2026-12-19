@@ -24,7 +24,7 @@ final readonly class FileChangesController
     public function __invoke(Request $request): Response
     {
         $run = ActAsDriverRun::runOf($request);
-        $data = RecordFileChangesData::from($request->json()->all());
+        $data = RecordFileChangesData::validateAndCreate($request->json()->all());
 
         $this->commands->dispatch(new RecordFileChangesCommand($run->id, $data));
 

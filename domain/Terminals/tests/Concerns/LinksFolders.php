@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 
@@ -22,15 +27,22 @@ trait LinksFolders
 
         $created = $this->asActor(
             $actor,
-            fn () => $projects->create(name: 'Journal', folder: '/projects/journal'),
+            fn () => $this->dispatch(
+                new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+            ),
         );
 
-        $projects->createLink($created->id);
+        $this->dispatch(new CreateProjectLinkCommand($created->id));
 
         $project = Project::query()->findOrFail($created->id);
         $code = $project->findLink()->get()->oneTimeCode()->get();
 
-        $projects->linkFolder($project->id, code: $code, machine: 'laptop', folder: $folder);
+        $this->dispatch(
+            new LinkProjectFolderCommand(
+                $project->id,
+                LinkProjectFolderData::new(code: $code, machine: 'laptop', folder: $folder),
+            ),
+        );
 
         return $project->fresh()->findLink()->get()->key()->get();
     }

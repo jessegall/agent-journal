@@ -56,7 +56,7 @@ final class ProfileFormRequest extends FormRequest
      */
     public function profile(): CreateProfileData
     {
-        return CreateProfileData::from($this->values());
+        return CreateProfileData::validateAndCreate($this->values());
     }
 
     /**
@@ -64,7 +64,7 @@ final class ProfileFormRequest extends FormRequest
      */
     public function changes(): UpdateProfileData
     {
-        return UpdateProfileData::from($this->values());
+        return UpdateProfileData::validateAndCreate($this->values());
     }
 
     /**

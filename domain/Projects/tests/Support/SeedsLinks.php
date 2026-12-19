@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\LinkProjectFolderData;
@@ -26,10 +28,7 @@ trait SeedsLinks
      */
     private function waitingProject(Actor $actor, string $folder = '/projects/journal'): array
     {
-        $data = CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => $folder,
-        ]);
+        $data = CreateProjectData::new('Journal', folder: $folder);
 
         return $this->waitingProjectOf($actor, $data);
     }
@@ -42,7 +41,7 @@ trait SeedsLinks
      */
     private function waitingProjectWithoutFolder(Actor $actor): array
     {
-        $data = CreateProjectData::from(['name' => 'Journal']);
+        $data = CreateProjectData::new('Journal');
 
         return $this->waitingProjectOf($actor, $data);
     }
@@ -60,15 +59,19 @@ trait SeedsLinks
 
         $created = $this->asActor(
             $actor,
-            fn () => $projects->create(
-                name: $data->name,
-                startsRepository: $data->startsRepository,
-                remote: $data->remote,
-                folder: $data->folder,
+            fn () => $this->dispatch(
+                new CreateProjectCommand(
+                    CreateProjectData::new(
+                        name: $data->name,
+                        startsRepository: $data->startsRepository,
+                        remote: $data->remote,
+                        folder: $data->folder,
+                    ),
+                ),
             ),
         );
 
-        $projects->createLink($created->id);
+        $this->dispatch(new CreateProjectLinkCommand($created->id));
 
         $project = Project::query()->findOrFail($created->id);
 
@@ -80,12 +83,7 @@ trait SeedsLinks
      */
     private function sendReport(Project $project, string $code, string $folder = '/Users/someone/journal'): void
     {
-        $data = LinkProjectFolderData::from([
-            'code' => $code,
-            'machine' => 'laptop',
-            'folder' => $folder,
-            'remote' => 'git@example.com:someone/journal.git',
-        ]);
+        $data = LinkProjectFolderData::new($code, 'laptop', $folder, 'git@example.com:someone/journal.git');
 
         $this->dispatch(new LinkProjectFolderCommand($project->id, $data));
     }

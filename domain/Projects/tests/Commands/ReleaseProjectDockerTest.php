@@ -33,9 +33,7 @@ final class ReleaseProjectDockerTest extends EngineTestCase
 
         $this->dispatch($this->grantOf($checkout, 'container-1', $agent));
 
-        $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from([
-            'container' => 'container-1',
-        ])));
+        $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::new('container-1')));
 
         $store = $this->dockerStores()->firstOrFail();
 
@@ -51,9 +49,7 @@ final class ReleaseProjectDockerTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from([
-            'container' => 'container-1',
-        ])));
+        $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::new('container-1')));
 
         $reads = array_column(DB::getQueryLog(), 'query');
         $storeRead = collect($reads)->first(static fn (string $query): bool => str_contains($query, 'writer_id'));
@@ -68,9 +64,7 @@ final class ReleaseProjectDockerTest extends EngineTestCase
 
         $this->dispatch($this->grantOf($checkout, 'container-1', $agent));
 
-        $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from([
-            'container' => 'container-2',
-        ])));
+        $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::new('container-2')));
 
         $this->assertSame('container-1', $this->dockerStores()->firstOrFail()->writer_id->get());
     }

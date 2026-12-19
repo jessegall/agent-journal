@@ -17,7 +17,8 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Memory\MemoryApi;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
 
 #[Tests(DockMenuExtension::class)]
 final class DockMenuExtensionTest extends EngineTestCase
@@ -44,7 +45,7 @@ final class DockMenuExtensionTest extends EngineTestCase
     {
         $this->dockChat();
 
-        $memory = $this->domain(MemoryApi::class)->create(text: 'Use tabs', weight: 5);
+        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Use tabs', weight: 5)));
 
         $this->assertSame([], $this->dockFormsOf($this->menuOf("memory:{$memory->id}")));
     }
@@ -55,7 +56,14 @@ final class DockMenuExtensionTest extends EngineTestCase
 
         $menu = $this->menuOf($this->taskRecord());
         $items = array_merge(...array_column($menu->toArray()['groups'], 'items'));
-        $dock = array_values(array_filter($items, static fn (array $item): bool => $item['key'] === DialogReferenceData::to(CreateDockItemCommand::class)->key));
+        $dock = array_values(
+            array_filter(
+                $items,
+                static fn (array $item): bool => $item['key'] === DialogReferenceData::to(
+                    CreateDockItemCommand::class,
+                )->key,
+            ),
+        );
 
         $this->assertSame([], $this->dockFormsOf($menu));
         $this->assertSame(__('chat.dock_form.no_chats'), $dock[0]['disabledReason']);

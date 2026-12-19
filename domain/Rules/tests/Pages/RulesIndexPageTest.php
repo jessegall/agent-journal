@@ -9,9 +9,9 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Http\Pages\RulesIndexPage;
 use Domain\Rules\Resources\RuleResource;
-use Domain\Rules\RulesApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(RulesIndexPage::class)]
@@ -55,6 +55,6 @@ final class RulesIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RulesApi::class)->create(text: 'Write plain English.');
+        return $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Write plain English.')));
     }
 }

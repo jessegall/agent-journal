@@ -73,12 +73,12 @@ final class StartTerminalSessionRequest extends TerminalRequest
      */
     public function chat(): CreateTerminalChatData
     {
-        return CreateTerminalChatData::from([
-            'startCode' => $this->string('start')->toString(),
-            'tabChoices' => StartSelection::tabChoicesIn($this->all()),
-            'skipsPermissions' => $this->string('skip')->toString() === 'on',
-            'canType' => $this->canType(),
-        ]);
+        return CreateTerminalChatData::new(
+            $this->string('start')->toString(),
+            StartSelection::tabChoicesIn($this->all()),
+            $this->string('skip')->toString() === 'on',
+            $this->canType(),
+        );
     }
 
     /**
@@ -99,12 +99,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
         $model = $this->string('model')->toString();
         $effort = $this->string('effort')->toString();
 
-        return TerminalAgentData::from([
-            'name' => $name,
-            'driver' => $driver,
-            'model' => $model,
-            'effort' => $effort,
-        ]);
+        return TerminalAgentData::new($name, $driver, $model, $effort);
     }
 
     /**

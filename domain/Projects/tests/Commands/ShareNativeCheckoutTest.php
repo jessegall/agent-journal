@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -54,10 +54,13 @@ final class ShareNativeCheckoutTest extends EngineTestCase
     {
         [$host, $checkout] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
 
-        $this->asActor($hostActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($checkout->project_id, $data)));
+        $this->asActor(
+            $hostActor,
+            fn () => $this->dispatch(new CreateProjectCheckoutCommand($checkout->project_id, $data)),
+        );
 
         $this->play($runId, 'claude', 'subagent start');
 

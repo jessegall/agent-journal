@@ -40,7 +40,7 @@ final class EndNativeSubagentTest extends EngineTestCase
 
         $this->play($runId, 'codex', 'subagent start');
 
-        $this->dispatch(new DeleteAgentCommand($host->id, DeleteAgentData::from(['isForced' => true])));
+        $this->dispatch(new DeleteAgentCommand($host->id, DeleteAgentData::new(true)));
 
         $this->assertDatabaseHas('native_occurrences', [
             'driver_run_id' => $runId,

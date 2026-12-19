@@ -7,11 +7,13 @@ namespace Domain\Comments\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
-use Domain\Comments\CommentsApi;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\CommentReplyForm;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Resources\CommentResource;
-use Domain\Tasks\TasksApi;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
@@ -37,7 +39,12 @@ final class CommentShowPageTest extends EngineTestCase
     {
         $comment = $this->comment();
         $forms = $this->get("/comments/{$comment->id}")->inertiaProps('reader.menu.forms');
-        $reply = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(CommentReplyForm::class)->key);
+        $reply = array_find(
+            $forms,
+            static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(
+                CommentReplyForm::class,
+            )->key,
+        );
 
         $this->from("/comments/{$comment->id}")
             ->post($reply['url'], ['text' => self::REPLY])
@@ -53,9 +60,13 @@ final class CommentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Write the test', brief: 'With a fixture.');
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: 'Write the test', brief: 'With a fixture.')),
+        );
 
-        $comment = $this->domain(CommentsApi::class)->create(text: 'This needs a test.', record: "task:{$task->id}");
+        $comment = $this->dispatch(
+            new CreateCommentCommand(CreateCommentData::new(text: 'This needs a test.', record: "task:{$task->id}")),
+        );
 
         $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
@@ -89,9 +100,10 @@ final class CommentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(CommentsApi::class)->create(
-            text: 'This needs a test.',
-            record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        return $this->dispatch(
+            new CreateCommentCommand(
+                CreateCommentData::new(text: 'This needs a test.', record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+            ),
         );
     }
 }

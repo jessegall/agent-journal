@@ -15,8 +15,9 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -28,16 +29,15 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
     public function test_the_held_back_turn_starts_once_the_agents_last_command_ended(): void
     {
         $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agent,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agent->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
@@ -47,10 +47,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         $launcher->shouldReceive('start')->andReturnTrue();
 
-        $data = CreateBackgroundProcessData::from([
-            'name' => 'server',
-            'command' => 'npm start',
-        ]);
+        $data = CreateBackgroundProcessData::new('server', 'npm start');
 
         $process = $this->asActor($agent, function () use ($agent, $data) {
             $this->workInRun($agent, 'x');
@@ -66,7 +63,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         Queue::assertPushed(ReplyToMessage::class, 1);
 
-        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from([])));
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new()));
 
         Queue::assertPushed(
             ReplyToMessage::class,
@@ -120,16 +117,15 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
      */
     private function agentActor(): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agent,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agent->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         return $agent;

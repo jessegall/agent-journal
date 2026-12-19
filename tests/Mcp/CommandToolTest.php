@@ -9,11 +9,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\CommandTool;
 use App\Mcp\JournalServer;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
-use Domain\Tasks\TasksApi;
 
 #[Tests(CommandTool::class)]
 final class CommandToolTest extends EngineTestCase
@@ -22,7 +23,7 @@ final class CommandToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
 
         JournalServer::tool(UpdateTaskTool::class, [
             'task' => $task->id,
@@ -39,7 +40,7 @@ final class CommandToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
 
         $title = str_repeat('a', 201);
 
@@ -65,7 +66,7 @@ final class CommandToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
 
         JournalServer::tool(IndexTasksTool::class, [])->assertSee("\"task\":{$task->number}");
 

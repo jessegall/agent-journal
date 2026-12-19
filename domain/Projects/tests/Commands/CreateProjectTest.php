@@ -31,15 +31,17 @@ final class CreateProjectTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
-            'name' => self::SAMPLE_AGENT_JOURNAL,
-            'folder' => '/Users/someone/projects/agent-journal',
-        ])));
+        $first = $this->dispatch(
+            new CreateProjectCommand(
+                CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, folder: '/Users/someone/projects/agent-journal'),
+            ),
+        );
 
-        $second = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
-            'name' => self::SAMPLE_AGENT_JOURNAL,
-            'folder' => '/Users/someone/projects/agent-journal',
-        ])));
+        $second = $this->dispatch(
+            new CreateProjectCommand(
+                CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, folder: '/Users/someone/projects/agent-journal'),
+            ),
+        );
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $first->name);
         $this->assertSame($first->number + 1, $second->number);
@@ -52,10 +54,9 @@ final class CreateProjectTest extends EngineTestCase
 
         $exports = $this->exportsFolder();
 
-        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
-            'name' => self::SAMPLE_AGENT_JOURNAL,
-            'folder' => '/srv/work/atlas',
-        ])));
+        $created = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, folder: '/srv/work/atlas')),
+        );
 
         $project = Project::query()->findOrFail($created->id);
 
@@ -76,10 +77,9 @@ final class CreateProjectTest extends EngineTestCase
 
         config(['projects.host_folders' => false]);
 
-        $command = new CreateProjectCommand(CreateProjectData::from([
-            'name' => self::SAMPLE_AGENT_JOURNAL,
-            'folder' => '/srv/work/atlas',
-        ]));
+        $command = new CreateProjectCommand(
+            CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, folder: '/srv/work/atlas'),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($command), ProjectRefused::class);
         $this->assertDatabaseCount('projects', 0);
@@ -92,9 +92,7 @@ final class CreateProjectTest extends EngineTestCase
 
         config(['projects.host_folders' => false]);
 
-        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
-            'name' => self::SAMPLE_AGENT_JOURNAL,
-        ])));
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL)));
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $created->name);
     }
@@ -107,10 +105,7 @@ final class CreateProjectTest extends EngineTestCase
 
         Queue::fake([PrepareProjectRepository::class]);
 
-        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
-            'name' => self::SAMPLE_AGENT_JOURNAL,
-            'startsRepository' => true,
-        ])));
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, true)));
 
         $project = Project::query()->findOrFail($created->id);
 
@@ -129,12 +124,9 @@ final class CreateProjectTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateProjectCommand(CreateProjectData::from([
-            'name' => '  ',
-            'folder' => '/Users/someone/projects/agent-journal',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateProjectCommand(
+            CreateProjectData::new('  ', folder: '/Users/someone/projects/agent-journal'),
+        )), ValidationException::class);
         $this->assertDatabaseCount('projects', 0);
     }
 }

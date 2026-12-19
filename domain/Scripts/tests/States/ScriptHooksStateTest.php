@@ -15,7 +15,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
-use Domain\Scripts\ScriptsApi;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\States\ScriptHooksState;
 
 #[StateTest(ScriptHooksState::class)]
@@ -36,7 +37,9 @@ final class ScriptHooksStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(name: 'Review', source: $source);
+        $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Review', source: $source)),
+        );
 
         $call = new HookCall(
             'UserPromptSubmit',
@@ -65,7 +68,9 @@ final class ScriptHooksStateTest extends EngineTestCase
         foreach ($programHooks as $hookType) {
             $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name} AS hook\n  SEND \"{$hookType->name}\"\nEND\n";
 
-            $this->domain(ScriptsApi::class)->create(name: $hookType->name, source: $source);
+            $this->dispatch(
+                new CreateScriptCommand(None::create(), CreateScriptData::new(name: $hookType->name, source: $source)),
+            );
         }
 
         $given = '';

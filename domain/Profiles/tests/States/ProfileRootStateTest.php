@@ -10,6 +10,7 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
@@ -78,7 +79,10 @@ final class ProfileRootStateTest extends EngineTestCase
             'journalTools' => ['processes_start'],
         ]);
 
-        $this->assertSame(HookDecision::Deny, $this->request('mcp__journal__processes_start', ToolType::Journal)->decision);
+        $this->assertSame(
+            HookDecision::Deny,
+            $this->request('mcp__journal__processes_start', ToolType::Journal)->decision,
+        );
     }
 
     public function test_a_file_outside_the_folders_is_refused_by_name(): void
@@ -98,9 +102,12 @@ final class ProfileRootStateTest extends EngineTestCase
         $profileId = $this->limitTo(['tools' => ['read']]);
         $before = $this->request('Bash', ToolType::Shell);
 
-        $this->dispatch(new UpdateProfileCommand($profileId, UpdateProfileData::from([
-            'access' => ['tools' => ['read', 'shell']],
-        ])));
+        $this->dispatch(
+            new UpdateProfileCommand(
+                $profileId,
+                UpdateProfileData::new(access: ProfileAccessData::from(['tools' => ['read', 'shell']])),
+            ),
+        );
 
         $after = $this->request('Bash', ToolType::Shell);
 
@@ -121,17 +128,17 @@ final class ProfileRootStateTest extends EngineTestCase
     public function test_turning_the_subagent_switches_on_counts_from_the_next_tool(): void
     {
         $profileId = $this->limitTo([]);
-        $journalData = UpdateProfileData::from(['access' => ['canDispatchSubagents' => true]]);
+        $journalData = UpdateProfileData::new(access: ProfileAccessData::from(['canDispatchSubagents' => true]));
 
         $this->dispatch(new UpdateProfileCommand($profileId, $journalData));
 
         $dispatch = $this->request('mcp__journal__agents_dispatch', ToolType::Journal);
         $nativeRefused = $this->request('Agent', ToolType::Subagent);
 
-        $bothData = UpdateProfileData::from(['access' => [
+        $bothData = UpdateProfileData::new(access: ProfileAccessData::from([
             'canDispatchSubagents' => true,
             'canDispatchNativeSubagents' => true,
-        ]]);
+        ]));
 
         $this->dispatch(new UpdateProfileCommand($profileId, $bothData));
 
@@ -148,7 +155,9 @@ final class ProfileRootStateTest extends EngineTestCase
         $nativeOnly = ['access' => ['canDispatchNativeSubagents' => true]];
 
         $this->assertThrows(
-            fn () => $this->dispatch(new UpdateProfileCommand($profileId, UpdateProfileData::from($nativeOnly))),
+            fn () => $this->dispatch(
+                new UpdateProfileCommand($profileId, UpdateProfileData::validateAndCreate($nativeOnly)),
+            ),
             ValidationException::class,
         );
     }

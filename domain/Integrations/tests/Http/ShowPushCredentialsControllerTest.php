@@ -48,7 +48,9 @@ final class ShowPushCredentialsControllerTest extends EngineTestCase
         $this->loginResponseFor(self::PUSH_TOKEN, 'someone/else')->assertNotFound();
         $this->loginResponseFor('another-token', self::MADE_REPOSITORY)->assertNotFound();
 
-        $this->dispatch(new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::published()));
+        $this->dispatch(
+            new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::published()),
+        );
 
         $this->loginResponseFor(self::PUSH_TOKEN, self::MADE_REPOSITORY)->assertNotFound();
     }
@@ -66,20 +68,22 @@ final class ShowPushCredentialsControllerTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
 
-        $data = CreateRepositoryPublicationData::from([
-            'name' => 'garden-planner',
-            'visibility' => RepositoryVisibility::Public,
-        ]);
+        $data = CreateRepositoryPublicationData::new('garden-planner', RepositoryVisibility::Public);
 
         Queue::fake([PublishRepository::class]);
 
         $publication = $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $data));
 
-        $this->dispatch(new UpdateRepositoryPublicationCommand($publication->id, UpdateRepositoryPublicationData::made(self::MADE_REPOSITORY)));
+        $this->dispatch(
+            new UpdateRepositoryPublicationCommand(
+                $publication->id,
+                UpdateRepositoryPublicationData::made(self::MADE_REPOSITORY),
+            ),
+        );
 
-        $this->dispatch(new StartPushAttemptCommand($publication->id, StartPushAttemptData::from([
-            'tokenDigest' => hash('sha256', self::PUSH_TOKEN),
-        ])));
+        $this->dispatch(
+            new StartPushAttemptCommand($publication->id, StartPushAttemptData::new(hash('sha256', self::PUSH_TOKEN))),
+        );
 
         return $publication->id;
     }

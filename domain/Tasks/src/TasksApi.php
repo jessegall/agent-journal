@@ -4,32 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\Option;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
-use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
-use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Data\CreateTaskLogData;
-use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Dto\TaskSummary;
-use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resources\TaskLogResource;
 use Domain\Tasks\Resources\TaskResource;
-use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Tasks domain.
  */
 final readonly class TasksApi implements DomainApi
 {
-    public function __construct(private CommandBus $commands) {}
-
-    // ----------[ Reads ]----------
-
     /**
      * The task with the id, if there is one.
      *
@@ -64,16 +49,6 @@ final readonly class TasksApi implements DomainApi
     }
 
     /**
-     * The summary of the task of the id; refused when there is no such task.
-     */
-    public function summaryOf(string $taskId): TaskSummary
-    {
-        $task = Task::query()->findOrFail($taskId);
-
-        return TaskSummary::fromTask($task);
-    }
-
-    /**
      * The summaries of the tasks of the ids, by their id, read at once; a task that is gone is left out.
      *
      * @param  list<string>  $taskIds
@@ -84,67 +59,5 @@ final readonly class TasksApi implements DomainApi
         $tasks = Task::query()->findMany($taskIds);
 
         return $tasks->keyBy('id')->map(TaskSummary::fromTask(...))->all();
-    }
-
-    // ----------[ Writes ]----------
-
-    /**
-     * Creates a task for the actor and gives back its resource.
-     *
-     * @param  string  $title
-     * @param  string|Option<string>|null  $brief
-     * @return TaskResource
-     */
-    public function create(string $title, string|Option|null $brief = null): TaskResource
-    {
-        $data = CreateTaskData::from([
-            'title' => $title,
-            'brief' => $brief,
-        ]);
-
-        return $this->commands->dispatch(new CreateTaskCommand($data));
-    }
-
-    /**
-     * Updates the task and gives back its resource.
-     */
-    public function update(
-        string $taskId,
-        string|Optional $title = new Optional(),
-        string|Optional $brief = new Optional(),
-        TaskStatus|Optional $status = new Optional(),
-        string|Optional $outcome = new Optional(),
-    ): TaskResource {
-        $data = UpdateTaskData::from(
-            [
-                'title' => $title,
-                'brief' => $brief,
-                'status' => $status,
-                'outcome' => $outcome,
-            ],
-        );
-
-        return $this->commands->dispatch(new UpdateTaskCommand($taskId, $data));
-    }
-
-    /**
-     * Deletes the task.
-     */
-    public function delete(string $taskId): void
-    {
-        $this->commands->dispatch(new DeleteTaskCommand($taskId));
-    }
-
-    /**
-     * Writes a log line on the task and gives back its resource.
-     */
-    public function createLog(string $taskId, string $text, bool $isImportant = false): TaskLogResource
-    {
-        $data = CreateTaskLogData::from([
-            'text' => $text,
-            'isImportant' => $isImportant,
-        ]);
-
-        return $this->commands->dispatch(new CreateTaskLogCommand($taskId, $data));
     }
 }

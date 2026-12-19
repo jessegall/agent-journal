@@ -29,19 +29,23 @@ final class DeletedProjectsPageTest extends EngineTestCase
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
 
         $label = __('projects.pages.deleted_projects.item', [
             'name' => $project->name,
             'number' => $project->number,
         ]);
 
-        $this->get(route('projects.deleted', ['search' => $project->name]))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('projects.deleted', ['search' => $project->name]),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $deleted->id)
             ->where('results.items.0.label', $label)
             ->where('results.items.0.actions.0.label', __('projects.pages.deleted_projects.restore')));
 
-        $this->get(route('projects.deleted', ['search' => 'nothing like it']))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('projects.deleted', ['search' => 'nothing like it']),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items', []));
     }
 }

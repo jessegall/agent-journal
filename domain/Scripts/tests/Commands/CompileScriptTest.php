@@ -6,17 +6,19 @@ namespace Domain\Scripts\Tests\Commands;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Jobs\CompileScriptsAgain;
 use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Runs\CompiledScriptCache;
-use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\Tests\Fixtures\EchoKeyword;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Illuminate\Contracts\Config\Repository;
@@ -159,11 +161,15 @@ final class CompileScriptTest extends EngineTestCase
      */
     private function createEchoScript(): string
     {
-        return $this->domain(ScriptsApi::class)
-            ->create(
-                name: 'Echo',
-                source: "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  ECHO \"stopped\"\nEND\n",
-            )
+        return $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Echo',
+                    source: "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  ECHO \"stopped\"\nEND\n",
+                ),
+            ),
+        )
             ->id;
     }
 

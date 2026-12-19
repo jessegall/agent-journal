@@ -10,6 +10,9 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\MockServer;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -110,7 +113,10 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $client = "{$home}/.local/share/journal";
 
         $this->assertSame("{$commit}\n", File::get("{$client}/current"));
-        $this->assertFileEquals(base_path('domain/Terminals/resources/terminal/launcher.sh'), "{$client}/{$commit}/launcher.sh");
+        $this->assertFileEquals(
+            base_path('domain/Terminals/resources/terminal/launcher.sh'),
+            "{$client}/{$commit}/launcher.sh",
+        );
         $this->assertSame("file://{$home}/repository\n", File::get("{$client}/{$commit}/repository"));
 
         $report = File::json("{$home}/report.json");
@@ -127,8 +133,14 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $this->assertSame("origin\n", $remotes);
         $this->assertDirectoryDoesNotExist("{$home}/journal-projects");
-        $this->assertFileEquals(base_path('domain/Projects/resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
-        $this->assertFileEquals(base_path('domain/Projects/resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
+        $this->assertFileEquals(
+            base_path('domain/Projects/resources/host-scripts/journal-stub.sh'),
+            "{$folder}/.journal/journal",
+        );
+        $this->assertFileEquals(
+            base_path('domain/Projects/resources/host-scripts/journal-launcher.sh'),
+            "{$home}/bin/journal",
+        );
     }
 
     public function test_an_older_client_is_refreshed_to_the_journals_version_and_kept_until_then(): void
@@ -205,7 +217,10 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertSame($another, File::get("{$home}/bin/journal"));
         $this->assertStringNotContainsString('Installing', $result->output());
         $this->assertStringContainsString('.journal/journal', $result->output());
-        $this->assertFileEquals(base_path('domain/Projects/resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
+        $this->assertFileEquals(
+            base_path('domain/Projects/resources/host-scripts/journal-stub.sh'),
+            "{$folder}/.journal/journal",
+        );
     }
 
     public function test_a_code_the_journal_refuses_changes_nothing_on_the_machine(): void
@@ -317,7 +332,10 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $result = $this->linkFrom($home, $folder, ['PATH' => $path]);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
-        $this->assertFileEquals(base_path('domain/Projects/resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
+        $this->assertFileEquals(
+            base_path('domain/Projects/resources/host-scripts/journal-launcher.sh'),
+            "{$home}/bin/journal",
+        );
         $this->assertStringNotContainsString('PATH', $result->output());
     }
 
@@ -439,9 +457,11 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $actor = $this->actor();
         $projects = $this->domain(ProjectsApi::class);
 
-        $created = $projects->create(name: 'Journal', folder: '/projects/journal');
+        $created = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
 
-        $projects->createLink($created->id);
+        $this->dispatch(new CreateProjectLinkCommand($created->id));
 
         $project = Project::query()->findOrFail($created->id);
 
@@ -489,9 +509,15 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::copy(base_path('installer/lib/client.sh'), "{$source}/installer/lib/client.sh");
         File::copy(base_path('scripts/lib/release.sh'), "{$source}/scripts/lib/release.sh");
-        File::copy(base_path('domain/Terminals/resources/terminal/launcher.sh'), "{$source}/domain/Terminals/resources/terminal/launcher.sh");
+        File::copy(
+            base_path('domain/Terminals/resources/terminal/launcher.sh'),
+            "{$source}/domain/Terminals/resources/terminal/launcher.sh",
+        );
 
-        File::put("{$source}/installer/client-files.txt", "launcher.sh\tdomain/Terminals/resources/terminal/launcher.sh\n");
+        File::put(
+            "{$source}/installer/client-files.txt",
+            "launcher.sh\tdomain/Terminals/resources/terminal/launcher.sh\n",
+        );
 
         Process::path($source)->run(['git', 'init', '--quiet'])->throw();
         Process::path($source)->run(['git', 'add', '.'])->throw();

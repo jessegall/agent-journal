@@ -46,7 +46,10 @@ final class RestoreProjectLeftoverTest extends EngineTestCase
         $this->assertTrue($secrets->holds($copy->key_reference->get()));
         $this->assertSame(StorageOperationType::Restore, $operation->type);
         $this->assertSame(StoragePurpose::Repository, $project->getStorage($operation->storage_id)->purpose);
-        Bus::assertDispatched(RestoreBackupIntoVolume::class, static fn (RestoreBackupIntoVolume $job): bool => $job->operationId === $operation->id);
+        Bus::assertDispatched(
+            RestoreBackupIntoVolume::class,
+            static fn (RestoreBackupIntoVolume $job): bool => $job->operationId === $operation->id,
+        );
     }
 
     public function test_a_backup_whose_key_cannot_be_read_makes_no_project(): void
@@ -80,7 +83,7 @@ final class RestoreProjectLeftoverTest extends EngineTestCase
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
 
         return [ProjectLeftover::query()->findOrFail($deleted->id), $backup];
     }

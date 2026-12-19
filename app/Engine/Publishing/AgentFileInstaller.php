@@ -10,7 +10,6 @@ use App\Engine\Options\Option;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
-use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Models\AgentPublication;
@@ -54,7 +53,7 @@ final readonly class AgentFileInstaller
     public function install(Actor $agent, int $requestNumber, PublicationMode $mode = PublicationMode::ByHand): string
     {
         $files = $this->gatherer->filesFor(PublicationRequest::inMode($agent, $mode));
-        $data = CreatePublicationVersionData::from(['files' => PublishedFileData::collect($files)]);
+        $data = CreatePublicationVersionData::new($files);
 
         $this->publisher->write($agent->getKey(), $data->digest(), $files);
 

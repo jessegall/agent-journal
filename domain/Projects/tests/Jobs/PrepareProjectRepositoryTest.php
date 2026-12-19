@@ -83,10 +83,7 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
 
         Queue::fake([PrepareProjectRepository::class]);
 
-        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
-            'name' => 'Garden planner',
-            'startsRepository' => true,
-        ])));
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Garden planner', true)));
 
         return Project::query()->findOrFail($created->id);
     }
@@ -111,7 +108,9 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
     {
         $clones = array_filter(
             $this->docker->startedContainers,
-            static fn (ContainerStart $start): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'clone',
+            static fn (
+                ContainerStart $start,
+            ): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'clone',
         );
 
         return array_values(array_filter($clones, self::mountsVolume(?, $volume)));

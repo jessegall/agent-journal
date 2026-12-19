@@ -54,11 +54,7 @@ final readonly class StoreIntegrationTokenController
      */
     private function create(IntegrationTokenRequest $target, StoreIntegrationTokenRequest $request): string
     {
-        $data = CreateIntegrationAccountData::from([
-            'provider' => $target->service()->key,
-            'token' => $request->token(),
-            'approval' => $request->approval(),
-        ]);
+        $data = CreateIntegrationAccountData::new($target->service()->key, $request->token(), $request->approval());
 
         return $this->commands->dispatch(new CreateIntegrationAccountCommand($data))->id;
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
@@ -15,7 +15,7 @@ use Spatie\LaravelData\Optional;
  * How far a transfer is, with the digest of the journal's file list, the commit both sides started from and the preview,
  * once known.
  */
-final class UpdateProjectTransferData extends JournalData
+final class UpdateProjectTransferData extends CommandData
 {
     /**
      * @param  ProjectTransferStatus  $status
@@ -35,11 +35,31 @@ final class UpdateProjectTransferData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     *
+     * @param  ProjectTransferStatus  $status
+     * @param  string|Optional  $serverListDigest
+     * @param  string|Optional  $base
+     * @param  TransferPreviewData|Optional  $preview
+     * @param  list<string>|Optional  $leftPaths
+     * @return static
+     */
+    public static function new(
+        ProjectTransferStatus $status,
+        string|Optional $serverListDigest = new Optional(),
+        string|Optional $base = new Optional(),
+        TransferPreviewData|Optional $preview = new Optional(),
+        array|Optional $leftPaths = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * A transfer whose files are packed for the machine to download.
      */
     public static function ready(): self
     {
-        return self::from(['status' => ProjectTransferStatus::Ready]);
+        return self::new(ProjectTransferStatus::Ready);
     }
 
     /**
@@ -50,10 +70,7 @@ final class UpdateProjectTransferData extends JournalData
      */
     public static function placed(array $leftPaths): self
     {
-        return self::from([
-            'status' => ProjectTransferStatus::Completed,
-            'leftPaths' => $leftPaths,
-        ]);
+        return self::new(ProjectTransferStatus::Completed, leftPaths: $leftPaths);
     }
 
     /**
@@ -61,7 +78,7 @@ final class UpdateProjectTransferData extends JournalData
      */
     public static function failed(): self
     {
-        return self::from(['status' => ProjectTransferStatus::Failed]);
+        return self::new(ProjectTransferStatus::Failed);
     }
 
     /**
@@ -85,6 +102,6 @@ final class UpdateProjectTransferData extends JournalData
             $values['base'] = $commit;
         }
 
-        return self::from($values);
+        return self::validateAndCreate($values);
     }
 }

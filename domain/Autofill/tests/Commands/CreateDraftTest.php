@@ -49,28 +49,27 @@ final class CreateDraftTest extends EngineTestCase
     public function test_an_empty_sentence_is_refused(): void
     {
         $actor = $this->actor();
-        $command = new CreateDraftCommand(self::data('  '), new Some($this->chatId($actor)));
+        $chatId = $this->chatId($actor);
 
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateDraftCommand(self::data('  '), new Some($chatId))),
+            ValidationException::class,
+        );
         $this->assertDatabaseCount('drafts', 0);
     }
 
     private static function data(string $sentence): CreateDraftData
     {
-        return CreateDraftData::from([
-            'dialog' => 'tasks.create',
-            'fields' => [
-                [
-                    'name' => 'title',
-                    'label' => 'Title',
-                ],
-                [
-                    'name' => 'brief',
-                    'label' => 'Brief',
-                ],
+        return CreateDraftData::new('tasks.create', [
+            [
+                'name' => 'title',
+                'label' => 'Title',
             ],
-            'sentence' => $sentence,
-        ]);
+            [
+                'name' => 'brief',
+                'label' => 'Brief',
+            ],
+        ], $sentence);
     }
 
     private function chatId(Actor $actor): string

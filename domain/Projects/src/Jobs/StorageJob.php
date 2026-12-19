@@ -85,7 +85,7 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     final public function failed(Throwable $exception): void
     {
         $commands = Container::getInstance()->make(CommandBus::class);
-        $data = BreakOffStorageOperationData::from(['error' => $exception->getMessage()]);
+        $data = BreakOffStorageOperationData::new($exception->getMessage());
 
         foreach ($this->runningOperation() as $running) {
             $commands->dispatch(new BreakOffStorageOperationCommand($this->projectId, $running->id, $data));
@@ -147,10 +147,7 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     private function record(CommandBus $commands, StorageOperationStateData $state, StorageStepResultData $result): void
     {
-        $data = UpdateStorageOperationData::from([
-            'state' => $state,
-            'result' => $result,
-        ]);
+        $data = UpdateStorageOperationData::new($state, $result);
 
         $commands->dispatch(new UpdateStorageOperationCommand($this->projectId, $this->operationId, $data));
     }

@@ -38,10 +38,7 @@ final class SessionDialogTest extends EngineTestCase
         $agent = $this->newActor();
         $inboxId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$agent])->id;
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Working,
-            'subject' => 'Starting',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Working, 'Starting');
 
         $command = new CreateChatMarkCommand($inboxId, $data);
 

@@ -18,20 +18,16 @@ trait SeedsDrafts
      */
     private function draftIn(string $chatId): DraftResource
     {
-        $data = CreateDraftData::from([
-            'dialog' => 'tasks.create',
-            'fields' => [
-                [
-                    'name' => 'title',
-                    'label' => 'Title',
-                ],
-                [
-                    'name' => 'brief',
-                    'label' => 'Brief',
-                ],
+        $data = CreateDraftData::new('tasks.create', [
+            [
+                'name' => 'title',
+                'label' => 'Title',
             ],
-            'sentence' => 'Fix the login page by Friday',
-        ]);
+            [
+                'name' => 'brief',
+                'label' => 'Brief',
+            ],
+        ], 'Fix the login page by Friday');
 
         return $this->dispatch(new CreateDraftCommand($data, new Some($chatId)));
     }

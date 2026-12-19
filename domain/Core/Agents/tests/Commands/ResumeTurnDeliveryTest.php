@@ -33,18 +33,24 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         Queue::fake();
 
         $delivery = $this->waitingDelivery();
-        $data = DeliveryVersionData::from(['version' => 1]);
+        $data = DeliveryVersionData::new(1);
 
         $this->recordEvents();
 
         $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $data));
 
-        $this->assertThrows(fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $data)), AgentRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $data)),
+            AgentRefused::class,
+        );
 
         $this->assertRaisedTimes(TurnDeliveryResumed::class, 1);
 
         Queue::assertPushed(ReplyToMessage::class, 1);
-        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->messageId === 'message-2');
+        Queue::assertPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $reply): bool => $reply->messageId === 'message-2',
+        );
     }
 
     public function test_a_wait_whose_messages_a_later_turn_took_ends_and_offers_no_resume(): void
@@ -62,9 +68,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         $this->assertTrue(TurnDelivery::query()->whereKey($delivery->id)->option()->isEmpty());
 
         $this->assertThrows(
-            fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, DeliveryVersionData::from([
-                'version' => 2,
-            ]))),
+            fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, DeliveryVersionData::new(2))),
             ModelNotFoundException::class,
         );
     }
@@ -79,7 +83,9 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
             'message-2',
         ], TurnDeliveryStatus::Waiting, Option::fromValue('The folder is not ready.'));
 
-        $id = $this->dispatch(new RecordTurnDeliveryCommand($this->actor()->getKey(), $this->inboxId(), $observation))->id;
+        $id = $this->dispatch(
+            new RecordTurnDeliveryCommand($this->actor()->getKey(), $this->inboxId(), $observation),
+        )->id;
 
         return TurnDelivery::query()->findOrFail($id);
     }

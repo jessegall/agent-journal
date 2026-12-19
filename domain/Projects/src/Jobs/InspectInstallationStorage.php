@@ -23,7 +23,7 @@ final class InspectInstallationStorage implements BusMessage, ShouldQueue
      */
     public function handle(UnusedVolumeFinder $finder, CommandBus $commands): void
     {
-        $data = RecordUnusedVolumesData::from(['volumes' => $finder->find()]);
+        $data = RecordUnusedVolumesData::new($finder->find());
 
         $commands->dispatch(new RecordUnusedVolumesCommand($data));
     }

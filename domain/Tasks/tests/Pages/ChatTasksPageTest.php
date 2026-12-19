@@ -8,9 +8,10 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Docking\DockableTask;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
-use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatTasksPage::class)]
@@ -51,7 +52,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $user = $this->actor();
         $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user])->id;
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Socket', brief: 'It drops.');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket', brief: 'It drops.')));
 
         $this->domain(ChatApi::class)->dock($chatId, new DockableTask($task->id));
 

@@ -15,9 +15,10 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
-use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\WeighMemoriesState;
 
@@ -37,7 +38,7 @@ final class WeighMemoriesStateTest extends EngineTestCase
         $this->asActor(
             $agent,
             fn () => $this->dispatch(
-                new WeighMemoriesCommand([$first->id], WeighMemoriesData::from(['weights' => [$first->number => 4]])),
+                new WeighMemoriesCommand([$first->id], WeighMemoriesData::new([$first->number => 4])),
             ),
         );
 
@@ -46,7 +47,7 @@ final class WeighMemoriesStateTest extends EngineTestCase
         $this->asActor(
             $agent,
             fn () => $this->dispatch(
-                new WeighMemoriesCommand([$second->id], WeighMemoriesData::from(['weights' => [$second->number => 4]])),
+                new WeighMemoriesCommand([$second->id], WeighMemoriesData::new([$second->number => 4])),
             ),
         );
 
@@ -74,7 +75,10 @@ final class WeighMemoriesStateTest extends EngineTestCase
      */
     private function remember(Actor $agent, string $text, int $weight): MemoryResource
     {
-        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(text: $text, weight: $weight));
+        return $this->asActor(
+            $agent,
+            fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: $text, weight: $weight))),
+        );
     }
 
     /**

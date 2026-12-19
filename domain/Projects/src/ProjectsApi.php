@@ -11,17 +11,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
-use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
-use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Data\DeleteProjectData;
-use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
@@ -32,11 +27,9 @@ use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
-use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Resources\StorageOperationResource;
-use Illuminate\Support\Collection;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -65,48 +58,6 @@ final readonly class ProjectsApi implements DomainApi
     public function findOrFail(string $id): ProjectResource
     {
         return Project::query()->findOrFail($id)->asResource();
-    }
-
-    /**
-     * The address of the project's remote repository: its link's when it has one, else its own; none without one.
-     *
-     * @param  string  $projectId
-     * @return Option<string>
-     */
-    public function remoteAddressOf(string $projectId): Option
-    {
-        $project = Project::query()->findOrFail($projectId);
-
-        return $project->remoteAddress();
-    }
-
-    /**
-     * Every storage operation of the project, such as filling a folder from an import.
-     *
-     * @param  string  $projectId
-     * @return Collection<int, StorageOperationResource>
-     */
-    public function operationsOf(string $projectId): Collection
-    {
-        $project = Project::query()->findOrFail($projectId);
-
-        return $project->allOperations()->map(
-            static fn (StorageOperation $operation): StorageOperationResource => $operation->asResource(),
-        );
-    }
-
-    /**
-     * Every project, in the list's order.
-     *
-     * @return Collection<int, ProjectResource>
-     */
-    public function all(): Collection
-    {
-        return Project::query()
-            ->newestNumberFirst()
-            ->listable()
-            ->get()
-            ->map(static fn (Project $project): ProjectResource => $project->asResource());
     }
 
     /**
@@ -198,40 +149,9 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function chooseTransferFile(string $projectId, string $transferId, string $path, bool $isChosen): void
     {
-        $data = ChooseProjectTransferData::from([
-            'path' => $path,
-            'isChosen' => $isChosen,
-        ]);
+        $data = ChooseProjectTransferData::new($path, $isChosen);
 
         $this->commands->dispatch(new ChooseProjectTransferCommand($projectId, $transferId, $data));
-    }
-
-    /**
-     * Creates a project for the actor and gives back its resource.
-     *
-     * @param  string  $name
-     * @param  bool  $startsRepository
-     * @param  string|Optional  $remote
-     * @param  string|Option<string>|null  $folder
-     * @return ProjectResource
-     */
-    public function create(
-        string $name,
-        bool $startsRepository = false,
-        string|Optional $remote = new Optional(),
-        string|Option|null $folder = null,
-    ): ProjectResource {
-
-        $data = CreateProjectData::from(
-            [
-                'name' => $name,
-                'startsRepository' => $startsRepository,
-                'remote' => $remote,
-                'folder' => $folder,
-            ],
-        );
-
-        return $this->commands->dispatch(new CreateProjectCommand($data));
     }
 
     /**
@@ -251,61 +171,9 @@ final readonly class ProjectsApi implements DomainApi
         string|Optional $folder = new Optional(),
         string|Optional $remote = new Optional(),
     ): ProjectResource {
-        $data = UpdateProjectData::from([
-            'name' => $name,
-            'folder' => $folder,
-            'remote' => $remote,
-        ]);
+        $data = UpdateProjectData::new($name, $folder, $remote);
 
         return $this->commands->dispatch(new UpdateProjectCommand($projectId, $data));
-    }
-
-    /**
-     * Gives the project a link that waits on a new one-time code.
-     */
-    public function createLink(string $projectId): ProjectResource
-    {
-        return $this->commands->dispatch(new CreateProjectLinkCommand($projectId));
-    }
-
-    /**
-     * Links the project to the folder its link script reported.
-     *
-     * @param  string  $projectId
-     * @param  string  $code
-     * @param  string  $machine
-     * @param  string  $folder
-     * @param  string|Option<string>|null  $remote
-     * @return ProjectResource
-     */
-    public function linkFolder(
-        string $projectId,
-        string $code,
-        string $machine,
-        string $folder,
-        string|Option|null $remote = null,
-    ): ProjectResource {
-
-        $data = LinkProjectFolderData::from(
-            [
-                'code' => $code,
-                'machine' => $machine,
-                'folder' => $folder,
-                'remote' => $remote,
-            ],
-        );
-
-        $command = new LinkProjectFolderCommand($projectId, $data);
-
-        return $this->commands->dispatch($command);
-    }
-
-    /**
-     * Deletes the project when no work would be lost that a user must agree to lose.
-     */
-    public function delete(string $projectId): void
-    {
-        $this->commands->dispatch(new DeleteProjectCommand($projectId, DeleteProjectData::from([])));
     }
 
     /**
@@ -317,7 +185,7 @@ final readonly class ProjectsApi implements DomainApi
         string $inboxId,
         DispatchMode $mode,
     ): ProjectCheckoutResource {
-        $data = StartSubagentCheckoutData::from(['mode' => $mode]);
+        $data = StartSubagentCheckoutData::new($mode);
 
         return $this->commands->dispatch(new StartSubagentCheckoutCommand($runId, $childActorId, $inboxId, $data));
     }

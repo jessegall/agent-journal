@@ -47,7 +47,7 @@ final class SwitchProjectStorageTest extends EngineTestCase
 
         Bus::fake([PrepareProjectCheckout::class]);
 
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
         $checkout = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 
         $this->recordEvents();
@@ -75,9 +75,7 @@ final class SwitchProjectStorageTest extends EngineTestCase
             'status' => ProjectStorageStatus::Missing,
         ]);
 
-        $this->dispatch(new RecordStorageInspectionCommand($project->id, RecordStorageInspectionData::from([
-            'inspections' => [$missing],
-        ])));
+        $this->dispatch(new RecordStorageInspectionCommand($project->id, RecordStorageInspectionData::new([$missing])));
 
         $this->dispatch(new SwitchProjectStorageCommand($project->id, $restored->id));
 
@@ -91,7 +89,7 @@ final class SwitchProjectStorageTest extends EngineTestCase
         $project = $this->readyProject();
         $folder = Project::query()->findOrFail($project->id)->getFolderStorage();
         $restored = $this->restoredStorage($project);
-        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::new('Ada');
 
         $this->dispatch(
             new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $data),

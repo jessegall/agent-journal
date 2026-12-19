@@ -12,7 +12,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
@@ -116,7 +116,11 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         new PrepareProjectCheckout($project->id, $copy->operation_id)->handle($this->app->make(CommandBus::class));
 
         $added = collect($docker->startedContainers)
-            ->first(static fn (ContainerStart $start): bool => $start->environment->valueOf('MODE')->getOrElse(null) === 'worktree');
+            ->first(
+                static fn (
+                    ContainerStart $start,
+                ): bool => $start->environment->valueOf('MODE')->getOrElse(null) === 'worktree',
+            );
 
         $common = collect($added->mounts)
             ->first(static fn (Mount $mount): bool => $mount->target === WorktreeLayout::COMMON_FOLDER);
@@ -143,9 +147,9 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
 
-        $this->dispatch(new UpdateProjectCommand($checkout->project_id, UpdateProjectData::from([
-            'folder' => '/projects/moved',
-        ])));
+        $this->dispatch(
+            new UpdateProjectCommand($checkout->project_id, UpdateProjectData::new(folder: '/projects/moved')),
+        );
 
         $this->recordReady($checkout->storage()->firstOrFail());
 
@@ -179,7 +183,12 @@ final class StartSubagentCheckoutTest extends EngineTestCase
 
         $this->printCommit($docker, self::COMMIT);
 
-        $this->createCheckout($this->mountedRunOf($host, 'claude'), $child, $this->assignmentInbox($child), DispatchMode::Worktree);
+        $this->createCheckout(
+            $this->mountedRunOf($host, 'claude'),
+            $child,
+            $this->assignmentInbox($child),
+            DispatchMode::Worktree,
+        );
 
         return ProjectCheckout::query()->activeOf($child->getKey())->firstOrFail();
     }
@@ -189,7 +198,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
      */
     private function childActor(): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
 
         return $actors->findOrFail($actors->create()->id);
     }
@@ -207,7 +216,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
      */
     private function createCheckout(string $runId, Actor $child, string $inboxId, DispatchMode $mode): void
     {
-        $data = StartSubagentCheckoutData::from(['mode' => $mode]);
+        $data = StartSubagentCheckoutData::new($mode);
 
         $this->dispatch(new StartSubagentCheckoutCommand($runId, $child->getKey(), $inboxId, $data));
     }

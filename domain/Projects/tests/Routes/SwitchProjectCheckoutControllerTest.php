@@ -25,14 +25,20 @@ final class SwitchProjectCheckoutControllerTest extends EngineTestCase
 
         $project = $this->readyProject();
         $agent = $this->newActor();
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
-        $folder = $this->asActor($agent, fn (): mixed => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
+        $folder = $this->asActor(
+            $agent,
+            fn (): mixed => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)),
+        );
 
         $response = $this->from("/projects/{$project->id}")->post("/projects/checkouts/{$folder->id}/switch");
 
         $copy = Project::query()->findOrFail($project->id)->getActiveCheckoutsOf($agent->getKey())->sole();
 
-        $response->assertRedirect("/projects/{$project->id}")->assertInertiaFlash('notice', __('projects.checkout_menu.switched'));
+        $response->assertRedirect("/projects/{$project->id}")->assertInertiaFlash(
+            'notice',
+            __('projects.checkout_menu.switched'),
+        );
         $this->assertSame(FolderMode::SeparateCopy, $copy->mode);
         $this->assertSame(ProjectCheckoutStatus::Preparing, $copy->status);
     }

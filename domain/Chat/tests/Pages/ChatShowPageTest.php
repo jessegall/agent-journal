@@ -46,9 +46,10 @@ use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Tests\Fixtures\NotesPanelPage;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -73,10 +74,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->travel(1)->seconds();
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Working,
-            'subject' => 'Reading',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Working, 'Reading');
 
         $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
         $this->travel(1)->seconds();
@@ -139,10 +137,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Activity,
-            'subject' => 'Saved',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Activity, 'Saved');
 
         $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
@@ -183,16 +178,15 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_bar_shows_what_the_agent_waits_for_until_the_wait_ends(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $participant]);
@@ -202,15 +196,9 @@ final class ChatShowPageTest extends EngineTestCase
             'text' => 'npm test',
         ])];
 
-        $data = StartAgentWaitData::from([
-            'command' => 'npm test',
-            'title' => 'the test suite',
-        ]);
+        $data = StartAgentWaitData::new('npm test', 'the test suite');
 
-        $startedData = RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 1.0,
-        ]);
+        $startedData = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, 1.0);
 
         $this->dispatch(
             new RecordShellSegmentsCommand($participant->getKey(), 'toolu_1', 'npm test', 'npm test', $segments),
@@ -239,16 +227,15 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_bar_shows_an_agent_offline_until_it_gives_a_sign(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $participant]);
@@ -267,16 +254,15 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_local_agent_shows_a_laptop_in_the_tab_and_local_in_its_menu_line_and_online_marks_the_tab(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: TerminalDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $participant]);
@@ -299,16 +285,15 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_an_agent_in_its_container_shows_no_laptop_even_on_a_local_account(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $participant]);
@@ -322,16 +307,15 @@ final class ChatShowPageTest extends EngineTestCase
         Queue::fake();
 
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $inboxes = $this->domain(Inboxes::class);
@@ -356,7 +340,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_your_message_is_read_once_every_different_member_reads_it(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $different = $actors->findOrFail($actors->create()->id);
         $inboxes = $this->domain(Inboxes::class);
         $chat = $inboxes->create(label: 'Talk', members: [$actor, $different]);
@@ -380,16 +364,15 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_agent_menu_offers_its_providers_models_and_efforts(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $participant]);
@@ -476,17 +459,16 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $secret = 'sk-secret-5521-never-shown';
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
         $inboxes = $this->domain(Inboxes::class);
 
-        $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $chat = $inboxes->create(label: 'Talk', members: [$actor, $participant]);
@@ -632,10 +614,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
 
         foreach (['mcp__journal__memories_create', 'mcp__journal__search', 'Bash', 'Frobnicate'] as $tool) {
-            $data = CreateChatMarkData::from([
-                'type' => ChatMarkType::Using,
-                'subject' => $tool,
-            ]);
+            $data = CreateChatMarkData::new(ChatMarkType::Using, $tool);
 
             $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
         }
@@ -667,10 +646,14 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(new RecordShellSegmentsCommand($actor->getKey(), $toolCallId, 'npm ci', 'npm ci', $segments));
 
-        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
-            'type' => ChatMarkType::Using,
-            'subject' => 'Bash',
-        ]), new Some($runId), new Some($toolCallId)));
+        $this->dispatch(
+            new CreateChatMarkCommand(
+                $chat->id,
+                CreateChatMarkData::new(ChatMarkType::Using, 'Bash'),
+                new Some($runId),
+                new Some($toolCallId),
+            ),
+        );
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('entries.items.0')
@@ -686,10 +669,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $inboxes->create(label: 'Talk', members: [$actor]);
         $other = $inboxes->create(label: 'Other', members: [$actor]);
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Using,
-            'subject' => 'Bash',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Using, 'Bash');
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
         $foreign = $this->dispatch(new CreateChatMarkCommand($other->id, $data));
@@ -892,16 +872,15 @@ final class ChatShowPageTest extends EngineTestCase
      */
     private function chatWithAgentOn(string $driver): array
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: $driver,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $members = [$this->actor(), $participant];

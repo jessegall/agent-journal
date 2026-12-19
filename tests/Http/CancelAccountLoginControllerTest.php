@@ -23,7 +23,9 @@ final class CancelAccountLoginControllerTest extends EngineTestCase
 
         $this->actor();
 
-        $login = $this->dispatch(new StartAccountLoginCommand(StartAccountLoginData::from(new ClaudeAccountProvider())));
+        $login = $this->dispatch(
+            new StartAccountLoginCommand(StartAccountLoginData::fromClaudeAccountProvider(new ClaudeAccountProvider())),
+        );
 
         $this->from('/accounts')->post("/accounts/logins/{$login->id}/cancel")->assertRedirect('/accounts');
 

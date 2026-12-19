@@ -24,10 +24,9 @@ final class CreateChatMarkTest extends EngineTestCase
 
         $this->actor();
 
-        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
-            'type' => ChatMarkType::Using,
-            'subject' => ' Bash ',
-        ])));
+        $mark = $this->dispatch(
+            new CreateChatMarkCommand($chat->id, CreateChatMarkData::new(ChatMarkType::Using, ' Bash ')),
+        );
 
         $this->assertSame([ChatMarkType::Using, 'Bash'], [$mark->type, $mark->subject]);
         $this->assertRaised(ChatMarkCreated::class);
@@ -37,10 +36,9 @@ final class CreateChatMarkTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
-            'type' => ChatMarkType::Working,
-            'subject' => 'Reading the tests',
-        ])));
+        $mark = $this->dispatch(
+            new CreateChatMarkCommand($chat->id, CreateChatMarkData::new(ChatMarkType::Working, 'Reading the tests')),
+        );
 
         $this->assertSame(ChatMarkType::Working, $mark->type);
     }
@@ -51,10 +49,7 @@ final class CreateChatMarkTest extends EngineTestCase
 
         $stranger = $this->newActor();
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Working,
-            'subject' => 'Looking around',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Working, 'Looking around');
 
         $command = new CreateChatMarkCommand($chat->id, $data);
 

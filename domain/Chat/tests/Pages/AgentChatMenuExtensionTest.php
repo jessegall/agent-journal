@@ -13,8 +13,9 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 
@@ -38,7 +39,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $actor = $this->actor();
 
         $agent = $this->agent();
-        $participant = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
+        $participant = $this->domain(Actors::class)->findOrFail($agent->actorId);
 
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $participant]);
 
@@ -94,16 +95,15 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
      */
     private function agent(): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        return $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
     }
 }

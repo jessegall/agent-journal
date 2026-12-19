@@ -32,7 +32,7 @@ final class RestoreBackupIntoVolumeTest extends EngineTestCase
 
         $project = $this->readyProject();
         $folder = Project::query()->findOrFail($project->id)->getFolderStorage();
-        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::new('Ada');
         $backup = $this->writtenBackup($project, $this->fakeSecrets());
 
         $docker = $this->agentsDocker();

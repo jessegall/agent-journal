@@ -27,7 +27,9 @@ final readonly class UnusedImportDropper implements RefactorStep
     public function __invoke(CodebaseTree $tree): void
     {
         foreach ($tree->touchedFiles() as $file) {
-            $this->dropUnusedIn($file);
+            if (! $file->isTextRewritten()) {
+                $this->dropUnusedIn($file);
+            }
         }
     }
 

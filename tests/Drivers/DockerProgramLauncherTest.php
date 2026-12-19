@@ -238,10 +238,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $processes->shouldReceive('refusalFor')->andReturn(None::create());
         $processes->shouldReceive('start')->andReturnTrue();
 
-        $data = CreateBackgroundProcessData::from([
-            'name' => 'server',
-            'command' => 'npm start',
-        ]);
+        $data = CreateBackgroundProcessData::new('server', 'npm start');
 
         $this->dispatch(new CreateBackgroundProcessCommand($data));
 

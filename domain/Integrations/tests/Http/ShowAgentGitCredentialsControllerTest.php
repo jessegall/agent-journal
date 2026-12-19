@@ -13,8 +13,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController;
-use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Testing\TestResponse;
@@ -98,7 +98,7 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
 
         $this->loginResponseFor($agent, 'github.com')->assertOk();
 
-        $this->domain(IntegrationsApi::class)->delete($this->accountId);
+        $this->dispatch(new DeleteIntegrationAccountCommand($this->accountId));
 
         $this->loginResponseFor($agent, 'github.com')->assertNotFound();
     }
@@ -143,7 +143,15 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
     {
         $tokenHash = DriverRun::hashOf($this->tokenOf($agent));
 
-        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'none', $tokenHash, driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $agent->getKey(),
+                'none',
+                $tokenHash,
+                driver: StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
     }
 
     /**

@@ -47,7 +47,7 @@ final readonly class LockFolderOfTerminal
         $folder = self::folderOf($project)->filter(self::isFree(...));
 
         foreach ($folder as $storage) {
-            $data = CreateStorageLockData::from(['holderName' => $this->actorNames->nameOf($actorId)]);
+            $data = CreateStorageLockData::new($this->actorNames->nameOf($actorId));
 
             $this->commands->dispatch(new CreateStorageLockCommand($project->id, $storage->id, $actorId, $data));
         }

@@ -9,8 +9,9 @@ use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 
 #[EngineTest(ActorNameReader::class)]
 final class ActorNameReaderTest extends EngineTestCase
@@ -19,16 +20,15 @@ final class ActorNameReaderTest extends EngineTestCase
     {
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            StreamJsonDriver::class,
-            'haiku',
-            'low',
-            'Grace',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace'),
+            ),
         );
 
         $names = $this->app->make(ActorNameReader::class)->namesOf([

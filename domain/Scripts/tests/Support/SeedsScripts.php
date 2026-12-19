@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Support;
 
+use App\Engine\Options\None;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\Resources\ScriptTestRunResource;
-use Domain\Scripts\ScriptsApi;
 
 /**
  * Makes a script that greets on a prompt and holds a stop without the word done, and runs its tests.
@@ -42,7 +44,9 @@ trait SeedsScripts
      */
     protected function script(string $source = self::SOURCE): ScriptResource
     {
-        return $this->domain(ScriptsApi::class)->create(name: 'Review', source: $source);
+        return $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Review', source: $source)),
+        );
     }
 
     /**
@@ -54,7 +58,7 @@ trait SeedsScripts
      */
     protected function testRunOf(ScriptResource $script, array $cases): ScriptTestRunResource
     {
-        $data = CreateScriptTestRunData::from(['cases' => $cases]);
+        $data = CreateScriptTestRunData::new($cases);
 
         return $this->dispatch(new CreateScriptTestRunCommand($script->id, $data));
     }

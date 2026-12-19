@@ -7,8 +7,9 @@ namespace Domain\Questions\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
-use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 
 #[ToolTest(UpdateQuestionTool::class)]
@@ -35,6 +36,10 @@ final class UpdateQuestionToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(QuestionsApi::class)->create(title: 'Which database?', context: 'Postgres or SQLite.');
+        return $this->dispatch(
+            new CreateQuestionCommand(
+                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
+            ),
+        );
     }
 }

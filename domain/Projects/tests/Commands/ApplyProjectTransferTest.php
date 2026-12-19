@@ -68,7 +68,13 @@ final class ApplyProjectTransferTest extends EngineTestCase
 
         Bus::fake([PackProjectTransfer::class]);
 
-        $this->dispatch(new ApplyProjectTransferCommand($project->id, $transfer->id, self::chosen(ListedFolder::fromPrinted(self::MACHINE_LIST)->digest)));
+        $this->dispatch(
+            new ApplyProjectTransferCommand(
+                $project->id,
+                $transfer->id,
+                self::chosen(ListedFolder::fromPrinted(self::MACHINE_LIST)->digest),
+            ),
+        );
 
         $stored = $project->fresh();
 
@@ -87,7 +93,9 @@ final class ApplyProjectTransferTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::transferListChanged());
 
-        $this->dispatch(new ApplyProjectTransferCommand($project->id, $transfer->id, self::chosen(str_repeat('c', 64))));
+        $this->dispatch(
+            new ApplyProjectTransferCommand($project->id, $transfer->id, self::chosen(str_repeat('c', 64))),
+        );
     }
 
     public function test_a_path_the_preview_does_not_send_is_refused(): void
@@ -98,10 +106,7 @@ final class ApplyProjectTransferTest extends EngineTestCase
         $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST);
         $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
 
-        $data = ApplyProjectTransferData::from([
-            'machineListDigest' => $digest,
-            'paths' => ['.env'],
-        ]);
+        $data = ApplyProjectTransferData::new($digest, ['.env']);
 
         $this->expectExceptionObject(ProjectRefused::transferPathUnknown('.env'));
 
@@ -113,9 +118,6 @@ final class ApplyProjectTransferTest extends EngineTestCase
      */
     private static function chosen(string $digest): ApplyProjectTransferData
     {
-        return ApplyProjectTransferData::from([
-            'machineListDigest' => $digest,
-            'paths' => ['README'],
-        ]);
+        return ApplyProjectTransferData::new($digest, ['README']);
     }
 }

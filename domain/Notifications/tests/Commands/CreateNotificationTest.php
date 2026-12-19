@@ -22,34 +22,41 @@ final class CreateNotificationTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateNotificationCommand(CreateNotificationData::from([
-            'title' => self::SAMPLE_TASK_12_IS,
-            'text' => 'The worker finished it.',
-            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ])));
+        $first = $this->dispatch(
+            new CreateNotificationCommand(
+                CreateNotificationData::new(
+                    self::SAMPLE_TASK_12_IS,
+                    'The worker finished it.',
+                    '01JAAAAAAAAAAAAAAAAAAAAAAA',
+                ),
+            ),
+        );
 
-        $second = $this->dispatch(new CreateNotificationCommand(CreateNotificationData::from([
-            'title' => self::SAMPLE_TASK_12_IS,
-            'text' => 'The worker finished it.',
-            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ])));
+        $second = $this->dispatch(
+            new CreateNotificationCommand(
+                CreateNotificationData::new(
+                    self::SAMPLE_TASK_12_IS,
+                    'The worker finished it.',
+                    '01JAAAAAAAAAAAAAAAAAAAAAAA',
+                ),
+            ),
+        );
 
         $this->assertSame(self::SAMPLE_TASK_12_IS, $first->title);
         $this->assertSame($first->number + 1, $second->number);
-        $this->assertRaised(NotificationCreated::class, fn (NotificationCreated $event) => $event->number === $second->number);
+        $this->assertRaised(
+            NotificationCreated::class,
+            fn (NotificationCreated $event) => $event->number === $second->number,
+        );
     }
 
     public function test_a_blank_title_is_refused(): void
     {
         $this->actor();
 
-        $command = new CreateNotificationCommand(CreateNotificationData::from([
-            'title' => '  ',
-            'text' => 'The worker finished it.',
-            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateNotificationCommand(
+            CreateNotificationData::new('  ', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'),
+        )), ValidationException::class);
         $this->assertDatabaseCount('notifications', 0);
     }
 }

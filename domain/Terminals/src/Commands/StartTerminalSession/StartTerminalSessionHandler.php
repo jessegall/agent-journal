@@ -20,7 +20,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Chat\ChatApi;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -36,7 +36,7 @@ use Generator;
 final readonly class StartTerminalSessionHandler extends CommandHandler
 {
     public function __construct(
-        private ActorsApi $actors,
+        private Actors $actors,
         private AgentsApi $agents,
         private ChatApi $chats,
         private Inboxes $inboxes,
@@ -87,7 +87,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $isLocalNeeded = $local->isEmpty();
 
         if ($isLocalNeeded) {
-            $data = CreateLocalAccountData::from(['provider' => $command->provider]);
+            $data = CreateLocalAccountData::new($command->provider);
 
             $this->commands->dispatch(new CreateLocalAccountCommand($command->localAccountId, $data));
         }

@@ -24,15 +24,17 @@ final class CreateCommentTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
-            'text' => self::SAMPLE_CURRENT_NEEDS_A,
-            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ])));
+        $first = $this->dispatch(
+            new CreateCommentCommand(
+                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+            ),
+        );
 
-        $second = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
-            'text' => self::SAMPLE_CURRENT_NEEDS_A,
-            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ])));
+        $second = $this->dispatch(
+            new CreateCommentCommand(
+                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+            ),
+        );
 
         $this->assertSame(self::SAMPLE_CURRENT_NEEDS_A, $first->text);
         $this->assertSame($first->number + 1, $second->number);
@@ -43,27 +45,25 @@ final class CreateCommentTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateCommentCommand(CreateCommentData::from([
-            'text' => self::SAMPLE_CURRENT_NEEDS_A,
-            'record' => 'comment:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateCommentCommand(
+            CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'comment:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+        )), ValidationException::class);
     }
 
     public function test_a_reply_on_another_record_than_its_parent_is_refused(): void
     {
         $this->actor();
 
-        $parent = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
-            'text' => self::SAMPLE_CURRENT_NEEDS_A,
-            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ])));
+        $parent = $this->dispatch(
+            new CreateCommentCommand(
+                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+            ),
+        );
 
-        $stale = new CreateCommentCommand(CreateCommentData::from([
-            'text' => self::SAMPLE_CURRENT_NEEDS_A,
-            'record' => 'task:01JBBBBBBBBBBBBBBBBBBBBBBB',
-        ]), new Some($parent->id));
+        $stale = new CreateCommentCommand(
+            CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JBBBBBBBBBBBBBBBBBBBBBBB'),
+            new Some($parent->id),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($stale), CommentRefused::class);
         $this->assertDatabaseCount('comments', 1);
@@ -73,12 +73,12 @@ final class CreateCommentTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateCommentCommand(CreateCommentData::from([
-            'text' => '  ',
-            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(
+                new CreateCommentCommand(CreateCommentData::new('  ', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA')),
+            ),
+            ValidationException::class,
+        );
         $this->assertDatabaseCount('comments', 0);
     }
 }

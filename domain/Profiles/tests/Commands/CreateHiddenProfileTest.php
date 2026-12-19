@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
@@ -59,18 +60,16 @@ final class CreateHiddenProfileTest extends EngineTestCase
 
         $hidden = $this->hiddenProfile('Help with the sample.');
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateProfileCommand($hidden->id, UpdateProfileData::from(['name' => 'Mine']))), ProfileRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateProfileCommand($hidden->id, UpdateProfileData::new('Mine'))),
+            ProfileRefused::class,
+        );
         $this->assertThrows(fn () => $this->dispatch(new DeleteProfileCommand($hidden->id)), ProfileRefused::class);
     }
 
     private function hiddenProfile(string $brief): ProfileResource
     {
-        $data = CreateProfileData::from([
-            'name' => 'Sample helper',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => $brief,
-        ]);
+        $data = CreateProfileData::new('Sample helper', new ClaudeAccountProvider(), 'sonnet', $brief);
 
         return $this->dispatch(new CreateHiddenProfileCommand(self::KEY, $data));
     }

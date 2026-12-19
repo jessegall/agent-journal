@@ -74,7 +74,13 @@ final class RecordToolRefusalTest extends EngineTestCase
     private function startRun(): string
     {
         $actorId = $this->actor()->getKey();
-        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create());
+        $command = new CreateDriverRunCommand(
+            $actorId,
+            'chat',
+            DriverRun::hashOf('token'),
+            StreamJsonDriver::class,
+            workingFolder: None::create(),
+        );
 
         return $this->dispatch($command)->id;
     }
@@ -84,7 +90,14 @@ final class RecordToolRefusalTest extends EngineTestCase
      */
     private function request(string $runId, string $toolName): string
     {
-        $call = new HookCall('PreToolUse', [], ToolType::Journal, toolName: new Some($toolName), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Journal,
+            toolName: new Some($toolName),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->id;
     }
@@ -94,10 +107,7 @@ final class RecordToolRefusalTest extends EngineTestCase
      */
     private function refuse(string $runId, string $toolName): void
     {
-        $data = ToolRefusalData::from([
-            'toolName' => $toolName,
-            'reason' => self::REASON,
-        ]);
+        $data = ToolRefusalData::new($toolName, self::REASON);
 
         $this->dispatch(new RecordToolRefusalCommand($runId, $data));
     }

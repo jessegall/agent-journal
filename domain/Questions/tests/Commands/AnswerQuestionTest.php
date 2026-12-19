@@ -7,11 +7,12 @@ namespace Domain\Questions\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Exceptions\QuestionRefused;
-use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 use Illuminate\Validation\ValidationException;
 
@@ -51,13 +52,17 @@ final class AnswerQuestionTest extends EngineTestCase
 
     private function answer(QuestionResource $question, string $text): AnswerQuestionCommand
     {
-        return new AnswerQuestionCommand($question->id, AnswerQuestionData::from(['answer' => $text]));
+        return new AnswerQuestionCommand($question->id, AnswerQuestionData::new($text));
     }
 
     private function question(): QuestionResource
     {
         $this->actor();
 
-        return $this->domain(QuestionsApi::class)->create(title: 'Which database?', context: 'Postgres or SQLite.');
+        return $this->dispatch(
+            new CreateQuestionCommand(
+                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
+            ),
+        );
     }
 }

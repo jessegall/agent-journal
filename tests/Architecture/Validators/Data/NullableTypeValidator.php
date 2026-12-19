@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use App\Engine\Data\CommandData;
 use App\Engine\Domains\Contracts\DomainApi;
 use Illuminate\Support\Str;
 use Override;
@@ -44,7 +45,7 @@ final readonly class NullableTypeValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'nullable-type:3';
+        return 'nullable-type:4';
     }
 
     /**
@@ -132,8 +133,8 @@ final readonly class NullableTypeValidator extends CodeValidator
     }
 
     /**
-     * Whether the parameter is an argument of a domain API that may be left out, which takes the plain value, null or an
-     * Option.
+     * Whether the parameter is an argument that may be left out of a domain API, or of the new(...) of a command's Data
+     * that an API hands it to: both take the plain value, null or an Option.
      */
     private static function isOptionalApiArgument(Param $parameter, FunctionLike $function): bool
     {
@@ -141,7 +142,18 @@ final readonly class NullableTypeValidator extends CodeValidator
         $taken = $parameter->type instanceof UnionType ? $parameter->type->types : [];
         $name = $class instanceof ClassLike ? (string) $class->namespacedName : '';
 
-        return self::isAnyNamed($taken, 'Option') && ParsedFile::extendsType($name, DomainApi::class);
+        $isOfApi = ParsedFile::extendsType($name, DomainApi::class);
+        $isOfCommandData = self::isNew($function) && ParsedFile::extendsType($name, CommandData::class);
+
+        return self::isAnyNamed($taken, 'Option') && ($isOfApi || $isOfCommandData);
+    }
+
+    /**
+     * Whether the function is a method called new.
+     */
+    private static function isNew(FunctionLike $function): bool
+    {
+        return $function instanceof ClassMethod && $function->name->toString() === 'new';
     }
 
     /**
@@ -225,7 +237,7 @@ final readonly class NullableTypeValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'what may be null is found; an Option, an overriding method and an optional argument of an API are not',
+                        'what may be null is found; an Option, an overriding method and an optional argument of an API or of a command\'s new(...) are not',
                         ['tests/Fixtures/NullableTypes'],
                         [
                             "18\tproperty \$colour may be null",

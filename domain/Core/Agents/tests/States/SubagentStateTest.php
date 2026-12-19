@@ -9,6 +9,10 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\States\SubagentState;
@@ -81,7 +85,10 @@ final class SubagentStateTest extends EngineTestCase
         $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $followUpId));
 
         $this->assertStringNotContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
-        Queue::assertNotPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->actorId === $parent->getKey());
+        Queue::assertNotPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $reply): bool => $reply->actorId === $parent->getKey(),
+        );
     }
 
     public function test_a_reply_to_an_older_message_keeps_the_assignment_open(): void
@@ -118,7 +125,7 @@ final class SubagentStateTest extends EngineTestCase
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $agents = $this->domain(AgentsApi::class);
 
-        $agents->delete($agents->forActor($parent)->get()->id);
+        $this->dispatch(new DeleteAgentCommand($agents->forActor($parent)->get()->id, DeleteAgentData::new()));
 
         $this->openRun($child, $inboxId);
 
@@ -137,12 +144,18 @@ final class SubagentStateTest extends EngineTestCase
         $this->assertTrue($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));
         $this->assertSame([$briefId], array_column($triggers->triggersFor($child), 'id'));
 
-        $agents->delete($agents->forActor($parent)->get()->id);
+        $this->dispatch(new DeleteAgentCommand($agents->forActor($parent)->get()->id, DeleteAgentData::new()));
 
         $this->assertFalse($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));
         $this->assertSame([], $triggers->triggersFor($child));
 
-        $agents->create($parent, $this->codexAccount('New'), driver: AppServerDriver::class, model: 'gpt-6-luna', effort: 'low');
+        $this->dispatch(
+            new CreateAgentCommand(
+                $parent->getKey(),
+                $this->codexAccount('New'),
+                CreateAgentData::new(driver: AppServerDriver::class, model: 'gpt-6-luna', effort: 'low'),
+            ),
+        );
 
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the pages.'));
         $this->asActor($child, fn (): string => $this->write($inboxId, 'Done.'));

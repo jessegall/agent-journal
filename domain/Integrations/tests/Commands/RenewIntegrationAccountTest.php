@@ -78,11 +78,11 @@ final class RenewIntegrationAccountTest extends EngineTestCase
 
         $connected = $this->connectedAccount($this->actor());
 
-        $data = RenewIntegrationAccountData::from([
-            'token' => 'fake-token-for-tests',
-            'approval' => str_repeat('a', 64),
-            'previous' => IntegrationAccount::NO_READS,
-        ]);
+        $data = RenewIntegrationAccountData::new(
+            'fake-token-for-tests',
+            str_repeat('a', 64),
+            IntegrationAccount::NO_READS,
+        );
 
         Http::fake();
 
@@ -105,11 +105,11 @@ final class RenewIntegrationAccountTest extends EngineTestCase
      */
     private function approvalOf(IntegrationAccount $account): RenewIntegrationAccountData
     {
-        return RenewIntegrationAccountData::from([
-            'token' => 'fake-token-for-tests',
-            'approval' => $account->service()->readsHash(),
-            'previous' => IntegrationAccount::NO_READS,
-        ]);
+        return RenewIntegrationAccountData::new(
+            'fake-token-for-tests',
+            $account->service()->readsHash(),
+            IntegrationAccount::NO_READS,
+        );
     }
 
     /**

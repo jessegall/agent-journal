@@ -20,17 +20,19 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\ProfilesApi;
-use Domain\Tasks\TasksApi;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
 
@@ -47,11 +49,7 @@ final class CreateChatTest extends EngineTestCase
 
         $this->account();
 
-        $data = CreateChatData::from([
-            'label' => self::LABEL,
-            'model' => 'gpt-6-luna',
-            'effort' => 'high',
-        ]);
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
         $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data));
 
@@ -79,12 +77,7 @@ final class CreateChatTest extends EngineTestCase
 
         $this->account();
 
-        $data = CreateChatData::from([
-            'label' => self::LABEL,
-            'model' => 'gpt-6-luna',
-            'effort' => 'high',
-            'folder' => 'separate-copy',
-        ]);
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high', 'separate-copy');
 
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, new Some('01JPROJECT')));
 
@@ -104,11 +97,7 @@ final class CreateChatTest extends EngineTestCase
 
         $this->account();
 
-        $data = CreateChatData::from([
-            'label' => self::LABEL,
-            'model' => 'gpt-6-luna',
-            'effort' => 'high',
-        ]);
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data));
 
@@ -117,11 +106,7 @@ final class CreateChatTest extends EngineTestCase
 
     public function test_a_chat_on_an_unknown_account_is_refused_and_creates_nothing(): void
     {
-        $data = CreateChatData::from([
-            'label' => self::LABEL,
-            'model' => 'gpt-6-luna',
-            'effort' => 'high',
-        ]);
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
         $actor = $this->actor();
 
@@ -140,22 +125,22 @@ final class CreateChatTest extends EngineTestCase
 
         $this->account();
 
-        $data = CreateChatData::from([
-            'label' => self::LABEL,
-            'model' => 'gpt-6-luna',
-            'effort' => 'high',
-        ]);
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
-        $profile = $this->domain(ProfilesApi::class)->create(
-            name: 'Reviewer',
-            program: new CodexAccountProvider(),
-            model: 'gpt-6-luna',
-            brief: 'Review.',
+        $profile = $this->dispatch(
+            new CreateProfileCommand(
+                CreateProfileData::new(
+                    name: 'Reviewer',
+                    program: new CodexAccountProvider(),
+                    model: 'gpt-6-luna',
+                    brief: 'Review.',
+                ),
+            ),
         );
 
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($profile->id)));
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
+        $agent = $this->domain(Actors::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
 
         $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
     }
@@ -166,11 +151,7 @@ final class CreateChatTest extends EngineTestCase
 
         $this->account();
 
-        $data = CreateChatData::from([
-            'label' => self::LABEL,
-            'model' => 'gpt-6-luna',
-            'effort' => 'high',
-        ]);
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
         $hidden = $this->domain(ProfilesApi::class)->createHidden(
             'editor',
@@ -192,15 +173,10 @@ final class CreateChatTest extends EngineTestCase
 
         $this->account();
 
-        $data = CreateChatData::from([
-            'label' => self::LABEL,
-            'model' => 'gpt-6-luna',
-            'effort' => 'high',
-        ]);
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
-        $task = $this->domain(TasksApi::class)->create(
-            title: self::LABEL,
-            brief: 'It refuses every password.',
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: self::LABEL, brief: 'It refuses every password.')),
         );
 
         $subject = new RecordReference('task', $task->id);
@@ -222,7 +198,7 @@ final class CreateChatTest extends EngineTestCase
 
         $this->account();
 
-        $task = $this->domain(TasksApi::class)->create(title: self::LABEL, brief: 'It drops.');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: self::LABEL, brief: 'It drops.')));
 
         $this->dispatch($this->subjectChat($task->id));
 
@@ -249,20 +225,11 @@ final class CreateChatTest extends EngineTestCase
 
     private function subjectChat(string $taskId): CreateChatCommand
     {
-        $data = CreateChatData::from([
-            'label' => 'Review',
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]);
+        $data = CreateChatData::new('Review', 'gpt-6-luna', 'low');
 
         $hidden = HiddenProfileData::from([
             'key' => 'chat.test-profile',
-            'profile' => CreateProfileData::from([
-                'name' => 'Helper',
-                'program' => 'codex',
-                'model' => 'gpt-6-luna',
-                'brief' => 'Help.',
-            ]),
+            'profile' => CreateProfileData::new('Helper', new CodexAccountProvider(), 'gpt-6-luna', 'Help.'),
         ]);
 
         return new CreateChatCommand(
@@ -280,11 +247,7 @@ final class CreateChatTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
 
-        $data = CreateAccountData::from([
-            'provider' => new CodexAccountProvider(),
-            'label' => 'Work',
-            'secret' => 'an-api-key',
-        ]);
+        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', 'Work');
 
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
     }

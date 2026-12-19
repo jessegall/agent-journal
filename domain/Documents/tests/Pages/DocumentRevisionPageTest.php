@@ -7,6 +7,10 @@ namespace Domain\Documents\Tests\Pages;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentRevisionPage;
 use Inertia\Testing\AssertableInertia;
@@ -23,9 +27,13 @@ final class DocumentRevisionPageTest extends EngineTestCase
         $actor = $this->actor();
         $documents = $this->domain(DocumentsApi::class);
 
-        $document = $documents->create(title: 'Plan', abstract: 'What we do next.', body: self::FIRST_TEXT);
+        $document = $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: self::FIRST_TEXT),
+            ),
+        );
 
-        $documents->update($document->id, body: self::SECOND_TEXT);
+        $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::new(body: self::SECOND_TEXT)));
 
         $first = route('documents.revision', [
             'document' => $document->id,
@@ -52,10 +60,10 @@ final class DocumentRevisionPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->domain(DocumentsApi::class)->create(
-            title: 'Plan',
-            abstract: 'What we do next.',
-            body: self::FIRST_TEXT,
+        $document = $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: self::FIRST_TEXT),
+            ),
         );
 
         $this->withExceptionHandling()->get(route('documents.revision', [

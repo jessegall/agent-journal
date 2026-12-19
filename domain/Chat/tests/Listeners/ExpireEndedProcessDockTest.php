@@ -28,7 +28,10 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
 
         $this->finish($processId, 0);
 
-        Queue::assertPushed(CloseRecordDockLater::class, static fn (CloseRecordDockLater $job): bool => $job->delay === DockableProcess::SECONDS);
+        Queue::assertPushed(
+            CloseRecordDockLater::class,
+            static fn (CloseRecordDockLater $job): bool => $job->delay === DockableProcess::SECONDS,
+        );
     }
 
     public function test_a_command_that_failed_keeps_its_card(): void
@@ -74,6 +77,6 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
      */
     private function finish(string $processId, int $exitCode): void
     {
-        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from(['exitCode' => $exitCode])));
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new($exitCode)));
     }
 }

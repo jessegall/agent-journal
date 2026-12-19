@@ -32,23 +32,29 @@ final class RecordShellSegmentSignalTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::FIRST_ID, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 100.25,
-        ])));
+        $this->dispatch(
+            new RecordShellSegmentSignalCommand(
+                self::FIRST_ID,
+                RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, 100.25),
+            ),
+        );
 
         $started = $cache->awaitableSegmentOf($actorId, 'make')->get();
 
         $this->assertSame([self::FIRST_ID, 100.25], [$started->id, $started->startedAt->get()]);
 
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::FIRST_ID, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Stopped,
-            'at' => 102.5,
-            'exitCode' => 1,
-        ])));
+        $this->dispatch(
+            new RecordShellSegmentSignalCommand(
+                self::FIRST_ID,
+                RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, 102.5, 1),
+            ),
+        );
 
         $this->assertTrue($cache->awaitableSegmentOf($actorId, 'make')->isEmpty());
         $this->assertRaised(ShellSegmentStarted::class);
-        $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 1);
+        $this->assertRaised(
+            ShellSegmentStopped::class,
+            static fn (ShellSegmentStopped $event): bool => $event->exitCode === 1,
+        );
     }
 }

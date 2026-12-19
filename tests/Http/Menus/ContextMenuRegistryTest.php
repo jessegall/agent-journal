@@ -11,7 +11,8 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Documents\DocumentsApi;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Tests\Fixtures\MenuExtensions\PinRecordMenuExtension;
 use Tests\Fixtures\MenuExtensions\PinsDomain;
 
@@ -66,7 +67,11 @@ final class ContextMenuRegistryTest extends EngineTestCase
      */
     private function document(): object
     {
-        return $this->domain(DocumentsApi::class)->create(title: 'Plan', abstract: 'What we do next.', body: '# Plan');
+        return $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: '# Plan'),
+            ),
+        );
     }
 
     /**

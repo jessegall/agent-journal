@@ -8,7 +8,9 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Documents\DocumentsApi;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Jobs\UndockDocument;
 
 #[Tests(UndockDocument::class)]
@@ -20,13 +22,17 @@ final class UndockDocumentTest extends EngineTestCase
     {
         $chatId = $this->workingChat();
 
-        $document = $this->domain(DocumentsApi::class)->create(
-            title: 'Domain blueprint',
-            abstract: 'How every domain is built.',
-            body: '# Domain blueprint',
+        $document = $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(
+                    title: 'Domain blueprint',
+                    abstract: 'How every domain is built.',
+                    body: '# Domain blueprint',
+                ),
+            ),
         );
 
-        $this->domain(DocumentsApi::class)->delete($document->id);
+        $this->dispatch(new DeleteDocumentCommand($document->id));
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
     }

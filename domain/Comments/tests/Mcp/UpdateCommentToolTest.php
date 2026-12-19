@@ -7,7 +7,8 @@ namespace Domain\Comments\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Comments\CommentsApi;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
 use Domain\Comments\Resources\CommentResource;
 
@@ -35,9 +36,10 @@ final class UpdateCommentToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(CommentsApi::class)->create(
-            text: 'This needs a test.',
-            record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        return $this->dispatch(
+            new CreateCommentCommand(
+                CreateCommentData::new(text: 'This needs a test.', record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+            ),
         );
     }
 }

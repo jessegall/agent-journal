@@ -26,10 +26,7 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
         $shown = $this->dockTask($inboxId);
         $closed = $this->dockTask($inboxId);
 
-        $this->dispatch(new UndockItemCommand($inboxId, $closed->id, UndockItemData::from([
-            'version' => 1,
-            'closer' => DockItemCloser::User,
-        ])));
+        $this->dispatch(new UndockItemCommand($inboxId, $closed->id, UndockItemData::new(DockItemCloser::User, 1)));
 
         $strangerItemId = $this->strangerDockItem();
         $named = implode(',', [$shown->id, $closed->id, $strangerItemId]);

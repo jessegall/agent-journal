@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Http\Enums\DialogDraftStatus;
 use Laravel\Mcp\Request;
 use Override;
@@ -14,7 +14,7 @@ use Spatie\LaravelData\Attributes\Validation\RequiredIf;
 /**
  * What came of the drafter's turn: the fields of the form filled with its values, or refused unfilled.
  */
-final class UpdateDraftData extends JournalData
+final class UpdateDraftData extends CommandData
 {
     /**
      * @param  DialogDraftStatus  $status
@@ -28,11 +28,23 @@ final class UpdateDraftData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     *
+     * @param  DialogDraftStatus  $status
+     * @param  list<DraftValueData>  $values
+     * @return static
+     */
+    public static function new(DialogDraftStatus $status, array $values = []): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * The value with only its status given.
      */
     public static function fromDialogDraftStatus(DialogDraftStatus $status): self
     {
-        return self::from(['status' => $status]);
+        return self::new($status);
     }
 
     /**

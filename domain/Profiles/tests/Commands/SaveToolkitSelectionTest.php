@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Profiles\Data\SaveToolkitSelectionData;
+use Domain\Profiles\Enums\SelectionMode;
 use Domain\Profiles\Events\ToolkitSelectionChanged;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\ToolkitSelection;
@@ -152,7 +154,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         $this->dispatch(
             new ArchiveToolkitEntryCommand(
                 $this->entryWithKey('my-kit')->id,
-                ToolkitVersionData::from(['version' => 1]),
+                ToolkitVersionData::new(1),
             ),
         );
 
@@ -164,16 +166,12 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         $hidden = $this->domain(ProfilesApi::class)->createHidden(
             'merger',
             name: 'Merger',
-            program: 'claude',
+            program: new ClaudeAccountProvider(),
             model: 'sonnet',
             brief: 'Merge the work.',
         );
 
-        $data = SaveToolkitSelectionData::from([
-            'version' => 0,
-            'mode' => 'save',
-            'preview' => '',
-        ]);
+        $data = SaveToolkitSelectionData::new(0, SelectionMode::Save, preview: '');
 
         $this->assertThrows(
             fn () => $this->dispatch(new SaveToolkitSelectionCommand($hidden->id, $data)),
@@ -220,10 +218,10 @@ final class SaveToolkitSelectionTest extends EngineTestCase
             'restoreVersion' => $restoreVersion,
         ];
 
-        $data = SaveToolkitSelectionData::from($fields);
+        $data = SaveToolkitSelectionData::validateAndCreate($fields);
         $review = $this->app->make(SelectionReviewer::class)->review($this->worker, $data);
 
-        return SaveToolkitSelectionData::from([
+        return SaveToolkitSelectionData::validateAndCreate([
             ...$fields,
             'preview' => $review->fingerprint,
         ]);
@@ -265,11 +263,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
     {
         $kit = $this->entryWithKey('my-kit');
 
-        $data = UpdateToolkitEntryData::from([
-            'version' => 1,
-            'name' => 'My kit',
-            'contents' => ['rg@1', 'search@1'],
-        ]);
+        $data = UpdateToolkitEntryData::new(1, ['rg@1', 'search@1'], 'My kit');
 
         $this->dispatch(new UpdateToolkitEntryCommand($kit->id, $data));
     }

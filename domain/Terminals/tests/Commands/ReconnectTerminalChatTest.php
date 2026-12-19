@@ -34,7 +34,7 @@ final class ReconnectTerminalChatTest extends EngineTestCase
     {
         $chat = $this->requestedChat();
 
-        $data = AllowTerminalChatContinuationData::from(['continueCode' => $chat->fresh()->continue_code->get()]);
+        $data = AllowTerminalChatContinuationData::new($chat->fresh()->continue_code->get());
 
         $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
 
@@ -67,7 +67,7 @@ final class ReconnectTerminalChatTest extends EngineTestCase
     {
         $chat = $this->requestedChat();
 
-        $data = AllowTerminalChatContinuationData::from(['continueCode' => $chat->fresh()->continue_code->get()]);
+        $data = AllowTerminalChatContinuationData::new($chat->fresh()->continue_code->get());
 
         $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
         $this->dispatch(self::reconnectOf($chat, 1));
@@ -87,11 +87,7 @@ final class ReconnectTerminalChatTest extends EngineTestCase
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
-        $data = RequestTerminalChatContinuationData::from([
-            'continueCode' => 'ABC123',
-            'continueSecretDigest' => hash('sha256', self::SECRET),
-            'continueMachine' => 'laptop',
-        ]);
+        $data = RequestTerminalChatContinuationData::new('ABC123', hash('sha256', self::SECRET), 'laptop');
 
         $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $data));
 
@@ -102,15 +98,19 @@ final class ReconnectTerminalChatTest extends EngineTestCase
      * The command that goes on with the chat under the secret, with the version the terminal showed and its program's new
      * token.
      */
-    private static function reconnectOf(TerminalChat $chat, int $version, string $token = 'a-new-token'): ReconnectTerminalChatCommand
-    {
-        $proof = ContinuationProofData::from([
-            'secretDigest' => hash('sha256', self::SECRET),
-            'version' => $version,
-        ]);
+    private static function reconnectOf(
+        TerminalChat $chat,
+        int $version,
+        string $token = 'a-new-token',
+    ): ReconnectTerminalChatCommand {
+        $proof = ContinuationProofData::new(hash('sha256', self::SECRET), $version);
 
-        $tokenHash = DriverRun::hashOf($token);
-
-        return new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, TerminalDriver::class, $proof);
+        return new ReconnectTerminalChatCommand(
+            $chat->id,
+            $chat->project_id,
+            DriverRun::hashOf($token),
+            TerminalDriver::class,
+            $proof,
+        );
     }
 }

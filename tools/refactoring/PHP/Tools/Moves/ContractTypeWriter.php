@@ -8,6 +8,9 @@ use App\Engine\Options\Option;
 use InvalidArgumentException;
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\UseItem;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -20,9 +23,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Points every file that uses a class only as a type, in a parameter, a property or a return, at a contract of the same
- * short name the class fills in, by importing the contract in its place. A file that uses the class any other way, such
- * as with new or ::class, is left as it is. Takes the class and the contract: contract-types <Class> <Contract>.
+ * Points every file that uses a class only as a type, in a parameter, a property or a return, or in the domain(...) of a
+ * test, at a contract of the same short name the class fills in, by importing the contract in its place. A file that
+ * uses the class any other way, such as with new, is left as it is. Takes the class and the contract: contract-types <Class> <Contract>.
  */
 final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
 {
@@ -143,11 +146,18 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * Whether the name stands in a parameter, a property or a return as its type.
+     * Whether the name stands in a parameter, a property or a return as its type, or names what a test gets with
+     * domain(...).
      */
     private static function namesType(Name $name): bool
     {
         $holder = $name->getAttribute('parent');
+
+        if ($holder instanceof ClassConstFetch) {
+            $call = $holder->getAttribute('parent')?->getAttribute('parent');
+
+            return $call instanceof MethodCall && $call->name instanceof Identifier && $call->name->toString() === 'domain';
+        }
 
         return array_any(self::TYPE_HOLDERS, static fn (string $type): bool => $holder instanceof $type);
     }
@@ -171,7 +181,10 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
                 return [
                     new ToolFixtureCase(
                         'A file that takes the class only as a type imports its contract; one that makes the class is left.',
-                        new ContractTypeWriter('Tests\Fixtures\RefactorTools\ContractTypes\Shelf', 'Tests\Fixtures\RefactorTools\ContractTypes\Contracts\Shelf'),
+                        new ContractTypeWriter(
+                            'Tests\Fixtures\RefactorTools\ContractTypes\Shelf',
+                            'Tests\Fixtures\RefactorTools\ContractTypes\Contracts\Shelf',
+                        ),
                         [
                             'tests/Fixtures/RefactorTools/ContractTypes/Reader.php',
                             'tests/Fixtures/RefactorTools/ContractTypes/Maker.php',
@@ -179,7 +192,10 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
                     ),
                     new ToolFixtureCase(
                         'A contract with a name of its own takes the place of the class as a type, also where the class is made.',
-                        new ContractTypeWriter('Tests\Fixtures\RefactorTools\ContractTypes\Shelf', 'Tests\Fixtures\RefactorTools\ContractTypes\Contracts\BookHolder'),
+                        new ContractTypeWriter(
+                            'Tests\Fixtures\RefactorTools\ContractTypes\Shelf',
+                            'Tests\Fixtures\RefactorTools\ContractTypes\Contracts\BookHolder',
+                        ),
                         ['tests/Fixtures/RefactorTools/ContractTypes/Opener.php'],
                     ),
                 ];

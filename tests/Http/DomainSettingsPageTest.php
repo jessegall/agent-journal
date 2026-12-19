@@ -154,7 +154,7 @@ final class DomainSettingsPageTest extends EngineTestCase
 
         $this->app->forgetInstance(CommandBus::class);
 
-        $data = UpdateDomainSwitchData::from(['isOn' => false]);
+        $data = UpdateDomainSwitchData::new(false);
 
         $this->dispatch(new UpdateDomainSwitchCommand($domain, $data));
 

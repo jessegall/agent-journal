@@ -267,7 +267,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
     private function readyCheckout(): void
     {
         $project = $this->readyProject();
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
 

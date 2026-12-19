@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Routes;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\ScriptCompilationController;
-use Domain\Scripts\ScriptsApi;
 
 #[Tests(ScriptCompilationController::class)]
 final class ScriptCompilationControllerTest extends EngineTestCase
@@ -16,9 +18,14 @@ final class ScriptCompilationControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(
-            name: 'Check',
-            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        $script = $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Check',
+                    source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
         );
 
         $this->from("/scripts/{$script->id}")

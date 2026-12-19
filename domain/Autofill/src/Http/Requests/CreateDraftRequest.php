@@ -33,6 +33,6 @@ final class CreateDraftRequest extends FormRequest
      */
     public function draft(): CreateDraftData
     {
-        return CreateDraftData::from($this->validated());
+        return CreateDraftData::validateAndCreate($this->validated());
     }
 }

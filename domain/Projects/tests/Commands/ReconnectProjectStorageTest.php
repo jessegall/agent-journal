@@ -52,7 +52,10 @@ final class ReconnectProjectStorageTest extends EngineTestCase
         $this->reconnect($project, $storage, '/projects/atlas');
 
         $this->assertSame(ProjectStorageStatus::NotChecked, $storage->fresh()->status);
-        Bus::assertDispatched(InspectFolder::class, static fn (InspectFolder $job): bool => $job->storageId === $storage->id);
+        Bus::assertDispatched(
+            InspectFolder::class,
+            static fn (InspectFolder $job): bool => $job->storageId === $storage->id,
+        );
     }
 
     public function test_a_folder_is_refused_and_left_as_it_was_where_the_installation_has_no_host_folders(): void
@@ -62,7 +65,10 @@ final class ReconnectProjectStorageTest extends EngineTestCase
 
         config(['projects.host_folders' => false]);
 
-        $this->assertThrows(fn () => $this->reconnect($project, $storage, '/srv/work/atlas-moved'), ProjectRefused::class);
+        $this->assertThrows(
+            fn () => $this->reconnect($project, $storage, '/srv/work/atlas-moved'),
+            ProjectRefused::class,
+        );
 
         $kept = $storage->fresh();
 
@@ -88,7 +94,7 @@ final class ReconnectProjectStorageTest extends EngineTestCase
 
         $project = $this->projectIn($folder);
         $inspection = StorageInspectionData::of($project->getFolderStorage(), $status, None::create());
-        $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
+        $data = RecordStorageInspectionData::new([$inspection]);
 
         $this->dispatch(new RecordStorageInspectionCommand($project->id, $data));
 
@@ -100,7 +106,7 @@ final class ReconnectProjectStorageTest extends EngineTestCase
      */
     private function reconnect(Project $project, ProjectStorage $storage, string $folder): void
     {
-        $data = ReconnectProjectStorageData::from(['folder' => $folder]);
+        $data = ReconnectProjectStorageData::new($folder);
 
         $this->dispatch(new ReconnectProjectStorageCommand($project->id, $storage->id, $data));
     }

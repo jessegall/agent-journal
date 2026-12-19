@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Runs;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
+use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Nodes\SendNode;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
-use Domain\Scripts\ScriptsApi;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\DB;
 
@@ -75,7 +80,13 @@ final class CompiledScriptCacheTest extends EngineTestCase
         $cache = $this->domain(CompiledScriptCache::class);
         $before = $cache->blocksOf(self::TRIGGER);
 
-        $this->domain(ScriptsApi::class)->update($changed, source: self::sourceOf(self::SECOND_TEXT));
+        $this->dispatch(
+            new UpdateScriptCommand(
+                $changed,
+                None::create(),
+                UpdateScriptData::new(source: self::sourceOf(self::SECOND_TEXT)),
+            ),
+        );
 
         $after = $cache->blocksOf(self::TRIGGER);
 
@@ -94,7 +105,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
 
         $cache->blocksOf(self::TRIGGER);
 
-        $this->domain(ScriptsApi::class)->update($scriptId, name: 'Renamed');
+        $this->dispatch(new UpdateScriptCommand($scriptId, None::create(), UpdateScriptData::new(name: 'Renamed')));
 
         $this->assertSame('Renamed', $cache->blocksOf(self::TRIGGER)[0]->scriptName);
     }
@@ -128,7 +139,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
 
         $cache->blocksOf(self::TRIGGER);
 
-        $this->domain(ScriptsApi::class)->delete($scriptId);
+        $this->dispatch(new DeleteScriptCommand($scriptId));
 
         $this->assertSame([], $cache->blocksOf(self::TRIGGER));
     }
@@ -138,7 +149,9 @@ final class CompiledScriptCacheTest extends EngineTestCase
      */
     private function createScript(string $name, string $text): string
     {
-        return $this->domain(ScriptsApi::class)->create(name: $name, source: self::sourceOf($text))->id;
+        return $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: $name, source: self::sourceOf($text))),
+        )->id;
     }
 
     /**

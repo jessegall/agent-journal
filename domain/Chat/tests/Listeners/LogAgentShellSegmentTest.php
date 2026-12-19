@@ -114,10 +114,12 @@ final class LogAgentShellSegmentTest extends EngineTestCase
 
         $this->dispatch(new RecordShellSegmentsCommand($this->agent->getKey(), 'toolu_unknown', 'ls', 'ls', $segments));
 
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 1.0,
-        ])));
+        $this->dispatch(
+            new RecordShellSegmentSignalCommand(
+                self::SEGMENT,
+                RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, 1.0),
+            ),
+        );
 
         Event::assertNotDispatched(ChatAgentActivityShown::class);
     }
@@ -147,10 +149,12 @@ final class LogAgentShellSegmentTest extends EngineTestCase
             new RecordShellSegmentsCommand($this->agent->getKey(), $request->id, $command, $command, $segments),
         );
 
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 1.0,
-        ])));
+        $this->dispatch(
+            new RecordShellSegmentSignalCommand(
+                self::SEGMENT,
+                RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, 1.0),
+            ),
+        );
     }
 
     /**

@@ -101,10 +101,7 @@ final class LearnedShapeClassifierTest extends EngineTestCase
      */
     private function learn(string $segment, array $actions): void
     {
-        $this->dispatch(new LearnShellClassificationCommand(LearnShellClassificationData::from([
-            'segment' => $segment,
-            'actions' => $actions,
-        ])));
+        $this->dispatch(new LearnShellClassificationCommand(LearnShellClassificationData::new($segment, $actions)));
     }
 
     /**

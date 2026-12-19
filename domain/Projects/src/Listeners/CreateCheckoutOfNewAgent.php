@@ -44,7 +44,7 @@ final readonly class CreateCheckoutOfNewAgent
     private function createCheckout(ChatStartedInProject $event): bool
     {
         $mode = $event->folder->flatMap(FolderMode::findChosen(...))->getOrElse(FolderMode::ProjectFolder);
-        $data = CreateProjectCheckoutData::from($mode);
+        $data = CreateProjectCheckoutData::fromFolderMode($mode);
         $inboxId = new Some($event->inboxId);
         $command = new CreateProjectCheckoutCommand($event->project, $data, $inboxId);
 

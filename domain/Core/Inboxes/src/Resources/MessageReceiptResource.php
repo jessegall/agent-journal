@@ -21,8 +21,6 @@ final class MessageReceiptResource extends JournalResource
      * @param  string  $id
      * @param  string  $messageId
      * @param  string  $actorId
-     * @param  Option<string>  $lastRunId
-     * @param  Option<string>  $lastTurnId
      * @param  Option<string>  $replyId
      * @param  Carbon  $firstReadAt
      * @param  Option<string>  $settledAt
@@ -35,8 +33,6 @@ final class MessageReceiptResource extends JournalResource
         public readonly string $id,
         public readonly string $messageId,
         public readonly string $actorId,
-        public readonly Option $lastRunId,
-        public readonly Option $lastTurnId,
         public readonly Option $replyId,
         public readonly Carbon $firstReadAt,
         public readonly Option $settledAt,

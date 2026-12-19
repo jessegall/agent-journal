@@ -22,13 +22,9 @@ final class CreateRuleTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateRuleCommand(CreateRuleData::from([
-            'text' => self::SAMPLE_WRITE_PLAIN_ENGLISH,
-        ])));
+        $first = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
 
-        $second = $this->dispatch(new CreateRuleCommand(CreateRuleData::from([
-            'text' => self::SAMPLE_WRITE_PLAIN_ENGLISH,
-        ])));
+        $second = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
 
         $this->assertSame(self::SAMPLE_WRITE_PLAIN_ENGLISH, $first->text);
         $this->assertSame($first->number + 1, $second->number);
@@ -39,9 +35,10 @@ final class CreateRuleTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateRuleCommand(CreateRuleData::from(['text' => '  ']));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateRuleCommand(CreateRuleData::new('  '))),
+            ValidationException::class,
+        );
         $this->assertDatabaseCount('rules', 0);
     }
 }

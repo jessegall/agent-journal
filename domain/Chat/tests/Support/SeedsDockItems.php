@@ -21,11 +21,14 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
 use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Memory\MemoryApi;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Models\Question;
-use Domain\Questions\QuestionsApi;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksApi;
 use Illuminate\Support\Facades\DB;
 
 trait SeedsDockItems
@@ -55,7 +58,7 @@ trait SeedsDockItems
      */
     private function memoryRecord(): string
     {
-        $memory = $this->domain(MemoryApi::class)->create(text: 'Run the tests.', weight: 5);
+        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Run the tests.', weight: 5)));
 
         return "memory:{$memory->number}";
     }
@@ -65,7 +68,7 @@ trait SeedsDockItems
      */
     private function taskRecord(): string
     {
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix', brief: 'It drops.');
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix', brief: 'It drops.')));
 
         return RecordReference::to(Task::class, $task->id)->toText();
     }
@@ -75,7 +78,7 @@ trait SeedsDockItems
      */
     private function dockTask(string $inboxId): DockItemResource
     {
-        $data = CreateDockItemData::from(['record' => $this->taskRecord()]);
+        $data = CreateDockItemData::new($this->taskRecord());
 
         return $this->dispatch(new CreateDockItemCommand($inboxId, $data));
     }
@@ -85,14 +88,15 @@ trait SeedsDockItems
      */
     private function dockQuestion(string $inboxId): DockItemResource
     {
-        $question = $this->domain(QuestionsApi::class)->create(
-            title: 'Which database?',
-            context: 'Postgres or SQLite.',
+        $question = $this->dispatch(
+            new CreateQuestionCommand(
+                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
+            ),
         );
 
         $record = RecordReference::to(Question::class, $question->id)->toText();
 
-        return $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::from(['record' => $record])));
+        return $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::new($record)));
     }
 
     /**
@@ -113,10 +117,7 @@ trait SeedsDockItems
         $call = ShellCall::requested($toolCallId, 'make');
         $process = $this->runShellCommand($run->id, $call);
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Using,
-            'subject' => 'Bash',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Using, 'Bash');
 
         $this->dispatch(
             new CreateChatMarkCommand($chatId, $data, new Some($run->id), new Some($process->tool_call_id)),

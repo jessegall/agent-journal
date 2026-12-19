@@ -144,7 +144,9 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $clones = array_filter(
             $docker->startedContainers,
-            static fn (ContainerStart $start): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'clone',
+            static fn (
+                ContainerStart $start,
+            ): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'clone',
         );
 
         $this->assertSame(ProjectTransferStatus::Completed, $stored->getTransfer($transfer->id)->status);
@@ -297,7 +299,9 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $histories = array_filter(
             $docker->startedContainers,
-            static fn (ContainerStart $start): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'history',
+            static fn (
+                ContainerStart $start,
+            ): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'history',
         );
 
         $this->assertSame(ProjectTransferStatus::Completed, $project->fresh()->getTransfer($transfer->id)->status);
@@ -354,12 +358,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST);
         $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
 
-        $data = ApplyProjectTransferData::from([
-            'machineListDigest' => $digest,
-            'paths' => ['README'],
-            'isSeparateCopy' => $isSeparateCopy,
-            'includesHistory' => $includesHistory,
-        ]);
+        $data = ApplyProjectTransferData::new($digest, ['README'], $isSeparateCopy, $includesHistory);
 
         Bus::fake([SendProjectTransfer::class, SendFirstProjectTransfer::class]);
 

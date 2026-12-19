@@ -59,13 +59,23 @@ final readonly class ServedRequestRecorder
             return;
         }
 
-        $data = RecordServedRequestData::from([
-            'method' => Str::substr($request->method(), 0, self::METHOD_LIMIT),
-            'path' => Str::substr('/'.ltrim($request->path(), '/'), 0, self::PATH_LIMIT),
-            'status' => $response->getStatusCode(),
-            'durationMs' => (int) round((microtime(true) - $startedAt) * 1000),
-        ]);
+        $data = self::dataOf($request, $response, $startedAt);
 
         $this->commands->dispatch(new RecordServedRequestCommand($data));
+    }
+
+    /**
+     * What was served and how long it took, with a method and a path too long for the log cut off.
+     */
+    private static function dataOf(
+        Request $request,
+        HttpFoundation\Response $response,
+        float $startedAt,
+    ): RecordServedRequestData {
+        $method = Str::substr($request->method(), 0, self::METHOD_LIMIT);
+        $path = Str::substr('/'.ltrim($request->path(), '/'), 0, self::PATH_LIMIT);
+        $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
+
+        return RecordServedRequestData::new($method, $path, $response->getStatusCode(), $durationMs);
     }
 }

@@ -16,7 +16,7 @@ use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Models\Project;
 use Illuminate\Support\Facades\Bus;
 
 #[CommandTest(UpdateRepositoryImportCommand::class)]
@@ -30,18 +30,28 @@ final class UpdateRepositoryImportTest extends EngineTestCase
     {
         $import = $this->waitingImport();
 
-        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Cloned)));
+        $updated = $this->dispatch(
+            new UpdateRepositoryImportCommand(
+                $import->id,
+                UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Cloned),
+            ),
+        );
 
         $this->assertSame(RepositoryImportStatus::Cloned, $updated->status);
         $this->assertSame($import->projectId->get(), $updated->projectId->get());
-        $this->assertCount(1, $this->domain(ProjectsApi::class)->all());
+        $this->assertCount(1, Project::query()->newestNumberFirst()->listable()->get());
     }
 
     public function test_a_failed_import_is_marked_failed(): void
     {
         $import = $this->waitingImport();
 
-        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Failed)));
+        $updated = $this->dispatch(
+            new UpdateRepositoryImportCommand(
+                $import->id,
+                UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Failed),
+            ),
+        );
 
         $this->assertSame(RepositoryImportStatus::Failed, $updated->status);
     }
@@ -53,7 +63,7 @@ final class UpdateRepositoryImportTest extends EngineTestCase
 
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::failed($note)));
 
-        $operations = $this->domain(ProjectsApi::class)->operationsOf($import->projectId->get());
+        $operations = Project::query()->findOrFail($import->projectId->get())->allOperations();
         $fill = $operations->firstWhere('type', StorageOperationType::Fill);
 
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
@@ -64,9 +74,17 @@ final class UpdateRepositoryImportTest extends EngineTestCase
     {
         $import = $this->waitingImport();
 
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Failed)));
+        $this->dispatch(
+            new UpdateRepositoryImportCommand(
+                $import->id,
+                UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Failed),
+            ),
+        );
 
-        $command = new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Cloned));
+        $command = new UpdateRepositoryImportCommand(
+            $import->id,
+            UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Cloned),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
     }

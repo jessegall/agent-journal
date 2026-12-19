@@ -52,7 +52,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
     {
         $facts = $leftover->newestBackup()->getOrThrow(ProjectRefused::backupUnsaved());
         $key = $this->keys->keyOf($facts->keyReference, $leftover->project_id);
-        $data = CreateProjectData::from(['name' => $leftover->project_name]);
+        $data = CreateProjectData::new($leftover->project_name);
 
         $project = Project::create($actor, $this->sharedFolder->availability(), $data);
         $operation = $this->restoreOf($project);

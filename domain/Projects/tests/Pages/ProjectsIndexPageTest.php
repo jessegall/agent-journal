@@ -10,7 +10,9 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\PageMenu;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -42,12 +44,16 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $projects = $this->domain(ProjectsApi::class);
-        $linked = $projects->create(name: 'Shop');
+        $linked = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Shop')));
         $linkedProject = Project::query()->findOrFail($linked->id);
 
         $this->sendReport($linkedProject, $this->linkOf($linkedProject)->oneTimeCode()->get());
 
-        $projects->create(name: 'hello', remote: 'https://github.com/someone/hello.git');
+        $this->dispatch(
+            new CreateProjectCommand(
+                CreateProjectData::new(name: 'hello', remote: 'https://github.com/someone/hello.git'),
+            ),
+        );
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.mark', 'github')
@@ -94,7 +100,10 @@ final class ProjectsIndexPageTest extends EngineTestCase
                 ->where('menuReply.status', 'ready')
                 ->where(
                     'menuReply.menu.forms',
-                    fn (Collection $forms): bool => ! $forms->contains('dialog.key', DialogReferenceData::to(RequestFolderAccessCommand::class)->key),
+                    fn (Collection $forms): bool => ! $forms->contains(
+                        'dialog.key',
+                        DialogReferenceData::to(RequestFolderAccessCommand::class)->key,
+                    ),
                 )
                 ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
                 ->where(
@@ -148,7 +157,10 @@ final class ProjectsIndexPageTest extends EngineTestCase
                     'menuReply.menu.groups',
                     fn (
                         Collection $groups,
-                    ): bool => $groups->slice(-2, 1)->first()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME,
+                    ): bool => $groups->slice(
+                        -2,
+                        1,
+                    )->first()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME,
                 )));
     }
 
@@ -156,9 +168,10 @@ final class ProjectsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProjectsApi::class)->create(
-            name: 'Agent journal',
-            folder: '/Users/someone/projects/agent-journal',
+        return $this->dispatch(
+            new CreateProjectCommand(
+                CreateProjectData::new(name: 'Agent journal', folder: '/Users/someone/projects/agent-journal'),
+            ),
         );
     }
 }

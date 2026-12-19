@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Pages;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Testing\Attributes\PageTest;
@@ -178,7 +179,10 @@ final class ImageShowPageTest extends EngineTestCase
         )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.isListHidden', true)
             ->missing('frame.phoneTabs')
-            ->where('addable.newToolkit.dialog.key', DialogReferenceData::to(ToolkitEditorData::class)->for(ToolkitEditorData::CREATE)->key)
+            ->where(
+                'addable.newToolkit.dialog.key',
+                DialogReferenceData::to(ToolkitEditorData::class)->for(ToolkitEditorData::CREATE)->key,
+            )
             ->where(
                 'addable.items',
                 static fn ($items): bool => collect($items)->pluck('block.key')->contains('demo-kit'),
@@ -230,7 +234,7 @@ final class ImageShowPageTest extends EngineTestCase
         $hidden = $this->domain(ProfilesApi::class)->createHidden(
             'toolkits.try',
             name: 'Hidden',
-            program: 'claude',
+            program: new ClaudeAccountProvider(),
             model: 'haiku',
             brief: 'Try the image.',
         );

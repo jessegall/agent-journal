@@ -32,14 +32,13 @@ final class CopyToolkitEntryTest extends EngineTestCase
 
         $this->seedTool('jq', ['jq']);
 
-        $data = UpdateToolkitEntryData::from([
-            'version' => 1,
-            'contents' => ['rg@1', 'jq@1'],
-        ]);
+        $data = UpdateToolkitEntryData::new(1, ['rg@1', 'jq@1']);
 
         $this->dispatch(new UpdateToolkitEntryCommand($search->id, $data));
 
-        $copy = $this->entryOf($this->dispatch(new CopyToolkitEntryCommand($search->id, $this->copy($search, 1, 'my-search', []))));
+        $copy = $this->entryOf(
+            $this->dispatch(new CopyToolkitEntryCommand($search->id, $this->copy($search, 1, 'my-search', []))),
+        );
 
         $this->assertSame(1, $copy->version);
         $this->assertTrue($copy->origin->is(EntryOrigin::Local));
@@ -53,7 +52,11 @@ final class CopyToolkitEntryTest extends EngineTestCase
 
         DB::table('toolkit_entries')->where('id', $search->id)->update(['origin' => 'shipped']);
 
-        $copy = $this->entryOf($this->dispatch(new CopyToolkitEntryCommand($search->id, $this->copy($search->refresh(), 1, 'my-search', []))));
+        $copy = $this->entryOf(
+            $this->dispatch(
+                new CopyToolkitEntryCommand($search->id, $this->copy($search->refresh(), 1, 'my-search', [])),
+            ),
+        );
 
         $this->assertTrue($copy->origin->is(EntryOrigin::Local));
     }
@@ -91,7 +94,9 @@ final class CopyToolkitEntryTest extends EngineTestCase
 
         $this->assertRefused(ToolkitRefused::notRelocatable(), $shipped, $this->unreviewedCopy(1, 'my-files', []));
 
-        $copy = $this->entryOf($this->dispatch(new CopyToolkitEntryCommand($archive->id, $this->copy($archive, 1, 'my-files', []))));
+        $copy = $this->entryOf(
+            $this->dispatch(new CopyToolkitEntryCommand($archive->id, $this->copy($archive, 1, 'my-files', []))),
+        );
 
         $this->assertSame('/opt/programs/my-files/bin/tool', $copy->definition->value['inputs']['exports']['tool']);
     }
@@ -112,7 +117,7 @@ final class CopyToolkitEntryTest extends EngineTestCase
         $source = $entry->frozenRevision($revision);
         $review = $this->app->make(EntryReviewer::class)->copy($source, $copy);
 
-        return CopyToolkitEntryData::from([
+        return CopyToolkitEntryData::validateAndCreate([
             ...$unreviewed->toArray(),
             'preview' => $review->fingerprint,
         ]);
@@ -128,11 +133,7 @@ final class CopyToolkitEntryTest extends EngineTestCase
      */
     private function unreviewedCopy(int $revision, string $key, array $exports): CopyToolkitEntryData
     {
-        return CopyToolkitEntryData::from([
-            'revision' => $revision,
-            'name' => ucfirst($key),
-            'commands' => $exports,
-        ]);
+        return CopyToolkitEntryData::new(ucfirst($key), $exports, $revision);
     }
 
     /**

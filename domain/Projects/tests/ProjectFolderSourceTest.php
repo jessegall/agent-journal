@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\UpdateProjectData;
@@ -28,14 +28,16 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         [$host] = $this->hostWithCheckout();
         $reader = $this->readerOf($host, $this->mountedRunOf($host, 'claude'));
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
         $folders = $this->app->make(ProjectFolderSource::class);
 
         $folders->folderFor($hostActor)->get();
 
         $locks = $this->countOfLocks();
         $folder = $folders->folderFor($reader)->get();
-        $projectMount = collect($folder->mounts)->first(static fn (Mount $mount): bool => $mount->target === ProjectFolderSource::FOLDER);
+        $projectMount = collect($folder->mounts)->first(
+            static fn (Mount $mount): bool => $mount->target === ProjectFolderSource::FOLDER,
+        );
 
         $this->assertTrue($projectMount->isReadOnly);
         $this->assertSame($locks, $this->countOfLocks());
@@ -47,14 +49,12 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         $project = $this->readyProject();
         [$host, $checkout] = $this->hostWithCopy($project, $this->agentsDocker(), FolderMode::Worktree);
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
         $folders = $this->app->make(ProjectFolderSource::class);
 
         $this->assertSame($checkout->mountKey(), $folders->folderFor($hostActor)->get()->key->get());
 
-        $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from([
-            'folder' => '/projects/moved',
-        ])));
+        $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::new(folder: '/projects/moved')));
 
         $this->recordReady($checkout->source()->firstOrFail());
 

@@ -6,10 +6,11 @@ namespace Domain\Skills\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsApi;
 
 #[CommandTest(DeleteSkillCommand::class)]
 final class DeleteSkillTest extends EngineTestCase
@@ -30,10 +31,14 @@ final class DeleteSkillTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsApi::class)->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: '# Messages',
+        return $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: '# Messages',
+                ),
+            ),
         );
     }
 }

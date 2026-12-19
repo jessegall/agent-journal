@@ -72,7 +72,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
 
         $copy = $owner->project->startCheckoutFor(
             $childActor,
-            CreateProjectCheckoutData::from(FolderMode::Worktree),
+            CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
             Installation::of($this->installation),
             $this->disk->space(),
             $this->neededBytes,

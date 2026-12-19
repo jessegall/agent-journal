@@ -46,7 +46,7 @@ final class CreateDraftControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateLocalAccountData::from(new ClaudeAccountProvider());
+        $data = CreateLocalAccountData::fromClaudeAccountProvider(new ClaudeAccountProvider());
 
         $this->dispatch(new CreateLocalAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAB', $data));
 

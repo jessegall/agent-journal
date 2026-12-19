@@ -89,7 +89,7 @@ final readonly class DockRecordHandler extends CommandHandler
             return None::create();
         }
 
-        $createDockItemData = CreateDockItemData::from($command->dockable);
+        $createDockItemData = CreateDockItemData::fromDockable($command->dockable);
 
         $created = DockItem::create($inbox, $cardedTypes, $dockRestriction, $createDockItemData);
 

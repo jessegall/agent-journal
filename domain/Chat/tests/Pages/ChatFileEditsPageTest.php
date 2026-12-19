@@ -44,7 +44,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $entries)];
 
-        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::from(['changes' => $changes])));
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new($changes)));
 
         $this->get(
             route('chats.file-edits', ['inbox' => $chat->id]),

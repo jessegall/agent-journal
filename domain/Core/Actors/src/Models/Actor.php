@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Actors\Models;
 
 use App\Engine\Actors\Contracts;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
@@ -19,6 +20,8 @@ use Override;
 /**
  * Someone who acts, named by its id: the root of the Actors domain.
  *
+ * @implements ApiRecordProvider<ActorResource>
+ *
  * @property string $id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -31,7 +34,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('actors')]
-final class Actor extends RootModel implements Contracts\Actor
+final class Actor extends RootModel implements ApiRecordProvider, Contracts\Actor
 {
     /**
      * The values a new row starts with.

@@ -43,11 +43,12 @@ final class ReadProcessToolTest extends AgentContainerTestCase
 
         $this->writeOutput($process, 'one-failed');
 
-        $this->dispatch(new RecordShellSegmentSignalCommand($process->id, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Stopped,
-            'at' => 1.0,
-            'exitCode' => 7,
-        ])));
+        $this->dispatch(
+            new RecordShellSegmentSignalCommand(
+                $process->id,
+                RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, 1.0, 7),
+            ),
+        );
 
         $this->writeOutput($process, '');
 

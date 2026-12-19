@@ -6,9 +6,10 @@ namespace Domain\Rules\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Http\Pages\RuleShowPage;
 use Domain\Rules\Resources\RuleResource;
-use Domain\Rules\RulesApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(RuleShowPage::class)]
@@ -43,6 +44,6 @@ final class RuleShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RulesApi::class)->create(text: 'Write plain English.');
+        return $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Write plain English.')));
     }
 }

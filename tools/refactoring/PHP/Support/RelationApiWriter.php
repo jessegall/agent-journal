@@ -580,7 +580,7 @@ final class RelationApiWriter
         $column = $this->foreignKeyOf($method);
         $canBeEmpty = self::canBeEmpty($model, $column);
         $isActor = $relatedClass === self::ACTOR_MODEL;
-        $foreignResource = $isActor ? null : $this->foreignResourceOf($this->ownerOf($model), $relatedClass);
+        $foreignResource = $this->foreignResourceOf($this->ownerOf($model), $relatedClass);
         $resource = $foreignResource === null ? null : Str::afterLast($foreignResource, '\\');
 
         $given = match (true) {
@@ -656,6 +656,10 @@ final class RelationApiWriter
      */
     private function foreignResourceOf(string $owner, string $related): string|null
     {
+        if ($related === self::ACTOR_MODEL) {
+            return null;
+        }
+
         $ownerPath = $this->tree->declaringFileOf($owner)?->path;
         $relatedPath = $this->tree->declaringFileOf($related)?->path;
         $ownerDomain = $ownerPath === null ? null : self::domainOf($ownerPath);

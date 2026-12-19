@@ -11,8 +11,9 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Jobs\DockNewProject;
-use Domain\Projects\ProjectsApi;
 
 #[Tests(DockNewProject::class)]
 final class DockNewProjectTest extends EngineTestCase
@@ -45,9 +46,10 @@ final class DockNewProjectTest extends EngineTestCase
      */
     private function createProject(): void
     {
-        $this->domain(ProjectsApi::class)->create(
-            name: 'Journal',
-            folder: '/Users/someone/projects/agent-journal',
+        $this->dispatch(
+            new CreateProjectCommand(
+                CreateProjectData::new(name: 'Journal', folder: '/Users/someone/projects/agent-journal'),
+            ),
         );
     }
 

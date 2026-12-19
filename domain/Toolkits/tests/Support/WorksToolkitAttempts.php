@@ -58,7 +58,19 @@ trait WorksToolkitAttempts
         bool $isEssential = false,
     ): void {
         $probe = new Some(
-            ProgramProbeData::builder()->key("{$tool}:{$tool}")->isEssential($isEssential)->tool($tool)->alias($tool)->expectedPath("/opt/exports/{$tool}")->resolvedPath(new Some("/opt/exports/{$tool}"))->status($status)->exitCode(new Some(0))->elapsedMs(20)->droppedBytes(0)->droppedLines(0)->build(),
+            ProgramProbeData::builder()
+                ->key("{$tool}:{$tool}")
+                ->isEssential($isEssential)
+                ->tool($tool)
+                ->alias($tool)
+                ->expectedPath("/opt/exports/{$tool}")
+                ->resolvedPath(new Some("/opt/exports/{$tool}"))
+                ->status($status)
+                ->exitCode(new Some(0))
+                ->elapsedMs(20)
+                ->droppedBytes(0)
+                ->droppedLines(0)
+                ->build(),
         );
 
         $this->sendObservation($build, 'checkpoint', 0, $number, $secret, false, $probe);
@@ -77,7 +89,7 @@ trait WorksToolkitAttempts
      */
     protected function retryBuild(ToolkitBuild $build): void
     {
-        $data = RetryToolkitBuildData::from(['version' => $build->refresh()->version]);
+        $data = RetryToolkitBuildData::new($build->refresh()->version);
 
         $this->dispatch(new RetryToolkitBuildCommand($build->id, $data));
     }

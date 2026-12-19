@@ -31,10 +31,7 @@ trait SeedsInstructions
     {
         $this->actor();
 
-        return $this->dispatch(new CreateUserInstructionCommand(CreateUserInstructionData::from([
-            'name' => self::NAME,
-            'body' => $body,
-        ])));
+        return $this->dispatch(new CreateUserInstructionCommand(CreateUserInstructionData::new(self::NAME, $body)));
     }
 
     /**

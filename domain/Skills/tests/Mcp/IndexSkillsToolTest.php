@@ -7,6 +7,8 @@ namespace Domain\Skills\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Mcp\Tools\IndexSkillsTool;
 use Domain\Skills\SkillsApi;
 
@@ -19,13 +21,21 @@ final class IndexSkillsToolTest extends EngineTestCase
 
         $skills = $this->domain(SkillsApi::class);
 
-        $skills->create(name: 'Deploys', description: 'Read before a deploy.', body: 'Steps.');
+        $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: 'Deploys', description: 'Read before a deploy.', body: 'Steps.'),
+            ),
+        );
 
-        $skills->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: 'Answer first.',
-            isRequired: true,
+        $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: 'Answer first.',
+                    isRequired: true,
+                ),
+            ),
         );
 
         JournalServer::tool(IndexSkillsTool::class, ['page_size' => 1])

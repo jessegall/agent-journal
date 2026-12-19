@@ -197,7 +197,7 @@ final class ScriptEvaluation implements ScriptRun
      */
     private static function openingsOf(string $address): array
     {
-        return [new OpenScriptPageCommand(OpenScriptPageData::from(['address' => $address]))];
+        return [new OpenScriptPageCommand(OpenScriptPageData::new($address))];
     }
 
     /**

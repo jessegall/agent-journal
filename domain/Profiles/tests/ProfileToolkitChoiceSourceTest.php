@@ -14,7 +14,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Resources\ProfileResource;
@@ -63,7 +63,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 
         $this->profile = $this->profile();
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
 
         $this->agent = $actors->findOrFail($actors->create()->id);
 
@@ -167,7 +167,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
     {
         $writer = $this->profile(['name' => 'Writer']);
         $kit = $this->createEntry('my-kit', $this->kitValue([], ['demo-kit@1']));
-        $archive = new ArchiveToolkitEntryCommand($kit->id, ToolkitVersionData::from(['version' => 1]));
+        $archive = new ArchiveToolkitEntryCommand($kit->id, ToolkitVersionData::new(1));
 
         $this->saveKits($writer, 0, ['my-kit@1']);
 

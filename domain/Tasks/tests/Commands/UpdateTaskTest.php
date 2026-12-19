@@ -6,13 +6,14 @@ namespace Domain\Tasks\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksApi;
 
 #[CommandTest(UpdateTaskCommand::class)]
 final class UpdateTaskTest extends EngineTestCase
@@ -25,7 +26,9 @@ final class UpdateTaskTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(TaskStatus::Started)));
+        $updated = $this->dispatch(
+            new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)),
+        );
 
         $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Started], [$updated->title, $updated->status]);
         $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status->is(TaskStatus::Started));
@@ -36,18 +39,15 @@ final class UpdateTaskTest extends EngineTestCase
         $task = $this->task();
         $actor = $this->actor()->getKey();
 
-        $data = UpdateTaskData::from([
-            'status' => TaskStatus::Completed,
-            'outcome' => 'Fixed.',
-        ]);
+        $data = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Fixed.');
 
         $ended = $this->dispatch(new UpdateTaskCommand($task->id, $data));
-        $restarted = new UpdateTaskCommand($task->id, UpdateTaskData::from(TaskStatus::Started));
+        $restarted = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
 
         $this->assertSame('Fixed.', $ended->outcome->get());
         $this->assertThrows(fn () => $this->dispatch($restarted), TaskRefused::class);
 
-        $reopened = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(TaskStatus::Open)));
+        $reopened = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Open)));
 
         $this->assertSame(TaskStatus::Open, $reopened->status);
         $this->assertTrue($reopened->outcome->isEmpty());
@@ -57,6 +57,8 @@ final class UpdateTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: self::SAMPLE_FIX_THE_SOCKET, brief: 'It drops.');
+        return $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: self::SAMPLE_FIX_THE_SOCKET, brief: 'It drops.')),
+        );
     }
 }

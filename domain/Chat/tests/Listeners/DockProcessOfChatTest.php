@@ -74,10 +74,7 @@ final class DockProcessOfChatTest extends EngineTestCase
 
         $this->app->make(CurrentRun::class)->enter($olderRun);
 
-        $data = CreateBackgroundProcessData::from([
-            'name' => 'Count to 30',
-            'command' => 'sleep 30',
-        ]);
+        $data = CreateBackgroundProcessData::new('Count to 30', 'sleep 30');
 
         $this->dispatch(new CreateBackgroundProcessCommand($data));
 
@@ -95,7 +92,14 @@ final class DockProcessOfChatTest extends EngineTestCase
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $shell = ShellCall::requested('call-1', 'make');
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some($shell),
+            toolSummary: None::create(),
+        );
 
         $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
 
@@ -112,10 +116,7 @@ final class DockProcessOfChatTest extends EngineTestCase
 
         $chatId = $this->workingChat();
 
-        $data = CreateBackgroundProcessData::from([
-            'name' => 'Count to 30',
-            'command' => 'sleep 30',
-        ]);
+        $data = CreateBackgroundProcessData::new('Count to 30', 'sleep 30');
 
         $this->dispatch(new CreateBackgroundProcessCommand($data));
 
@@ -144,15 +145,9 @@ final class DockProcessOfChatTest extends EngineTestCase
         $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
 
         $outcomes = [
-            ProcessOutcome::Finished->label() => FinishProcessData::from(['output' => 'done']),
-            ProcessOutcome::Success->label() => FinishProcessData::from([
-                'output' => 'done',
-                'exitCode' => 0,
-            ]),
-            ProcessOutcome::Failed->label() => FinishProcessData::from([
-                'output' => 'missing',
-                'exitCode' => 127,
-            ]),
+            ProcessOutcome::Finished->label() => FinishProcessData::new(output: 'done'),
+            ProcessOutcome::Success->label() => FinishProcessData::new(0, 'done'),
+            ProcessOutcome::Failed->label() => FinishProcessData::new(127, 'missing'),
         ];
 
         foreach ($outcomes as $label => $data) {
@@ -176,7 +171,9 @@ final class DockProcessOfChatTest extends EngineTestCase
     {
         $marks = ChatMark::query()->inInbox($chatId)->firstUpTo(20)->get();
 
-        return $marks->firstOrFail(static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === MarkRegistry::PROCESS);
+        return $marks->firstOrFail(
+            static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === MarkRegistry::PROCESS,
+        );
     }
 
     /**

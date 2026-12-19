@@ -146,7 +146,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
         }
 
         $this->commands->dispatch(
-            new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from(['container' => $containerId])),
+            new ReleaseProjectDockerCommand(ReleaseProjectDockerData::new($containerId)),
         );
     }
 

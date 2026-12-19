@@ -69,7 +69,7 @@ final readonly class SwitchProjectCheckoutController
      */
     private function createOpposite(ProjectCheckout $checkout): ProjectCheckoutResource
     {
-        $data = CreateProjectCheckoutData::from(['mode' => $checkout->mode->opposite()]);
+        $data = CreateProjectCheckoutData::new($checkout->mode->opposite());
 
         $command = new CreateProjectCheckoutCommand($checkout->project_id, $data);
 

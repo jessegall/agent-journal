@@ -6,9 +6,10 @@ namespace Domain\Integrations\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
+use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Pages\IntegrationTokenPage;
-use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
@@ -54,7 +55,9 @@ final class IntegrationTokenPageTest extends EngineTestCase
 
         $waiting = $this->asActor(
             $agent,
-            fn () => $this->domain(IntegrationsApi::class)->create('linear'),
+            fn () => $this->dispatch(
+                new CreateIntegrationAccountCommand(CreateIntegrationAccountData::new(provider: 'linear')),
+            ),
         );
 
         $this->actor();
@@ -72,7 +75,7 @@ final class IntegrationTokenPageTest extends EngineTestCase
         $this->post($form['storeHref'], ['token' => 'fake-linear-key'])
             ->assertRedirect(route('integrations.show', $waiting->id));
 
-        $account = $this->domain(IntegrationsApi::class)->findOrFail($waiting->id);
+        $account = IntegrationAccount::query()->findOrFail($waiting->id)->asResource();
 
         $this->assertSame($agent->getKey(), $account->actorId);
 

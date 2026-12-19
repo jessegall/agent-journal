@@ -204,7 +204,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         ProjectStorageStatus $status,
     ): void {
         $inspection = StorageInspectionData::of($storage, $status, None::create());
-        $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
+        $data = RecordStorageInspectionData::new([$inspection]);
 
         $this->commands->dispatch(new RecordStorageInspectionCommand($checkout->project_id, $data));
     }
@@ -214,7 +214,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      */
     private function lockProjectFolder(Actor $actor, ProjectCheckout $checkout): void
     {
-        $data = CreateStorageLockData::from(['holderName' => $actor->name()]);
+        $data = CreateStorageLockData::new($actor->name());
         $command = new CreateStorageLockCommand($checkout->project_id, $checkout->storage_id, $actor->getKey(), $data);
 
         $this->commands->dispatch($command);

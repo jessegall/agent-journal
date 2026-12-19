@@ -7,9 +7,10 @@ namespace Domain\Skills\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsApi;
 
 #[ToolTest(UpdateSkillTool::class)]
 final class UpdateSkillToolTest extends EngineTestCase
@@ -52,10 +53,14 @@ final class UpdateSkillToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsApi::class)->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: self::BODY,
+        return $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: self::BODY,
+                ),
+            ),
         );
     }
 }

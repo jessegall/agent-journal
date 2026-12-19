@@ -54,7 +54,7 @@ final class RecordAccountUsageTest extends EngineTestCase
      */
     private function record(string $accountId, int $usedTokens): void
     {
-        $data = RecordAccountUsageData::from(['usedTokens' => $usedTokens]);
+        $data = RecordAccountUsageData::new($usedTokens);
 
         $this->dispatch(new RecordAccountUsageCommand($accountId, $data));
     }

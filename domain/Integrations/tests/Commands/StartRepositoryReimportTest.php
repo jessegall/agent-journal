@@ -14,6 +14,7 @@ use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Bus;
 
@@ -33,11 +34,14 @@ final class StartRepositoryReimportTest extends EngineTestCase
         $this->assertSame($failed->projectId->get(), $again->projectId->get());
         $this->assertSame(RepositoryImportStatus::Waiting, $again->status);
 
-        $fills = $this->domain(ProjectsApi::class)->operationsOf($project->id)->where('type', StorageOperationType::Fill);
+        $fills = Project::query()->findOrFail($project->id)->allOperations()->where('type', StorageOperationType::Fill);
 
         $this->assertCount(2, $fills);
-        $this->assertCount(1, $this->domain(ProjectsApi::class)->all());
-        Bus::assertDispatched(CloneRepository::class, static fn (CloneRepository $job): bool => $job->importId === $again->id);
+        $this->assertCount(1, Project::query()->newestNumberFirst()->listable()->get());
+        Bus::assertDispatched(
+            CloneRepository::class,
+            static fn (CloneRepository $job): bool => $job->importId === $again->id,
+        );
     }
 
     public function test_an_import_that_did_not_fail_is_not_cloned_again(): void

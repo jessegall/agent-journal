@@ -9,19 +9,24 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\NamedHostResolver;
+use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
+use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
+use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
+use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\IntegrationRegistry;
-use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Support\IntegrationManifestReader;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Filesystem\Filesystem;
@@ -160,7 +165,9 @@ trait SeedsIntegrations
     {
         $this->agentsDisk();
 
-        $created = $this->domain(ProjectsApi::class)->create(name: 'Garden planner', startsRepository: true);
+        $created = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Garden planner', startsRepository: true)),
+        );
 
         return $this->domain(ProjectsApi::class)->findOrFail($created->id);
     }
@@ -205,11 +212,7 @@ trait SeedsIntegrations
      */
     protected function importData(): CreateRepositoryImportData
     {
-        return CreateRepositoryImportData::from([
-            'repository' => self::READABLE_REPOSITORY,
-            'branch' => self::READABLE_BRANCH,
-            'commit' => self::READABLE_COMMIT,
-        ]);
+        return CreateRepositoryImportData::new(self::READABLE_REPOSITORY, self::READABLE_BRANCH, self::READABLE_COMMIT);
     }
 
     /**
@@ -219,7 +222,11 @@ trait SeedsIntegrations
     {
         return $this->asActor(
             $actor,
-            fn () => $this->domain(IntegrationsApi::class)->create(IntegrationManifestData::GITHUB),
+            fn () => $this->dispatch(
+                new CreateIntegrationAccountCommand(
+                    CreateIntegrationAccountData::new(provider: IntegrationManifestData::GITHUB),
+                ),
+            ),
         );
     }
 
@@ -231,7 +238,12 @@ trait SeedsIntegrations
         $waiting = $this->waitingAccount($actor);
         $code = $this->codeOf($waiting->id);
 
-        return $this->domain(IntegrationsApi::class)->update($waiting->id, code: $code, token: self::FAKE_TOKEN);
+        return $this->dispatch(
+            new UpdateIntegrationAccountCommand(
+                $waiting->id,
+                UpdateIntegrationAccountData::new(code: $code, token: self::FAKE_TOKEN),
+            ),
+        );
     }
 
     /**
@@ -242,11 +254,7 @@ trait SeedsIntegrations
         $connected = $this->connectedAccount($actor);
         $service = $this->app->make(IntegrationRegistry::class)->get(IntegrationManifestData::GITHUB);
 
-        $data = RenewIntegrationAccountData::from([
-            'token' => self::FAKE_TOKEN,
-            'approval' => $service->readsHash(),
-            'previous' => IntegrationAccount::NO_READS,
-        ]);
+        $data = RenewIntegrationAccountData::new(self::FAKE_TOKEN, $service->readsHash(), IntegrationAccount::NO_READS);
 
         $this->dispatch(new RenewIntegrationAccountCommand($connected->id, $data));
 

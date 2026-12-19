@@ -127,8 +127,6 @@ export type MessageReceiptResource = {
 readonly id: string,
 readonly messageId: string,
 readonly actorId: string,
-readonly lastRunId: string | null,
-readonly lastTurnId: string | null,
 readonly replyId: string | null,
 readonly firstReadAt: string,
 readonly settledAt: string | null,
@@ -142,8 +140,6 @@ readonly id: string,
 readonly inboxId: string,
 readonly actorId: string,
 readonly repliesToMessageId: string | null,
-readonly turnId: string | null,
-readonly closingHookId: string | null,
 readonly number: number,
 readonly body: string,
 readonly createdAt: string,
@@ -160,11 +156,6 @@ readonly root: InboxResource | null,
 readonly uploads: UploadResource[] | null,
 };
 export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
-export type ReplyTurn = {
-readonly actor: undefined,
-readonly given: undefined | null,
-readonly reply: TurnReply | null,
-};
 export type TaggedReplyBody = {
 readonly inboxId: string,
 readonly messageNumber: number,
@@ -174,16 +165,6 @@ readonly written: string,
 export type TaggedReplyText = {
 readonly lead: string,
 readonly replies: TaggedReplyBody[],
-};
-export type TurnPresentation = {
-readonly origin: undefined,
-readonly turnId: string,
-};
-export type TurnReply = {
-readonly origin: undefined,
-readonly turnId: string,
-readonly closingHook: undefined | null,
-readonly requiresQuestion: boolean,
 };
 export type UpdateInboxData = {
 readonly label: string,

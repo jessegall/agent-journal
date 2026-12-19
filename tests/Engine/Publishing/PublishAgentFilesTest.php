@@ -21,7 +21,7 @@ final class PublishAgentFilesTest extends EngineTestCase
 
         $actorId = $this->actor()->getKey();
         $neverStarted = $this->newActor()->getKey();
-        $data = CreatePublicationVersionData::from(['files' => []]);
+        $data = CreatePublicationVersionData::new([]);
 
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, $data));
 
@@ -37,7 +37,10 @@ final class PublishAgentFilesTest extends EngineTestCase
             'requested_number' => 1,
         ]);
 
-        Bus::assertDispatched(InstallAgentPublication::class, static fn (InstallAgentPublication $job): bool => $job->actorId === $actorId && $job->requestNumber === 1);
+        Bus::assertDispatched(
+            InstallAgentPublication::class,
+            static fn (InstallAgentPublication $job): bool => $job->actorId === $actorId && $job->requestNumber === 1,
+        );
         Bus::assertDispatchedTimes(InstallAgentPublication::class, 2);
     }
 }

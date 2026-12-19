@@ -15,7 +15,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
@@ -37,18 +37,18 @@ trait SeedsAssignments
     private function assignedFamily(): array
     {
         $accountId = $this->codexAccount('Agents');
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $parent = $actors->findOrFail($this->agentOn($accountId)->actorId);
         $child = $actors->findOrFail($this->agentOn($accountId)->actorId);
         $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
         $messageId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
 
-        $data = AssignmentReceiptData::from([
-            'subject' => InboxSubject::of('7'),
-            'requestDigest' => hash('sha256', 'request'),
-            'inputDigest' => hash('sha256', 'Read the routes.'),
-        ]);
+        $data = AssignmentReceiptData::new(
+            InboxSubject::of('7'),
+            hash('sha256', 'request'),
+            hash('sha256', 'Read the routes.'),
+        );
 
         $this->dispatch(new AssignSubagentCommand($parent->getKey(), $child->getKey(), $inbox->id, $messageId, $data));
 
@@ -71,7 +71,9 @@ trait SeedsAssignments
         $tokenHash = DriverRun::hashOf('token-'.$inboxId);
         $type = DriverRunType::Terminal;
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), $inboxId, $tokenHash, AppServerDriver::class, $type));
+        $this->dispatch(
+            new CreateDriverRunCommand($actor->getKey(), $inboxId, $tokenHash, AppServerDriver::class, $type),
+        );
     }
 
     /**

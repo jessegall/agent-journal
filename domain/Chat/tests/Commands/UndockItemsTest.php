@@ -14,6 +14,7 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Docking\DockableProcess;
@@ -37,15 +38,18 @@ final class UndockItemsTest extends EngineTestCase
             ->id;
 
         $record = $this->taskRecord();
-        $data = CreateDockItemData::from(['record' => $record]);
+        $data = CreateDockItemData::new($record);
         $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
 
         $this->dispatch(new CreateDockItemCommand($secondInboxId, $data));
 
-        $this->dispatch(new UpdateDockItemCommand($firstInboxId, $pinned->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $firstInboxId,
+                $pinned->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
         $this->dispatch(new UndockItemsCommand($record, UndockItemsData::now()));
 
@@ -66,21 +70,27 @@ final class UndockItemsTest extends EngineTestCase
             ->id;
 
         $record = $this->taskRecord();
-        $data = CreateDockItemData::from(['record' => $record]);
+        $data = CreateDockItemData::new($record);
         $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
         $unpinned = $this->dispatch(new CreateDockItemCommand($secondInboxId, $data));
         $changed = $this->dispatch(new CreateDockItemCommand($thirdInboxId, $data));
         $versions = DockItem::query()->openOfRecord(RecordReference::fromText($record))->pluck('version', 'id')->all();
 
-        $this->dispatch(new UpdateDockItemCommand($firstInboxId, $pinned->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $firstInboxId,
+                $pinned->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
-        $this->dispatch(new UpdateDockItemCommand($thirdInboxId, $changed->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => false],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $thirdInboxId,
+                $changed->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => false])),
+            ),
+        );
 
         $this->app->call([new CloseRecordDockLater($record, $versions, 5), 'handle']);
 
@@ -101,7 +111,7 @@ final class UndockItemsTest extends EngineTestCase
 
         $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
-        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from(['exitCode' => 0])));
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(0)));
 
         Queue::assertPushed(
             CloseRecordDockLater::class,
@@ -118,7 +128,7 @@ final class UndockItemsTest extends EngineTestCase
 
         $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
-        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from(['exitCode' => 2])));
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(2)));
 
         Queue::assertNotPushed(CloseRecordDockLater::class);
     }

@@ -27,10 +27,12 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Support\AgentFilesDialog;
 use Domain\Comments\Http\CommentForm;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Http\AgentFormFactory;
@@ -55,16 +57,15 @@ final class AgentShowPageTest extends EngineTestCase
     public function test_the_agent_shows_beside_the_list(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -93,7 +94,10 @@ final class AgentShowPageTest extends EngineTestCase
                 && $groups->firstWhere('key', 'related')['items'][1]['label'] === AgentFormFactory::RENAME)
             ->where(
                 'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->doesntContain('key', DialogReferenceData::to(CommentForm::class)->key),
+                fn (Collection $groups): bool => $groups->doesntContain(
+                    'key',
+                    DialogReferenceData::to(CommentForm::class)->key,
+                ),
             )
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
             ->where(
@@ -126,16 +130,15 @@ final class AgentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: TerminalDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $run = new CreateDriverRunCommand(
@@ -171,16 +174,15 @@ final class AgentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $this->recordSession($participant, StreamJsonDriver::class, 'claude-1', None::create());
@@ -198,16 +200,15 @@ final class AgentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $observation = new DeliveryObservation('inbox:inbox-1:message-1', [
@@ -235,16 +236,15 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $this->app->make(ScratchVolumeResolver::class)->volumeOf($participant->getKey());
@@ -273,16 +273,15 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $this->app->make(AgentFileInstaller::class)->install($participant, 0);
@@ -303,20 +302,27 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->codexAccount('Work');
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create(
-            $actor,
-            $this->accountId(),
-            driver: TerminalDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $actor->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
+            ),
         );
 
         $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
 
-        $this->assertNull(array_find($groups, static fn (array $found): bool => $found['dialog']['key'] === DialogReferenceData::to(SwitchAgentAccountCommand::class)->key));
+        $this->assertNull(
+            array_find(
+                $groups,
+                static fn (array $found): bool => $found['dialog']['key'] === DialogReferenceData::to(
+                    SwitchAgentAccountCommand::class,
+                )->key,
+            ),
+        );
     }
 
     public function test_the_account_form_moves_the_agent_to_the_account_it_sends(): void
@@ -327,7 +333,12 @@ final class AgentShowPageTest extends EngineTestCase
         $target = $this->codexAccount('Home');
         $provider = new CodexAccountProvider();
         $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
-        $form = array_find($groups, static fn (array $found): bool => $found['dialog']['key'] === DialogReferenceData::to(SwitchAgentAccountCommand::class)->key);
+        $form = array_find(
+            $groups,
+            static fn (array $found): bool => $found['dialog']['key'] === DialogReferenceData::to(
+                SwitchAgentAccountCommand::class,
+            )->key,
+        );
 
         $this->from("/agents/{$agent->id}")->post($form['url'], [
             'account' => $target,
@@ -361,15 +372,15 @@ final class AgentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsApi::class)->create(
-            $actor,
-            $this->accountId(),
-            driver: TerminalDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $actor->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
+            ),
         );
 
         $this->dispatch(new RecordActorPresenceCommand($agent->actorId));

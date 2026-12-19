@@ -9,8 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\MessageFilters;
@@ -48,7 +49,10 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
 
-        $this->assertSame([$message->id], $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all());
+        $this->assertSame(
+            [$message->id],
+            $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),
+        );
         $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->getKey()]);
     }
 
@@ -70,7 +74,10 @@ final class ReplyToMessageTest extends EngineTestCase
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt === 2);
 
         $this->assertCount(1, $this->messagesIn($inbox->id));
-        $this->assertSame([$message->id], $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all());
+        $this->assertSame(
+            [$message->id],
+            $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),
+        );
     }
 
     public function test_a_reply_is_tried_less_often_after_a_minute_and_no_more_once_the_wait_is_over(): void
@@ -123,19 +130,18 @@ final class ReplyToMessageTest extends EngineTestCase
      */
     private function agentWithCopyOf(Project $project): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agentActor,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agentActor->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
-        $data = CreateProjectCheckoutData::from(FolderMode::SeparateCopy);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::SeparateCopy);
 
         $created = $this->asActor(
             $agentActor,

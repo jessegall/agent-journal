@@ -98,14 +98,12 @@ final class RemakeableVolumeCleanupTest extends EngineTestCase
 
         Bus::fake([RemakeableVolumeCleanup::class]);
 
-        $data = RecordUnusedVolumesData::from([
-            'volumes' => [
-                [
-                    'name' => $name,
-                    'fault' => VolumeFault::LeftAfterWork,
-                    'madeAt' => self::MADE_AT,
-                    'inspection' => VolumeInspectionData::fromVolumeInspection($volume),
-                ],
+        $data = RecordUnusedVolumesData::new([
+            [
+                'name' => $name,
+                'fault' => VolumeFault::LeftAfterWork,
+                'madeAt' => self::MADE_AT,
+                'inspection' => VolumeInspectionData::fromVolumeInspection($volume),
             ],
         ]);
 

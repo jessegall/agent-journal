@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -17,7 +17,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The changes to a project; a field left out is not changed.
  */
-final class UpdateProjectData extends JournalData
+final class UpdateProjectData extends CommandData
 {
     public function __construct(
         #[Trimmed]
@@ -31,11 +31,22 @@ final class UpdateProjectData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     */
+    public static function new(
+        string|Optional $name = new Optional(),
+        string|Optional $folder = new Optional(),
+        string|Optional $remote = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * The project's files now also live in the repository at the address.
      */
     public static function withRemote(string $remote): self
     {
-        return self::from(['remote' => $remote]);
+        return self::new(remote: $remote);
     }
 
     /**

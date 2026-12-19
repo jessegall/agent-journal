@@ -6,9 +6,10 @@ namespace Domain\Memory\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Events\MemoryDeleted;
-use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 
 #[CommandTest(DeleteMemoryCommand::class)]
@@ -30,6 +31,8 @@ final class DeleteMemoryTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(MemoryApi::class)->create(text: 'Run only the domain tests.', weight: 9);
+        return $this->dispatch(
+            new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: 9)),
+        );
     }
 }

@@ -27,7 +27,7 @@ final class UpdateAccountTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new UpdateAccountCommand($accountId, UpdateAccountData::from(['label' => '  Home  '])));
+        $this->dispatch(new UpdateAccountCommand($accountId, UpdateAccountData::new('  Home  ')));
 
         $this->assertSame('Home', Account::query()->findOrFail($accountId)->label);
         $this->assertRaised(AccountUpdated::class);
@@ -39,7 +39,9 @@ final class UpdateAccountTest extends EngineTestCase
 
         $accountId = $this->codexAccount('Work');
 
-        $this->dispatch(new UpdateAccountCommand($accountId, UpdateAccountData::from(DeliveryMethod::Typing)));
+        $this->dispatch(
+            new UpdateAccountCommand($accountId, UpdateAccountData::fromDeliveryMethod(DeliveryMethod::Typing)),
+        );
 
         $this->assertSame(DeliveryMethod::Typing, Account::query()->findOrFail($accountId)->delivery_method->get());
     }
@@ -52,6 +54,8 @@ final class UpdateAccountTest extends EngineTestCase
 
         $this->expectException(AccountRefused::class);
 
-        $this->dispatch(new UpdateAccountCommand($accountId, UpdateAccountData::from(DeliveryMethod::Channel)));
+        $this->dispatch(
+            new UpdateAccountCommand($accountId, UpdateAccountData::fromDeliveryMethod(DeliveryMethod::Channel)),
+        );
     }
 }

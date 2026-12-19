@@ -7,9 +7,10 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ActorTasksPage::class)]
@@ -32,7 +33,9 @@ final class ActorTasksPageTest extends EngineTestCase
     {
         return $this->asActor(
             $actor,
-            fn () => $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.'),
+            fn () => $this->dispatch(
+                new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+            ),
         );
     }
 }

@@ -28,7 +28,7 @@ final readonly class CloseRecordDockLater implements BusMessage, DisplayOnly, Sh
      */
     public function handle(CommandBus $commands): void
     {
-        $data = UndockItemsData::from(['versions' => $this->versions]);
+        $data = UndockItemsData::new($this->versions);
 
         $commands->dispatch(new UndockItemsCommand($this->record, $data));
     }

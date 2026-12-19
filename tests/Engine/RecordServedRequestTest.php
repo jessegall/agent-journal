@@ -50,12 +50,7 @@ final class RecordServedRequestTest extends EngineTestCase
      */
     private function commandFor(string $path): RecordServedRequestCommand
     {
-        $data = RecordServedRequestData::from([
-            'method' => 'GET',
-            'path' => $path,
-            'status' => 200,
-            'durationMs' => 12,
-        ]);
+        $data = RecordServedRequestData::new('GET', $path, 200, 12);
 
         return new RecordServedRequestCommand($data);
     }

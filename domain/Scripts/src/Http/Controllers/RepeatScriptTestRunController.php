@@ -26,7 +26,7 @@ final readonly class RepeatScriptTestRunController
     public function __invoke(ScriptTestRunRequest $request): RedirectResponse
     {
         $run = $request->testRun()->getOrThrow(new NotFoundHttpException());
-        $data = CreateScriptTestRunData::from(['cases' => $run->cases()]);
+        $data = CreateScriptTestRunData::new($run->cases());
 
         $this->commands->dispatch(new CreateScriptTestRunCommand($run->script_id, $data));
 

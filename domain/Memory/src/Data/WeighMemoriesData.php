@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\IntegerValuesBetween;
 use Laravel\Mcp\Request;
@@ -14,7 +14,7 @@ use Spatie\LaravelData\Attributes\Validation\Min;
 /**
  * The weight each memory is given, by the memory's number.
  */
-final class WeighMemoriesData extends JournalData
+final class WeighMemoriesData extends CommandData
 {
     /**
      * @param  array<int, int>  $weights
@@ -23,6 +23,17 @@ final class WeighMemoriesData extends JournalData
         #[Min(1), IntegerValuesBetween(0, 9)]
         public readonly array $weights,
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     *
+     * @param  array<int, int>  $weights
+     * @return static
+     */
+    public static function new(array $weights): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 
     /**
      * The weights the tool's arguments list, each with the number of its memory.

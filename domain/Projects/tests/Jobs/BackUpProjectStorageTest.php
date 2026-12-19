@@ -184,7 +184,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $project = $this->readyProject();
         $storageId = Project::query()->findOrFail($project->id)->getFolderStorage()->id;
-        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::new('Ada');
 
         $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
 
@@ -206,7 +206,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         [$project] = $this->startedBackup();
         $storageId = Project::query()->findOrFail($project->id)->getFolderStorage()->id;
-        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::new('Ada');
 
         $this->expectExceptionObject(ProjectRefused::backupRunning());
 

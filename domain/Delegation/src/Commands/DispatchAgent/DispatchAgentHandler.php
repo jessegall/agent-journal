@@ -10,7 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
@@ -29,7 +29,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
 {
     public function __construct(
         private CurrentRun $current,
-        private ActorsApi $actors,
+        private Actors $actors,
         private AgentsApi $agents,
         private Inboxes $inboxes,
         private ProfilesApi $profiles,

@@ -217,10 +217,12 @@ final class WaitingStateTest extends EngineTestCase
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, $toolId, $command, $command, $segments));
 
-        $this->dispatch(new RecordShellSegmentSignalCommand($segment, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 1.0,
-        ])));
+        $this->dispatch(
+            new RecordShellSegmentSignalCommand(
+                $segment,
+                RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, 1.0),
+            ),
+        );
     }
 
     /**
@@ -228,12 +230,12 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function sayWaitingFor(string $actorId, string $command, string $title): void
     {
-        $data = StartAgentWaitData::from([
-            'command' => $command,
-            'title' => $title,
-        ]);
+        $data = StartAgentWaitData::new($command, $title);
 
-        $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand($data, Some::create(self::INBOX_ID))));
+        $this->asActor(
+            $actorId,
+            fn () => $this->dispatch(new StartAgentWaitCommand($data, Some::create(self::INBOX_ID))),
+        );
     }
 
     /**
@@ -249,11 +251,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function stopCommand(): void
     {
-        $data = RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Stopped,
-            'at' => 2.0,
-            'exitCode' => 3,
-        ]);
+        $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, 2.0, 3);
 
         $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, $data));
     }

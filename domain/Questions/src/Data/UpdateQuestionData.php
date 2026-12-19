@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use Domain\Questions\Enums\QuestionStatus;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -14,7 +14,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The changes to a question; a field left out is not changed.
  */
-final class UpdateQuestionData extends JournalData
+final class UpdateQuestionData extends CommandData
 {
     public function __construct(
         #[Trimmed]
@@ -25,10 +25,21 @@ final class UpdateQuestionData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     */
+    public static function new(
+        string|Optional $title = new Optional(),
+        string|Optional $context = new Optional(),
+        QuestionStatus|Optional $status = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * The value with only its status given.
      */
     public static function fromQuestionStatus(QuestionStatus $status): self
     {
-        return self::from(['status' => $status]);
+        return self::new(status: $status);
     }
 }

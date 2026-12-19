@@ -51,11 +51,7 @@ final class ChatNewPageTest extends EngineTestCase
 
         $actorId = $this->actor()->getKey();
 
-        $data = CreateAccountData::from([
-            'provider' => new ClaudeAccountProvider(),
-            'label' => 'Main',
-            'secret' => 'a-setup-token',
-        ]);
+        $data = CreateAccountData::new(new ClaudeAccountProvider(), 'a-setup-token', 'Main');
 
         $this->dispatch(new CreateAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAA', $data));
 
@@ -72,7 +68,7 @@ final class ChatNewPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateLocalAccountData::from(new ClaudeAccountProvider());
+        $data = CreateLocalAccountData::fromClaudeAccountProvider(new ClaudeAccountProvider());
 
         $this->dispatch(new CreateLocalAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAB', $data));
 
@@ -107,7 +103,7 @@ final class ChatNewPageTest extends EngineTestCase
 
         $busy = $this->readyProject();
         $free = $this->readyProject('/projects/beacon');
-        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::new('Ada');
         $storageId = $busy->getFolderStorage()->id;
 
         $this->dispatch(new CreateStorageLockCommand($busy->id, $storageId, $this->newActor()->getKey(), $data));
@@ -270,10 +266,14 @@ final class ChatNewPageTest extends EngineTestCase
      */
     private function beginTerminalRun(Actor $agent, string $inboxId): void
     {
-        $tokenHash = DriverRun::hashOf($inboxId);
-
         $this->dispatch(
-            new CreateDriverRunCommand($agent->getKey(), $inboxId, $tokenHash, StreamJsonDriver::class, DriverRunType::Terminal),
+            new CreateDriverRunCommand(
+                $agent->getKey(),
+                $inboxId,
+                DriverRun::hashOf($inboxId),
+                StreamJsonDriver::class,
+                DriverRunType::Terminal,
+            ),
         );
     }
 

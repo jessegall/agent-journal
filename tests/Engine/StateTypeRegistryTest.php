@@ -12,7 +12,7 @@ use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\StateTypeRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\States\ScriptsRootState;
@@ -33,14 +33,34 @@ final class StateTypeRegistryTest extends EngineTestCase
 
     public function test_a_domain_with_one_root_per_actor_type_names_its_states(): void
     {
-        $registry = new StateTypeRegistry(new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class), $this->app->make(SwitchedOffDomainReader::class), new NullLogger()), $this->app->make(ReflectorFactory::class));
+        $registry = new StateTypeRegistry(
+            new DomainRegistry(
+                [TestDomain::class],
+                new Filesystem(),
+                self::NO_CORE_DOMAINS,
+                $this->app->make(ReflectorFactory::class),
+                $this->app->make(SwitchedOffDomainReader::class),
+                new NullLogger(),
+            ),
+            $this->app->make(ReflectorFactory::class),
+        );
 
         $this->assertSame('boxes.root', $registry->nameOf($this->app->make(BoxRootState::class)));
     }
 
     public function test_a_domain_with_two_roots_for_one_actor_type_is_refused(): void
     {
-        $registry = new StateTypeRegistry(new DomainRegistry([TwoRootsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class), $this->app->make(SwitchedOffDomainReader::class), new NullLogger()), $this->app->make(ReflectorFactory::class));
+        $registry = new StateTypeRegistry(
+            new DomainRegistry(
+                [TwoRootsDomain::class],
+                new Filesystem(),
+                self::NO_CORE_DOMAINS,
+                $this->app->make(ReflectorFactory::class),
+                $this->app->make(SwitchedOffDomainReader::class),
+                new NullLogger(),
+            ),
+            $this->app->make(ReflectorFactory::class),
+        );
 
         $this->expectException(StateRefused::class);
 
@@ -51,7 +71,7 @@ final class StateTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $outside = $actors->create();
         $agent = $this->agentOn($this->codexAccount('Roots'));
 
@@ -78,14 +98,17 @@ final class StateTypeRegistryTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentOn($this->codexAccount('Roots'));
-        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
+        $actor = $this->domain(Actors::class)->findOrFail($agent->actorId);
         $registry = $this->domain(StateTypeRegistry::class);
 
         DB::enableQueryLog();
 
         $registry->rootsOf($actor);
 
-        $agentReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'from "agents"'));
+        $agentReads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'from "agents"'),
+        );
 
         $this->assertCount(1, $agentReads);
     }

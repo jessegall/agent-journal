@@ -41,7 +41,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
             Process::create($this->actors->actorOf($run->actor_id), $run, CreateProcessData::of($hookCall->id, $shell));
         }
 
-        $run->recordFileChanges(RecordFileChangesData::from(['changes' => $this->changesOf($run, $command->call)]));
+        $run->recordFileChanges(RecordFileChangesData::new($this->changesOf($run, $command->call)));
 
         if ($run->isEndedBy($command->call)) {
             $run->end();

@@ -16,9 +16,11 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -71,10 +73,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $agent = $this->claudeAgent();
 
-        $data = SwitchAgentAccountData::from([
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]);
+        $data = SwitchAgentAccountData::new('haiku', 'low');
 
         $command = new SwitchAgentAccountCommand($agent->id, $this->codexAccount('Work'), $data);
 
@@ -117,11 +116,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $agent = $this->terminalAgent();
         $accountId = $this->codexAccount('Work');
 
-        $data = SwitchAgentAccountData::from([
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-            'isHandover' => true,
-        ]);
+        $data = SwitchAgentAccountData::new('gpt-6-luna', 'low', true);
 
         $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, $data));
 
@@ -157,7 +152,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $user = $this->actor();
         $agent = $this->claudeAgent();
-        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
+        $actor = $this->domain(Actors::class)->findOrFail($agent->actorId);
         $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $actor]);
 
@@ -183,10 +178,9 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->assertStringNotContainsString(self::COLOUR, $this->startOf($actor));
 
-        $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, SwitchAgentAccountData::from([
-            'model' => 'haiku',
-            'effort' => 'low',
-        ])));
+        $this->dispatch(
+            new SwitchAgentAccountCommand($agent->id, $accountId, SwitchAgentAccountData::new('haiku', 'low')),
+        );
 
         $missed = $this->startOf($actor);
 
@@ -218,10 +212,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private static function luna(): SwitchAgentAccountData
     {
-        return SwitchAgentAccountData::from([
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]);
+        return SwitchAgentAccountData::new('gpt-6-luna', 'low');
     }
 
     /**
@@ -229,16 +220,15 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private function claudeAgent(): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create(
-            $actor,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        return $this->dispatch(
+            new CreateAgentCommand(
+                $actor->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
     }
 
@@ -247,16 +237,15 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private function terminalAgent(): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create(
-            $actor,
-            $this->accountId(),
-            name: 'Ada',
-            driver: TerminalDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        return $this->dispatch(
+            new CreateAgentCommand(
+                $actor->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
     }
 }

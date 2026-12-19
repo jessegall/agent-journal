@@ -7,6 +7,8 @@ namespace Domain\Notifications\Tests\Pages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
+use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Http\Data\NotificationBellPropsData;
 use Domain\Notifications\NotificationsApi;
@@ -25,7 +27,9 @@ final class NotificationBellPropsDataTest extends EngineTestCase
 
         $read = $this->notificationFor($actor, $actor->getKey());
 
-        $this->domain(NotificationsApi::class)->update($read->id, status: NotificationStatus::Read);
+        $this->dispatch(
+            new UpdateNotificationCommand([$read->id], UpdateNotificationData::new(status: NotificationStatus::Read)),
+        )[0];
 
         $this->notificationFor($actor, '01JAAAAAAAAAAAAAAAAAAAAAAA');
 

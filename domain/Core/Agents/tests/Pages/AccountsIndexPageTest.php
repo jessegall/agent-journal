@@ -21,9 +21,10 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\UsageData;
 use App\Http\Menus\Data\MenuReferenceData;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Inertia\Testing\AssertableInertia;
@@ -37,18 +38,17 @@ final class AccountsIndexPageTest extends EngineTestCase
 
         $actorId = $this->actor()->getKey();
 
-        $data = CreateAccountData::from([
-            'provider' => new CodexAccountProvider(),
-            'label' => 'Work',
-            'secret' => 'an-api-key',
-        ]);
+        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', 'Work');
 
         $this->dispatch(new CreateAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAA', $data));
 
         $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.title', 'Accounts')
             ->where('results.items.0.label', 'Work')
-            ->where('results.items.0.contextMenu.mark', MenuReferenceData::to(AccountMenu::class, '01JAAAAAAAAAAAAAAAAAAAAAAA')->mark)
+            ->where(
+                'results.items.0.contextMenu.mark',
+                MenuReferenceData::to(AccountMenu::class, '01JAAAAAAAAAAAAAAAAAAAAAAA')->mark,
+            )
             ->where('results.items.0.line', new CodexAccountProvider()->label())
             ->where('landing.ways.0.line', __('agents.accounts.way_line'))
             ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(AddAccountDialogData::class)->key)
@@ -60,16 +60,15 @@ final class AccountsIndexPageTest extends EngineTestCase
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
 
         $accountId = $this->accountId();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agentActor,
-            $accountId,
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agentActor->getKey(),
+                $accountId,
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $this->get('/accounts')->assertInertia(

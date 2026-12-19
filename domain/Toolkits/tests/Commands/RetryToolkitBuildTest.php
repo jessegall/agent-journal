@@ -49,7 +49,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
         $this->finish($this->build, 1, 'secret-1');
 
         $version = $this->build->refresh()->version;
-        $data = RetryToolkitBuildData::from(['version' => $version]);
+        $data = RetryToolkitBuildData::new($version);
 
         $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $data));
         $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $data));
@@ -81,7 +81,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $this->finish($this->build, 2, 'secret-2');
 
-        $data = RetryToolkitBuildData::from(['version' => $this->build->refresh()->version]);
+        $data = RetryToolkitBuildData::new($this->build->refresh()->version);
 
         $this->assertThrows(
             fn () => $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $data)),
@@ -96,7 +96,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $this->finish($this->build, 1, 'secret-1');
 
-        $data = RetryToolkitBuildData::from(['version' => 1]);
+        $data = RetryToolkitBuildData::new(1);
 
         $this->assertThrows(
             fn () => $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $data)),
@@ -113,7 +113,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $version = $this->build->refresh()->version;
 
-        $this->dispatch(new RetryToolkitBuildCommand($this->build->id, RetryToolkitBuildData::from([])));
+        $this->dispatch(new RetryToolkitBuildCommand($this->build->id, RetryToolkitBuildData::new()));
 
         $build = $this->build->refresh();
 

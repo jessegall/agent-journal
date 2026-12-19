@@ -20,15 +20,9 @@ final class CreatePlanTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreatePlanCommand(CreatePlanData::from([
-            'title' => 'Ship it',
-            'brief' => 'Release 6.',
-        ])));
+        $first = $this->dispatch(new CreatePlanCommand(CreatePlanData::new('Ship it', 'Release 6.')));
 
-        $second = $this->dispatch(new CreatePlanCommand(CreatePlanData::from([
-            'title' => 'Then rest',
-            'brief' => '',
-        ])));
+        $second = $this->dispatch(new CreatePlanCommand(CreatePlanData::new('Then rest', '')));
 
         $this->assertSame([PlanStatus::Draft, $first->number + 1], [$first->status, $second->number]);
         $this->assertRaised(PlanCreated::class);

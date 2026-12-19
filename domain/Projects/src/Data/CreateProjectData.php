@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -15,7 +15,7 @@ use Spatie\LaravelData\Optional;
 /**
  * What a new project is made with.
  */
-final class CreateProjectData extends JournalData
+final class CreateProjectData extends CommandData
 {
     /**
      * @param  string  $name
@@ -37,14 +37,29 @@ final class CreateProjectData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     *
+     * @param  string  $name
+     * @param  bool  $startsRepository
+     * @param  string|Optional  $remote
+     * @param  string|Option<string>|null  $folder
+     * @return static
+     */
+    public static function new(
+        string $name,
+        bool $startsRepository = false,
+        string|Optional $remote = new Optional(),
+        string|Option|null $folder = null,
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * A new project of the name, whose files the journal keeps in a Git repository of its own.
      */
     public static function newRepository(string $name): self
     {
-        return self::from([
-            'name' => $name,
-            'startsRepository' => true,
-        ]);
+        return self::new($name, true);
     }
 
     /**
@@ -52,9 +67,6 @@ final class CreateProjectData extends JournalData
      */
     public static function clonedFrom(string $remote): self
     {
-        return self::from([
-            'name' => basename($remote, '.git'),
-            'remote' => $remote,
-        ]);
+        return self::new(basename($remote, '.git'), remote: $remote);
     }
 }

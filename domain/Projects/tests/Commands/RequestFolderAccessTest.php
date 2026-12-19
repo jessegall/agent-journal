@@ -29,7 +29,7 @@ final class RequestFolderAccessTest extends EngineTestCase
 
         $exports = $this->exportsFolder();
         $project = $this->projectIn('');
-        $data = RequestFolderAccessData::from(['folder' => self::FOLDER]);
+        $data = RequestFolderAccessData::new(self::FOLDER);
 
         $this->dispatch(new RequestFolderAccessCommand($project->id, $data));
 
@@ -53,9 +53,12 @@ final class RequestFolderAccessTest extends EngineTestCase
 
         config(['projects.host_folders' => false]);
 
-        $data = RequestFolderAccessData::from(['folder' => self::FOLDER]);
+        $data = RequestFolderAccessData::new(self::FOLDER);
 
-        $this->assertThrows(fn () => $this->dispatch(new RequestFolderAccessCommand($project->id, $data)), ProjectRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new RequestFolderAccessCommand($project->id, $data)),
+            ProjectRefused::class,
+        );
         $this->assertCount(0, $project->allStorages());
         $this->assertFileDoesNotExist("{$exports}/asked.list");
     }
@@ -67,7 +70,7 @@ final class RequestFolderAccessTest extends EngineTestCase
         $this->exportsFolder();
 
         $project = $this->projectIn('');
-        $data = RequestFolderAccessData::from(['folder' => self::FOLDER]);
+        $data = RequestFolderAccessData::new(self::FOLDER);
 
         $this->dispatch(new RequestFolderAccessCommand($project->id, $data));
 
@@ -82,7 +85,7 @@ final class RequestFolderAccessTest extends EngineTestCase
 
         $this->sendReport($project, $code, self::FOLDER);
 
-        $data = RequestFolderAccessData::from(['folder' => self::FOLDER]);
+        $data = RequestFolderAccessData::new(self::FOLDER);
 
         $this->expectExceptionObject(ProjectRefused::folderLinked());
 
@@ -99,7 +102,7 @@ final class RequestFolderAccessTest extends EngineTestCase
 
         $exports = $this->exportsFolder();
         $project = $this->projectIn('');
-        $data = RequestFolderAccessData::from(['folder' => '/projects/atlas']);
+        $data = RequestFolderAccessData::new('/projects/atlas');
 
         $this->dispatch(new RequestFolderAccessCommand($project->id, $data));
 
@@ -107,6 +110,9 @@ final class RequestFolderAccessTest extends EngineTestCase
 
         $this->assertSame(ProjectStorageStatus::NotChecked, $storage->status);
         $this->assertFileDoesNotExist("{$exports}/asked.list");
-        Bus::assertDispatched(InspectFolder::class, static fn (InspectFolder $job): bool => $job->storageId === $storage->id);
+        Bus::assertDispatched(
+            InspectFolder::class,
+            static fn (InspectFolder $job): bool => $job->storageId === $storage->id,
+        );
     }
 }

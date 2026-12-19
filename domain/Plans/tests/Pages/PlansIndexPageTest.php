@@ -11,12 +11,20 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Autofill\AutofillDomain;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Data\CreatePhaseData;
+use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
@@ -114,7 +122,9 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $done->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
 
-        $this->domain(TasksApi::class)->update($done->id, status: TaskStatus::Completed, outcome: 'Fixed.');
+        $this->dispatch(
+            new UpdateTaskCommand($done->id, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Fixed.')),
+        );
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', "Plan {$plan->number} · Ship it")
@@ -133,9 +143,11 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $deleted->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
 
-        $tasks->update($finished->id, status: TaskStatus::Completed, outcome: 'Fixed.');
+        $this->dispatch(
+            new UpdateTaskCommand($finished->id, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Fixed.')),
+        );
 
-        $tasks->delete($deleted->id);
+        $this->dispatch(new DeleteTaskCommand($deleted->id));
 
         $line = __('plans.progress_line.of_tasks_done', [
             'finished_task_count' => 1,
@@ -154,18 +166,20 @@ final class PlansIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(PlansApi::class)->create(title: 'Ship it', brief: 'Release 6.');
+        return $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansApi::class)->createPhase($plan->id, title: 'Build', goal: 'It runs.');
+        return $this->dispatch(
+            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
+        );
     }
 
     private function task(): TaskResource
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

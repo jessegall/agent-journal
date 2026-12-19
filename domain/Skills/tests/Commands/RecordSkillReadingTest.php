@@ -11,15 +11,18 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Jobs\MarkSkillRead;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -89,7 +92,7 @@ final class RecordSkillReadingTest extends EngineTestCase
 
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
         $this->read($skill);
-        $this->domain(SkillsApi::class)->update($skill->id, body: self::NEWER_BODY);
+        $this->dispatch(new UpdateSkillCommand($skill->id, UpdateSkillData::new(body: self::NEWER_BODY)));
         $this->read($skill);
 
         File::deleteDirectory($root);
@@ -108,7 +111,7 @@ final class RecordSkillReadingTest extends EngineTestCase
 
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
         $this->read($skill);
-        $this->domain(SkillsApi::class)->delete($skill->id);
+        $this->dispatch(new DeleteSkillCommand($skill->id));
 
         $dialog = $this->dialogOf($this->readMarks()[0]);
 
@@ -150,10 +153,10 @@ final class RecordSkillReadingTest extends EngineTestCase
      */
     private function skill(string $body): SkillResource
     {
-        return $this->domain(SkillsApi::class)->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: $body,
+        return $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: 'Messages', description: 'Read before answering messages.', body: $body),
+            ),
         );
     }
 
@@ -171,20 +174,20 @@ final class RecordSkillReadingTest extends EngineTestCase
     /**
      * The marks of skill reads in the chat, the first first.
      *
-     * @return list<ChatMarkResource>
+     * @return list<ChatMark>
      */
     private function readMarks(): array
     {
         return array_values(array_filter(
             ChatMark::query()->inInbox($this->chatId)->firstUpTo(20)->get()->all(),
-            static fn (ChatMarkResource $mark): bool => $mark->markKey->getOrElse('') === MarkSkillRead::KEY,
+            static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === MarkSkillRead::KEY,
         ));
     }
 
     /**
      * What the mark opens.
      */
-    private function dialogOf(ChatMarkResource $mark): MarkDialogData
+    private function dialogOf(ChatMark $mark): MarkDialogData
     {
         return $this->app->make(MarkRegistry::class)->read($mark);
     }

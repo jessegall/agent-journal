@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
+use Domain\Toolkits\Data\NewToolData;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitEntryCreated;
@@ -32,17 +33,17 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->assertTrue($search->type->is(EntryType::Toolkit));
         $this->assertSame(['rg-files', 'rg', 'search'], $search->firstRevision()->get()->reachable_keys);
         $this->assertTrue($this->domain(ToolkitsApi::class)->find($search->id)->isDefined());
-        $this->assertRaised(ToolkitEntryCreated::class, fn (ToolkitEntryCreated $event): bool => $event->entryId === $search->id);
+        $this->assertRaised(
+            ToolkitEntryCreated::class,
+            fn (ToolkitEntryCreated $event): bool => $event->entryId === $search->id,
+        );
     }
 
     public function test_an_agent_names_what_goes_in_the_kit_and_a_second_kit_of_one_name_gets_its_toolkit_key(): void
     {
         $this->seedSearch();
 
-        $data = CreateToolkitEntryData::from([
-            'name' => 'Web',
-            'contents' => ['search', 'rg@1'],
-        ]);
+        $data = CreateToolkitEntryData::new('Web', ['search', 'rg@1']);
 
         $first = $this->entryOf($this->dispatch(new CreateToolkitEntryCommand($data)));
         $second = $this->entryOf($this->dispatch(new CreateToolkitEntryCommand($data)));
@@ -64,10 +65,7 @@ final class CreateToolkitEntryTest extends EngineTestCase
 
         $reviewed = $this->creation('web', $this->kitValue([], ['search@1']));
 
-        $data = CreateToolkitEntryData::from([
-            'name' => 'Web',
-            'contents' => ['rg@1'],
-        ]);
+        $data = CreateToolkitEntryData::new('Web', ['rg@1']);
 
         $this->dispatch(new CreateToolkitEntryCommand($data));
 
@@ -81,7 +79,7 @@ final class CreateToolkitEntryTest extends EngineTestCase
 
         $creation = $this->creation('web', $this->kitValue([], ['search@1']));
 
-        $unreviewed = CreateToolkitEntryData::from([
+        $unreviewed = CreateToolkitEntryData::validateAndCreate([
             ...$creation->toArray(),
             'preview' => str_repeat('0', 64),
         ]);
@@ -93,10 +91,7 @@ final class CreateToolkitEntryTest extends EngineTestCase
     {
         $this->seedSearch();
 
-        $creation = CreateToolkitEntryData::from([
-            'name' => 'Web',
-            'contents' => ['jq'],
-        ]);
+        $creation = CreateToolkitEntryData::new('Web', ['jq']);
 
         $this->assertRefused(ToolkitRefused::missing([], 'jq'), $creation);
         $this->assertSame(0, DB::table('toolkit_entries')->where('key', 'web')->count());
@@ -106,14 +101,11 @@ final class CreateToolkitEntryTest extends EngineTestCase
     {
         $this->seedSearch();
 
-        $data = CreateToolkitEntryData::from([
-            'name' => 'ripgrep',
-            'tool' => [
-                'step' => 'rg-files',
-                'commands' => ['ripgrep' => 'rg'],
-                'arguments' => ['--version'],
-            ],
-        ]);
+        $data = CreateToolkitEntryData::new('ripgrep', [], NewToolData::from([
+            'step' => 'rg-files',
+            'commands' => ['ripgrep' => 'rg'],
+            'arguments' => ['--version'],
+        ]));
 
         $tool = $this->entryOf($this->dispatch(new CreateToolkitEntryCommand($data)));
 
@@ -127,14 +119,10 @@ final class CreateToolkitEntryTest extends EngineTestCase
     {
         $this->seedSearch();
 
-        $data = CreateToolkitEntryData::from([
-            'name' => 'Second rg',
-            'tool' => [
-                'step' => 'rg-files',
-                'commands' => ['rg' => 'rg'],
-                'arguments' => [],
-            ],
-        ]);
+        $data = CreateToolkitEntryData::new('Second rg', [], NewToolData::from([
+            'step' => 'rg-files',
+            'commands' => ['rg' => 'rg'],
+        ]));
 
         $this->assertRefused(ToolkitRefused::programTaken('rg', 'rg'), $data);
         $this->assertSame(0, DB::table('toolkit_entries')->where('key', 'second-rg')->count());

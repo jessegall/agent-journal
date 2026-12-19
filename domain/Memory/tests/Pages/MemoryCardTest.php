@@ -8,12 +8,13 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\MemoryCardData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Http\MemoryCard;
-use Domain\Memory\MemoryApi;
 use Domain\Memory\Models\Memory;
 
 #[Tests(MemoryCard::class)]
@@ -45,7 +46,7 @@ final class MemoryCardTest extends EngineTestCase
         $reference = $this->reference();
 
         $this->dispatch(
-            new UpdateMemoryCommand($reference->id, UpdateMemoryData::from(['text' => self::CHANGED_TEXT])),
+            new UpdateMemoryCommand($reference->id, UpdateMemoryData::new(self::CHANGED_TEXT)),
         );
 
         $this->assertSame(self::CHANGED_TEXT, $this->cardOf($reference)->text);
@@ -67,7 +68,7 @@ final class MemoryCardTest extends EngineTestCase
     {
         $this->actor();
 
-        $memory = $this->domain(MemoryApi::class)->create(text: self::TEXT, weight: 9);
+        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: self::TEXT, weight: 9)));
 
         return RecordReference::to(Memory::class, $memory->id);
     }

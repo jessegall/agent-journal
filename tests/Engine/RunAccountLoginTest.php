@@ -41,8 +41,14 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertSame('signins', new RunAccountLogin('login-1')->connection);
         $this->assertSame('images', new PrepareProviderImage('claude')->connection);
         $this->assertSame('images', new BuildEveryAgentImage()->connection);
-        $this->assertGreaterThan(new PrepareProviderImage('claude')->timeout, config('queue.connections.images.retry_after'));
-        $this->assertGreaterThan(new RunAccountLogin('login-1')->timeout, config('queue.connections.signins.retry_after'));
+        $this->assertGreaterThan(
+            new PrepareProviderImage('claude')->timeout,
+            config('queue.connections.images.retry_after'),
+        );
+        $this->assertGreaterThan(
+            new RunAccountLogin('login-1')->timeout,
+            config('queue.connections.signins.retry_after'),
+        );
     }
 
     public function test_a_codex_device_login_shows_its_code_and_connects_the_account_it_wrote(): void
@@ -183,7 +189,7 @@ final class RunAccountLoginTest extends EngineTestCase
     {
         Queue::fake();
 
-        $data = StartAccountLoginData::from(['provider' => $provider]);
+        $data = StartAccountLoginData::new($provider);
 
         $this->actor();
 
@@ -205,7 +211,9 @@ final class RunAccountLoginTest extends EngineTestCase
 
         new RunAccountLogin($login->id)->handle($launcher, $queue);
 
-        Queue::assertPushed(WatchAccountLogin::class, function (WatchAccountLogin $watch) use ($launcher, $queue): bool {
+        Queue::assertPushed(WatchAccountLogin::class, function (
+            WatchAccountLogin $watch,
+        ) use ($launcher, $queue): bool {
             $watch->handle($launcher, $this->app->make(CommandBus::class), $queue);
 
             return true;

@@ -8,10 +8,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
-use Domain\Scripts\ScriptsApi;
+use Domain\Scripts\Data\StoreValueData;
 
 #[CommandTest(DeleteScriptStoreValuesCommand::class)]
 final class DeleteScriptStoreValuesTest extends EngineTestCase
@@ -50,8 +52,15 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
      */
     private function createScript(string $name): string
     {
-        return $this->domain(ScriptsApi::class)
-            ->create(name: $name, source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n")
+        return $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: $name,
+                    source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
+        )
             ->id;
     }
 
@@ -60,9 +69,6 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
      */
     private static function valueOf(string $name): SetScriptStoreValueData
     {
-        return SetScriptStoreValueData::from([
-            'name' => $name,
-            'value' => ['value' => 1],
-        ]);
+        return SetScriptStoreValueData::new($name, StoreValueData::from(['value' => 1]));
     }
 }

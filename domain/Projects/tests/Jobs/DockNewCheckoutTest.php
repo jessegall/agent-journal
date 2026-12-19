@@ -94,7 +94,7 @@ final class DockNewCheckoutTest extends EngineTestCase
      */
     private static function separateCopy(): CreateProjectCheckoutData
     {
-        return CreateProjectCheckoutData::from(FolderMode::SeparateCopy);
+        return CreateProjectCheckoutData::fromFolderMode(FolderMode::SeparateCopy);
     }
 
     /**

@@ -14,9 +14,10 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use App\Engine\Testing\WorkingLauncher;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -138,16 +139,15 @@ final class MessagesStateTest extends EngineTestCase
         $this->letRepliesRun();
 
         $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agentActor,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agentActor->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $inboxes = $this->domain(Inboxes::class);
@@ -169,7 +169,10 @@ final class MessagesStateTest extends EngineTestCase
             'driver' => StreamJsonDriver::key(),
         ]);
 
-        $this->assertSame([], $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all());
+        $this->assertSame(
+            [],
+            $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),
+        );
 
         $owed = ActorFrame::query()->forActor($agentActor->getKey())->forTypes(['agents.reply_to_message'])->count();
 
@@ -263,7 +266,13 @@ final class MessagesStateTest extends EngineTestCase
         }
 
         $this->assertCount(1, $launcher->starts);
-        $this->assertSame([], $this->domain(Inboxes::class)->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))->keys()->all());
+        $this->assertSame(
+            [],
+            $this->domain(Inboxes::class)
+                ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
+                ->keys()
+                ->all(),
+        );
 
         $replyTargets = array_map(
             static fn (MessageContract $message): string => $message->repliesToMessageId->getOrElse(''),
@@ -293,7 +302,13 @@ final class MessagesStateTest extends EngineTestCase
             'handle',
         ]), RuntimeException::class);
 
-        $this->assertSame($messageIds, $this->domain(Inboxes::class)->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))->keys()->all());
+        $this->assertSame(
+            $messageIds,
+            $this->domain(Inboxes::class)
+                ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
+                ->keys()
+                ->all(),
+        );
         $this->assertSame(0, TurnDelivery::query()->count());
     }
 
@@ -318,7 +333,13 @@ final class MessagesStateTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[1]), 'handle']);
 
         $this->assertCount(0, $launcher->starts);
-        $this->assertSame($messageIds, $this->domain(Inboxes::class)->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))->keys()->all());
+        $this->assertSame(
+            $messageIds,
+            $this->domain(Inboxes::class)
+                ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
+                ->keys()
+                ->all(),
+        );
     }
 
     public function test_a_message_that_comes_in_while_the_program_starts_keeps_waiting(): void
@@ -380,16 +401,15 @@ final class MessagesStateTest extends EngineTestCase
         Queue::fake();
 
         $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agent,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agent->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $inboxes = $this->domain(Inboxes::class);
@@ -405,16 +425,15 @@ final class MessagesStateTest extends EngineTestCase
         $this->letRepliesRun();
 
         $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agentActor,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agentActor->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $inboxes = $this->domain(Inboxes::class);

@@ -8,8 +8,10 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Http\Pages\QuestionShowPage;
-use Domain\Questions\QuestionsApi;
+use Domain\Questions\Models\Question;
 use Domain\Questions\Resources\QuestionResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -39,7 +41,7 @@ final class QuestionShowPageTest extends EngineTestCase
 
         $this->post($address, ['answer' => 'Postgres.']);
 
-        $this->assertSame('Postgres.', $this->domain(QuestionsApi::class)->findOrFail($question->id)->answer->get());
+        $this->assertSame('Postgres.', Question::query()->findOrFail($question->id)->asResource()->answer->get());
 
         $this->get("/questions/{$question->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('question.answer', 'Postgres.')
@@ -58,6 +60,10 @@ final class QuestionShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(QuestionsApi::class)->create(title: 'Which database?', context: 'Postgres or SQLite.');
+        return $this->dispatch(
+            new CreateQuestionCommand(
+                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
+            ),
+        );
     }
 }

@@ -55,10 +55,6 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
     {
         $preview = $this->github->previewOf($token, $repository);
 
-        return CreateRepositoryImportData::from([
-            'repository' => $preview->repository,
-            'branch' => $preview->branch,
-            'commit' => $preview->commit,
-        ]);
+        return CreateRepositoryImportData::new($preview->repository, $preview->branch, $preview->commit);
     }
 }

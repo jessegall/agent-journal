@@ -8,11 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
-use Domain\Projects\ProjectsApi;
 
 #[CommandTest(CreateProjectLinkCommand::class)]
 final class CreateProjectLinkTest extends EngineTestCase
@@ -53,7 +54,9 @@ final class CreateProjectLinkTest extends EngineTestCase
     {
         $created = $this->asActor(
             $actor,
-            fn () => $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal'),
+            fn () => $this->dispatch(
+                new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+            ),
         );
 
         return Project::query()->findOrFail($created->id);

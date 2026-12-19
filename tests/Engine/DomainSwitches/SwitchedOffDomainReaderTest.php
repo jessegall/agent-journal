@@ -33,7 +33,7 @@ final class SwitchedOffDomainReaderTest extends EngineTestCase
 
         $this->actor();
 
-        $this->dispatch(new UpdateDomainSwitchCommand('memory', UpdateDomainSwitchData::from(['isOn' => false])));
+        $this->dispatch(new UpdateDomainSwitchCommand('memory', UpdateDomainSwitchData::new(false)));
     }
 
     public function test_a_domain_switched_off_is_read_as_off(): void

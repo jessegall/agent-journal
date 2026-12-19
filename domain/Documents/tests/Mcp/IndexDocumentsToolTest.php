@@ -7,7 +7,8 @@ namespace Domain\Documents\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Documents\DocumentsApi;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
 
 #[ToolTest(IndexDocumentsTool::class)]
@@ -18,10 +19,8 @@ final class IndexDocumentsToolTest extends EngineTestCase
         $this->actor();
 
         foreach (['Notes', 'Minutes'] as $title) {
-            $this->domain(DocumentsApi::class)->create(
-                title: $title,
-                abstract: 'Notes.',
-                body: 'Text.',
+            $this->dispatch(
+                new CreateDocumentCommand(CreateDocumentData::new(title: $title, abstract: 'Notes.', body: 'Text.')),
             );
         }
 

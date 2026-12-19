@@ -43,7 +43,12 @@ final class StartCloneAttemptTest extends EngineTestCase
         $import = $this->waitingImport();
 
         $this->dispatch(new StartCloneAttemptCommand($import->id, $this->digestData('first')));
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(RepositoryImportStatus::Failed)));
+        $this->dispatch(
+            new UpdateRepositoryImportCommand(
+                $import->id,
+                UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Failed),
+            ),
+        );
 
         $this->assertDatabaseHas('repository_imports', [
             'id' => $import->id,
@@ -76,6 +81,6 @@ final class StartCloneAttemptTest extends EngineTestCase
      */
     private function digestData(string $token): StartCloneAttemptData
     {
-        return StartCloneAttemptData::from(['tokenDigest' => hash('sha256', $token)]);
+        return StartCloneAttemptData::new(hash('sha256', $token));
     }
 }

@@ -13,8 +13,9 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\ToolIndex;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
@@ -83,7 +84,7 @@ final class InstructionComposerTest extends EngineTestCase
 
         $project = $this->readyProject();
         $agent = $this->agentOn(StreamJsonDriver::class);
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
 
         $created = $this->asActor(
             $agent,
@@ -133,16 +134,15 @@ final class InstructionComposerTest extends EngineTestCase
      */
     private function agentOn(string $driver): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agent,
-            $this->accountId(),
-            name: 'Ada',
-            driver: $driver,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agent->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         return $agent;

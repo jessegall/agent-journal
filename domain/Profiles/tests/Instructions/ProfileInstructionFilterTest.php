@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Instructions;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Instructions\ProfileInstructionFilter;
-use Domain\Profiles\ProfilesApi;
 use Illuminate\Support\Facades\DB;
 
 #[Tests(ProfileInstructionFilter::class)]
@@ -22,20 +24,24 @@ final class ProfileInstructionFilterTest extends EngineTestCase
     {
         $this->actor();
 
-        $profile = $this->domain(ProfilesApi::class)->create(
-            name: 'Worker',
-            program: 'claude',
-            model: 'sonnet',
-            brief: 'Write the code the task asks for.',
+        $profile = $this->dispatch(
+            new CreateProfileCommand(
+                CreateProfileData::new(
+                    name: 'Worker',
+                    program: new ClaudeAccountProvider(),
+                    model: 'sonnet',
+                    brief: 'Write the code the task asks for.',
+                ),
+            ),
         );
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
 
         $this->dispatch(
-            new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])),
+            new UpdateProfileCommand($profile->id, UpdateProfileData::new(excludedInstructions: ['shell'])),
         );
 
         DB::enableQueryLog();

@@ -12,8 +12,6 @@ use App\Engine\Options\Option;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
-use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
-use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
@@ -22,7 +20,6 @@ use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -50,8 +47,6 @@ final readonly class AgentsApi implements DomainApi
         private CommandBus $commands,
     ) {}
 
-    // ----------[ Reads ]----------
-
     /**
      * Finds the agent with the id, if there is one.
      *
@@ -61,16 +56,6 @@ final readonly class AgentsApi implements DomainApi
     public function find(string $id): Option
     {
         return Agent::findById($id)->map(static fn (Agent $agent): AgentResource => $agent->asResource());
-    }
-
-    /**
-     * Whether the agent works on a local account, in a terminal on a user's own machine.
-     */
-    public function isLocal(string $agentId): bool
-    {
-        $agent = Agent::query()->findOrFail($agentId);
-
-        return $agent->isLocal();
     }
 
     /**
@@ -134,9 +119,6 @@ final readonly class AgentsApi implements DomainApi
     }
 
     /**
-     * Whether the actor is an agent.
-     */
-    /**
      * The actor id of every agent.
      *
      * @return list<string>
@@ -154,39 +136,13 @@ final readonly class AgentsApi implements DomainApi
         return Agent::query()->forActorIds([$actorId])->exists();
     }
 
-    // ----------[ Writes ]----------
-
-    /**
-     * Creates the agent for an actor.
-     *
-     * @param  Actor  $participant
-     * @param  string  $accountId
-     * @param  class-string<Driver>  $driver
-     * @param  string  $model
-     * @param  string  $effort
-     * @param  string|Optional  $name
-     * @return AgentResource
-     */
-    public function create(
-        Actor $participant,
-        string $accountId,
-        string $driver,
-        string $model,
-        string $effort,
-        string|Optional $name = new Optional(),
-    ): AgentResource {
-        $data = CreateAgentData::of($name, $driver, $model, $effort);
-
-        return $this->commands->dispatch(new CreateAgentCommand($participant->getKey(), $accountId, $data));
-    }
-
     /**
      * Starts a conversation of the acting actor with a new agent on the account, on the driver, model and effort given,
      * and gives back the agent's actor and their inbox.
      *
      * @param  string  $accountId
      * @param  string  $label
-     * @param  class-string<Driver>|string  $driver  the driver's class or key
+     * @param  class-string<Driver>  $driver
      * @param  string  $model
      * @param  string  $effort
      * @param  string|Optional  $name
@@ -200,12 +156,9 @@ final readonly class AgentsApi implements DomainApi
         string $effort,
         string|Optional $name = new Optional(),
     ): StartedConversationData {
-        $agent = CreateAgentData::of($name, $driver, $model, $effort);
+        $agent = CreateAgentData::new($driver, $model, $effort, $name);
 
-        $data = StartConversationData::from([
-            'label' => $label,
-            'agent' => $agent,
-        ]);
+        $data = StartConversationData::new($label, $agent);
 
         return $this->commands->dispatch(new StartConversationCommand($accountId, $data));
     }
@@ -232,11 +185,7 @@ final readonly class AgentsApi implements DomainApi
         string|Optional $model = new Optional(),
         string|Optional $effort = new Optional(),
     ): AgentResource {
-        $data = UpdateAgentData::from([
-            'name' => $name,
-            'model' => $model,
-            'effort' => $effort,
-        ]);
+        $data = UpdateAgentData::new($name, $model, $effort);
 
         return $this->commands->dispatch(new UpdateAgentCommand($agentId, $data));
     }
@@ -251,11 +200,7 @@ final readonly class AgentsApi implements DomainApi
         string $effort,
         bool $isHandover = false,
     ): AgentResource {
-        $data = SwitchAgentAccountData::from([
-            'model' => $model,
-            'effort' => $effort,
-            'isHandover' => $isHandover,
-        ]);
+        $data = SwitchAgentAccountData::new($model, $effort, $isHandover);
 
         return $this->commands->dispatch(new SwitchAgentAccountCommand($agentId, $accountId, $data));
     }
@@ -265,11 +210,7 @@ final readonly class AgentsApi implements DomainApi
      */
     public function holdNotice(AgentNotice $notice): void
     {
-        $data = HoldAgentNoticeData::from([
-            'source' => $notice->source(),
-            'text' => $notice->text(),
-            'inboxId' => $notice->messageInboxId(),
-        ]);
+        $data = HoldAgentNoticeData::new($notice->source(), $notice->text(), $notice->messageInboxId());
 
         $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
     }
@@ -346,15 +287,5 @@ final readonly class AgentsApi implements DomainApi
         $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $data);
 
         return $this->commands->dispatch($command);
-    }
-
-    /**
-     * Deletes the agent; one a run keeps busy is refused.
-     */
-    public function delete(string $agentId): void
-    {
-        $data = DeleteAgentData::from([]);
-
-        $this->commands->dispatch(new DeleteAgentCommand($agentId, $data));
     }
 }

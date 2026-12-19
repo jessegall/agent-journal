@@ -9,7 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Commands\Concerns\CreatesAgents;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
@@ -23,7 +23,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
 {
     use CreatesAgents;
 
-    public function __construct(private ActorsApi $actors) {}
+    public function __construct(private Actors $actors) {}
 
     /**
      * Records the report on the child it names, creating the child at its first start, or interrupts the children still
@@ -103,6 +103,6 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     {
         $name = $report->name->getOrElse(Optional::create());
 
-        return CreateAgentData::of($name, $host->driver::key(), $host->model->key(), $host->effort->key());
+        return CreateAgentData::new($host->driver, $host->model->key(), $host->effort->key(), $name);
     }
 }

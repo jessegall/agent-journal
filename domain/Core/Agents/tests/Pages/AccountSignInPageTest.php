@@ -37,12 +37,14 @@ final class AccountSignInPageTest extends EngineTestCase
             ->where('accountLogins.0.challengeUrl', null)
             ->where('openingText', __('agents.pages.account_sign_in.opening_text')));
 
-        $challenge = LoginChallengeData::from(['url' => self::SIGN_IN_PAGE]);
+        $challenge = LoginChallengeData::new(self::SIGN_IN_PAGE);
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
         $this->get("/accounts/sign-in?login={$login->id}")
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('accountLogins.0.challengeUrl', self::SIGN_IN_PAGE));
+            ->assertInertia(
+                fn (AssertableInertia $page) => $page->where('accountLogins.0.challengeUrl', self::SIGN_IN_PAGE),
+            );
     }
 
     public function test_a_sign_in_of_somebody_else_is_not_shown(): void
@@ -62,7 +64,7 @@ final class AccountSignInPageTest extends EngineTestCase
      */
     private function startedBy(Actor $actor): AccountLoginResource
     {
-        $data = StartAccountLoginData::from(new CodexAccountProvider());
+        $data = StartAccountLoginData::fromCodexAccountProvider(new CodexAccountProvider());
 
         return $this->asActor($actor, fn () => $this->dispatch(new StartAccountLoginCommand($data)));
     }

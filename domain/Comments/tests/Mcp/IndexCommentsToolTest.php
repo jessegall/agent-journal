@@ -21,15 +21,11 @@ final class IndexCommentsToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $first = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
-            'text' => 'Opening',
-            'record' => self::RECORD,
-        ])));
+        $first = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Opening', self::RECORD)));
 
-        $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
-            'text' => 'Answer',
-            'record' => self::RECORD,
-        ]), Some::create($first->id)));
+        $this->dispatch(
+            new CreateCommentCommand(CreateCommentData::new('Answer', self::RECORD), Some::create($first->id)),
+        );
 
         JournalServer::tool(IndexCommentsTool::class, ['page_size' => 1])
             ->assertSee(['"text":"Answer"', '"total":2'])

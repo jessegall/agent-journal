@@ -6,14 +6,14 @@ namespace Domain\Core\Agents\Commands\UpdateAgent;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 
 #[Handles(UpdateAgentCommand::class)]
 final readonly class UpdateAgentHandler extends CommandHandler
 {
-    public function __construct(private ActorsApi $actors) {}
+    public function __construct(private Actors $actors) {}
 
     /**
      * Updates the agent with the new values, and gives its actor the name it has now.
@@ -22,7 +22,7 @@ final readonly class UpdateAgentHandler extends CommandHandler
     {
         $agent->updateWith($data);
 
-        $this->actors->update($agent->actor_id, $agent->name);
+        $this->actors->rename($agent->actor_id, $agent->name);
 
         return $agent;
     }

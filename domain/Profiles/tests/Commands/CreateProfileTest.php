@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Drivers\Claude;
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Validation\ValidationException;
@@ -24,19 +26,27 @@ final class CreateProfileTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateProfileCommand(CreateProfileData::from([
-            'name' => 'Worker',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Write the code the task asks for.',
-        ])));
+        $first = $this->dispatch(
+            new CreateProfileCommand(
+                CreateProfileData::new(
+                    'Worker',
+                    new ClaudeAccountProvider(),
+                    'sonnet',
+                    'Write the code the task asks for.',
+                ),
+            ),
+        );
 
-        $second = $this->dispatch(new CreateProfileCommand(CreateProfileData::from([
-            'name' => 'Worker',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Write the code the task asks for.',
-        ])));
+        $second = $this->dispatch(
+            new CreateProfileCommand(
+                CreateProfileData::new(
+                    'Worker',
+                    new ClaudeAccountProvider(),
+                    'sonnet',
+                    'Write the code the task asks for.',
+                ),
+            ),
+        );
 
         $this->assertSame('Worker', $first->name);
         $this->assertSame($first->number + 1, $second->number);
@@ -47,14 +57,9 @@ final class CreateProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateProfileCommand(CreateProfileData::from([
-            'name' => '  ',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Write the code the task asks for.',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateProfileCommand(
+            CreateProfileData::new('  ', new ClaudeAccountProvider(), 'sonnet', 'Write the code the task asks for.'),
+        )), ValidationException::class);
         $this->assertDatabaseCount('profiles', 0);
     }
 
@@ -69,7 +74,7 @@ final class CreateProfileTest extends EngineTestCase
             'brief' => '',
         ];
 
-        $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::from($values)));
+        $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::validateAndCreate($values)));
 
         $this->assertSame(Codex\Effort::Medium->value, $profile->effort);
     }
@@ -91,7 +96,7 @@ final class CreateProfileTest extends EngineTestCase
         ];
 
         foreach ($mistakes as $field => $value) {
-            $data = CreateProfileData::from([
+            $data = CreateProfileData::validateAndCreate([
                 ...$values,
                 $field => $value,
             ]);
@@ -113,15 +118,18 @@ final class CreateProfileTest extends EngineTestCase
         $this->actor();
 
         foreach (['/etc', 'docs/../../other'] as $folder) {
-            $data = CreateProfileData::from([
-                'name' => 'Worker',
-                'program' => 'claude',
-                'model' => 'sonnet',
-                'brief' => '',
-                'access' => ['folders' => [$folder]],
-            ]);
+            $access = ProfileAccessData::from(['folders' => [$folder]]);
 
-            $this->assertThrows(fn () => $this->dispatch(new CreateProfileCommand($data)), ValidationException::class);
+            $this->assertThrows(
+                static fn () => CreateProfileData::new(
+                    'Worker',
+                    new ClaudeAccountProvider(),
+                    'sonnet',
+                    '',
+                    access: $access,
+                ),
+                ValidationException::class,
+            );
         }
     }
 
@@ -168,13 +176,13 @@ final class CreateProfileTest extends EngineTestCase
      */
     private function createWithRequirements(array $requirements): ProfileResource
     {
-        $data = CreateProfileData::from([
-            'name' => 'Worker',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => '',
-            'requirements' => $requirements,
-        ]);
+        $data = CreateProfileData::new(
+            'Worker',
+            new ClaudeAccountProvider(),
+            'sonnet',
+            '',
+            requirements: $requirements,
+        );
 
         return $this->dispatch(new CreateProfileCommand($data));
     }

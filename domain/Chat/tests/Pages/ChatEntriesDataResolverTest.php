@@ -69,8 +69,14 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $entries = $this->app->make(ChatEntryReader::class)->listOf($inbox, $page);
 
         $this->assertSame([], $entries->items);
-        $this->assertSame(ChatEntryCursor::olderThan($page->firstPosition()->get()->toText()), $entries->scroll()->getPreviousPage());
-        $this->assertSame(ChatEntryCursor::newerThan($page->lastPosition()->get()->toText()), $entries->scroll()->getNextPage());
+        $this->assertSame(
+            ChatEntryCursor::olderThan($page->firstPosition()->get()->toText()),
+            $entries->scroll()->getPreviousPage(),
+        );
+        $this->assertSame(
+            ChatEntryCursor::newerThan($page->lastPosition()->get()->toText()),
+            $entries->scroll()->getNextPage(),
+        );
     }
 
     public function test_entries_of_one_time_keep_one_order_and_none_is_lost_between_pages(): void
@@ -207,10 +213,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function markChat(string $chatId): void
     {
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Working,
-            'subject' => 'Reading',
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Working, 'Reading');
 
         $this->dispatch(new CreateChatMarkCommand($chatId, $data));
     }

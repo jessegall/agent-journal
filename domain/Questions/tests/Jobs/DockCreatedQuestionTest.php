@@ -13,8 +13,8 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Jobs\DockCreatedQuestion;
-use Domain\Questions\QuestionsApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(DockCreatedQuestion::class)]
@@ -47,7 +47,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
         $chat = $this->chatOf($actor);
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->delete($question->id);
+        $this->dispatch(new DeleteQuestionCommand($question->id));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.type', ChatEntryType::Mark->value)

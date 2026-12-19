@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Pages;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
-use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -36,11 +37,15 @@ final class ProfilesIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesApi::class)->create(
-            name: 'Worker',
-            program: 'claude',
-            model: 'sonnet',
-            brief: 'Write the code the task asks for.',
+        return $this->dispatch(
+            new CreateProfileCommand(
+                CreateProfileData::new(
+                    name: 'Worker',
+                    program: new ClaudeAccountProvider(),
+                    model: 'sonnet',
+                    brief: 'Write the code the task asks for.',
+                ),
+            ),
         );
     }
 

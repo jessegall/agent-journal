@@ -17,6 +17,8 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 use Domain\Skills\States\SkillsRootState;
 
@@ -31,14 +33,22 @@ final class SkillsRootStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $skill = $skills->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: '# Messages',
-            isRequired: true,
+        $skill = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: '# Messages',
+                    isRequired: true,
+                ),
+            ),
         );
 
-        $skills->create(name: 'Tasks', description: 'Read before declaring a task.', body: '# Tasks');
+        $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: 'Tasks', description: 'Read before declaring a task.', body: '# Tasks'),
+            ),
+        );
 
         $this->asActor($agent, fn () => $skills->read($skill->id));
 
@@ -62,11 +72,15 @@ final class SkillsRootStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsApi::class);
 
-        $skill = $skills->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: '# Messages',
-            isRequired: true,
+        $skill = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: '# Messages',
+                    isRequired: true,
+                ),
+            ),
         );
 
         $this->beginSession($agent);

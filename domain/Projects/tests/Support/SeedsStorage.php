@@ -10,12 +10,14 @@ use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Options\Option;
 use App\Engine\Settings\InstallationId;
 use App\Engine\Testing\FakeSecretStorage;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageInspectionData;
@@ -55,7 +57,7 @@ trait SeedsStorage
     {
         $projects = $this->domain(ProjectsApi::class);
         $given = Option::fromValue($folder);
-        $created = $projects->create(name: 'Atlas', folder: $given);
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas', folder: $given)));
 
         return Project::query()->findOrFail($created->id);
     }
@@ -66,7 +68,7 @@ trait SeedsStorage
     private function waitingFolder(Project $project, string $folder): ProjectStorage
     {
         $this->dispatch(
-            new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => $folder])),
+            new RequestFolderAccessCommand($project->id, RequestFolderAccessData::new($folder)),
         );
 
         return $project->allStorages()->sole();
@@ -118,7 +120,7 @@ trait SeedsStorage
             'status' => ProjectStorageStatus::Ready,
         ]);
 
-        $data = RecordStorageInspectionData::from(['inspections' => [$ready]]);
+        $data = RecordStorageInspectionData::new([$ready]);
 
         $this->dispatch(new RecordStorageInspectionCommand($storage->project_id, $data));
     }
@@ -147,7 +149,7 @@ trait SeedsStorage
     ): ProjectStorage {
         Bus::fake([PrepareProjectCheckout::class]);
 
-        $data = CreateProjectCheckoutData::from(['mode' => $mode]);
+        $data = CreateProjectCheckoutData::new($mode);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = $project->getCheckout($created->id);
         $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Mcp;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsApi;
 
 #[ToolTest(DeleteScriptTool::class)]
 final class DeleteScriptToolTest extends EngineTestCase
@@ -27,9 +29,14 @@ final class DeleteScriptToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(
-            name: 'Review',
-            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        return $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Review',
+                    source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+                ),
+            ),
         );
     }
 }

@@ -6,73 +6,60 @@ namespace Domain\Core\Actors;
 
 use App\Engine\Actors\Contracts\ActorSource;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Options\Option;
+use App\Engine\Domains\Concerns\AccessesResources;
+use App\Engine\Domains\ModelQuery;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
+use Domain\Core\Actors\Contracts\ActorContract;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
- * The reads and writes of the Actors domain.
+ * The reads and writes of the actors for other domains.
  */
-final readonly class ActorsApi implements ActorSource, DomainApi
+final readonly class ActorsApi implements Actors, ActorSource
 {
+    /**
+     * @use AccessesResources<Actor, ActorResource, ActorFilters>
+     */
+    use AccessesResources;
+
     public function __construct(private CommandBus $commands) {}
 
-    // ----------[ Reads ]----------
-
     /**
-     * Finds the actor with the id, if there is one.
-     *
-     * @param  string  $id
-     * @return Option<ActorResource>
+     * {@inheritDoc}
      */
     #[Override]
-    public function find(string $id): Option
-    {
-        return Actor::findById($id)->map(static fn (Actor $actor): ActorResource => $actor->asResource());
-    }
-
-    /**
-     * Returns the actor with the id, and fails when there is none.
-     */
-    public function findOrFail(string $id): ActorResource
-    {
-        return Actor::query()->findOrFail($id)->asResource();
-    }
-
-    /**
-     * The actors with these ids, fetched together.
-     *
-     * @param  list<string>  $ids
-     * @return Collection<int, ActorResource>
-     */
-    public function findMany(array $ids): Collection
-    {
-        return Actor::query()->findMany($ids)->map(static fn (Actor $actor): ActorResource => $actor->asResource());
-    }
-
-    // ----------[ Writes ]----------
-
-    /**
-     * Creates the actor's record.
-     */
-    public function create(): ActorResource
+    public function create(): ActorContract
     {
         return $this->commands->dispatch(new CreateActorCommand());
     }
 
     /**
-     * Gives an actor the name it goes by.
+     * {@inheritDoc}
      */
-    public function update(string $actorId, string $name): ActorResource
+    #[Override]
+    public function rename(string $actorId, string $name): void
     {
-        $data = UpdateActorData::from(['name' => $name]);
+        $this->commands->dispatch(new UpdateActorCommand($actorId, UpdateActorData::new($name)));
+    }
 
-        return $this->commands->dispatch(new UpdateActorCommand($actorId, $data));
+    /**
+     * @return ModelQuery<Actor>
+     */
+    private function records(): ModelQuery
+    {
+        return Actor::query();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function unfiltered(): ActorFilters
+    {
+        return ActorFilters::all();
     }
 }

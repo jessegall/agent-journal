@@ -37,7 +37,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
 
         $existing = $this->existingItemIn($command->inboxId, $record);
 
-        $docked = CreateDockItemData::from([
+        $docked = CreateDockItemData::validateAndCreate([
             ...$data->toArray(),
             'state' => ['isWaiting' => $this->cards->isWaiting($record)],
         ]);

@@ -56,7 +56,7 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
         }
 
         if ($inspections !== []) {
-            $data = RecordStorageInspectionData::from(['inspections' => $inspections]);
+            $data = RecordStorageInspectionData::new($inspections);
 
             $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
         }

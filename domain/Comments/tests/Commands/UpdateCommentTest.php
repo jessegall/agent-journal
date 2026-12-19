@@ -9,7 +9,6 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
-use Domain\Comments\CommentsApi;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentUpdated;
@@ -31,7 +30,7 @@ final class UpdateCommentTest extends EngineTestCase
         $this->recordEvents();
 
         $updated = $this->dispatch(
-            new UpdateCommentCommand($comment->id, UpdateCommentData::from(['text' => self::SAMPLE_CURRENT_NEEDS_TWO])),
+            new UpdateCommentCommand($comment->id, UpdateCommentData::new(self::SAMPLE_CURRENT_NEEDS_TWO)),
         );
 
         $this->assertSame(self::SAMPLE_CURRENT_NEEDS_TWO, $updated->text);
@@ -44,7 +43,7 @@ final class UpdateCommentTest extends EngineTestCase
         $reply = $this->reply($comment->id);
 
         $this->dispatch(
-            new UpdateCommentCommand($comment->id, UpdateCommentData::from(['record' => self::SECOND_RECORD])),
+            new UpdateCommentCommand($comment->id, UpdateCommentData::new(record: self::SECOND_RECORD)),
         );
 
         $this->assertDatabaseHas('comments', [
@@ -57,7 +56,7 @@ final class UpdateCommentTest extends EngineTestCase
     {
         $reply = $this->reply($this->comment()->id);
 
-        $move = new UpdateCommentCommand($reply->id, UpdateCommentData::from(['record' => self::SECOND_RECORD]));
+        $move = new UpdateCommentCommand($reply->id, UpdateCommentData::new(record: self::SECOND_RECORD));
 
         $this->assertThrows(fn () => $this->dispatch($move), CommentRefused::class);
 
@@ -69,10 +68,7 @@ final class UpdateCommentTest extends EngineTestCase
 
     private function reply(string $parentId): CommentResource|Comment
     {
-        $data = CreateCommentData::from([
-            'text' => 'Agreed.',
-            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
-        ]);
+        $data = CreateCommentData::new('Agreed.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         return $this->dispatch(new CreateCommentCommand($data, new Some($parentId)));
     }
@@ -81,9 +77,10 @@ final class UpdateCommentTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(CommentsApi::class)->create(
-            text: 'This needs a test.',
-            record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        return $this->dispatch(
+            new CreateCommentCommand(
+                CreateCommentData::new(text: 'This needs a test.', record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+            ),
         );
     }
 }

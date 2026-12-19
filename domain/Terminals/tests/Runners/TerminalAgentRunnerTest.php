@@ -18,7 +18,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -27,7 +27,8 @@ use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
@@ -46,16 +47,13 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
 
-        $data = TerminalAgentData::from([
-            'name' => 'Grace',
-            'driver' => TerminalDriver::class,
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]);
+        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
 
-        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
@@ -76,7 +74,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->domain(Actors::class)->findOrFail($run->actorId);
 
         $call = new HookCall(
             'PreToolUse',
@@ -90,7 +88,10 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
         $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
-        $this->assertSame([$message->id], $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all());
+        $this->assertSame(
+            [$message->id],
+            $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all(),
+        );
         $this->assertSame(1, DriverRun::query()->count());
         $this->assertSame(1, substr_count($firstContext, $message->body));
         $this->assertStringNotContainsString($message->body, $nextContext);
@@ -100,16 +101,13 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
 
-        $data = TerminalAgentData::from([
-            'name' => 'Grace',
-            'driver' => TerminalDriver::class,
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]);
+        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
 
-        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
@@ -145,16 +143,13 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
 
-        $data = TerminalAgentData::from([
-            'name' => 'Grace',
-            'driver' => TerminalDriver::class,
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]);
+        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
 
-        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
@@ -174,7 +169,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->domain(Actors::class)->findOrFail($run->actorId);
 
         $call = new HookCall(
             'UserPromptSubmit',
@@ -195,7 +190,10 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         );
 
         $this->assertStringContainsString($message->body, $context);
-        $this->assertSame([], $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all());
+        $this->assertSame(
+            [],
+            $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all(),
+        );
         $this->assertStringNotContainsString($message->body, $again);
     }
 
@@ -203,16 +201,13 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
 
-        $data = TerminalAgentData::from([
-            'name' => 'Grace',
-            'driver' => TerminalDriver::class,
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]);
+        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
 
-        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
@@ -232,7 +227,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->domain(Actors::class)->findOrFail($run->actorId);
 
         $this->asActor($agent, fn () => $inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id)->only([
             $message->id,
@@ -255,16 +250,13 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
 
-        $data = TerminalAgentData::from([
-            'name' => 'Grace',
-            'driver' => TerminalDriver::class,
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]);
+        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
 
-        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
@@ -317,7 +309,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         );
 
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->domain(Actors::class)->findOrFail($run->actorId);
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
         $this->assertStringContainsString($journalText, $context);
@@ -328,7 +320,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         Bus::fake([InstallAgentPublication::class]);
 
         $run = $this->startedChat();
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->domain(Actors::class)->findOrFail($run->actorId);
 
         $this->app->call([new InstallAgentPublication($run->actorId, 1), 'handle']);
 
@@ -353,10 +345,11 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $unchanged = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context->getOrElse('');
 
-        $this->dispatch(new CreateUserInstructionCommand(CreateUserInstructionData::from([
-            'name' => 'Deploy',
-            'body' => 'Deploy only from the main branch.',
-        ])));
+        $this->dispatch(
+            new CreateUserInstructionCommand(
+                CreateUserInstructionData::new('Deploy', 'Deploy only from the main branch.'),
+            ),
+        );
 
         $this->dispatch(new PublishAgentFilesCommand([$run->actorId]));
 

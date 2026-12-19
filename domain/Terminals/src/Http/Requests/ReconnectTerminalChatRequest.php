@@ -33,10 +33,7 @@ final class ReconnectTerminalChatRequest extends TerminalChatRequest
     {
         $secret = $this->string('secret')->value();
 
-        return ContinuationProofData::from([
-            'secretDigest' => hash('sha256', $secret),
-            'version' => $this->integer('version'),
-        ]);
+        return ContinuationProofData::new(hash('sha256', $secret), $this->integer('version'));
     }
 
     /**

@@ -47,10 +47,7 @@ final readonly class StartProcess implements Job
             return;
         }
 
-        $data = FinishProcessData::from([
-            'output' => __('core.engine.shell.jobs.start_process.not_started'),
-            'exitCode' => self::NOT_STARTED,
-        ]);
+        $data = FinishProcessData::new(self::NOT_STARTED, __('core.engine.shell.jobs.start_process.not_started'));
 
         $commands->dispatch(new FinishProcessCommand($this->processId, $data));
     }

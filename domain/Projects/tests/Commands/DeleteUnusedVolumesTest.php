@@ -35,21 +35,19 @@ final class DeleteUnusedVolumesTest extends EngineTestCase
 
         Bus::fake([RemakeableVolumeCleanup::class]);
 
-        $data = RecordUnusedVolumesData::from([
-            'volumes' => [
-                [
-                    'name' => 'journal-left',
-                    'fault' => VolumeFault::NotRecorded,
-                    'madeAt' => self::MADE_AT,
-                    'inspection' => VolumeInspectionData::fromVolumeInspection($left),
-                ],
-                [
-                    'name' => 'journal-files',
-                    'fault' => VolumeFault::AgentDeleted,
-                    'madeAt' => self::MADE_AT,
-                    'scratchVolumeId' => $scratch->id,
-                    'agentName' => 'Ada',
-                ],
+        $data = RecordUnusedVolumesData::new([
+            [
+                'name' => 'journal-left',
+                'fault' => VolumeFault::NotRecorded,
+                'madeAt' => self::MADE_AT,
+                'inspection' => VolumeInspectionData::fromVolumeInspection($left),
+            ],
+            [
+                'name' => 'journal-files',
+                'fault' => VolumeFault::AgentDeleted,
+                'madeAt' => self::MADE_AT,
+                'scratchVolumeId' => $scratch->id,
+                'agentName' => 'Ada',
             ],
         ]);
 

@@ -56,25 +56,25 @@ final readonly class ShippedProfileCreator
     private static function shipped(AccountProvider $provider): array
     {
         return [
-            CreateProfileData::from([
-                'name' => Profile::DEFAULT_NAME,
-                'program' => $provider->key(),
-                'model' => $provider->strongModel()->key(),
-                'brief' => __('profiles.listeners.shipped_creator.main_agent_brief'),
-                'isMainAgent' => true,
-            ]),
-            CreateProfileData::from([
-                'name' => 'Reviewer',
-                'program' => $provider->key(),
-                'model' => $provider->strongModel()->key(),
-                'brief' => __('profiles.listeners.shipped_creator.shipped.brief.review_the_change'),
-            ]),
-            CreateProfileData::from([
-                'name' => 'Researcher',
-                'program' => $provider->key(),
-                'model' => $provider->everydayModel()->key(),
-                'brief' => __('profiles.listeners.shipped_creator.shipped.brief.find_out_what'),
-            ]),
+            CreateProfileData::new(
+                Profile::DEFAULT_NAME,
+                $provider,
+                $provider->strongModel()->key(),
+                __('profiles.listeners.shipped_creator.main_agent_brief'),
+                isMainAgent: true,
+            ),
+            CreateProfileData::new(
+                'Reviewer',
+                $provider,
+                $provider->strongModel()->key(),
+                __('profiles.listeners.shipped_creator.shipped.brief.review_the_change'),
+            ),
+            CreateProfileData::new(
+                'Researcher',
+                $provider,
+                $provider->everydayModel()->key(),
+                __('profiles.listeners.shipped_creator.shipped.brief.find_out_what'),
+            ),
         ];
     }
 }

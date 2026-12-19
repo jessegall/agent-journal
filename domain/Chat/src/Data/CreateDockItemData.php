@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Records\Attributes\RecordReferenceText;
 use App\Engine\Records\RecordTypeRegistry;
@@ -17,7 +17,7 @@ use Override;
 /**
  * The record to dock in a chat, and whether its card waits for the user.
  */
-final class CreateDockItemData extends JournalData
+final class CreateDockItemData extends CommandData
 {
     public function __construct(
         #[RecordReferenceText, RecordWithCard]
@@ -27,14 +27,21 @@ final class CreateDockItemData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     */
+    public static function new(string $record, DockItemWaitingData $state = new DockItemWaitingData()): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * The card of a dockable: its record, and whether it waits for you.
      */
     public static function fromDockable(Dockable $dockable): self
     {
-        return self::from([
-            'record' => $dockable->record()->toText(),
-            'state' => ['isWaiting' => $dockable->isWaiting()],
-        ]);
+        $state = DockItemWaitingData::from(['isWaiting' => $dockable->isWaiting()]);
+
+        return self::new($dockable->record()->toText(), $state);
     }
 
     /**

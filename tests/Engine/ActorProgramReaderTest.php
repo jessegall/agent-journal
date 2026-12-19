@@ -10,8 +10,10 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 
 #[EngineTest(ActorProgramReader::class)]
 final class ActorProgramReaderTest extends EngineTestCase
@@ -19,16 +21,15 @@ final class ActorProgramReaderTest extends EngineTestCase
     public function test_an_agent_runs_on_the_program_of_its_driver_and_a_user_on_none(): void
     {
         $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $agent,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $agent->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
 
         $reader = $this->app->make(ActorProgramReader::class);
@@ -41,20 +42,26 @@ final class ActorProgramReaderTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $inContainer = $actors->findOrFail($actors->create()->id);
         $onMachine = $actors->findOrFail($actors->create()->id);
         $agents = $this->domain(AgentsApi::class);
 
-        $agents->create(
-            $inContainer,
-            $this->accountId(),
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $inContainer->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'),
+            ),
         );
 
-        $agents->create($onMachine, $this->accountId(), driver: TerminalDriver::class, model: 'haiku', effort: 'low');
+        $this->dispatch(
+            new CreateAgentCommand(
+                $onMachine->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
+            ),
+        );
 
         $reader = $this->app->make(ActorProgramReader::class);
 

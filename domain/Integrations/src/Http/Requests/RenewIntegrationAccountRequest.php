@@ -39,11 +39,11 @@ final class RenewIntegrationAccountRequest extends RecordRequest
      */
     public function approval(): RenewIntegrationAccountData
     {
-        return RenewIntegrationAccountData::from([
-            'token' => $this->string('token')->toString(),
-            'approval' => $this->string('approval')->toString(),
-            'previous' => $this->string('previous')->toString(),
-        ]);
+        return RenewIntegrationAccountData::new(
+            $this->string('token')->toString(),
+            $this->string('approval')->toString(),
+            $this->string('previous')->toString(),
+        );
     }
 
     /**

@@ -26,9 +26,11 @@ final class OpenScriptPageTest extends EngineTestCase
 
         $user = $this->actor();
 
-        $this->dispatch(new OpenScriptPageCommand(OpenScriptPageData::from(['address' => self::ADDRESS])));
+        $this->dispatch(new OpenScriptPageCommand(OpenScriptPageData::new(self::ADDRESS)));
 
-        Event::assertDispatched(ScriptPageOpened::class, fn (ScriptPageOpened $opened): bool => $opened->userId === $user->getKey()
+        Event::assertDispatched(ScriptPageOpened::class, fn (
+            ScriptPageOpened $opened,
+        ): bool => $opened->userId === $user->getKey()
             && $opened->address === self::ADDRESS);
     }
 
@@ -37,8 +39,11 @@ final class OpenScriptPageTest extends EngineTestCase
         $this->actor();
 
         $agentId = $this->agentOn($this->codexAccount('Pages'))->actorId;
-        $command = new OpenScriptPageCommand(OpenScriptPageData::from(['address' => self::ADDRESS]));
+        $command = new OpenScriptPageCommand(OpenScriptPageData::new(self::ADDRESS));
 
-        $this->assertThrows(fn () => $this->asActor($agentId, fn () => $this->dispatch($command)), ActorTypeRefused::class);
+        $this->assertThrows(
+            fn () => $this->asActor($agentId, fn () => $this->dispatch($command)),
+            ActorTypeRefused::class,
+        );
     }
 }

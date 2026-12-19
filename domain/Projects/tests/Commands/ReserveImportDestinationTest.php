@@ -8,8 +8,10 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\ImportDestinationStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -116,7 +118,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
         Bus::fake([PrepareProjectVolume::class]);
 
         $projects = $this->domain(ProjectsApi::class);
-        $created = $projects->create(name: 'Atlas');
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
 
         return Project::query()->findOrFail($created->id);
     }

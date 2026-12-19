@@ -11,9 +11,9 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PublicationReviewData;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -67,10 +67,10 @@ final class SkillsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsApi::class)->create(
-            name: $name,
-            description: 'Read before answering messages.',
-            body: '# Messages',
+        return $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(name: $name, description: 'Read before answering messages.', body: '# Messages'),
+            ),
         );
     }
 

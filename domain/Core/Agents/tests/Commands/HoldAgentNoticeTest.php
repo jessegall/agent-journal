@@ -19,13 +19,13 @@ final class HoldAgentNoticeTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $data = HoldAgentNoticeData::from([
-            'source' => 'message:01JA',
-            'text' => 'Read your messages.',
-        ]);
+        $data = HoldAgentNoticeData::new('message:01JA', 'Read your messages.');
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
-        $this->assertRaised(AgentNoticeHeld::class, fn (AgentNoticeHeld $event) => $event->actorId === $actorId && $event->source === 'message:01JA');
+        $this->assertRaised(
+            AgentNoticeHeld::class,
+            fn (AgentNoticeHeld $event) => $event->actorId === $actorId && $event->source === 'message:01JA',
+        );
     }
 }

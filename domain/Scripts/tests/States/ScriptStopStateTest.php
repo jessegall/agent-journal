@@ -19,11 +19,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Resources\ActorResource;
+use Domain\Core\Actors\Contracts\ActorContract;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
-use Domain\Scripts\ScriptsApi;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\States\ScriptStopState;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -57,7 +58,9 @@ final class ScriptStopStateTest extends EngineTestCase
         $second = $this->agentActor();
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nACTOR STORE stops = 0\n\nON StopRequested AS hook\n  SET stops = stops + 1\n  IF stops IS 3\n    SEND \"".self::SAMPLE_SEEN."\"\n  END\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(name: 'Third stop', source: $source);
+        $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Third stop', source: $source)),
+        );
 
         $call = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
@@ -93,7 +96,9 @@ final class ScriptStopStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested AS hook\n  FOR EACH file IN hook.changedFiles\n    IF file ENDS WITH \".php\" AND NOT (file STARTS WITH \"vendor/\")\n      SEND \"".self::LOOK_AGAIN."\"\n    END\n  END\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(name: 'Look again', source: $source);
+        $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Look again', source: $source)),
+        );
 
         $runId = $this->openRunOf($agent);
 
@@ -104,7 +109,7 @@ final class ScriptStopStateTest extends EngineTestCase
             $this->changedFile(self::RUN_FOLDER.'/notes.md'),
         ];
 
-        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::from(['changes' => $changes])));
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new($changes)));
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall()));
         $given = $response->context->getOrElse('').$response->reason->getOrElse('');
@@ -125,7 +130,9 @@ final class ScriptStopStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested AS hook\n  FOR EACH file IN hook.changedFiles\n    SEND \"".self::LOOK_AGAIN."\"\n  END\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(name: 'Look again', source: $source);
+        $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Look again', source: $source)),
+        );
 
         $this->openRunOf($agent);
 
@@ -142,7 +149,7 @@ final class ScriptStopStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested AS hook\n  SEND \"Name the tests you ran.\"\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(name: 'Tests', source: $source);
+        $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Tests', source: $source)));
 
         $call = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $first = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
@@ -155,7 +162,7 @@ final class ScriptStopStateTest extends EngineTestCase
     /**
      * Opens a run of the agent in the run folder, and gives its id.
      */
-    private function openRunOf(ActorResource $agent): string
+    private function openRunOf(ActorContract $agent): string
     {
         $command = new CreateDriverRunCommand(
             $agent->getKey(),

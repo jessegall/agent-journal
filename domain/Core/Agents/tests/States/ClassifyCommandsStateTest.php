@@ -89,10 +89,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
             $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');
         }
 
-        $data = LearnShellClassificationData::from([
-            'segment' => 'zork --fast build/out',
-            'actions' => [Action::Read],
-        ]);
+        $data = LearnShellClassificationData::new('zork --fast build/out', [Action::Read]);
 
         $this->asActor($actorId, fn () => $this->dispatch(new LearnShellClassificationCommand($data)));
 
@@ -105,7 +102,14 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     private function shellFinishOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
-        $call = new HookCall('PostToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookCall(
+            'PostToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some($shell),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }
@@ -116,7 +120,14 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some($shell),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

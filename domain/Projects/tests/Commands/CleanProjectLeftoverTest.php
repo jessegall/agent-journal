@@ -27,7 +27,7 @@ final class CleanProjectLeftoverTest extends EngineTestCase
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $created = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+        $created = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
 
         $this->recordEvents();
 

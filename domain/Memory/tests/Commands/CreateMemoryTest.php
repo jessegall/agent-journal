@@ -22,15 +22,9 @@ final class CreateMemoryTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::from([
-            'text' => self::SAMPLE_RUN_ONLY_THE,
-            'weight' => 9,
-        ])));
+        $first = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(self::SAMPLE_RUN_ONLY_THE, 9)));
 
-        $second = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::from([
-            'text' => self::SAMPLE_RUN_ONLY_THE,
-            'weight' => 9,
-        ])));
+        $second = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(self::SAMPLE_RUN_ONLY_THE, 9)));
 
         $this->assertSame(self::SAMPLE_RUN_ONLY_THE, $first->text);
         $this->assertSame($first->number + 1, $second->number);
@@ -41,12 +35,10 @@ final class CreateMemoryTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateMemoryCommand(CreateMemoryData::from([
-            'text' => '  ',
-            'weight' => 9,
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new('  ', 9))),
+            ValidationException::class,
+        );
         $this->assertDatabaseCount('memories', 0);
     }
 }

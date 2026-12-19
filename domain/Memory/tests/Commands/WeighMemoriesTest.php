@@ -7,10 +7,11 @@ namespace Domain\Memory\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Events\MemoriesWeighed;
-use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Validation\ValidationException;
 
@@ -25,10 +26,10 @@ final class WeighMemoriesTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new WeighMemoriesCommand([$first->id, $second->id], WeighMemoriesData::from(['weights' => [
+        $this->dispatch(new WeighMemoriesCommand([$first->id, $second->id], WeighMemoriesData::new([
             $first->number => 9,
             $second->number => 0,
-        ]])));
+        ])));
 
         $this->assertDatabaseHas('memories', [
             'id' => $first->id,
@@ -51,12 +52,10 @@ final class WeighMemoriesTest extends EngineTestCase
         $actor = $this->actor();
         $memory = $this->memory($actor, 5);
 
-        $command = new WeighMemoriesCommand(
+        $this->assertThrows(fn () => $this->dispatch(new WeighMemoriesCommand(
             [$memory->id],
-            WeighMemoriesData::from(['weights' => [$memory->number => 10]]),
-        );
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+            WeighMemoriesData::new([$memory->number => 10]),
+        )), ValidationException::class);
 
         $this->assertDatabaseHas('memories', [
             'id' => $memory->id,
@@ -71,7 +70,7 @@ final class WeighMemoriesTest extends EngineTestCase
 
         $command = new WeighMemoriesCommand(
             [$memory->id],
-            WeighMemoriesData::from(['weights' => [$memory->number => 1]]),
+            WeighMemoriesData::new([$memory->number => 1]),
         );
 
         $this->actor();
@@ -88,7 +87,9 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         return $this->asActor(
             $actor,
-            fn () => $this->domain(MemoryApi::class)->create(text: 'Run only the domain tests.', weight: $weight),
+            fn () => $this->dispatch(
+                new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: $weight)),
+            ),
         );
     }
 }

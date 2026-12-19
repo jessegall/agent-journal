@@ -10,8 +10,10 @@ use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
-use Domain\Questions\QuestionsApi;
+use Domain\Questions\Models\Question;
 
 #[Tests(WriteQuestionAnswer::class)]
 final class WriteQuestionAnswerTest extends EngineTestCase
@@ -24,7 +26,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
         $chat = $this->chatOf($actor);
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres');
+        $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new(answer: 'Postgres')));
 
         $body = WriteQuestionAnswer::messageOf($question->number, 'Postgres');
 
@@ -43,7 +45,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres');
+        $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new(answer: 'Postgres')));
 
         $this->app->call([new WriteQuestionAnswer($question->id, $question->number, 'Postgres'), 'handle']);
 
@@ -59,7 +61,9 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
         $this->asActor(
             $outsider,
-            fn () => $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres'),
+            fn () => $this->dispatch(
+                new AnswerQuestionCommand($question->id, AnswerQuestionData::new(answer: 'Postgres')),
+            ),
         );
 
         $body = __('questions.jobs.write_question_answer.answer_of', [
@@ -72,7 +76,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
         $this->assertCount(1, $messages);
         $this->assertSame($body, $messages[0]->body);
-        $this->assertSame('Postgres', $this->domain(QuestionsApi::class)->findOrFail($question->id)->answer->get());
+        $this->assertSame('Postgres', Question::query()->findOrFail($question->id)->asResource()->answer->get());
     }
 
     public function test_the_answer_to_a_question_of_no_chat_is_written_nowhere(): void
@@ -82,7 +86,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres');
+        $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new(answer: 'Postgres')));
 
         $this->assertCount(0, $this->messagesIn($unrelated->id));
     }
@@ -95,6 +99,10 @@ final class WriteQuestionAnswerTest extends EngineTestCase
      */
     private function messagesIn(string $chatId): array
     {
-        return $this->domain(Inboxes::class)->findMessages(MessageFilters::inInbox($chatId)->last(50))->reverse()->values()->all();
+        return $this->domain(Inboxes::class)
+            ->findMessages(MessageFilters::inInbox($chatId)->last(50))
+            ->reverse()
+            ->values()
+            ->all();
     }
 }

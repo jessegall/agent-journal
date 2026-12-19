@@ -37,16 +37,16 @@ final class HeldNoticesStateTest extends EngineTestCase
     {
         $actorId = $this->agentActor()->getKey();
 
-        $data = HoldAgentNoticeData::from([
-            'source' => 'message:7',
-            'text' => 'Message 7 waits for you.',
-        ]);
+        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
 
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
-        $this->assertSame(JournalPrompt::of(__('agents.states.held_notices.wake')), $this->wakeOf($actorId)->context->getOrElse(''));
+        $this->assertSame(
+            JournalPrompt::of(__('agents.states.held_notices.wake')),
+            $this->wakeOf($actorId)->context->getOrElse(''),
+        );
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
         $this->assertStringContainsString($data->text, $this->toolRequestOf($actorId)->context->getOrElse(''));
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
@@ -56,10 +56,7 @@ final class HeldNoticesStateTest extends EngineTestCase
     {
         $actorId = $this->agentActor()->getKey();
 
-        $data = HoldAgentNoticeData::from([
-            'source' => 'message:7',
-            'text' => 'Message 7 waits for you.',
-        ]);
+        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
@@ -85,11 +82,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $data = HoldAgentNoticeData::from([
-            'source' => "message:{$message->id}",
-            'text' => 'A message waits for you.',
-            'inboxId' => $inbox->id,
-        ]);
+        $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id);
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
 
@@ -118,11 +111,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $data = HoldAgentNoticeData::from([
-            'source' => "message:{$message->id}",
-            'text' => 'A message waits for you.',
-            'inboxId' => $inbox->id,
-        ]);
+        $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id);
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
         $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
@@ -142,11 +131,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $data = HoldAgentNoticeData::from([
-            'source' => "message:{$message->id}",
-            'text' => 'A message waits for you.',
-            'inboxId' => $inbox->id,
-        ]);
+        $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id);
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
 

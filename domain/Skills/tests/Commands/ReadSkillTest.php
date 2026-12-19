@@ -6,9 +6,10 @@ namespace Domain\Skills\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillRead;
-use Domain\Skills\SkillsApi;
 
 #[CommandTest(ReadSkillCommand::class)]
 final class ReadSkillTest extends EngineTestCase
@@ -19,10 +20,14 @@ final class ReadSkillTest extends EngineTestCase
     {
         $this->actor();
 
-        $skill = $this->domain(SkillsApi::class)->create(
-            name: 'Messages',
-            description: 'Read before answering messages.',
-            body: self::BODY,
+        $skill = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: self::BODY,
+                ),
+            ),
         );
 
         $reader = $this->newActor();

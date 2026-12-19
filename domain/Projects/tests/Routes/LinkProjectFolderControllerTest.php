@@ -6,6 +6,9 @@ namespace Domain\Projects\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\LinkProjectFolderController;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -54,9 +57,11 @@ final class LinkProjectFolderControllerTest extends EngineTestCase
         $actor = $this->actor();
         $projects = $this->domain(ProjectsApi::class);
 
-        $created = $projects->create(name: 'Journal', folder: '/projects/journal');
+        $created = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
 
-        $projects->createLink($created->id);
+        $this->dispatch(new CreateProjectLinkCommand($created->id));
 
         $project = Project::query()->findOrFail($created->id);
 

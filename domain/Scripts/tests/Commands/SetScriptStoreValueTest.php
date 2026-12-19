@@ -8,9 +8,11 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
-use Domain\Scripts\ScriptsApi;
+use Domain\Scripts\Data\StoreValueData;
 
 #[CommandTest(SetScriptStoreValueCommand::class)]
 final class SetScriptStoreValueTest extends EngineTestCase
@@ -19,9 +21,14 @@ final class SetScriptStoreValueTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(
-            name: 'Count',
-            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        $script = $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Count',
+                    source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
         );
 
         $first = $this->dispatch(
@@ -55,9 +62,14 @@ final class SetScriptStoreValueTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(
-            name: 'Count',
-            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        $script = $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Count',
+                    source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
         );
 
         $this->dispatch(
@@ -75,9 +87,6 @@ final class SetScriptStoreValueTest extends EngineTestCase
      */
     private static function valueOf(int $value): SetScriptStoreValueData
     {
-        return SetScriptStoreValueData::from([
-            'name' => 'stops',
-            'value' => ['value' => $value],
-        ]);
+        return SetScriptStoreValueData::new('stops', StoreValueData::from(['value' => $value]));
     }
 }

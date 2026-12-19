@@ -9,7 +9,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Publishing\AgentFileGatherer;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
-use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\PublishedFileReader;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -30,7 +29,7 @@ final class CompareEachPublication implements ShouldQueue
     ): void {
         foreach ($published->actorIdsWithVersionInUse() as $actorId) {
             $files = $gatherer->filesFor(PublicationRequest::of($actors->actorOf($actorId)));
-            $data = CreatePublicationVersionData::from(['files' => PublishedFileData::collect($files)]);
+            $data = CreatePublicationVersionData::new($files);
 
             $commands->dispatch(new ComparePublicationCommand($actorId, $data->digest()));
         }

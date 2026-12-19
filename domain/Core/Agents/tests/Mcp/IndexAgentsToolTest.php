@@ -8,8 +8,9 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
@@ -40,15 +41,15 @@ final class IndexAgentsToolTest extends EngineTestCase
 
         $this->agentOn($this->codexAccount('Work'));
 
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsApi::class)->create(
-            $actor,
-            $this->accountId(),
-            driver: TerminalDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        $this->dispatch(
+            new CreateAgentCommand(
+                $actor->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
+            ),
         );
 
         JournalServer::tool(IndexAgentsTool::class, ['filter' => 'journal'])->assertSee('"total":1');

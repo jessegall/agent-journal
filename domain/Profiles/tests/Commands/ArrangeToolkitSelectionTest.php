@@ -75,7 +75,7 @@ final class ArrangeToolkitSelectionTest extends EngineTestCase
      */
     private function arrange(array $keys): void
     {
-        $data = ArrangeToolkitSelectionData::from(['arrangement' => $keys]);
+        $data = ArrangeToolkitSelectionData::new($keys);
 
         $this->dispatch(new ArrangeToolkitSelectionCommand($this->profile->id, $data));
     }

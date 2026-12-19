@@ -17,8 +17,11 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\MemoryApi;
+use Domain\Memory\Models\Memory;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryRootState;
 
@@ -78,8 +81,8 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $store = $this->domain(MemoryApi::class);
 
-        $this->assertSame(2, $store->findOrFail($kept->id)->weight);
-        $this->assertSame(MemoryStatus::Faded, $store->findOrFail($gone->id)->status);
+        $this->assertSame(2, Memory::query()->findOrFail($kept->id)->asResource()->weight);
+        $this->assertSame(MemoryStatus::Faded, Memory::query()->findOrFail($gone->id)->asResource()->status);
     }
 
     public function test_a_stack_saved_before_the_split_holds_the_stop_for_a_due_weighing_as_before(): void
@@ -126,7 +129,10 @@ final class MemoryRootStateTest extends EngineTestCase
      */
     private function remember(Actor $agent, string $text, int $weight): MemoryResource
     {
-        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(text: $text, weight: $weight));
+        return $this->asActor(
+            $agent,
+            fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: $text, weight: $weight))),
+        );
     }
 
     /**

@@ -40,7 +40,7 @@ final readonly class ShellSegmentController
             ...$request->json()->all(),
         ];
 
-        $data = RecordShellSegmentSignalData::from($values);
+        $data = RecordShellSegmentSignalData::validateAndCreate($values);
 
         $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment, $data));
 

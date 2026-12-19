@@ -30,10 +30,9 @@ final class SetupMenuTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $this->dispatch(new RecordSetupProgressCommand('welcome', RecordSetupProgressData::from([
-            'change' => SetupRunChange::Skip,
-            'stage' => 1,
-        ])));
+        $this->dispatch(
+            new RecordSetupProgressCommand('welcome', RecordSetupProgressData::new(SetupRunChange::Skip, 1)),
+        );
 
         $restart = route('setups.update', [
             'setup' => 'welcome',

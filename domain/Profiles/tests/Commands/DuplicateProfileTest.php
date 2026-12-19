@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
@@ -13,6 +14,7 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Exceptions\ProfileRefused;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 
@@ -32,7 +34,7 @@ final class DuplicateProfileTest extends EngineTestCase
             'folders' => ['docs'],
         ]]);
 
-        $data = UpdateProfileData::from(['excludedInstructions' => ['shell']]);
+        $data = UpdateProfileData::new(excludedInstructions: ['shell']);
 
         $this->dispatch(new UpdateProfileCommand($profile->id, $data));
 
@@ -49,7 +51,7 @@ final class DuplicateProfileTest extends EngineTestCase
         $this->assertSame($profile->model, $copied->model);
         $this->assertSame($profile->access->toArray(), $copied->access->toArray());
         $this->assertSame(['shell'], $copied->excludedInstructions);
-        $this->assertSame([], $this->domain(ProfilesApi::class)->agentActorIdsOf($copied->id));
+        $this->assertSame([], Profile::query()->findOrFail($copied->id)->agentActorIds());
         $this->assertRaised(ProfileCreated::class, fn (ProfileCreated $event): bool => $event->profileId === $copy->id);
     }
 
@@ -57,12 +59,7 @@ final class DuplicateProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateProfileData::from([
-            'name' => 'Checker',
-            'program' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Check the work.',
-        ]);
+        $data = CreateProfileData::new('Checker', new ClaudeAccountProvider(), 'sonnet', 'Check the work.');
 
         $hidden = $this->dispatch(new CreateHiddenProfileCommand('checker', $data));
 

@@ -101,7 +101,7 @@ final class FinishAccountLoginTest extends EngineTestCase
     {
         Queue::fake();
 
-        $data = StartAccountLoginData::from(['provider' => $provider]);
+        $data = StartAccountLoginData::new($provider);
 
         $this->actor();
 

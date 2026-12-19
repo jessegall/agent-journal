@@ -241,7 +241,7 @@ readonly member: string | null,
 readonly memberSha256: string | null,
 };
 export type RetryToolkitBuildData = {
-readonly version?: number,
+readonly version: number | null,
 };
 export type ShippedEntry = {
 readonly key: string,

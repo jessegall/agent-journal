@@ -6,10 +6,11 @@ namespace Domain\Memory\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Events\MemoryUpdated;
-use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 
 #[CommandTest(UpdateMemoryCommand::class)]
@@ -24,7 +25,7 @@ final class UpdateMemoryTest extends EngineTestCase
         $this->recordEvents();
 
         $updated = $this->dispatch(
-            new UpdateMemoryCommand($memory->id, UpdateMemoryData::from(['text' => self::SAMPLE_RUN_ONLY_THE])),
+            new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(self::SAMPLE_RUN_ONLY_THE)),
         );
 
         $this->assertSame(self::SAMPLE_RUN_ONLY_THE, $updated->text);
@@ -35,6 +36,8 @@ final class UpdateMemoryTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(MemoryApi::class)->create(text: 'Run only the domain tests.', weight: 9);
+        return $this->dispatch(
+            new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: 9)),
+        );
     }
 }

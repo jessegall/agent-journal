@@ -10,7 +10,7 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Notifications\Events\NotificationCreated;
-use Domain\Notifications\NotificationsApi;
+use Domain\Notifications\Models\Notification;
 use Domain\Profiles\States\ValidateChangesState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
 use Override;
@@ -134,13 +134,15 @@ final class ValidateChangesStateTest extends EngineTestCase
 
         $notificationId = '';
 
-        $this->assertRaised(NotificationCreated::class, function (NotificationCreated $event) use (&$notificationId): bool {
+        $this->assertRaised(NotificationCreated::class, function (
+            NotificationCreated $event,
+        ) use (&$notificationId): bool {
             $notificationId = $event->notificationId;
 
             return true;
         });
 
-        $notification = $this->domain(NotificationsApi::class)->findOrFail($notificationId);
+        $notification = Notification::query()->findOrFail($notificationId)->asResource();
 
         $this->assertSame($profile->actorId, $notification->recipient);
         $this->assertStringContainsString($profile->name, $notification->text);

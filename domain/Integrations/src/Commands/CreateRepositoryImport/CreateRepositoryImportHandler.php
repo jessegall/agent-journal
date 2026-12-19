@@ -71,11 +71,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
         $preview = $this->github->previewOf($token, $data->repository);
 
-        return CreateRepositoryImportData::from([
-            'repository' => $data->repository,
-            'branch' => $preview->branch,
-            'commit' => $data->commit,
-        ]);
+        return CreateRepositoryImportData::new($data->repository, $preview->branch, $data->commit);
     }
 
     /**

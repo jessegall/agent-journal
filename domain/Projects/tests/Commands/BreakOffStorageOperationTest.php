@@ -75,7 +75,7 @@ final class BreakOffStorageOperationTest extends EngineTestCase
      */
     private function breakOff(Project $project, string $operationId): void
     {
-        $data = BreakOffStorageOperationData::from(['error' => self::ERROR]);
+        $data = BreakOffStorageOperationData::new(self::ERROR);
 
         $this->dispatch(new BreakOffStorageOperationCommand($project->id, $operationId, $data));
     }

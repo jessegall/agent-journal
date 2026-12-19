@@ -9,7 +9,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -46,10 +46,10 @@ trait SeedsNativeHosts
         $this->actor();
 
         $host = $this->host();
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
         $project = $this->readyProject();
         $commit = str_repeat('a', 40);
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
         $command = new CreateProjectCheckoutCommand($project->id, $data);
         $created = $this->asActor($hostActor, fn () => $this->dispatch($command));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
@@ -85,7 +85,7 @@ trait SeedsNativeHosts
     private function hostWithCopy(Project $project, SeenDocker $docker, FolderMode $mode): array
     {
         $host = $this->host();
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
 
         $this->asActor($hostActor, fn () => $this->readyCopy($project, $docker, $mode));
 
@@ -99,7 +99,12 @@ trait SeedsNativeHosts
     {
         $checkout = ProjectCheckout::query()->activeOf($host->actorId)->firstOrFail();
 
-        return $this->runOf($host->actorId, $program, new Some(ProjectFolderSource::FOLDER), new Some($checkout->mountKey()));
+        return $this->runOf(
+            $host->actorId,
+            $program,
+            new Some(ProjectFolderSource::FOLDER),
+            new Some($checkout->mountKey()),
+        );
     }
 
     /**
@@ -114,12 +119,9 @@ trait SeedsNativeHosts
             'access' => ['tools' => ['read']],
         ]);
 
-        $data = DispatchAgentData::from([
-            'name' => 'Ada',
-            'work' => 'Read the routes.',
-        ]);
+        $data = DispatchAgentData::new('Ada', 'Read the routes.');
 
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
 
         $receipt = $this->asActor($hostActor, function () use ($runId, $profile, $data): DispatchedAgentData {
             $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
@@ -131,6 +133,6 @@ trait SeedsNativeHosts
 
         $this->assertSame($receipt->agent, $child->number);
 
-        return $this->domain(ActorsApi::class)->findOrFail($child->actorId);
+        return $this->domain(Actors::class)->findOrFail($child->actorId);
     }
 }

@@ -7,12 +7,13 @@ namespace Domain\Reminders\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
+use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
+use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderUpdated;
 use Domain\Reminders\Exceptions\ReminderRefused;
-use Domain\Reminders\RemindersApi;
 use Domain\Reminders\Resources\ReminderResource;
 
 #[CommandTest(UpdateReminderCommand::class)]
@@ -29,7 +30,7 @@ final class UpdateReminderTest extends EngineTestCase
         $updated = $this->dispatch(
             new UpdateReminderCommand(
                 $reminder->id,
-                UpdateReminderData::from(['title' => self::SAMPLE_VALIDATE_THE_RELEASE]),
+                UpdateReminderData::new(self::SAMPLE_VALIDATE_THE_RELEASE),
             ),
         );
 
@@ -42,9 +43,14 @@ final class UpdateReminderTest extends EngineTestCase
         $reminder = $this->reminder();
         $actor = $this->actor()->getKey();
 
-        $this->dispatch(new UpdateReminderCommand($reminder->id, UpdateReminderData::from(ReminderStatus::Done)));
+        $this->dispatch(
+            new UpdateReminderCommand($reminder->id, UpdateReminderData::fromReminderStatus(ReminderStatus::Done)),
+        );
 
-        $moved = new UpdateReminderCommand($reminder->id, UpdateReminderData::from(ReminderStatus::Waiting));
+        $moved = new UpdateReminderCommand(
+            $reminder->id,
+            UpdateReminderData::fromReminderStatus(ReminderStatus::Waiting),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($moved), ReminderRefused::class);
     }
@@ -53,9 +59,13 @@ final class UpdateReminderTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RemindersApi::class)->create(
-            title: 'Check the release',
-            dueAt: CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
+        return $this->dispatch(
+            new CreateReminderCommand(
+                CreateReminderData::new(
+                    title: 'Check the release',
+                    dueAt: CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
+                ),
+            ),
         );
     }
 }

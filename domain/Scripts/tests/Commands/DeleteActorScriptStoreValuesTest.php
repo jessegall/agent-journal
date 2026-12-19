@@ -9,10 +9,12 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
-use Domain\Scripts\ScriptsApi;
+use Domain\Scripts\Data\StoreValueData;
 
 #[CommandTest(DeleteActorScriptStoreValuesCommand::class)]
 final class DeleteActorScriptStoreValuesTest extends EngineTestCase
@@ -26,15 +28,17 @@ final class DeleteActorScriptStoreValuesTest extends EngineTestCase
         $cleared = $this->agentOn($this->codexAccount('Cleared'));
         $kept = $this->agentOn($this->codexAccount('Kept'));
 
-        $script = $this->domain(ScriptsApi::class)->create(
-            name: 'Counting',
-            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        $script = $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Counting',
+                    source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
         );
 
-        $data = SetScriptStoreValueData::from([
-            'name' => 'stops',
-            'value' => ['value' => 2],
-        ]);
+        $data = SetScriptStoreValueData::new('stops', StoreValueData::from(['value' => 2]));
 
         $this->dispatch(
             new SetScriptStoreValueCommand(new Some($script->id), new Some($cleared->actorId), None::create(), $data),

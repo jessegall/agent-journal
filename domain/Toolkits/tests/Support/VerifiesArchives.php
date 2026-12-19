@@ -33,7 +33,7 @@ trait VerifiesArchives
 
         Http::fake(['https://releases.example/*' => Http::response($bytes)]);
 
-        return VerifyToolkitArchiveData::from([
+        return VerifyToolkitArchiveData::validateAndCreate([
             'name' => 'DuckDB',
             'url' => 'https://releases.example/duckdb.zip',
             'sha256' => hash('sha256', $bytes),

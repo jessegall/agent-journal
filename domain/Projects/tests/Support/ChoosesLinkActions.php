@@ -22,10 +22,7 @@ trait ChoosesLinkActions
         $project = Project::query()->findOrFail($projectId);
         $shown = $project->linkCodeExpiresAt();
 
-        $data = UpdateProjectLinkData::from([
-            'choice' => $choice,
-            'codeExpiresAt' => $shown,
-        ]);
+        $data = UpdateProjectLinkData::new($choice, $shown);
 
         return new UpdateProjectLinkCommand($projectId, $data);
     }

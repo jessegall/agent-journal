@@ -39,10 +39,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        $script = $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from([
-            'name' => 'Review',
-            'source' => $source,
-        ])));
+        $script = $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new('Review', $source)));
 
         $this->assertSame('Review', $script->name);
 
@@ -61,10 +58,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        $script = $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from([
-            'name' => 'Review',
-            'source' => $source,
-        ])));
+        $script = $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new('Review', $source)));
 
         $compiled = Script::query()->findOrFail($script->id)->firstRevision()->get()->compiled->get();
 
@@ -76,16 +70,17 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from([
-            'name' => 'Counting',
-            'source' => self::sharedStoreScript('0'),
-        ])));
+        $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new('Counting', self::sharedStoreScript('0'))),
+        );
 
         $this->assertThrows(
-            fn () => $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from([
-                'name' => 'Labelling',
-                'source' => self::sharedStoreScript('"none"'),
-            ]))),
+            fn () => $this->dispatch(
+                new CreateScriptCommand(
+                    None::create(),
+                    CreateScriptData::new('Labelling', self::sharedStoreScript('"none"')),
+                ),
+            ),
             ScriptRefused::class,
         );
 
@@ -94,10 +89,10 @@ final class CreateScriptTest extends EngineTestCase
 
     public function test_a_script_that_does_not_read_is_refused_with_its_line(): void
     {
-        $data = CreateScriptData::from([
-            'name' => 'Broken',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\n",
-        ]);
+        $data = CreateScriptData::new(
+            'Broken',
+            "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\n",
+        );
 
         $this->actor();
 
@@ -112,30 +107,31 @@ final class CreateScriptTest extends EngineTestCase
     {
         $authenticatedActorId = $this->actor()->getKey();
 
-        $unknownData = CreateScriptData::from([
-            'name' => 'Dirty',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE NOT workspace.dirty\nEND\n",
-        ]);
+        $unknownData = CreateScriptData::new(
+            'Dirty',
+            "ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE NOT workspace.dirty\nEND\n",
+        );
 
-        $runData = CreateScriptData::from([
-            'name' => 'Run',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  RUN tests\nEND\n",
-        ]);
+        $runData = CreateScriptData::new('Run', "ON Journal.Agents.Hooks.StopRequested AS hook\n  RUN tests\nEND\n");
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand(None::create(), $unknownData)), ValidationException::class);
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand(None::create(), $runData)), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateScriptCommand(None::create(), $unknownData)),
+            ValidationException::class,
+        );
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateScriptCommand(None::create(), $runData)),
+            ValidationException::class,
+        );
     }
 
     public function test_a_blank_name_is_refused(): void
     {
         $this->actor();
 
-        $command = new CreateScriptCommand(None::create(), CreateScriptData::from([
-            'name' => '  ',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\nEND\n",
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand(
+            None::create(),
+            CreateScriptData::new('  ', "ON Journal.Agents.Hooks.StopRequested AS hook\nEND\n"),
+        )), ValidationException::class);
     }
 
     /**
@@ -152,10 +148,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $binding = $this->bindingOf($this->profile()->id);
 
-        $data = CreateScriptData::from([
-            'name' => 'Profile',
-            'source' => self::STOP_SOURCE,
-        ]);
+        $data = CreateScriptData::new('Profile', self::STOP_SOURCE);
 
         $script = $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $data));
 
@@ -182,10 +175,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        $data = CreateScriptData::from([
-            'name' => 'Shared',
-            'source' => self::STOP_SOURCE,
-        ]);
+        $data = CreateScriptData::new('Shared', self::STOP_SOURCE);
 
         $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $data));
 
@@ -199,10 +189,7 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateScriptData::from([
-            'name' => 'Nowhere',
-            'source' => self::STOP_SOURCE,
-        ]);
+        $data = CreateScriptData::new('Nowhere', self::STOP_SOURCE);
 
         $command = new CreateScriptCommand(new Some('planet:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $data);
 

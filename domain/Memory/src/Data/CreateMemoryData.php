@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use Laravel\Mcp\Request;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\Between;
@@ -14,7 +14,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 /**
  * What a new memory is made with.
  */
-final class CreateMemoryData extends JournalData
+final class CreateMemoryData extends CommandData
 {
     public function __construct(
         #[Trimmed]
@@ -23,6 +23,14 @@ final class CreateMemoryData extends JournalData
         #[Between(0, 9)]
         public readonly int $weight,
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(string $text, int $weight): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 
     /**
      * The value class built from the tool's arguments, read its own way and checked by its rules.

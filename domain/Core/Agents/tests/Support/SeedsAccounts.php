@@ -9,8 +9,9 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Support\Str;
 
@@ -28,11 +29,7 @@ trait SeedsAccounts
 
         $accountId = (string) Str::ulid();
 
-        $data = CreateAccountData::from([
-            'provider' => new CodexAccountProvider(),
-            'label' => $label,
-            'secret' => 'an-api-key',
-        ]);
+        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', $label);
 
         $this->dispatch(new CreateAccountCommand($accountId, $data));
 
@@ -46,7 +43,7 @@ trait SeedsAccounts
     {
         $agent = $this->agentOn($this->codexAccount('Agent'));
 
-        return $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
+        return $this->domain(Actors::class)->findOrFail($agent->actorId);
     }
 
     /**
@@ -54,15 +51,15 @@ trait SeedsAccounts
      */
     private function agentOn(string $accountId): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create(
-            $actor,
-            $accountId,
-            driver: AppServerDriver::class,
-            model: 'gpt-6-luna',
-            effort: 'low',
+        return $this->dispatch(
+            new CreateAgentCommand(
+                $actor->getKey(),
+                $accountId,
+                CreateAgentData::new(driver: AppServerDriver::class, model: 'gpt-6-luna', effort: 'low'),
+            ),
         );
     }
 }

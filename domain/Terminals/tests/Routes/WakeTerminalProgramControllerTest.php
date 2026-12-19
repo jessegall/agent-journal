@@ -32,14 +32,19 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
     {
         $actorId = $this->agentActor()->getKey();
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf(self::TOKEN), driver: TerminalDriver::class, workingFolder: None::create()));
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $actorId,
+                'chat',
+                DriverRun::hashOf(self::TOKEN),
+                driver: TerminalDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
 
-        $data = HoldAgentNoticeData::from([
-            'source' => 'message:7',
-            'text' => 'Message 7 waits for you.',
-        ]);
+        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
@@ -54,10 +59,7 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
     {
         $run = $this->startedChat(self::TOKEN);
 
-        $data = HoldAgentNoticeData::from([
-            'source' => 'message:7',
-            'text' => 'Message 7 waits for you.',
-        ]);
+        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
 
         $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
 
@@ -69,13 +71,25 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
     public function test_a_stopped_turn_notifies_the_waiter_to_interrupt_the_program_once(): void
     {
         $actorId = $this->agentActor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf(self::TOKEN), driver: TerminalDriver::class, workingFolder: None::create(), type: DriverRunType::Terminal));
+        $run = $this->dispatch(
+            new CreateDriverRunCommand(
+                $actorId,
+                'chat',
+                DriverRun::hashOf(self::TOKEN),
+                driver: TerminalDriver::class,
+                workingFolder: None::create(),
+                type: DriverRunType::Terminal,
+            ),
+        );
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertOk()
-            ->assertHeader(WakeTerminalProgramController::DELIVERY_METHOD_HEADER, WakeTerminalProgramController::INTERRUPT_WAY);
+            ->assertHeader(
+                WakeTerminalProgramController::DELIVERY_METHOD_HEADER,
+                WakeTerminalProgramController::INTERRUPT_WAY,
+            );
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
     }

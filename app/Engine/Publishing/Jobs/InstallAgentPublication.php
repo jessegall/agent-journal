@@ -38,10 +38,7 @@ final class InstallAgentPublication implements BusMessage, ShouldQueue
             try {
                 $installer->install($actor, $this->requestNumber, $this->mode);
             } catch (PublicationRefused|ErrorException $failure) {
-                $data = UpdateAgentPublicationData::from([
-                    'requestNumber' => $this->requestNumber,
-                    'deliveryFailure' => $failure->getMessage(),
-                ]);
+                $data = UpdateAgentPublicationData::new($this->requestNumber, $failure->getMessage());
 
                 $commands->dispatch(new UpdateAgentPublicationCommand($this->actorId, $data));
             }

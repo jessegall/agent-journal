@@ -23,25 +23,15 @@ final class UpdateChatMarkTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
 
-        $data = CreateChatMarkData::from([
-            'type' => ChatMarkType::Using,
-            'subject' => 'mcp__journal__search',
-            'details' => ['About' => 'setup'],
-        ]);
+        $data = CreateChatMarkData::new(ChatMarkType::Using, 'mcp__journal__search', details: ['About' => 'setup']);
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
         $this->recordEvents();
 
-        $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::from([
-            'label' => 'Results',
-            'value' => '3',
-        ])));
+        $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::new('Results', '3')));
 
-        $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::from([
-            'label' => 'Results',
-            'value' => '4',
-        ])));
+        $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::new('Results', '4')));
 
         $details = ChatMark::query()->findOrFail($mark->id)->details->toArray();
 

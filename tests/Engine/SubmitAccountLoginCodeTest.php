@@ -29,7 +29,7 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
 
         $login = $this->startedLogin(new ClaudeAccountProvider());
 
-        $challenge = LoginChallengeData::from(['url' => 'https://claude.ai/oauth/authorize?z-FAKE']);
+        $challenge = LoginChallengeData::new('https://claude.ai/oauth/authorize?z-FAKE');
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
@@ -54,7 +54,7 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
     {
         Queue::fake();
 
-        $data = StartAccountLoginData::from(['provider' => $provider]);
+        $data = StartAccountLoginData::new($provider);
 
         $this->actor();
 

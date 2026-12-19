@@ -53,7 +53,7 @@ final class ProcessReaderTest extends TestDomainTestCase
         $this->listen($runId, 'PostToolUse', $call);
 
         $process = $this->app->make(ProcessReader::class)->findByToolCall($runId, $requestId)->get();
-        $finish = new FinishProcessCommand($process->id, FinishProcessData::from([]));
+        $finish = new FinishProcessCommand($process->id, FinishProcessData::new());
 
         $this->assertThrows(fn () => $this->dispatch($finish), ProcessRefused::class);
     }
@@ -92,7 +92,14 @@ final class ProcessReaderTest extends TestDomainTestCase
     private function listen(string $runId, string $event, ShellCall $call): string
     {
         $payload = ['tool_use_id' => $call->toolCallId->get()];
-        $hookCall = new HookCall($event, $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($call), toolSummary: None::create());
+        $hookCall = new HookCall(
+            $event,
+            $payload,
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some($call),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()))->id;
     }

@@ -41,12 +41,12 @@ final class CreateChatRequest extends FormRequest
      */
     public function chat(): CreateChatData
     {
-        return CreateChatData::from([
-            'label' => $this->string('label')->toString(),
-            'model' => $this->string('model')->toString(),
-            'effort' => $this->string('effort')->toString(),
-            'folder' => $this->optionalString('folder'),
-        ]);
+        return CreateChatData::new(
+            $this->string('label')->toString(),
+            $this->string('model')->toString(),
+            $this->string('effort')->toString(),
+            $this->optionalString('folder'),
+        );
     }
 
     /**
@@ -92,6 +92,9 @@ final class CreateChatRequest extends FormRequest
      */
     private function isOffered(mixed $value): bool
     {
-        return is_string($value) && $this->container->make(ProjectChoiceReader::class)->offers($value, $this->optionalString('folder'));
+        return is_string($value) && $this->container->make(ProjectChoiceReader::class)->offers(
+            $value,
+            $this->optionalString('folder'),
+        );
     }
 }

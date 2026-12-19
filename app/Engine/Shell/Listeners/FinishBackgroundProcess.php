@@ -29,10 +29,7 @@ final readonly class FinishBackgroundProcess
             $launcher = $this->drivers->processLauncherFor($process->driver);
             $output = $launcher->outputOf($process->actor_id, $process->id);
 
-            $data = FinishProcessData::from([
-                'output' => $output,
-                'exitCode' => $stopped->exitCode,
-            ]);
+            $data = FinishProcessData::new($stopped->exitCode, $output);
 
             $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
         }

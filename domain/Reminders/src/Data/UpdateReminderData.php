@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reminders\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Spatie\LaravelData\Attributes\Validation\Filled;
@@ -17,7 +17,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The changes to a reminder; a field left out is not changed.
  */
-final class UpdateReminderData extends JournalData
+final class UpdateReminderData extends CommandData
 {
     public function __construct(
         #[Trimmed]
@@ -29,10 +29,21 @@ final class UpdateReminderData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     */
+    public static function new(
+        string|Optional $title = new Optional(),
+        CarbonImmutable|Optional $dueAt = new Optional(),
+        ReminderStatus|Optional $status = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * The value with only its status given.
      */
     public static function fromReminderStatus(ReminderStatus $status): self
     {
-        return self::from(['status' => $status]);
+        return self::new(status: $status);
     }
 }

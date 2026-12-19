@@ -41,7 +41,7 @@ final class UpdateScriptRequest extends RecordRequest
     {
         $values = Arr::except($this->validated(), ['baseSource']);
 
-        return UpdateScriptData::from($values);
+        return UpdateScriptData::validateAndCreate($values);
     }
 
     /**

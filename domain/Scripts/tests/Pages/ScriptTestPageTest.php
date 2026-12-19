@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
+use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ScriptTestPage::class)]
@@ -42,8 +44,8 @@ final class ScriptTestPageTest extends EngineTestCase
             'expected' => 'nothing',
         ];
 
-        $bothData = CreateScriptTestRunData::from(['cases' => [$case, $failing]]);
-        $oneData = CreateScriptTestRunData::from(['cases' => [$case]]);
+        $bothData = CreateScriptTestRunData::new([$case, $failing]);
+        $oneData = CreateScriptTestRunData::new([$case]);
         $first = $this->dispatch(new CreateScriptTestRunCommand($script->id, $bothData));
         $newest = $this->dispatch(new CreateScriptTestRunCommand($script->id, $oneData));
 
@@ -83,7 +85,7 @@ final class ScriptTestPageTest extends EngineTestCase
             'expected' => 'output',
         ];
 
-        $data = CreateScriptTestRunData::from(['cases' => [$case]]);
+        $data = CreateScriptTestRunData::new([$case]);
 
         $this->dispatch(new CreateScriptTestRunCommand($script->id, $data));
 
@@ -97,9 +99,14 @@ final class ScriptTestPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(
-            name: 'Review',
-            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        return $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Review',
+                    source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+                ),
+            ),
         );
     }
 }

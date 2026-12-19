@@ -7,7 +7,8 @@ namespace Domain\Chat\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Questions\QuestionsApi;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Resources\QuestionResource;
 
 /**
@@ -32,6 +33,10 @@ trait SeedsChatQuestions
      */
     private function question(): QuestionResource
     {
-        return $this->domain(QuestionsApi::class)->create(title: 'Which database?', context: 'Postgres or SQLite.');
+        return $this->dispatch(
+            new CreateQuestionCommand(
+                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
+            ),
+        );
     }
 }

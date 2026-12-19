@@ -7,12 +7,16 @@ namespace Domain\Plans\Tests\Jobs;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
+use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Jobs\UpdatePlanDock;
-use Domain\Plans\PlansApi;
 
 #[Tests(UpdatePlanDock::class)]
 final class UpdatePlanDockTest extends EngineTestCase
@@ -23,14 +27,14 @@ final class UpdatePlanDockTest extends EngineTestCase
     {
         $firstChatId = $this->workingChat();
 
-        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: 'Cards.')->id;
+        $planId = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')))->id;
 
-        $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Started);
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Started)));
 
         $secondChatId = $this->dockChat();
 
         $this->workInRun($this->current()->actor(), $secondChatId);
-        $this->domain(PlansApi::class)->update($planId, title: 'Floating dock');
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(title: 'Floating dock')));
 
         $this->assertSame(1, DockItem::query()->openIn($firstChatId)->count());
         $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
@@ -42,12 +46,15 @@ final class UpdatePlanDockTest extends EngineTestCase
         $planId = $this->startedPlan();
         $item = DockItem::query()->openIn($inboxId)->option()->get();
 
-        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
-            'version' => 1,
-            'state' => ['isPinned' => true],
-        ])));
+        $this->dispatch(
+            new UpdateDockItemCommand(
+                $inboxId,
+                $item->id,
+                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+            ),
+        );
 
-        $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Completed);
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Completed)));
 
         $this->assertSame(0, DockItem::query()->openIn($inboxId)->count());
     }
@@ -57,7 +64,7 @@ final class UpdatePlanDockTest extends EngineTestCase
         $chatId = $this->workingChat();
         $planId = $this->startedPlan();
 
-        $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Cancelled);
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Cancelled)));
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
     }
@@ -67,9 +74,9 @@ final class UpdatePlanDockTest extends EngineTestCase
      */
     private function startedPlan(): string
     {
-        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: 'Cards.')->id;
+        $planId = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')))->id;
 
-        $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Started);
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Started)));
 
         return $planId;
     }

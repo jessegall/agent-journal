@@ -11,6 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Controllers\ClearAgentStoreController;
 
 #[Tests(ClearAgentStoreController::class)]
@@ -24,12 +25,11 @@ final class ClearAgentStoreControllerTest extends EngineTestCase
 
         $agent = $this->agentOn($this->codexAccount('Store'));
 
-        $data = SetScriptStoreValueData::from([
-            'name' => 'reviews',
-            'value' => ['value' => 1],
-        ]);
+        $data = SetScriptStoreValueData::new('reviews', StoreValueData::from(['value' => 1]));
 
-        $this->dispatch(new SetScriptStoreValueCommand(None::create(), new Some($agent->actorId), None::create(), $data));
+        $this->dispatch(
+            new SetScriptStoreValueCommand(None::create(), new Some($agent->actorId), None::create(), $data),
+        );
 
         $this->post(route('agents.store.clear', ['agent' => $agent->id]))->assertRedirect();
 

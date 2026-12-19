@@ -81,7 +81,13 @@ final class DeleteProjectStorageTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::storageNotDeletable());
 
-        $this->dispatch(new DeleteProjectStorageCommand($project->id, $folder->id, $this->agreedTo(StorageContentsData::fromPrinted('fingerprint of-nothing'))));
+        $this->dispatch(
+            new DeleteProjectStorageCommand(
+                $project->id,
+                $folder->id,
+                $this->agreedTo(StorageContentsData::fromPrinted('fingerprint of-nothing')),
+            ),
+        );
     }
 
     public function test_a_copy_a_newer_version_made_is_never_deleted_and_says_to_update(): void
@@ -95,7 +101,13 @@ final class DeleteProjectStorageTest extends EngineTestCase
 
         $this->expectExceptionObject(StorageFormatRefused::newer());
 
-        $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $this->agreedTo(StorageContentsData::fromPrinted('fingerprint of-nothing'))));
+        $this->dispatch(
+            new DeleteProjectStorageCommand(
+                $project->id,
+                $copy->id,
+                $this->agreedTo(StorageContentsData::fromPrinted('fingerprint of-nothing')),
+            ),
+        );
     }
 
     /**
@@ -103,6 +115,6 @@ final class DeleteProjectStorageTest extends EngineTestCase
      */
     private function agreedTo(StorageContentsData $contents): DeleteProjectStorageData
     {
-        return DeleteProjectStorageData::from(['agreedDigest' => $contents->fingerprint]);
+        return DeleteProjectStorageData::new($contents->fingerprint);
     }
 }

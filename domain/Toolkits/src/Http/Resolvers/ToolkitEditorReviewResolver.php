@@ -92,21 +92,14 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
     private function previewOf(string $name, array $pins): string
     {
         if (! $this->request->isEdit()) {
-            $creation = CreateToolkitEntryData::from([
-                'name' => $name,
-                'contents' => $pins,
-            ]);
+            $creation = CreateToolkitEntryData::new($name, $pins);
 
             return $this->reviewer->creation($this->drafter->creationOf($creation))->fingerprint;
         }
 
         $toolkit = $this->request->toolkit()->getOrThrow(ToolkitRefused::missing([], $name))->asResource();
 
-        $change = UpdateToolkitEntryData::from([
-            'version' => $toolkit->version,
-            'name' => $name,
-            'contents' => $pins,
-        ]);
+        $change = UpdateToolkitEntryData::new($toolkit->version, $pins, $name);
 
         return $this->reviewer->change($toolkit, $this->drafter->changeOf($toolkit, $change))->fingerprint;
     }

@@ -24,10 +24,7 @@ final readonly class CreateProjectTransferController
     {
         $project = $request->project();
 
-        $data = CreateProjectTransferData::from([
-            'direction' => $request->direction(),
-            'machineList' => $request->fileList(),
-        ]);
+        $data = CreateProjectTransferData::new($request->direction(), $request->fileList());
 
         $transfer = $this->commands->dispatch(new CreateProjectTransferCommand($project->id, $data));
 

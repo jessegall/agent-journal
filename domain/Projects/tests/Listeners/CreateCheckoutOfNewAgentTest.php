@@ -36,7 +36,12 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $agent = $this->newActor();
         $agentActorId = $agent->getKey();
         $inboxId = $this->domain(Inboxes::class)->create(label: 'Atlas', members: [$agent])->id;
-        $event = new ChatStartedInProject($inboxId, $agentActorId, $project->id, new Some(FolderMode::SeparateCopy->value));
+        $event = new ChatStartedInProject(
+            $inboxId,
+            $agentActorId,
+            $project->id,
+            new Some(FolderMode::SeparateCopy->value),
+        );
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
@@ -52,7 +57,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::new('Ada');
         $storageId = $project->getFolderStorage()->id;
 
         $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
@@ -60,7 +65,12 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $agent = $this->newActor();
         $inboxes = $this->domain(Inboxes::class);
         $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
-        $event = new ChatStartedInProject($inboxId, $agent->getKey(), $project->id, new Some(FolderMode::ProjectFolder->value));
+        $event = new ChatStartedInProject(
+            $inboxId,
+            $agent->getKey(),
+            $project->id,
+            new Some(FolderMode::ProjectFolder->value),
+        );
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
@@ -80,7 +90,12 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $inboxes = $this->domain(Inboxes::class);
         $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
         $secondChatId = $inboxes->create(label: 'Other', members: [$agent])->id;
-        $event = new ChatStartedInProject($inboxId, $agent->getKey(), $project->id, new Some(FolderMode::SeparateCopy->value));
+        $event = new ChatStartedInProject(
+            $inboxId,
+            $agent->getKey(),
+            $project->id,
+            new Some(FolderMode::SeparateCopy->value),
+        );
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
@@ -96,15 +111,12 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         Queue::fake();
 
-        $data = CreateChatData::from([
-            'label' => 'Atlas',
-            'model' => 'haiku',
-            'effort' => 'low',
-            'folder' => FolderMode::SeparateCopy->value,
-        ]);
+        $data = CreateChatData::new('Atlas', 'haiku', 'low', FolderMode::SeparateCopy->value);
 
         $inbox = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id)));
-        $agentActorId = $this->domain(Inboxes::class)->findOrFail($inbox->id, InboxFilters::all()->withMembers())->memberActorIds();
+        $agentActorId = $this->domain(Inboxes::class)
+            ->findOrFail($inbox->id, InboxFilters::all()->withMembers())
+            ->memberActorIds();
         $checkout = $project->allCheckouts()->sole();
 
         $this->assertContains($checkout->actor_id, $agentActorId);

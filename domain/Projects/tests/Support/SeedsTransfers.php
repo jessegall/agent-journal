@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Support;
 
 use App\Engine\Options\None;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectTransfer\CreateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\CreateProjectTransferData;
@@ -17,7 +18,6 @@ use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Jobs\PreviewProjectTransfer;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
-use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Bus;
 
 /**
@@ -33,7 +33,7 @@ trait SeedsTransfers
      */
     private function linkProject(Project $project): string
     {
-        $this->domain(ProjectsApi::class)->createLink($project->id);
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
 
         $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get());
 
@@ -50,10 +50,7 @@ trait SeedsTransfers
     ): ProjectTransfer {
         Bus::fake([PreviewProjectTransfer::class]);
 
-        $data = CreateProjectTransferData::from([
-            'direction' => $direction,
-            'machineList' => $machineList,
-        ]);
+        $data = CreateProjectTransferData::new($direction, $machineList);
 
         $created = $this->dispatch(new CreateProjectTransferCommand($project->id, $data));
 

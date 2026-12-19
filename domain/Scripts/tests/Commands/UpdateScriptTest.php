@@ -19,7 +19,6 @@ use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -40,7 +39,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $data = UpdateScriptData::from(['name' => self::SAMPLE_CAREFUL_REVIEW]);
+        $data = UpdateScriptData::new(self::SAMPLE_CAREFUL_REVIEW);
 
         $updated = $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
@@ -52,7 +51,7 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_changed_source_becomes_the_next_revision(): void
     {
         $script = $this->script();
-        $data = UpdateScriptData::from(['source' => self::CHANGED_SOURCE]);
+        $data = UpdateScriptData::new(source: self::CHANGED_SOURCE);
 
         $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
@@ -68,7 +67,7 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_the_same_source_makes_no_revision(): void
     {
         $script = $this->script();
-        $data = UpdateScriptData::from(['source' => $script->source]);
+        $data = UpdateScriptData::new(source: $script->source);
 
         $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
@@ -79,20 +78,28 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->domain(ScriptsApi::class)->create(
-            name: 'Counting',
-            source: "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Counting',
+                    source: "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
         );
 
-        $labelling = $this->domain(ScriptsApi::class)->create(
-            name: 'Labelling',
-            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        $labelling = $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Labelling',
+                    source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                ),
+            ),
         );
 
-        $data = UpdateScriptData::from(
-            [
-                'source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-            ],
+        $data = UpdateScriptData::new(
+            source: "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         );
 
         $this->assertThrows(
@@ -104,7 +111,7 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_source_that_does_not_read_is_refused(): void
     {
         $script = $this->script();
-        $data = UpdateScriptData::from(['source' => "ON Nowhere AS event\nEND\n"]);
+        $data = UpdateScriptData::new(source: "ON Nowhere AS event\nEND\n");
         $command = new UpdateScriptCommand($script->id, None::create(), $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
@@ -116,12 +123,12 @@ final class UpdateScriptTest extends EngineTestCase
         $script = $this->script();
         $started = $script->source;
 
-        $firstData = UpdateScriptData::from(
-            ['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"theirs\"\nEND\n"],
+        $firstData = UpdateScriptData::new(
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"theirs\"\nEND\n",
         );
 
-        $secondData = UpdateScriptData::from(
-            ['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"mine\"\nEND\n"],
+        $secondData = UpdateScriptData::new(
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"mine\"\nEND\n",
         );
 
         $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $firstData));
@@ -143,24 +150,23 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(name: 'Review', source: $source);
+        return $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Review', source: $source)),
+        );
     }
 
     public function test_somebody_but_the_creator_of_its_record_changes_it_too(): void
     {
         $this->actor();
 
-        $dataData = CreateScriptData::from([
-            'name' => 'Bound',
-            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-        ]);
+        $dataData = CreateScriptData::new('Bound', "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n");
 
         $binding = RecordReference::to(Profile::class, $this->profile()->id);
         $script = $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $dataData));
 
         $this->actor();
 
-        $changedData = UpdateScriptData::from(['name' => 'Renamed']);
+        $changedData = UpdateScriptData::new('Renamed');
 
         $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $changedData));
 
@@ -173,7 +179,7 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_rename_reads_no_competing_script(): void
     {
         $script = $this->script();
-        $data = UpdateScriptData::from(['name' => self::SAMPLE_CAREFUL_REVIEW]);
+        $data = UpdateScriptData::new(self::SAMPLE_CAREFUL_REVIEW);
 
         $this->recordEvents();
 

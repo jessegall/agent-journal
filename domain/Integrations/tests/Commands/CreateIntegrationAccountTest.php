@@ -26,7 +26,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
 
         $actor = $this->actor();
 
-        $data = CreateIntegrationAccountData::from(['provider' => IntegrationManifestData::GITHUB]);
+        $data = CreateIntegrationAccountData::new(IntegrationManifestData::GITHUB);
 
         $account = $this->dispatch(new CreateIntegrationAccountCommand($data));
 
@@ -38,7 +38,10 @@ final class CreateIntegrationAccountTest extends EngineTestCase
             'actor_id' => $actor->getKey(),
         ]);
 
-        $this->assertRaised(IntegrationAccountCreated::class, fn (IntegrationAccountCreated $event) => $event->accountId === $account->id);
+        $this->assertRaised(
+            IntegrationAccountCreated::class,
+            fn (IntegrationAccountCreated $event) => $event->accountId === $account->id,
+        );
     }
 
     public function test_only_the_digest_of_the_code_is_kept(): void
@@ -60,9 +63,9 @@ final class CreateIntegrationAccountTest extends EngineTestCase
 
         $this->waitingAccount($actor);
 
-        $command = new CreateIntegrationAccountCommand(CreateIntegrationAccountData::from([
-            'provider' => IntegrationManifestData::GITHUB,
-        ]));
+        $command = new CreateIntegrationAccountCommand(
+            CreateIntegrationAccountData::new(IntegrationManifestData::GITHUB),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
         $this->assertDatabaseCount('integration_accounts', 1);

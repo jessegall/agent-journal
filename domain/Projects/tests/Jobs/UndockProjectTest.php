@@ -11,8 +11,11 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Jobs\UndockProject;
-use Domain\Projects\ProjectsApi;
 
 #[Tests(UndockProject::class)]
 final class UndockProjectTest extends EngineTestCase
@@ -24,7 +27,7 @@ final class UndockProjectTest extends EngineTestCase
         $chatId = $this->workingChat();
         $projectId = $this->createProject();
 
-        $this->domain(ProjectsApi::class)->delete($projectId);
+        $this->dispatch(new DeleteProjectCommand($projectId, DeleteProjectData::new()));
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
     }
@@ -36,7 +39,7 @@ final class UndockProjectTest extends EngineTestCase
 
         $this->switchOff(ChatDomain::class);
 
-        $this->domain(ProjectsApi::class)->delete($projectId);
+        $this->dispatch(new DeleteProjectCommand($projectId, DeleteProjectData::new()));
 
         $this->assertDatabaseCount('projects', 0);
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
@@ -47,8 +50,11 @@ final class UndockProjectTest extends EngineTestCase
      */
     private function createProject(): string
     {
-        return $this->domain(ProjectsApi::class)
-            ->create(name: 'Journal', folder: '/Users/someone/projects/agent-journal')
+        return $this->dispatch(
+            new CreateProjectCommand(
+                CreateProjectData::new(name: 'Journal', folder: '/Users/someone/projects/agent-journal'),
+            ),
+        )
             ->id;
     }
 

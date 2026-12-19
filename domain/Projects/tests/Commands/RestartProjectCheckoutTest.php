@@ -87,7 +87,7 @@ final class RestartProjectCheckoutTest extends EngineTestCase
      */
     private function checkoutThatEndedWith(Project $project, int $exitCode): ProjectCheckout
     {
-        $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = $project->getCheckout($created->id);
 

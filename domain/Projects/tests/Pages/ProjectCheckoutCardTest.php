@@ -28,7 +28,7 @@ final class ProjectCheckoutCardTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $data = CreateProjectCheckoutData::from(FolderMode::SeparateCopy);
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::SeparateCopy);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = $project->getCheckout($created->id);
 

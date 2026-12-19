@@ -7,9 +7,12 @@ namespace Domain\Documents\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
-use Domain\Documents\DocumentsApi;
+use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Http\Pages\DocumentShowPage;
+use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -50,7 +53,12 @@ final class DocumentShowPageTest extends EngineTestCase
 
         $document = $this->document();
         $forms = $this->get("/documents/{$document->id}")->inertiaProps('reader.menu.forms');
-        $edit = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(UpdateDocumentCommand::class)->key);
+        $edit = array_find(
+            $forms,
+            static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(
+                UpdateDocumentCommand::class,
+            )->key,
+        );
         $values = array_column($edit['fields'], 'value', 'name');
 
         $this->from("/documents/{$document->id}")->post($edit['url'], [
@@ -58,7 +66,7 @@ final class DocumentShowPageTest extends EngineTestCase
             'title' => self::TITLE,
         ])->assertRedirect("/documents/{$document->id}");
 
-        $this->assertSame(self::TITLE, $this->domain(DocumentsApi::class)->findOrFail($document->id)->title);
+        $this->assertSame(self::TITLE, Document::query()->findOrFail($document->id)->asResource()->title);
     }
 
     public function test_an_unknown_document_is_not_found(): void
@@ -73,10 +81,14 @@ final class DocumentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(DocumentsApi::class)->create(
-            title: 'Domain blueprint',
-            abstract: 'How every domain is built.',
-            body: '# Domain blueprint',
+        return $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(
+                    title: 'Domain blueprint',
+                    abstract: 'How every domain is built.',
+                    body: '# Domain blueprint',
+                ),
+            ),
         );
     }
 
@@ -86,10 +98,14 @@ final class DocumentShowPageTest extends EngineTestCase
 
         $code = implode("\n", ['first();', '']);
 
-        $document = $this->domain(DocumentsApi::class)->create(
-            title: 'Plan',
-            abstract: 'What we do next.',
-            body: implode("\n", ['Run this:', '', '    first();']),
+        $document = $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(
+                    title: 'Plan',
+                    abstract: 'What we do next.',
+                    body: implode("\n", ['Run this:', '', '    first();']),
+                ),
+            ),
         );
 
         $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -103,13 +119,13 @@ final class DocumentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->domain(DocumentsApi::class)->create(
-            title: 'Plan',
-            abstract: 'What we do next.',
-            body: 'First text.',
+        $document = $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: 'First text.'),
+            ),
         );
 
-        $this->domain(DocumentsApi::class)->update($document->id, body: 'Second text.');
+        $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::new(body: 'Second text.')));
 
         $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('reader.factSections.0.lines', 2)

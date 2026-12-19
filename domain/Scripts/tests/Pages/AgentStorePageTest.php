@@ -9,10 +9,12 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Pages\AgentStorePage;
-use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(AgentStorePage::class)]
@@ -27,15 +29,17 @@ final class AgentStorePageTest extends EngineTestCase
         $agent = $this->agentOn($this->codexAccount('Store'));
 
         foreach (['First', 'Second', 'Third'] as $name) {
-            $script = $this->domain(ScriptsApi::class)->create(
-                name: $name,
-                source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+            $script = $this->dispatch(
+                new CreateScriptCommand(
+                    None::create(),
+                    CreateScriptData::new(
+                        name: $name,
+                        source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+                    ),
+                ),
             );
 
-            $data = SetScriptStoreValueData::from([
-                'name' => 'stops',
-                'value' => ['value' => 1],
-            ]);
+            $data = SetScriptStoreValueData::new('stops', StoreValueData::from(['value' => 1]));
 
             $this->dispatch(
                 new SetScriptStoreValueCommand(new Some($script->id), new Some($agent->actorId), None::create(), $data),

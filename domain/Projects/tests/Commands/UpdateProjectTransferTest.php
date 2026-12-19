@@ -26,11 +26,7 @@ final class UpdateProjectTransferTest extends EngineTestCase
 
         $preview = TransferPreviewData::from(['unsupported' => ['pipe']]);
 
-        $data = UpdateProjectTransferData::from([
-            'status' => ProjectTransferStatus::Previewed,
-            'serverListDigest' => 'cd34',
-            'preview' => $preview,
-        ]);
+        $data = UpdateProjectTransferData::new(ProjectTransferStatus::Previewed, 'cd34', preview: $preview);
 
         $this->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));
 

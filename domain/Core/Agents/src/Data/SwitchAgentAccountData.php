@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
  * The model and effort an agent goes on with, by the names its new account's program gives them.
  */
-final class SwitchAgentAccountData extends JournalData
+final class SwitchAgentAccountData extends CommandData
 {
     /**
      * @param  string  $model
@@ -25,4 +25,12 @@ final class SwitchAgentAccountData extends JournalData
         public readonly string $effort,
         public readonly bool $isHandover = false,
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(string $model, string $effort, bool $isHandover = false): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 }

@@ -89,9 +89,6 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
      */
     private function data(): CreateRepositoryPublicationData
     {
-        return CreateRepositoryPublicationData::from([
-            'name' => 'garden-planner',
-            'visibility' => RepositoryVisibility::Private,
-        ]);
+        return CreateRepositoryPublicationData::new('garden-planner', RepositoryVisibility::Private);
     }
 }

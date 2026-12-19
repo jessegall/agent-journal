@@ -49,6 +49,21 @@ final readonly class DataValidator
     }
 
     /**
+     * Refuses the values a Data is made from when one breaks a rule of its property.
+     *
+     * @param  class-string<Data>  $class
+     * @param  array<string, mixed>  $values
+     *
+     * @throws ValidationException
+     */
+    public function validateValues(string $class, array $values): void
+    {
+        $given = array_filter($values, self::isGiven(...));
+
+        $class::validate(array_map($this->plainValueOf(...), $given));
+    }
+
+    /**
      * The Data made from values sent from outside, checked against its rules once: the bus does not check it again.
      *
      * @template TData of Data
@@ -80,14 +95,25 @@ final readonly class DataValidator
 
         foreach ($this->config->getDataClass($data::class)->properties as $property) {
             $value = $data->{$property->name};
-            $isLeftOut = $value instanceof Optional || ($value instanceof Option && $value->isEmpty());
 
-            if (! $isLeftOut) {
+            if (self::isGiven($value)) {
                 $values[$property->inputMappedName ?? $property->name] = $this->plainValueOf($value);
             }
         }
 
         return $values;
+    }
+
+    /**
+     * Whether the value was given: an Optional was left out, and null and an empty Option hold nothing to check.
+     */
+    private static function isGiven(mixed $value): bool
+    {
+        return match (true) {
+            $value === null, $value instanceof Optional => false,
+            $value instanceof Option => $value->isDefined(),
+            default => true,
+        };
     }
 
     /**

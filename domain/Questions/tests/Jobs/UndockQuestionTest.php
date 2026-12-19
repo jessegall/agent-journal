@@ -9,9 +9,13 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
+use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Jobs\UndockQuestion;
-use Domain\Questions\QuestionsApi;
 
 #[Tests(UndockQuestion::class)]
 final class UndockQuestionTest extends EngineTestCase
@@ -24,11 +28,13 @@ final class UndockQuestionTest extends EngineTestCase
         $chat = $this->chatOf($this->actor());
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->update($question->id, title: 'Which store?');
+        $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::new(title: 'Which store?')));
 
         $this->assertSame(1, DockItem::query()->openIn($chat->id)->count());
 
-        $this->domain(QuestionsApi::class)->update($question->id, status: QuestionStatus::Revoked);
+        $this->dispatch(
+            new UpdateQuestionCommand($question->id, UpdateQuestionData::new(status: QuestionStatus::Revoked)),
+        );
 
         $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
     }
@@ -38,7 +44,7 @@ final class UndockQuestionTest extends EngineTestCase
         $chat = $this->chatOf($this->actor());
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->answer($question->id, answer: 'Postgres');
+        $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new(answer: 'Postgres')));
 
         $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
         $this->assertCount(1, $this->messagesIn($chat->id));
@@ -49,7 +55,7 @@ final class UndockQuestionTest extends EngineTestCase
         $chat = $this->chatOf($this->actor());
         $question = $this->question();
 
-        $this->domain(QuestionsApi::class)->delete($question->id);
+        $this->dispatch(new DeleteQuestionCommand($question->id));
 
         $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
     }

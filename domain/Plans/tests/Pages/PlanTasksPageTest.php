@@ -7,10 +7,15 @@ namespace Domain\Plans\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Data\CreatePhaseData;
+use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\PlansApi;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(PlanTasksPage::class)]
@@ -21,8 +26,10 @@ final class PlanTasksPageTest extends EngineTestCase
         $this->actor();
 
         $plans = $this->domain(PlansApi::class);
-        $plan = $plans->create(title: 'Ship it', brief: 'Release 6.');
-        $phase = $plans->createPhase($plan->id, title: 'Build', goal: 'It runs.');
+        $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
+        $phase = $this->dispatch(
+            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
+        );
         $planned = $this->task('Fix the socket');
 
         $this->task('Write the notes');
@@ -44,7 +51,7 @@ final class PlanTasksPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $plan = $this->domain(PlansApi::class)->create(title: 'Ship it', brief: 'Release 6.');
+        $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
 
         $this->task('Fix the socket');
 
@@ -65,6 +72,6 @@ final class PlanTasksPageTest extends EngineTestCase
      */
     private function task(string $title): TaskResource
     {
-        return $this->domain(TasksApi::class)->create(title: $title, brief: 'It drops.');
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $title, brief: 'It drops.')));
     }
 }

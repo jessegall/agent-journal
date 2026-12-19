@@ -34,11 +34,7 @@ final readonly class RequestTerminalChatContinuationController
         $code = Str::upper(Str::random(6));
         $secret = bin2hex(random_bytes(32));
 
-        $data = RequestTerminalChatContinuationData::from([
-            'continueCode' => $code,
-            'continueSecretDigest' => hash('sha256', $secret),
-            'continueMachine' => $request->machine(),
-        ]);
+        $data = RequestTerminalChatContinuationData::new($code, hash('sha256', $secret), $request->machine());
 
         $command = new RequestTerminalChatContinuationCommand($chat->id, $data);
 

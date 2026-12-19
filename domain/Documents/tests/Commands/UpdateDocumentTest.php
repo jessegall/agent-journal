@@ -6,9 +6,10 @@ namespace Domain\Documents\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
-use Domain\Documents\DocumentsApi;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Resources\DocumentResource;
@@ -29,7 +30,7 @@ final class UpdateDocumentTest extends EngineTestCase
         $updated = $this->dispatch(
             new UpdateDocumentCommand(
                 $document->id,
-                UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]),
+                UpdateDocumentData::new(body: self::SAMPLE_DOMAIN_BLUEPRINT_REVISED),
             ),
         );
 
@@ -41,8 +42,8 @@ final class UpdateDocumentTest extends EngineTestCase
     {
         $document = $this->document();
         $authenticatedActorId = $this->actor()->getKey();
-        $revisedData = UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]);
-        $settledData = UpdateDocumentData::from(DocumentStatus::Settled);
+        $revisedData = UpdateDocumentData::new(body: self::SAMPLE_DOMAIN_BLUEPRINT_REVISED);
+        $settledData = UpdateDocumentData::fromDocumentStatus(DocumentStatus::Settled);
 
         $this->dispatch(new UpdateDocumentCommand($document->id, $revisedData));
         $this->dispatch(new UpdateDocumentCommand($document->id, $settledData));
@@ -60,10 +61,14 @@ final class UpdateDocumentTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(DocumentsApi::class)->create(
-            title: 'Domain blueprint',
-            abstract: 'How every domain is built.',
-            body: '# Domain blueprint',
+        return $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(
+                    title: 'Domain blueprint',
+                    abstract: 'How every domain is built.',
+                    body: '# Domain blueprint',
+                ),
+            ),
         );
     }
 }

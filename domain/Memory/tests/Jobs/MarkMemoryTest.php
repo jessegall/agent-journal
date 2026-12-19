@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -91,7 +90,7 @@ final class MarkMemoryTest extends EngineTestCase
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
         $memory = $this->saveMemory(self::SAMPLE_TEXT);
-        $data = UpdateMemoryData::from(['text' => self::SAMPLE_EDIT]);
+        $data = UpdateMemoryData::new(self::SAMPLE_EDIT);
 
         $this->asActor($this->agent, fn () => $this->dispatch(new UpdateMemoryCommand($memory->id, $data)));
 
@@ -115,7 +114,7 @@ final class MarkMemoryTest extends EngineTestCase
 
         $this->asActor(
             $this->agent,
-            fn () => $this->dispatch(new WeighMemoriesCommand($ids, WeighMemoriesData::from(['weights' => $weights]))),
+            fn () => $this->dispatch(new WeighMemoriesCommand($ids, WeighMemoriesData::new($weights))),
         );
 
         $marks = $this->marksOf(MarkMemory::WEIGHED);
@@ -130,11 +129,12 @@ final class MarkMemoryTest extends EngineTestCase
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
         $agentMemory = $this->saveMemory('Mine');
-        $data = WeighMemoriesData::from(['weights' => [$agentMemory->number => 10]]);
-        $command = new WeighMemoriesCommand([$agentMemory->id], $data);
+        $weights = [$agentMemory->number => 10];
 
         $this->assertThrows(
-            fn () => $this->asActor($this->agent, fn () => $this->dispatch($command)),
+            fn () => $this->asActor($this->agent, fn () => $this->dispatch(
+                new WeighMemoriesCommand([$agentMemory->id], WeighMemoriesData::new($weights)),
+            )),
             ValidationException::class,
         );
 
@@ -157,10 +157,7 @@ final class MarkMemoryTest extends EngineTestCase
      */
     private function saveMemory(string $text): MemoryResource
     {
-        $data = CreateMemoryData::from([
-            'text' => $text,
-            'weight' => 5,
-        ]);
+        $data = CreateMemoryData::new($text, 5);
 
         return $this->asActor($this->agent, fn (): MemoryResource => $this->dispatch(new CreateMemoryCommand($data)));
     }
@@ -169,23 +166,23 @@ final class MarkMemoryTest extends EngineTestCase
      * The marks of the memory action in the chat, the first first.
      *
      * @param  string  $key
-     * @return list<ChatMarkResource>
+     * @return list<ChatMark>
      */
     private function marksOf(string $key): array
     {
         return array_values(array_filter(
             ChatMark::query()->inInbox($this->chatId)->firstUpTo(20)->get()->all(),
-            static fn (ChatMarkResource $mark): bool => $mark->markKey->getOrElse('') === $key,
+            static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === $key,
         ));
     }
 
     /**
      * The values of the facts the mark opens with.
      *
-     * @param  ChatMarkResource  $mark
+     * @param  ChatMark  $mark
      * @return list<string>
      */
-    private function factsOf(ChatMarkResource $mark): array
+    private function factsOf(ChatMark $mark): array
     {
         $dialog = $this->app->make(MarkRegistry::class)->read($mark);
 

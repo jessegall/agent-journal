@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Drivers\Casts\DriverKeyCast;
 use App\Engine\Drivers\Contracts\Driver;
 use Spatie\LaravelData\Attributes\Validation\Filled;
@@ -15,7 +15,7 @@ use Spatie\LaravelData\Attributes\WithCast;
 /**
  * The agent a terminal chat starts with: its name, and the driver, model and effort it runs on.
  */
-final class TerminalAgentData extends JournalData
+final class TerminalAgentData extends CommandData
 {
     /**
      * @param  string  $name
@@ -35,4 +35,18 @@ final class TerminalAgentData extends JournalData
         #[Max(16)]
         public readonly string $effort,
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     *
+     * @param  string  $name
+     * @param  class-string<Driver>  $driver
+     * @param  string  $model
+     * @param  string  $effort
+     * @return static
+     */
+    public static function new(string $name, string $driver, string $model, string $effort): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 }

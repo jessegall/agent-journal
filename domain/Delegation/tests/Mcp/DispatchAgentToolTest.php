@@ -10,8 +10,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -70,7 +72,10 @@ final class DispatchAgentToolTest extends EngineTestCase
         ]);
 
         $this->assertDatabaseCount('agent_assignments', 1);
-        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->actorId !== $host->actorId);
+        Queue::assertPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $reply): bool => $reply->actorId !== $host->actorId,
+        );
     }
 
     public function test_a_repeated_call_gives_back_the_first_child(): void
@@ -164,7 +169,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
 
-        $agents->delete($this->newestSubagentIn('7')->id);
+        $this->dispatch(new DeleteAgentCommand($this->newestSubagentIn('7')->id, DeleteAgentData::new()));
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([
             DelegationRefused::assignmentGone()->getMessage(),
@@ -299,7 +304,7 @@ final class DispatchAgentToolTest extends EngineTestCase
      */
     private function dispatchAs(AgentResource $host, string $runId, array $arguments): TestResponse
     {
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
 
         return $this->asActor($hostActor, function () use ($runId, $arguments): TestResponse {
             $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));

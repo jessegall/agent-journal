@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Pages;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
@@ -16,8 +17,10 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\ProfilesApi;
@@ -49,12 +52,16 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $profile = $this->domain(
-            ProfilesApi::class,
-        )->create(name: 'Writer', program: 'claude', model: 'sonnet', brief: 'Write.', access: [
-            'tools' => ['read'],
-            'folders' => ['docs'],
-        ]);
+        $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
+            name: 'Writer',
+            program: new ClaudeAccountProvider(),
+            model: 'sonnet',
+            brief: 'Write.',
+            access: ProfileAccessData::from([
+                'tools' => ['read'],
+                'folders' => ['docs'],
+            ]),
+        )));
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.fields.3.value', 'Reading')
@@ -85,7 +92,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $profile = $this->profile();
 
         $this->dispatch(
-            new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])),
+            new UpdateProfileCommand($profile->id, UpdateProfileData::new(excludedInstructions: ['shell'])),
         );
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -140,14 +147,15 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $actorId = $this->behindActor();
 
-        $this->dispatch(new CreateHiddenProfileCommand('checker', CreateProfileData::from($this->values())));
+        $this->dispatch(
+            new CreateHiddenProfileCommand('checker', CreateProfileData::validateAndCreate($this->values())),
+        );
 
         $this->domain(ProfilesApi::class)->addHiddenAgent('checker', $actorId);
 
-        $this->dispatch(new UpdateAgentPublicationCommand($actorId, UpdateAgentPublicationData::from([
-            'requestNumber' => 0,
-            'deliveryFailure' => 'The disk is full.',
-        ])));
+        $this->dispatch(
+            new UpdateAgentPublicationCommand($actorId, UpdateAgentPublicationData::new(0, 'The disk is full.')),
+        );
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 0, ['count' => 0]))
@@ -189,7 +197,7 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesApi::class)->create(...$this->values());
+        return $this->dispatch(new CreateProfileCommand(CreateProfileData::new(...$this->values())));
     }
 
     /**
@@ -201,7 +209,7 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         return [
             'name' => 'Worker',
-            'program' => 'claude',
+            'program' => new ClaudeAccountProvider(),
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
         ];
@@ -213,7 +221,7 @@ final class ProfileShowPageTest extends EngineTestCase
     private function behindActor(): string
     {
         $actorId = $this->agentActor()->getKey();
-        $data = CreatePublicationVersionData::from(['files' => []]);
+        $data = CreatePublicationVersionData::new([]);
 
         $this->dispatch(new RecordActorPresenceCommand($actorId));
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, $data));

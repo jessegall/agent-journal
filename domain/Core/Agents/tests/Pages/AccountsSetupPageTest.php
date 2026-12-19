@@ -49,11 +49,7 @@ final class AccountsSetupPageTest extends EngineTestCase
 
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 
-        $data = CreateAccountData::from([
-            'provider' => new ClaudeAccountProvider(),
-            'label' => 'Work',
-            'secret' => 'a-setup-token',
-        ]);
+        $data = CreateAccountData::new(new ClaudeAccountProvider(), 'a-setup-token', 'Work');
 
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
@@ -77,17 +73,16 @@ final class AccountsSetupPageTest extends EngineTestCase
         $first = $this->startedBy($user);
         $second = $this->startedBy($user);
 
-        $challenge = LoginChallengeData::from([
-            'url' => self::DEVICE_PAGE,
-            'code' => self::DEVICE_CODE,
-        ]);
+        $challenge = LoginChallengeData::new(self::DEVICE_PAGE, self::DEVICE_CODE);
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($first->id, $challenge));
 
-        $this->actingAs($user)->get("/setup/accounts?login={$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('accountLogins', 1)
-            ->where('accountLogins.0.challengeCode', self::DEVICE_CODE)
-            ->where('accountLogins.0.challengeUrl', self::DEVICE_PAGE));
+        $this->actingAs($user)
+            ->get("/setup/accounts?login={$first->id}")
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('accountLogins', 1)
+                ->where('accountLogins.0.challengeCode', self::DEVICE_CODE)
+                ->where('accountLogins.0.challengeUrl', self::DEVICE_PAGE));
 
         $this->get("/setup/accounts?login={$second->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('accountLogins.0.id', $second->id)
@@ -129,7 +124,7 @@ final class AccountsSetupPageTest extends EngineTestCase
      */
     private function startedBy(Actor $actor): AccountLoginResource
     {
-        $data = StartAccountLoginData::from(new CodexAccountProvider());
+        $data = StartAccountLoginData::fromCodexAccountProvider(new CodexAccountProvider());
 
         return $this->asActor($actor, fn () => $this->dispatch(new StartAccountLoginCommand($data)));
     }

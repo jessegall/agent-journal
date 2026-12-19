@@ -65,7 +65,9 @@ final class InspectInstallationStorageTest extends EngineTestCase
     public function test_the_inspection_runs_by_itself_every_half_hour(): void
     {
         $events = new Collection($this->app->make(Schedule::class)->events());
-        $inspection = $events->sole(static fn (Event $event): bool => $event->description === InspectInstallationStorage::class);
+        $inspection = $events->sole(
+            static fn (Event $event): bool => $event->description === InspectInstallationStorage::class,
+        );
 
         $this->assertSame(self::EVERY_HALF_HOUR, $inspection->expression);
     }
@@ -122,7 +124,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $this->inspection();
         $this->assertDatabaseCount('unused_volumes', 0);
 
-        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::from([])));
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
 
         $this->inspection();
 

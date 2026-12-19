@@ -207,7 +207,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
      */
     private function createCheckoutFor(Project $project, FolderMode $mode): ProjectCheckout
     {
-        $data = CreateProjectCheckoutData::from(['mode' => $mode]);
+        $data = CreateProjectCheckoutData::new($mode);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 
         return $project->getCheckout($created->id);

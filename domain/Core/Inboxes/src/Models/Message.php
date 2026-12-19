@@ -51,8 +51,6 @@ use Override;
  * @property ClearableOption<string> $replies_to_message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property string|null $turn_id
- * @property string|null $closing_hook_id
  * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
  * @property-read Collection<int, MessageReaction> $reactions

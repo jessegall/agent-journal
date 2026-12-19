@@ -30,7 +30,7 @@ final readonly class CancelLocalProjectSetupController
         $session = $request->session();
 
         foreach (SetupProjectData::fromSession($session) as $setupProject) {
-            $data = DeleteProjectData::from([]);
+            $data = DeleteProjectData::new();
 
             $this->commands->dispatch(new DeleteProjectCommand($setupProject->projectId, $data));
         }

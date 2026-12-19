@@ -125,7 +125,7 @@ final class UpdateDomainSwitchTest extends EngineTestCase
      */
     private function switch(string $domain, bool $isOn): void
     {
-        $data = UpdateDomainSwitchData::from(['isOn' => $isOn]);
+        $data = UpdateDomainSwitchData::new($isOn);
 
         $this->dispatch(new UpdateDomainSwitchCommand($domain, $data));
     }

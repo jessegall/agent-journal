@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -41,7 +42,7 @@ final class AddProfileAgentToolTest extends EngineTestCase
         $hidden = $this->domain(ProfilesApi::class)->createHidden(
             'editor',
             name: 'Editor',
-            program: 'claude',
+            program: new ClaudeAccountProvider(),
             model: 'sonnet',
             brief: 'Edit the script.',
         );

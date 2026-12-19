@@ -322,6 +322,14 @@ final class TreeFile
     }
 
     /**
+     * Whether a step replaced the file's code with text, so its tree no longer matches it.
+     */
+    public function isTextRewritten(): bool
+    {
+        return $this->isTextRewritten;
+    }
+
+    /**
      * Notes that a step changed the file's tree, so the next commit prints it.
      */
     public function markChanged(): void

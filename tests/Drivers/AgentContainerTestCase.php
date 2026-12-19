@@ -56,11 +56,25 @@ abstract class AgentContainerTestCase extends EngineTestCase
     protected function workingAgent(): string
     {
         $actorId = $this->actor()->getKey();
-        $runId = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class, workingFolder: None::create()))->id;
+        $runId = $this->dispatch(
+            new CreateDriverRunCommand(
+                $actorId,
+                'chat',
+                DriverRun::hashOf('run-token'),
+                StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        )->id;
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->sole());
 
-        $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create());
+        $start = new ProgramStartOptions(
+            $actorId,
+            'claude',
+            ['--print'],
+            '/projects/scratch',
+            accountId: None::create(),
+        );
 
         $this->app->make(ProgramLauncher::class)->start($start);
 
@@ -72,10 +86,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
      */
     protected function startProcess(string $command = 'npm test'): ProcessResource
     {
-        $data = CreateBackgroundProcessData::from([
-            'name' => 'tests',
-            'command' => $command,
-        ]);
+        $data = CreateBackgroundProcessData::new('tests', $command);
 
         return $this->dispatch(new CreateBackgroundProcessCommand($data));
     }

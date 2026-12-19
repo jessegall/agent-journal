@@ -14,6 +14,7 @@ use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Contracts\ScriptRecipient;
 use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Dto\ActorPayload;
 use Domain\Scripts\Jobs\SendScriptText;
 use Domain\Scripts\Language\RegisteredScope;
@@ -297,10 +298,10 @@ final readonly class ScriptTriggerRunner
 
             $value = $changed->change->valueAfter($changed->kept->store);
 
-            $data = SetScriptStoreValueData::from([
-                'name' => $changed->kept->store->name,
-                'value' => ['value' => $value],
-            ]);
+            $data = SetScriptStoreValueData::new(
+                $changed->kept->store->name,
+                StoreValueData::from(['value' => $value]),
+            );
 
             yield new SetScriptStoreValueCommand($changed->scriptId, $changed->actorId, $storeValueId, $data);
         }

@@ -6,8 +6,9 @@ namespace Domain\Documents\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
-use Domain\Documents\DocumentsApi;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Events\DocumentDeleted;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -30,10 +31,14 @@ final class DeleteDocumentTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(DocumentsApi::class)->create(
-            title: 'Domain blueprint',
-            abstract: 'How every domain is built.',
-            body: '# Domain blueprint',
+        return $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(
+                    title: 'Domain blueprint',
+                    abstract: 'How every domain is built.',
+                    body: '# Domain blueprint',
+                ),
+            ),
         );
     }
 }

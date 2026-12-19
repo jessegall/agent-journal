@@ -40,7 +40,7 @@ final class InspectFolder implements BusMessage, ShouldQueue
 
             if ($storage !== null) {
                 $found = $inspector->inspect($storage);
-                $data = RecordStorageInspectionData::from(['inspections' => [self::inspectionOf($storage, $found)]]);
+                $data = RecordStorageInspectionData::new([self::inspectionOf($storage, $found)]);
 
                 $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
             }

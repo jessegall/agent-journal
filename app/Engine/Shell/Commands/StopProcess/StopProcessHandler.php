@@ -39,11 +39,10 @@ final readonly class StopProcessHandler extends CommandHandler
         $process->stop(StopProcessData::from(['output' => $output]));
         $launcher->stop($process->actor_id, $command->processId);
 
-        yield new RecordShellSegmentSignalCommand($command->processId, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Stopped,
-            'at' => microtime(true),
-            'exitCode' => self::STOPPED_EXIT_CODE,
-        ]));
+        yield new RecordShellSegmentSignalCommand(
+            $command->processId,
+            RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), self::STOPPED_EXIT_CODE),
+        );
 
         return $process;
     }

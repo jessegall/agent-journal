@@ -30,10 +30,7 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $data = UpdateIntegrationAccountData::from([
-            'code' => $this->codeOf($waiting->id),
-            'token' => 'fake-token-for-tests',
-        ]);
+        $data = UpdateIntegrationAccountData::new($this->codeOf($waiting->id), 'fake-token-for-tests');
 
         $account = $this->dispatch(new UpdateIntegrationAccountCommand($waiting->id, $data));
 
@@ -63,10 +60,10 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
         $actor = $this->actor();
         $waiting = $this->waitingAccount($actor);
 
-        $command = new UpdateIntegrationAccountCommand($waiting->id, UpdateIntegrationAccountData::from([
-            'code' => 'wrong',
-            'token' => 'fake-token-for-tests',
-        ]));
+        $command = new UpdateIntegrationAccountCommand(
+            $waiting->id,
+            UpdateIntegrationAccountData::new('wrong', 'fake-token-for-tests'),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
         $this->assertSame(0, $secrets->count());
@@ -81,10 +78,10 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
 
-        $command = new UpdateIntegrationAccountCommand($account->id, UpdateIntegrationAccountData::from([
-            'code' => str_repeat('a', 64),
-            'token' => 'fake-token-for-tests',
-        ]));
+        $command = new UpdateIntegrationAccountCommand(
+            $account->id,
+            UpdateIntegrationAccountData::new(str_repeat('a', 64), 'fake-token-for-tests'),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
     }
@@ -98,10 +95,7 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
         $actor = $this->actor();
         $waiting = $this->waitingAccount($actor);
 
-        $data = UpdateIntegrationAccountData::from([
-            'code' => $this->codeOf($waiting->id),
-            'token' => 'fake-token-for-tests',
-        ]);
+        $data = UpdateIntegrationAccountData::new($this->codeOf($waiting->id), 'fake-token-for-tests');
 
         $this->assertThrows(
             fn () => $this->dispatch(new UpdateIntegrationAccountCommand($waiting->id, $data)),
@@ -122,10 +116,10 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
 
         $this->travel(11)->minutes();
 
-        $command = new UpdateIntegrationAccountCommand($waiting->id, UpdateIntegrationAccountData::from([
-            'code' => $code,
-            'token' => 'fake-token-for-tests',
-        ]));
+        $command = new UpdateIntegrationAccountCommand(
+            $waiting->id,
+            UpdateIntegrationAccountData::new($code, 'fake-token-for-tests'),
+        );
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
     }

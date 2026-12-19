@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Instructions\Attributes\InstructionText;
 use Domain\Profiles\Attributes\DistinctNames;
@@ -17,7 +17,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The changes to a profile; a field left out is not changed.
  */
-final class UpdateProfileData extends JournalData
+final class UpdateProfileData extends CommandData
 {
     /**
      * @param  string|Optional  $name
@@ -46,6 +46,32 @@ final class UpdateProfileData extends JournalData
         public readonly array|Optional $requirements = new Optional(),
         public readonly array|Optional $excludedInstructions = new Optional(),
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     *
+     * @param  string|Optional  $name
+     * @param  AccountProvider|Optional  $program
+     * @param  string|Optional  $model
+     * @param  string|Optional  $effort
+     * @param  string|Optional  $brief
+     * @param  ProfileAccessData|Optional  $access
+     * @param  list<ProfileRequirementData>|Optional  $requirements
+     * @param  list<string>|Optional  $excludedInstructions
+     * @return static
+     */
+    public static function new(
+        string|Optional $name = new Optional(),
+        AccountProvider|Optional $program = new Optional(),
+        string|Optional $model = new Optional(),
+        string|Optional $effort = new Optional(),
+        string|Optional $brief = new Optional(),
+        ProfileAccessData|Optional $access = new Optional(),
+        array|Optional $requirements = new Optional(),
+        array|Optional $excludedInstructions = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
 
     /**
      * Every value of a new profile, as a change.

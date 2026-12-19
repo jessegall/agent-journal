@@ -126,10 +126,7 @@ final readonly class MarkToolUse implements DisplayOnly
 
         foreach ($summary as $result) {
             foreach ($this->runs->requestFor($call)->flatMap(self::markOfToolCall(...)) as $mark) {
-                $data = UpdateChatMarkData::from([
-                    'label' => __('chat.listeners.mark_tool_use.result_label'),
-                    'value' => $result,
-                ]);
+                $data = UpdateChatMarkData::new(__('chat.listeners.mark_tool_use.result_label'), $result);
 
                 $this->commands->dispatch(new UpdateChatMarkCommand($mark->id, $data));
             }

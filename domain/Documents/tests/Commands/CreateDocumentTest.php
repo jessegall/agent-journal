@@ -22,17 +22,25 @@ final class CreateDocumentTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::from([
-            'title' => self::SAMPLE_DOMAIN_BLUEPRINT,
-            'abstract' => 'How every domain is built.',
-            'body' => '# Domain blueprint',
-        ])));
+        $first = $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(
+                    self::SAMPLE_DOMAIN_BLUEPRINT,
+                    'How every domain is built.',
+                    '# Domain blueprint',
+                ),
+            ),
+        );
 
-        $second = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::from([
-            'title' => self::SAMPLE_DOMAIN_BLUEPRINT,
-            'abstract' => 'How every domain is built.',
-            'body' => '# Domain blueprint',
-        ])));
+        $second = $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(
+                    self::SAMPLE_DOMAIN_BLUEPRINT,
+                    'How every domain is built.',
+                    '# Domain blueprint',
+                ),
+            ),
+        );
 
         $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT, $first->title);
         $this->assertSame($first->number + 1, $second->number);
@@ -43,13 +51,9 @@ final class CreateDocumentTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateDocumentCommand(CreateDocumentData::from([
-            'title' => '  ',
-            'abstract' => 'How every domain is built.',
-            'body' => '# Domain blueprint',
-        ]));
-
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateDocumentCommand(
+            CreateDocumentData::new('  ', 'How every domain is built.', '# Domain blueprint'),
+        )), ValidationException::class);
         $this->assertDatabaseCount('documents', 0);
     }
 }

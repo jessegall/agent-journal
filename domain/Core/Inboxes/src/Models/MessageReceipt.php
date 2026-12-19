@@ -23,8 +23,6 @@ use Override;
  * @property string $message_id
  * @property string $actor_id
  * @property Carbon $first_read_at
- * @property string|null $last_run_id
- * @property string|null $last_turn_id
  * @property ClearableOption<string> $settled_at
  * @property ClearableOption<string> $reply_id
  * @property Carbon|null $created_at

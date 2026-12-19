@@ -7,8 +7,9 @@ namespace Domain\Questions\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Mcp\Tools\IndexQuestionsTool;
-use Domain\Questions\QuestionsApi;
 
 #[ToolTest(IndexQuestionsTool::class)]
 final class IndexQuestionsToolTest extends EngineTestCase
@@ -18,7 +19,7 @@ final class IndexQuestionsToolTest extends EngineTestCase
         $this->actor();
 
         foreach (['Database?', 'Name?'] as $title) {
-            $this->domain(QuestionsApi::class)->create(title: $title, context: 'We need one.');
+            $this->dispatch(new CreateQuestionCommand(CreateQuestionData::new(title: $title, context: 'We need one.')));
         }
 
         JournalServer::tool(IndexQuestionsTool::class, ['page_size' => 1])

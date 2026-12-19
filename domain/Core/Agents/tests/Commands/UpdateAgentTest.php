@@ -9,10 +9,12 @@ use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -31,7 +33,7 @@ final class UpdateAgentTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Grace'])));
+        $updated = $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new('Grace')));
 
         $this->assertSame([$agent->number, $agent->actorId, 'Grace'], [
             $updated->number,
@@ -48,7 +50,7 @@ final class UpdateAgentTest extends EngineTestCase
         $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
 
         $this->assertThrows(
-            fn () => $this->dispatch(new UpdateAgentCommand($child->id, UpdateAgentData::from(['name' => 'Grace']))),
+            fn () => $this->dispatch(new UpdateAgentCommand($child->id, UpdateAgentData::new('Grace'))),
             AgentRefused::class,
         );
     }
@@ -57,7 +59,7 @@ final class UpdateAgentTest extends EngineTestCase
     {
         $agent = $this->agent();
 
-        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Grace'])));
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new('Grace')));
 
         $actor = Actor::query()->findOrFail($agent->actorId);
 
@@ -68,10 +70,7 @@ final class UpdateAgentTest extends EngineTestCase
     {
         $agent = $this->agent();
 
-        $data = UpdateAgentData::from([
-            'model' => 'opus',
-            'effort' => 'high',
-        ]);
+        $data = UpdateAgentData::new(model: 'opus', effort: 'high');
 
         $this->dispatch(new UpdateAgentCommand($agent->id, $data));
 
@@ -86,7 +85,7 @@ final class UpdateAgentTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Ada'])));
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new('Ada')));
 
         $this->assertNotRaised(AgentUpdated::class);
     }
@@ -94,9 +93,11 @@ final class UpdateAgentTest extends EngineTestCase
     public function test_a_blank_name_is_refused(): void
     {
         $agent = $this->agent();
-        $command = new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => '']));
 
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(''))),
+            ValidationException::class,
+        );
 
         $this->assertDatabaseHas('agents', [
             'id' => $agent->id,
@@ -106,16 +107,15 @@ final class UpdateAgentTest extends EngineTestCase
 
     private function agent(): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
+        $actors = $this->domain(Actors::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsApi::class)->create(
-            $participant,
-            $this->accountId(),
-            name: 'Ada',
-            driver: StreamJsonDriver::class,
-            model: 'haiku',
-            effort: 'low',
+        return $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
         );
     }
 }

@@ -7,7 +7,8 @@ namespace Tests\Http;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Records\DownloadRecordController;
-use Domain\Documents\DocumentsApi;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 
 #[EngineTest(DownloadRecordController::class)]
@@ -33,10 +34,10 @@ final class DownloadRecordControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->domain(DocumentsApi::class)->create(
-            title: 'Release notes',
-            abstract: 'What changed.',
-            body: 'Changelog',
+        $document = $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(title: 'Release notes', abstract: 'What changed.', body: 'Changelog'),
+            ),
         );
 
         $response = $this->get(route('records.download', [

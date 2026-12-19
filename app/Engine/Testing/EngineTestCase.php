@@ -107,7 +107,7 @@ abstract class EngineTestCase extends TestCase
     protected function accountId(): string
     {
         $providers = $this->app->make(AccountProviderRegistry::class)->all();
-        $data = CreateLocalAccountData::from(['provider' => $providers[0]]);
+        $data = CreateLocalAccountData::new($providers[0]);
         $command = new CreateLocalAccountCommand((string) Str::ulid(), $data);
 
         $this->current()->acting()->getOrCall($this->actor(...));

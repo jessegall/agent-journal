@@ -162,33 +162,4 @@ final readonly class ToolkitsApi implements DomainApi
     {
         return $this->commands->dispatch(new RequestToolkitBuildCommand($pins, $providerKey));
     }
-
-    /**
-     * The newest build of the toolkits with the digest, on any target.
-     *
-     * @param  string  $selectionDigest
-     * @return Option<ToolkitBuildResource>
-     */
-    public function newestBuildOf(string $selectionDigest): Option
-    {
-        return ToolkitBuild::query()
-            ->forSelection($selectionDigest)
-            ->newestFirst()
-            ->option()
-            ->map(static fn (ToolkitBuild $build): ToolkitBuildResource => $build->asResource());
-    }
-
-    /**
-     * The build that made an image, found by the digest of its attempt's proof.
-     *
-     * @param  string  $proofDigest
-     * @return Option<ToolkitBuildResource>
-     */
-    public function buildOfProof(string $proofDigest): Option
-    {
-        return ToolkitBuild::query()
-            ->withProof($proofDigest)
-            ->option()
-            ->map(static fn (ToolkitBuild $build): ToolkitBuildResource => $build->asResource());
-    }
 }

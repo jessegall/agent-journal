@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Commands\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\Account;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Models\Agent;
 
@@ -19,14 +19,14 @@ trait CreatesAgents
      * A new agent of the actor on the account, whose actor now carries its name.
      */
     private function createNamedAgent(
-        ActorsApi $actors,
+        Actors $actors,
         Actor $participant,
         Account $account,
         CreateAgentData $data,
     ): Agent {
         $agent = Agent::create($participant, $account, $data);
 
-        $actors->update($agent->actor_id, $agent->name);
+        $actors->rename($agent->actor_id, $agent->name);
 
         return $agent;
     }

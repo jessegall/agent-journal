@@ -23,10 +23,7 @@ final class ShowAccountLoginChallengeTest extends EngineTestCase
     {
         $login = $this->startedLogin(new CodexAccountProvider());
 
-        $challenge = LoginChallengeData::from([
-            'url' => 'https://auth.openai.com/codex/device',
-            'code' => 'FAKE-CODE1',
-        ]);
+        $challenge = LoginChallengeData::new('https://auth.openai.com/codex/device', 'FAKE-CODE1');
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
@@ -43,7 +40,7 @@ final class ShowAccountLoginChallengeTest extends EngineTestCase
     {
         Queue::fake();
 
-        $data = StartAccountLoginData::from(['provider' => $provider]);
+        $data = StartAccountLoginData::new($provider);
 
         $this->actor();
 

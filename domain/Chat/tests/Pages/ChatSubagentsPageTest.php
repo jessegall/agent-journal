@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
@@ -77,7 +77,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $host = $this->host();
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
 
         $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $hostActor]);
 

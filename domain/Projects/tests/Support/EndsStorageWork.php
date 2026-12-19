@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Support;
 use App\Engine\Options\None;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\PreparedCheckoutData;
+use Domain\Projects\Data\StorageOperationStateData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -27,13 +28,10 @@ trait EndsStorageWork
         StorageStepResultData $result,
         int $progress = 1,
     ): void {
-        $data = UpdateStorageOperationData::from([
-            'state' => [
-                'status' => $status,
-                'progress' => $progress,
-            ],
-            'result' => $result,
-        ]);
+        $data = UpdateStorageOperationData::new(StorageOperationStateData::from([
+            'status' => $status,
+            'progress' => $progress,
+        ]), $result);
 
         $this->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
     }

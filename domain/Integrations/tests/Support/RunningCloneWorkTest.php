@@ -28,8 +28,11 @@ final class RunningCloneWorkTest extends EngineTestCase
 
         $this->assertCount(1, $source->runningWork());
 
-        $data = UpdateDomainSwitchData::from(['isOn' => false]);
+        $data = UpdateDomainSwitchData::new(false);
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateDomainSwitchCommand('integrations', $data)), DomainSwitchRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateDomainSwitchCommand('integrations', $data)),
+            DomainSwitchRefused::class,
+        );
     }
 }

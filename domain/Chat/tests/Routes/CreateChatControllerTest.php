@@ -16,6 +16,8 @@ use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Projects\ProjectsDomain;
 
@@ -32,19 +34,19 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $viewer = $this->actor();
 
-        $data = CreateAccountData::from([
-            'provider' => new CodexAccountProvider(),
-            'label' => 'Work',
-            'secret' => 'an-api-key',
-        ]);
+        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', 'Work');
 
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
 
-        $profile = $this->domain(ProfilesApi::class)->create(
-            name: 'Reviewer',
-            program: new CodexAccountProvider(),
-            model: 'gpt-6-luna',
-            brief: 'Review.',
+        $profile = $this->dispatch(
+            new CreateProfileCommand(
+                CreateProfileData::new(
+                    name: 'Reviewer',
+                    program: new CodexAccountProvider(),
+                    model: 'gpt-6-luna',
+                    brief: 'Review.',
+                ),
+            ),
         );
 
         $response = $this->post('/chats', [
@@ -80,11 +82,7 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $this->actor();
 
-        $data = CreateAccountData::from([
-            'provider' => new CodexAccountProvider(),
-            'label' => 'Work',
-            'secret' => 'an-api-key',
-        ]);
+        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', 'Work');
 
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
 
@@ -108,11 +106,7 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $viewer = $this->actor();
 
-        $data = CreateAccountData::from([
-            'provider' => new CodexAccountProvider(),
-            'label' => 'Work',
-            'secret' => 'an-api-key',
-        ]);
+        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', 'Work');
 
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
 

@@ -97,7 +97,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $project = $this->readyProject();
         $docker = $this->agentsDocker();
         $copy = $this->readyCopy($project, $docker);
-        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::new('Ada');
         $actorId = $this->newActor()->getKey();
 
         $this->dispatch(new CreateStorageLockCommand($project->id, $copy->id, $actorId, $data));
@@ -339,9 +339,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
         Bus::fake([DeleteProjectVolume::class]);
 
-        $data = DeleteProjectStorageData::from(
-            ['agreedDigest' => StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint],
-        );
+        $data = DeleteProjectStorageData::new(StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint);
 
         return $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $data));
     }

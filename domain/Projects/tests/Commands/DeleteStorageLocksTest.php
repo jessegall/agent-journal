@@ -24,10 +24,14 @@ final class DeleteStorageLocksTest extends EngineTestCase
         $beacon = $this->readyProject('/projects/beacon');
         $writerActorId = $this->newActor()->getKey();
         $secondActorId = $this->newActor()->getKey();
-        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::new('Ada');
 
-        $this->dispatch(new CreateStorageLockCommand($atlas->id, $atlas->getFolderStorage()->id, $writerActorId, $data));
-        $this->dispatch(new CreateStorageLockCommand($beacon->id, $beacon->getFolderStorage()->id, $secondActorId, $data));
+        $this->dispatch(
+            new CreateStorageLockCommand($atlas->id, $atlas->getFolderStorage()->id, $writerActorId, $data),
+        );
+        $this->dispatch(
+            new CreateStorageLockCommand($beacon->id, $beacon->getFolderStorage()->id, $secondActorId, $data),
+        );
 
         $deleted = $this->dispatch(new DeleteStorageLocksCommand($writerActorId));
 

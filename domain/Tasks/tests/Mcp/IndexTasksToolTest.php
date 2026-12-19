@@ -7,6 +7,10 @@ namespace Domain\Tasks\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\TasksApi;
@@ -19,7 +23,7 @@ final class IndexTasksToolTest extends EngineTestCase
         $this->actor();
 
         foreach (['First', 'Second', 'Third'] as $title) {
-            $this->domain(TasksApi::class)->create(title: $title, brief: 'Do it.');
+            $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $title, brief: 'Do it.')));
         }
 
         JournalServer::tool(IndexTasksTool::class, [
@@ -36,11 +40,13 @@ final class IndexTasksToolTest extends EngineTestCase
         $this->actor();
 
         $tasks = $this->domain(TasksApi::class);
-        $done = $tasks->create(title: 'Finished', brief: 'Done.');
+        $done = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Finished', brief: 'Done.')));
 
-        $tasks->create(title: 'Open', brief: 'Not yet.');
+        $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Open', brief: 'Not yet.')));
 
-        $tasks->update($done->id, status: TaskStatus::Completed, outcome: 'Done.');
+        $this->dispatch(
+            new UpdateTaskCommand($done->id, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Done.')),
+        );
 
         JournalServer::tool(IndexTasksTool::class, ['filter' => 'done'])
             ->assertSee(['"title":"Finished"', '"total":1'])

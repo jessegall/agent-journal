@@ -33,8 +33,9 @@ final class ObserveNativeSubagentTest extends EngineTestCase
     }
 
     #[DataProvider('programs')]
-    public function test_a_reported_start_makes_one_native_child_of_the_host_and_its_stop_finishes_it(string $program): void
-    {
+    public function test_a_reported_start_makes_one_native_child_of_the_host_and_its_stop_finishes_it(
+        string $program,
+    ): void {
         $host = $this->host();
         $runId = $this->runOf($host->actorId, $program, None::create());
 
@@ -144,7 +145,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         $child = $this->startedChildOf($host, $runId);
 
         $this->play($runId, 'claude', 'subagent stop');
-        $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::from([])));
+        $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::new()));
         $this->play($runId, 'claude', 'subagent start');
 
         $this->assertDatabaseCount('agents', 1);

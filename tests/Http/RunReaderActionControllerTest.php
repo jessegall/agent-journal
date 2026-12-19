@@ -33,9 +33,9 @@ use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Models\Skill;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksApi;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[Tests(RunReaderActionController::class)]
@@ -64,7 +64,9 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+        );
 
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]);
 
@@ -80,7 +82,9 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+        );
 
         $notice = __('core.controllers.settings.update.saved');
 
@@ -96,7 +100,9 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+        );
 
         $this->withExceptionHandling();
 
@@ -130,7 +136,9 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+        );
 
         $this->from("/tasks/{$task->id}")->post($this->deleteAddressOf($task->id))->assertRedirect('/tasks');
 
@@ -141,7 +149,9 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+        );
 
         $this->from('/tasks?filter=open')
             ->post($this->deleteAddressOf($task->id))
@@ -160,7 +170,9 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+        );
 
         $record = "task:{$task->id}";
         $address = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);

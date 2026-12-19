@@ -25,7 +25,15 @@ final class RecordFileChangesTest extends EngineTestCase
     public function test_each_reported_change_is_kept_under_the_run(): void
     {
         $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create()));
+        $run = $this->dispatch(
+            new CreateDriverRunCommand(
+                $actorId,
+                'chat',
+                DriverRun::hashOf('token'),
+                StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
 
         $entries = [FileChangeEntryData::from([
             'type' => FileChangeEntryData::ADDED,
@@ -39,7 +47,7 @@ final class RecordFileChangesTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::from(['changes' => $changes])));
+        $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::new($changes)));
 
         $this->assertDatabaseHas('driver_run_file_changes', [
             'driver_run_id' => $run->id,
@@ -61,10 +69,18 @@ final class RecordFileChangesTest extends EngineTestCase
         Queue::fake([CompareEachPublication::class]);
 
         $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create()));
+        $run = $this->dispatch(
+            new CreateDriverRunCommand(
+                $actorId,
+                'chat',
+                DriverRun::hashOf('token'),
+                StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
         $changes = [new FileChangeData('CLAUDE.md', FileChangeType::Update, 1, 1, [])];
 
-        $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::from(['changes' => $changes])));
+        $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::new($changes)));
 
         Queue::assertPushed(CompareEachPublication::class);
     }

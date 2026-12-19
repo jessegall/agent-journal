@@ -7,7 +7,8 @@ namespace Domain\Documents\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Documents\DocumentsApi;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -27,10 +28,14 @@ final class DeleteDocumentToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(DocumentsApi::class)->create(
-            title: 'Domain blueprint',
-            abstract: 'How every domain is built.',
-            body: '# Domain blueprint',
+        return $this->dispatch(
+            new CreateDocumentCommand(
+                CreateDocumentData::new(
+                    title: 'Domain blueprint',
+                    abstract: 'How every domain is built.',
+                    body: '# Domain blueprint',
+                ),
+            ),
         );
     }
 }

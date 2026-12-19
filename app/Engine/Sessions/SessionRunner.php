@@ -290,7 +290,7 @@ final readonly class SessionRunner
             return;
         }
 
-        $data = RecordAccountUsageData::from(['usedTokens' => $collector->usedTokens]);
+        $data = RecordAccountUsageData::new($collector->usedTokens);
 
         $this->commands->dispatch(new RecordAccountUsageCommand($settings->accountId, $data));
     }

@@ -49,6 +49,6 @@ final class RecordUnusedVolumesTest extends EngineTestCase
             ];
         }
 
-        $this->dispatch(new RecordUnusedVolumesCommand(RecordUnusedVolumesData::from(['volumes' => $volumes])));
+        $this->dispatch(new RecordUnusedVolumesCommand(RecordUnusedVolumesData::new($volumes)));
     }
 }

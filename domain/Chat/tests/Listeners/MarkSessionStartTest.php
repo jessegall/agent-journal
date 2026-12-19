@@ -19,8 +19,10 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Memory\MemoryApi;
-use Domain\Scripts\ScriptsApi;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
 
 #[ListenerTest(MarkSessionStart::class)]
 final class MarkSessionStartTest extends EngineTestCase
@@ -127,7 +129,10 @@ final class MarkSessionStartTest extends EngineTestCase
         $agent = $this->agentActor();
         $inboxId = $this->chatOf($user, $agent);
 
-        $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(text: 'Canary', weight: 9));
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Canary', weight: 9))),
+        );
 
         $this->dispatch(
             new CreateDriverRunCommand(
@@ -157,7 +162,9 @@ final class MarkSessionStartTest extends EngineTestCase
         $inboxId = $this->chatOf($user, $agent);
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.SessionStarted AS hook\n  DENY \"Not now.\"\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(name: 'No start', source: $source);
+        $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'No start', source: $source)),
+        );
 
         $this->dispatch(
             new CreateDriverRunCommand(

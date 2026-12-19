@@ -9,8 +9,8 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
+use Domain\Core\Actors\Contracts\ActorContract;
 use Domain\Core\Actors\Models;
-use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Models\Project;
@@ -139,7 +139,7 @@ final class TerminalChat extends RootModel
     public static function create(
         Actor $owner,
         ProjectResource $project,
-        ActorResource $agent,
+        ActorContract $agent,
         InboxContract $inbox,
         DriverRun $run,
         CreateTerminalChatData $data,
@@ -239,7 +239,12 @@ final class TerminalChat extends RootModel
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
 
-        $this->clearAll($this->continue_code, $this->continue_secret_digest, $this->continue_machine, $this->continue_until);
+        $this->clearAll(
+            $this->continue_code,
+            $this->continue_secret_digest,
+            $this->continue_machine,
+            $this->continue_until,
+        );
 
         $this->is_continue_allowed = false;
 

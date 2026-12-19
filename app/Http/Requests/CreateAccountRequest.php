@@ -34,7 +34,7 @@ final class CreateAccountRequest extends FormRequest
      */
     public function account(): CreateAccountData
     {
-        return CreateAccountData::from($this->validated());
+        return CreateAccountData::validateAndCreate($this->validated());
     }
 
     /**

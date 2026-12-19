@@ -6,11 +6,12 @@ namespace Domain\Tasks\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksApi;
 
 #[CommandTest(CreateTaskLogCommand::class)]
 final class CreateTaskLogTest extends EngineTestCase
@@ -23,15 +24,14 @@ final class CreateTaskLogTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $first = $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::from(['text' => 'Started.'])));
+        $first = $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new('Started.')));
 
-        $second = $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::from([
-            'text' => 'Changed the plan.',
-            'isImportant' => true,
-        ])));
+        $second = $this->dispatch(
+            new CreateTaskLogCommand($task->id, CreateTaskLogData::new('Changed the plan.', true)),
+        );
 
         $elsewhere = $this->dispatch(
-            new CreateTaskLogCommand($different->id, CreateTaskLogData::from(['text' => 'Started.'])),
+            new CreateTaskLogCommand($different->id, CreateTaskLogData::new('Started.')),
         );
 
         $this->assertSame([1, 2, 1], [$first->number, $second->number, $elsewhere->number]);
@@ -43,6 +43,6 @@ final class CreateTaskLogTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

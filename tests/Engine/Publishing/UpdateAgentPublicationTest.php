@@ -22,7 +22,7 @@ final class UpdateAgentPublicationTest extends EngineTestCase
         Bus::fake([InstallAgentPublication::class]);
 
         $actorId = $this->actor()->getKey();
-        $data = CreatePublicationVersionData::from(['files' => []]);
+        $data = CreatePublicationVersionData::new([]);
 
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, $data));
         $this->dispatch(new PublishAgentFilesCommand([$actorId]));
@@ -39,9 +39,6 @@ final class UpdateAgentPublicationTest extends EngineTestCase
      */
     private static function failure(int $requestNumber): UpdateAgentPublicationData
     {
-        return UpdateAgentPublicationData::from([
-            'requestNumber' => $requestNumber,
-            'deliveryFailure' => 'disk',
-        ]);
+        return UpdateAgentPublicationData::new($requestNumber, 'disk');
     }
 }

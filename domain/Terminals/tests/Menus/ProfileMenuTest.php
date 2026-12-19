@@ -7,7 +7,8 @@ namespace Domain\Terminals\Tests\Menus;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ProfileMenu;
 
@@ -33,7 +34,9 @@ final class ProfileMenuTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
 
         $this->assertSame(__('terminals.menus.profile.none'), ProfileMenu::startLine($project));
     }

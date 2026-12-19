@@ -29,9 +29,7 @@ final class StartFreshSessionTest extends EngineTestCase
         $this->endOpenRuns();
         $this->recordEvents();
 
-        $this->dispatch(new StartFreshSessionCommand($agent->getKey(), $claude->id, SessionVersionData::from([
-            'version' => 1,
-        ])));
+        $this->dispatch(new StartFreshSessionCommand($agent->getKey(), $claude->id, SessionVersionData::new(1)));
 
         $this->assertSame(['codex-1'], AgentSession::query()->pluck('provider_session_id')->all());
         $this->assertRaised(AgentSessionForgotten::class);
@@ -47,9 +45,9 @@ final class StartFreshSessionTest extends EngineTestCase
         $this->endOpenRuns();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new StartFreshSessionCommand($agent->getKey(), $session->id, SessionVersionData::from([
-                'version' => 1,
-            ]))),
+            fn () => $this->dispatch(
+                new StartFreshSessionCommand($agent->getKey(), $session->id, SessionVersionData::new(1)),
+            ),
             ProgramStartRefused::class,
         );
 
@@ -62,9 +60,9 @@ final class StartFreshSessionTest extends EngineTestCase
         $session = $this->recordSession($agent, StreamJsonDriver::class, 'claude-1', None::create());
 
         $this->assertThrows(
-            fn () => $this->dispatch(new StartFreshSessionCommand($agent->getKey(), $session->id, SessionVersionData::from([
-                'version' => 1,
-            ]))),
+            fn () => $this->dispatch(
+                new StartFreshSessionCommand($agent->getKey(), $session->id, SessionVersionData::new(1)),
+            ),
             ProgramStartRefused::class,
         );
 

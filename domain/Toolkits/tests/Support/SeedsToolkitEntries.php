@@ -74,10 +74,12 @@ trait SeedsToolkitEntries
             'contents' => $contents,
         ];
 
-        $creation = $this->app->make(ToolkitDrafter::class)->creationOf(CreateToolkitEntryData::from($fields));
+        $creation = $this->app->make(ToolkitDrafter::class)->creationOf(
+            CreateToolkitEntryData::validateAndCreate($fields),
+        );
         $review = $this->app->make(EntryReviewer::class)->creation($creation);
 
-        return CreateToolkitEntryData::from([
+        return CreateToolkitEntryData::validateAndCreate([
             ...$fields,
             'preview' => $review->fingerprint,
         ]);
@@ -101,13 +103,13 @@ trait SeedsToolkitEntries
 
         Http::fake([$url => Http::response($bytes)]);
 
-        $data = VerifyToolkitArchiveData::from([
-            'name' => $name,
-            'url' => $url,
-            'sha256' => hash('sha256', $bytes),
-            'platform' => 'linux/arm64',
-            'programs' => array_map(self::archivedProgramOf(...), $commands),
-        ]);
+        $data = VerifyToolkitArchiveData::new(
+            $name,
+            $url,
+            hash('sha256', $bytes),
+            'linux/arm64',
+            array_map(self::archivedProgramOf(...), $commands),
+        );
 
         $this->asActor($this->newActor(), fn () => $this->importArchive($data));
 

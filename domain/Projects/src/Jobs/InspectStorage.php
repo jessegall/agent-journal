@@ -28,7 +28,7 @@ final class InspectStorage implements BusMessage, ShouldQueue
     {
         foreach (Project::findById($this->projectId) as $project) {
             $inspections = array_map($inspector->inspect(...), $project->allStorages()->all());
-            $data = RecordStorageInspectionData::from(['inspections' => array_values($inspections)]);
+            $data = RecordStorageInspectionData::new(array_values($inspections));
 
             $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
         }

@@ -190,7 +190,7 @@ final class DeleteScratchVolumeTest extends EngineTestCase
      */
     private function deleteFolder(): void
     {
-        $data = DeleteScratchVolumeData::from(['agreedDigest' => self::AGREED]);
+        $data = DeleteScratchVolumeData::new(self::AGREED);
 
         $this->dispatch(new DeleteScratchVolumeCommand(ScratchVolume::query()->sole()->id, $data));
     }

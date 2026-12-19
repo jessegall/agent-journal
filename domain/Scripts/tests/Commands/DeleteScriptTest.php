@@ -7,12 +7,14 @@ namespace Domain\Scripts\Tests\Commands;
 use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsApi;
 
 #[CommandTest(DeleteScriptCommand::class)]
 final class DeleteScriptTest extends EngineTestCase
@@ -33,9 +35,14 @@ final class DeleteScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsApi::class)->create(
-            name: 'Review',
-            source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+        return $this->dispatch(
+            new CreateScriptCommand(
+                None::create(),
+                CreateScriptData::new(
+                    name: 'Review',
+                    source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+                ),
+            ),
         );
     }
 
@@ -45,14 +52,15 @@ final class DeleteScriptTest extends EngineTestCase
 
         $source = "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
 
-        $first = $this->domain(ScriptsApi::class)->create(name: 'First', source: $source);
+        $first = $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'First', source: $source)),
+        );
 
-        $this->domain(ScriptsApi::class)->create(name: 'Second', source: $source);
+        $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Second', source: $source)),
+        );
 
-        $data = SetScriptStoreValueData::from([
-            'name' => 'reviews',
-            'value' => ['value' => 4],
-        ]);
+        $data = SetScriptStoreValueData::new('reviews', StoreValueData::from(['value' => 4]));
 
         $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), $data));
         $this->dispatch(new DeleteScriptCommand($first->id));

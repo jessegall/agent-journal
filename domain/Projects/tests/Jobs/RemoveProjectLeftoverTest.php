@@ -60,7 +60,15 @@ final class RemoveProjectLeftoverTest extends EngineTestCase
         $driver = $this->app->make(AccountProviderRegistry::class)->all()[0]->agentDriver();
         $tokenHash = DriverRun::hashOf(Str::random());
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), '1', $tokenHash, driver: $driver, workingFolder: new Some($volume)));
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $actor->getKey(),
+                '1',
+                $tokenHash,
+                driver: $driver,
+                workingFolder: new Some($volume),
+            ),
+        );
 
         $this->runJob($deletedId);
 
@@ -83,11 +91,11 @@ final class RemoveProjectLeftoverTest extends EngineTestCase
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $agreed = StorageContentsData::combined([StorageContentsData::fromPrinted('fingerprint of-nothing')])->fingerprint;
+        $agreed = StorageContentsData::combined(
+            [StorageContentsData::fromPrinted('fingerprint of-nothing')],
+        )->fingerprint;
 
-        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([
-            'agreedDigest' => $agreed,
-        ])));
+        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new($agreed)));
 
         return [$deleted->id, $copy->location, $docker];
     }

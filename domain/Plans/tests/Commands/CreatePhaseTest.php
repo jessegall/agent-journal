@@ -7,13 +7,15 @@ namespace Domain\Plans\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
+use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Events\PhaseCreated;
-use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksApi;
 
 #[CommandTest(CreatePhaseCommand::class)]
 final class CreatePhaseTest extends EngineTestCase
@@ -25,15 +27,9 @@ final class CreatePhaseTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $first = $this->dispatch(new CreatePhaseCommand($plan->id, CreatePhaseData::from([
-            'title' => 'Build',
-            'goal' => 'It runs.',
-        ])));
+        $first = $this->dispatch(new CreatePhaseCommand($plan->id, CreatePhaseData::new('Build', 'It runs.')));
 
-        $second = $this->dispatch(new CreatePhaseCommand($plan->id, CreatePhaseData::from([
-            'title' => 'Ship',
-            'goal' => 'It is out.',
-        ])));
+        $second = $this->dispatch(new CreatePhaseCommand($plan->id, CreatePhaseData::new('Ship', 'It is out.')));
 
         $this->assertSame([1, 2], [$first->position, $second->position]);
         $this->assertRaised(PhaseCreated::class);
@@ -43,18 +39,20 @@ final class CreatePhaseTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(PlansApi::class)->create(title: 'Ship it', brief: 'Release 6.');
+        return $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansApi::class)->createPhase($plan->id, title: 'Build', goal: 'It runs.');
+        return $this->dispatch(
+            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
+        );
     }
 
     private function task(): TaskResource
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

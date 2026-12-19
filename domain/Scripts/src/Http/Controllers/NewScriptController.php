@@ -25,10 +25,7 @@ final readonly class NewScriptController
     {
         $emptySource = implode([]);
 
-        $data = CreateScriptData::from([
-            'name' => __('scripts.new_script.untitled'),
-            'source' => $emptySource,
-        ]);
+        $data = CreateScriptData::new(__('scripts.new_script.untitled'), $emptySource);
 
         $script = $this->commands->dispatch(new CreateScriptCommand(None::create(), $data));
 

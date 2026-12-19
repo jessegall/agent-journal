@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Notifications\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -14,7 +14,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The changes to a notification; a field left out is not changed.
  */
-final class UpdateNotificationData extends JournalData
+final class UpdateNotificationData extends CommandData
 {
     public function __construct(
         #[Trimmed]
@@ -27,10 +27,22 @@ final class UpdateNotificationData extends JournalData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     */
+    public static function new(
+        string|Optional $title = new Optional(),
+        string|Optional $text = new Optional(),
+        string|Optional $recipient = new Optional(),
+        NotificationStatus|Optional $status = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * The value with only its status given.
      */
     public static function fromNotificationStatus(NotificationStatus $status): self
     {
-        return self::from(['status' => $status]);
+        return self::new(status: $status);
     }
 }

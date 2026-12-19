@@ -9,10 +9,18 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Data\CreatePhaseData;
+use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlanShowPage;
-use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
@@ -55,8 +63,14 @@ final class PlanShowPageTest extends EngineTestCase
         $address = ReaderActionAddress::of(AddPhaseTaskCommand::class, $plan->id, ['phase' => $phase->id]);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('phases.phases.0.addTask.dialog.key', DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id)->key)
-            ->where('phases.forms.0.dialog.key', DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id)->key)
+            ->where(
+                'phases.phases.0.addTask.dialog.key',
+                DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id)->key,
+            )
+            ->where(
+                'phases.forms.0.dialog.key',
+                DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id)->key,
+            )
             ->where('phases.forms.0.url', $address)
             ->where('phases.forms.0.fields.0.options.0.value', $task->id));
 
@@ -92,9 +106,9 @@ final class PlanShowPageTest extends EngineTestCase
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $finished->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $deleted->id));
 
-        $tasks->update($finished->id, status: TaskStatus::Completed);
+        $this->dispatch(new UpdateTaskCommand($finished->id, UpdateTaskData::new(status: TaskStatus::Completed)));
 
-        $tasks->delete($deleted->id);
+        $this->dispatch(new DeleteTaskCommand($deleted->id));
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('phases.phases.0.done', 1)
@@ -119,18 +133,20 @@ final class PlanShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(PlansApi::class)->create(title: 'Ship it', brief: 'Release 6.');
+        return $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansApi::class)->createPhase($plan->id, title: 'Build', goal: 'It runs.');
+        return $this->dispatch(
+            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
+        );
     }
 
     private function task(): TaskResource
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }
