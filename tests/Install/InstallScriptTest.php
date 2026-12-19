@@ -6,6 +6,7 @@ namespace Tests\Install;
 
 use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\MockServer;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Illuminate\Support\Str;
@@ -331,6 +332,27 @@ final class InstallScriptTest extends EngineTestCase
         $deleted = array_search(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $calls, true);
 
         $this->assertGreaterThan($migrated, $deleted);
+    }
+
+    public function test_a_replacement_keeps_the_port_of_the_journal_it_replaces(): void
+    {
+        $docker = $this->installedDocker();
+        $router = $this->folder($docker).'-router.php';
+
+        file_put_contents($router, "<?php\nhttp_response_code(200);\n");
+
+        $oldJournal = MockServer::start($router, []);
+
+        $this->writeOldInstallation($docker);
+
+        file_put_contents($this->folder($docker).'/.env', "APP_PORT=$oldJournal->port\n", FILE_APPEND);
+
+        $run = $this->install($docker, ['JOURNAL_REPLACE' => 'yes']);
+
+        $oldJournal->stop();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString("http://localhost:$oldJournal->port/setup", $run->output);
     }
 
     /**

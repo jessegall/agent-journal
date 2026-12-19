@@ -167,7 +167,7 @@ choose_install_location() {
         status=0
         location=$(read_install_location "$release" "$folder" "$address") || return 1
         chosen=$(absolute_folder "$(read_location_value "$location" folder)")
-        if ! keep_address_error "$(read_location_value "$location" address)"; then
+        if ! keep_address_error "$(read_location_value "$location" address)" "$chosen"; then
             continue
         fi
         if ! keep_name_error "$(read_location_value "$location" name)"; then
@@ -195,11 +195,11 @@ read_install_location() {
     jq -r -f "$release/installer/install-answers.jq" "$saved"
 }
 
-# Checks the address typed and keeps what is wrong with it for the next showing of the screen, beside what was typed;
+# Checks the address typed for the journal in that folder and keeps what is wrong with it for the next showing of the screen, beside what was typed;
 # ends with 1 when something is wrong.
 keep_address_error() {
     local error saved found
-    error=$(address_error_of "$1")
+    error=$(address_error_of "$1" "$2")
     [ -n "$error" ] || return 0
     saved=$(print_location_file)
     found=$(jq -c --arg error "$error" '. + {screen: "install-location", address_error: $error}' "$saved")
@@ -232,7 +232,8 @@ propose_name() {
     printf '%s journal\n' "$(hostname -s 2> /dev/null || hostname)"
 }
 
-# What is wrong with the address typed; nothing when the journal can listen there. It answers only on this machine.
+# What is wrong with the address typed; nothing when the journal in that folder can listen there. It answers only on
+# this machine.
 address_error_of() {
     local host port machine_type
     port=${1##*:}
@@ -258,7 +259,7 @@ address_error_of() {
     esac
     if ! is_port_number "$port"; then
         print_text menu.port_number
-    elif is_port_taken "$port"; then
+    elif is_port_taken_by_others "$port" "$2"; then
         print_text menu.port_in_use port "$port"
     fi
 }

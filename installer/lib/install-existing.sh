@@ -45,6 +45,17 @@ is_journal_folder() {
         grep -qE '^[0-9a-f]{40}$' "$1/.installed-commit" 2> /dev/null
 }
 
+# The port the journal in the folder answers at, finished or not; nothing without a journal there.
+find_journal_port() {
+    is_journal_folder "$1" || is_unfinished_journal "$1" || return 0
+    sed -n 's/^APP_PORT=//p' "$1/.env" | tail -n 1
+}
+
+# Whether something else than the journal in the folder listens on the port: that journal gives it back when replaced.
+is_port_taken_by_others() {
+    [ "$1" != "$(find_journal_port "$2")" ] && is_port_taken "$1"
+}
+
 # Keeps that this run made the folder, and the first of its parents it made too, so an install that is stopped before it
 # finishes takes them away again.
 remember_made_folder() {

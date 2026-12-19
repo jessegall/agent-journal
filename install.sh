@@ -49,10 +49,10 @@ main() {
         export INSTALL_FAILURE
         # shellcheck disable=SC2064
         trap "clean_up_shown_install '$private'" EXIT
-        location=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
+        location=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(choose_port "$HOME/agent-journal")") ||
             exit 1
         shown=yes
-        folder=$(read_location_value "$location" folder)
+        folder=$(absolute_folder "$(read_location_value "$location" folder)")
         port=$(read_location_value "$location" address | sed 's/.*://')
         host=$(read_location_value "$location" address | sed 's/:[^:]*$//')
         machine_type=$(read_location_value "$location" place)
@@ -73,11 +73,10 @@ main() {
         require_docker
         [ "$host" = localhost ] || machine_type=server
         [ "$machine_type" = machine ] || host_points_here "$host" || fail "$(print_text menu.address_not_here host "$host")"
-        folder=${JOURNAL_FOLDER:-$HOME/agent-journal}
-        port=${APP_PORT:-$(choose_port)}
+        folder=$(absolute_folder "${JOURNAL_FOLDER:-$HOME/agent-journal}")
+        port=${APP_PORT:-$(choose_port "$folder")}
     fi
-    folder=$(absolute_folder "$folder")
-    require_free_port "$port"
+    require_free_port "$port" "$folder"
     allow_agents_docker "$private/release" "$shown"
     offer_replacement "$folder"
     if [ "$shown" = yes ]; then
@@ -308,7 +307,11 @@ show_install_menu() {
     install_menu_run "$1" "$2" "localhost:$3"
 }
 
+# The port of the journal in the folder, which the one that replaces it keeps, or a free one.
 choose_port() {
+    local port
+    port=$(find_journal_port "$1")
+    [ -z "$port" ] || { echo "$port"; return; }
     find_free_port "${JOURNAL_FIRST_PORT:-54700}" || fail "$(print_text install.no_free_port)"
 }
 
@@ -322,7 +325,7 @@ absolute_folder() {
 
 require_free_port() {
     is_port_number "$1" || fail "$(print_text install.no_port_number port "$1")"
-    ! is_port_taken "$1" || fail "$(print_text install.port_taken port "$1")"
+    ! is_port_taken_by_others "$1" "$2" || fail "$(print_text install.port_taken port "$1")"
 }
 
 # An installation already in the folder is replaced, with its containers and volumes, only when JOURNAL_REPLACE=yes; it is
