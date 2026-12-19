@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\Chat;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Http\Requests\StartScriptChatRequest;
 use Domain\Scripts\Support\ScriptEditorProfile;
@@ -15,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class StartScriptChatController
 {
     public function __construct(
@@ -32,8 +34,7 @@ final readonly class StartScriptChatController
         $conversation = $this->chat->startSubjectChat(
             RecordReference::of($script),
             $script->name,
-            ScriptEditorProfile::KEY,
-            ScriptEditorProfile::values(),
+            new ScriptEditorProfile(),
             $request->body(),
             $request->files(),
         );

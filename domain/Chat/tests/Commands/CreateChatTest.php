@@ -18,7 +18,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
-use Domain\Chat\Data\HiddenProfileData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentFilters;
@@ -29,6 +28,7 @@ use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Contracts\HiddenProfile;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
@@ -226,22 +226,46 @@ final class CreateChatTest extends EngineTestCase
 
     private function subjectChat(string $taskId): CreateChatCommand
     {
-        $data = CreateChatData::new('Review', 'gpt-6-luna', 'low');
-
-        $hidden = HiddenProfileData::from([
-            'key' => 'chat.test-profile',
-            'profile' => CreateProfileData::new('Helper', new CodexAccountProvider(), 'gpt-6-luna', 'Help.'),
-        ]);
-
         return new CreateChatCommand(
             self::ACCOUNT,
-            $data,
+            CreateChatData::new('Review', 'gpt-6-luna', 'low'),
             None::create(),
             None::create(),
             new Some(new RecordReference('task', $taskId)),
-            new Some($hidden),
+            new Some(self::reviewerProfile()),
             new Some(FirstMessageData::from(['body' => 'Hello'])),
         );
+    }
+
+    private static function reviewerProfile(): HiddenProfile
+    {
+        return new readonly class implements HiddenProfile
+        {
+            public function key(): string
+            {
+                return 'chat.test-profile';
+            }
+
+            public function name(): string
+            {
+                return 'Reviewer';
+            }
+
+            public function brief(): string
+            {
+                return 'Review.';
+            }
+
+            public function tools(): array
+            {
+                return [];
+            }
+
+            public function journalTools(): array
+            {
+                return [];
+            }
+        };
     }
 
     private function account(): void

@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Data;
 use App\Engine\Data\CommandData;
 use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\Attributes\ChildValue;
+use Domain\Core\Inboxes\Attributes\UploadedFiles;
 use Illuminate\Http\UploadedFile;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\RequiredWithout;
@@ -24,6 +25,7 @@ final class CreateMessageData extends CommandData
         #[RequiredWithout('files'), Max(20000)]
         public readonly string $body,
         #[ChildValue]
+        #[UploadedFiles]
         public readonly array $files = [],
     ) {}
 

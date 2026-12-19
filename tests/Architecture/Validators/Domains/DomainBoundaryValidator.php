@@ -50,7 +50,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-boundary:3';
+        return 'domain-boundary:4';
     }
 
     /**
@@ -83,7 +83,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     public function message(): string
     {
         return 'The API of a domain is for access from outside it only, and only the domain queries its own models: an '
-            .'API uses nothing of another domain but a value it gives back, a domain uses its own API only to declare it, and code of another domain '
+            .'API uses nothing of another domain but a value it gives back or a contract it hands on, a domain uses its own API only to declare it, and code of another domain '
             .'asks the API instead of querying the model.';
     }
 
@@ -99,7 +99,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
         $className = $class->namespacedName?->toString() ?? '';
         $shortName = $class->name?->toString() ?? '';
         $isApi = self::regexMatch(self::API_NAME, $className) === 1;
-        $givenBack = array_map(static fn (ClassMethod $method): mixed => $method->returnType, $class->getMethods());
+        $passedOn = array_merge([], ...array_map(self::passedOnBy(...), $class->getMethods()));
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($class, Name::class) as $name) {
@@ -107,7 +107,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
             $usedDomain = self::domainOf($usedName);
             $line = $name->getStartLine();
 
-            if ($isApi && $usedDomain !== '' && $usedDomain !== $domain && ! in_array($name, $givenBack, true)) {
+            if ($isApi && $usedDomain !== '' && $usedDomain !== $domain && ! in_array($name, $passedOn, true)) {
                 $faults[] = "{$line}\t{$shortName} uses {$usedName} of the {$usedDomain} domain";
             }
 
@@ -127,6 +127,29 @@ final readonly class DomainBoundaryValidator extends CodeValidator
         }
 
         return $faults;
+    }
+
+    /**
+     * The types in the method's signature that an API may name of a domain below it: the value it gives back, and a
+     * contract it is handed and passes on.
+     *
+     * @param  ClassMethod  $method
+     * @return list<Name>
+     */
+    private static function passedOnBy(ClassMethod $method): array
+    {
+        $passedOn = $method->returnType instanceof Name ? [$method->returnType] : [];
+
+        foreach ($method->params as $parameter) {
+            $isContract = $parameter->type instanceof Name
+                && str_contains(self::fullNameOf($parameter->type), '\\Contracts\\');
+
+            if ($isContract) {
+                $passedOn[] = $parameter->type;
+            }
+        }
+
+        return $passedOn;
     }
 
     /**

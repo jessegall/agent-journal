@@ -4,33 +4,65 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Enums\ToolType;
+use Domain\Profiles\Contracts\HiddenProfile;
+use Domain\Profiles\ProfilesDomain;
+use Override;
 
 /**
  * The hidden profile of the agent beside the script editor: it reads, changes and tests one script through the journal's
  * tools, and nothing else.
  */
-final readonly class ScriptEditorProfile
+#[RequiresOptionalDomain(ProfilesDomain::class)]
+final readonly class ScriptEditorProfile implements HiddenProfile
 {
     /**
-     * The key the profile is found by.
+     * {@inheritDoc}
      */
-    public const string KEY = 'scripts.script-editor';
+    #[Override]
+    public function key(): string
+    {
+        return 'scripts.script-editor';
+    }
 
     /**
-     * The profile's values as this version of the journal brings them; the chat adds what its agent runs.
-     *
-     * @return array<string, mixed>
+     * {@inheritDoc}
      */
-    public static function values(): array
+    #[Override]
+    public function name(): string
     {
-        return [
-            'name' => __('scripts.script_editor_profile.values.name'),
-            'brief' => __('scripts.script_editor_profile.brief'),
-            'access' => [
-                'tools' => [ToolType::Read],
-                'journalTools' => ['scripts_read', 'script_language_read', 'scripts_update', 'script_test_runs_create'],
-            ],
-        ];
+        return __('scripts.script_editor_profile.values.name');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function brief(): string
+    {
+        return __('scripts.script_editor_profile.brief');
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return list<ToolType>
+     */
+    #[Override]
+    public function tools(): array
+    {
+        return [ToolType::Read];
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function journalTools(): array
+    {
+        return ['scripts_read', 'script_language_read', 'scripts_update', 'script_test_runs_create'];
     }
 }

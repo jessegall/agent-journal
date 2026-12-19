@@ -40,7 +40,7 @@ final readonly class CreateChatHandler extends CommandHandler
     {
         $conversation = $this->startConversation($account, $command->accountId, $command->data);
 
-        $this->addToProfile($conversation->agentActorId, $command);
+        $this->addToProfile($conversation->agentActorId, $command, $account);
 
         yield from $this->linkChat($conversation, $command->data, $command->project, $command->subject);
 
@@ -54,14 +54,20 @@ final readonly class CreateChatHandler extends CommandHandler
     /**
      * Puts the chat's agent on the chosen profile or the hidden one, when the chat has either.
      */
-    private function addToProfile(string $agentActorId, CreateChatCommand $command): void
+    private function addToProfile(string $agentActorId, CreateChatCommand $command, Account $account): void
     {
         foreach ($command->profileId as $profileId) {
             $this->profiles->addAgent($profileId, $agentActorId);
         }
 
         foreach ($command->hiddenProfile as $hidden) {
-            $this->profiles->addHiddenAgent($hidden->key, $agentActorId, ...$hidden->profile->all());
+            $this->profiles->addHiddenAgent(
+                $agentActorId,
+                $hidden,
+                $account->provider,
+                $command->data->model,
+                $command->data->effort,
+            );
         }
     }
 }

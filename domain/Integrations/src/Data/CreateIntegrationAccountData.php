@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\CommandData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Laravel\Mcp\Request;
 use Override;
@@ -26,7 +25,7 @@ final class CreateIntegrationAccountData extends CommandData
     public function __construct(
         public readonly string $provider,
         #[SensitiveParameter]
-        public readonly Option $token = new None(),
+        public readonly Option $token,
         #[Max(64)]
         public readonly string|Optional $approval = new Optional(),
     ) {}
@@ -55,6 +54,6 @@ final class CreateIntegrationAccountData extends CommandData
     {
         $provider = $request->string('provider', IntegrationManifestData::GITHUB)->toString();
 
-        return new self($provider);
+        return self::new($provider);
     }
 }

@@ -11,13 +11,13 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Contracts\HiddenProfile;
 use Domain\Profiles\Contracts\Profiles;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the profiles for other domains.
@@ -70,31 +70,20 @@ final readonly class ProfilesApi implements Profiles
      */
     #[Override]
     public function addHiddenAgent(
-        string $key,
         string $actorId,
-        string $name,
+        HiddenProfile $profile,
         AccountProvider $program,
         string $model,
-        string $brief,
-        string|Optional $effort = new Optional(),
-        bool $isMainAgent = false,
-        ProfileAccessData|Optional $access = new Optional(),
-        array|Optional $requirements = new Optional(),
-        array|Optional $excludedInstructions = new Optional(),
+        string $effort,
     ): void {
-        $data = CreateProfileData::new(
-            $name,
-            $program,
-            $model,
-            $brief,
-            $effort,
-            $isMainAgent,
-            $access,
-            $requirements,
-            $excludedInstructions,
-        );
+        $access = ProfileAccessData::from([
+            'tools' => $profile->tools(),
+            'journalTools' => $profile->journalTools(),
+        ]);
 
-        $this->commands->dispatch(new AddHiddenProfileAgentCommand($key, $actorId, $data));
+        $data = CreateProfileData::new($profile->name(), $program, $model, $profile->brief(), $effort, access: $access);
+
+        $this->commands->dispatch(new AddHiddenProfileAgentCommand($profile->key(), $actorId, $data));
     }
 
     /**

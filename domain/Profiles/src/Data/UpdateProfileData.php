@@ -78,7 +78,7 @@ final class UpdateProfileData extends CommandData
      */
     public static function fromCreateProfileData(CreateProfileData $data): self
     {
-        return new self(
+        return self::new(
             $data->name,
             $data->program,
             $data->model,
@@ -86,6 +86,7 @@ final class UpdateProfileData extends CommandData
             $data->brief,
             $data->access,
             $data->requirements,
+            $data->excludedInstructions,
         );
     }
 }

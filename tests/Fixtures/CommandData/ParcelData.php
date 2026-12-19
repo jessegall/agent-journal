@@ -23,4 +23,12 @@ final class ParcelData extends CommandData
     {
         return static::validateAndCreate(get_defined_vars());
     }
+
+    /**
+     * A parcel of books.
+     */
+    public static function ofBooks(): self
+    {
+        return new self('Books', stamps: ['Printed matter']);
+    }
 }

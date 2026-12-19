@@ -13,8 +13,8 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
-use Domain\Chat\Data\HiddenProfileData;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Profiles\Contracts\HiddenProfile;
 
 /**
  * Creates a chat: a new agent on the chosen account, model, effort and project, and an inbox between the actor and
@@ -31,7 +31,7 @@ final readonly class CreateChatCommand extends ChatCommand
      * @param  Option<string>  $project  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
-     * @param  Option<HiddenProfileData>  $hiddenProfile  the hidden profile the agent works by, made or refreshed first; none for a chat without one
+     * @param  Option<HiddenProfile>  $hiddenProfile  the hidden profile the agent works by, made or refreshed first; none for a chat without one
      * @param  Option<FirstMessageData>  $message  the first message in the chat; none for a chat that starts empty
      */
     public function __construct(

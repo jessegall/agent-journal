@@ -12,9 +12,9 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatApi;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Profiles\Contracts\HiddenProfile;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Http\UploadedFile;
-use Spatie\LaravelData\Optional;
 
 /**
  * What other domains do with a chat: start one, dock their own records in it, and mark what their actions did in the chat
@@ -66,7 +66,7 @@ interface Chat extends DomainApi
      * @param  string  $label
      * @param  string  $model
      * @param  string  $effort
-     * @param  class-string<Driver>|Optional  $driver
+     * @param  class-string<Driver>|Option<class-string<Driver>>|null  $driver  the account's chat driver when left out
      * @param  RecordReference|Option<RecordReference>|null  $subject  the record the chat is about, which its agent is told; none for any other chat
      * @return StartedConversationData
      */
@@ -75,7 +75,7 @@ interface Chat extends DomainApi
         string $label,
         string $model,
         string $effort,
-        string|Optional $driver = new Optional(),
+        string|Option|null $driver = null,
         RecordReference|Option|null $subject = null,
     ): StartedConversationData;
 
@@ -96,8 +96,7 @@ interface Chat extends DomainApi
      *
      * @param  RecordReference  $subject
      * @param  string  $label  the chat's name
-     * @param  string  $profileKey  the key the hidden profile is found by
-     * @param  array<string, mixed>  $profile  the values of the hidden profile, without what its agent runs
+     * @param  HiddenProfile  $profile
      * @param  string  $body  the first message
      * @param  list<UploadedFile>  $files  the files given with it
      * @return StartedConversationData
@@ -105,8 +104,7 @@ interface Chat extends DomainApi
     public function startSubjectChat(
         RecordReference $subject,
         string $label,
-        string $profileKey,
-        array $profile,
+        HiddenProfile $profile,
         string $body,
         array $files,
     ): StartedConversationData;

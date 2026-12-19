@@ -72,6 +72,7 @@ final class CommandDataWriter extends RefactorTool
         return [
             $this->writeFactoryMethods(...),
             $this->makeWithNew(...),
+            $this->makeItselfWithNew(...),
             $this->makeFromOneValue(...),
             $this->makeRefusedInside(...),
             UnusedImportDropper::class,
@@ -326,6 +327,30 @@ final class CommandDataWriter extends RefactorTool
                 $arguments = self::argumentsOf($method, $values, $file, $types);
 
                 $file->replace($build, new StaticCall(clone $build->class, new Identifier('new'), $arguments));
+            }
+        }
+    }
+
+    /**
+     * Writes self::new(...) in place of each new self(...) a Data of a command makes itself with, as its parameters keep
+     * their names.
+     */
+    #[AllowsEveryFile('it reads the family of every class to find the Data of commands')]
+    private function makeItselfWithNew(CodebaseTree $tree): void
+    {
+        $types = new TypeFamilyIndex($tree);
+
+        foreach ($tree->nodesOf(Class_::class, ['new self(']) as [$file, $class]) {
+            $name = $class->namespacedName?->toString();
+
+            if ($name === null || $class->getMethod('new') === null || ! $types->isBelow($name, CommandData::class)) {
+                continue;
+            }
+
+            foreach (new NodeFinder()->findInstanceOf($class->getMethods(), New_::class) as $made) {
+                if ($made->class instanceof Name && $made->class->toLowerString() === 'self') {
+                    $file->replace($made, new StaticCall(clone $made->class, new Identifier('new'), $made->args));
+                }
             }
         }
     }

@@ -34,7 +34,7 @@ final class SkillReadingData extends CommandData
      */
     public static function of(SkillResource $skill, string $body): self
     {
-        return new self($skill->id, $skill->number, $skill->name, $body);
+        return self::new($skill->id, $skill->number, $skill->name, $body);
     }
 
     /**

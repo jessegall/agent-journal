@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Attributes ]----------
+
+    'attributes.uploaded_files.validate' => 'Only files can be attached to a message.',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Where messages between you and your agents arrive and are read.',

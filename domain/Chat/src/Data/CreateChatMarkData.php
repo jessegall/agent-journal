@@ -56,7 +56,7 @@ final class CreateChatMarkData extends CommandData
      */
     public static function fromDockable(Dockable $dockable): self
     {
-        return new self(ChatMarkType::Record, $dockable->record()->toText());
+        return self::new(ChatMarkType::Record, $dockable->record()->toText());
     }
 
     /**
@@ -64,7 +64,7 @@ final class CreateChatMarkData extends CommandData
      */
     public static function ofAction(MarkPreview $preview): self
     {
-        return new self(ChatMarkType::Activity, $preview->title, $preview->icon);
+        return self::new(ChatMarkType::Activity, $preview->title, $preview->icon);
     }
 
     /**
@@ -72,7 +72,7 @@ final class CreateChatMarkData extends CommandData
      */
     public static function requestOf(string $toolName, Icon $icon): self
     {
-        return new self(ChatMarkType::Using, $toolName, $icon);
+        return self::new(ChatMarkType::Using, $toolName, $icon);
     }
 
     /**
@@ -80,7 +80,7 @@ final class CreateChatMarkData extends CommandData
      */
     public static function refusalOf(string $toolName): self
     {
-        return new self(ChatMarkType::Refused, $toolName, details: [
+        return self::new(ChatMarkType::Refused, $toolName, details: [
             __('chat.mark.refusal_label') => __('chat.mark_summary.request_refused'),
         ]);
     }

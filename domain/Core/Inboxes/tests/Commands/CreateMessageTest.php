@@ -11,6 +11,7 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Validation\ValidationException;
 
 #[CommandTest(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
@@ -30,6 +31,13 @@ final class CreateMessageTest extends EngineTestCase
         $this->assertSame([1, 2], [$first->number, $second->number]);
         $this->assertSame($writer->getKey(), $second->actorId);
         $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->number === 2);
+    }
+
+    public function test_an_attachment_that_is_no_file_is_refused(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        CreateMessageData::new('See this', files: ['notes.txt']);
     }
 
     public function test_an_actor_outside_the_inbox_writes_too(): void

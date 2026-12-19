@@ -39,6 +39,6 @@ final class CreateShelfData extends CommandData
      */
     public static function fromParcelData(ParcelData $parcel): self
     {
-        return new self('Parcel');
+        return self::new('Parcel');
     }
 }

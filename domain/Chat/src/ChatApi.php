@@ -19,17 +19,16 @@ use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Contracts\Chat;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
-use Domain\Chat\Data\HiddenProfileData;
 use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Docking\Contracts\Dockable;
-use Domain\Chat\Dto\ChosenAccount;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Profiles\Contracts\HiddenProfile;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -91,12 +90,14 @@ final readonly class ChatApi implements Chat
         string $label,
         string $model,
         string $effort,
-        string|Optional $driver = new Optional(),
+        string|Option|null $driver = null,
         RecordReference|Option|null $subject = null,
     ): StartedConversationData {
+        $chosenDriver = Option::ensure($driver)->getOrElse(Optional::create());
+
         $command = new CreateChatCommand(
             $accountId,
-            CreateChatData::new($label, $model, $effort, driver: $driver),
+            CreateChatData::new($label, $model, $effort, driver: $chosenDriver),
             None::create(),
             None::create(),
             Option::ensure($subject),
@@ -134,18 +135,15 @@ final readonly class ChatApi implements Chat
     public function startSubjectChat(
         RecordReference $subject,
         string $label,
-        string $profileKey,
-        array $profile,
+        HiddenProfile $profile,
         string $body,
         array $files,
     ): StartedConversationData {
         $account = Account::query()->held()->newestFirst()->firstOrFail();
-        $chosen = ChosenAccount::from($account);
+        $model = $account->everydayModel();
+        $effort = $account->lowestEffort();
 
-        $hidden = HiddenProfileData::from([
-            'key' => $profileKey,
-            'profile' => $chosen->profileWith($profile),
-        ]);
+        $data = CreateChatData::new($label, $model->key(), $effort->key());
 
         $message = FirstMessageData::from([
             'body' => $body,
@@ -153,12 +151,12 @@ final readonly class ChatApi implements Chat
         ]);
 
         $command = new CreateChatCommand(
-            $chosen->accountId,
-            CreateChatData::new($label, $chosen->model, $chosen->effort),
+            $account->id,
+            $data,
             None::create(),
             None::create(),
             new Some($subject),
-            new Some($hidden),
+            new Some($profile),
             new Some($message),
         );
 

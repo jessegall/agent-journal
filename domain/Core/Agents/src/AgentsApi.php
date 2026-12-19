@@ -162,7 +162,7 @@ final readonly class AgentsApi implements Agents
         string $requestDigest,
         string $inputDigest,
     ): Option {
-        $receipt = AssignmentReceiptData::of($subject, $requestDigest, $inputDigest);
+        $receipt = AssignmentReceiptData::new($subject, $requestDigest, $inputDigest);
 
         return Agent::query()
             ->forActorId($parentActorId)
@@ -185,7 +185,7 @@ final readonly class AgentsApi implements Agents
         string $requestDigest,
         string $inputDigest,
     ): void {
-        $data = AssignmentReceiptData::of($subject, $requestDigest, $inputDigest);
+        $data = AssignmentReceiptData::new($subject, $requestDigest, $inputDigest);
 
         $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $data);
 

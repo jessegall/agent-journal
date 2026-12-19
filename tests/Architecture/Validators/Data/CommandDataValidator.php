@@ -42,7 +42,7 @@ final readonly class CommandDataValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'command-data:1';
+        return 'command-data:2';
     }
 
     /**
@@ -66,7 +66,7 @@ final readonly class CommandDataValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, New_::class) as $new) {
             if ($new->class instanceof Name) {
-                $facts[] = self::makingOf($new->class, 'new X(...)', "{$path}:{$new->getStartLine()}");
+                $facts[] = self::makingOf(self::madeClassOf($new->class), 'new X(...)', "{$path}:{$new->getStartLine()}");
             }
         }
 
@@ -80,6 +80,24 @@ final readonly class CommandDataValidator extends CodeValidator
         }
 
         return $facts;
+    }
+
+    /**
+     * The class the name stands for: the one it is written in for self and static.
+     */
+    private static function madeClassOf(Name $name): Name
+    {
+        if (! in_array($name->toLowerString(), ['self', 'static'], true)) {
+            return $name;
+        }
+
+        $class = $name;
+
+        while ($class !== null && ! $class instanceof Class_) {
+            $class = $class->getAttribute('parent');
+        }
+
+        return $class->namespacedName ?? $name;
     }
 
     /**
@@ -177,6 +195,7 @@ final readonly class CommandDataValidator extends CodeValidator
                             "tests/Fixtures/CommandData/Mailroom.php:14\tParcelData with from(...)",
                             "tests/Fixtures/CommandData/Mailroom.php:19\tParcelData with new X(...)",
                             "tests/Fixtures/CommandData/Mailroom.php:24\tParcelData with collect(...)",
+                            "tests/Fixtures/CommandData/ParcelData.php:32\tParcelData with new X(...)",
                         ],
                     ),
                 ];

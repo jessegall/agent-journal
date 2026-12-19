@@ -7,12 +7,9 @@ namespace Domain\Profiles\Contracts;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
-use Domain\Profiles\Data\ProfileAccessData;
-use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\ProfileFilters;
 use Domain\Profiles\ProfilesApi;
 use Illuminate\Container\Attributes\Bind;
-use Spatie\LaravelData\Optional;
 
 /**
  * The profiles users can choose, as other domains reach them. A hidden profile is never among them.
@@ -42,31 +39,13 @@ interface Profiles extends ResourceApi
     public function addAgent(string $profileId, string $actorId): void;
 
     /**
-     * Puts an agent a part of the journal brings on that part's hidden profile, made or brought up to these values.
-     *
-     * @param  string  $key  the name the part gives its hidden profile
-     * @param  string  $actorId
-     * @param  string  $name
-     * @param  AccountProvider  $program
-     * @param  string  $model
-     * @param  string  $brief
-     * @param  string|Optional  $effort
-     * @param  bool  $isMainAgent
-     * @param  ProfileAccessData|Optional  $access
-     * @param  list<ProfileRequirementData>|Optional  $requirements
-     * @param  list<string>|Optional  $excludedInstructions
+     * Puts an agent a part of the journal brings on that part's hidden profile, made or brought up to what it says now.
      */
     public function addHiddenAgent(
-        string $key,
         string $actorId,
-        string $name,
+        HiddenProfile $profile,
         AccountProvider $program,
         string $model,
-        string $brief,
-        string|Optional $effort = new Optional(),
-        bool $isMainAgent = false,
-        ProfileAccessData|Optional $access = new Optional(),
-        array|Optional $requirements = new Optional(),
-        array|Optional $excludedInstructions = new Optional(),
+        string $effort,
     ): void;
 }
