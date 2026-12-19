@@ -37,6 +37,7 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   (dict "name" "web-app" "from" "web" "to" "journal" "port" 54706)
   (dict "name" "web-reverb" "from" "web" "to" "reverb" "port" 54705)
   (dict "name" "journal-web" "from" "journal" "to" "web" "port" 54700)
+  (dict "name" "journal-signals" "from" "journal" "to" "web" "port" 6379)
   (dict "name" "journal-reverb" "from" "journal" "to" "reverb" "port" 54705)
   (dict "name" "journal-postgres" "from" "journal" "to" "postgres" "port" 5432)
   (dict "name" "journal-redis" "from" "journal" "to" "redis" "port" 6379)
@@ -53,6 +54,7 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{- define "journal.workers" -}}
 {{- $workers := list (dict "name" "queue" "args" (list "php" "artisan" "queue:work" "--tries=3" "--backoff=5")) -}}
 {{- $workers = append $workers (dict "name" "turns" "args" (list "php" "artisan" "journal:dispatch-turns")) -}}
+{{- $workers = append $workers (dict "name" "signal-listener" "args" (list "php" "artisan" "journal:listen-signals")) -}}
 {{- range $name := list "images-0" "images-1" "signins" -}}
 {{- $queue := first (splitList "-" $name) -}}
 {{- $workers = append $workers (dict "name" $name "args" (list "php" "artisan" "queue:work" $queue "--tries=1" "--timeout=1830" "--sleep=1")) -}}
@@ -82,7 +84,7 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   # Service while one long job runs.
   livenessProbe:
     exec:
-      command: {{ if has .name (list "queue" "turns") }}["php", ".docker/app/worker-health.php", "120"]{{ else }}["grep", "-q", "queue:work", "/proc/1/cmdline"]{{ end }}
+      command: {{ if has .name (list "queue" "turns" "signal-listener") }}["php", ".docker/app/worker-health.php", "120"]{{ else }}["grep", "-q", "queue:work", "/proc/1/cmdline"]{{ end }}
     initialDelaySeconds: 60
     periodSeconds: 30
     failureThreshold: 6
@@ -93,6 +95,9 @@ imagePullSecrets: [{name: {{ . | quote }}}]
     - {name: credentials-socket, mountPath: /run/journal-credentials}
     - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
     - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}
+    {{- if eq .name "signal-listener" }}
+    - {name: signals-key, mountPath: /run/journal-signals, readOnly: true}
+    {{- end }}
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
     - {name: work-data, subPath: exports, mountPath: /app/project-exports}
     {{- include "journal.sharedFolders" . | nindent 4 }}

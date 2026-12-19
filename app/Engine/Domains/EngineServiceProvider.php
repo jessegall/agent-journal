@@ -55,6 +55,7 @@ use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell;
+use App\Engine\Shell\Console\SignalListenerRunner;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
@@ -254,7 +255,12 @@ final class EngineServiceProvider extends ServiceProvider
         $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([BuildCacheChoiceWriter::class, TurnDispatcherRunner::class, UpdateChangeNotifier::class]);
+            $this->commands([
+                BuildCacheChoiceWriter::class,
+                SignalListenerRunner::class,
+                TurnDispatcherRunner::class,
+                UpdateChangeNotifier::class,
+            ]);
         }
     }
 

@@ -56,6 +56,7 @@ resources:
   agents: {requests: {cpu: 100m, memory: 256Mi}}
   credentials: {requests: {cpu: 10m, memory: 64Mi}}
   web: {requests: {cpu: 10m, memory: 32Mi}}
+  signals: {requests: {cpu: 5m, memory: 16Mi}}
   reverb: {requests: {cpu: 20m, memory: 96Mi}}
   postgres: {requests: {cpu: 50m, memory: 128Mi}}
   redis: {requests: {cpu: 20m, memory: 32Mi}}

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Starts the agents' Docker daemon after closing what agents' containers may reach: the journal's front door, the
-# cluster's DNS and HTTPS outside the cluster, never another address of the cluster or a private range.
+# Starts the agents' Docker daemon after closing what agents' containers may reach: the journal's front door with
+# the signals Redis beside it, the cluster's DNS and HTTPS outside the cluster, never another address of the cluster or a private range.
 set -eu
 
 main() {
@@ -16,6 +16,7 @@ restrict_agents() {
     iptables -N "$chain"
     iptables -A "$chain" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
     iptables -A "$chain" -d "$1" -p tcp --dport 54700 -j ACCEPT
+    iptables -A "$chain" -d "$1" -p tcp --dport 6379 -j ACCEPT
     iptables -A "$chain" -d "$DNS_ADDRESS" -p udp --dport 53 -j ACCEPT
     iptables -A "$chain" -d "$DNS_ADDRESS" -p tcp --dport 53 -j ACCEPT
     for range in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 100.64.0.0/10 $BLOCKED_RANGES; do

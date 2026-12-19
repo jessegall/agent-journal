@@ -16,6 +16,10 @@ spec:
       port: {{ $port }}
       targetPort: {{ $port }}
     {{- if eq $name "web" }}
+    # The signals Redis stands beside the front door, so agents reach it at the one address they know.
+    - name: signals
+      port: 6379
+      targetPort: 6379
     - name: people
       port: 54708
       targetPort: 54708

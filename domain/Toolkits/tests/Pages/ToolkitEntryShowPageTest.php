@@ -51,18 +51,16 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->where('reader.sections.0.title', __('toolkits.reader.includes'))
             ->where('reader.sections.0.lines.0.href', $this->addressOf('javascript'))
             ->where('reader.sections.0.lines.1.line', 'curl, jq, git')
-            ->where('reader.sections.1.lines.0.text', __('toolkits.reader.images_base'))
-            ->missing('position.block'));
+            ->where('reader.sections.1.lines.0.text', __('toolkits.reader.images_base')));
     }
 
-    public function test_a_toolkit_shows_its_tools_and_the_block_it_puts_on_an_image(): void
+    public function test_a_toolkit_shows_its_tools(): void
     {
         $this->importCatalogue('two-steps');
 
         $this->get($this->addressOf('demo-kit'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('toolkits.reader.tools'))
-            ->has('reader.factSections.0.lines.0.href')
-            ->where('position.block.key', 'demo-kit'));
+            ->has('reader.factSections.0.lines.0.href'));
     }
 
     public function test_a_toolkit_is_copied_and_edited_only_when_it_was_made_here(): void

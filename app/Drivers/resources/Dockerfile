@@ -14,8 +14,10 @@ ENV DOCKER_HOST=unix:///var/run/docker.sock
 RUN useradd --create-home --uid 10001 agent
 # A session in no project works in its own scratch folder, a volume the agent's user owns.
 RUN mkdir -p /projects/scratch && chown agent:agent /projects/scratch
-# The journal's address the hook relay trusts, read from a file the agent cannot redirect through its environment.
-RUN mkdir -p /etc/journal && printf 'http://journal:54700\n' > /etc/journal/origin
+# The journal's address the hook relay trusts and that of the signals Redis beside it (.docker/signals/start.sh), read
+# from files the agent cannot redirect through its environment.
+RUN mkdir -p /etc/journal && printf 'http://journal:54700\n' > /etc/journal/origin \
+    && printf 'journal:6379\n' > /etc/journal/signals
 # A kept driver's provider is served on a socket in its own stdio folder, which the journal's driver owner connects to.
 RUN install -d -o agent -g agent /run/journal-driver
 COPY journal-provider.sh /usr/local/bin/journal-provider

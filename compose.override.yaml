@@ -105,6 +105,15 @@ services:
             - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
+    signal-listener:
+        # The mounted project's .env is read by Laravel itself, as in the other services.
+        env_file: !reset []
+        image: ${COMPOSE_PROJECT_NAME}-development
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "journal:listen-signals"]
+        volumes:
+            - .:/app
+            - /app/node_modules
+
     images:
         # The mounted project's .env is read by Laravel itself, as in the other services.
         env_file: !reset []

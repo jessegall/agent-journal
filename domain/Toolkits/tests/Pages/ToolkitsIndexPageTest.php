@@ -64,12 +64,12 @@ final class ToolkitsIndexPageTest extends EngineTestCase
             ->where('results.items.0.icon', Icon::Toolbox->value)
             ->where('results.items.2.summary', trans_choice('toolkits.list.summary', 2))
             ->where('results.items.2.commands', ['rg', 'fd'])
-            ->where('frame.views.1.isCurrent', true)
-            ->where('frame.views.1.count', 5)
-            ->where('frame.views.2.count', 10)
-            ->where('frame.views.2.href', route('toolkits.tools'))
+            ->where('frame.views.0.isCurrent', true)
+            ->where('frame.views.0.count', 5)
+            ->where('frame.views.1.count', 10)
+            ->where('frame.views.1.href', route('toolkits.tools'))
             ->where('frame.actions.primary.label', __('toolkits.actions.create'))
-            ->has('landing.ways', 3)
+            ->has('landing.ways', 2)
             ->has('filters.choices', 0)
             ->where('results.items', fn ($items): bool => collect($items)->pluck('usage')->unique()->all() === [
                 trans_choice('toolkits.usage.images', 0),

@@ -60,7 +60,7 @@ final class ToolsPageTest extends EngineTestCase
                 'curl' => trans_choice('toolkits.usage.toolkits', 2),
                 'ripgrep' => trans_choice('toolkits.usage.toolkits', 1),
             ])
-            ->where('frame.views.2.isCurrent', true)
+            ->where('frame.views.1.isCurrent', true)
             ->where('frame.actions.primary.label', __('toolkits.actions.new_tool'))
             ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(ToolEditorData::class)->key));
     }
@@ -100,6 +100,6 @@ final class ToolsPageTest extends EngineTestCase
             ->has('results.items', 1)
             ->where('results.items.0.line', $line)
             ->where('results.items.0.usage', trans_choice('toolkits.usage.toolkits', 0))
-            ->where('frame.views.2.count', 11));
+            ->where('frame.views.1.count', 11));
     }
 }

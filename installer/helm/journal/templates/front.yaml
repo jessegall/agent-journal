@@ -21,6 +21,7 @@ spec:
       {{- if eq $name "web" }}
       volumes:
         - {name: front, configMap: {name: journal-front}}
+        - {name: signals-config, secret: {secretName: journal-signals, items: [{key: signals.conf, path: signals.conf}]}}
       {{- end }}
       containers:
         - name: {{ $name }}
@@ -40,6 +41,17 @@ spec:
               httpHeaders: [{name: Host, value: {{ include "journal.host" $ | quote }}}]
           volumeMounts:
             - {name: front, mountPath: /etc/caddy, readOnly: true}
+        # Holds only the signals of agents' commands, in memory: agents may add one, the listener reads and removes them.
+        - name: signals
+          image: {{ $.Values.images.redis | quote }}
+          args: ["redis-server", "/run/journal-signals/signals.conf", "--port", "6379", "--protected-mode", "no",
+                 "--save", "", "--appendonly", "no", "--maxmemory", "16mb", "--maxmemory-policy", "noeviction",
+                 "--user", "default off", "--user", "agent on nopass ~signals -@all +xadd"]
+          ports: [{containerPort: 6379}]
+          resources: {{ $.Values.resources.signals | toJson }}
+          readinessProbe: {tcpSocket: {port: 6379}}
+          volumeMounts:
+            - {name: signals-config, mountPath: /run/journal-signals, readOnly: true}
           {{- else }}
           image: {{ $.Values.images.app | quote }}
           imagePullPolicy: {{ $.Values.pullPolicy }}

@@ -157,6 +157,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Signals of agents' commands
+    |--------------------------------------------------------------------------
+    |
+    | The small Redis agents' commands add their signals to and the file with
+    | the password only its listener reads (.docker/signals/start.sh).
+    |
+    */
+
+    'signals' => [
+        'host' => env('JOURNAL_SIGNALS_HOST', 'web'),
+        'port' => 6379,
+        'password_file' => '/run/journal-signals/password',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Queue worker heartbeat
     |--------------------------------------------------------------------------
     |

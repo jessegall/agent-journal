@@ -37,6 +37,7 @@ spec:
         - {name: journal-network, emptyDir: {}}
         - {name: release, configMap: {name: journal-release}}
         - {name: start, configMap: {name: journal-start}}
+        - {name: signals-key, secret: {secretName: journal-signals, items: [{key: password, path: password}]}}
         {{- range $worker := $workers }}
         - {name: {{ $worker.name }}-heartbeat, emptyDir: {medium: Memory}}
         {{- end }}

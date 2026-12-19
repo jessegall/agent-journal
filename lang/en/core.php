@@ -204,6 +204,8 @@ return [
     'engine.secrets.console.credential_service_validator.description' => 'Seal a random value through the credentials service, open it again and erase it',
     'engine.secrets.console.credential_service_validator.failed' => 'The credentials service did not give back the value it sealed.',
     'engine.secrets.console.credential_service_validator.works' => 'The credentials service seals, opens and erases values.',
+    'engine.shell.console.signal_listener_runner.description' => 'Record the signals of agents\' commands as they come, until stopped',
+    'engine.shell.console.signal_listener_runner.started' => 'Waiting for signals.',
     'engine.sessions.console.turn_dispatcher_runner.description' => 'Start a worker for each turn that waits, up to the turns allowed at once, until stopped',
     'engine.sessions.console.turn_dispatcher_runner.started' => 'Waiting for turns to start.',
     'engine.sessions.driver_run_refused.ended' => 'Nothing to stop. Turn :run_id has already ended.',

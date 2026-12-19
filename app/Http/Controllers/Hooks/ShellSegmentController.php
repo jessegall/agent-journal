@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
-use App\Engine\Shell\Segments\ShellSegmentCache;
+use App\Engine\Shell\Segments\ShellSegmentTokenValidator;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -19,8 +18,7 @@ final readonly class ShellSegmentController
 {
     public function __construct(
         private CommandBus $commands,
-        private ShellSegmentCache $segments,
-        private DriverRunStore $runs,
+        private ShellSegmentTokenValidator $tokens,
     ) {}
 
     /**
@@ -31,13 +29,13 @@ final readonly class ShellSegmentController
     {
         $token = (string) $request->bearerToken();
 
-        if (! $this->isAllowedToReport($segment, $token)) {
+        if (! $this->tokens->accepts($segment, $token)) {
             return new Response(status: Response::HTTP_UNAUTHORIZED);
         }
 
         $values = [
             'at' => microtime(true),
-            ...$request->json()->all(),
+            ...$request->only(['signal', 'exitCode', 'at']),
         ];
 
         $data = RecordShellSegmentSignalData::validateAndCreate($values);
@@ -45,24 +43,5 @@ final readonly class ShellSegmentController
         $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment, $data));
 
         return new Response(status: Response::HTTP_NO_CONTENT);
-    }
-
-    /**
-     * Whether the token was made for the segment itself, or for a run of its owner.
-     */
-    private function isAllowedToReport(string $segment, string $token): bool
-    {
-        return $this->segments->acceptsToken($segment, $token) || $this->isFromRunOfOwner($segment, $token);
-    }
-
-    /**
-     * Whether the token names a run of the actor whose tool call holds the segment.
-     */
-    private function isFromRunOfOwner(string $segment, string $token): bool
-    {
-        $run = $this->runs->runWithToken($token);
-        $owner = $this->segments->actorOf($segment);
-
-        return $run->isDefined() && $owner->isDefined() && $owner->get() === $run->get()->actor_id;
     }
 }

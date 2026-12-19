@@ -213,6 +213,16 @@ services:
             timeout: 5s
             retries: 3
 
+    # Waits for the signals agents' commands send and records each, with one connection that sleeps in between.
+    signal-listener:
+        <<: *queue
+        labels:
+            journal.role: Signal listener
+        command: ["php", "artisan", "journal:listen-signals"]
+        volumes:
+            - ./storage/installation:/app/storage/installation:ro
+            - signals-key:/run/journal-signals:ro
+
     # Builds and checks the images agents run on, two at a time, so a long build holds no ordinary job and no turn. A
     # worker finishes its build before it stops.
     images:
@@ -312,6 +322,26 @@ services:
             timeout: 5s
             retries: 10
 
+    # The Redis that holds only the signals of agents' commands, in memory (.docker/signals/start.sh). It shares the front
+    # door's network, so agents reach it at the one address they know; that port is never published. When the front door
+    # started anew, this container still holds its old network: the check then stops it, and it starts on the new one.
+    signals:
+        labels:
+            journal.role: Signals of agents' commands
+        restart: unless-stopped
+        image: redis:8-alpine
+        command: ["sh", "/opt/journal/start.sh"]
+        network_mode: service:web
+        volumes:
+            - ./.docker/signals:/opt/journal:ro
+            - signals-key:/run/journal-signals
+        healthcheck:
+            test: ["CMD-SHELL", "nc -z web 6379 || kill 1"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+
     agent-docker:
         labels:
             journal.role: Agent daemon
@@ -380,6 +410,8 @@ volumes:
     project-docker-data:
     postgres-data:
     redis-data:
+    # The password of the signals Redis, made anew at each start and read by the listener alone.
+    signals-key:
     agent-docker-data:
     accounts-data:
     session-skills-data:
